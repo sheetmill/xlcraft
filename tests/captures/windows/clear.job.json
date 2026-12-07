@@ -1,0 +1,78 @@
+{
+ "schema": 1,
+ "job_id": "xlcraft-20261206-123039-clear",
+ "package": "xlcraft",
+ "purpose": "xlcraft clear: Excel's Clear menu on the Mac capture's base",
+ "requires": {
+  "edition": "Microsoft 365"
+ },
+ "workbooks": [
+  {
+   "file": "clear_mac_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "clear",
+     "id": "clear_contents",
+     "range": "A1:D1",
+     "what": "contents"
+    },
+    {
+     "op": "clear",
+     "id": "clear_formats",
+     "range": "A3:D3",
+     "what": "formats"
+    },
+    {
+     "op": "clear",
+     "id": "clear_all",
+     "range": "A5:D5",
+     "what": "all"
+    },
+    {
+     "op": "clear",
+     "id": "clear_notes",
+     "range": "A7:D7",
+     "what": "notes"
+    },
+    {
+     "op": "clear",
+     "id": "clear_hyperlinks",
+     "range": "A9:D9",
+     "what": "hyperlinks"
+    },
+    {
+     "op": "clear",
+     "id": "clear_contents",
+     "range": "A13:D13",
+     "what": "contents"
+    },
+    {
+     "op": "clear",
+     "id": "clear_formats",
+     "range": "A15:D15",
+     "what": "formats"
+    },
+    {
+     "op": "clear",
+     "id": "clear_all",
+     "range": "A17:D17",
+     "what": "all"
+    },
+    {
+     "op": "clear",
+     "id": "clear_formats_merged",
+     "range": "A19:D19",
+     "what": "formats"
+    },
+    {
+     "op": "save_as",
+     "name": "cleared.xlsx",
+     "format": "xlsx"
+    }
+   ]
+  }
+ ]
+}

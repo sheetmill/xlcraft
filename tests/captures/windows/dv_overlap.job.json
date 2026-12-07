@@ -1,0 +1,589 @@
+{
+ "schema": 1,
+ "job_id": "xlcraft-20261206-123042-dv-overlap",
+ "package": "xlcraft",
+ "purpose": "xlcraft: validation added over cells already validated, by the dialog",
+ "requires": {
+  "edition": "Microsoft 365"
+ },
+ "workbooks": [
+  {
+   "steps": [
+    {
+     "op": "new_workbook"
+    },
+    {
+     "op": "set_text",
+     "range": "A1",
+     "text": [
+      [
+       "1"
+      ],
+      [
+       "2"
+      ],
+      [
+       "3"
+      ],
+      [
+       "4"
+      ],
+      [
+       "5"
+      ],
+      [
+       "6"
+      ]
+     ]
+    },
+    {
+     "op": "add_data_validation",
+     "range": "A1:A6",
+     "type": "whole",
+     "operator": "between",
+     "formula1": "1",
+     "formula2": "5"
+    },
+    {
+     "op": "add_data_validation",
+     "range": "C1:C6",
+     "type": "list",
+     "formula1": "a,b"
+    },
+    {
+     "op": "save_as",
+     "name": "ov_same_range_base.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "press_keys",
+     "id": "ov_same_range",
+     "select": "A1:A6",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "a",
+      {
+       "wait": 1
+      },
+      "v",
+      {
+       "wait": 1
+      },
+      "v",
+      {
+       "wait": 2
+      },
+      {
+       "chord": [
+        "alt",
+        "a"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "d",
+      {
+       "wait": 2
+      },
+      {
+       "chord": [
+        "alt",
+        "m"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "1.5",
+      {
+       "chord": [
+        "alt",
+        "x"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "5.5",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "ov_same_range.xlsx",
+     "format": "xlsx"
+    }
+   ]
+  },
+  {
+   "steps": [
+    {
+     "op": "new_workbook"
+    },
+    {
+     "op": "set_text",
+     "range": "A1",
+     "text": [
+      [
+       "1"
+      ],
+      [
+       "2"
+      ],
+      [
+       "3"
+      ],
+      [
+       "4"
+      ],
+      [
+       "5"
+      ],
+      [
+       "6"
+      ]
+     ]
+    },
+    {
+     "op": "add_data_validation",
+     "range": "A1:A6",
+     "type": "whole",
+     "operator": "between",
+     "formula1": "1",
+     "formula2": "5"
+    },
+    {
+     "op": "add_data_validation",
+     "range": "C1:C6",
+     "type": "list",
+     "formula1": "a,b"
+    },
+    {
+     "op": "save_as",
+     "name": "ov_inside_base.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "press_keys",
+     "id": "ov_inside",
+     "select": "A2:A3",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "a",
+      {
+       "wait": 1
+      },
+      "v",
+      {
+       "wait": 1
+      },
+      "v",
+      {
+       "wait": 2
+      },
+      {
+       "chord": [
+        "alt",
+        "a"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "d",
+      {
+       "wait": 2
+      },
+      {
+       "chord": [
+        "alt",
+        "m"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "1.5",
+      {
+       "chord": [
+        "alt",
+        "x"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "5.5",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "ov_inside.xlsx",
+     "format": "xlsx"
+    }
+   ]
+  },
+  {
+   "steps": [
+    {
+     "op": "new_workbook"
+    },
+    {
+     "op": "set_text",
+     "range": "A1",
+     "text": [
+      [
+       "1"
+      ],
+      [
+       "2"
+      ],
+      [
+       "3"
+      ],
+      [
+       "4"
+      ],
+      [
+       "5"
+      ],
+      [
+       "6"
+      ]
+     ]
+    },
+    {
+     "op": "add_data_validation",
+     "range": "A1:A6",
+     "type": "whole",
+     "operator": "between",
+     "formula1": "1",
+     "formula2": "5"
+    },
+    {
+     "op": "add_data_validation",
+     "range": "C1:C6",
+     "type": "list",
+     "formula1": "a,b"
+    },
+    {
+     "op": "save_as",
+     "name": "ov_partly_yes_base.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "press_keys",
+     "id": "ov_partly_yes",
+     "select": "A5:A8",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "a",
+      {
+       "wait": 1
+      },
+      "v",
+      {
+       "wait": 1
+      },
+      "v",
+      {
+       "wait": 2
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "ov_partly_yes.xlsx",
+     "format": "xlsx"
+    }
+   ]
+  },
+  {
+   "steps": [
+    {
+     "op": "new_workbook"
+    },
+    {
+     "op": "set_text",
+     "range": "A1",
+     "text": [
+      [
+       "1"
+      ],
+      [
+       "2"
+      ],
+      [
+       "3"
+      ],
+      [
+       "4"
+      ],
+      [
+       "5"
+      ],
+      [
+       "6"
+      ]
+     ]
+    },
+    {
+     "op": "add_data_validation",
+     "range": "A1:A6",
+     "type": "whole",
+     "operator": "between",
+     "formula1": "1",
+     "formula2": "5"
+    },
+    {
+     "op": "add_data_validation",
+     "range": "C1:C6",
+     "type": "list",
+     "formula1": "a,b"
+    },
+    {
+     "op": "save_as",
+     "name": "ov_partly_no_base.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "press_keys",
+     "id": "ov_partly_no",
+     "select": "A5:A8",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "a",
+      {
+       "wait": 1
+      },
+      "v",
+      {
+       "wait": 1
+      },
+      "v",
+      {
+       "wait": 2
+      },
+      "n",
+      {
+       "wait": 2
+      },
+      {
+       "chord": [
+        "alt",
+        "a"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "d",
+      {
+       "wait": 2
+      },
+      {
+       "chord": [
+        "alt",
+        "m"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "1.5",
+      {
+       "chord": [
+        "alt",
+        "x"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "5.5",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "ov_partly_no.xlsx",
+     "format": "xlsx"
+    }
+   ]
+  },
+  {
+   "steps": [
+    {
+     "op": "new_workbook"
+    },
+    {
+     "op": "set_text",
+     "range": "A1",
+     "text": [
+      [
+       "1"
+      ],
+      [
+       "2"
+      ],
+      [
+       "3"
+      ],
+      [
+       "4"
+      ],
+      [
+       "5"
+      ],
+      [
+       "6"
+      ]
+     ]
+    },
+    {
+     "op": "add_data_validation",
+     "range": "A1:A6",
+     "type": "whole",
+     "operator": "between",
+     "formula1": "1",
+     "formula2": "5"
+    },
+    {
+     "op": "add_data_validation",
+     "range": "C1:C6",
+     "type": "list",
+     "formula1": "a,b"
+    },
+    {
+     "op": "save_as",
+     "name": "ov_two_rules_base.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "press_keys",
+     "id": "ov_two_rules",
+     "select": "A6:C6",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "a",
+      {
+       "wait": 1
+      },
+      "v",
+      {
+       "wait": 1
+      },
+      "v",
+      {
+       "wait": 2
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 4
+      },
+      {
+       "chord": [
+        "alt",
+        "a"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "d",
+      {
+       "wait": 2
+      },
+      {
+       "chord": [
+        "alt",
+        "m"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "1.5",
+      {
+       "chord": [
+        "alt",
+        "x"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "5.5",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "ov_two_rules.xlsx",
+     "format": "xlsx"
+    }
+   ]
+  }
+ ]
+}

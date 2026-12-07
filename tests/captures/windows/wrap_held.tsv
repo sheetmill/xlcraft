@@ -1,0 +1,7 @@
+# capture/wrap_fit.py held-job xlcraft-20261206-123107-wrap-held (manifest_sha256 fbac271ad6d356d0f12cbc5b6898e6d6da759fe1891e3037bc870cf0ee576599); Excel 16.0.20527.20196, en-US: the cases HELD
+<cols><col min="2" max="2" width="7.85546875" bestFit="1" customWidth="1"/><col min="3" max="3" width="6.7109375" customWidth="1"/><col min="4" max="4" width="19.28515625" customWidth="1"/><col min="5" max="5" width="6.7109375" customWidth="1"/><col min="6" max="6" width="19.28515625" customWidth="1"/></cols>
+row 2: ht=120
+row 3: ht=150
+row 4: ht=120
+row 5: ht=120
+row 6: ht=45

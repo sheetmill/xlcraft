@@ -1,0 +1,12 @@
+# capture/layout_accept.py; jobs xlcraft-20261206-123046-layout-base, xlcraft-20261206-123045-layout-excel; Excel 16.0.20527.20196, en-US
+sheet_format	<sheetFormatPr defaultRowHeight="15" x14ac:dyDescent="0.25"/>
+cols	<cols><col min="6" max="6" width="0" hidden="1" customWidth="1"/><col min="10" max="10" width="11" bestFit="1" customWidth="1"/><col min="11" max="12" width="12" bestFit="1" customWidth="1"/><col min="13" max="13" width="10" bestFit="1" customWidth="1"/><col min="14" max="14" width="11.7109375" bestFit="1" customWidth="1"/><col min="15" max="15" width="13.5703125" bestFit="1" customWidth="1"/><col min="16" max="16" width="15.5703125" bestFit="1" customWidth="1"/><col min="18" max="18" width="12" bestFit="1" customWidth="1"/></cols>
+merges	<mergeCells count="2"><mergeCell ref="B8:C9"/><mergeCell ref="D8:E8"/></mergeCells>
+row 1	<row r="1" ht="26.25" x14ac:dyDescent="0.4">
+row 2	<row r="2" x14ac:dyDescent="0.25">
+row 3	<row r="3" x14ac:dyDescent="0.25">
+row 4	<row r="4" ht="75" x14ac:dyDescent="0.25">
+row 5	<row r="5" hidden="1" x14ac:dyDescent="0.25"/>
+row 6	<row r="6" hidden="1" x14ac:dyDescent="0.25"/>
+row 8	<row r="8" x14ac:dyDescent="0.25">
+row 9	<row r="9" x14ac:dyDescent="0.25">

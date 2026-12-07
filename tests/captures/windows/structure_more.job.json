@@ -1,0 +1,732 @@
+{
+ "schema": 1,
+ "job_id": "xlcraft-20261206-123058-structure-more",
+ "package": "xlcraft",
+ "purpose": "xlcraft structural edits: merges, tables, pivots, sheet names, the active sheet",
+ "requires": {
+  "edition": "Microsoft 365"
+ },
+ "workbooks": [
+  {
+   "file": "structure_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "insert",
+     "range": "Data!G1:G1",
+     "shift": "down",
+     "id": "merge_cut_down_0"
+    },
+    {
+     "op": "save_as",
+     "name": "merge_cut_down.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "structure_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "delete",
+     "range": "Data!F1:F1",
+     "shift": "left",
+     "id": "merge_cut_left_0"
+    },
+    {
+     "op": "save_as",
+     "name": "merge_cut_left.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "structure_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "insert",
+     "range": "Data!F1:G2",
+     "shift": "down",
+     "id": "merge_whole_down_0"
+    },
+    {
+     "op": "save_as",
+     "name": "merge_whole_down.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "structure_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "insert",
+     "range": "Tab!A3:A3",
+     "shift": "down",
+     "id": "table_cut_down_0"
+    },
+    {
+     "op": "save_as",
+     "name": "table_cut_down.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "structure_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "insert",
+     "range": "Tab!A3:A3",
+     "shift": "right",
+     "id": "table_cut_right_0"
+    },
+    {
+     "op": "save_as",
+     "name": "table_cut_right.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "structure_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "insert",
+     "range": "Tab!A7:B7",
+     "shift": "down",
+     "id": "table_below_down_0"
+    },
+    {
+     "op": "save_as",
+     "name": "table_below_down.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "structure_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "delete",
+     "range": "Tab!1:2",
+     "id": "table_header_rows_0"
+    },
+    {
+     "op": "save_as",
+     "name": "table_header_rows.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "structure_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "delete",
+     "range": "Tab!1:5",
+     "id": "table_whole_rows_0"
+    },
+    {
+     "op": "save_as",
+     "name": "table_whole_rows.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "structure_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "rename_sheet",
+     "sheet": "Other",
+     "name": "DATA",
+     "id": "name_case_taken_0"
+    },
+    {
+     "op": "save_as",
+     "name": "name_case_taken.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "structure_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "rename_sheet",
+     "sheet": "Other",
+     "name": "OTHER",
+     "id": "name_own_case_0"
+    },
+    {
+     "op": "save_as",
+     "name": "name_own_case.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "structure_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "rename_sheet",
+     "sheet": "Other",
+     "name": "history",
+     "id": "name_history_lower_0"
+    },
+    {
+     "op": "save_as",
+     "name": "name_history_lower.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "structure_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "rename_sheet",
+     "sheet": "Other",
+     "name": "a\\b",
+     "id": "name_backslash_0"
+    },
+    {
+     "op": "save_as",
+     "name": "name_backslash.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "structure_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "rename_sheet",
+     "sheet": "Other",
+     "name": "a/b",
+     "id": "name_slash_0"
+    },
+    {
+     "op": "save_as",
+     "name": "name_slash.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "structure_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "rename_sheet",
+     "sheet": "Other",
+     "name": "a?b",
+     "id": "name_question_0"
+    },
+    {
+     "op": "save_as",
+     "name": "name_question.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "structure_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "rename_sheet",
+     "sheet": "Other",
+     "name": "a*b",
+     "id": "name_star_0"
+    },
+    {
+     "op": "save_as",
+     "name": "name_star.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "structure_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "rename_sheet",
+     "sheet": "Other",
+     "name": "a[b",
+     "id": "name_open_bracket_0"
+    },
+    {
+     "op": "save_as",
+     "name": "name_open_bracket.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "structure_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "rename_sheet",
+     "sheet": "Other",
+     "name": "a]b",
+     "id": "name_close_bracket_0"
+    },
+    {
+     "op": "save_as",
+     "name": "name_close_bracket.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "structure_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "rename_sheet",
+     "sheet": "Other",
+     "name": "x'",
+     "id": "name_ends_quote_0"
+    },
+    {
+     "op": "save_as",
+     "name": "name_ends_quote.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "structure_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "rename_sheet",
+     "sheet": "Other",
+     "name": "x'y",
+     "id": "name_inner_quote_0"
+    },
+    {
+     "op": "save_as",
+     "name": "name_inner_quote.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "structure_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "rename_sheet",
+     "sheet": "Other",
+     "name": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+     "id": "name_31_0"
+    },
+    {
+     "op": "save_as",
+     "name": "name_31.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "structure_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "view",
+     "sheet": "Other",
+     "id": "active_middle_0"
+    },
+    {
+     "op": "delete_sheet",
+     "sheet": "Other",
+     "id": "active_middle_1"
+    },
+    {
+     "op": "save_as",
+     "name": "active_middle.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "structure_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "view",
+     "sheet": "Tab",
+     "id": "active_last_0"
+    },
+    {
+     "op": "delete_sheet",
+     "sheet": "Tab",
+     "id": "active_last_1"
+    },
+    {
+     "op": "save_as",
+     "name": "active_last.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "structure_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "sheet_visibility",
+     "sheet": "Gone",
+     "visibility": "hidden",
+     "id": "active_hidden_next_0"
+    },
+    {
+     "op": "view",
+     "sheet": "Other",
+     "id": "active_hidden_next_1"
+    },
+    {
+     "op": "delete_sheet",
+     "sheet": "Other",
+     "id": "active_hidden_next_2"
+    },
+    {
+     "op": "save_as",
+     "name": "active_hidden_next.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "structure_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "sheet_visibility",
+     "sheet": "Edge",
+     "visibility": "hidden",
+     "id": "active_hidden_before_end_0"
+    },
+    {
+     "op": "view",
+     "sheet": "Tab",
+     "id": "active_hidden_before_end_1"
+    },
+    {
+     "op": "delete_sheet",
+     "sheet": "Tab",
+     "id": "active_hidden_before_end_2"
+    },
+    {
+     "op": "save_as",
+     "name": "active_hidden_before_end.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "structure_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:B6",
+     "destination": "Other!C3",
+     "name": "P1",
+     "rows": [
+      "Item"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "pivot_base.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "structure_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:B6",
+     "destination": "Other!C3",
+     "name": "P1",
+     "rows": [
+      "Item"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "insert",
+     "range": "Other!5:5",
+     "id": "pivot_rows_through"
+    },
+    {
+     "op": "save_as",
+     "name": "pivot_rows_through.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "structure_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:B6",
+     "destination": "Other!C3",
+     "name": "P1",
+     "rows": [
+      "Item"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "insert",
+     "range": "Other!20:20",
+     "id": "pivot_rows_past"
+    },
+    {
+     "op": "save_as",
+     "name": "pivot_rows_past.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "structure_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:B6",
+     "destination": "Other!C3",
+     "name": "P1",
+     "rows": [
+      "Item"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "insert",
+     "range": "Other!D:D",
+     "id": "pivot_columns_through"
+    },
+    {
+     "op": "save_as",
+     "name": "pivot_columns_through.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  }
+ ]
+}

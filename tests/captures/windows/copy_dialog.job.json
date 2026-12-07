@@ -1,0 +1,78 @@
+{
+ "schema": 1,
+ "job_id": "xlcraft-20261206-123041-copy-dialog",
+ "package": "xlcraft",
+ "purpose": "xlcraft copy and move: ranges copied and cut, sheets copied, by both routes",
+ "requires": {
+  "edition": "Microsoft 365"
+ },
+ "workbooks": [
+  {
+   "file": "copy_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "id": "dialog_copy",
+     "sheet": "Data",
+     "select": "A1",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "page_down"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "h",
+      {
+       "wait": 0.5
+      },
+      "o",
+      {
+       "wait": 0.5
+      },
+      "m",
+      {
+       "wait": 1.5
+      },
+      {
+       "chord": [
+        "alt",
+        "c"
+       ]
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "copy_dialog.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  }
+ ]
+}

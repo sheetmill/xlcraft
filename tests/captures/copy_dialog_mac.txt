@@ -1,0 +1,10 @@
+# capture/copy_accept.py mac-dialog; Excel for Mac 16.115, base copy_base_mac.xlsx, the active sheet Other
+AXStaticText | To book: | To book:
+AXPopUpButton | To book: | copy_dialog_mac.xlsx
+AXStaticText | Before sheet: | Before sheet:
+AXCheckBox | Create a copy | 0
+AXScrollArea | missing value | missing value
+AXButton | Cancel | missing value
+AXButton | OK | missing value
+AXStaticText | Move or Copy | Move or Copy
+sheets: Other (2), Data, Other

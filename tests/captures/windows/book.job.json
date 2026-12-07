@@ -1,0 +1,69 @@
+{
+ "schema": 1,
+ "job_id": "xlcraft-20261206-123033-book-excel",
+ "package": "xlcraft",
+ "purpose": "xlcraft acceptance, excel: sheets added, moved, hidden, colored; names",
+ "requires": {
+  "edition": "Microsoft 365"
+ },
+ "workbooks": [
+  {
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "add_sheet",
+     "name": "Sheet2",
+     "after": "Sheet1"
+    },
+    {
+     "op": "add_sheet",
+     "name": "Data",
+     "before": "Sheet1"
+    },
+    {
+     "op": "move_sheet",
+     "sheet": "Three",
+     "before": "Two"
+    },
+    {
+     "op": "sheet_visibility",
+     "sheet": "Two",
+     "visibility": "hidden"
+    },
+    {
+     "op": "tab_color",
+     "sheet": "Sheet1",
+     "color": 255
+    },
+    {
+     "op": "defined_name",
+     "name": "Rate",
+     "refers_to": "=0.05"
+    },
+    {
+     "op": "defined_name",
+     "name": "Here",
+     "sheet": "Three",
+     "refers_to": "=Three!$B$2"
+    },
+    {
+     "op": "defined_name",
+     "name": "Gone",
+     "delete": true
+    },
+    {
+     "op": "view",
+     "sheet": "Sheet1"
+    },
+    {
+     "op": "save_as",
+     "name": "excel_edited.xlsx",
+     "format": "xlsx"
+    }
+   ],
+   "file": "base.xlsx"
+  }
+ ]
+}

@@ -1,0 +1,35 @@
+{
+ "schema": 1,
+ "job_id": "xlcraft-20261206-123050-new-workbook",
+ "package": "xlcraft",
+ "purpose": "xlcraft new: the workbook File > New makes, saved untouched, twice",
+ "requires": {
+  "edition": "Microsoft 365"
+ },
+ "workbooks": [
+  {
+   "steps": [
+    {
+     "op": "new_workbook"
+    },
+    {
+     "op": "save_as",
+     "name": "new_1.xlsx",
+     "format": "xlsx"
+    }
+   ]
+  },
+  {
+   "steps": [
+    {
+     "op": "new_workbook"
+    },
+    {
+     "op": "save_as",
+     "name": "new_2.xlsx",
+     "format": "xlsx"
+    }
+   ]
+  }
+ ]
+}

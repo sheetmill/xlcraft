@@ -1,0 +1,10 @@
+# capture/trailing_breaks.py mac; Excel 16.115 (16.115.26110837); 2026-12-06
+case	text	block (rows of B|C)
+none	"a"	a|old / old|old / old|old / old|old
+lf1	"a\n"	a|old / |old / old|old / old|old
+lf2	"a\n\n"	a|old / |old / |old / old|old
+crlf1	"a\r\n"	a|old / old|old / old|old / old|old
+crlf2	"a\r\n\r\n"	a|old / |old / old|old / old|old
+cr1	"a\r"	a|old / old|old / old|old / old|old
+tab_lf1	"a\tb\n"	a|b / | / old|old / old|old
+two_lf1	"a\nb\n"	a|old / b|old / |old / old|old

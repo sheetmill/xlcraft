@@ -1,0 +1,234 @@
+# capture/picture_dialog.py windows-job xlcraft-20261206-123052-picture-dialog (manifest_sha256 71dab8e3079b703eac70968698fb255c9a88a5451a26f3a7ac2c97e5815b369b); Excel 16.0.20527.20196
+# columns: case, key, value; per case its input (bytes, sha256) and cell first
+png_none	input	png_none.png 93 d13b665c23791f2e
+png_none	cell	B2
+png_none	anchor	twoCellAnchor editAs="oneCell"
+png_none	marks	from:1,0,1,0 to:1,381000,2,0
+png_none	ext	381000 190500
+png_none	cNvPr	id="3" name="Picture 2"
+png_none	media	.png 93 kept
+png_none	cstate	-
+png_72	input	png_72.png 114 fc49cf7af6a2f0f5
+png_72	cell	B6
+png_72	anchor	twoCellAnchor editAs="oneCell"
+png_72	marks	from:1,0,5,0 to:1,507936,6,63468
+png_72	ext	507936 253968
+png_72	cNvPr	id="5" name="Picture 4"
+png_72	media	.png 114 kept
+png_72	cstate	-
+png_144	input	png_144.png 114 81b3dea06e9357be
+png_144	cell	B10
+png_144	anchor	twoCellAnchor editAs="oneCell"
+png_144	marks	from:1,0,9,0 to:1,254013,9,127007
+png_144	ext	254013 127007
+png_144	cNvPr	id="7" name="Picture 6"
+png_144	media	.png 114 kept
+png_144	cstate	-
+gif	input	gif.gif 73 3aa3d76f03c6a07b
+gif	cell	B14
+gif	anchor	twoCellAnchor editAs="oneCell"
+gif	marks	from:1,0,13,0 to:1,381000,14,0
+gif	ext	381000 190500
+gif	cNvPr	id="9" name="Picture 8"
+gif	media	.gif 73 kept
+gif	cstate	-
+jpeg_72	input	jpeg_72.jpg 855 510b16da2fd5a1d3
+jpeg_72	cell	B18
+jpeg_72	anchor	twoCellAnchor editAs="oneCell"
+jpeg_72	marks	from:1,0,17,0 to:1,508000,18,63500
+jpeg_72	ext	508000 254000
+jpeg_72	cNvPr	id="11" name="Picture 10"
+jpeg_72	media	.jpg 855 kept
+jpeg_72	cstate	-
+jpeg_300	input	jpeg_300.jpg 855 e60ff1930ee9fb54
+jpeg_300	cell	B22
+jpeg_300	anchor	twoCellAnchor editAs="oneCell"
+jpeg_300	marks	from:1,0,21,0 to:1,121920,21,60960
+jpeg_300	ext	121920 60960
+jpeg_300	cNvPr	id="13" name="Picture 12"
+jpeg_300	media	.jpeg 638 1831c287f12c2767
+jpeg_300	cstate	print
+tiff_72	input	tiff_72.tiff 5832 37038489d82de1f7
+tiff_72	cell	B26
+tiff_72	anchor	twoCellAnchor editAs="oneCell"
+tiff_72	marks	from:1,0,25,0 to:1,508000,26,63500
+tiff_72	ext	508000 254000
+tiff_72	cNvPr	id="15" name="Picture 14"
+tiff_72	media	.tiff 5832 kept
+tiff_72	cstate	-
+tiff_300	input	tiff_300.tiff 5832 a1b37391070fe4b0
+tiff_300	cell	B30
+tiff_300	anchor	twoCellAnchor editAs="oneCell"
+tiff_300	marks	from:1,0,29,0 to:1,121920,29,60960
+tiff_300	ext	121920 60960
+tiff_300	cNvPr	id="17" name="Picture 16"
+tiff_300	media	.tiff 306 ffdd8e73234c970b
+tiff_300	cstate	print
+emf	input	emf.emf 132 5125bc308eb91693
+emf	cell	B34
+emf	anchor	twoCellAnchor editAs="oneCell"
+emf	marks	from:1,0,33,0 to:1,390525,34,9525
+emf	ext	390525 200025
+emf	cNvPr	id="19" name="Picture 18"
+emf	media	.emf 132 kept
+emf	cstate	-
+emf_frame2	input	emf_frame2.emf 132 62a5f9751f144e02
+emf_frame2	cell	B38
+emf_frame2	anchor	twoCellAnchor editAs="oneCell"
+emf_frame2	marks	from:1,0,37,0 to:2,161925,39,9525
+emf_frame2	ext	771525 390525
+emf_frame2	cNvPr	id="21" name="Picture 20"
+emf_frame2	media	.emf 132 kept
+emf_frame2	cstate	-
+wmf_96	input	wmf_96.wmf 80 f1ed3424aedbe96a
+wmf_96	cell	B42
+wmf_96	anchor	twoCellAnchor editAs="oneCell"
+wmf_96	marks	from:1,0,41,0 to:1,382385,41,189470
+wmf_96	ext	382385 189470
+wmf_96	cNvPr	id="23" name="Picture 22"
+wmf_96	media	.wmf 80 kept
+wmf_96	cstate	-
+wmf_72	input	wmf_72.wmf 80 298ecc67ed4b1768
+wmf_72	cell	B46
+wmf_72	anchor	twoCellAnchor editAs="oneCell"
+wmf_72	marks	from:1,0,45,0 to:1,507076,46,64873
+wmf_72	ext	507076 255373
+wmf_72	cNvPr	id="25" name="Picture 24"
+wmf_72	media	.wmf 80 kept
+wmf_72	cstate	-
+png_96	input	png_96.png 114 29ef6d98a50ac7f9
+png_96	cell	B50
+png_96	anchor	twoCellAnchor editAs="oneCell"
+png_96	marks	from:1,0,49,0 to:1,380952,49,190476
+png_96	ext	380952 190476
+png_96	cNvPr	id="27" name="Picture 26"
+png_96	media	.png 114 kept
+png_96	cstate	-
+png_100	input	png_100.png 114 c485f0039a7a5d41
+png_100	cell	B54
+png_100	anchor	twoCellAnchor editAs="oneCell"
+png_100	marks	from:1,0,53,0 to:1,365761,53,182880
+png_100	ext	365761 182880
+png_100	cNvPr	id="29" name="Picture 28"
+png_100	media	.png 114 kept
+png_100	cstate	-
+png_150	input	png_150.png 114 c7d06624f1333f7b
+png_150	cell	B58
+png_150	anchor	twoCellAnchor editAs="oneCell"
+png_150	marks	from:1,0,57,0 to:1,243820,57,121910
+png_150	ext	243820 121910
+png_150	cNvPr	id="31" name="Picture 30"
+png_150	media	.png 114 kept
+png_150	cstate	-
+png_300	input	png_300.png 114 4022e3ad915c9188
+png_300	cell	B62
+png_300	anchor	twoCellAnchor editAs="oneCell"
+png_300	marks	from:1,0,61,0 to:1,121920,61,60960
+png_300	ext	121920 60960
+png_300	cNvPr	id="33" name="Picture 32"
+png_300	media	.png 114 kept
+png_300	cstate	print
+jpeg_150	input	jpeg_150.jpg 855 a08dc13fd3e28d0a
+jpeg_150	cell	B66
+jpeg_150	anchor	twoCellAnchor editAs="oneCell"
+jpeg_150	marks	from:1,0,65,0 to:1,243840,65,121920
+jpeg_150	ext	243840 121920
+jpeg_150	cNvPr	id="35" name="Picture 34"
+jpeg_150	media	.jpg 855 kept
+jpeg_150	cstate	-
+jpeg_220	input	jpeg_220.jpg 855 0467cb59a955a1b1
+jpeg_220	cell	B70
+jpeg_220	anchor	twoCellAnchor editAs="oneCell"
+jpeg_220	marks	from:1,0,69,0 to:1,166255,69,83127
+jpeg_220	ext	166255 83127
+jpeg_220	cNvPr	id="37" name="Picture 36"
+jpeg_220	media	.jpg 855 kept
+jpeg_220	cstate	-
+emf_512	input	emf_512.emf 132 d8d1118dfa3b2bff
+emf_512	cell	B74
+emf_512	anchor	twoCellAnchor editAs="oneCell"
+emf_512	marks	from:1,0,73,0 to:9,9525,92,47625
+emf_512	ext	4886325 3667125
+emf_512	cNvPr	id="39" name="Picture 38"
+emf_512	media	.emf 132 kept
+emf_512	cstate	-
+jpeg_jfif_dpi150	input	jpeg_jfif_dpi150.jpg 667 4f64e970ba76d652
+jpeg_jfif_dpi150	cell	B78
+jpeg_jfif_dpi150	anchor	twoCellAnchor editAs="oneCell"
+jpeg_jfif_dpi150	marks	from:1,0,77,0 to:1,243840,77,121920
+jpeg_jfif_dpi150	ext	243840 121920
+jpeg_jfif_dpi150	cNvPr	id="41" name="Picture 40"
+jpeg_jfif_dpi150	media	.jpg 667 kept
+jpeg_jfif_dpi150	cstate	-
+jpeg_jfif_units0_150	input	jpeg_jfif_units0_150.jpg 667 dfa942912d5b72e8
+jpeg_jfif_units0_150	cell	B82
+jpeg_jfif_units0_150	anchor	twoCellAnchor editAs="oneCell"
+jpeg_jfif_units0_150	marks	from:1,0,81,0 to:1,381000,82,0
+jpeg_jfif_units0_150	ext	381000 190500
+jpeg_jfif_units0_150	cNvPr	id="43" name="Picture 42"
+jpeg_jfif_units0_150	media	.jpg 667 kept
+jpeg_jfif_units0_150	cstate	-
+jpeg_exif150_jfif72	input	jpeg_exif150_jfif72.jpg 797 125b5c704d954977
+jpeg_exif150_jfif72	cell	B86
+jpeg_exif150_jfif72	anchor	twoCellAnchor editAs="oneCell"
+jpeg_exif150_jfif72	marks	from:1,0,85,0 to:1,243840,85,121920
+jpeg_exif150_jfif72	ext	243840 121920
+jpeg_exif150_jfif72	cNvPr	id="45" name="Picture 44"
+jpeg_exif150_jfif72	media	.jpg 797 kept
+jpeg_exif150_jfif72	cstate	-
+jpeg_8bim150_jfif72	input	jpeg_8bim150_jfif72.jpg 725 16a265105b3da2d1
+jpeg_8bim150_jfif72	cell	B90
+jpeg_8bim150_jfif72	anchor	twoCellAnchor editAs="oneCell"
+jpeg_8bim150_jfif72	marks	from:1,0,89,0 to:1,508000,90,63500
+jpeg_8bim150_jfif72	ext	508000 254000
+jpeg_8bim150_jfif72	cNvPr	id="47" name="Picture 46"
+jpeg_8bim150_jfif72	media	.jpg 725 kept
+jpeg_8bim150_jfif72	cstate	-
+jpeg_plain	input	jpeg_plain.jpg 667 742848b5334c7573
+jpeg_plain	cell	B94
+jpeg_plain	anchor	twoCellAnchor editAs="oneCell"
+jpeg_plain	marks	from:1,0,93,0 to:1,381000,94,0
+jpeg_plain	ext	381000 190500
+jpeg_plain	cNvPr	id="49" name="Picture 48"
+jpeg_plain	media	.jpg 667 kept
+jpeg_plain	cstate	-
+wmf_1440	input	wmf_1440.wmf 80 8896b0839db76560
+wmf_1440	cell	B98
+wmf_1440	anchor	twoCellAnchor editAs="oneCell"
+wmf_1440	marks	from:1,0,97,0 to:1,382385,97,189470
+wmf_1440	ext	382385 189470
+wmf_1440	cNvPr	id="51" name="Picture 50"
+wmf_1440	media	.wmf 80 kept
+wmf_1440	cstate	-
+wmf_96_big	input	wmf_96_big.wmf 80 cc269da4ce6e7b01
+wmf_96_big	cell	B102
+wmf_96_big	anchor	twoCellAnchor editAs="oneCell"
+wmf_96_big	marks	from:1,0,101,0 to:7,157942,110,188441
+wmf_96_big	ext	3815542 1902941
+wmf_96_big	cNvPr	id="53" name="Picture 52"
+wmf_96_big	media	.wmf 80 kept
+wmf_96_big	cstate	-
+wmf_window2x	input	wmf_window2x.wmf 80 12daee3e44be7ccc
+wmf_window2x	cell	B106
+wmf_window2x	anchor	twoCellAnchor editAs="oneCell"
+wmf_window2x	marks	from:1,0,105,0 to:1,382385,105,189470
+wmf_window2x	ext	382385 189470
+wmf_window2x	cNvPr	id="55" name="Picture 54"
+wmf_window2x	media	.wmf 80 kept
+wmf_window2x	cstate	-
+wmf_odd	input	wmf_odd.wmf 80 788739bbac9a6aa1
+wmf_odd	cell	B110
+wmf_odd	anchor	twoCellAnchor editAs="oneCell"
+wmf_odd	marks	from:1,0,109,0 to:1,349135,110,31922
+wmf_odd	ext	349135 222422
+wmf_odd	cNvPr	id="57" name="Picture 56"
+wmf_odd	media	.wmf 80 kept
+wmf_odd	cstate	-
+wmf_plain	input	wmf_plain.wmf 58 492a9cc51cf1f19c
+wmf_plain	cell	B114
+wmf_plain	anchor	twoCellAnchor editAs="oneCell"
+wmf_plain	marks	from:1,0,113,0 to:1,332509,113,164757
+wmf_plain	ext	332509 164757
+wmf_plain	cNvPr	id="59" name="Picture 58"
+wmf_plain	media	.wmf 58 kept
+wmf_plain	cstate	-

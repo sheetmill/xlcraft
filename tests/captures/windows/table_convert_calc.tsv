@@ -1,0 +1,70 @@
+# capture/table_convert_calc.py job xlcraft-20261206-123247-table-convert-calc (manifest_sha256 992dda927b0e1e8b9fde7a6d708590755bbab00d113f586dd8c976b2e265c4ff); Excel 16.0.20527.20196; steps not ok: 
+number	tables 0
+number	dxfs <dxfs count="0"/>
+number	cell A1		'Item'	General
+number	cell B1		'Qty'	General
+number	cell C1		'Price'	General
+number	cell D1		'Total'	General
+number	cell F1	=SUM(Data!$D$2:$D$5)	45.0	General
+number	cell A2		'a'	General
+number	cell B2		1.0	General
+number	cell C2		2.5	General
+number	cell D2	=Data!$B2*Data!$C2	2.5	0.00
+number	cell A3		'b'	General
+number	cell B3		2.0	General
+number	cell C3		3.5	General
+number	cell D3	=Data!$B3*Data!$C3	7.0	0.00
+number	cell A4		'c'	General
+number	cell B4		3.0	General
+number	cell C4		4.5	General
+number	cell D4	=Data!$B4*Data!$C4	13.5	0.00
+number	cell A5		'd'	General
+number	cell B5		4.0	General
+number	cell C5		5.5	General
+number	cell D5	=Data!$B5*Data!$C5	22.0	0.00
+general	tables 0
+general	dxfs <dxfs count="0"/>
+general	cell A1		'Item'	General
+general	cell B1		'Qty'	General
+general	cell C1		'Price'	General
+general	cell D1		'Total'	General
+general	cell F1	=SUM(Data!$D$2:$D$5)	45.0	General
+general	cell A2		'a'	General
+general	cell B2		1.0	General
+general	cell C2		2.5	General
+general	cell D2	=Data!$B2*Data!$C2	2.5	General
+general	cell A3		'b'	General
+general	cell B3		2.0	General
+general	cell C3		3.5	General
+general	cell D3	=Data!$B3*Data!$C3	7.0	General
+general	cell A4		'c'	General
+general	cell B4		3.0	General
+general	cell C4		4.5	General
+general	cell D4	=Data!$B4*Data!$C4	13.5	General
+general	cell A5		'd'	General
+general	cell B5		4.0	General
+general	cell C5		5.5	General
+general	cell D5	=Data!$B5*Data!$C5	22.0	General
+own	tables 0
+own	dxfs <dxfs count="0"/>
+own	cell A1		'Item'	General
+own	cell B1		'Qty'	General
+own	cell C1		'Price'	General
+own	cell D1		'Total'	General
+own	cell F1	=SUM(Data!$D$2:$D$5)	45.0	General
+own	cell A2		'a'	General
+own	cell B2		1.0	General
+own	cell C2		2.5	General
+own	cell D2	=Data!$B2*Data!$C2	2.5	0.00
+own	cell A3		'b'	General
+own	cell B3		2.0	General
+own	cell C3		3.5	General
+own	cell D3	=Data!$B3*Data!$C3	7.0	0.00
+own	cell A4		'c'	General
+own	cell B4		3.0	General
+own	cell C4		4.5	General
+own	cell D4	=Data!$B4*Data!$C4	13.5	General
+own	cell A5		'd'	General
+own	cell B5		4.0	General
+own	cell C5		5.5	General
+own	cell D5	=Data!$B5*Data!$C5	22.0	0.00

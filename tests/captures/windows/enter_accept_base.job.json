@@ -1,0 +1,296 @@
+{
+ "schema": 1,
+ "job_id": "xlcraft-20261206-123044-enter-base",
+ "package": "xlcraft",
+ "purpose": "xlcraft acceptance, base: texts typed and pasted, compared with xlcraft's",
+ "requires": {
+  "edition": "Microsoft 365"
+ },
+ "workbooks": [
+  {
+   "steps": [
+    {
+     "op": "new_workbook"
+    },
+    {
+     "op": "format",
+     "range": "D1:D2",
+     "number_format": "0.00"
+    },
+    {
+     "op": "format",
+     "range": "D3:D4",
+     "number_format": "0%"
+    },
+    {
+     "op": "format",
+     "range": "D5:D7",
+     "number_format": "@"
+    },
+    {
+     "op": "format",
+     "range": "D8",
+     "number_format": "m/d/yyyy"
+    },
+    {
+     "op": "format",
+     "range": "F17",
+     "number_format": "0%"
+    },
+    {
+     "op": "format",
+     "range": "J5",
+     "number_format": "#,##0.00"
+    },
+    {
+     "op": "set_text",
+     "range": "B20",
+     "text": [
+      [
+       "keep"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "B21",
+     "text": [
+      [
+       "keep"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "B22",
+     "text": [
+      [
+       "keep"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "D7",
+     "text": [
+      [
+       "'p"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "D9",
+     "text": [
+      [
+       "'abc"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "F1",
+     "text": [
+      [
+       "old"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "G1",
+     "text": [
+      [
+       "old"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "H1",
+     "text": [
+      [
+       "old"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "F2",
+     "text": [
+      [
+       "old"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "G2",
+     "text": [
+      [
+       "old"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "H2",
+     "text": [
+      [
+       "old"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "F5",
+     "text": [
+      [
+       "old"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "F13",
+     "text": [
+      [
+       "'abc"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "F15",
+     "text": [
+      [
+       "old"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "G15",
+     "text": [
+      [
+       "old"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "H15",
+     "text": [
+      [
+       "old"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "F20",
+     "text": [
+      [
+       "keep"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "J1",
+     "text": [
+      [
+       "a,b"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "K1",
+     "text": [
+      [
+       "say \"hi\""
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "J2",
+     "text": [
+      [
+       "a,\"b\""
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "K2",
+     "text": [
+      [
+       "x\ny"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "J3",
+     "text": [
+      [
+       "a\tb"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "K3",
+     "text": [
+      [
+       " lead"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "J4",
+     "text": [
+      [
+       "\"q\""
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "K4",
+     "text": [
+      [
+       "\u20ac5 \u65e5\u672c"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "J5",
+     "text": [
+      [
+       "1234.5"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "K6",
+     "text": [
+      [
+       "last"
+      ]
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "base.xlsx",
+     "format": "xlsx"
+    }
+   ]
+  }
+ ]
+}

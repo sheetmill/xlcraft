@@ -1,0 +1,46 @@
+# capture/cf_dv_mac.py mac; Excel for Mac 16.115, the New Formatting Rule and Data Validation dialogs
+cf_color_scale_2	conditionalFormatting	<conditionalFormatting sqref="A1:A6"><cfRule type="colorScale" priority="1"><colorScale><cfvo type="min"/><cfvo type="max"/><color rgb="FFFF7128"/><color rgb="FFFFEF9C"/></colorScale></cfRule></conditionalFormatting>
+cf_color_scale_2	dxfs	<dxfs count="0"/>
+cf_color_scale_3	conditionalFormatting	<conditionalFormatting sqref="A1:A6"><cfRule type="colorScale" priority="1"><colorScale><cfvo type="min"/><cfvo type="percentile" val="50"/><cfvo type="max"/><color rgb="FFFF7128"/><color rgb="FFFFEB84"/><color rgb="FFFFEF9C"/></colorScale></cfRule></conditionalFormatting>
+cf_color_scale_3	dxfs	<dxfs count="0"/>
+cf_data_bar	conditionalFormatting	<conditionalFormatting sqref="A1:A6"><cfRule type="dataBar" priority="1"><dataBar><cfvo type="min"/><cfvo type="max"/><color rgb="FF638EC6"/></dataBar><extLst><ext uri="{B025F937-C7B1-47D3-B67F-A62EFF666E3E}" xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main"><x14:id>{20C867DA-6A8A-9442-9660-75F42EDEA60C}</x14:id></ext></extLst></cfRule></conditionalFormatting>
+cf_data_bar	x14	<x14:conditionalFormattings><x14:conditionalFormatting xmlns:xm="http://schemas.microsoft.com/office/excel/2006/main"><x14:cfRule type="dataBar" id="{20C867DA-6A8A-9442-9660-75F42EDEA60C}"><x14:dataBar minLength="0" maxLength="100" gradient="0"><x14:cfvo type="autoMin"/><x14:cfvo type="autoMax"/><x14:negativeFillColor rgb="FFFF0000"/><x14:axisColor rgb="FF000000"/></x14:dataBar></x14:cfRule><xm:sqref>A1:A6</xm:sqref></x14:conditionalFormatting></x14:conditionalFormattings>
+cf_data_bar	dxfs	<dxfs count="0"/>
+cf_icon_set	conditionalFormatting	<conditionalFormatting sqref="A1:A6"><cfRule type="iconSet" priority="1"><iconSet><cfvo type="percent" val="0"/><cfvo type="percent" val="33"/><cfvo type="percent" val="67"/></iconSet></cfRule></conditionalFormatting>
+cf_icon_set	dxfs	<dxfs count="0"/>
+cf_top10	conditionalFormatting	<conditionalFormatting sqref="A1:A6"><cfRule type="top10" dxfId="0" priority="1" rank="10"/></conditionalFormatting>
+cf_top10	dxfs	<dxfs count="1"><dxf><font><color rgb="FF9C0006"/></font><fill><patternFill><bgColor rgb="FFFFC7CE"/></patternFill></fill></dxf></dxfs>
+cf_above_average	conditionalFormatting	<conditionalFormatting sqref="A1:A6"><cfRule type="aboveAverage" dxfId="0" priority="1"/></conditionalFormatting>
+cf_above_average	dxfs	<dxfs count="1"><dxf><font><color rgb="FF9C0006"/></font><fill><patternFill><bgColor rgb="FFFFC7CE"/></patternFill></fill></dxf></dxfs>
+cf_duplicate	conditionalFormatting	<conditionalFormatting sqref="A1:A6"><cfRule type="duplicateValues" dxfId="0" priority="1"/></conditionalFormatting>
+cf_duplicate	dxfs	<dxfs count="1"><dxf><font><color rgb="FF9C0006"/></font><fill><patternFill><bgColor rgb="FFFFC7CE"/></patternFill></fill></dxf></dxfs>
+cf_formula	conditionalFormatting	<conditionalFormatting sqref="A1:A6"><cfRule type="expression" dxfId="0" priority="1"><formula>A1&gt;3</formula></cfRule></conditionalFormatting>
+cf_formula	dxfs	<dxfs count="1"><dxf><font><color rgb="FF9C0006"/></font><fill><patternFill><bgColor rgb="FFFFC7CE"/></patternFill></fill></dxf></dxfs>
+cf_cell_between	conditionalFormatting	<conditionalFormatting sqref="A1:A6"><cfRule type="cellIs" dxfId="0" priority="1" operator="between"><formula>2</formula><formula>4</formula></cfRule></conditionalFormatting>
+cf_cell_between	dxfs	<dxfs count="1"><dxf><font><color rgb="FF9C0006"/></font><fill><patternFill><bgColor rgb="FFFFC7CE"/></patternFill></fill></dxf></dxfs>
+cf_text	conditionalFormatting	<conditionalFormatting sqref="A1:A6"><cfRule type="containsText" dxfId="0" priority="1" operator="containsText" text="abc"><formula>NOT(ISERROR(SEARCH("abc",A1)))</formula></cfRule></conditionalFormatting>
+cf_text	dxfs	<dxfs count="1"><dxf><font><color rgb="FF9C0006"/></font><fill><patternFill><bgColor rgb="FFFFC7CE"/></patternFill></fill></dxf></dxfs>
+cf_dates	conditionalFormatting	<conditionalFormatting sqref="A1:A6"><cfRule type="timePeriod" dxfId="0" priority="1" timePeriod="yesterday"><formula>FLOOR(A1,1)=TODAY()-1</formula></cfRule></conditionalFormatting>
+cf_dates	dxfs	<dxfs count="1"><dxf><font><color rgb="FF9C0006"/></font><fill><patternFill><bgColor rgb="FFFFC7CE"/></patternFill></fill></dxf></dxfs>
+cf_blanks	conditionalFormatting	<conditionalFormatting sqref="A1:A6"><cfRule type="containsBlanks" dxfId="0" priority="1"><formula>LEN(TRIM(A1))=0</formula></cfRule></conditionalFormatting>
+cf_blanks	dxfs	<dxfs count="1"><dxf><font><color rgb="FF9C0006"/></font><fill><patternFill><bgColor rgb="FFFFC7CE"/></patternFill></fill></dxf></dxfs>
+cf_no_blanks	conditionalFormatting	<conditionalFormatting sqref="A1:A6"><cfRule type="notContainsBlanks" dxfId="0" priority="1"><formula>LEN(TRIM(A1))&gt;0</formula></cfRule></conditionalFormatting>
+cf_no_blanks	dxfs	<dxfs count="1"><dxf><font><color rgb="FF9C0006"/></font><fill><patternFill><bgColor rgb="FFFFC7CE"/></patternFill></fill></dxf></dxfs>
+cf_errors	conditionalFormatting	<conditionalFormatting sqref="A1:A6"><cfRule type="containsErrors" dxfId="0" priority="1"><formula>ISERROR(A1)</formula></cfRule></conditionalFormatting>
+cf_errors	dxfs	<dxfs count="1"><dxf><font><color rgb="FF9C0006"/></font><fill><patternFill><bgColor rgb="FFFFC7CE"/></patternFill></fill></dxf></dxfs>
+cf_no_errors	conditionalFormatting	<conditionalFormatting sqref="A1:A6"><cfRule type="notContainsErrors" dxfId="0" priority="1"><formula>NOT(ISERROR(A1))</formula></cfRule></conditionalFormatting>
+cf_no_errors	dxfs	<dxfs count="1"><dxf><font><color rgb="FF9C0006"/></font><fill><patternFill><bgColor rgb="FFFFC7CE"/></patternFill></fill></dxf></dxfs>
+dv_whole	dataValidations	<dataValidations count="1"><dataValidation type="whole" allowBlank="1" showInputMessage="1" showErrorMessage="1" sqref="A1:A6" xr:uid="{CD29E866-5638-3C42-8A8B-416AFB557D64}"><formula1>1</formula1><formula2>5</formula2></dataValidation></dataValidations>
+dv_whole	dxfs	<dxfs count="0"/>
+dv_decimal	dataValidations	<dataValidations count="1"><dataValidation type="decimal" allowBlank="1" showInputMessage="1" showErrorMessage="1" sqref="A1:A6" xr:uid="{E5911EF1-4EB0-834C-810A-9F24014E780C}"><formula1>1.5</formula1><formula2>5.5</formula2></dataValidation></dataValidations>
+dv_decimal	dxfs	<dxfs count="0"/>
+dv_list	dataValidations	<dataValidations count="1"><dataValidation type="list" allowBlank="1" showInputMessage="1" showErrorMessage="1" sqref="A1:A6" xr:uid="{068BDEEC-4FD3-3949-9D98-3DA391F286E7}"><formula1>"a,b,c"</formula1></dataValidation></dataValidations>
+dv_list	dxfs	<dxfs count="0"/>
+dv_date	dataValidations	<dataValidations count="1"><dataValidation type="date" allowBlank="1" showInputMessage="1" showErrorMessage="1" sqref="A1:A6" xr:uid="{9D21F42E-8B5B-A14C-BFE6-48A592441EC7}"><formula1>46023</formula1><formula2>46387</formula2></dataValidation></dataValidations>
+dv_date	dxfs	<dxfs count="0"/>
+dv_time	dataValidations	<dataValidations count="1"><dataValidation type="time" allowBlank="1" showInputMessage="1" showErrorMessage="1" sqref="A1:A6" xr:uid="{3A2E0D36-92D7-CB4D-BD05-AF1B1AF71C02}"><formula1>0.375</formula1><formula2>0.708333333333333</formula2></dataValidation></dataValidations>
+dv_time	dxfs	<dxfs count="0"/>
+dv_text_length	dataValidations	<dataValidations count="1"><dataValidation type="textLength" allowBlank="1" showInputMessage="1" showErrorMessage="1" sqref="A1:A6" xr:uid="{B2BED5D5-E5B3-104B-80B3-CF1DECD0A289}"><formula1>1</formula1><formula2>10</formula2></dataValidation></dataValidations>
+dv_text_length	dxfs	<dxfs count="0"/>
+dv_custom	dataValidations	<dataValidations count="1"><dataValidation type="custom" allowBlank="1" showInputMessage="1" showErrorMessage="1" sqref="A1:A6" xr:uid="{5D9761AE-A6F3-6847-A05E-EAA073D576AC}"><formula1>A1&gt;0</formula1></dataValidation></dataValidations>
+dv_custom	dxfs	<dxfs count="0"/>

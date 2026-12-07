@@ -1,0 +1,560 @@
+"""Structural edits: rows and columns inserted or deleted, cells shifted, sheets renamed or deleted.
+
+Every part an edit changes is changed through ``xlrecalc.structure`` (formulas, cells, merges,
+conditional formats, validation, tables, notes, drawings' anchors, charts' series, pivot tables
+and caches, a sheet's own places, defined names) and written through ``xlio.edit``'s part layer.
+A part whose places the edit would have to move and that neither moves yet (slicers, custom
+views, ...) refuses the edit with an ``UnsupportedError`` before anything
+changes: nothing is left in place silently.
+"""
+
+from __future__ import annotations
+
+import io
+import re
+import zipfile
+from collections.abc import Iterable
+from dataclasses import dataclass
+
+import xlio
+from xlrecalc import structure
+
+from xlcraft._errors import RefusedError, UnsupportedError
+from xlcraft._refs import area
+
+# A sheet's relationships, by the last segment of their type, for an edit of its rows or columns.
+# Kept: nothing in them depends on a cell's place. Tables move (``edit_table``).
+_KEPT = {"printerSettings", "hyperlink", "image", "package", "oleObject"}
+# A form control's properties: its links move (``edit_control_properties``) on every sheet.
+_CONTROLS = {"ctrlProp"}
+# Moved with the sheet's notes (``edit_notes``, ``edit_note_shapes``, ``edit_threaded_comments``).
+_NOTES = {"comments", "vmlDrawing", "threadedComment"}
+# Moved by xlrecalc's calls for them: the drawing (edit_drawing) and pivot tables
+# (edit_pivot_table) of the edited sheet.
+_MOVED = {"drawing", "pivotTable"}
+# Refused by copies and moves, which do not move them yet.
+_LATER = {
+    "drawing": "structure.drawing",
+    "pivotTable": "structure.pivot_table",
+}
+_CHART = re.compile(r"xl/charts/chart\d*\.xml")
+_PIVOT_CACHE = re.compile(r"xl/pivotCache/pivotCacheDefinition\d*\.xml")
+# Parts anywhere in the package that may name a sheet, and must change when that sheet's rows or
+# columns move, or when it is renamed or deleted. Charts and pivot caches are moved
+# (edit_chart, edit_pivot_cache) and not listed here.
+_NAMING = [
+    (re.compile(r"xl/charts/chartEx\d*\.xml"), "structure.chart"),
+    (re.compile(r"xl/slicerCaches/.*\.xml"), "structure.slicer"),
+    (re.compile(r"xl/timelineCaches/.*\.xml"), "structure.timeline"),
+    (re.compile(r"xl/queryTables/.*\.xml"), "structure.query_table"),
+    (re.compile(r"xl/connections\.xml"), "structure.connection"),
+    (re.compile(r"xl/xmlMaps\.xml|xl/tables/tableSingleCells\d*\.xml"), "structure.xml_map"),
+]
+# Elements of a sheet that hold places.
+_PLACES = [
+    (re.compile(rb"<(?:\w+:)?autoFilter\b"), "structure.auto_filter"),
+    (re.compile(rb"<(?:\w+:)?sortState\b"), "structure.sort_state"),
+    (re.compile(rb"<(?:\w+:)?(?:rowBreaks|colBreaks)\b"), "structure.page_breaks"),
+    (re.compile(rb"<(?:\w+:)?sparklineGroups\b"), "structure.sparklines"),
+    (re.compile(rb"<(?:\w+:)?ignoredErrors\b"), "structure.ignored_errors"),
+    (re.compile(rb"<(?:\w+:)?protectedRanges\b"), "structure.protected_ranges"),
+    (re.compile(rb"<(?:\w+:)?scenarios\b"), "structure.scenarios"),
+    (re.compile(rb"<(?:\w+:)?dataConsolidate\b"), "structure.data_consolidate"),
+    (re.compile(rb"<(?:\w+:)?cellWatches\b"), "structure.cell_watches"),
+    (re.compile(rb"<(?:\w+:)?customSheetViews\b"), "structure.custom_views"),
+    (re.compile(rb"<(?:\w+:)?oleObjects\b"), "structure.ole_objects"),
+    (re.compile(rb"<(?:\w+:)?controls\b"), "structure.controls"),
+    (re.compile(rb"<(?:\w+:)?webPublishItems\b"), "structure.web_publish"),
+]
+# Elements of the edited sheet that hold places xlrecalc's edit_sheet does not move yet; the rest
+# of the list above it moves (captures structure_sheet, structure_ranges, structure_extras,
+# structure_sort in xlrecalc; structure_objects here).
+_SHEET_PLACES = [
+    (pattern, code)
+    for pattern, code in _PLACES
+    if code
+    in (
+        "structure.sort_state",  # not exercised by structure_objects (Excel drops its sort)
+        "structure.web_publish",  # not in structure_objects
+        "structure.data_consolidate",
+        "structure.custom_views",
+    )
+]
+# What a move of cells refuses on its sheet and in the controls' links, which xlrecalc's capture
+# of OLE objects and controls (structure_controls) does not cover for copies and moves.
+_CONTROL_PARTS = re.compile(r"xl/ctrlProps/.*\.xml")
+_CONTROL_PLACES = [
+    (pattern, code)
+    for pattern, code in _PLACES
+    if code in ("structure.ole_objects", "structure.controls")
+]
+# What a deleted sheet's own parts may be, to be removed with it.
+_REMOVABLE = {
+    "table",
+    "printerSettings",
+    "hyperlink",
+    "image",
+    "comments",
+    "vmlDrawing",
+    "threadedComment",
+    "drawing",
+    "chart",
+    "chartUserShapes",
+    "chartStyle",
+    "chartColorStyle",
+}
+
+
+@dataclass(frozen=True, slots=True)
+class Lines:
+    """Where a row or column edit moves a cell: ``count`` signed (negative: deleted)."""
+
+    rows: bool
+    at: int
+    count: int
+    span: tuple[int, int] | None = None
+
+    def line(self, n: int) -> int | None:
+        """A row (or column) number after the edit; ``None``: deleted."""
+        if self.count > 0:
+            return n + self.count if n >= self.at else n
+        gone = -self.count
+        if self.at <= n < self.at + gone:
+            return None
+        return n - gone if n >= self.at + gone else n
+
+    def cell(self, row: int, column: int) -> tuple[int, int] | None:
+        """A cell's place after the edit; ``None``: deleted."""
+        along, across = (row, column) if self.rows else (column, row)
+        if self.span is not None and not self.span[0] <= across <= self.span[1]:
+            return row, column
+        moved = self.line(along)
+        if moved is None:
+            return None
+        return (moved, column) if self.rows else (row, moved)
+
+    @property
+    def whole(self) -> bool:
+        return self.span is None
+
+
+def _kind(rel_type: str) -> str:
+    return rel_type.rsplit("/", 1)[-1]
+
+
+def _mentions(data: bytes, name: str) -> bool:
+    """Whether a part's text may name sheet ``name`` (a false yes only refuses an edit)."""
+    text = data.decode("utf-8", "replace").casefold()
+    forms = {name, name.replace("&", "&amp;"), name.replace("'", "''"), name.replace("'", "&apos;")}
+    return any(form.casefold() in text for form in forms)
+
+
+class Plan:
+    """A structural edit on the package as it stands, checked and then applied."""
+
+    def __init__(self, package: xlio.edit.Package, data: bytes) -> None:
+        self._pkg = package
+        with zipfile.ZipFile(io.BytesIO(data)) as z:
+            self.names = z.namelist()
+        self.sheets = {name: package.sheet(name).part for name in package.sheet_names}
+
+    def rels(self, part: str) -> list[tuple[str, str, str, bool]]:
+        folder, _, base = part.rpartition("/")
+        name = f"{folder}/_rels/{base}.rels" if folder else f"_rels/{base}.rels"
+        return self._pkg.relationships(part) if name in self.names else []
+
+    def tables(self, sheet: str) -> list[tuple[str, bytes]]:
+        return [
+            (target, self._pkg.read(target))
+            for _, kind, target, external in self.rels(self.sheets[sheet])
+            if not external and _kind(kind) == "table"
+        ]
+
+    def pivots(self, sheet: str) -> list[bytes]:
+        return [
+            self._pkg.read(target)
+            for _, kind, target, external in self.rels(self.sheets[sheet])
+            if not external and _kind(kind) == "pivotTable"
+        ]
+
+    def unsupported(self, code: str, sheet: str, what: str) -> UnsupportedError:
+        return UnsupportedError(
+            code, f"{what}, which xlcraft does not move yet: nothing was changed", sheet=sheet
+        )
+
+    def check_naming(self, sheet: str, why: str) -> None:
+        """Refuse when a part that may name ``sheet`` would have to change."""
+        for part in self.names:
+            for pattern, code in _NAMING:
+                if pattern.fullmatch(part) and _mentions(self._pkg.read(part), sheet):
+                    raise self.unsupported(code, sheet, f"{why} would change {part}")
+
+    def check_lines(self, sheet: str, edit: structure.Edit) -> None:
+        """Excel's refusals, then the parts a row or column edit of ``sheet`` cannot move yet."""
+        part = self.sheets[sheet]
+        xml = self._pkg.read(part)
+        tables = [data for _, data in self.tables(sheet)]
+        reason = structure.refusal(edit, xml, tables, self.pivots(sheet))
+        if reason is not None:
+            raise RefusedError(reason.code, f"Excel makes no such edit: {reason}", sheet=sheet)
+        for _, kind, target, external in self.rels(part):
+            k = _kind(kind)
+            if external or k in (_KEPT | _NOTES | _MOVED | _CONTROLS) or k == "table":
+                continue
+            raise self.unsupported(f"structure.{k}", sheet, f"the edit would move {target}")
+        for table, _ in self.tables(sheet):
+            for _, kind, sub, external in self.rels(table):
+                if not external:
+                    raise self.unsupported(
+                        f"structure.{_kind(kind)}", sheet, f"the edit would move {sub}"
+                    )
+        for pattern, code in _SHEET_PLACES:
+            if pattern.search(xml):
+                raise self.unsupported(code, sheet, "the edit would move places on the sheet")
+        self.check_naming(sheet, "the edit")
+
+    def made(
+        self, edit: structure.Edit, tables_of: str | None, *, deleting: bool = False
+    ) -> tuple[structure.Edit, dict[str, str | None], list[tuple[str, bytes, bytes | None]]]:
+        """The edit as Excel makes it, the cells it sets, and the edited sheet's tables moved.
+
+        A table the edit removes comes with ``None``.
+        """
+        tables = self.tables(tables_of) if tables_of is not None else []
+        made, cells = structure.effective_edit(edit, [data for _, data in tables])
+        moved = []
+        if tables_of is not None and not deleting:
+            for target, data in tables:
+                moved.append((target, data, structure.edit_table(data, made)))
+        return made, cells, moved
+
+    def apply(
+        self,
+        made: structure.Edit,
+        cells: dict[str, str | None],
+        tables: list[tuple[str, bytes, bytes | None]],
+        *,
+        edited: str | None,
+        deleted: str | None = None,
+        made_lines: bool = False,
+        platform: object = None,
+    ) -> None:
+        """Make the edit on every part it changes, in xlrecalc's documented order.
+
+        Every worksheet, the edited sheet's tables, drawing and pivot tables, every sheet's
+        legacy drawing and form controls' properties, every chart and pivot cache, and the
+        workbook part.
+        """
+        sizes = None
+        if edited is not None and made_lines:
+            sizes = self._sizes(edited, platform)
+            self._move_objects(edited, made, sizes)
+        for name, part in self.sheets.items():
+            if name == deleted:
+                continue  # its part goes
+            here = name == edited
+            old = self._pkg.read(part)
+            new = structure.edit_sheet(
+                old, made, sheet=name, edited=here, cells=cells if here else None,
+                sizes=sizes if here else None,
+            )  # fmt: skip
+            if new != old:
+                self._pkg.set(part, new)
+        for target, old_table, new_table in tables:
+            if new_table is None:
+                self._pkg.remove(target)  # with the sheet's <tablePart> for it
+            elif new_table != old_table:
+                self._pkg.set(target, new_table)
+        for name in self.sheets:
+            if name == deleted:
+                continue
+            here = name == edited
+            self._move_notes(name, made, notes=here and made_lines, sizes=sizes if here else None)
+        for part in self.names:
+            if _CHART.fullmatch(part):
+                change_part = structure.edit_chart
+            elif _PIVOT_CACHE.fullmatch(part):
+                change_part = structure.edit_pivot_cache
+            else:
+                continue
+            if not self._pkg.exists(part):
+                continue  # a deleted sheet's
+            old_part = self._pkg.read(part)
+            new_part = change_part(old_part, made)
+            if new_part != old_part:
+                self._pkg.set(part, new_part)
+        workbook = self._pkg.workbook_part
+        old = self._pkg.read(workbook)
+        new = structure.edit_workbook(old, made)
+        if new != old:
+            self._pkg.set(workbook, new)
+
+    def _sizes(self, sheet: str, platform: object) -> structure.Sizes:
+        """The sheet's row and column sizes before the edit, on ``platform``, to lay out anchors."""
+        styles = next(
+            (t for _, k, t, ext in self.rels(self._pkg.workbook_part)
+             if not ext and _kind(k) == "styles"),
+            None,
+        )  # fmt: skip
+        return structure.sheet_sizes(
+            self._pkg.read(self.sheets[sheet]),
+            self._pkg.read(styles) if styles is not None else None,
+            platform=platform,
+        )
+
+    def _move_objects(self, sheet: str, made: structure.Edit, sizes: structure.Sizes) -> None:
+        """The edited sheet's drawing anchors and pivot tables, moved with its rows and columns."""
+        part = self.sheets[sheet]
+        for _, kind, target, external in self.rels(part):
+            k = _kind(kind)
+            if external or k not in _MOVED:
+                continue
+            old = self._pkg.read(target)
+            if k == "drawing":
+                new = structure.edit_drawing(old, made, sizes=sizes)
+            else:
+                new = structure.edit_pivot_table(old, made)
+            if new != old:
+                self._pkg.set(target, new)
+
+    def _move_notes(
+        self, sheet: str, made: structure.Edit, *, notes: bool, sizes: structure.Sizes | None
+    ) -> None:
+        """A sheet's legacy drawing and its controls' properties after the edit.
+
+        With ``notes`` (the edited sheet, its rows or columns changed), its notes and threaded
+        comments move with their cells, and its notes' and controls' shapes with them, laid out
+        through ``sizes``; on every sheet the controls' links move as references.
+        """
+        part = self.sheets[sheet]
+        xml = self._pkg.read(part)
+        boxes = set(re.findall(rb'<(?:\w+:)?legacyDrawing\b[^>]*?r:id="([^"]+)"', xml))
+        for rid, kind, target, external in self.rels(part):
+            k = _kind(kind)
+            if external:
+                continue
+            old = self._pkg.read(target)
+            if k == "vmlDrawing" and rid.encode() in boxes:
+                new = structure.edit_note_shapes(old, made, sizes=sizes, sheet=sheet)
+            elif k in _CONTROLS:
+                new = structure.edit_control_properties(old, made, sheet=sheet)
+            elif notes and k == "comments":
+                new = structure.edit_notes(old, made)
+            elif notes and k == "threadedComment":
+                new = structure.edit_threaded_comments(old, made)
+            else:
+                continue
+            if new != old:
+                self._pkg.set(target, new)
+
+    def deleted_parts(self, sheet: str) -> list[str]:
+        """The parts only ``sheet`` uses, which go with it; refuses one it cannot remove."""
+        part = self.sheets[sheet]
+        closure: list[str] = []
+        todo = [part]
+        while todo:
+            source = todo.pop()
+            for _, kind, target, external in self.rels(source):
+                if external or target in closure:
+                    continue
+                k = _kind(kind)
+                if k not in _REMOVABLE:
+                    raise self.unsupported(
+                        _LATER.get(k, f"structure.{k}"), sheet, f"deleting it would remove {target}"
+                    )
+                closure.append(target)
+                todo.append(target)
+        outside = [name for name in self.names if name not in closure and name != part]
+        used = {
+            target
+            for source in outside
+            if not source.endswith(".rels")
+            for _, _, target, external in self.rels(source)
+            if not external
+        }
+        return [target for target in closure if target not in used]
+
+
+Box = tuple[int, int, int, int]
+
+
+_REF = re.compile(rb'\bref="([A-Z]+[0-9]+(?::[A-Z]+[0-9]+)?)"')
+_EMPTY_NOTES = (
+    b'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<comments xmlns='
+    b'"http://schemas.openxmlformats.org/spreadsheetml/2006/main"><authors/><commentList/>'
+    b"</comments>"
+)
+
+
+def _empty_shapes(like: bytes) -> bytes:
+    """A notes drawing with no shape, declaring the block of shape ids ``like`` declares."""
+    found = _IDMAP.search(like)
+    block = found.group(2) if found else b"1"
+    return (
+        b'<xml xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:'
+        b'office:office"><o:shapelayout v:ext="edit"><o:idmap v:ext="edit" data="'
+        + block
+        + b'"/></o:shapelayout></xml>'
+    )
+
+
+_SHAPE_ID = re.compile(rb"_x0000_s(\d+)")
+_IDMAP = re.compile(rb'(<o:idmap\b[^>]*\bdata=")([^"]*)"')
+
+
+def shape_block(vml: bytes) -> int:
+    """The highest block of shape ids a notes drawing declares or uses (1024 ids a block)."""
+    found = _IDMAP.search(vml)
+    declared = [int(n) for n in found.group(2).split(b",") if n.strip()] if found else []
+    used = [int(n) // 1024 for n in _SHAPE_ID.findall(vml)]
+    return max([*declared, *used], default=0)
+
+
+class Paste:
+    """A copy or move of a block of cells, checked and then applied on a :class:`Plan`."""
+
+    def __init__(
+        self, plan: Plan, kind: str, sheet: str, box: Box, to_sheet: str, targets: list[Box]
+    ) -> None:
+        self.plan, self.kind, self.sheet, self.box = plan, kind, sheet, box
+        self.to_sheet, self.targets = to_sheet, targets
+        self.across = to_sheet != sheet
+
+    def _related(self, sheet: str, kind: str) -> list[tuple[str, str]]:
+        part = self.plan.sheets[sheet]
+        return [
+            (rid, target)
+            for rid, k, target, external in self.plan.rels(part)
+            if not external and _kind(k) == kind
+        ]
+
+    def check(self, edit: structure.Edit) -> None:
+        """Refuse what Excel refuses and what xlcraft does not write yet, before any change.
+
+        Excel's refusals and the parts the paste would make that are not written yet, both
+        coded by xlrecalc; then, for a move, a part naming the sheet not rewritten yet.
+        """
+        plan = self.plan
+        xml = plan._pkg.read(plan.sheets[self.sheet])
+        tables = [data for _, data in plan.tables(self.sheet)]
+        there = plan._pkg.read(plan.sheets[self.to_sheet]) if self.across else None
+        there_tables = [data for _, data in plan.tables(self.to_sheet)] if self.across else []
+        threads = [plan._pkg.read(t) for _, t in self._related(self.sheet, "threadedComment")]
+        drawings = [plan._pkg.read(t) for _, t in self._related(self.sheet, "drawing")]
+        reason = structure.refusal(
+            edit, xml, tables, plan.pivots(self.sheet),
+            destination=there, destination_tables=there_tables,
+            threaded_comments=threads[0] if threads else None,
+            drawing=drawings[0] if drawings else None,
+        )  # fmt: skip
+        if reason is not None:
+            if reason.code.startswith("copy."):
+                raise UnsupportedError(
+                    reason.code, f"{reason}, which xlcraft does not write yet: nothing was changed",
+                    sheet=self.sheet,
+                )  # fmt: skip
+            raise RefusedError(reason.code, f"Excel makes no such edit: {reason}", sheet=self.sheet)
+        if self.kind == "move":
+            plan.check_naming(self.sheet, "moving its cells")
+            for part in plan.names:
+                if _CONTROL_PARTS.fullmatch(part) and _mentions(plan._pkg.read(part), self.sheet):
+                    raise plan.unsupported(
+                        "structure.form_control",
+                        self.sheet,
+                        f"moving its cells would change {part}",
+                    )
+        source_xml = plan._pkg.read(plan.sheets[self.sheet])
+        for pattern, code in _CONTROL_PLACES:
+            if pattern.search(source_xml):  # Excel copies or moves the objects inside the block
+                raise plan.unsupported(code, self.sheet, "the paste would copy or move them")
+
+    def notes_needed(self) -> bool:
+        """Whether notes go to another sheet that has no notes part yet."""
+        if not self.across:
+            return False
+        notes = [
+            area(ref.decode())
+            for _, target in self._related(self.sheet, "comments")
+            for ref in _REF.findall(self.plan._pkg.read(target))
+        ]
+        box = self.box
+        inside = any(
+            n[0] <= box[2] and box[0] <= n[2] and n[1] <= box[3] and box[1] <= n[3] for n in notes
+        )
+        return inside and not self._related(self.to_sheet, "comments")
+
+    def apply(self, made: structure.Edit, cells: dict[str, str | None]) -> None:
+        """Make the copy or move on every worksheet, the notes, charts, caches and names."""
+        plan, package = self.plan, self.plan._pkg
+        source = package.read(plan.sheets[self.sheet])
+        for name, part in plan.sheets.items():
+            old = package.read(part)
+            here = name == self.sheet
+            new = structure.edit_sheet(
+                old, made, sheet=name, edited=here, cells=cells if here else None,
+                source=source if self.across and name == self.to_sheet else None,
+            )  # fmt: skip
+            if new != old:
+                package.set(part, new)
+        self._notes(made)
+        if self.kind == "move":
+            for part in plan.names:
+                if re.fullmatch(r"xl/charts/chart\d*\.xml", part):
+                    change_part = structure.edit_chart
+                elif re.fullmatch(r"xl/pivotCache/pivotCacheDefinition\d*\.xml", part):
+                    change_part = structure.edit_pivot_cache
+                else:
+                    continue
+                old = package.read(part)
+                new = change_part(old, made)
+                if new != old:
+                    package.set(part, new)
+        old = package.read(package.workbook_part)
+        new = structure.edit_workbook(old, made)
+        if new != old:
+            package.set(package.workbook_part, new)
+
+    def _notes(self, made: structure.Edit) -> None:
+        """Notes, their boxes and threads of both sheets (a note written over goes)."""
+        package = self.plan._pkg
+        boxes_of = {}
+        for sheet in {self.sheet, self.to_sheet}:
+            xml = package.read(self.plan.sheets[sheet])
+            boxes_of[sheet] = set(
+                re.findall(rb'<(?:\w+:)?legacyDrawing\b[^>]*?r:id="([^"]+)"', xml)
+            )
+        source_parts = {
+            k: next((package.read(t) for rid, t in self._related(self.sheet, k)
+                     if k != "vmlDrawing" or rid.encode() in boxes_of[self.sheet]), None)
+            for k in ("comments", "vmlDrawing")
+        }  # fmt: skip
+        for sheet in {self.sheet, self.to_sheet}:
+            for rid, kind, target, external in self.plan.rels(self.plan.sheets[sheet]):
+                k = _kind(kind)
+                if external:
+                    continue
+                given = None
+                if self.across and sheet == self.to_sheet:
+                    given = source_parts.get(k) or (_EMPTY_NOTES if k == "comments" else None)
+                old = package.read(target)
+                if k == "comments":
+                    new = structure.edit_notes(old, made, source=given)
+                elif k == "vmlDrawing" and rid.encode() in boxes_of[sheet]:
+                    if self.across and sheet == self.to_sheet and given is None:
+                        given = _empty_shapes(old)
+                    new = structure.edit_note_shapes(old, made, source=given)
+                elif k == "threadedComment":
+                    new = structure.edit_threaded_comments(old, made)
+                else:
+                    continue
+                if new != old:
+                    package.set(target, new)
+
+
+def shifted(cells: Iterable[tuple[int, int]], lines: Lines) -> set[tuple[int, int]]:
+    out = set()
+    for row, column in cells:
+        moved = lines.cell(row, column)
+        if moved is not None:
+            out.add(moved)
+    return out

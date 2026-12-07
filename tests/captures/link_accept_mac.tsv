@@ -1,0 +1,55 @@
+# capture/cf_dv_mac.py links; Excel for Mac 16.115, make new hyperlink
+url_empty	cell	<c r="B2" s="1" t="s"><v>2</v></c>
+url_empty	text	https://example.com/
+url_empty	link	<hyperlink ref="B2" r:id="rId1"/>
+url_empty	target	https://example.com/
+url_empty	format	<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="1"/>
+url_empty	style	Hyperlink
+url_text	cell	<c r="B3" s="1" t="s"><v>3</v></c>
+url_text	text	Site
+url_text	link	<hyperlink ref="B3" r:id="rId2"/>
+url_text	target	https://example.com/
+url_text	format	<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="1"/>
+url_text	style	Hyperlink
+url_on_text	cell	<c r="B4" s="1" t="s"><v>0</v></c>
+url_on_text	text	keep
+url_on_text	link	<hyperlink ref="B4" r:id="rId3" display="https://example.com/"/>
+url_on_text	target	https://example.com/
+url_on_text	format	<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="1"/>
+url_on_text	style	Hyperlink
+url_on_number	cell	<c r="B5" s="1"><v>42</v></c>
+url_on_number	text	42
+url_on_number	link	<hyperlink ref="B5" r:id="rId4" display="https://example.com/"/>
+url_on_number	target	https://example.com/
+url_on_number	format	<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="1"/>
+url_on_number	style	Hyperlink
+text_over_text	cell	<c r="B9" s="1" t="s"><v>4</v></c>
+text_over_text	text	new
+text_over_text	link	<hyperlink ref="B9" r:id="rId5"/>
+text_over_text	target	https://example.com/
+text_over_text	format	<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="1"/>
+text_over_text	style	Hyperlink
+place_empty	cell	<c r="B6" s="1" t="s"><v>5</v></c>
+place_empty	text	https://www.microsoft.com/mac/ - Sheet2!A1
+place_empty	link	<hyperlink ref="B6" location="Sheet2!A1" display="Sheet2!A1"/>
+place_empty	target	-
+place_empty	format	<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="1"/>
+place_empty	style	Hyperlink
+tip	cell	<c r="B7" s="1" t="s"><v>6</v></c>
+tip	text	Tip
+tip	link	<hyperlink ref="B7" r:id="rId6" tooltip="Go there"/>
+tip	target	https://example.com/
+tip	format	<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="1"/>
+tip	style	Hyperlink
+keys_empty	cell	<c r="B10" s="1" t="s"><v>7</v></c>
+keys_empty	text	file:///mailto/someone@example.com
+keys_empty	link	<hyperlink ref="B10" r:id="rId7" display="mailto:someone@example.com"/>
+keys_empty	target	mailto:someone@example.com
+keys_empty	format	<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="1"/>
+keys_empty	style	Hyperlink
+keys_on_text	cell	<c r="B11" s="1" t="s"><v>1</v></c>
+keys_on_text	text	mine
+keys_on_text	link	<hyperlink ref="B11" r:id="rId8" display="mailto:someone@example.com"/>
+keys_on_text	target	mailto:someone@example.com
+keys_on_text	format	<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="1"/>
+keys_on_text	style	Hyperlink

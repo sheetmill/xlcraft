@@ -1,0 +1,164 @@
+{
+ "schema": 1,
+ "job_id": "xlcraft-20261206-123049-links",
+ "package": "xlcraft",
+ "purpose": "xlcraft hyperlinks: what Excel writes for a link it adds, by both routes",
+ "requires": {
+  "edition": "Microsoft 365"
+ },
+ "workbooks": [
+  {
+   "steps": [
+    {
+     "op": "new_workbook"
+    },
+    {
+     "op": "add_sheet",
+     "name": "Sheet2",
+     "after": "Sheet1"
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B4",
+     "text": [
+      [
+       "keep"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B5",
+     "text": [
+      [
+       "42"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B9",
+     "text": [
+      [
+       "old"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B11",
+     "text": [
+      [
+       "mine"
+      ]
+     ]
+    },
+    {
+     "op": "add_hyperlink",
+     "id": "url_empty",
+     "range": "Sheet1!B2",
+     "address": "https://example.com/"
+    },
+    {
+     "op": "add_hyperlink",
+     "id": "url_text",
+     "range": "Sheet1!B3",
+     "address": "https://example.com/",
+     "text_to_display": "Site"
+    },
+    {
+     "op": "add_hyperlink",
+     "id": "url_on_text",
+     "range": "Sheet1!B4",
+     "address": "https://example.com/"
+    },
+    {
+     "op": "add_hyperlink",
+     "id": "url_on_number",
+     "range": "Sheet1!B5",
+     "address": "https://example.com/"
+    },
+    {
+     "op": "add_hyperlink",
+     "id": "text_over_text",
+     "range": "Sheet1!B9",
+     "address": "https://example.com/",
+     "text_to_display": "new"
+    },
+    {
+     "op": "add_hyperlink",
+     "id": "place_empty",
+     "range": "Sheet1!B6",
+     "sub_address": "Sheet2!A1"
+    },
+    {
+     "op": "add_hyperlink",
+     "id": "tip",
+     "range": "Sheet1!B7",
+     "address": "https://example.com/",
+     "screen_tip": "Go there",
+     "text_to_display": "Tip"
+    },
+    {
+     "op": "press_keys",
+     "id": "keys_empty",
+     "sheet": "Sheet1",
+     "select": "Sheet1!B10",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "k"
+       ]
+      },
+      {
+       "wait": 2
+      },
+      "mailto:someone@example.com",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "keys_on_text",
+     "sheet": "Sheet1",
+     "select": "Sheet1!B11",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "k"
+       ]
+      },
+      {
+       "wait": 2
+      },
+      "mailto:someone@example.com",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "links.xlsx",
+     "format": "xlsx"
+    }
+   ]
+  }
+ ]
+}

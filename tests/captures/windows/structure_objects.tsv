@@ -1,0 +1,554 @@
+# capture/structure_objects.py job xlcraft-20261206-123100-structure-objects (manifest_sha256 821c5b99f01894ad0594210330dc2492ad83b54f0a0a3d0c8293346142f9e98e); Excel 16.0.20527.20196
+none		Other anchors from/1/0/2/0
+none		S anchors from/6/0/1/0 to/12/0/14/0 from/6/0/16/0 to/12/0/28/0
+none		S auto_filter A1:D10
+none		S breaks colBreaks 5
+none		S breaks rowBreaks 12
+none		S ignored A12:A14
+none		S protected B2:B5
+none		S scenario B2
+none		S sparkline S!B2:D2 E2
+none		S sparkline S!B3:D3 E3
+none		S sparkline S!B4:D4 E4
+none		S watch C3
+none		series S!$A$2:$A$10 S!$B$1 S!$B$2:$B$10
+none		series S!$A$2:$A$10 S!$C$1 S!$C$2:$C$10
+none		series S!$A$2:$A$10 S!$D$1 S!$D$2:$D$10
+rows_insert		Other anchors from/1/0/2/0
+rows_insert		S anchors from/6/0/1/0 to/12/0/16/0 from/6/0/18/0 to/12/0/30/0
+rows_insert		S auto_filter A1:D12
+rows_insert		S breaks colBreaks 5
+rows_insert		S breaks rowBreaks 14
+rows_insert		S ignored A14:A16
+rows_insert		S protected B2:B7
+rows_insert		S scenario B2
+rows_insert		S sparkline S!B2:D2 E2
+rows_insert		S sparkline S!B3:D3 E3
+rows_insert		S sparkline S!B4:D4 E4
+rows_insert		S sparkline S!B5:D5 E5
+rows_insert		S sparkline S!B6:D6 E6
+rows_insert		S watch C5
+rows_insert		series S!$A$2:$A$12 S!$B$1 S!$B$2:$B$12
+rows_insert		series S!$A$2:$A$12 S!$C$1 S!$C$2:$C$12
+rows_insert		series S!$A$2:$A$12 S!$D$1 S!$D$2:$D$12
+rows_insert	cells	+ S!A5 'item 2' None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows_insert	cells	+ S!B5 20.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows_insert	cells	+ S!C5 41.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows_insert	cells	+ S!D5 62.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows_insert	cells	+ S!A6 'item 3' None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows_insert	cells	+ S!B6 30.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows_insert	cells	+ S!C6 61.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows_insert	cells	+ S!D6 92.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows_insert	cells	+ S!A7 'item 4' None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows_insert	cells	+ S!B7 40.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows_insert	cells	+ S!C7 81.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows_insert	cells	+ S!D7 122.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows_insert	cells	+ S!A8 'item 5' None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows_insert	cells	+ S!B8 50.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows_insert	cells	+ S!C8 101.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows_insert	cells	+ S!D8 152.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows_insert	cells	+ S!A9 'item 6' None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows_insert	cells	+ S!B9 60.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows_insert	cells	+ S!C9 121.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows_insert	cells	+ S!D9 182.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows_insert	cells	+ S!A10 'item 7' None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows_insert	cells	+ S!B10 70.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows_insert	cells	+ S!C10 141.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows_insert	cells	+ S!D10 212.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows_insert	cells	+ S!A11 'item 8' None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows_insert	cells	+ S!B11 80.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows_insert	cells	+ S!C11 161.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows_insert	cells	+ S!D11 242.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows_insert	cells	+ S!A12 'item 9' None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows_insert	cells	+ S!B12 90.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows_insert	cells	+ S!C12 181.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows_insert	cells	+ S!D12 272.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows_insert	cells	+ S!A14 '12' None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows_insert	cells	+ S!A15 '13' None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows_insert	cells	+ S!A16 '14' None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows_insert	cells	+ S <dimension ref="A1:D16"/>
+rows_insert	cells	+ S row r="11" x14ac:dyDescent="0.25"
+rows_insert	cells	+ S row r="15" x14ac:dyDescent="0.25"
+rows_insert	cells	+ S row r="16" x14ac:dyDescent="0.25"
+rows_insert	cells	- S!A3 'item 2' None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows_insert	cells	- S!B3 20.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows_insert	cells	- S!C3 41.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows_insert	cells	- S!D3 62.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows_insert	cells	- S!A4 'item 3' None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows_insert	cells	- S!B4 30.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows_insert	cells	- S!C4 61.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows_insert	cells	- S!D4 92.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows_insert	cells	- S!A5 'item 4' None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows_insert	cells	- S!B5 40.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows_insert	cells	- S!C5 81.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows_insert	cells	- S!D5 122.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows_insert	cells	- S!A6 'item 5' None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows_insert	cells	- S!B6 50.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows_insert	cells	- S!C6 101.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows_insert	cells	- S!D6 152.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows_insert	cells	- S!A7 'item 6' None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows_insert	cells	- S!B7 60.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows_insert	cells	- S!C7 121.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows_insert	cells	- S!D7 182.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows_insert	cells	- S!A8 'item 7' None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows_insert	cells	- S!B8 70.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows_insert	cells	- S!C8 141.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows_insert	cells	- S!D8 212.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows_insert	cells	- S!A9 'item 8' None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows_insert	cells	- S!B9 80.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows_insert	cells	- S!C9 161.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows_insert	cells	- S!D9 242.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows_insert	cells	- S!A10 'item 9' None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows_insert	cells	- S!B10 90.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows_insert	cells	- S!C10 181.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows_insert	cells	- S!D10 272.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows_insert	cells	- S!A12 '12' None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows_insert	cells	- S!A13 '13' None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows_insert	cells	- S!A14 '14' None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows_insert	cells	- S <dimension ref="A1:D14"/>
+rows_insert	cells	- S row r="3" x14ac:dyDescent="0.25"
+rows_insert	cells	- S row r="4" x14ac:dyDescent="0.25"
+rows_insert	cells	- S row r="13" x14ac:dyDescent="0.25"
+rows_delete		Other anchors from/1/0/2/0
+rows_delete		S anchors from/6/0/1/0 to/12/0/13/0 from/6/0/15/0 to/12/0/27/0
+rows_delete		S auto_filter A1:D9
+rows_delete		S breaks colBreaks 5
+rows_delete		S breaks rowBreaks 11
+rows_delete		S ignored A11:A13
+rows_delete		S protected B2:B5
+rows_delete		S scenario B2
+rows_delete		S sparkline S!B2:D2 E2
+rows_delete		S sparkline S!B3:D3 E3
+rows_delete		S sparkline S!B4:D4 E4
+rows_delete		S watch C3
+rows_delete		series S!$A$2:$A$9 S!$B$1 S!$B$2:$B$9
+rows_delete		series S!$A$2:$A$9 S!$C$1 S!$C$2:$C$9
+rows_delete		series S!$A$2:$A$9 S!$D$1 S!$D$2:$D$9
+rows_delete	cells	+ S!A6 'item 6' None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows_delete	cells	+ S!B6 60.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows_delete	cells	+ S!C6 121.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows_delete	cells	+ S!D6 182.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows_delete	cells	+ S!A7 'item 7' None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows_delete	cells	+ S!B7 70.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows_delete	cells	+ S!C7 141.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows_delete	cells	+ S!D7 212.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows_delete	cells	+ S!A8 'item 8' None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows_delete	cells	+ S!B8 80.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows_delete	cells	+ S!C8 161.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows_delete	cells	+ S!D8 242.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows_delete	cells	+ S!A9 'item 9' None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows_delete	cells	+ S!B9 90.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows_delete	cells	+ S!C9 181.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows_delete	cells	+ S!D9 272.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows_delete	cells	+ S!A11 '12' None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows_delete	cells	+ S!A12 '13' None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows_delete	cells	+ S!A13 '14' None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows_delete	cells	+ S <dimension ref="A1:D13"/>
+rows_delete	cells	+ S row r="11" x14ac:dyDescent="0.25"
+rows_delete	cells	- S!A6 'item 5' None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows_delete	cells	- S!B6 50.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows_delete	cells	- S!C6 101.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows_delete	cells	- S!D6 152.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows_delete	cells	- S!A7 'item 6' None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows_delete	cells	- S!B7 60.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows_delete	cells	- S!C7 121.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows_delete	cells	- S!D7 182.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows_delete	cells	- S!A8 'item 7' None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows_delete	cells	- S!B8 70.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows_delete	cells	- S!C8 141.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows_delete	cells	- S!D8 212.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows_delete	cells	- S!A9 'item 8' None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows_delete	cells	- S!B9 80.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows_delete	cells	- S!C9 161.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows_delete	cells	- S!D9 242.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows_delete	cells	- S!A10 'item 9' None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows_delete	cells	- S!B10 90.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows_delete	cells	- S!C10 181.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows_delete	cells	- S!D10 272.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows_delete	cells	- S!A12 '12' None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows_delete	cells	- S!A13 '13' None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows_delete	cells	- S!A14 '14' None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows_delete	cells	- S <dimension ref="A1:D14"/>
+rows_delete	cells	- S row r="10" x14ac:dyDescent="0.25"
+rows_delete	cells	- S row r="14" x14ac:dyDescent="0.25"
+columns_insert		Other anchors from/1/0/2/0
+columns_insert		S anchors from/7/0/1/0 to/13/0/14/0 from/7/0/16/0 to/13/0/28/0
+columns_insert		S auto_filter A1:E10
+columns_insert		S breaks colBreaks 6
+columns_insert		S breaks rowBreaks 12
+columns_insert		S ignored A12:A14
+columns_insert		S protected C2:C5
+columns_insert		S scenario C2
+columns_insert		S sparkline S!C2:E2 F2
+columns_insert		S sparkline S!C3:E3 F3
+columns_insert		S sparkline S!C4:E4 F4
+columns_insert		S watch D3
+columns_insert		series S!$A$2:$A$10 S!$C$1 S!$C$2:$C$10
+columns_insert		series S!$A$2:$A$10 S!$D$1 S!$D$2:$D$10
+columns_insert		series S!$A$2:$A$10 S!$E$1 S!$E$2:$E$10
+columns_insert	cells	+ S!C1 'Q1' None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+columns_insert	cells	+ S!D1 'Q2' None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+columns_insert	cells	+ S!E1 'Q3' None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+columns_insert	cells	+ S!C2 10.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+columns_insert	cells	+ S!D2 21.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+columns_insert	cells	+ S!E2 32.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+columns_insert	cells	+ S!C3 20.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+columns_insert	cells	+ S!D3 41.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+columns_insert	cells	+ S!E3 62.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+columns_insert	cells	+ S!C4 30.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+columns_insert	cells	+ S!D4 61.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+columns_insert	cells	+ S!E4 92.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+columns_insert	cells	+ S!C5 40.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+columns_insert	cells	+ S!D5 81.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+columns_insert	cells	+ S!E5 122.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+columns_insert	cells	+ S!C6 50.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+columns_insert	cells	+ S!D6 101.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+columns_insert	cells	+ S!E6 152.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+columns_insert	cells	+ S!C7 60.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+columns_insert	cells	+ S!D7 121.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+columns_insert	cells	+ S!E7 182.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+columns_insert	cells	+ S!C8 70.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+columns_insert	cells	+ S!D8 141.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+columns_insert	cells	+ S!E8 212.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+columns_insert	cells	+ S!C9 80.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+columns_insert	cells	+ S!D9 161.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+columns_insert	cells	+ S!E9 242.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+columns_insert	cells	+ S!C10 90.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+columns_insert	cells	+ S!D10 181.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+columns_insert	cells	+ S!E10 272.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+columns_insert	cells	+ Other!A1 20.0 ('S!C2*2', 'normal', None) fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+columns_insert	cells	+ S <dimension ref="A1:E14"/>
+columns_insert	cells	- S!B1 'Q1' None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+columns_insert	cells	- S!C1 'Q2' None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+columns_insert	cells	- S!D1 'Q3' None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+columns_insert	cells	- S!B2 10.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+columns_insert	cells	- S!C2 21.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+columns_insert	cells	- S!D2 32.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+columns_insert	cells	- S!B3 20.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+columns_insert	cells	- S!C3 41.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+columns_insert	cells	- S!D3 62.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+columns_insert	cells	- S!B4 30.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+columns_insert	cells	- S!C4 61.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+columns_insert	cells	- S!D4 92.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+columns_insert	cells	- S!B5 40.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+columns_insert	cells	- S!C5 81.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+columns_insert	cells	- S!D5 122.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+columns_insert	cells	- S!B6 50.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+columns_insert	cells	- S!C6 101.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+columns_insert	cells	- S!D6 152.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+columns_insert	cells	- S!B7 60.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+columns_insert	cells	- S!C7 121.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+columns_insert	cells	- S!D7 182.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+columns_insert	cells	- S!B8 70.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+columns_insert	cells	- S!C8 141.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+columns_insert	cells	- S!D8 212.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+columns_insert	cells	- S!B9 80.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+columns_insert	cells	- S!C9 161.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+columns_insert	cells	- S!D9 242.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+columns_insert	cells	- S!B10 90.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+columns_insert	cells	- S!C10 181.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+columns_insert	cells	- S!D10 272.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+columns_insert	cells	- Other!A1 20.0 ('S!B2*2', 'normal', None) fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+columns_insert	cells	- S <dimension ref="A1:D14"/>
+columns_delete		Other anchors from/1/0/2/0
+columns_delete		S anchors from/5/0/1/0 to/11/0/14/0 from/5/0/16/0 to/11/0/28/0
+columns_delete		S auto_filter A1:C10
+columns_delete		S breaks colBreaks 4
+columns_delete		S breaks rowBreaks 12
+columns_delete		S ignored A12:A14
+columns_delete		S protected B2:B5
+columns_delete		S scenario B2
+columns_delete		S sparkline S!B2:C2 D2
+columns_delete		S sparkline S!B3:C3 D3
+columns_delete		S sparkline S!B4:C4 D4
+columns_delete		S watch C3
+columns_delete		series S!#REF! S!$A$2:$A$10
+columns_delete		series S!$A$2:$A$10 S!$B$1 S!$B$2:$B$10
+columns_delete		series S!$A$2:$A$10 S!$C$1 S!$C$2:$C$10
+columns_delete	cells	+ S!C1 'Q3' None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+columns_delete	cells	+ S!C2 32.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+columns_delete	cells	+ S!C3 62.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+columns_delete	cells	+ S!C4 92.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+columns_delete	cells	+ S!C5 122.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+columns_delete	cells	+ S!C6 152.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+columns_delete	cells	+ S!C7 182.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+columns_delete	cells	+ S!C8 212.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+columns_delete	cells	+ S!C9 242.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+columns_delete	cells	+ S!C10 272.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+columns_delete	cells	+ S <dimension ref="A1:C14"/>
+columns_delete	cells	- S!C1 'Q2' None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+columns_delete	cells	- S!D1 'Q3' None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+columns_delete	cells	- S!C2 21.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+columns_delete	cells	- S!D2 32.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+columns_delete	cells	- S!C3 41.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+columns_delete	cells	- S!D3 62.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+columns_delete	cells	- S!C4 61.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+columns_delete	cells	- S!D4 92.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+columns_delete	cells	- S!C5 81.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+columns_delete	cells	- S!D5 122.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+columns_delete	cells	- S!C6 101.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+columns_delete	cells	- S!D6 152.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+columns_delete	cells	- S!C7 121.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+columns_delete	cells	- S!D7 182.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+columns_delete	cells	- S!C8 141.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+columns_delete	cells	- S!D8 212.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+columns_delete	cells	- S!C9 161.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+columns_delete	cells	- S!D9 242.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+columns_delete	cells	- S!C10 181.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+columns_delete	cells	- S!D10 272.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+columns_delete	cells	- S <dimension ref="A1:D14"/>
+cells_right		Other anchors from/1/0/2/0
+cells_right		S anchors from/6/0/1/0 to/12/0/14/0 from/6/0/16/0 to/12/0/28/0
+cells_right		S auto_filter A1:D10
+cells_right		S breaks colBreaks 5
+cells_right		S breaks rowBreaks 12
+cells_right		S ignored B12:B13 A14
+cells_right		S protected B2:B5
+cells_right		S scenario B2
+cells_right		S sparkline S!B2:D2 E2
+cells_right		S sparkline S!B3:D3 E3
+cells_right		S sparkline S!B4:D4 E4
+cells_right		S watch C3
+cells_right		series S!$A$2:$A$10 S!$B$1 S!$B$2:$B$10
+cells_right		series S!$A$2:$A$10 S!$C$1 S!$C$2:$C$10
+cells_right		series S!$A$2:$A$10 S!$D$1 S!$D$2:$D$10
+cells_right	cells	+ S!B12 '12' None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+cells_right	cells	+ S!B13 '13' None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+cells_right	cells	- S!A12 '12' None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+cells_right	cells	- S!A13 '13' None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rename		Data S anchors from/6/0/1/0 to/12/0/14/0 from/6/0/16/0 to/12/0/28/0
+rename		Data S auto_filter A1:D10
+rename		Data S breaks colBreaks 5
+rename		Data S breaks rowBreaks 12
+rename		Data S ignored A12:A14
+rename		Data S protected B2:B5
+rename		Data S scenario B2
+rename		Data S sparkline 'Data S'!B2:D2 E2
+rename		Data S sparkline 'Data S'!B3:D3 E3
+rename		Data S sparkline 'Data S'!B4:D4 E4
+rename		Data S watch C3
+rename		Other anchors from/1/0/2/0
+rename		series 'Data S'!$A$2:$A$10 'Data S'!$B$1 'Data S'!$B$2:$B$10
+rename		series 'Data S'!$A$2:$A$10 'Data S'!$C$1 'Data S'!$C$2:$C$10
+rename		series 'Data S'!$A$2:$A$10 'Data S'!$D$1 'Data S'!$D$2:$D$10
+rename	cells	+ sheets ['Data S', 'Other']
+rename	cells	+ active Data S
+rename	cells	+ sheets Data S Other
+rename	cells	+ Data S!A1 'Item' None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rename	cells	+ Data S!B1 'Q1' None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rename	cells	+ Data S!C1 'Q2' None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rename	cells	+ Data S!D1 'Q3' None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rename	cells	+ Data S!A2 'item 1' None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rename	cells	+ Data S!B2 10.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rename	cells	+ Data S!C2 21.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rename	cells	+ Data S!D2 32.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rename	cells	+ Data S!A3 'item 2' None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rename	cells	+ Data S!B3 20.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rename	cells	+ Data S!C3 41.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rename	cells	+ Data S!D3 62.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rename	cells	+ Data S!A4 'item 3' None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rename	cells	+ Data S!B4 30.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rename	cells	+ Data S!C4 61.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rename	cells	+ Data S!D4 92.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rename	cells	+ Data S!A5 'item 4' None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rename	cells	+ Data S!B5 40.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rename	cells	+ Data S!C5 81.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rename	cells	+ Data S!D5 122.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rename	cells	+ Data S!A6 'item 5' None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rename	cells	+ Data S!B6 50.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rename	cells	+ Data S!C6 101.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rename	cells	+ Data S!D6 152.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rename	cells	+ Data S!A7 'item 6' None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rename	cells	+ Data S!B7 60.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rename	cells	+ Data S!C7 121.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rename	cells	+ Data S!D7 182.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rename	cells	+ Data S!A8 'item 7' None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rename	cells	+ Data S!B8 70.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rename	cells	+ Data S!C8 141.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rename	cells	+ Data S!D8 212.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rename	cells	+ Data S!A9 'item 8' None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rename	cells	+ Data S!B9 80.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rename	cells	+ Data S!C9 161.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rename	cells	+ Data S!D9 242.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rename	cells	+ Data S!A10 'item 9' None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rename	cells	+ Data S!B10 90.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rename	cells	+ Data S!C10 181.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rename	cells	+ Data S!D10 272.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rename	cells	+ Data S!A12 '12' None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rename	cells	+ Data S!A13 '13' None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rename	cells	+ Data S!A14 '14' None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rename	cells	+ Other!A1 20.0 ("'Data S'!B2*2", 'normal', None) fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rename	cells	+ Data S <dimension ref="A1:D14"/>
+rename	cells	+ Data S -
+rename	cells	+ Data S -
+rename	cells	+ Data S <sheetFormatPr defaultRowHeight="15" x14ac:dyDescent="0.25"/>
+rename	cells	+ Data S row r="1" x14ac:dyDescent="0.25"
+rename	cells	+ Data S row r="2" x14ac:dyDescent="0.25"
+rename	cells	+ Data S row r="3" x14ac:dyDescent="0.25"
+rename	cells	+ Data S row r="4" x14ac:dyDescent="0.25"
+rename	cells	+ Data S row r="5" x14ac:dyDescent="0.25"
+rename	cells	+ Data S row r="6" x14ac:dyDescent="0.25"
+rename	cells	+ Data S row r="7" x14ac:dyDescent="0.25"
+rename	cells	+ Data S row r="8" x14ac:dyDescent="0.25"
+rename	cells	+ Data S row r="9" x14ac:dyDescent="0.25"
+rename	cells	+ Data S row r="10" x14ac:dyDescent="0.25"
+rename	cells	+ Data S row r="12" x14ac:dyDescent="0.25"
+rename	cells	+ Data S row r="13" x14ac:dyDescent="0.25"
+rename	cells	+ Data S row r="14" x14ac:dyDescent="0.25"
+rename	cells	- sheets ['S', 'Other']
+rename	cells	- active S
+rename	cells	- sheets S Other
+rename	cells	- S!A1 'Item' None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rename	cells	- S!B1 'Q1' None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rename	cells	- S!C1 'Q2' None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rename	cells	- S!D1 'Q3' None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rename	cells	- S!A2 'item 1' None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rename	cells	- S!B2 10.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rename	cells	- S!C2 21.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rename	cells	- S!D2 32.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rename	cells	- S!A3 'item 2' None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rename	cells	- S!B3 20.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rename	cells	- S!C3 41.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rename	cells	- S!D3 62.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rename	cells	- S!A4 'item 3' None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rename	cells	- S!B4 30.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rename	cells	- S!C4 61.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rename	cells	- S!D4 92.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rename	cells	- S!A5 'item 4' None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rename	cells	- S!B5 40.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rename	cells	- S!C5 81.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rename	cells	- S!D5 122.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rename	cells	- S!A6 'item 5' None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rename	cells	- S!B6 50.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rename	cells	- S!C6 101.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rename	cells	- S!D6 152.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rename	cells	- S!A7 'item 6' None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rename	cells	- S!B7 60.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rename	cells	- S!C7 121.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rename	cells	- S!D7 182.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rename	cells	- S!A8 'item 7' None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rename	cells	- S!B8 70.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rename	cells	- S!C8 141.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rename	cells	- S!D8 212.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rename	cells	- S!A9 'item 8' None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rename	cells	- S!B9 80.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rename	cells	- S!C9 161.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rename	cells	- S!D9 242.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rename	cells	- S!A10 'item 9' None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rename	cells	- S!B10 90.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rename	cells	- S!C10 181.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rename	cells	- S!D10 272.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rename	cells	- S!A12 '12' None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rename	cells	- S!A13 '13' None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rename	cells	- S!A14 '14' None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rename	cells	- Other!A1 20.0 ('S!B2*2', 'normal', None) fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rename	cells	- S <dimension ref="A1:D14"/>
+rename	cells	- S -
+rename	cells	- S -
+rename	cells	- S <sheetFormatPr defaultRowHeight="15" x14ac:dyDescent="0.25"/>
+rename	cells	- S row r="1" x14ac:dyDescent="0.25"
+rename	cells	- S row r="2" x14ac:dyDescent="0.25"
+rename	cells	- S row r="3" x14ac:dyDescent="0.25"
+rename	cells	- S row r="4" x14ac:dyDescent="0.25"
+rename	cells	- S row r="5" x14ac:dyDescent="0.25"
+rename	cells	- S row r="6" x14ac:dyDescent="0.25"
+rename	cells	- S row r="7" x14ac:dyDescent="0.25"
+rename	cells	- S row r="8" x14ac:dyDescent="0.25"
+rename	cells	- S row r="9" x14ac:dyDescent="0.25"
+rename	cells	- S row r="10" x14ac:dyDescent="0.25"
+rename	cells	- S row r="12" x14ac:dyDescent="0.25"
+rename	cells	- S row r="13" x14ac:dyDescent="0.25"
+rename	cells	- S row r="14" x14ac:dyDescent="0.25"
+delete_other		S anchors from/6/0/1/0 to/12/0/14/0 from/6/0/16/0 to/12/0/28/0
+delete_other		S auto_filter A1:D10
+delete_other		S breaks colBreaks 5
+delete_other		S breaks rowBreaks 12
+delete_other		S ignored A12:A14
+delete_other		S protected B2:B5
+delete_other		S scenario B2
+delete_other		S sparkline S!B2:D2 E2
+delete_other		S sparkline S!B3:D3 E3
+delete_other		S sparkline S!B4:D4 E4
+delete_other		S watch C3
+delete_other		series S!$A$2:$A$10 S!$B$1 S!$B$2:$B$10
+delete_other		series S!$A$2:$A$10 S!$C$1 S!$C$2:$C$10
+delete_other	cells	+ sheets ['S']
+delete_other	cells	+ sheets S
+delete_other	cells	- sheets ['S', 'Other']
+delete_other	cells	- sheets S Other
+delete_other	cells	- Other!A1 20.0 ('S!B2*2', 'normal', None) fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+delete_other	cells	- Other <dimension ref="A1"/>
+delete_other	cells	- Other -
+delete_other	cells	- Other -
+delete_other	cells	- Other <sheetFormatPr defaultRowHeight="15" x14ac:dyDescent="0.25"/>
+delete_other	cells	- Other row r="1" x14ac:dyDescent="0.25"
+delete_s		Other anchors from/1/0/2/0
+delete_s		series #REF!
+delete_s	cells	+ sheets ['Other']
+delete_s	cells	+ active Other
+delete_s	cells	+ sheets Other
+delete_s	cells	+ Other!A1 ErrorCode.REF ('#REF!*2', 'normal', None) fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+delete_s	cells	- sheets ['S', 'Other']
+delete_s	cells	- active S
+delete_s	cells	- sheets S Other
+delete_s	cells	- S!A1 'Item' None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+delete_s	cells	- S!B1 'Q1' None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+delete_s	cells	- S!C1 'Q2' None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+delete_s	cells	- S!D1 'Q3' None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+delete_s	cells	- S!A2 'item 1' None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+delete_s	cells	- S!B2 10.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+delete_s	cells	- S!C2 21.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+delete_s	cells	- S!D2 32.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+delete_s	cells	- S!A3 'item 2' None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+delete_s	cells	- S!B3 20.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+delete_s	cells	- S!C3 41.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+delete_s	cells	- S!D3 62.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+delete_s	cells	- S!A4 'item 3' None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+delete_s	cells	- S!B4 30.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+delete_s	cells	- S!C4 61.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+delete_s	cells	- S!D4 92.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+delete_s	cells	- S!A5 'item 4' None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+delete_s	cells	- S!B5 40.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+delete_s	cells	- S!C5 81.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+delete_s	cells	- S!D5 122.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+delete_s	cells	- S!A6 'item 5' None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+delete_s	cells	- S!B6 50.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+delete_s	cells	- S!C6 101.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+delete_s	cells	- S!D6 152.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+delete_s	cells	- S!A7 'item 6' None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+delete_s	cells	- S!B7 60.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+delete_s	cells	- S!C7 121.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+delete_s	cells	- S!D7 182.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+delete_s	cells	- S!A8 'item 7' None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+delete_s	cells	- S!B8 70.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+delete_s	cells	- S!C8 141.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+delete_s	cells	- S!D8 212.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+delete_s	cells	- S!A9 'item 8' None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+delete_s	cells	- S!B9 80.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+delete_s	cells	- S!C9 161.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+delete_s	cells	- S!D9 242.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+delete_s	cells	- S!A10 'item 9' None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+delete_s	cells	- S!B10 90.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+delete_s	cells	- S!C10 181.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+delete_s	cells	- S!D10 272.0 None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+delete_s	cells	- S!A12 '12' None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+delete_s	cells	- S!A13 '13' None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+delete_s	cells	- S!A14 '14' None fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+delete_s	cells	- Other!A1 20.0 ('S!B2*2', 'normal', None) fmt=0,None,('Calibri', 11.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+delete_s	cells	- S <dimension ref="A1:D14"/>
+delete_s	cells	- S -
+delete_s	cells	- S -
+delete_s	cells	- S <sheetFormatPr defaultRowHeight="15" x14ac:dyDescent="0.25"/>
+delete_s	cells	- S row r="1" x14ac:dyDescent="0.25"
+delete_s	cells	- S row r="2" x14ac:dyDescent="0.25"
+delete_s	cells	- S row r="3" x14ac:dyDescent="0.25"
+delete_s	cells	- S row r="4" x14ac:dyDescent="0.25"
+delete_s	cells	- S row r="5" x14ac:dyDescent="0.25"
+delete_s	cells	- S row r="6" x14ac:dyDescent="0.25"
+delete_s	cells	- S row r="7" x14ac:dyDescent="0.25"
+delete_s	cells	- S row r="8" x14ac:dyDescent="0.25"
+delete_s	cells	- S row r="9" x14ac:dyDescent="0.25"
+delete_s	cells	- S row r="10" x14ac:dyDescent="0.25"
+delete_s	cells	- S row r="12" x14ac:dyDescent="0.25"
+delete_s	cells	- S row r="13" x14ac:dyDescent="0.25"
+delete_s	cells	- S row r="14" x14ac:dyDescent="0.25"

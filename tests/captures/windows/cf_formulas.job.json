@@ -1,0 +1,155 @@
+{
+ "schema": 1,
+ "job_id": "xlcraft-20261206-123038-cf-formulas",
+ "package": "xlcraft",
+ "purpose": "xlcraft: the formulas of each text and date-period rule, by the object model",
+ "requires": {
+  "edition": "Microsoft 365"
+ },
+ "workbooks": [
+  {
+   "steps": [
+    {
+     "op": "new_workbook"
+    },
+    {
+     "op": "set_text",
+     "range": "A1",
+     "text": [
+      [
+       "1"
+      ],
+      [
+       "2"
+      ],
+      [
+       "3"
+      ],
+      [
+       "4"
+      ],
+      [
+       "5"
+      ],
+      [
+       "6"
+      ]
+     ]
+    },
+    {
+     "op": "add_conditional_format",
+     "range": "B2:B4",
+     "type": "time_period",
+     "period": "today"
+    },
+    {
+     "op": "add_conditional_format",
+     "range": "C2:C4",
+     "type": "time_period",
+     "period": "yesterday"
+    },
+    {
+     "op": "add_conditional_format",
+     "range": "D2:D4",
+     "type": "time_period",
+     "period": "last_7_days"
+    },
+    {
+     "op": "add_conditional_format",
+     "range": "E2:E4",
+     "type": "time_period",
+     "period": "this_week"
+    },
+    {
+     "op": "add_conditional_format",
+     "range": "F2:F4",
+     "type": "time_period",
+     "period": "last_week"
+    },
+    {
+     "op": "add_conditional_format",
+     "range": "G2:G4",
+     "type": "time_period",
+     "period": "last_month"
+    },
+    {
+     "op": "add_conditional_format",
+     "range": "H2:H4",
+     "type": "time_period",
+     "period": "tomorrow"
+    },
+    {
+     "op": "add_conditional_format",
+     "range": "I2:I4",
+     "type": "time_period",
+     "period": "next_week"
+    },
+    {
+     "op": "add_conditional_format",
+     "range": "J2:J4",
+     "type": "time_period",
+     "period": "next_month"
+    },
+    {
+     "op": "add_conditional_format",
+     "range": "K2:K4",
+     "type": "time_period",
+     "period": "this_month"
+    },
+    {
+     "op": "add_conditional_format",
+     "range": "L2:L4",
+     "type": "text",
+     "text": "abc",
+     "text_operator": "contains"
+    },
+    {
+     "op": "add_conditional_format",
+     "range": "M2:M4",
+     "type": "text",
+     "text": "abc",
+     "text_operator": "not_contains"
+    },
+    {
+     "op": "add_conditional_format",
+     "range": "N2:N4",
+     "type": "text",
+     "text": "abc",
+     "text_operator": "begins_with"
+    },
+    {
+     "op": "add_conditional_format",
+     "range": "O2:O4",
+     "type": "text",
+     "text": "abc",
+     "text_operator": "ends_with"
+    },
+    {
+     "op": "add_conditional_format",
+     "range": "P2:P4",
+     "type": "blanks"
+    },
+    {
+     "op": "add_conditional_format",
+     "range": "Q2:Q4",
+     "type": "no_blanks"
+    },
+    {
+     "op": "add_conditional_format",
+     "range": "R2:R4",
+     "type": "errors"
+    },
+    {
+     "op": "add_conditional_format",
+     "range": "S2:S4",
+     "type": "no_errors"
+    },
+    {
+     "op": "save_as",
+     "name": "om_rules.xlsx",
+     "format": "xlsx"
+    }
+   ]
+  }
+ ]
+}

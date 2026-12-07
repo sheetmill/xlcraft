@@ -1,0 +1,2492 @@
+"""A sheet of a workbook being edited (private module)."""
+
+from __future__ import annotations
+
+import csv
+import dataclasses
+import io
+import re
+import xml.etree.ElementTree as ET
+from collections.abc import Callable, Iterable, Sequence
+from dataclasses import dataclass, field
+from os import PathLike
+from typing import TYPE_CHECKING, Any, Literal, NoReturn
+
+import xlformat
+import xlio
+import xlio.edit
+import xlrecalc
+from xlrecalc import structure
+
+from xlcraft import dv
+from xlcraft._convert import change, file_value
+from xlcraft._errors import RefusedError, UnsupportedError
+from xlcraft._frames import frame_cells
+from xlcraft._layout import (
+    MAX_HEIGHT,
+    MAX_WIDTH,
+    Layout,
+    _platform_name,
+    column_span,
+    note_box,
+    picture_box,
+    row_span,
+    stored_height,
+)
+from xlcraft._pictures import fitted, natural_size, print_mark, read_image
+from xlcraft._read import ResolvedFormat, resolved
+from xlcraft._refs import (
+    MAX_COLUMN,
+    MAX_ROW,
+    CellValue,
+    Line,
+    Rows,
+    address,
+    area,
+    cell_position,
+    rows_of,
+    split_sheet,
+)
+from xlcraft._rules import conditional, validation
+from xlcraft._structure import Lines
+from xlcraft._styles import (
+    Alignment,
+    Border,
+    Color,
+    Fill,
+    Font,
+    Protection,
+    SheetState,
+    Side,
+    ThemeColor,
+)
+
+if TYPE_CHECKING:
+    from xlcraft._workbook import Workbook
+
+__all__ = ["CellView", "Sheet"]
+
+builtins_range = range  # the methods' parameter ``range`` names a range of cells
+Cells = set[tuple[int, int]]  # ``set`` is also a method of Sheet
+
+ClearWhat = Literal["contents", "formats", "all", "notes", "hyperlinks"]
+Dialect = Literal["excel-tab", "excel"]
+Entry = Literal["typed", "pasted"]
+
+
+def _value(value: object) -> CellValue:
+    """The formula engine's value as this package gives it (numbers stay ``float``)."""
+    return value  # type: ignore[return-value]
+
+
+def _text(value: object, code: str, date1904: bool, platform: object) -> str:
+    """``value`` as Excel copies it under number format ``code``."""
+    if value is None:
+        return ""
+    if isinstance(value, xlrecalc.ErrorValue):
+        value = xlformat.ExcelError(value.text, value.error_type)
+    return xlformat.format_cell(
+        value,
+        code,
+        date1904=date1904,
+        platform=platform,  # type: ignore[arg-type]
+    ).full_text
+
+
+def _shown(cell: CellView) -> str:
+    return cell.text
+
+
+def _checked_text(text: object) -> str:
+    if not isinstance(text, str):
+        raise TypeError(f"a text is entered as a str: {type(text).__name__}")
+    return text
+
+
+def _is_text_format(code: int | str) -> bool:
+    """Whether number format ``code`` is Text (``@``), which keeps anything typed as text."""
+    return code == 49 or (isinstance(code, str) and code.split(";")[0].strip() == "@")
+
+
+def text_fields(text: str) -> list[list[str]]:
+    """Text as Excel's paste splits it: rows of fields, each as it stands (quotes kept).
+
+    A tab ends a field and a line break (LF, CR LF or CR) a row; a last CR LF or CR adds no row,
+    a last LF an empty one (capture ``trailing_breaks``, both platforms).
+    A field that starts with a double quote runs to the quote that closes it (``""`` inside
+    is a quote), tabs and line breaks included; the quotes stay for :func:`xlio.convert_text`
+    to take off, as it does for a pasted field.
+    """
+    rows: list[list[str]] = []
+    row: list[str] = []
+    field: list[str] = []
+    quoted = False
+    i, n = 0, len(text)
+    while i < n:
+        ch = text[i]
+        if quoted:
+            if ch == '"' and text[i + 1 : i + 2] == '"':
+                field.append('""')
+                i += 2
+                continue
+            quoted = ch != '"'
+            field.append(ch)
+        elif ch == '"' and not field:
+            quoted = True
+            field.append(ch)
+        elif ch == "\t":
+            row.append("".join(field))
+            field = []
+        elif ch in "\r\n":
+            row.append("".join(field))
+            rows.append(row)
+            row, field = [], []
+            if ch == "\r" and text[i + 1 : i + 2] == "\n":
+                i += 1
+        else:
+            field.append(ch)
+        i += 1
+    if field or row or (text.endswith("\n") and not text.endswith("\r\n")):
+        row.append("".join(field))
+        rows.append(row)
+    return rows
+
+
+def _autofit_text(view: CellView, workbook: Workbook, code: str | None = None) -> str:
+    """The text Excel's autofit measures for the cell (xlformat's ``autofit_text``)."""
+    value: object = view.value
+    if value is None:
+        return ""
+    if isinstance(value, xlrecalc.ErrorValue):
+        value = xlformat.ExcelError(value.text, value.error_type)
+    return xlformat.format_cell(
+        value,
+        code or view.format.number_format,
+        date1904=workbook.date1904,
+        platform=workbook.platform,
+    ).autofit_text
+
+
+def _moved_span(first: int, last: int, lines: Lines) -> tuple[int, int] | None:
+    """Lines ``first`` to ``last`` after an edit of whole lines; ``None``: all deleted."""
+    if lines.count > 0:
+        return first + (lines.count if first >= lines.at else 0), last + (
+            lines.count if last >= lines.at else 0
+        )
+    at, gone = lines.at, -lines.count
+    new_first = first if first < at else (first - gone if first >= at + gone else at)
+    new_last = last if last < at else (last - gone if last >= at + gone else at - 1)
+    return (new_first, new_last) if new_first <= new_last else None
+
+
+# A table part's opening tag, for its range and its header and total row counts.
+_TABLE_TAG = re.compile(rb"<(?:[\w.-]+:)?table\b[^>]*>")
+
+
+def _data_rows(table_xml: bytes) -> tuple[int, int, int, int] | None:
+    """A table's data rows and columns (r1, c1, r2, c2), or ``None`` when it has none."""
+    tag = _TABLE_TAG.search(table_xml)
+    if tag is None:
+        return None
+    attrs = dict(re.findall(rb'\s([\w:]+)="([^"]*)"', tag[0]))
+    if b"ref" not in attrs:
+        return None
+    r1, c1, r2, c2 = area(attrs[b"ref"].decode())
+    r1 += int(attrs.get(b"headerRowCount", b"1"))
+    r2 -= int(attrs.get(b"totalsRowCount", b"0"))
+    return (r1, c1, r2, c2) if r1 <= r2 else None
+
+
+# Where a part holds formulas: cells' and charts' ``f``, rules' ``formula``, validation's
+# ``formula1``/``formula2``, the extension's ``xm:f``, and defined names.
+_FORMULA_TEXT = re.compile(
+    r"<(?:\w+:)?(f|formula|formula1|formula2|definedName)\b[^>]*>(.*?)</(?:\w+:)?\1>", re.S
+)
+_LITERAL = re.compile(r'"(?:[^"]|"")*"')
+
+
+def _unbuilt() -> NoReturn:
+    raise NotImplementedError("not implemented yet")
+
+
+@dataclass(frozen=True, slots=True)
+class CellView:
+    """A read-only view of one cell, as :meth:`Sheet.cells` gives it."""
+
+    value: CellValue
+    """The cell's value; a formula's result."""
+    formula: str | None
+    """The formula as the formula bar shows it (``"=SUM(B1:B2)"``), or ``None``."""
+    text: str
+    """The text Excel copies for the cell, the value as its number format displays it in full."""
+    format: ResolvedFormat
+    """The cell's format, every part resolved, in snake case."""
+    _raw: xlio.CellFormat = field(repr=False, compare=False)
+    """xlio's record of the format, in the file's spellings (for this package's measuring)."""
+
+
+class Sheet:
+    """A sheet of a :class:`~xlcraft.Workbook` being edited. Get one with ``workbook[name]``.
+
+    Cells and ranges are named as Excel names them (``"B2"``, ``"B2:D10"``, ``"B:D"``, ``"3:5"``);
+    rows and columns as numbers from 1 or as text (``8`` or ``"8"``, ``3`` or ``"C"``). An edit
+    either is made in full or raises and changes nothing. Edits return ``None``, except those
+    that create something.
+    """
+
+    def __init__(self, workbook: Workbook, name: str) -> None:
+        self._workbook = workbook
+        self._name = name
+        self.edited: set[tuple[int, int]] = set()
+        """The cells whose content this workbook's edits changed (for the recalculation)."""
+        self._cells: dict[tuple[int, int], tuple[int, bool]] | None = None
+        self._formulas: set[tuple[int, int]] | None = None
+        self._styled: dict[tuple[int, int], int] = {}  # formats this workbook's edits gave cells
+        # for the refits at the save: cells whose column may widen (typed numbers, numbers given
+        # a number format), rows to refit (a typed line break, a font or alignment change)
+        self.widen_cells: set[tuple[int, int]] = set()
+        self.fit_rows: set[int] = set()
+        # merges made here (xlio has no undo for them)
+        self._merged: set[tuple[int, int, int, int]] = set()
+        self.entered: dict[tuple[int, int], str] = {}
+        """The formulas entered as typed (``"=A1:A3"``), which the formula engine reads as typed."""
+        # When Excel fits a row it lays its wrapped cells out at their columns' widths then, and
+        # a width changed later does not refit it (xlformat's capture wrap_fit): a clock
+        # orders the row fits and the width changes, so a fit or an AutoFit can use the widths
+        # of its time.
+        self._clock = 0
+        self._row_fitted: dict[int, int] = {}  # row -> when Excel fitted it (0: before the edit)
+        self._width_log: list[tuple[int, int, int, float]] = []  # when, columns, width
+        # the columns' widths before the first width change: (default, those set apart)
+        self._opened: tuple[float, dict[int, float]] | None = None
+        self._deleted = False
+
+    def _cell_info(self) -> dict[tuple[int, int], tuple[int, bool]]:
+        """Each cell's format index and whether it holds a formula, read once, kept current.
+
+        Read only for edits that need a cell's format (a date, :meth:`format`): one pass over
+        the sheet's cells.
+        """
+        if self._cells is None:
+            with self._workbook._pkg.workbook() as book:
+                self._cells = {
+                    (c.row, c.column): (self._styled.get((c.row, c.column), c.style), False)
+                    for c in book.sheet(self._name).cells()
+                }
+            for at in self._formula_cells():
+                self._cells[at] = (self._cells.get(at, (0, False))[0], True)
+            for at, style in self._styled.items():
+                self._cells.setdefault(at, (style, False))
+        return self._cells
+
+    def _formula_cells(self) -> set[tuple[int, int]]:
+        """The cells holding a formula, read once (xlio's formulas-only pass), kept current."""
+        if self._formulas is None:
+            with self._workbook._pkg.workbook() as book:
+                self._formulas = {(f.row, f.column) for f in book.sheet(self._name).formulas()}
+        return self._formulas
+
+    def _ref(self, ref: str) -> str:
+        """``ref`` on this sheet, as the formula engine names it."""
+        name = self._name
+        if not (name.replace("_", "a").isalnum() and not name[0].isdigit()):
+            name = "'" + name.replace("'", "''") + "'"
+        return f"{name}!{ref}"
+
+    def _formats(
+        self, data: bytes, ref: str
+    ) -> tuple[dict[tuple[int, int] | None, xlio.CellFormat], xlio.Font | None]:
+        """The formats of the cells in ``ref`` that have one, and the workbook's Normal font.
+
+        The key ``None`` holds the default format.
+        """
+        with xlio.open(io.BytesIO(data)) as book:
+            styles = book.styles
+            formats = styles.cell_formats
+            out: dict[tuple[int, int] | None, xlio.CellFormat] = {None: formats[0]}
+            for c in book.sheet(self._name).cells(ref):
+                if c.style < len(formats):
+                    out[(c.row, c.column)] = formats[c.style]
+            normal = next((s for s in styles.cell_styles if s.builtin_id == 0), None)
+            xf = normal.xf_id if normal is not None else 0
+            style_formats = styles.cell_style_formats
+            font = style_formats[xf].font if xf < len(style_formats) else None
+        return out, font
+
+    def _xlio(self) -> xlio.edit.Sheet:
+        if self._deleted:
+            raise KeyError(f"the sheet {self._name!r} was deleted")
+        return self._workbook._pkg.sheet(self._name)
+
+    def _edit_lines(self, rows: bool, at: Line, count: int, *, insert: bool) -> None:
+        """Whole rows or columns inserted before ``at``, or deleted from it."""
+        first, last = row_span(at) if rows else column_span(at)
+        if first != last:
+            raise ValueError(f"give one {'row' if rows else 'column'} and a count: {at!r}")
+        if isinstance(count, bool) or not isinstance(count, int) or count < 1:
+            raise ValueError(f"count must be a whole number from 1: {count!r}")
+        kind = "rows" if rows else "columns"
+        make = getattr(structure.Edit, f"{'insert' if insert else 'delete'}_{kind}")
+        edit = make(self._name, first, count)
+        lines = Lines(rows, first, count if insert else -count)
+        self._workbook._structural(edit, sheet=self._name, lines=lines)
+
+    def _edit_cells(self, range: str, shift: str, *, insert: bool) -> None:
+        """Cells inserted into ``range`` or deleted from it, the others shifted."""
+        shifts = ("down", "right") if insert else ("up", "left")
+        if shift not in shifts:
+            raise ValueError(f"shift must be {shifts[0]!r} or {shifts[1]!r}: {shift!r}")
+        r1, c1, r2, c2 = area(range)
+        if (r1, r2) == (1, MAX_ROW) or (c1, c2) == (1, MAX_COLUMN):
+            raise ValueError(f"{range!r} is whole rows or columns: insert or delete those")
+        rows = shift in ("down", "up")
+        at, count, span = (r1, r2 - r1 + 1, (c1, c2)) if rows else (c1, c2 - c1 + 1, (r1, r2))
+        kind = "rows" if rows else "columns"
+        make = getattr(structure.Edit, f"{'insert' if insert else 'delete'}_{kind}")
+        edit = make(self._name, at, count, span)
+        lines = Lines(rows, at, count if insert else -count, span)
+        self._workbook._structural(edit, sheet=self._name, lines=lines)
+
+    def _after_structural(self, made: structure.Edit, lines: Lines | None) -> None:
+        """Move this sheet's own records after a structural edit (``lines``: on this sheet).
+
+        Formulas typed here are moved as the file's are; with ``lines``, every record keyed by
+        a place moves with its cells, and a record of cells deleted goes, as Excel's cells do.
+        """
+        self._cells = None
+        self._formulas = None
+        self.entered = {
+            at: "=" + structure.move(text[1:], made, host=self._name, legacy=False,
+                                     cell=address(*at))
+            for at, text in self.entered.items()
+        }  # fmt: skip
+        if lines is None:
+            return
+
+        def cells(keys: Iterable[tuple[int, int]]) -> dict[tuple[int, int], tuple[int, int]]:
+            moved = {at: lines.cell(*at) for at in keys}
+            return {at: new for at, new in moved.items() if new is not None}
+
+        self.edited = set(cells(self.edited).values())
+        self.widen_cells = set(cells(self.widen_cells).values())
+        self.entered = {new: self.entered[at] for at, new in cells(self.entered).items()}
+        self._styled = {new: self._styled[at] for at, new in cells(self._styled).items()}
+        merged = set()
+        for r1, c1, r2, c2 in self._merged:
+            a, b = lines.cell(r1, c1), lines.cell(r2, c2)
+            if a is not None and b is not None:
+                merged.add((*a, *b))
+        self._merged = merged
+        if not lines.whole:
+            # cells shifted: rows and columns keep their places and sizes, and a row whose cells
+            # moved refits (capture structure_accept, Windows: a wrapped text moved into a
+            # narrower column)
+            if lines.rows:
+                last = max(self._layout().last_row, lines.at)
+                refit = builtins_range(lines.at, last + max(lines.count, 0) + 1)
+            else:
+                assert lines.span is not None
+                refit = builtins_range(lines.span[0], lines.span[1] + 1)
+            self.fit_rows.update(refit)
+            self._note_row_fits(refit)
+            return
+        if lines.rows:
+            self.fit_rows = {n for r in self.fit_rows if (n := lines.line(r)) is not None}
+            self._row_fitted = {
+                n: t for r, t in self._row_fitted.items() if (n := lines.line(r)) is not None
+            }
+            return
+        log = []
+        for time, first, last, width in self._width_log:
+            span = _moved_span(first, last, lines)
+            if span is not None:
+                log.append((time, *span, width))
+        self._width_log = log
+        if self._opened is not None:
+            default, widths = self._opened
+            self._opened = (
+                default,
+                {n: w for c, w in widths.items() if (n := lines.line(c)) is not None},
+            )
+
+    def _write(
+        self, row: int, column: int, value: CellValue, number_format: str | int | None
+    ) -> None:
+        stored, date_format = file_value(value, date1904=self._workbook.date1904)
+        code = number_format or date_format
+        self._formula_cells().discard((row, column))
+        self.entered.pop((row, column), None)
+        self.widen_cells.discard((row, column))
+        if code is None:
+            self._xlio().set(row, column, stored)
+            if self._cells is not None:
+                self._cells[(row, column)] = (self._cells.get((row, column), (0, False))[0], False)
+        else:
+            cells = self._cell_info()
+            style = cells.get((row, column), (0, False))[0]
+            if number_format is not None or self._workbook._is_general(style):
+                base = style
+                style = self._workbook._pkg.styles.cell_format(base, change(number_format=code))
+                self._workbook._note_format(style, base, code)
+                self._styled[(row, column)] = style
+            self._xlio().set(row, column, stored, style=style)
+            cells[(row, column)] = (style, False)
+        self.edited.add((row, column))
+        self._workbook._edited()
+
+    @property
+    def name(self) -> str:
+        """The sheet's name, as its tab shows it."""
+        return self._name
+
+    @property
+    def index(self) -> int:
+        """The sheet's position among the tabs, from 0 (chart sheets counted)."""
+        return self._workbook._tabs()[0].index(self._name)
+
+    @property
+    def visibility(self) -> SheetState:
+        """``"visible"``, ``"hidden"`` or ``"very_hidden"``."""
+        _, _, states = self._workbook._tabs()
+        return "very_hidden" if states[self._name] == "veryHidden" else states[self._name]  # type: ignore[return-value]
+
+    # Values in -------------------------------------------------------------------------------
+
+    def set(self, ref: str, value: CellValue, *, number_format: str | int | None = None) -> None:
+        """Give the cell a constant; ``None`` empties it.
+
+        Route: the object model's ``Range.Value``, what a script's assignment stores; to read the
+        text as typed, as a person enters it, use :meth:`enter`.
+
+        A text is always a text, ``"=A1"`` included: use :meth:`set_formula` for a formula, or
+        :meth:`enter` for text to read as Excel reads what is typed. A ``date``, ``datetime``
+        or ``time`` gets the number format Excel gives a typed date or time, unless
+        ``number_format`` gives another: a format's code (``"0.00%"``) or a built-in format's id
+        (``xlcraft.BuiltinFormat``).
+
+        Raises:
+            TypeError: Not a value a cell holds.
+            ValueError: Not a cell's address, or a value Excel does not hold (a number that is
+                not finite, a text over 32,767 characters).
+        """
+        row, column = cell_position(ref)
+        self._write(row, column, value, number_format)
+
+    def set_values(self, top_left: str, rows: Rows) -> None:
+        """Give a block of cells constants, as :meth:`set` gives one, from ``top_left``.
+
+        Route: the object model's ``Range.Value``, as :meth:`set`; :meth:`enter_values` types
+        each text instead.
+
+        Raises:
+            TypeError: A row is a ``str`` rather than an iterable of values.
+        """
+        top, left = cell_position(top_left)
+        for r, row in enumerate(rows_of(rows)):
+            for c, value in enumerate(row):
+                if top + r > MAX_ROW or left + c > MAX_COLUMN:
+                    raise ValueError(f"the values reach past the sheet's last cell from {top_left}")
+                self._write(top + r, left + c, value, None)
+
+    def enter(self, ref: str, text: str) -> None:
+        """Put text into the cell as if it were typed there and entered.
+
+        As Excel stores what is typed (xlio's :func:`~xlio.convert_text`, from captures of
+        typing on both platforms): ``=`` starts a formula, and so does ``+`` or ``-`` before
+        one (``+1+1`` is ``=1+1``); numbers, dates, times, percentages, currencies and fractions
+        convert, taking a number format where Excel gives one; ``'`` before the text keeps the
+        rest as text and marks the cell (its quote prefix; a cell keeps the mark whatever is
+        entered later, as in Excel); a line break turns the cell's wrapping on. The cell's
+        number format takes part: a Text cell keeps any text as text, a date, number or
+        percentage keeps its format (a number typed into a percentage is divided by 100). Tabs
+        and line breaks stay in the cell, as when text is pasted while the cell is being
+        edited. ``""`` empties the cell. Typed
+        ``=``, ``+`` or ``-`` alone is text.
+
+        As typing does (capture ``layout_accept``, both platforms), a column not sized by hand
+        widens for a typed number, date or formula result that does not fit
+        (``refit_columns``), and a row without a height set by hand refits for a typed line
+        break (``refit_rows``); both are made when the workbook is saved.
+
+        Raises:
+            xlrecalc.FormulaError: A formula Excel does not take as typed (``=1+``, ``==1``,
+                ``-5-``, ``=IF(1)``, ``=SUM(``); the cell stays as it was. Excel offers a
+                correction for some of these, stored only if the person accepts it, and closes
+                a missing parenthesis itself (``=SUM(A1:A3``): neither correction is made here,
+                which for the parenthesis is a departure from Excel.
+            ValueError: Not a cell's address.
+        """
+        row, column = cell_position(ref)
+        self._enter(row, column, text, "typed")
+
+    def enter_values(self, top_left: str, rows: Rows) -> None:
+        """Put a block of texts into cells from ``top_left``, each as :meth:`enter` puts one.
+
+        Every text is read before any cell changes: a formula Excel does not take raises
+        :class:`xlrecalc.FormulaError` and changes nothing.
+
+        Raises:
+            TypeError: A row is a ``str`` rather than an iterable of texts, or a text is not a
+                ``str``.
+        """
+        top, left = cell_position(top_left)
+        block = [[_checked_text(text) for text in row] for row in rows_of(rows)]
+        self._enter_block(top, left, block, "typed", top_left)
+
+    def write_text(self, top_left: str, text: str, *, drop_final_break: bool = False) -> None:
+        """Write tab-separated text from ``top_left``, as Excel's paste spreads it over cells.
+
+        The counterpart of :meth:`read_text`; it follows Excel's paste of text outside
+        a cell's edit mode (captures ``enter_accept`` and ``trailing_breaks``, both platforms):
+        a tab starts the next column and a line break (LF, CR LF or CR) the next row; a last
+        CR LF or CR adds nothing, but a last LF adds an empty row, as in Excel. A field in
+        double quotes may hold tabs and line breaks, and its quotes go (``""`` inside is one
+        quote); each field converts as typed (:meth:`enter`), except that a leading apostrophe
+        stays in the text and marks nothing, there is no automatic percent entry, and ``1/2``
+        into a number or percentage is a date; a quoted field's line break turns the cell's
+        wrapping on. The text fills a rectangle: a row with fewer fields than the longest, an
+        empty row and an empty field empty their cells. A formula Excel does not take (``=1+``)
+        is written as its text. ``drop_final_break=True`` drops one last line break (LF, CR LF
+        or CR), if there is one, and never more, so that a text ending in LF adds no empty row.
+
+        Raises:
+            ValueError: Not a cell's address, or the text reaches past the sheet's last cell.
+        """
+        top, left = cell_position(top_left)
+        text = _checked_text(text)
+        if drop_final_break:
+            if text.endswith("\r\n"):
+                text = text[:-2]
+            elif text.endswith(("\n", "\r")):
+                text = text[:-1]
+        block = text_fields(text)
+        width = max((len(line) for line in block), default=0)
+        block = [line + [""] * (width - len(line)) for line in block]  # a rectangle, as Excel's
+        self._enter_block(top, left, block, "pasted", top_left)
+
+    def _enter_block(
+        self, top: int, left: int, block: list[list[str]], entry: Entry, top_left: str
+    ) -> None:
+        planned = []
+        for r, line in enumerate(block):
+            for c, text in enumerate(line):
+                if top + r > MAX_ROW or left + c > MAX_COLUMN:
+                    raise ValueError(f"the texts reach past the sheet's last cell from {top_left}")
+                planned.append((top + r, left + c, self._converted(top + r, left + c, text, entry)))
+        for row, column, (value, file_text, changes) in planned:
+            self._put(row, column, value, file_text, changes, typed=entry == "typed")
+            if file_text is not None and entry == "typed":
+                self._fill_column(row, column, file_text)
+
+    def _enter(self, row: int, column: int, text: str, entry: Entry) -> None:
+        value, file_text, changes = self._converted(row, column, _checked_text(text), entry)
+        self._put(row, column, value, file_text, changes, typed=entry == "typed")
+        if file_text is not None and entry == "typed":
+            self._fill_column(row, column, file_text)
+
+    def _stored_formula(self, row: int, column: int, formula: str) -> str:
+        """A formula as typed, in the form Excel stores it in the cell at (row, column).
+
+        Its file form (xlrecalc's ``file_formula``), every structured reference naming its table
+        in the table's own spelling (``[@Amount]`` in table ``Tb`` is ``Tb[[#This Row],[Amount]]``;
+        xlrecalc's ``structure.qualify``, captures ``structured_refs`` and
+        ``structure_table_names`` there, both platforms).
+
+        Raises:
+            xlrecalc.FormulaError: Not a formula the formula bar takes, or a structured reference
+                naming no table in a cell outside every table, which Excel refuses.
+        """
+        text = xlrecalc.file_formula(formula, dynamic=False)
+        tables = self._workbook._table_parts()
+        if not tables:
+            return text
+        try:
+            return structure.qualify(text, tables, sheet=self._name, cell=address(row, column))
+        except ValueError as exc:
+            raise xlrecalc.FormulaError(f"{formula!r}: {exc}") from exc
+
+    def _fill_column(self, row: int, column: int, file_text: str) -> None:
+        """Fill a table's column from a formula entered at (row, column), as Excel fills one.
+
+        Excel's calculated columns (xlrecalc's ``fill_table_column``, capture
+        ``structure_table_names`` there, both platforms, typed and through the object model);
+        with ``fill_table_columns`` off, or where Excel sets only the cell, nothing more is done.
+        """
+        workbook = self._workbook
+        if not workbook.fill_table_columns:
+            return
+        package = workbook._pkg
+        part = package.sheet(self._name).part
+        targets = [
+            target
+            for _, kind, target, external in package.relationships(part)
+            if not external and kind.endswith("/table")
+        ]
+        host = None
+        for target in targets:
+            box = _data_rows(package.read(target))
+            if box is not None and box[0] <= row <= box[2] and box[1] <= column <= box[3]:
+                host = target
+                break
+        if host is None:
+            return
+        typed_style = self._cell_info().get((row, column), (0, False))[0]
+        workbook._rebase()
+        package = workbook._pkg
+        got = structure.fill_table_column(
+            package.read(part), package.read(host), address(row, column), file_text,
+            sheet=self._name,
+        )  # fmt: skip
+        if got is None:
+            return
+        new_sheet, new_table = got
+        package.set(part, new_sheet)
+        package.set(host, new_table)
+        box = _data_rows(new_table)
+        assert box is not None
+        filled = [(r, column) for r in builtins_range(box[0], box[2] + 1) if r != row]
+        for at in filled:
+            self.entered.pop(at, None)  # the column's formula now, not what was typed there
+            self.widen_cells.discard(at)
+        # the part holds the formula as Excel stores it, a shared formula's group included: the
+        # typed cell is recomputed with the column, not written again at the save
+        self.entered.pop((row, column), None)
+        self.edited.add((row, column))
+        buffer = io.BytesIO()
+        package.save_to(buffer)
+        workbook._reopen(buffer.getvalue())
+        self._cells = None
+        self._formulas = None
+        self._spread_number_format(typed_style, filled)
+        self._record_calculated_column(new_table, column - box[1], typed_style)
+        self.edited.update(filled)
+        workbook._edited()
+
+    def _record_calculated_column(self, table_xml: bytes, index: int, typed_style: int) -> None:
+        """Record the filled column's data format as Excel does: the typed cell's number format.
+
+        xlio's ``Sheet.set_calculated_column`` writes the column's calculated formula with its
+        ``dataDxfId`` (captures ``table_calc`` and ``table_dxf`` there, both platforms).
+        """
+        root = ET.fromstring(table_xml)
+        name = root.get("displayName") or root.get("name") or ""
+        columns = [e for e in root.iter() if e.tag.rsplit("}", 1)[-1] == "tableColumn"]
+        column = columns[index]
+        formula = next(
+            (e.text or "" for e in column if e.tag.rsplit("}", 1)[-1] == "calculatedColumnFormula"),
+            None,
+        )
+        if formula is None:
+            return
+        code = self._workbook._number_format_of(typed_style)
+        if isinstance(code, int):
+            code = xlformat.builtin_format(code, platform=_platform_name(self._workbook.platform))
+        self._xlio().set_calculated_column(
+            name, column.get("name") or "", xlio.CalculatedColumn(formula, code)
+        )
+        # into the parts now: xlio adds the column's dxf at each save of the pending edit
+        self._workbook._rebase()
+        self._cells = None
+        self._formulas = None
+
+    def _spread_number_format(self, typed_style: int, filled: list[tuple[int, int]]) -> None:
+        """Give the filled cells without a number format of their own the typed cell's.
+
+        As Excel fills a calculated column (xlio's capture ``table_dxf``, both platforms): the
+        number format alone, not the typed cell's font or fill; a filled cell with a number
+        format of its own keeps it.
+        """
+        workbook = self._workbook
+        if workbook._is_general(typed_style):
+            return
+        code = workbook._number_format_of(typed_style)
+        cells = self._cell_info()
+        writer = self._xlio()
+        styles = workbook._pkg.styles
+        made: dict[int, int] = {}
+        for at in filled:
+            base = cells.get(at, (0, False))[0]
+            if not workbook._is_general(base):
+                continue
+            if base not in made:
+                change = xlio.edit.Change(number_format=code)
+                made[base] = styles.cell_format(base, change)
+                workbook._note_format(made[base], base, code)
+            writer.set_style(*at, made[base])
+            self._styled[at] = made[base]
+            cells[at] = (made[base], cells.get(at, (0, False))[1])
+
+    def _converted(
+        self, row: int, column: int, text: str, entry: Entry
+    ) -> tuple[xlio.CellValue | str | None, str | None, dict[str, object]]:
+        """What ``text`` entered into the cell stores: (value or formula, file text, changes).
+
+        For a formula the first item is the formula as typed (``"=A1"``) and the second its
+        file text; the changes are those of the cell's format (``xlio.edit.Change`` fields).
+        """
+        workbook = self._workbook
+        style = self._cell_info().get((row, column), (0, False))[0]
+        code = workbook._number_format_of(style)
+        stored = xlio.convert_text(text, entry=entry, platform=workbook.platform, cell_format=code)
+        changes: dict[str, object] = {}
+        if stored.number_format is not None and stored.number_format != code:
+            changes["number_format"] = stored.number_format
+        if stored.quote_prefix and not workbook._quote_prefix_of(style):
+            changes["quote_prefix"] = True  # never cleared by an entry (capture enter_accept)
+        if stored.wrap:
+            changes["wrap"] = True
+        if stored.formula is not None:
+            formula = "=" + stored.formula
+            try:
+                return formula, self._stored_formula(row, column, formula), changes
+            except xlrecalc.FormulaError:
+                if entry == "typed":
+                    raise
+                # Excel pastes a formula it does not take as its text (capture enter_accept)
+                as_text = xlio.convert_text(text, entry=entry, cell_format=49)
+                return as_text.value, None, changes
+        if (
+            entry == "typed"
+            and text.startswith("=")
+            and len(text) > 1
+            and not stored.quote_prefix
+            and not _is_text_format(code)
+        ):
+            xlrecalc.file_formula(text)  # raises: Excel refuses the entry
+            raise xlrecalc.FormulaError(f"{text!r}: not a formula Excel takes")
+        if (
+            entry == "typed"
+            and text[:1] in ("+", "-")
+            and len(text) > 1
+            and isinstance(stored.value, str)
+            and not stored.quote_prefix
+            and not _is_text_format(code)
+        ):
+            # typed + or - starts a formula, as = does (capture enter_accept: -5- is corrected
+            # to -5 when Excel's alerts are off, where 5- stays text, capture trailing_breaks)
+            xlrecalc.file_formula("=" + text)  # raises: Excel would offer a correction
+        return stored.value, None, changes
+
+    def _put(
+        self,
+        row: int,
+        column: int,
+        value: xlio.CellValue | str | None,
+        file_text: str | None,
+        changes: dict[str, object],
+        *,
+        typed: bool,
+    ) -> None:
+        workbook = self._workbook
+        cells = self._cell_info()
+        style = cells.get((row, column), (0, False))[0]
+        if changes:
+            base = style
+            style = workbook._pkg.styles.cell_format(base, xlio.edit.Change(**changes))  # type: ignore[arg-type]
+            workbook._note_format(
+                style,
+                base,
+                changes.get("number_format"),  # type: ignore[arg-type]
+                changes.get("quote_prefix"),  # type: ignore[arg-type]
+            )
+            self._styled[(row, column)] = style
+        formulas = self._formula_cells()
+        if file_text is not None:
+            assert isinstance(value, str)
+            self._xlio().set_formula(row, column, file_text, style=style)
+            self.entered[(row, column)] = value
+            formulas.add((row, column))
+        else:
+            self._xlio().set(row, column, value, style=style)
+            self.entered.pop((row, column), None)
+            formulas.discard((row, column))
+        cells[(row, column)] = (style, file_text is not None)
+        if typed and (file_text is not None or isinstance(value, float)):
+            self.widen_cells.add((row, column))
+        else:
+            self.widen_cells.discard((row, column))
+        if typed and isinstance(value, str) and "\n" in value:
+            self.fit_rows.add(row)
+            self._note_row_fits((row,))
+        self.edited.add((row, column))
+        workbook._edited()
+
+    def set_formula(self, ref: str, formula: str) -> None:
+        """Give the cell a formula, as typed in the formula bar (``"=SUM(B1:B2)"``).
+
+        A formula that returns several values spills, as in Excel 365: it is stored as Excel
+        stores a typed formula, through the formula engine's typed-formula path, as
+        :meth:`enter` stores one. Unlike :meth:`enter`, it never widens a column (a script's
+        write in Excel does not).
+
+        Raises:
+            xlrecalc.FormulaError: Not a formula the formula bar takes (no leading ``=``, not
+                well formed, a call with a number of arguments its function does not take);
+                the cell stays as it was.
+            TypeError: The formula is not a ``str``.
+            ValueError: Not a cell's address.
+        """
+        row, column = cell_position(ref)
+        formula = _checked_text(formula)
+        if not formula.startswith("="):
+            raise xlrecalc.FormulaError(f"{formula!r}: a formula starts with =")
+        file_text = self._stored_formula(row, column, formula)
+        self._put(row, column, formula, file_text, {}, typed=False)
+        self._fill_column(row, column, file_text)
+
+    def set_array_formula(self, range: str, formula: str) -> None:
+        """Give the range a legacy array formula, as Ctrl+Shift+Enter does.
+
+        The formula is computed over the whole range, as in Excel before dynamic arrays
+        (``{=A1:A3*2}``); the range's other cells lose what they held.
+
+        Raises:
+            xlrecalc.FormulaError: Not a formula the formula bar takes.
+            ValueError: Not a range of cells.
+        """
+        r1, c1, r2, c2 = area(range)
+        formula = _checked_text(formula)
+        if not formula.startswith("="):
+            raise xlrecalc.FormulaError(f"{formula!r}: a formula starts with =")
+        file_text = xlrecalc.file_formula(formula, dynamic=False)
+        sheet = self._xlio()
+        formulas = self._formula_cells()
+        for row in builtins_range(r1, r2 + 1):
+            for column in builtins_range(c1, c2 + 1):
+                at = (row, column)
+                self.entered.pop(at, None)
+                self.widen_cells.discard(at)
+                self.edited.add(at)
+                if at == (r1, c1):
+                    sheet.set_formula(row, column, file_text, array_ref=f"{address(r1, c1)}:"
+                                      f"{address(r2, c2)}")  # fmt: skip
+                    formulas.add(at)
+                else:
+                    sheet.clear(row, column)
+                    formulas.discard(at)
+                if self._cells is not None:
+                    self._cells[at] = (self._cells.get(at, (0, False))[0], at == (r1, c1))
+        # the clears go into the part now: a cell cleared in the same save would take the clear
+        # over the array's fill, and the array's other cells would be saved without values
+        self._workbook._rebase()
+        self._workbook._edited()
+
+    def clear(self, range: str, what: ClearWhat = "contents") -> None:
+        """Clear the range as Excel's Clear menu does.
+
+        As Excel clears (capture ``clear_accept``, both platforms): ``"contents"`` the values,
+        formulas and hyperlinks, keeping the formats (a link's cell keeps the Hyperlink style)
+        and notes; ``"formats"`` the cells' formats and the conditional formats, unmerging the
+        merged cells, keeping the values, notes and hyperlinks; ``"all"`` everything;
+        ``"notes"`` the notes and threaded comments; ``"hyperlinks"`` the hyperlinks, keeping the
+        cells' formats. A hyperlink or a note any cell of the range touches goes whole; a
+        conditional format loses the range's cells and goes when it holds none.
+
+        Raises:
+            ValueError: Not a range, or ``what`` is not one of the five.
+        """
+        parts = {
+            "contents": ("hyperlinks",),
+            "formats": ("conditional_formats",),
+            "all": ("hyperlinks", "notes", "conditional_formats"),
+            "notes": ("notes",),
+            "hyperlinks": ("hyperlinks",),
+        }
+        if what not in parts:
+            raise ValueError(f"what must be one of {', '.join(parts)}: {what!r}")
+        r1, c1, r2, c2 = area(range)
+        _, data = self._workbook._engine_snapshot()
+        with xlio.open(io.BytesIO(data)) as book:
+            cells = [
+                (c.row, c.column, c.value is not None or c.formula is not None, c.style)
+                for c in book.sheet(self._name).cells(range)
+            ]
+        writer = self._xlio()
+        clears = {
+            "hyperlinks": writer.clear_hyperlinks,
+            "notes": writer.clear_notes,
+            "conditional_formats": writer.clear_conditional_formats,
+        }
+        for part in parts[what]:
+            clears[part](r1, c1, r2, c2)
+        if what in ("formats", "all"):
+            self.unmerge_cells(range)  # Clear Formats unmerges (capture clear_accept)
+        formulas = self._formula_cells()
+        for row, column, has_content, style in cells:
+            at = (row, column)
+            if what in ("contents", "all") and has_content:
+                writer.clear(row, column)
+                formulas.discard(at)
+                self.entered.pop(at, None)
+                self.widen_cells.discard(at)
+                self.edited.add(at)
+            if what in ("formats", "all") and style:
+                if what == "all" or not has_content:
+                    writer.set(row, column, None, style=0)
+                else:
+                    writer.set_style(row, column, 0)
+                self._styled[at] = 0
+                if self._cells is not None:
+                    self._cells[at] = (0, self._cells.get(at, (0, False))[1])
+        self._workbook._edited()
+
+    # Values out ------------------------------------------------------------------------------
+
+    def value(self, ref: str) -> CellValue:
+        """The cell's value; a formula's result, computed if an edit made it stale.
+
+        Reading a formula's value may compute it, and what it depends on, through the formula
+        engine (as :meth:`Workbook.save` would).
+        """
+        engine, _ = self._workbook._engine_snapshot()
+        return _value(engine.value(self._ref(ref)))
+
+    def formula(self, ref: str) -> str | None:
+        """The cell's formula as the formula bar shows it, or ``None``."""
+        engine, _ = self._workbook._engine_snapshot()
+        return engine.formula(self._ref(ref))
+
+    def values(self, range: str) -> list[list[CellValue]]:
+        """The range's values, as rows; formulas' results, computed if an edit made them stale.
+
+        Reading may compute formulas through the formula engine, as :meth:`value` does.
+        """
+        engine, _ = self._workbook._engine_snapshot()
+        return [[_value(v) for v in row] for row in engine.values(self._ref(range))]
+
+    def texts(self, range: str) -> list[list[str]]:
+        """The range's values as rows of displayed texts, one per cell.
+
+        For one delimited string instead, see :meth:`read_text`. Each is shown as its number
+        format displays it, in full (never ``####``). Reading may
+        compute formulas through the formula engine, as :meth:`value` does.
+        """
+        return [[cell.text for cell in row] for row in self.cells(range)]
+
+    def read_text(
+        self,
+        range: str,
+        *,
+        dialect: Dialect | csv.Dialect | type[csv.Dialect] = "excel-tab",
+        text: Callable[[CellView], str] | None = None,
+        include_hidden: bool = True,
+    ) -> str:
+        """The range as one delimited text: each cell's displayed text, rows ending CR LF.
+
+        Exactly what Python's :func:`csv.writer` writes for ``dialect``: ``"excel-tab"`` (tabs,
+        the default), ``"excel"`` (commas), or a :class:`csv.Dialect` of the caller's, as
+        :func:`csv.writer` takes it. ``include_hidden=False`` leaves out hidden rows and
+        columns, as Excel's copy does. A field holding the delimiter, a double quote or a
+        line break is quoted, its quotes doubled, as Excel's Save As CSV writes them. ``text``
+        chooses each cell's text from its view (by default :attr:`CellView.text`, as
+        :meth:`texts` gives it), for example ``lambda c: c.formula or c.text``. Rows past the
+        sheet's last cell are left out. Reading may compute formulas, as :meth:`value` does.
+
+        This is an export of the range's content, not Excel's clipboard: hidden rows and columns
+        are included by default, quoting is Python's (Excel's clipboard quotes only a field
+        holding a tab or a line break, and its CSV format leaves quotes alone elsewhere), and
+        every character is kept (Excel's CSV clipboard format is in the machine's code page,
+        where a character it lacks becomes ``?``). For rows of texts rather than one string, see
+        :meth:`texts`.
+        """
+        if isinstance(dialect, str) and dialect not in ("excel-tab", "excel"):
+            raise ValueError(f"dialect must be 'excel-tab', 'excel' or a csv.Dialect: {dialect!r}")
+        r1, c1, _, _ = area(range)
+        _, data = self._workbook._engine_snapshot()
+        hidden_rows: set[int] = set()
+        hidden_columns: set[int] = set()
+        with xlio.open(io.BytesIO(data)) as book:
+            sheet = book.sheet(self._name)
+            last_row = max((c.row for c in sheet.cells()), default=0)
+            if not include_hidden:
+                hidden_rows = {r for r, f in sheet.rows.items() if f.hidden}
+                hidden_columns = {
+                    c
+                    for span in sheet.columns
+                    if span.hidden
+                    for c in builtins_range(span.min, span.max + 1)
+                }
+        out = io.StringIO()
+        writer = csv.writer(out, dialect=dialect)
+        for r, row in enumerate(self.cells(range)):
+            if r1 + r <= last_row and r1 + r not in hidden_rows:
+                fields = [
+                    (text or _shown)(cell)
+                    for c, cell in enumerate(row)
+                    if c1 + c not in hidden_columns
+                ]
+                writer.writerow(fields)
+        return out.getvalue()
+
+    def cells(self, range: str) -> list[list[CellView]]:
+        """The range's cells, as rows of read-only views.
+
+        Reading may compute formulas through the formula engine, as :meth:`value` does.
+        """
+        r1, c1, _, _ = area(range)
+        engine, data = self._workbook._engine_snapshot()
+        values = engine.values(self._ref(range))
+        formats, normal = self._formats(data, range)
+        date1904 = self._workbook.date1904
+        platform = self._workbook.platform
+        out = []
+        for r, row in enumerate(values):
+            line = []
+            for c, value in enumerate(row):
+                at = (r1 + r, c1 + c)
+                fmt = formats.get(at) or formats[None]
+                code = fmt.number_format or xlformat.builtin_format(
+                    fmt.number_format_id, platform=platform
+                )
+                line.append(
+                    CellView(
+                        _value(value),
+                        engine.formula(self._ref(address(*at))),
+                        _text(value, code, date1904, platform),
+                        resolved(fmt, normal, platform),
+                        fmt,
+                    )
+                )
+            out.append(line)
+        return out
+
+    def cell_format(self, ref: str) -> ResolvedFormat:
+        """The cell's format, every part resolved, in snake case: a read-only snapshot.
+
+        Change it with :meth:`format`.
+        """
+        _, data = self._workbook._engine_snapshot()
+        row, column = cell_position(ref)
+        formats, normal = self._formats(data, ref)
+        return resolved(
+            formats.get((row, column)) or formats[None], normal, self._workbook.platform
+        )
+
+    # Formats ---------------------------------------------------------------------------------
+
+    def format(
+        self,
+        range: str,
+        *,
+        font: Font | None = None,
+        fill: Color | Fill | Literal["none"] | None = None,
+        border: Border | None = None,
+        alignment: Alignment | None = None,
+        protection: Protection | None = None,
+        number_format: str | int | None = None,
+    ) -> None:
+        """Change the range's formats; what is not given stays as it is in each cell.
+
+        Route: the object model's range formats (``NumberFormat``, ``Font``, ``Interior``,
+        ``Borders``, alignment, ``Locked``), as captured; the Format Cells dialog sets the same
+        properties and is not captured apart.
+
+        Raises:
+            UnsupportedError: ``format.whole_lines``: a whole column or row (``"B:B"``,
+                ``"3:3"``), whose own format is not written: nothing is changed.
+        """
+        r1, c1, r2, c2 = area(range)
+        if (r1, r2) == (1, MAX_ROW) or (c1, c2) == (1, MAX_COLUMN):
+            raise UnsupportedError(
+                "format.whole_lines",
+                "formats of whole columns or rows are not written yet",
+                sheet=self._name,
+                cells=(range,),
+            )
+        styles = self._workbook._pkg.styles
+        cells = self._cell_info()
+        sheet = self._xlio()
+        edge: Side | str | None = border.outline if border is not None else None
+        made: dict[tuple[int, frozenset[str]], int] = {}
+        for row in builtins_range(r1, r2 + 1):
+            for column in builtins_range(c1, c2 + 1):
+                sides: dict[str, Side | str] = {}
+                if edge is not None:
+                    sides |= {"top": edge} if row == r1 else {}
+                    sides |= {"bottom": edge} if row == r2 else {}
+                    sides |= {"left": edge} if column == c1 else {}
+                    sides |= {"right": edge} if column == c2 else {}
+                existed = (row, column) in cells
+                base, has_formula = cells.get((row, column), (0, False))
+                key = (base, frozenset(sides))
+                if key not in made:
+                    made[key] = styles.cell_format(
+                        base,
+                        change(
+                            font=font, fill=fill, border=border, alignment=alignment,
+                            protection=protection, number_format=number_format, sides=sides,
+                        ),
+                    )  # fmt: skip
+                    self._workbook._note_format(made[key], base, number_format)
+                self._workbook._edited()
+                sheet.set_style(row, column, made[key])
+                cells[(row, column)] = (made[key], has_formula)
+                self._styled[(row, column)] = made[key]
+                if number_format is not None and existed:
+                    self.widen_cells.add((row, column))
+        if font is not None or alignment is not None:
+            self.fit_rows.update(builtins_range(r1, r2 + 1))  # capture refit (Mac)
+            self._note_row_fits(builtins_range(r1, r2 + 1))
+
+    def apply_style(self, range: str, name: str) -> None:
+        """Apply a named cell style (Excel's Cell Styles) to the range."""
+        _unbuilt()
+
+    # Layout ----------------------------------------------------------------------------------
+
+    def _layout(self) -> Layout:
+        """The sheet's columns, rows and merges as the edits so far leave them."""
+        buffer = io.BytesIO()
+        self._workbook._pkg.save_to(buffer)
+        return Layout(buffer.getvalue(), self._name, self._workbook.platform)
+
+    def set_column_width(self, columns: Line | tuple[Line, Line], width: float) -> None:
+        """Set columns' width (``"B"``, ``"B:D"``, ``(2, 4)``), in Excel's Column Width units.
+
+        The width is the number the Column Width dialog shows, in digits of the workbook's
+        Normal font; the file stores it as Excel does for the workbook's platform. 0 hides
+        the columns, as in Excel.
+
+        Raises:
+            ValueError: Not columns of a sheet, or a width outside 0 to 255.
+        """
+        if not 0 <= width <= MAX_WIDTH:
+            raise ValueError(f"a column's width is from 0 to 255: {width!r}")
+        first, last = column_span(columns)
+        if width == 0:
+            change = xlio.edit.ColumnChange(width=0.0, custom_width=True, best_fit=False)
+        else:
+            file_width = self._workbook._layout_units().file_width(width)
+            change = xlio.edit.ColumnChange(width=file_width, custom_width=True, best_fit=False)
+        self._note_widths(first, last, change.width or 0.0)
+        self._xlio().set_columns(first, last, change)
+        self._workbook._edited()
+
+    def _note_widths(
+        self, first: int, last: int, file_width: float, before: Layout | None = None
+    ) -> None:
+        """Columns ``first`` to ``last`` take the stored width ``file_width`` now."""
+        if self._opened is None:
+            layout = before if before is not None else self._layout()
+            self._opened = (
+                layout.dialog_width_of(None),
+                {c: layout.column_dialog_width(c) for c in layout.columns},
+            )
+        self._clock += 1
+        self._width_log.append((self._clock, first, last, file_width))
+
+    def _note_row_fits(self, rows: Iterable[int]) -> None:
+        """Excel fits ``rows`` now, at the columns' widths of this moment."""
+        self._clock += 1
+        for row in rows:
+            self._row_fitted[row] = self._clock
+
+    def _width_at(self, column: int, when: int, layout: Layout) -> float:
+        """The column's width in dialog units at ``when``; ``layout`` holds the current ones."""
+        changed, value = False, 0.0
+        for time, first, last, file_width in self._width_log:
+            if first <= column <= last:
+                if time > when:
+                    if not changed and self._opened is not None:
+                        return self._opened[1].get(column, self._opened[0])
+                    break
+                changed, value = True, file_width
+        if not changed:
+            return layout.column_dialog_width(column)
+        return layout.dialog_width_of(value)
+
+    def _fitted_widths(self, row: int, layout: Layout) -> dict[int, float]:
+        """The widths of the columns changed since Excel last fitted ``row``, as they were then."""
+        when = self._row_fitted.get(row, 0)
+        columns = {
+            c
+            for time, first, last, _ in self._width_log
+            if time > when
+            for c in builtins_range(first, min(last, max(layout.last_column, 1)) + 1)
+        }
+        return {c: self._width_at(c, when, layout) for c in columns}
+
+    def set_row_height(self, rows: Line | tuple[Line, Line], height: float) -> None:
+        """Set rows' height (``3``, ``"3:5"``, ``(3, 5)``), in points; 0 hides the rows.
+
+        Route: the object model's ``RowHeight`` (captured on both platforms); the Row Height
+        dialog (Format > Row > Height) is not captured apart.
+
+        The height is stored as Excel stores it for the workbook's platform: in whole quarter
+        pixels on Windows (22.3 is saved as 22.35), in whole quarter points on the Mac (22.3 is
+        saved as 22.25).
+
+        Raises:
+            ValueError: Not rows of a sheet, or a height outside 0 to 409.5.
+        """
+        if not 0 <= height <= MAX_HEIGHT:
+            raise ValueError(f"a row's height is from 0 to 409.5 points: {height!r}")
+        first, last = row_span(rows)
+        stored = stored_height(height, self._workbook.platform)
+        self._xlio().set_rows(first, last, xlio.edit.RowChange(height=stored, custom_height=True))
+        self._workbook._edited()
+
+    def set_default_column_width(self, width: float) -> None:
+        """Set the sheet's default column width, as Excel's Default Width does.
+
+        In Column Width dialog units, as :meth:`set_column_width`; columns with a width of
+        their own keep it. Excel changes only the sheet's ``defaultColWidth`` (xlio's capture
+        ``sheet_format``, both platforms).
+
+        Raises:
+            ValueError: A width outside 0 to 255.
+        """
+        if not 0 <= width <= MAX_WIDTH:
+            raise ValueError(f"a column's width is from 0 to 255: {width!r}")
+        layout = self._layout()
+        file_width = 0.0 if width == 0 else layout.file_width(width)
+        # a sheet without <sheetFormatPr> takes one, with the Normal font's row height
+        height = None if layout.default_height is not None else layout.fit_height([])
+        self._xlio().set_sheet_format(
+            xlio.edit.SheetFormat(default_column_width=file_width, default_row_height=height)
+        )
+        self._workbook._edited()
+
+    def autofit_columns(self, range: str | None = None) -> None:
+        """Fit columns' widths to their contents, as a double-click on the column border does.
+
+        By default every column from A to the sheet's last cell. Each column takes the width
+        of its widest displayed text in the range (each line of a text with line breaks),
+        measured in the cell's font; a wrapped cell gives its widest line as it wraps at the
+        column's width, or at the width its row was last fitted at when that is wider. Merged
+        cells and hidden rows do not count, and a column with nothing to show, or hidden, keeps
+        its width.
+        """
+        layout = self._layout()
+        bounds = self._fit_bounds(range, layout)
+        if bounds is None:
+            return
+        r1, c1, r2, c2 = bounds
+        views = self.cells(f"{address(r1, c1)}:{address(r2, c2)}")
+        sheet = self._xlio()
+        fitted: list[tuple[int, float]] = []
+        for c in builtins_range(c1, c2 + 1):
+            if layout.column_dialog_width(c) == 0:
+                continue
+            cells = []
+            for r, row in enumerate(views):
+                at = (r1 + r, c)
+                found = layout.rows.get(at[0])
+                merge = layout.merge_of(*at)
+                if (found is not None and found.hidden) or (merge and merge[:2] != merge[2:]):
+                    continue
+                view = row[c - c1]
+                # a wrapped cell wraps at the column's width, or at the width its row was
+                # fitted at if that is wider: Excel does not refit a row when its column's width
+                # changes (xlformat's capture wrap_fit, its held and capped cases included)
+                wrap = max(
+                    layout.column_dialog_width(c),
+                    self._width_at(c, self._row_fitted.get(at[0], 0), layout),
+                )
+                cells.append((_autofit_text(view, self._workbook), view._raw, wrap))
+            points = layout.fit_width(cells)
+            if points is None:
+                continue
+            width = min(layout.file_width_from_points(points), layout.file_width(MAX_WIDTH))
+            if width == layout.stored_width(c):
+                continue  # a fit that keeps the width changes nothing (capture wrap_held, Windows)
+            fitted.append((c, width))
+        for c, width in fitted:
+            self._note_widths(c, c, width, layout)
+            sheet.set_columns(c, c, xlio.edit.ColumnChange(width=width, best_fit=True))
+        self._workbook._edited()
+
+    def autofit_rows(self, range: str | None = None) -> None:
+        """Fit rows' heights to their contents, as a double-click on the row border does.
+
+        By default every row from 1 to the sheet's last cell. A row takes the height of its
+        tallest displayed cell, every column of the row counted, as xlformat measures Excel's
+        fit; a cell merged across rows does not count, one merged across columns counts its
+        font only, and a hidden column's cell not at all. Hidden rows keep their height.
+        """
+        layout = self._layout()
+        bounds = self._fit_bounds(range, layout)
+        if bounds is None:
+            return
+        r1, _, r2, _ = bounds
+        for row in builtins_range(r1, r2 + 1):
+            found = layout.rows.get(row)
+            if found is not None and found.hidden:
+                continue
+            self._fit_row(row, layout, always=True)
+        self._note_row_fits(builtins_range(r1, r2 + 1))
+        self._workbook._edited()
+
+    def _fit_row(
+        self, row: int, layout: Layout, *, always: bool, widths: dict[int, float] | None = None
+    ) -> None:
+        """Give ``row`` the height Excel fits it to; with ``always`` false, only if it changes.
+
+        ``widths``: columns' widths in dialog units where they are not the current ones.
+        """
+        last = max(layout.last_column, 1)
+        views = self.cells(f"A{row}:{address(row, last)}")[0]
+        cells = []
+        for c, view in enumerate(views, start=1):
+            if layout.column_dialog_width(c) == 0:
+                continue
+            merge = layout.merge_of(row, c)
+            if merge is not None and merge[0] != merge[2]:
+                continue
+            if merge is not None and merge[1] != merge[3]:
+                fmt = view._raw
+                alignment = fmt.alignment
+                if alignment is not None and alignment.wrap_text:
+                    fmt = dataclasses.replace(
+                        fmt, alignment=dataclasses.replace(alignment, wrap_text=False)
+                    )
+                cells.append((c, view.text, fmt))
+                continue
+            cells.append((c, view.text, view._raw))
+        height = layout.fit_height(cells, widths)
+        if always or abs(height - layout.current_height(row)) > 0.001:
+            change = xlio.edit.RowChange(
+                height=height, custom_height=False, descent=layout.fit_descent(cells)
+            )
+            self._xlio().set_rows(row, row, change)
+
+    def _fit_bounds(self, range: str | None, layout: Layout) -> tuple[int, int, int, int] | None:
+        """The range to fit, cut to the sheet's last cell; ``None`` when nothing is there."""
+        if layout.last_row == 0:
+            return None
+        if range is None:
+            return 1, 1, layout.last_row, layout.last_column
+        r1, c1, r2, c2 = area(range)
+        r2, c2 = min(r2, layout.last_row), min(c2, layout.last_column)
+        if r1 > r2 or c1 > c2:
+            return None
+        return r1, c1, r2, c2
+
+    def _refit(self) -> None:
+        """Make the refits Excel makes as text is typed (at the save, from the final values).
+
+        A column not sized by hand widens for a typed number or date that does not fit, or a
+        number given a number format it no longer fits in; a row without a height set by hand
+        refits for a typed line break or a change of font or alignment (captures
+        ``layout_accept`` and ``refit``).
+        """
+        workbook = self._workbook
+        if not (self.widen_cells or self.fit_rows):
+            return
+        layout = self._layout()
+        if self.widen_cells and workbook.refit_columns:
+            by_column: dict[int, list[int]] = {}
+            for row, column in sorted(self.widen_cells):
+                by_column.setdefault(column, []).append(row)
+            for column, rows in by_column.items():
+                if layout.sized_by_hand(column) or layout.column_dialog_width(column) == 0:
+                    continue
+                points = max((self._typed_width(r, column, layout) for r in rows), default=0.0)
+                if points > layout.column_points(column):
+                    width = layout.file_width_from_points(points)
+                    self._note_widths(column, column, width, layout)
+                    self._xlio().set_columns(
+                        column, column, xlio.edit.ColumnChange(width=width, best_fit=True)
+                    )
+        if self.fit_rows and workbook.refit_rows:
+            for row in sorted(self.fit_rows):
+                if not layout.row_is_custom(row):
+                    widths = self._fitted_widths(row, layout)
+                    self._fit_row(row, layout, always=False, widths=widths)
+        self.widen_cells.clear()
+        self.fit_rows.clear()
+
+    def _typed_width(self, row: int, column: int, layout: Layout) -> float:
+        """The points a typed number needs (0: none, or Excel rounds it to fit instead)."""
+        view = self.cells(address(row, column))[0][0]
+        value = view.value
+        if isinstance(value, bool) or not isinstance(value, int | float):
+            return 0.0
+        fmt = view._raw
+        if fmt.number_format is None and fmt.number_format_id == 0:  # General
+            text = view.text
+            if "." in text and "E" not in text.upper():
+                # General rounds the decimals to fit, keeping one (capture layout_accept:
+                # 1234567.891 widens to 9 characters on Windows, fits the Mac's default)
+                return layout.general_width(len(text.split(".")[0]) + 2)
+            return layout.general_width(len(text))
+        code = fmt.number_format or xlformat.builtin_format(
+            fmt.number_format_id,
+            platform=self._workbook.platform,
+        )
+        text = _autofit_text(view, self._workbook, code)
+        return layout.fit_width([(text, fmt, None)]) or 0.0
+
+    def hide_columns(self, columns: Line | tuple[Line, Line]) -> None:
+        """Hide columns (``"C"``, ``"C:E"``, ``(3, 5)``); each keeps its width.
+
+        Route: the object model's ``EntireColumn.Hidden``; Format > Column > Hide is not
+        captured apart.
+        """
+        self._xlio().set_columns(*column_span(columns), xlio.edit.ColumnChange(hidden=True))
+        self._workbook._edited()
+
+    def show_columns(self, columns: Line | tuple[Line, Line]) -> None:
+        """Show hidden columns, at the width each had.
+
+        Route: the object model's ``EntireColumn.Hidden``; Format > Column > Unhide is not
+        captured apart.
+        """
+        self._xlio().set_columns(*column_span(columns), xlio.edit.ColumnChange(hidden=False))
+        self._workbook._edited()
+
+    def hide_rows(self, rows: Line | tuple[Line, Line]) -> None:
+        """Hide rows (``5``, ``"5:7"``, ``(5, 7)``); each keeps its height.
+
+        Route: the object model's ``EntireRow.Hidden``; Format > Row > Hide is not captured
+        apart.
+        """
+        self._xlio().set_rows(*row_span(rows), xlio.edit.RowChange(hidden=True))
+        self._workbook._edited()
+
+    def show_rows(self, rows: Line | tuple[Line, Line]) -> None:
+        """Show hidden rows, at the height each had.
+
+        Route: the object model's ``EntireRow.Hidden``; Format > Row > Unhide is not captured
+        apart.
+        """
+        self._xlio().set_rows(*row_span(rows), xlio.edit.RowChange(hidden=False))
+        self._workbook._edited()
+
+    def merge_cells(self, range: str, *, center: bool = False, discard: bool = False) -> None:
+        """Merge the range's cells; ``center=True`` is Merge & Center.
+
+        As Excel merges them (xlio's capture ``layout_apply``): the top-left cell keeps its
+        content and every cell of the range takes a copy of its format; Merge & Center also
+        centers it.
+
+        Raises:
+            RefusedError: A cell other than the top-left one holds a value, and ``discard`` is
+                not set (Excel asks before it discards them); with ``discard``, they are
+                emptied.
+            UnsupportedError: The range overlaps a merged range (Excel merges the two).
+            ValueError: A range of one cell.
+        """
+        r1, c1, r2, c2 = area(range)
+        if (r1, c1) == (r2, c2):
+            raise ValueError(f"a merge covers more than one cell: {range!r}")
+        layout = self._layout()
+        for m in layout.merges:
+            if m[0] <= r2 and r1 <= m[2] and m[1] <= c2 and c1 <= m[3]:
+                raise UnsupportedError(
+                    "merge.overlap",
+                    f"{range} overlaps the merged range {address(m[0], m[1])}:"
+                    f"{address(m[2], m[3])}",
+                    sheet=self._name,
+                    cells=(range,),
+                )
+        _, data = self._workbook._engine_snapshot()
+        with xlio.open(io.BytesIO(data)) as book:
+            covered = [
+                (c.row, c.column)
+                for c in book.sheet(self._name).cells(range)
+                if (c.value is not None or c.formula is not None) and (c.row, c.column) != (r1, c1)
+            ]
+        if covered and not discard:
+            raise RefusedError(
+                "merge.discards_values",
+                f"merging {range} would discard {len(covered)} value(s) outside its top-left "
+                "cell; pass discard=True to merge anyway, as Excel does when asked",
+                sheet=self._name,
+                cells=tuple(address(*at) for at in covered[:1000]),
+            )
+        if center:  # the whole range: xlio's merge copies the top-left format as stored
+            self.format(range, alignment=Alignment(horizontal="center"))
+        for at in covered:
+            self._xlio().clear(*at)
+            self._formula_cells().discard(at)
+            self.entered.pop(at, None)
+            self.edited.add(at)
+        self._xlio().merge(r1, c1, r2, c2)
+        self._merged.add((r1, c1, r2, c2))
+        self._workbook._edited()
+
+    def unmerge_cells(self, range: str) -> None:
+        """Unmerge every merged range the range touches, as Excel's Unmerge Cells does.
+
+        The cells keep the formats the merge gave them, and no value comes back.
+
+        Raises:
+            UnsupportedError: A merge made since the workbook was opened (not yet undone).
+        """
+        r1, c1, r2, c2 = area(range)
+        touched = [
+            m
+            for m in self._layout().merges
+            if m[0] <= r2 and r1 <= m[2] and m[1] <= c2 and c1 <= m[3]
+        ]
+        for m in touched:
+            if m in self._merged:
+                raise UnsupportedError(
+                    "merge.unmerge_new",
+                    "a merge made since the workbook was opened is not undone yet",
+                    sheet=self._name,
+                    cells=(f"{address(m[0], m[1])}:{address(m[2], m[3])}",),
+                )
+        for m in touched:
+            self._xlio().unmerge(*m)
+        self._workbook._edited()
+
+    def set_tab_color(self, color: Color | None) -> None:
+        """Set the tab's color (``"#RRGGBB"`` or a :class:`ThemeColor`); ``None`` removes it.
+
+        Route: the object model's ``Tab.Color``; the tab's Tab Color menu is not captured apart.
+        """
+        if isinstance(color, ThemeColor):
+            spec: str | xlio.Color | None = xlio.Color(theme=color.index, tint=color.tint)
+        elif isinstance(color, str):
+            spec = color.removeprefix("#").upper()
+        elif color is None:
+            spec = None
+        else:
+            raise TypeError(f"not a color: {color!r}")
+        self._xlio().set_tab_color(spec)
+        self._workbook._edited()
+
+    # Structure -------------------------------------------------------------------------------
+
+    def insert_rows(self, at: Line, count: int = 1) -> None:
+        """Insert ``count`` rows before row ``at`` (``8`` or ``"8"``), as Excel's Insert does.
+
+        Route: Insert > Rows (Edit > Delete... for a deletion) with whole rows selected, and
+        the object model's ``Range.Insert``, which give the same results (captures
+        ``structure_accept`` and ``structure_ui``, both platforms; on Windows by the Home tab's
+        Insert and Delete).
+
+        Every reference Excel moves is moved as Excel moves it: formulas on every sheet,
+        defined names, merges, conditional formats, data validation and tables; formulas are
+        recomputed at the next read or save. xlcraft's own records of the sheet (typed formulas,
+        refits waiting for the save) move with their cells. An inserted row takes the height
+        of the row above it, as in Excel.
+
+        Raises:
+            RefusedError: Excel refuses it: through a legacy array (``rows.legacy_array``), a
+                cell pushed off the sheet (``rows.off_grid``), through a pivot table
+                (``rows.pivot_table``).
+            UnsupportedError: The workbook holds a part the edit would have to move that xlcraft
+                does not move yet (``structure.slicer``, ``structure.query_table``,
+                ``structure.custom_views`` and others): nothing is changed.
+            ValueError: Not one row, or ``count`` not a whole number from 1.
+        """
+        self._edit_lines(True, at, count, insert=True)
+
+    def delete_rows(self, at: Line, count: int = 1) -> None:
+        """Delete ``count`` rows from row ``at``, as Excel's Delete does.
+
+        Route: Insert > Rows (Edit > Delete... for a deletion) with whole rows selected, and
+        the object model's ``Range.Delete``, which give the same results (captures
+        ``structure_accept`` and ``structure_ui``, both platforms; on Windows by the Home tab's
+        Insert and Delete).
+
+        Every reference Excel moves is moved as Excel moves it: formulas on every sheet,
+        defined names, merges, conditional formats, data validation and tables; formulas are
+        recomputed at the next read or save. xlcraft's own records of the sheet (typed formulas,
+        refits waiting for the save) move with their cells. References to deleted cells become
+        ``#REF!``.
+
+        Raises:
+            RefusedError: Excel refuses it or makes no change: through part of a legacy array
+                (``rows.legacy_array``; Excel for Windows raises an error there, Excel for Mac
+                makes no change and raises none, xlcraft refuses on both), through a pivot table
+                (``rows.pivot_table``), through a table's header row but not the whole table
+                (``rows.table_header``; again Excel for Windows raises an error and Excel for Mac
+                makes no change and raises none).
+            UnsupportedError: The workbook holds a part the edit would have to move that xlcraft
+                does not move yet (``structure.slicer``, ``structure.query_table``,
+                ``structure.custom_views`` and others): nothing is changed.
+            ValueError: Not one row, or ``count`` not a whole number from 1.
+        """
+        self._edit_lines(True, at, count, insert=False)
+
+    def insert_columns(self, at: Line, count: int = 1) -> None:
+        """Insert ``count`` columns before column ``at`` (``"C"`` or ``3``), as Excel does.
+
+        Route: Insert > Columns (Edit > Delete... for a deletion) with whole columns selected, and
+        the object model's ``Range.Insert``, which give the same results (captures
+        ``structure_accept`` and ``structure_ui``, both platforms; on Windows by the Home tab's
+        Insert and Delete).
+
+        Every reference Excel moves is moved as Excel moves it: formulas on every sheet,
+        defined names, merges, conditional formats, data validation and tables; formulas are
+        recomputed at the next read or save. xlcraft's own records of the sheet (typed formulas,
+        refits waiting for the save) move with their cells.
+
+        Raises:
+            RefusedError: Excel refuses it: ``columns.legacy_array``, ``columns.off_grid``,
+                ``columns.pivot_table``, as for :meth:`insert_rows`.
+            UnsupportedError: The workbook holds a part the edit would have to move that xlcraft
+                does not move yet (``structure.slicer``, ``structure.query_table``,
+                ``structure.custom_views`` and others): nothing is changed.
+            ValueError: Not one column, or ``count`` not a whole number from 1.
+        """
+        self._edit_lines(False, at, count, insert=True)
+
+    def delete_columns(self, at: Line, count: int = 1) -> None:
+        """Delete ``count`` columns from column ``at``, as Excel's Delete does.
+
+        Route: Insert > Columns (Edit > Delete... for a deletion) with whole columns selected, and
+        the object model's ``Range.Delete``, which give the same results (captures
+        ``structure_accept`` and ``structure_ui``, both platforms; on Windows by the Home tab's
+        Insert and Delete).
+
+        Every reference Excel moves is moved as Excel moves it: formulas on every sheet,
+        defined names, merges, conditional formats, data validation and tables; formulas are
+        recomputed at the next read or save. xlcraft's own records of the sheet (typed formulas,
+        refits waiting for the save) move with their cells. References to deleted cells become
+        ``#REF!``.
+
+        Raises:
+            RefusedError: ``columns.legacy_array``, ``columns.pivot_table``, as for
+                :meth:`delete_rows`.
+            UnsupportedError: The workbook holds a part the edit would have to move that xlcraft
+                does not move yet (``structure.slicer``, ``structure.query_table``,
+                ``structure.custom_views`` and others): nothing is changed.
+            ValueError: Not one column, or ``count`` not a whole number from 1.
+        """
+        self._edit_lines(False, at, count, insert=False)
+
+    def insert_cells(self, range: str, *, shift: Literal["down", "right"]) -> None:
+        """Insert cells into ``range``, shifting the cells there ``"down"`` or ``"right"``.
+
+        As the object model's ``Range.Insert`` with a shift makes it, on the range as given
+        (captures ``structure_accept`` and ``structure_more``, both platforms): a merge the shift
+        cuts is unmerged. Whole rows or columns go through :meth:`insert_rows` and
+        :meth:`insert_columns`. References move as for :meth:`insert_rows`, and rows whose cells
+        moved refit, as in Excel.
+
+        Inside a table, the cells insert table rows (shifted down), as Insert Table Rows Above
+        does, or table columns (shifted right), as Insert Table Columns to the Left does on
+        Windows, the range's rows or columns giving the count (xlrecalc's captures
+        ``structure_tables`` and ``structure_table_commands``); the table's rows move right
+        with the columns, the rest of the sheet stays.
+
+        Raises:
+            RefusedError: Excel refuses it: ``cells.legacy_array``, ``cells.off_grid``,
+                ``cells.table`` (cells starting before a table, or crossing its header or its last
+                data row; cells starting inside a table and running past its last column, shifted
+                right, insert table columns and the table grows).
+            UnsupportedError: The workbook holds a part the edit would have to move that xlcraft
+                does not move yet (``structure.slicer``, ``structure.query_table``,
+                ``structure.custom_views`` and others): nothing is changed.
+            ValueError: Not a range, whole rows or columns, or ``shift`` not one of the two.
+        """
+        self._edit_cells(range, shift, insert=True)
+
+    def delete_cells(self, range: str, *, shift: Literal["up", "left"]) -> None:
+        """Delete the cells of ``range``, shifting the cells after them ``"up"`` or ``"left"``.
+
+        As the object model's ``Range.Delete`` with a shift makes it, on the range as given
+        (captures ``structure_accept`` and ``structure_more``, both platforms): a merge the shift
+        cuts is unmerged. Whole rows or columns go through :meth:`delete_rows` and
+        :meth:`delete_columns`. References to deleted cells become ``#REF!``; rows whose cells
+        moved refit.
+
+        Inside a table, the cells delete table rows (shifted up) or table columns (shifted
+        left), as Delete Table Rows and Delete Table Columns do, the range giving the count
+        (xlrecalc's capture ``structure_tables``).
+
+        Raises:
+            RefusedError: ``cells.legacy_array`` (as for :meth:`delete_rows`), ``cells.table``
+                (cells partly inside a table).
+            UnsupportedError: The workbook holds a part the edit would have to move that xlcraft
+                does not move yet (``structure.slicer``, ``structure.query_table``,
+                ``structure.custom_views`` and others): nothing is changed.
+            ValueError: Not a range, whole rows or columns, or ``shift`` not one of the two.
+        """
+        self._edit_cells(range, shift, insert=False)
+
+    def copy_range(self, source: str, destination: str) -> None:
+        """Copy the cells of ``source`` and paste them at ``destination``, as Excel copies them.
+
+        As the object model's ``Range.Copy`` with a destination makes it, on the ranges as given
+        (capture ``copy_accept``, both platforms); Copy and Paste by hand make the same copy of
+        the same ranges.
+
+        ``source`` is a range on this sheet (``"A1:D3"``, whole rows ``"3:3"`` or columns
+        ``"C:C"``); ``destination`` a cell or a range, on this sheet or another (``"E1"``,
+        ``"Other!E1"``, ``"E1:G6"``). A destination a whole multiple of the block's size is
+        filled with it; any other size takes it once, at its top-left.
+
+        Values, formulas, cell formats, merges, notes, links, conditional formats and validation
+        are pasted; formulas' relative references shift as Excel fills them (past the grid,
+        ``#REF!``); nothing else moves. Whole rows or columns take the source's heights or widths
+        set by hand. The cells written over lose what they held.
+
+        Raises:
+            KeyError: No such destination sheet.
+            RefusedError: Excel refuses it: ``range.merged`` (onto part of a merge),
+                ``range.legacy_array`` (onto part of an array formula), ``range.off_grid`` (past
+                the last row or column).
+            UnsupportedError: The paste makes a part xlcraft does not write yet (``copy.table``,
+                ``copy.table_growth``, ``copy.threaded_comments``, ``copy.hyperlink``,
+                ``copy.drawing``, ``copy.conditional_format``): nothing is changed.
+            ValueError: Not a range, or several areas.
+        """
+        self._paste("copy", source, destination)
+
+    def move_range(self, source: str, destination: str) -> None:
+        """Move the cells of ``source`` to ``destination``, as Excel cuts and pastes them.
+
+        As the object model's ``Range.Cut`` with a destination makes it, on the ranges as given
+        (capture ``copy_accept``, both platforms): the block lands once, at the destination's
+        top-left, and a merge it lands on is unmerged. ``source`` and ``destination`` as for
+        :meth:`copy_range`. References to the moved cells follow them, on every sheet, in names
+        and in charts; formulas moved keep their targets; references to the cells written over
+        become ``#REF!``. The source cells are left empty.
+
+        Raises:
+            KeyError: No such destination sheet.
+            RefusedError: ``range.legacy_array`` (moving, or onto, part of an array formula),
+                ``range.merged`` (moving part of a merge), ``range.off_grid``.
+            UnsupportedError: As for :meth:`copy_range`; ``copy.line_sizes`` (whole rows or
+                columns with heights or widths of their own); ``structure.<part>`` for a part
+                naming the sheet that xlcraft does not rewrite yet (a form control, a slicer):
+                nothing is changed.
+            ValueError: Not a range, or several areas.
+        """
+        self._paste("move", source, destination)
+
+    def _paste(self, kind: str, source: str, destination: str) -> None:
+        for given in (source, destination):
+            if not isinstance(given, str):
+                raise ValueError(f"not a range: {given!r}")
+            if "," in given:
+                raise ValueError(f"several areas: {given!r}")
+        named, cells = split_sheet(source)
+        if named is not None and named.casefold() != self._name.casefold():
+            raise ValueError(f"{source!r} is not on the sheet {self._name!r}")
+        box = area(cells)
+        to_name, to_cells = split_sheet(destination)
+        target_sheet = self if to_name is None else self._workbook[to_name]
+        target = area(to_cells)
+        self._workbook._paste(kind, self._name, box, target_sheet._name, target)
+
+    def _after_paste(
+        self,
+        made: structure.Edit,
+        kind: str,
+        box: tuple[int, int, int, int],
+        sheet: str,
+        to_sheet: str,
+        tiles: list[tuple[int, int, int, int]],
+        *,
+        here: str,
+    ) -> None:
+        """Move this sheet's own records after a copy or move.
+
+        Cells written over lose theirs, moved cells take theirs along, rows written to refit.
+        """
+        self._cells = None
+        self._formulas = None
+        self.entered = {
+            at: "=" + structure.move(text[1:], made, host=self._name, legacy=False)
+            for at, text in self.entered.items()
+        }
+        source, dest = here == sheet, here == to_sheet
+        if not (source or dest):
+            return
+
+        def inside(b: tuple[int, int, int, int], at: tuple[int, int]) -> bool:
+            return b[0] <= at[0] <= b[2] and b[1] <= at[1] <= b[3]
+
+        dr, dc = tiles[0][0] - box[0], tiles[0][1] - box[1]
+
+        def place(at: tuple[int, int]) -> tuple[int, int] | None:
+            if kind == "move" and source and inside(box, at):
+                return (at[0] + dr, at[1] + dc) if dest else None
+            if dest and any(inside(t, at) for t in tiles):
+                return None
+            return at
+
+        def moved(keys: Iterable[tuple[int, int]]) -> dict[tuple[int, int], tuple[int, int]]:
+            got = {at: place(at) for at in keys}
+            return {at: new for at, new in got.items() if new is not None}
+
+        self.edited = set(moved(self.edited).values())
+        self.widen_cells = set(moved(self.widen_cells).values())
+        self.entered = {new: self.entered[at] for at, new in moved(self.entered).items()}
+        self._styled = {new: self._styled[at] for at, new in moved(self._styled).items()}
+        merged = set()
+        for m in self._merged:
+            a, b = place((m[0], m[1])), place((m[2], m[3]))
+            if a is not None and b is not None:
+                merged.add((*a, *b))
+        self._merged = merged
+        rows: set[int] = set()
+        last = self._layout().last_row
+        for block in [*(tiles if dest else []), *([box] if source and kind == "move" else [])]:
+            rows.update(builtins_range(block[0], min(block[2], last) + 1))
+        self.fit_rows.update(rows)
+        self._note_row_fits(rows)
+
+    # Notes, links and objects ----------------------------------------------------------------
+
+    def set_note(self, ref: str, text: str, *, author: str | None = None) -> None:
+        """Give a cell a note (Excel's Notes; legacy comments), or replace its note's text.
+
+        Route: the object model's ``Range.AddComment``, as Excel for Windows and Excel for Mac
+        write it (xlio's capture ``add_parts``): the text exactly as given, one run in the
+        platform's note font, with no "Author:" line (the UI's New Note pre-fills one, text a
+        person may keep or delete); its box hidden, placed where Excel places a new note's box
+        (``xlformat.note_metrics``: beside the cell, a merged cell's from its area's top and
+        right edges).
+
+        Args:
+            ref: The cell.
+            text: The note's text.
+            author: The note's author; ``None`` takes the workbook's ``author=`` (given
+                to :func:`xlcraft.open` or :func:`xlcraft.new`), as Excel takes its user name.
+
+        Raises:
+            ValueError: Not one cell, or one holding a threaded comment (Excel offers no note
+                there).
+
+        A cell that has a note keeps it, its author and its box, and takes the new text, as
+        Edit Note does (the object model's ``Range.AddComment`` refuses such a cell instead:
+        capture ``notes_accept``, both platforms); ``author`` given names the note's author.
+        """
+        row, column = cell_position(ref)
+        if not isinstance(text, str):
+            raise TypeError(f"a note's text is a str: {text!r}")
+        notes, threads = self._notes_and_threads()
+        if (row, column) in threads:
+            raise ValueError(f"{ref!r} holds a threaded comment: no note can be added there")
+        found = self._note_of(row, column) if (row, column) in notes else None
+        if found is not None:  # Edit Note: the text changes, its author and box stay
+            name = found[0] if author is None else author
+            box = found[1]
+        else:
+            name = self._workbook._author if author is None else author
+            box = note_box(self._layout(), row, column)
+        self._xlio().set_note(row, column, text, author=name, box=box)
+        self._workbook._edited()
+
+    def delete_note(self, ref: str) -> None:
+        """Remove a cell's note, as Delete Note does (a threaded comment: :meth:`delete_comment`).
+
+        Raises:
+            KeyError: The cell has no note.
+            ValueError: Not one cell.
+        """
+        row, column = cell_position(ref)
+        notes, threads = self._notes_and_threads()
+        if (row, column) not in notes or (row, column) in threads:
+            raise KeyError(f"{ref!r} has no note")
+        self._xlio().clear_notes(row, column, row, column)
+        self._workbook._edited()
+
+    def add_comment(self, ref: str, text: str, *, author: str | None = None) -> None:
+        """Start a threaded comment on a cell (Excel 365's Comments).
+
+        As Excel writes one (xlio's capture ``add_parts``, Windows): the comment, its author
+        listed once among the workbook's persons (the name as display name and user id, no
+        account provider), and the placeholder note Excel writes beside it for older versions,
+        its box placed as :meth:`set_note` places one. Its time is the clock at the save.
+
+        Args:
+            ref: The cell.
+            text: The comment's text.
+            author: Its author; ``None`` takes the workbook's ``author=``.
+
+        Raises:
+            ValueError: Not one cell, no author (neither ``author`` nor the workbook's), or a
+                cell holding a note or a threaded comment.
+        """
+        row, column = cell_position(ref)
+        if not isinstance(text, str):
+            raise TypeError(f"a comment's text is a str: {text!r}")
+        name = self._workbook._author if author is None else author
+        if not name:
+            raise ValueError("a threaded comment needs an author: give author= here or on open")
+        notes, threads = self._notes_and_threads()
+        if (row, column) in notes or (row, column) in threads:
+            raise ValueError(f"{ref!r} already holds a note or a threaded comment")
+        self._xlio().add_comment(
+            row, column, text, author=name, box=note_box(self._layout(), row, column)
+        )
+        self._workbook._edited()
+
+    def delete_comment(self, ref: str) -> None:
+        """Remove a cell's threaded comment, with its replies, as Delete Comment does.
+
+        Raises:
+            KeyError: The cell has no threaded comment.
+            ValueError: Not one cell.
+        """
+        row, column = cell_position(ref)
+        _, threads = self._notes_and_threads()
+        if (row, column) not in threads:
+            raise KeyError(f"{ref!r} has no threaded comment")
+        self._xlio().clear_notes(row, column, row, column)
+        self._workbook._edited()
+
+    def _note_of(self, row: int, column: int) -> tuple[str, xlio.edit.NoteBox] | None:
+        """A note's author and box, as its comments part and its notes drawing hold them."""
+        package = self._workbook._pkg
+        part = package.sheet(self._name).part
+        with package.workbook() as book:
+            author = next(
+                (c.author or "" for c in book.sheet(self._name).comments
+                 if cell_position(c.ref) == (row, column)),
+                "",
+            )  # fmt: skip
+        for _, kind, target, external in package.relationships(part):
+            if external or not kind.endswith("/vmlDrawing"):
+                continue
+            vml = package.read(target).decode("utf-8", "replace")
+            for shape in re.findall(r"<v:shape\b.*?</v:shape>", vml, re.S):
+                r = re.search(r"<x:Row>(\d+)</x:Row>", shape)
+                c = re.search(r"<x:Column>(\d+)</x:Column>", shape)
+                if not (r and c and (int(r[1]) + 1, int(c[1]) + 1) == (row, column)):
+                    continue
+                anchor = re.search(r"<x:Anchor>([^<]*)</x:Anchor>", shape)
+                style = re.search(r"style=(?:\"([^\"]*)\"|'([^']*)')", shape)
+                text = (style[1] or style[2]) if style else ""
+                place = dict(re.findall(r"([\w-]+):\s*([\d.]+)pt", text))
+                needed = {"margin-left", "margin-top", "width", "height"}
+                if anchor is None or not needed <= set(place):
+                    return None
+                numbers = tuple(int(n) for n in re.sub(r"\s", "", anchor[1]).split(","))
+                if len(numbers) != 8:
+                    return None
+                return author, xlio.edit.NoteBox(
+                    numbers,
+                    float(place["margin-left"]), float(place["margin-top"]),
+                    float(place["width"]), float(place["height"]),
+                )  # fmt: skip
+        return None
+
+    def _notes_and_threads(self) -> tuple[Cells, Cells]:
+        """The cells holding a note (a thread's placeholder among them), and a thread."""
+        with self._workbook._pkg.workbook() as book:
+            sheet = book.sheet(self._name)
+            notes = {cell_position(c.ref) for c in sheet.comments}
+            threads = {cell_position(c.ref) for c in sheet.threaded_comments}
+        return notes, threads
+
+    def set_hyperlink(
+        self, ref: str, target: str, *, text: str | None = None, tooltip: str | None = None
+    ) -> None:
+        """Link the cell to ``target``, as the object model's ``Hyperlinks.Add`` does.
+
+        Route: ``Hyperlinks.Add`` with the anchor, address or sub-address, screen tip and text
+        to display (capture ``link_accept``, Windows). ``target`` is a URL, an e-mail address
+        (``mailto:``) or a file's path, or ``"#Sheet2!A1"`` (or ``"#Name"``) for a place in
+        the workbook. The cell takes Excel's Hyperlink cell style. With ``text``, the cell holds
+        it. Without, an empty cell takes the target as its text, and a cell with a value keeps
+        it, the link's display text the target, as Excel writes them.
+
+        Raises:
+            ValueError: Not one cell, an empty target, or a text or tooltip that is not a
+                ``str``.
+            UnsupportedError: ``link.range``: a link over several cells, not captured.
+        """
+        if not isinstance(target, str) or target in ("", "#"):
+            raise ValueError(f"a link's target is a non-empty str: {target!r}")
+        for value, what in ((text, "text"), (tooltip, "tooltip")):
+            if value is not None and not isinstance(value, str):
+                raise ValueError(f"a link's {what} is a str: {value!r}")
+        r1, c1, r2, c2 = area(ref)
+        if (r1, c1) != (r2, c2):
+            raise UnsupportedError(
+                "link.range", "a link over several cells is not written yet: nothing was changed",
+                sheet=self._name, cells=(ref,),
+            )  # fmt: skip
+        place = target[1:] if target.startswith("#") else None
+        shown = place if place is not None else target
+        current = self.values(address(r1, c1))[0][0]
+        display = None
+        if text is not None:
+            self.set(address(r1, c1), text)
+        elif current is None:
+            self.set(address(r1, c1), shown)
+            display = place  # a place's text is also its display text (Excel's)
+        else:
+            display = shown
+        base = self._cell_info().get((r1, c1), (0, False))[0]
+        style = self._workbook._pkg.styles.style_format(base, "Hyperlink")
+        self._xlio().set_style(r1, c1, style)
+        self._styled[(r1, c1)] = style
+        link = xlio.Hyperlink(
+            target=None if place is not None else target, location=place, tooltip=tooltip,
+            display=display,
+        )  # fmt: skip
+        self._xlio().set_hyperlink(r1, c1, r1, c1, link)
+        self._workbook._edited()
+
+    def add_table(
+        self,
+        range: str,
+        *,
+        name: str | None = None,
+        style: str | None = None,
+        header: bool = True,
+        totals: bool = False,
+    ) -> str:
+        """Make the range a table, as Excel makes one; returns the table's name.
+
+        As Excel's Create Table (Insert > Table) and the object model's ``ListObjects.Add``
+        make it (capture ``table_accept``, both platforms): the range's first row is the header
+        row; a header cell left empty gets ``Column1``, ``Column2``, ... by its place in the
+        table, a number becomes its text, and a name already used (in any case) gets a number
+        after it (``Name2``), each written into the cell. ``name`` defaults to the first
+        ``TableN`` the workbook does not hold, ``style`` to the workbook's default table style.
+
+        With ``header=False``, the range has no header row: Excel moves it down one row, through
+        the first empty row below it (a value right below moves with it), and writes
+        ``Column1``, ``Column2``, ... in the row it leaves.
+
+        With ``totals``, the table gets a total row below the range, as the Total Row checkbox
+        and ``ShowTotals`` make it: ``Total`` in its first column and the sum of the last
+        column's visible cells (``SUBTOTAL(109, ...)``) in its last.
+
+        Raises:
+            ValueError: Not a range, or a range of one row (no data row).
+            RefusedError: ``header=False`` with no empty row below the range (``cells.off_grid``).
+            UnsupportedError: With ``totals``, a row below the range that is not empty or a
+                last column that is not all numbers (``table.totals``: not captured).
+        """
+        r1, c1, r2, c2 = area(range)
+        if r2 <= r1:
+            raise ValueError(f"a table needs a header row and a data row: {range!r}")
+        if not header:
+            # Excel moves the range down one row, through the first empty row below it, and
+            # writes Column1, Column2, ... above (capture table_accept, both platforms)
+            empty = r2 + 1
+            while empty <= MAX_ROW and any(
+                v is not None for v in self.values(f"{address(empty, c1)}:{address(empty, c2)}")[0]
+            ):
+                empty += 1
+            if empty > MAX_ROW:
+                raise RefusedError(
+                    "cells.off_grid", "no empty row below the range to move it into",
+                    sheet=self._name,
+                )  # fmt: skip
+            self.move_range(f"{address(r1, c1)}:{address(empty - 1, c2)}", address(r1 + 1, c1))
+            self.set_values(
+                address(r1, c1), [[f"Column{i}" for i in builtins_range(1, c2 - c1 + 2)]]
+            )
+            r2 += 1
+        texts = self.texts(f"{address(r1, c1)}:{address(r1, c2)}")[0]
+        names: list[str] = []
+        for i, text in enumerate(texts, 1):
+            given = text if text else f"Column{i}"
+            chosen, n = given, 1
+            while chosen.casefold() in {x.casefold() for x in names}:
+                n += 1
+                chosen = f"{given}{n}"
+            names.append(chosen)
+        values = self.values(f"{address(r1, c1)}:{address(r1, c2)}")[0]
+        for i, (value, chosen) in enumerate(zip(values, names, strict=True)):
+            if value != chosen:
+                self.set(address(r1, c1 + i), chosen)
+        last = r2
+        if totals:
+            below = self.values(f"{address(r2 + 1, c1)}:{address(r2 + 1, c2)}")[0]
+            column = [row[0] for row in self.values(f"{address(r1 + 1, c2)}:{address(r2, c2)}")]
+            numbers = all(isinstance(v, int | float) and not isinstance(v, bool) for v in column)
+            if any(v is not None for v in below) or not numbers:
+                raise UnsupportedError(
+                    "table.totals", "a total row over cells that are not empty, or summing a "
+                    "column that is not all numbers, which xlcraft does not make yet: nothing "
+                    "was changed", sheet=self._name,
+                )  # fmt: skip
+            last = r2 + 1
+        columns = [
+            xlio.TableColumn(
+                id=i,
+                name=chosen,
+                totals_row_function="sum" if totals and i == len(names) else None,
+                totals_row_label="Total" if totals and i == 1 else None,
+                totals_row_formula=None,
+                calculated_formula=None,
+                data_dxf_id=None,
+                header_row_dxf_id=None,
+                totals_row_dxf_id=None,
+            )
+            for i, chosen in enumerate(names, 1)
+        ]
+        made = self._xlio().add_table(
+            r1, c1, last, c2, columns=columns, name=name,
+            style=None if style is None else xlio.TableStyleInfo(style, False, False, True, False),
+            header=True, totals=totals,
+        )  # fmt: skip
+        if totals:
+            self.set(address(last, c1), "Total")
+            # computed by the formula engine at the save, as for any formula written
+            formula = f"=SUBTOTAL(109,{made}[{names[-1]}])"
+            self._put(last, c2, formula, xlrecalc.file_formula(formula, dynamic=False), {},
+                      typed=False)  # fmt: skip
+            self._formulas = None
+        # the table's part goes in now, where a formula entered next finds it (_fill_column)
+        self._workbook._rebase()
+        self._workbook._edited()
+        return made
+
+    def _convert_to_range(self, table_name: str) -> None:
+        """:meth:`Workbook.convert_to_range` for a table on this sheet."""
+        self._workbook._rebase()
+        with self._workbook._pkg.workbook() as book:
+            sheet = book.sheet(self._name)
+            table = next(
+                (t for t in sheet.tables if t.name.casefold() == str(table_name).casefold()), None
+            )
+            if table is None:
+                raise ValueError(f"no table {table_name!r} on sheet {self._name!r}")
+            info = table.style
+            style = book.styles.table_style(info.name) if info and info.name else None
+            styles_of = {(c.row, c.column): c.style for c in sheet.cells() if c.style}
+        own = [table.header_row_dxf_id, table.data_dxf_id, table.totals_row_dxf_id]
+        # a calculated column's data format is not drawn into its cells by Convert to Range: they
+        # keep their own formats (capture table_convert_calc, both platforms)
+        own += [d for c in table.columns
+                for d in (None if c.calculated_formula else c.data_dxf_id, c.header_row_dxf_id,
+                          c.totals_row_dxf_id)]  # fmt: skip
+        if table.table_type != "worksheet" or any(d is not None for d in own):
+            raise UnsupportedError(
+                "table.convert", f"{table.name} has a kind or formats of its own that xlcraft "
+                "does not convert yet: nothing was changed", sheet=self._name,
+            )  # fmt: skip
+        layout = self._layout()
+        r1, c1, r2, c2 = area(table.ref)
+        hidden_rows = [r for r, i in layout.rows.items() if i.hidden and r1 <= r <= r2]
+        hidden_columns = [c for c, i in layout.columns.items() if i.hidden and c1 <= c <= c2]
+        formats = (
+            table.cell_formats(style, hidden_rows=hidden_rows, hidden_columns=hidden_columns)
+            if style is not None
+            else {}
+        )
+        self._workbook._table_edit(
+            structure.Edit.convert_to_range(self._name, table.name), self._name, table.name
+        )
+        styles = self._workbook._pkg.styles
+        writer = self._xlio()
+        made: dict[tuple[int, xlio.DifferentialFormat], int] = {}
+        for (row, column), dxf in formats.items():
+            base = styles_of.get((row, column), 0)
+            if (base, dxf) not in made:
+                made[(base, dxf)] = styles.table_format(base, dxf)
+                self._workbook._note_format(made[(base, dxf)], base, None)
+            writer.set_style(row, column, made[(base, dxf)])
+            self._styled[(row, column)] = made[(base, dxf)]
+        self._workbook._edited()
+
+    def _table_named(self, table_name: str) -> str:
+        """The name of the sheet's table ``table_name`` (in any case), as the table spells it."""
+        self._workbook._rebase()
+        with self._workbook._pkg.workbook() as book:
+            for table in book.sheet(self._name).tables:
+                if table.name.casefold() == str(table_name).casefold():
+                    return table.name
+        raise ValueError(f"no table {table_name!r} on sheet {self._name!r}")
+
+    def _rename_table(self, table_name: str, new_name: str) -> None:
+        """:meth:`Workbook.rename_table` for a table on this sheet."""
+        actual = self._table_named(table_name)
+        edit = structure.Edit.rename_table(self._name, actual, new_name)
+        self._workbook._table_edit(edit, self._name, actual)
+
+    def _rename_table_column(self, table_name: str, column: str, new_name: str) -> None:
+        """:meth:`Workbook.rename_table_column` for a table on this sheet."""
+        actual = self._table_named(table_name)
+        edit = structure.Edit.rename_table_column(self._name, actual, column, new_name)
+        self._workbook._table_edit(edit, self._name, actual)
+
+    def add_conditional_format(
+        self, range: str, rule: Any, *, position: Literal["first", "last"] = "first"
+    ) -> None:
+        """Format the range's cells by ``rule`` (from :mod:`xlcraft.cf`), as New Rule does.
+
+        Route: Home > Conditional Formatting > New Rule, the rule chosen, OK (capture
+        ``cf_dv_dialogs``). ``position="first"`` puts the rule above the sheet's others, as the
+        dialog does; ``"last"`` below them, as the object model does. Formulas and values given
+        as text are as typed into the dialog, relative to the range's top-left cell.
+
+        Raises:
+            ValueError: Not one range; a value, point or setting the dialog refuses.
+            TypeError: Not a rule of :mod:`xlcraft.cf`.
+
+        A rule that formats cells takes the format given (``font=``, ``fill=``, ``border=``,
+        ``number_format=``); given none, on the Mac the dialog's first, Light Red Fill with Dark
+        Red Text, and on Windows none, as each platform's dialog writes it (capture
+        ``cf_dv_dialogs``).
+        """
+        r1, c1, r2, c2 = area(range)
+        made = conditional(
+            rule, address(r1, c1), date1904=self._workbook.date1904,
+            platform=_platform_name(self._workbook.platform),
+            differential=self._workbook._pkg.styles.differential,
+        )  # fmt: skip
+        self._xlio().add_conditional_format([(r1, c1, r2, c2)], made, position=position)
+        self._workbook._edited()
+
+    def clear_conditional_formats(self, range: str) -> None:
+        """Take the range's cells out of every conditional format, as Clear Rules does.
+
+        Route: Home > Conditional Formatting > Clear Rules > from Selected Cells. A format whose
+        ranges empty goes with its rules (xlio's captures ``clear_ops`` and ``clear_cuts``).
+        """
+        r1, c1, r2, c2 = area(range)
+        self._xlio().clear_conditional_formats(r1, c1, r2, c2)
+        self._workbook._edited()
+
+    def add_data_validation(self, range: str, rule: dv.Rule) -> None:
+        """Validate the range's cells by ``rule`` (from :mod:`xlcraft.dv`), as Excel's dialog does.
+
+        Route: Data > Data Validation, the rule's settings chosen, OK (capture ``cf_dv_dialogs``).
+        Formulas and bounds given as text are as typed into the dialog, relative to the range's
+        top-left cell; a formula naming another sheet is written in the sheet's Excel 2010
+        extension, as Excel writes it.
+
+        Cells already validated take the new rule as the dialog gives it them (captures
+        ``dv_overlap``, both platforms): the range is cut from every rule, a rule it empties
+        goes, and the new rule follows the sheet's others. Where the range is a rule's whole
+        range, Excel keeps the new rule in the old one's place in the file; xlcraft writes it
+        after the others, the cells' validation the same (a known deviation of order).
+
+        Raises:
+            ValueError: Not one range; a bound or list Excel's dialog refuses (a value that is
+                not a whole number where one is needed, a list's value holding a comma, a
+                list longer than 255 characters, a title longer than 32 characters, an input
+                message longer than 255 or an error message longer than 225); an operator that
+                takes another count of values.
+            TypeError: Not a rule of :mod:`xlcraft.dv`.
+        """
+        box = area(range)
+        made = validation(rule, date1904=self._workbook.date1904)
+        # as the dialog sets a rule on cells already validated (captures dv_overlap, both
+        # platforms): the range is cut from every rule, a rule it empties goes, and the new
+        # rule follows the sheet's
+        self._xlio().clear_data_validations(*box)
+        self._xlio().add_data_validation([box], made)
+        self._workbook._edited()
+
+    def clear_data_validation(self, range: str) -> None:
+        """Take the range's cells out of every validation rule, as the dialog's Clear All does.
+
+        Route: Data > Data Validation, Clear All, OK. A rule's ranges lose the range's cells, as
+        Excel cuts them, and a rule they empty goes (xlio's captures ``dv_clear``, both
+        platforms).
+
+        Raises:
+            ValueError: Not one range.
+        """
+        self._xlio().clear_data_validations(*area(range))
+        self._workbook._edited()
+
+    def add_sparklines(
+        self,
+        location: str,
+        data: str,
+        *,
+        kind: Literal["line", "column", "win_loss"] = "line",
+        markers: bool = False,
+        high_point: bool = False,
+        low_point: bool = False,
+        first_point: bool = False,
+        last_point: bool = False,
+        negative_points: bool | None = None,
+        show_axis: bool = False,
+        empty_cells: Literal["gap", "zero", "span"] = "gap",
+        show_hidden: bool = False,
+        right_to_left: bool = False,
+        color: Color | None = None,
+    ) -> None:
+        """Add a group of sparklines in ``location``, as Insert > Sparklines does.
+
+        Route: the Create Sparklines dialog, then the Sparkline tab's Show group and Style
+        (xlio's capture ``sparkline_add``, both platforms; its defaults are the dialog's).
+        ``data`` is a range on this sheet or another (``"Sheet2!B2:D5"``); each row of it gets
+        a sparkline in the matching cell of ``location`` when ``location`` is a column (or one
+        cell), each column when ``location`` is a row, as the dialog lays them out.
+
+        Args:
+            location: The cells the sparklines go in: one row or one column.
+            data: The cells they draw.
+            kind: Line, column or win/loss sparklines.
+            markers: A line's points are marked.
+            high_point: The highest point is shown in its own color (Show > High Point).
+            low_point: The lowest point is too.
+            first_point: The first point is too.
+            last_point: The last point is too.
+            negative_points: Negative points are too; ``None`` as the dialog does, on for
+                win/loss sparklines and off for the others (capture ``sparkline_add``).
+            show_axis: The horizontal axis is drawn.
+            empty_cells: How an empty cell shows: a gap, zero, or a line across it.
+            show_hidden: Data in hidden rows and columns is shown.
+            right_to_left: The points run right to left.
+            color: The sparklines' color; ``None`` keeps the dialog's.
+
+        Raises:
+            ValueError: A location that is not one row or column, or data whose rows (or
+                columns) do not match it, as the dialog refuses them; a kind or empty-cells
+                choice that is not one of the three.
+        """
+        if kind not in ("line", "column", "win_loss"):
+            raise ValueError(f"not a kind of sparkline: {kind!r}")
+        if empty_cells not in ("gap", "zero", "span"):
+            raise ValueError(f"not a way to show empty cells: {empty_cells!r}")
+        l1, m1, l2, m2 = area(location)
+        named, cells = split_sheet(data)
+        d1, e1, d2, e2 = area(cells)
+        if l1 != l2 and m1 != m2:
+            raise ValueError(f"sparklines go in one row or one column: {location!r}")
+        across = l1 == l2 and m1 != m2  # a row of locations: a sparkline per column of data
+        count = (m2 - m1 + 1) if across else (l2 - l1 + 1)
+        lines = (e2 - e1 + 1) if across else (d2 - d1 + 1)
+        if count == 1 and d1 != d2 and e1 != e2:
+            raise ValueError(f"one sparkline draws one row or one column: {data!r}")
+        if count != 1 and count != lines:
+            raise ValueError(f"{data!r} does not match {location!r}: {lines} against {count}")
+        from xlcraft._workbook import _quoted
+
+        sheet_name = _quoted(named if named is not None else self._name)
+        made = []
+        for k in builtins_range(count):
+            if count == 1:
+                ref = f"{address(d1, e1)}:{address(d2, e2)}"
+                at = address(l1, m1)
+            elif across:
+                ref = f"{address(d1, e1 + k)}:{address(d2, e1 + k)}"
+                at = address(l1, m1 + k)
+            else:
+                ref = f"{address(d1 + k, e1)}:{address(d1 + k, e2)}"
+                at = address(l1 + k, m1)
+            made.append((f"{sheet_name}!{ref}", at))
+        fields: dict[str, Any] = {
+            "sparklines": tuple(made),
+            "type": {"line": "line", "column": "column", "win_loss": "stacked"}[kind],
+            "markers": bool(markers), "high": bool(high_point), "low": bool(low_point),
+            "first": bool(first_point), "last": bool(last_point),
+            "negative": kind == "win_loss" if negative_points is None else bool(negative_points),
+            "display_x_axis": bool(show_axis),
+            "display_empty_cells_as": empty_cells, "display_hidden": bool(show_hidden),
+            "right_to_left": bool(right_to_left),
+        }  # fmt: skip
+        if color is not None:
+            from xlcraft._rules import _color_of
+
+            fields["color_series"] = _color_of(color)
+        self._xlio().add_sparkline_group(xlio.SparklineGroup(**fields))
+        self._workbook._edited()
+
+    def insert_picture(
+        self,
+        ref: str,
+        image: str | PathLike[str] | bytes,
+        *,
+        width: float | None = None,
+        height: float | None = None,
+        alt_text: str | None = None,
+    ) -> str:
+        """Insert a picture over the cells from ``ref``, as Excel's Insert > Pictures does.
+
+        Route: the Insert > Picture dialog (Place over Cells on the Mac).
+
+        Args:
+            ref: The cell whose top-left corner the picture's top-left corner is put at.
+            image: The picture: a path, or its bytes. PNG, GIF, JPEG, TIFF, EMF or a placeable
+                WMF, stored as given.
+            width: The width in points; ``None``: as Excel sizes the picture, or, with
+                ``height`` alone, the picture's aspect ratio kept.
+            height: The height in points, likewise.
+            alt_text: The picture's alternative text; ``None`` writes none, as Excel does.
+
+        Returns:
+            The picture's name, ``Picture N``, as Excel names it.
+
+        Its size as Excel gives it is a value, and follows the workbook's platform: the
+        picture's own resolution (a JPEG's EXIF resolution first), and without one 96 dpi on
+        Windows and 144 dpi on the Mac, where each side is floored to whole points; an EMF by
+        its frame (capture ``picture_dialog``, both platforms); a placeable WMF by its own
+        inches (on Windows Excel's size follows the screen's reported resolution, which differs
+        between machines: xlcraft's choice). The picture is anchored to the cells it covers and
+        moves with them but keeps its size (``editAs="oneCell"``), with its aspect ratio locked,
+        as the dialog inserts it.
+
+        A picture of high resolution is marked for print (``cstate="print"``) as the dialog
+        marks it: when its pixels over the size it is shown at come to 220.5 an inch or more,
+        across or down. Excel then stores a copy resampled to about 220 ppi (a JPEG or a smaller
+        PNG) where that is smaller than the file given; xlcraft keeps the picture's bytes as
+        given, a known deviation (resampling needs an image library), its size and place still
+        Excel's.
+
+        Raises:
+            ValueError: Not one cell; an image of another type (BMP, WebP and SVG among them),
+                or cut short (a WMF without its placeable header); a width or height that is not
+                a positive number.
+        """
+        row, column = cell_position(ref)
+        if alt_text is not None and not isinstance(alt_text, str):
+            raise TypeError(f"alternative text is a str: {alt_text!r}")
+        data = read_image(image)
+        cx, cy = fitted(natural_size(data, self._workbook.platform), width, height)
+        box = picture_box(self._layout(), row, column, cx, cy)
+        mark: Literal["print"] | None = (
+            "print" if print_mark(data, self._workbook.platform) else None
+        )
+        picture_id = self._xlio().add_picture(data, box=box, description=alt_text, cstate=mark)
+        self._workbook._edited()
+        return f"Picture {picture_id - 1}"
+
+    # pandas and other frames -----------------------------------------------------------------
+
+    def write_dataframe(
+        self,
+        frame: Any,
+        top_left: str = "A1",
+        *,
+        index: bool = True,
+        header: bool = True,
+        na_rep: str = "",
+        inf_rep: str = "inf",
+        index_label: str | None = None,
+        columns: Sequence[Any] | None = None,
+    ) -> None:
+        """Write a data frame's cells from ``top_left``, as ``DataFrame.to_excel`` lays them out.
+
+        Route: the object model's ``Range.Value``, as :meth:`set_values`; the cells are those
+        pandas 3.1 writes, through either of its engines: the header row unstyled (the index's
+        name over the index, then the column labels), then each row (its index value, then its
+        values). A missing value (``None``, ``NaN``, ``NaT``, ``NA``) is ``na_rep`` (empty by
+        default: the cell is left empty), an infinity ``inf_rep`` or ``-`` and it, a date takes
+        the format ``YYYY-MM-DD``, a date and time ``YYYY-MM-DD HH:MM:SS``, a duration is its
+        days under the format ``0``, and a time or any other value is its text. ``index_label``
+        heads the index in place of its name; ``columns`` picks the columns written, in its
+        order. Cells the frame does not cover are left as they are.
+
+        A text is always a text, one starting with ``=`` included, as :meth:`set` stores it.
+        pandas' own writers store such a text as a formula, so a frame's data can turn into
+        live formulas (formula injection); xlcraft does not do that. To write formulas, use
+        :meth:`set_formula`.
+
+        A pandas or Polars frame is read through its own public methods; neither package is
+        imported. A Polars frame has no index: ``index`` has no effect on it.
+
+        Raises:
+            KeyError: A name in ``columns`` the frame does not have, as pandas raises.
+            TypeError: Not a pandas or Polars frame.
+            ValueError: The block reaches past the sheet's last cell, or a date and time has a
+                time zone (pandas refuses it too); nothing is written.
+            UnsupportedError: ``frame.multi_index``: several levels of columns or index, which
+                pandas writes with merged cells: nothing is written.
+        """
+        top, left = cell_position(top_left)
+        height, width, rows = frame_cells(
+            frame, index=index, header=header, na_rep=na_rep, inf_rep=inf_rep,
+            index_label=index_label, columns=columns, sheet=self._name,
+        )  # fmt: skip
+        if top + height - 1 > MAX_ROW or left + width - 1 > MAX_COLUMN:
+            raise ValueError(f"the frame reaches past the sheet's last cell from {top_left}")
+        block = list(rows)  # converted in full first: a refused value writes nothing
+        for r, line in enumerate(block):
+            for c, (value, number_format) in enumerate(line):
+                self._write(top + r, left + c, value, number_format)
+
+    def __repr__(self) -> str:
+        return f"<xlcraft.Sheet {self._name!r}>"

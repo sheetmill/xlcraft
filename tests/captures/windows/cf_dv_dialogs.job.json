@@ -1,0 +1,1796 @@
+{
+ "schema": 1,
+ "job_id": "xlcraft-20261206-123035-cf-dv-dialogs",
+ "package": "xlcraft",
+ "purpose": "xlcraft: what the conditional-format and validation dialogs write by default",
+ "requires": {
+  "edition": "Microsoft 365"
+ },
+ "workbooks": [
+  {
+   "steps": [
+    {
+     "op": "new_workbook"
+    },
+    {
+     "op": "set_text",
+     "range": "A1",
+     "text": [
+      [
+       "1"
+      ],
+      [
+       "2"
+      ],
+      [
+       "3"
+      ],
+      [
+       "4"
+      ],
+      [
+       "5"
+      ],
+      [
+       "6"
+      ]
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "cf_color_scale_2",
+     "select": "A1:A6",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "h",
+      {
+       "wait": 1
+      },
+      "l",
+      {
+       "wait": 1
+      },
+      "n",
+      {
+       "wait": 2
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "cf_color_scale_2.xlsx",
+     "format": "xlsx"
+    }
+   ]
+  },
+  {
+   "steps": [
+    {
+     "op": "new_workbook"
+    },
+    {
+     "op": "set_text",
+     "range": "A1",
+     "text": [
+      [
+       "1"
+      ],
+      [
+       "2"
+      ],
+      [
+       "3"
+      ],
+      [
+       "4"
+      ],
+      [
+       "5"
+      ],
+      [
+       "6"
+      ]
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "cf_color_scale_3",
+     "select": "A1:A6",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "h",
+      {
+       "wait": 1
+      },
+      "l",
+      {
+       "wait": 1
+      },
+      "n",
+      {
+       "wait": 2
+      },
+      {
+       "key": "tab"
+      },
+      "3",
+      {
+       "wait": 2
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "cf_color_scale_3.xlsx",
+     "format": "xlsx"
+    }
+   ]
+  },
+  {
+   "steps": [
+    {
+     "op": "new_workbook"
+    },
+    {
+     "op": "set_text",
+     "range": "A1",
+     "text": [
+      [
+       "1"
+      ],
+      [
+       "2"
+      ],
+      [
+       "3"
+      ],
+      [
+       "4"
+      ],
+      [
+       "5"
+      ],
+      [
+       "6"
+      ]
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "cf_data_bar",
+     "select": "A1:A6",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "h",
+      {
+       "wait": 1
+      },
+      "l",
+      {
+       "wait": 1
+      },
+      "n",
+      {
+       "wait": 2
+      },
+      {
+       "key": "tab"
+      },
+      "d",
+      {
+       "wait": 2
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "cf_data_bar.xlsx",
+     "format": "xlsx"
+    }
+   ]
+  },
+  {
+   "steps": [
+    {
+     "op": "new_workbook"
+    },
+    {
+     "op": "set_text",
+     "range": "A1",
+     "text": [
+      [
+       "1"
+      ],
+      [
+       "2"
+      ],
+      [
+       "3"
+      ],
+      [
+       "4"
+      ],
+      [
+       "5"
+      ],
+      [
+       "6"
+      ]
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "cf_icon_set",
+     "select": "A1:A6",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "h",
+      {
+       "wait": 1
+      },
+      "l",
+      {
+       "wait": 1
+      },
+      "n",
+      {
+       "wait": 2
+      },
+      {
+       "key": "tab"
+      },
+      "i",
+      {
+       "wait": 2
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "cf_icon_set.xlsx",
+     "format": "xlsx"
+    }
+   ]
+  },
+  {
+   "steps": [
+    {
+     "op": "new_workbook"
+    },
+    {
+     "op": "set_text",
+     "range": "A1",
+     "text": [
+      [
+       "1"
+      ],
+      [
+       "2"
+      ],
+      [
+       "3"
+      ],
+      [
+       "4"
+      ],
+      [
+       "5"
+      ],
+      [
+       "6"
+      ]
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "cf_cell_between",
+     "select": "A1:A6",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "h",
+      {
+       "wait": 1
+      },
+      "l",
+      {
+       "wait": 1
+      },
+      "n",
+      {
+       "wait": 2
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "tab"
+      },
+      {
+       "key": "tab"
+      },
+      {
+       "key": "tab"
+      },
+      "2",
+      {
+       "key": "tab"
+      },
+      "4",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "cf_cell_between.xlsx",
+     "format": "xlsx"
+    }
+   ]
+  },
+  {
+   "steps": [
+    {
+     "op": "new_workbook"
+    },
+    {
+     "op": "set_text",
+     "range": "A1",
+     "text": [
+      [
+       "1"
+      ],
+      [
+       "2"
+      ],
+      [
+       "3"
+      ],
+      [
+       "4"
+      ],
+      [
+       "5"
+      ],
+      [
+       "6"
+      ]
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "cf_text",
+     "select": "A1:A6",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "h",
+      {
+       "wait": 1
+      },
+      "l",
+      {
+       "wait": 1
+      },
+      "n",
+      {
+       "wait": 2
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "tab"
+      },
+      "s",
+      {
+       "wait": 2
+      },
+      {
+       "key": "tab"
+      },
+      {
+       "key": "tab"
+      },
+      "abc",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "cf_text.xlsx",
+     "format": "xlsx"
+    }
+   ]
+  },
+  {
+   "steps": [
+    {
+     "op": "new_workbook"
+    },
+    {
+     "op": "set_text",
+     "range": "A1",
+     "text": [
+      [
+       "1"
+      ],
+      [
+       "2"
+      ],
+      [
+       "3"
+      ],
+      [
+       "4"
+      ],
+      [
+       "5"
+      ],
+      [
+       "6"
+      ]
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "cf_dates",
+     "select": "A1:A6",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "h",
+      {
+       "wait": 1
+      },
+      "l",
+      {
+       "wait": 1
+      },
+      "n",
+      {
+       "wait": 2
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "tab"
+      },
+      "d",
+      {
+       "wait": 2
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "cf_dates.xlsx",
+     "format": "xlsx"
+    }
+   ]
+  },
+  {
+   "steps": [
+    {
+     "op": "new_workbook"
+    },
+    {
+     "op": "set_text",
+     "range": "A1",
+     "text": [
+      [
+       "1"
+      ],
+      [
+       "2"
+      ],
+      [
+       "3"
+      ],
+      [
+       "4"
+      ],
+      [
+       "5"
+      ],
+      [
+       "6"
+      ]
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "cf_blanks",
+     "select": "A1:A6",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "h",
+      {
+       "wait": 1
+      },
+      "l",
+      {
+       "wait": 1
+      },
+      "n",
+      {
+       "wait": 2
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "tab"
+      },
+      "b",
+      {
+       "wait": 2
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "cf_blanks.xlsx",
+     "format": "xlsx"
+    }
+   ]
+  },
+  {
+   "steps": [
+    {
+     "op": "new_workbook"
+    },
+    {
+     "op": "set_text",
+     "range": "A1",
+     "text": [
+      [
+       "1"
+      ],
+      [
+       "2"
+      ],
+      [
+       "3"
+      ],
+      [
+       "4"
+      ],
+      [
+       "5"
+      ],
+      [
+       "6"
+      ]
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "cf_no_blanks",
+     "select": "A1:A6",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "h",
+      {
+       "wait": 1
+      },
+      "l",
+      {
+       "wait": 1
+      },
+      "n",
+      {
+       "wait": 2
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "tab"
+      },
+      "n",
+      {
+       "wait": 2
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "cf_no_blanks.xlsx",
+     "format": "xlsx"
+    }
+   ]
+  },
+  {
+   "steps": [
+    {
+     "op": "new_workbook"
+    },
+    {
+     "op": "set_text",
+     "range": "A1",
+     "text": [
+      [
+       "1"
+      ],
+      [
+       "2"
+      ],
+      [
+       "3"
+      ],
+      [
+       "4"
+      ],
+      [
+       "5"
+      ],
+      [
+       "6"
+      ]
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "cf_errors",
+     "select": "A1:A6",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "h",
+      {
+       "wait": 1
+      },
+      "l",
+      {
+       "wait": 1
+      },
+      "n",
+      {
+       "wait": 2
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "tab"
+      },
+      "e",
+      {
+       "wait": 2
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "cf_errors.xlsx",
+     "format": "xlsx"
+    }
+   ]
+  },
+  {
+   "steps": [
+    {
+     "op": "new_workbook"
+    },
+    {
+     "op": "set_text",
+     "range": "A1",
+     "text": [
+      [
+       "1"
+      ],
+      [
+       "2"
+      ],
+      [
+       "3"
+      ],
+      [
+       "4"
+      ],
+      [
+       "5"
+      ],
+      [
+       "6"
+      ]
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "cf_no_errors",
+     "select": "A1:A6",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "h",
+      {
+       "wait": 1
+      },
+      "l",
+      {
+       "wait": 1
+      },
+      "n",
+      {
+       "wait": 2
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "tab"
+      },
+      "n",
+      {
+       "wait": 2
+      },
+      "n",
+      {
+       "wait": 2
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "cf_no_errors.xlsx",
+     "format": "xlsx"
+    }
+   ]
+  },
+  {
+   "steps": [
+    {
+     "op": "new_workbook"
+    },
+    {
+     "op": "set_text",
+     "range": "A1",
+     "text": [
+      [
+       "1"
+      ],
+      [
+       "2"
+      ],
+      [
+       "3"
+      ],
+      [
+       "4"
+      ],
+      [
+       "5"
+      ],
+      [
+       "6"
+      ]
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "cf_top10",
+     "select": "A1:A6",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "h",
+      {
+       "wait": 1
+      },
+      "l",
+      {
+       "wait": 1
+      },
+      "n",
+      {
+       "wait": 2
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "cf_top10.xlsx",
+     "format": "xlsx"
+    }
+   ]
+  },
+  {
+   "steps": [
+    {
+     "op": "new_workbook"
+    },
+    {
+     "op": "set_text",
+     "range": "A1",
+     "text": [
+      [
+       "1"
+      ],
+      [
+       "2"
+      ],
+      [
+       "3"
+      ],
+      [
+       "4"
+      ],
+      [
+       "5"
+      ],
+      [
+       "6"
+      ]
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "cf_above_average",
+     "select": "A1:A6",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "h",
+      {
+       "wait": 1
+      },
+      "l",
+      {
+       "wait": 1
+      },
+      "n",
+      {
+       "wait": 2
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "cf_above_average.xlsx",
+     "format": "xlsx"
+    }
+   ]
+  },
+  {
+   "steps": [
+    {
+     "op": "new_workbook"
+    },
+    {
+     "op": "set_text",
+     "range": "A1",
+     "text": [
+      [
+       "1"
+      ],
+      [
+       "2"
+      ],
+      [
+       "3"
+      ],
+      [
+       "4"
+      ],
+      [
+       "5"
+      ],
+      [
+       "6"
+      ]
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "cf_duplicate",
+     "select": "A1:A6",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "h",
+      {
+       "wait": 1
+      },
+      "l",
+      {
+       "wait": 1
+      },
+      "n",
+      {
+       "wait": 2
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "cf_duplicate.xlsx",
+     "format": "xlsx"
+    }
+   ]
+  },
+  {
+   "steps": [
+    {
+     "op": "new_workbook"
+    },
+    {
+     "op": "set_text",
+     "range": "A1",
+     "text": [
+      [
+       "1"
+      ],
+      [
+       "2"
+      ],
+      [
+       "3"
+      ],
+      [
+       "4"
+      ],
+      [
+       "5"
+      ],
+      [
+       "6"
+      ]
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "cf_formula",
+     "select": "A1:A6",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "h",
+      {
+       "wait": 1
+      },
+      "l",
+      {
+       "wait": 1
+      },
+      "n",
+      {
+       "wait": 2
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "tab"
+      },
+      "=A1>3",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "cf_formula.xlsx",
+     "format": "xlsx"
+    }
+   ]
+  },
+  {
+   "steps": [
+    {
+     "op": "new_workbook"
+    },
+    {
+     "op": "set_text",
+     "range": "A1",
+     "text": [
+      [
+       "1"
+      ],
+      [
+       "2"
+      ],
+      [
+       "3"
+      ],
+      [
+       "4"
+      ],
+      [
+       "5"
+      ],
+      [
+       "6"
+      ]
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "dv_whole",
+     "select": "A1:A6",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "a",
+      {
+       "wait": 1
+      },
+      "v",
+      {
+       "wait": 1
+      },
+      "v",
+      {
+       "wait": 2
+      },
+      "w",
+      {
+       "wait": 2
+      },
+      {
+       "chord": [
+        "alt",
+        "m"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "1",
+      {
+       "chord": [
+        "alt",
+        "x"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "5",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "dv_whole.xlsx",
+     "format": "xlsx"
+    }
+   ]
+  },
+  {
+   "steps": [
+    {
+     "op": "new_workbook"
+    },
+    {
+     "op": "set_text",
+     "range": "A1",
+     "text": [
+      [
+       "1"
+      ],
+      [
+       "2"
+      ],
+      [
+       "3"
+      ],
+      [
+       "4"
+      ],
+      [
+       "5"
+      ],
+      [
+       "6"
+      ]
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "dv_decimal",
+     "select": "A1:A6",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "a",
+      {
+       "wait": 1
+      },
+      "v",
+      {
+       "wait": 1
+      },
+      "v",
+      {
+       "wait": 2
+      },
+      "d",
+      {
+       "wait": 2
+      },
+      {
+       "chord": [
+        "alt",
+        "m"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "1.5",
+      {
+       "chord": [
+        "alt",
+        "x"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "5.5",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "dv_decimal.xlsx",
+     "format": "xlsx"
+    }
+   ]
+  },
+  {
+   "steps": [
+    {
+     "op": "new_workbook"
+    },
+    {
+     "op": "set_text",
+     "range": "A1",
+     "text": [
+      [
+       "1"
+      ],
+      [
+       "2"
+      ],
+      [
+       "3"
+      ],
+      [
+       "4"
+      ],
+      [
+       "5"
+      ],
+      [
+       "6"
+      ]
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "dv_list",
+     "select": "A1:A6",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "a",
+      {
+       "wait": 1
+      },
+      "v",
+      {
+       "wait": 1
+      },
+      "v",
+      {
+       "wait": 2
+      },
+      "l",
+      {
+       "wait": 2
+      },
+      {
+       "chord": [
+        "alt",
+        "s"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "a,b,c",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "dv_list.xlsx",
+     "format": "xlsx"
+    }
+   ]
+  },
+  {
+   "steps": [
+    {
+     "op": "new_workbook"
+    },
+    {
+     "op": "set_text",
+     "range": "A1",
+     "text": [
+      [
+       "1"
+      ],
+      [
+       "2"
+      ],
+      [
+       "3"
+      ],
+      [
+       "4"
+      ],
+      [
+       "5"
+      ],
+      [
+       "6"
+      ]
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "dv_date",
+     "select": "A1:A6",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "a",
+      {
+       "wait": 1
+      },
+      "v",
+      {
+       "wait": 1
+      },
+      "v",
+      {
+       "wait": 2
+      },
+      "d",
+      {
+       "wait": 2
+      },
+      "d",
+      {
+       "wait": 2
+      },
+      {
+       "chord": [
+        "alt",
+        "s"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "1/1/2026",
+      {
+       "chord": [
+        "alt",
+        "n"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "12/31/2026",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "dv_date.xlsx",
+     "format": "xlsx"
+    }
+   ]
+  },
+  {
+   "steps": [
+    {
+     "op": "new_workbook"
+    },
+    {
+     "op": "set_text",
+     "range": "A1",
+     "text": [
+      [
+       "1"
+      ],
+      [
+       "2"
+      ],
+      [
+       "3"
+      ],
+      [
+       "4"
+      ],
+      [
+       "5"
+      ],
+      [
+       "6"
+      ]
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "dv_time",
+     "select": "A1:A6",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "a",
+      {
+       "wait": 1
+      },
+      "v",
+      {
+       "wait": 1
+      },
+      "v",
+      {
+       "wait": 2
+      },
+      "t",
+      {
+       "wait": 2
+      },
+      {
+       "chord": [
+        "alt",
+        "s"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "9:00",
+      {
+       "chord": [
+        "alt",
+        "n"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "17:00",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "dv_time.xlsx",
+     "format": "xlsx"
+    }
+   ]
+  },
+  {
+   "steps": [
+    {
+     "op": "new_workbook"
+    },
+    {
+     "op": "set_text",
+     "range": "A1",
+     "text": [
+      [
+       "1"
+      ],
+      [
+       "2"
+      ],
+      [
+       "3"
+      ],
+      [
+       "4"
+      ],
+      [
+       "5"
+      ],
+      [
+       "6"
+      ]
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "dv_text_length",
+     "select": "A1:A6",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "a",
+      {
+       "wait": 1
+      },
+      "v",
+      {
+       "wait": 1
+      },
+      "v",
+      {
+       "wait": 2
+      },
+      "t",
+      {
+       "wait": 2
+      },
+      "t",
+      {
+       "wait": 2
+      },
+      {
+       "chord": [
+        "alt",
+        "m"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "1",
+      {
+       "chord": [
+        "alt",
+        "x"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "10",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "dv_text_length.xlsx",
+     "format": "xlsx"
+    }
+   ]
+  },
+  {
+   "steps": [
+    {
+     "op": "new_workbook"
+    },
+    {
+     "op": "set_text",
+     "range": "A1",
+     "text": [
+      [
+       "1"
+      ],
+      [
+       "2"
+      ],
+      [
+       "3"
+      ],
+      [
+       "4"
+      ],
+      [
+       "5"
+      ],
+      [
+       "6"
+      ]
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "dv_custom",
+     "select": "A1:A6",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "a",
+      {
+       "wait": 1
+      },
+      "v",
+      {
+       "wait": 1
+      },
+      "v",
+      {
+       "wait": 2
+      },
+      "c",
+      {
+       "wait": 2
+      },
+      {
+       "chord": [
+        "alt",
+        "f"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "=A1>0",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "dv_custom.xlsx",
+     "format": "xlsx"
+    }
+   ]
+  }
+ ]
+}

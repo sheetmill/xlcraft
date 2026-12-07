@@ -1,0 +1,291 @@
+{
+ "schema": 1,
+ "job_id": "xlcraft-20261206-123104-trailing-breaks",
+ "package": "xlcraft",
+ "purpose": "xlcraft paste: text ending in line breaks; typed trailing minus",
+ "requires": {
+  "edition": "Microsoft 365"
+ },
+ "workbooks": [
+  {
+   "steps": [
+    {
+     "op": "new_workbook"
+    },
+    {
+     "op": "set_text",
+     "range": "B1",
+     "text": [
+      [
+       "old",
+       "old"
+      ],
+      [
+       "old",
+       "old"
+      ],
+      [
+       "old",
+       "old"
+      ],
+      [
+       "old",
+       "old"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "B7",
+     "text": [
+      [
+       "old",
+       "old"
+      ],
+      [
+       "old",
+       "old"
+      ],
+      [
+       "old",
+       "old"
+      ],
+      [
+       "old",
+       "old"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "B13",
+     "text": [
+      [
+       "old",
+       "old"
+      ],
+      [
+       "old",
+       "old"
+      ],
+      [
+       "old",
+       "old"
+      ],
+      [
+       "old",
+       "old"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "B19",
+     "text": [
+      [
+       "old",
+       "old"
+      ],
+      [
+       "old",
+       "old"
+      ],
+      [
+       "old",
+       "old"
+      ],
+      [
+       "old",
+       "old"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "B25",
+     "text": [
+      [
+       "old",
+       "old"
+      ],
+      [
+       "old",
+       "old"
+      ],
+      [
+       "old",
+       "old"
+      ],
+      [
+       "old",
+       "old"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "B31",
+     "text": [
+      [
+       "old",
+       "old"
+      ],
+      [
+       "old",
+       "old"
+      ],
+      [
+       "old",
+       "old"
+      ],
+      [
+       "old",
+       "old"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "B37",
+     "text": [
+      [
+       "old",
+       "old"
+      ],
+      [
+       "old",
+       "old"
+      ],
+      [
+       "old",
+       "old"
+      ],
+      [
+       "old",
+       "old"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "B43",
+     "text": [
+      [
+       "old",
+       "old"
+      ],
+      [
+       "old",
+       "old"
+      ],
+      [
+       "old",
+       "old"
+      ],
+      [
+       "old",
+       "old"
+      ]
+     ]
+    },
+    {
+     "op": "paste_text",
+     "id": "paste_none",
+     "range": "B1",
+     "text": "a"
+    },
+    {
+     "op": "paste_text",
+     "id": "paste_lf1",
+     "range": "B7",
+     "text": "a\n"
+    },
+    {
+     "op": "paste_text",
+     "id": "paste_lf2",
+     "range": "B13",
+     "text": "a\n\n"
+    },
+    {
+     "op": "paste_text",
+     "id": "paste_crlf1",
+     "range": "B19",
+     "text": "a\r\n"
+    },
+    {
+     "op": "paste_text",
+     "id": "paste_crlf2",
+     "range": "B25",
+     "text": "a\r\n\r\n"
+    },
+    {
+     "op": "paste_text",
+     "id": "paste_cr1",
+     "range": "B31",
+     "text": "a\r"
+    },
+    {
+     "op": "paste_text",
+     "id": "paste_tab_lf1",
+     "range": "B37",
+     "text": "a\tb\n"
+    },
+    {
+     "op": "paste_text",
+     "id": "paste_two_lf1",
+     "range": "B43",
+     "text": "a\nb\n"
+    },
+    {
+     "op": "type_keys",
+     "id": "typed_e1",
+     "range": "E1",
+     "text": [
+      "5-",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "typed_e2",
+     "range": "E2",
+     "text": [
+      "-5-",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "typed_e3",
+     "range": "E3",
+     "text": [
+      "1,234-",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "typed_e4",
+     "range": "E4",
+     "text": [
+      "+5-",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "trailing_breaks.xlsx",
+     "format": "xlsx"
+    }
+   ]
+  }
+ ]
+}

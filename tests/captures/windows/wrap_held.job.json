@@ -1,0 +1,140 @@
+{
+ "schema": 1,
+ "job_id": "xlcraft-20261206-123107-wrap-held",
+ "package": "xlcraft",
+ "purpose": "xlcraft autofit: wrapped cells after their column's width changes",
+ "requires": {
+  "edition": "Microsoft 365"
+ },
+ "workbooks": [
+  {
+   "steps": [
+    {
+     "op": "new_workbook"
+    },
+    {
+     "op": "set_text",
+     "range": "B2",
+     "text": [
+      [
+       "a long text that wraps over several lines in this column"
+      ]
+     ]
+    },
+    {
+     "op": "format",
+     "range": "B2",
+     "align": {
+      "wrap": true
+     }
+    },
+    {
+     "op": "set_size",
+     "columns": "B:B",
+     "width": 6.0
+    },
+    {
+     "op": "autofit",
+     "columns": "B:B"
+    },
+    {
+     "op": "set_text",
+     "range": "C3",
+     "text": [
+      [
+       "a long text that wraps over several lines in this column"
+      ]
+     ]
+    },
+    {
+     "op": "set_size",
+     "columns": "C:C",
+     "width": 6.0
+    },
+    {
+     "op": "format",
+     "range": "C3",
+     "align": {
+      "wrap": true
+     }
+    },
+    {
+     "op": "autofit",
+     "columns": "C:C"
+    },
+    {
+     "op": "set_text",
+     "range": "D4",
+     "text": [
+      [
+       "a long text that wraps over several lines in this column"
+      ]
+     ]
+    },
+    {
+     "op": "format",
+     "range": "D4",
+     "align": {
+      "wrap": true
+     }
+    },
+    {
+     "op": "set_size",
+     "columns": "D:D",
+     "width": 18.5
+    },
+    {
+     "op": "set_text",
+     "range": "E5",
+     "text": [
+      [
+       "a long text that wraps over several lines in this column"
+      ]
+     ]
+    },
+    {
+     "op": "format",
+     "range": "E5",
+     "align": {
+      "wrap": true
+     }
+    },
+    {
+     "op": "set_size",
+     "columns": "E:E",
+     "width": 6.0
+    },
+    {
+     "op": "set_text",
+     "range": "F6",
+     "text": [
+      [
+       "a long text that wraps over several lines in this column"
+      ]
+     ]
+    },
+    {
+     "op": "format",
+     "range": "F6",
+     "align": {
+      "wrap": true
+     }
+    },
+    {
+     "op": "set_size",
+     "columns": "F:F",
+     "width": 18.5
+    },
+    {
+     "op": "autofit",
+     "rows": "6:6"
+    },
+    {
+     "op": "save_as",
+     "name": "wrap_held.xlsx",
+     "format": "xlsx"
+    }
+   ]
+  }
+ ]
+}

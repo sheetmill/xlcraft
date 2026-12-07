@@ -1,0 +1,150 @@
+# API reference
+
+`xlcraft.Workbook` is a workbook being edited. It is not `xlrecalc.Workbook`, the formula
+engine's workbook, which computes values; xlcraft uses that engine to recompute what an edit
+changes.
+
+## Opening, creating and saving
+
+Saving writes the whole file at once, and changes the document properties as Excel's save does:
+the modified time, and the last author when the workbook was opened with `author=`.
+
+**Who edited the workbook.** Excel records a name in several places: the creator of a new workbook,
+the last author on every save, a new note's author and a new threaded comment's person. It takes
+them from two sources that can differ: its "User name" option for a note's author, and the
+signed-in account's name for the creator, the last author and a threaded comment's person.
+xlcraft takes one name, `author=`, and writes it in all of these places, as Excel does when the two
+sources are the same. It never reads a name from the system or an account. With the default, an
+empty `author=`, no name is written and the file keeps the names it has.
+
+```{eval-rst}
+.. autofunction:: xlcraft.open
+
+.. autofunction:: xlcraft.new
+
+.. autoclass:: xlcraft.Workbook
+   :members:
+
+.. autoclass:: xlcraft.SaveReport
+   :members:
+```
+
+## Sheets
+
+**Text out: `texts` or `read_text`.** Both give each cell's displayed text, as its number
+format shows it in full.
+
+| | `texts(range)` | `read_text(range, dialect=...)` |
+|---|---|---|
+| Gives | rows of texts, one per cell (`list[list[str]]`) | one delimited string, rows ending CR LF |
+| Use it for | working with the texts in Python | writing a TSV or CSV file, or text for another program |
+| Quoting | none | Python's `csv.writer` for `"excel-tab"` (the default) or `"excel"` |
+
+`read_text` is an export of the range's content, not a copy of Excel's clipboard. It differs from
+copying the range in Excel in three ways:
+- **Hidden rows and columns are included.** Excel's copy leaves them out.
+- **Quoting is Python's.** A field holding the delimiter, a double quote or a line break is quoted,
+  with its quotes doubled, as Excel's Save As CSV writes them. Excel's clipboard text quotes only
+  a field holding a tab or a line break, and Excel's CSV clipboard format leaves a field holding
+  only quotes as it is.
+- **Characters are kept as they are.** Excel's CSV clipboard format uses the Windows code page,
+  where a character the code page lacks becomes `?`.
+
+**Text in: `enter`, `enter_values` or `write_text`.** `enter` reads text as if it were typed into
+one cell. `write_text` spreads tab-separated text over cells, the counterpart of `read_text`, and
+follows Excel's paste of text: the whole rectangle is written, so a short line empties
+the cells it doesn't reach.
+
+```{eval-rst}
+.. autoclass:: xlcraft.Sheet
+   :members:
+
+.. autoclass:: xlcraft.CellView
+   :members:
+```
+
+## Formats
+
+A change to a format: every field defaults to `None`, which leaves that part of each cell's
+format as it is. `Sheet.cell_format` returns the cell's whole format as a read-only snapshot.
+
+```{eval-rst}
+.. autoclass:: xlcraft.Font
+   :members:
+
+.. autoclass:: xlcraft.Fill
+   :members:
+
+.. autoclass:: xlcraft.Border
+   :members:
+
+.. autoclass:: xlcraft.Side
+   :members:
+
+.. autoclass:: xlcraft.Alignment
+   :members:
+
+.. autoclass:: xlcraft.Protection
+   :members:
+
+.. autoclass:: xlcraft.ThemeColor
+   :members:
+```
+
+A cell's whole format, as `Sheet.cell_format` and `CellView.format` read it: every part resolved
+(no `None`), the values in snake case. Colors read as `"#RRGGBB"`, a `ThemeColor`, an
+`IndexedColor` or `"automatic"`.
+
+```{eval-rst}
+.. autoclass:: xlcraft.ResolvedFormat
+   :members:
+
+.. autoclass:: xlcraft.ResolvedFont
+   :members:
+
+.. autoclass:: xlcraft.ResolvedFill
+   :members:
+
+.. autoclass:: xlcraft.ResolvedBorder
+   :members:
+
+.. autoclass:: xlcraft.ResolvedSide
+   :members:
+
+.. autoclass:: xlcraft.ResolvedAlignment
+   :members:
+
+.. autoclass:: xlcraft.ResolvedProtection
+   :members:
+
+.. autoclass:: xlcraft.IndexedColor
+   :members:
+```
+
+`xlcraft.BuiltinFormat` is xlformat's `BuiltinFormat`, the built-in number formats by name,
+re-exported: `sheet.format("A1", number_format=xlcraft.BuiltinFormat.DECIMAL_2)`.
+
+## Refusals and notices
+
+```{eval-rst}
+.. autoexception:: xlcraft.EditError
+
+.. autoexception:: xlcraft.RefusedError
+
+.. autoexception:: xlcraft.UnsupportedError
+
+.. autoclass:: xlcraft.Notice
+   :members:
+
+.. autoexception:: xlcraft.EditNoticeWarning
+```
+
+## Rules
+
+```{eval-rst}
+.. automodule:: xlcraft.cf
+   :members:
+
+.. automodule:: xlcraft.dv
+   :members:
+```

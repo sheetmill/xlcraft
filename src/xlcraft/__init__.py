@@ -1,0 +1,71 @@
+"""Edit existing xlsx files as Excel makes the same edits.
+
+Nothing is lost, and formula results are recomputed. Open a workbook with :func:`open` (or
+make one with :func:`new`), edit its sheets, and :meth:`Workbook.save` it::
+
+    import xlcraft
+
+    with xlcraft.open("report.xlsx") as workbook:
+        sheet = workbook["Data"]
+        sheet.insert_rows(8)
+        sheet.set_formula("E8", "=SUM(B8:D8)")
+        workbook.save()
+
+Every edit in the API is built but named cell styles (:meth:`Sheet.apply_style`), which raise
+:class:`NotImplementedError`.
+"""
+
+from __future__ import annotations
+
+from xlformat import BuiltinFormat
+
+from xlcraft import cf, dv
+from xlcraft._errors import EditError, EditNoticeWarning, Notice, RefusedError, UnsupportedError
+from xlcraft._read import (
+    IndexedColor,
+    ResolvedAlignment,
+    ResolvedBorder,
+    ResolvedFill,
+    ResolvedFont,
+    ResolvedFormat,
+    ResolvedProtection,
+    ResolvedSide,
+)
+from xlcraft._sheet import CellView, Sheet
+from xlcraft._styles import Alignment, Border, Fill, Font, Protection, Side, ThemeColor
+from xlcraft._workbook import SaveReport, Workbook, new, open  # noqa: A004 - as xlio.open
+
+__version__ = "0.1.0"
+
+__all__ = [
+    "Alignment",
+    "Border",
+    "BuiltinFormat",
+    "CellView",
+    "EditError",
+    "EditNoticeWarning",
+    "Fill",
+    "Font",
+    "IndexedColor",
+    "Notice",
+    "Protection",
+    "RefusedError",
+    "ResolvedAlignment",
+    "ResolvedBorder",
+    "ResolvedFill",
+    "ResolvedFont",
+    "ResolvedFormat",
+    "ResolvedProtection",
+    "ResolvedSide",
+    "SaveReport",
+    "Sheet",
+    "Side",
+    "ThemeColor",
+    "UnsupportedError",
+    "Workbook",
+    "__version__",
+    "cf",
+    "dv",
+    "new",
+    "open",
+]

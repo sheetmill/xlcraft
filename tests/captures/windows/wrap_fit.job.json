@@ -1,0 +1,127 @@
+{
+ "schema": 1,
+ "job_id": "xlcraft-20261206-123106-wrap-fit",
+ "package": "xlcraft",
+ "purpose": "xlcraft autofit: column AutoFit over wrapped cells",
+ "requires": {
+  "edition": "Microsoft 365"
+ },
+ "workbooks": [
+  {
+   "steps": [
+    {
+     "op": "new_workbook"
+    },
+    {
+     "op": "set_text",
+     "range": "B1",
+     "text": [
+      [
+       "a long text that wraps over several lines in this column"
+      ]
+     ]
+    },
+    {
+     "op": "format",
+     "range": "B1",
+     "align": {
+      "wrap": true
+     }
+    },
+    {
+     "op": "set_size",
+     "columns": "B:B",
+     "width": 18.5
+    },
+    {
+     "op": "set_text",
+     "range": "C1",
+     "text": [
+      [
+       "short"
+      ]
+     ]
+    },
+    {
+     "op": "format",
+     "range": "C1",
+     "align": {
+      "wrap": true
+     }
+    },
+    {
+     "op": "set_size",
+     "columns": "C:C",
+     "width": 18.5
+    },
+    {
+     "op": "set_text",
+     "range": "D1",
+     "text": [
+      [
+       "first line\na second line that is longer than the column"
+      ]
+     ]
+    },
+    {
+     "op": "format",
+     "range": "D1",
+     "align": {
+      "wrap": true
+     }
+    },
+    {
+     "op": "set_size",
+     "columns": "D:D",
+     "width": 18.5
+    },
+    {
+     "op": "set_text",
+     "range": "E1",
+     "text": [
+      [
+       "averyveryverylongwordwithoutanyspacesthatcannotbreak"
+      ]
+     ]
+    },
+    {
+     "op": "format",
+     "range": "E1",
+     "align": {
+      "wrap": true
+     }
+    },
+    {
+     "op": "set_size",
+     "columns": "E:E",
+     "width": 18.5
+    },
+    {
+     "op": "autofit",
+     "id": "fit_b",
+     "columns": "B:B"
+    },
+    {
+     "op": "autofit",
+     "id": "fit_c",
+     "columns": "C:C"
+    },
+    {
+     "op": "autofit",
+     "id": "fit_d",
+     "columns": "D:D"
+    },
+    {
+     "op": "autofit",
+     "id": "fit_e",
+     "columns": "E:E"
+    },
+    {
+     "op": "save_as",
+     "name": "wrap_fit.xlsx",
+     "format": "xlsx"
+    }
+   ]
+  }
+ ]
+}

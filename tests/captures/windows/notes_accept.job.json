@@ -1,0 +1,201 @@
+{
+ "schema": 1,
+ "job_id": "xlcraft-20261206-123051-notes",
+ "package": "xlcraft",
+ "purpose": "xlcraft notes and threaded comments: their places, texts and boxes",
+ "requires": {
+  "edition": "Microsoft 365"
+ },
+ "workbooks": [
+  {
+   "file": "notes_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "add_note",
+     "id": "note_a1_0",
+     "range": "Data!A1",
+     "text": "first"
+    },
+    {
+     "op": "save_as",
+     "name": "note_a1.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "notes_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "add_note",
+     "id": "note_tall_wide_0",
+     "range": "Data!C3",
+     "text": "beside a wide column, in a tall row"
+    },
+    {
+     "op": "save_as",
+     "name": "note_tall_wide.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "notes_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "add_note",
+     "id": "note_merge_0",
+     "range": "Data!D5",
+     "text": "on a merge"
+    },
+    {
+     "op": "save_as",
+     "name": "note_merge.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "notes_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "add_note",
+     "id": "note_hidden_0",
+     "range": "Data!F2",
+     "text": "its box over a hidden column"
+    },
+    {
+     "op": "save_as",
+     "name": "note_hidden.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "notes_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "add_note",
+     "id": "note_right_edge_0",
+     "range": "Data!XFC10",
+     "text": "near the last column"
+    },
+    {
+     "op": "save_as",
+     "name": "note_right_edge.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "notes_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "add_note",
+     "id": "note_bottom_edge_0",
+     "range": "Data!A1048575",
+     "text": "near the last row"
+    },
+    {
+     "op": "save_as",
+     "name": "note_bottom_edge.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "notes_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "add_note",
+     "id": "note_replace_0",
+     "range": "Data!B8",
+     "text": "the first text"
+    },
+    {
+     "op": "add_note",
+     "id": "note_replace_1",
+     "range": "Data!B8",
+     "text": "the second text"
+    },
+    {
+     "op": "save_as",
+     "name": "note_replace.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "notes_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "add_threaded_comment",
+     "id": "thread_0",
+     "range": "Data!B10",
+     "text": "a threaded comment"
+    },
+    {
+     "op": "save_as",
+     "name": "thread.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  }
+ ]
+}

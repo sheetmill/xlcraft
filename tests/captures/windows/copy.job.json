@@ -1,0 +1,2148 @@
+{
+ "schema": 1,
+ "job_id": "xlcraft-20261206-123040-copy",
+ "package": "xlcraft",
+ "purpose": "xlcraft copy and move: ranges copied and cut, sheets copied, by both routes",
+ "requires": {
+  "edition": "Microsoft 365"
+ },
+ "workbooks": [
+  {
+   "file": "copy_base2.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "copy_range",
+     "id": "copy_cell",
+     "range": "Data!B1",
+     "destination": "Data!B10"
+    },
+    {
+     "op": "save_as",
+     "name": "copy_script_copy_cell.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "copy_base2.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "copy_range",
+     "id": "copy_block",
+     "range": "Data!A1:D3",
+     "destination": "Data!A20"
+    },
+    {
+     "op": "save_as",
+     "name": "copy_script_copy_block.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "copy_base2.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "copy_range",
+     "id": "copy_other_sheet",
+     "range": "Data!B1:C2",
+     "destination": "Other!D5"
+    },
+    {
+     "op": "save_as",
+     "name": "copy_script_copy_other_sheet.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "copy_base2.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "copy_range",
+     "id": "copy_tile",
+     "range": "Data!B1",
+     "destination": "Data!G1:G4"
+    },
+    {
+     "op": "save_as",
+     "name": "copy_script_copy_tile.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "copy_base2.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "copy_range",
+     "id": "copy_off_grid_reference",
+     "range": "Data!B1",
+     "destination": "Data!A12"
+    },
+    {
+     "op": "save_as",
+     "name": "copy_script_copy_off_grid_reference.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "copy_base2.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "copy_range",
+     "id": "copy_rows",
+     "range": "Data!A3:XFD3",
+     "destination": "Data!A12:XFD12"
+    },
+    {
+     "op": "save_as",
+     "name": "copy_script_copy_rows.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "copy_base2.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "copy_range",
+     "id": "copy_columns",
+     "range": "Data!C1:C1048576",
+     "destination": "Data!P1:P1048576"
+    },
+    {
+     "op": "save_as",
+     "name": "copy_script_copy_columns.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "copy_base2.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "copy_range",
+     "id": "copy_merge",
+     "range": "Data!H1:I2",
+     "destination": "Data!H10"
+    },
+    {
+     "op": "save_as",
+     "name": "copy_script_copy_merge.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "copy_base2.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "copy_range",
+     "id": "copy_into_merge",
+     "range": "Data!A1:A2",
+     "destination": "Data!N5"
+    },
+    {
+     "op": "save_as",
+     "name": "copy_script_copy_into_merge.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "copy_base2.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "copy_range",
+     "id": "copy_into_array",
+     "range": "Data!A1",
+     "destination": "Data!K2"
+    },
+    {
+     "op": "save_as",
+     "name": "copy_script_copy_into_array.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "copy_base2.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "copy_range",
+     "id": "copy_shape",
+     "range": "Data!A1:B2",
+     "destination": "Data!G10:I12"
+    },
+    {
+     "op": "save_as",
+     "name": "copy_script_copy_shape.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "copy_base2.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "copy_range",
+     "id": "copy_past_grid",
+     "range": "Data!A1:A3",
+     "destination": "Data!A1048575"
+    },
+    {
+     "op": "save_as",
+     "name": "copy_script_copy_past_grid.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "copy_base2.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "cut_range",
+     "id": "cut_block",
+     "range": "Data!A1:A3",
+     "destination": "Data!Q1"
+    },
+    {
+     "op": "save_as",
+     "name": "copy_script_cut_block.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "copy_base2.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "cut_range",
+     "id": "cut_formula",
+     "range": "Data!B2",
+     "destination": "Data!R5"
+    },
+    {
+     "op": "save_as",
+     "name": "copy_script_cut_formula.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "copy_base2.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "cut_range",
+     "id": "cut_overwrite",
+     "range": "Data!A5",
+     "destination": "Data!A6"
+    },
+    {
+     "op": "save_as",
+     "name": "copy_script_cut_overwrite.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "copy_base2.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "cut_range",
+     "id": "cut_other_sheet",
+     "range": "Data!C1",
+     "destination": "Other!H1"
+    },
+    {
+     "op": "save_as",
+     "name": "copy_script_cut_other_sheet.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "copy_base2.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "cut_range",
+     "id": "cut_rows",
+     "range": "Data!A3:XFD3",
+     "destination": "Data!A15:XFD15"
+    },
+    {
+     "op": "save_as",
+     "name": "copy_script_cut_rows.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "copy_base2.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "cut_range",
+     "id": "cut_rows_clear",
+     "range": "Data!A4:XFD4",
+     "destination": "Data!A15:XFD15"
+    },
+    {
+     "op": "save_as",
+     "name": "copy_script_cut_rows_clear.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "copy_base2.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "cut_range",
+     "id": "cut_into_merge",
+     "range": "Data!A1:A2",
+     "destination": "Data!N5"
+    },
+    {
+     "op": "save_as",
+     "name": "copy_script_cut_into_merge.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "copy_base2.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "cut_range",
+     "id": "cut_array_part",
+     "range": "Data!K2",
+     "destination": "Data!S1"
+    },
+    {
+     "op": "save_as",
+     "name": "copy_script_cut_array_part.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "copy_base2.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "copy_range",
+     "id": "copy_merge_first",
+     "range": "Data!H1",
+     "destination": "Data!H15"
+    },
+    {
+     "op": "save_as",
+     "name": "copy_script_copy_merge_first.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "copy_base2.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "copy_range",
+     "id": "copy_merge_covered",
+     "range": "Data!I2",
+     "destination": "Data!H15"
+    },
+    {
+     "op": "save_as",
+     "name": "copy_script_copy_merge_covered.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "copy_base2.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "cut_range",
+     "id": "cut_merge_half",
+     "range": "Data!H1:H2",
+     "destination": "Data!S10"
+    },
+    {
+     "op": "save_as",
+     "name": "copy_script_cut_merge_half.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "copy_base2.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "copy_sheet",
+     "id": "copy_sheet_after",
+     "sheet": "Data",
+     "after": "Other"
+    },
+    {
+     "op": "save_as",
+     "name": "copy_script_copy_sheet_after.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "copy_base2.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "copy_sheet",
+     "id": "copy_sheet_before",
+     "sheet": "Other",
+     "before": "Data"
+    },
+    {
+     "op": "save_as",
+     "name": "copy_script_copy_sheet_before.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "copy_base2.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "id": "copy_cell",
+     "sheet": "Data",
+     "select": "B1",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "c"
+       ]
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "chord": [
+        "ctrl",
+        "g"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "Data!B10",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "ctrl",
+        "v"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "copy_keys_copy_cell.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "copy_base2.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "id": "copy_block",
+     "sheet": "Data",
+     "select": "A1:D3",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "c"
+       ]
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "chord": [
+        "ctrl",
+        "g"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "Data!A20",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "ctrl",
+        "v"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "copy_keys_copy_block.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "copy_base2.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "id": "copy_other_sheet",
+     "sheet": "Data",
+     "select": "B1:C2",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "c"
+       ]
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "chord": [
+        "ctrl",
+        "g"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "Other!D5",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "ctrl",
+        "v"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "copy_keys_copy_other_sheet.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "copy_base2.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "id": "copy_tile",
+     "sheet": "Data",
+     "select": "B1",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "c"
+       ]
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "chord": [
+        "ctrl",
+        "g"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "Data!G1:G4",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "ctrl",
+        "v"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "copy_keys_copy_tile.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "copy_base2.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "id": "copy_off_grid_reference",
+     "sheet": "Data",
+     "select": "B1",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "c"
+       ]
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "chord": [
+        "ctrl",
+        "g"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "Data!A12",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "ctrl",
+        "v"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "copy_keys_copy_off_grid_reference.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "copy_base2.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "id": "copy_rows",
+     "sheet": "Data",
+     "select": "A3:XFD3",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "c"
+       ]
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "chord": [
+        "ctrl",
+        "g"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "Data!A12:XFD12",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "ctrl",
+        "v"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "copy_keys_copy_rows.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "copy_base2.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "id": "copy_columns",
+     "sheet": "Data",
+     "select": "C1:C1048576",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "c"
+       ]
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "chord": [
+        "ctrl",
+        "g"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "Data!P1:P1048576",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "ctrl",
+        "v"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "copy_keys_copy_columns.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "copy_base2.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "id": "copy_merge",
+     "sheet": "Data",
+     "select": "H1:I2",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "c"
+       ]
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "chord": [
+        "ctrl",
+        "g"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "Data!H10",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "ctrl",
+        "v"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "copy_keys_copy_merge.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "copy_base2.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "id": "copy_into_merge",
+     "sheet": "Data",
+     "select": "A1:A2",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "c"
+       ]
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "chord": [
+        "ctrl",
+        "g"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "Data!N5",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "ctrl",
+        "v"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "copy_keys_copy_into_merge.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "copy_base2.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "id": "copy_into_array",
+     "sheet": "Data",
+     "select": "A1",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "c"
+       ]
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "chord": [
+        "ctrl",
+        "g"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "Data!K2",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "ctrl",
+        "v"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "copy_keys_copy_into_array.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "copy_base2.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "id": "copy_shape",
+     "sheet": "Data",
+     "select": "A1:B2",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "c"
+       ]
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "chord": [
+        "ctrl",
+        "g"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "Data!G10:I12",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "ctrl",
+        "v"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "copy_keys_copy_shape.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "copy_base2.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "id": "copy_past_grid",
+     "sheet": "Data",
+     "select": "A1:A3",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "c"
+       ]
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "chord": [
+        "ctrl",
+        "g"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "Data!A1048575",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "ctrl",
+        "v"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "copy_keys_copy_past_grid.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "copy_base2.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "id": "cut_block",
+     "sheet": "Data",
+     "select": "A1:A3",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "x"
+       ]
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "chord": [
+        "ctrl",
+        "g"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "Data!Q1",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "ctrl",
+        "v"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "copy_keys_cut_block.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "copy_base2.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "id": "cut_formula",
+     "sheet": "Data",
+     "select": "B2",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "x"
+       ]
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "chord": [
+        "ctrl",
+        "g"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "Data!R5",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "ctrl",
+        "v"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "copy_keys_cut_formula.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "copy_base2.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "id": "cut_overwrite",
+     "sheet": "Data",
+     "select": "A5",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "x"
+       ]
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "chord": [
+        "ctrl",
+        "g"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "Data!A6",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "ctrl",
+        "v"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "copy_keys_cut_overwrite.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "copy_base2.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "id": "cut_other_sheet",
+     "sheet": "Data",
+     "select": "C1",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "x"
+       ]
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "chord": [
+        "ctrl",
+        "g"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "Other!H1",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "ctrl",
+        "v"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "copy_keys_cut_other_sheet.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "copy_base2.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "id": "cut_rows",
+     "sheet": "Data",
+     "select": "A3:XFD3",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "x"
+       ]
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "chord": [
+        "ctrl",
+        "g"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "Data!A15:XFD15",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "ctrl",
+        "v"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "copy_keys_cut_rows.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "copy_base2.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "id": "cut_rows_clear",
+     "sheet": "Data",
+     "select": "A4:XFD4",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "x"
+       ]
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "chord": [
+        "ctrl",
+        "g"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "Data!A15:XFD15",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "ctrl",
+        "v"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "copy_keys_cut_rows_clear.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "copy_base2.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "id": "cut_into_merge",
+     "sheet": "Data",
+     "select": "A1:A2",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "x"
+       ]
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "chord": [
+        "ctrl",
+        "g"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "Data!N5",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "ctrl",
+        "v"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "copy_keys_cut_into_merge.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "copy_base2.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "id": "cut_array_part",
+     "sheet": "Data",
+     "select": "K2",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "x"
+       ]
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "chord": [
+        "ctrl",
+        "g"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "Data!S1",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "ctrl",
+        "v"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "copy_keys_cut_array_part.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "copy_base2.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "id": "copy_merge_first",
+     "sheet": "Data",
+     "select": "H1",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "c"
+       ]
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "chord": [
+        "ctrl",
+        "g"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "Data!H15",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "ctrl",
+        "v"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "copy_keys_copy_merge_first.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "copy_base2.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "id": "copy_merge_covered",
+     "sheet": "Data",
+     "select": "I2",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "c"
+       ]
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "chord": [
+        "ctrl",
+        "g"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "Data!H15",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "ctrl",
+        "v"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "copy_keys_copy_merge_covered.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "copy_base2.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "id": "cut_merge_half",
+     "sheet": "Data",
+     "select": "H1:H2",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "x"
+       ]
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "chord": [
+        "ctrl",
+        "g"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "Data!S10",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "ctrl",
+        "v"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "copy_keys_cut_merge_half.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "copy_base2.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "id": "dialog_copy",
+     "sheet": "Data",
+     "select": "A1",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "page_down"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "h",
+      {
+       "wait": 0.5
+      },
+      "o",
+      {
+       "wait": 0.5
+      },
+      "m",
+      {
+       "wait": 1.5
+      },
+      {
+       "chord": [
+        "alt",
+        "c"
+       ]
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "copy_dialog.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  }
+ ]
+}

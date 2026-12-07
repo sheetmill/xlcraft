@@ -1,0 +1,107 @@
+# Release: `gh release create vX.Y.Z --target main` creates the tag on GitHub and starts this
+# workflow; the tag must match `__version__`. The workflow first requires a successful run of the
+# CI workflow on the tagged commit, pushed to main (it does not run CI again), checks the tag
+# against the package version, builds once, publishes to TestPyPI, installs that release from
+# TestPyPI and imports it, then publishes the same files to PyPI.
+#
+# Publishing uses trusted publishing (OpenID Connect), so no token is stored. Configure on
+# test.pypi.org and pypi.org a trusted publisher for owner `sheetmill`, repository
+# `xlcraft`, workflow `release.yml`, environments `testpypi` and `pypi`. Give the GitHub
+# environment `pypi` a required reviewer, so the PyPI step waits for a person to approve it.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  ci-passed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+    steps:
+      - name: The CI workflow passed on this commit, pushed to main
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          runs=$(gh api "repos/${REPO}/actions/workflows/ci.yml/runs?head_sha=${SHA}&event=push&branch=main&per_page=100" \
+            --jq '.workflow_runs[] | "\(.id) \(.status) \(.conclusion) \(.head_branch) \(.html_url)"')
+          echo "CI runs on ${SHA} (event push, branch main): id status conclusion branch url"
+          echo "${runs:-none}"
+          echo "${runs}" | grep -q '^[0-9]* completed success main ' || { echo "no successful CI run on ${SHA} pushed to main"; exit 1; }
+
+  build:
+    needs: ci-passed
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - name: The tag matches the package version
+        run: |
+          version=$(uv run --no-project python -c "import re; print(re.search(r'__version__ = \"(.+)\"', open('src/xlcraft/__init__.py').read())[1])")
+          test "v${version}" = "${GITHUB_REF_NAME}" || { echo "tag ${GITHUB_REF_NAME} != v${version}"; exit 1; }
+      - run: uv build
+      - run: uvx twine check --strict dist/*
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+  testpypi:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: testpypi
+      url: https://test.pypi.org/project/xlcraft/
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          repository-url: https://test.pypi.org/legacy/
+
+  verify-testpypi:
+    needs: testpypi
+    runs-on: ubuntu-latest
+    steps:
+      - uses: astral-sh/setup-uv@v5
+      - name: Install the release from TestPyPI and import it
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          uv venv /tmp/env
+          # Only xlcraft itself is taken from TestPyPI; its dependencies, as its own metadata
+          # declares them, come from PyPI.
+          # TestPyPI's index can lag the upload by a minute.
+          for attempt in 1 2 3 4 5 6; do
+            uv pip install -p /tmp/env --no-cache --no-deps --index-url https://test.pypi.org/simple/ "xlcraft==${version}" && break
+            sleep 20
+          done
+          /tmp/env/bin/python -I -c "from importlib.metadata import requires; print('\n'.join(r for r in (requires('xlcraft') or []) if 'extra ==' not in r))" > /tmp/requirements.txt
+          cat /tmp/requirements.txt
+          uv pip install -p /tmp/env -r /tmp/requirements.txt
+          XLCRAFT_VERSION="${version}" /tmp/env/bin/python -I -c "import os, tempfile, xlcraft; assert xlcraft.__version__ == os.environ['XLCRAFT_VERSION']; p = os.path.join(tempfile.mkdtemp(), 's.xlsx'); b = xlcraft.new(); b['Sheet1'].set_formula('A1', '=SUM(2,3)'); b.save(p); assert xlcraft.open(p)['Sheet1'].values('A1') == [[5]]; print(xlcraft.__version__)"
+
+  pypi:
+    needs: verify-testpypi
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/project/xlcraft/
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1

@@ -1,0 +1,257 @@
+# capture/copy_accept.py mac script; Excel for Mac 16.115
+copy_cell	made	changed
+copy_cell			+ Data <dimension ref="A1:N10"/>
+copy_cell			+ Data row r="10" x14ac:dyDescent="0.2"
+copy_cell			+ Data!B10 0.0 =A10*2 fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+copy_cell			- Data <dimension ref="A1:N6"/>
+copy_block	made	changed
+copy_block			+ Data <dimension ref="A1:N22"/>
+copy_block			+ Data row r="20" x14ac:dyDescent="0.2"
+copy_block			+ Data row r="21" x14ac:dyDescent="0.2"
+copy_block			+ Data row r="22" x14ac:dyDescent="0.2"
+copy_block			+ Data!A20 1.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+copy_block			+ Data!B20 2.0 =A20*2 fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+copy_block			+ Data!C20 3.0 =$A$1+A$2 fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+copy_block			+ Data!D20 6.0 =SUM(A20:A25) fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+copy_block			+ Data!A21 2.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+copy_block			+ Data!B21 4.0 =A21*2 fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+copy_block			+ Data!A22 3.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+copy_block			+ Data!B22 6.0 =A22*2 fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+copy_block			- Data <dimension ref="A1:N6"/>
+copy_other_sheet	made	changed
+copy_other_sheet			+ Other <dimension ref="A1:E6"/>
+copy_other_sheet			+ Other row r="5" x14ac:dyDescent="0.2"
+copy_other_sheet			+ Other row r="6" x14ac:dyDescent="0.2"
+copy_other_sheet			+ Other!D5 0.0 =C5*2 fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+copy_other_sheet			+ Other!E5 5.0 =$A$1+C$2 fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+copy_other_sheet			+ Other!D6 0.0 =C6*2 fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+copy_other_sheet			- Other <dimension ref="A1:A3"/>
+copy_tile	made	changed
+copy_tile			+ Data!G1 0.0 =F1*2 fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+copy_tile			+ Data!G2 ErrorCode.VALUE =F2*2 fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+copy_tile			+ Data!G3 0.0 =F3*2 fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+copy_tile			+ Data!G4 0.0 =F4*2 fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+copy_off_grid_reference	made	changed
+copy_off_grid_reference			+ Data <dimension ref="A1:N12"/>
+copy_off_grid_reference			+ Data row r="12" x14ac:dyDescent="0.2"
+copy_off_grid_reference			+ Data!A12 ErrorCode.REF =#REF!*2 fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+copy_off_grid_reference			- Data <dimension ref="A1:N6"/>
+copy_rows	made	changed
+copy_rows			+ Data <dimension ref="A1:N12"/>
+copy_rows			+ Data row r="12" ht="30" customHeight="1" x14ac:dyDescent="0.2"
+copy_rows			+ Data!A12 3.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+copy_rows			+ Data!B12 6.0 =A12*2 fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+copy_rows			+ Data!K12 30.0 =A12:A14*10 fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+copy_rows			- Data <dimension ref="A1:N6"/>
+copy_columns	made	changed
+copy_columns			+ Data <dimension ref="A1:P6"/>
+copy_columns			+ Data <cols><col min="3" max="3" width="20.83203125" customWidth="1"/><col min="16" max="16" width="20.83203125" customWidth="1"/></cols>
+copy_columns			+ Data!P1 1.0 =$A$1+N$2 fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+copy_columns			- Data <dimension ref="A1:N6"/>
+copy_columns			- Data <cols><col min="3" max="3" width="20.83203125" customWidth="1"/></cols>
+copy_merge	made	changed
+copy_merge			+ Data <dimension ref="A1:N11"/>
+copy_merge			+ Data <mergeCells count="3"><mergeCell ref="H1:I2"/><mergeCell ref="M5:N6"/><mergeCell ref="H10:I11"/></mergeCells>
+copy_merge			+ Data row r="10" x14ac:dyDescent="0.2"
+copy_merge			+ Data row r="11" x14ac:dyDescent="0.2"
+copy_merge			+ Data!H10 'merged' None fmt=0,None,('Aptos Narrow', 12.0, True),PatternFill(pattern='solid', foreground=Color(rgb='FFFFF2CC',None
+copy_merge			+ Data!I10 None None fmt=0,None,('Aptos Narrow', 12.0, True),PatternFill(pattern='solid', foreground=Color(rgb='FFFFF2CC',None
+copy_merge			+ Data!H11 None None fmt=0,None,('Aptos Narrow', 12.0, True),PatternFill(pattern='solid', foreground=Color(rgb='FFFFF2CC',None
+copy_merge			+ Data!I11 None None fmt=0,None,('Aptos Narrow', 12.0, True),PatternFill(pattern='solid', foreground=Color(rgb='FFFFF2CC',None
+copy_merge			- Data <dimension ref="A1:N6"/>
+copy_merge			- Data <mergeCells count="2"><mergeCell ref="H1:I2"/><mergeCell ref="M5:N6"/></mergeCells>
+copy_into_merge	error	unchanged
+copy_into_array	error	unchanged
+copy_shape	made	changed
+copy_shape			+ Data <dimension ref="A1:N11"/>
+copy_shape			+ Data row r="10" x14ac:dyDescent="0.2"
+copy_shape			+ Data row r="11" x14ac:dyDescent="0.2"
+copy_shape			+ Data!G10 1.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+copy_shape			+ Data!H10 2.0 =G10*2 fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+copy_shape			+ Data!G11 2.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+copy_shape			+ Data!H11 4.0 =G11*2 fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+copy_shape			- Data <dimension ref="A1:N6"/>
+copy_past_grid	error	unchanged
+cut_block	made	changed
+cut_block			+ Data <dimension ref="A1:Q6"/>
+cut_block			+ Data!B1 2.0 =Q1*2 fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+cut_block			+ Data!C1 3.0 =$Q$1+Q$2 fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+cut_block			+ Data!D1 15.0 =SUM(A1:A6) fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+cut_block			+ Data!K1 10.0 =Q1:Q3*10 fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+cut_block			+ Data!Q1 1.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+cut_block			+ Data!B2 4.0 =Q2*2 fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+cut_block			+ Data!Q2 2.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+cut_block			+ Data!B3 6.0 =Q3*2 fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+cut_block			+ Data!Q3 3.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+cut_block			+ Other!A3 6.0 =SUM(Data!Q1:Q3) fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+cut_block			- Data <dimension ref="A1:N6"/>
+cut_block			- Data!A1 1.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+cut_block			- Data!B1 2.0 =A1*2 fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+cut_block			- Data!C1 3.0 =$A$1+A$2 fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+cut_block			- Data!D1 21.0 =SUM(A1:A6) fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+cut_block			- Data!K1 10.0 =A1:A3*10 fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+cut_block			- Data!A2 2.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+cut_block			- Data!B2 4.0 =A2*2 fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+cut_block			- Data!A3 3.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+cut_block			- Data!B3 6.0 =A3*2 fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+cut_block			- Other!A3 6.0 =SUM(Data!A1:A3) fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+cut_formula	made	changed
+cut_formula			+ Data <dimension ref="A1:R6"/>
+cut_formula			+ Data!R5 4.0 =A2*2 fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+cut_formula			+ Other!A2 4.0 =Data!R5 fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+cut_formula			- Data <dimension ref="A1:N6"/>
+cut_formula			- Data!B2 4.0 =A2*2 fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+cut_formula			- Other!A2 4.0 =Data!B2 fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+cut_overwrite	made	changed
+cut_overwrite			+ Data!D1 15.0 =SUM(A1:A6) fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+cut_overwrite			+ Data!B5 10.0 =A6*2 fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+cut_overwrite			+ Data!A6 5.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+cut_overwrite			+ Data!B6 ErrorCode.REF =#REF!*2 fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+cut_overwrite			- Data!D1 21.0 =SUM(A1:A6) fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+cut_overwrite			- Data!A5 5.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+cut_overwrite			- Data!B5 10.0 =A5*2 fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+cut_overwrite			- Data!A6 6.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+cut_overwrite			- Data!B6 12.0 =A6*2 fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+cut_other_sheet	made	changed
+cut_other_sheet			+ Other <dimension ref="A1:H3"/>
+cut_other_sheet			+ Other!H1 3.0 =Data!$A$1+Data!A$2 fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+cut_other_sheet			- Other <dimension ref="A1:A3"/>
+cut_other_sheet			- Data!C1 3.0 =$A$1+A$2 fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+cut_rows	made	unchanged
+cut_rows_clear	made	changed
+cut_rows_clear			+ Data <dimension ref="A1:N15"/>
+cut_rows_clear			+ Data row r="15" x14ac:dyDescent="0.2"
+cut_rows_clear			+ Data!D1 17.0 =SUM(A1:A6) fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+cut_rows_clear			+ Data!A15 4.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+cut_rows_clear			+ Data!B15 8.0 =A15*2 fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+cut_rows_clear			- Data <dimension ref="A1:N6"/>
+cut_rows_clear			- Data row r="4" x14ac:dyDescent="0.2"
+cut_rows_clear			- Data!D1 21.0 =SUM(A1:A6) fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+cut_rows_clear			- Data!A4 4.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+cut_rows_clear			- Data!B4 8.0 =A4*2 fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+cut_into_merge	made	changed
+cut_into_merge			+ Data <mergeCells count="1"><mergeCell ref="H1:I2"/></mergeCells>
+cut_into_merge			+ Data!B1 2.0 =N5*2 fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+cut_into_merge			+ Data!C1 3.0 =$N$5+N$6 fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+cut_into_merge			+ Data!D1 18.0 =SUM(A1:A6) fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+cut_into_merge			+ Data!K1 0.0 =A1:A3*10 fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+cut_into_merge			+ Data!B2 4.0 =N6*2 fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+cut_into_merge			+ Data!K2 0.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+cut_into_merge			+ Data!N5 1.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+cut_into_merge			+ Data!N6 2.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+cut_into_merge			+ Other!A3 3.0 =SUM(Data!A1:A3) fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+cut_into_merge			- Data <mergeCells count="2"><mergeCell ref="H1:I2"/><mergeCell ref="M5:N6"/></mergeCells>
+cut_into_merge			- Data!A1 1.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+cut_into_merge			- Data!B1 2.0 =A1*2 fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+cut_into_merge			- Data!C1 3.0 =$A$1+A$2 fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+cut_into_merge			- Data!D1 21.0 =SUM(A1:A6) fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+cut_into_merge			- Data!K1 10.0 =A1:A3*10 fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+cut_into_merge			- Data!A2 2.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+cut_into_merge			- Data!B2 4.0 =A2*2 fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+cut_into_merge			- Data!K2 20.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+cut_into_merge			- Data!N5 None None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='solid', foreground=Color(rgb='FFDDEBF7',None
+cut_into_merge			- Data!N6 None None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='solid', foreground=Color(rgb='FFDDEBF7',None
+cut_into_merge			- Other!A3 6.0 =SUM(Data!A1:A3) fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+cut_array_part	made	unchanged
+copy_merge_first	made	changed
+copy_merge_first			+ Data <dimension ref="A1:N15"/>
+copy_merge_first			+ Data row r="15" x14ac:dyDescent="0.2"
+copy_merge_first			+ Data!H15 'merged' None fmt=0,None,('Aptos Narrow', 12.0, True),PatternFill(pattern='solid', foreground=Color(rgb='FFFFF2CC',None
+copy_merge_first			- Data <dimension ref="A1:N6"/>
+copy_merge_covered	made	changed
+copy_merge_covered			+ Data <dimension ref="A1:N15"/>
+copy_merge_covered			+ Data row r="15" x14ac:dyDescent="0.2"
+copy_merge_covered			+ Data!H15 None None fmt=0,None,('Aptos Narrow', 12.0, True),PatternFill(pattern='solid', foreground=Color(rgb='FFFFF2CC',None
+copy_merge_covered			- Data <dimension ref="A1:N6"/>
+cut_merge_half	error	unchanged
+copy_sheet_after	made	changed
+copy_sheet_after			+ sheets ['Data', 'Other', 'Data (2)']
+copy_sheet_after			+ active Data (2)
+copy_sheet_after			+ sheets Data Other Data (2)
+copy_sheet_after			+ Data (2)!A1 1.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+copy_sheet_after			+ Data (2)!B1 2.0 ('A1*2', 'shared', 'B1:B6') fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+copy_sheet_after			+ Data (2)!C1 3.0 ('$A$1+A$2', 'normal', None) fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+copy_sheet_after			+ Data (2)!D1 21.0 ('SUM(A1:A6)', 'normal', None) fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+copy_sheet_after			+ Data (2)!E1 6.0 ('Other!A1+1', 'normal', None) fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+copy_sheet_after			+ Data (2)!H1 'merged' None fmt=0,None,('Aptos Narrow', 12.0, True),PatternFill(pattern='solid', foreground=Color(rgb='FFFFF2CC',None
+copy_sheet_after			+ Data (2)!I1 None None fmt=0,None,('Aptos Narrow', 12.0, True),PatternFill(pattern='solid', foreground=Color(rgb='FFFFF2CC',None
+copy_sheet_after			+ Data (2)!K1 10.0 ('A1:A3*10', 'array', 'K1:K3') fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+copy_sheet_after			+ Data (2)!A2 2.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+copy_sheet_after			+ Data (2)!B2 4.0 (None, 'shared', None) fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+copy_sheet_after			+ Data (2)!F2 'a wrapped text in F2' None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,(None, True)
+copy_sheet_after			+ Data (2)!H2 None None fmt=0,None,('Aptos Narrow', 12.0, True),PatternFill(pattern='solid', foreground=Color(rgb='FFFFF2CC',None
+copy_sheet_after			+ Data (2)!I2 None None fmt=0,None,('Aptos Narrow', 12.0, True),PatternFill(pattern='solid', foreground=Color(rgb='FFFFF2CC',None
+copy_sheet_after			+ Data (2)!K2 20.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+copy_sheet_after			+ Data (2)!A3 3.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+copy_sheet_after			+ Data (2)!B3 6.0 (None, 'shared', None) fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+copy_sheet_after			+ Data (2)!K3 30.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+copy_sheet_after			+ Data (2)!A4 4.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+copy_sheet_after			+ Data (2)!B4 8.0 (None, 'shared', None) fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+copy_sheet_after			+ Data (2)!A5 5.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+copy_sheet_after			+ Data (2)!B5 10.0 (None, 'shared', None) fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+copy_sheet_after			+ Data (2)!M5 None None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='solid', foreground=Color(rgb='FFDDEBF7',None
+copy_sheet_after			+ Data (2)!N5 None None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='solid', foreground=Color(rgb='FFDDEBF7',None
+copy_sheet_after			+ Data (2)!A6 6.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+copy_sheet_after			+ Data (2)!B6 12.0 (None, 'shared', None) fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+copy_sheet_after			+ Data (2)!M6 None None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='solid', foreground=Color(rgb='FFDDEBF7',None
+copy_sheet_after			+ Data (2)!N6 None None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='solid', foreground=Color(rgb='FFDDEBF7',None
+copy_sheet_after			+ Data (2) <dimension ref="A1:N6"/>
+copy_sheet_after			+ Data (2) <cols><col min="3" max="3" width="20.83203125" customWidth="1"/></cols>
+copy_sheet_after			+ Data (2) <mergeCells count="2"><mergeCell ref="H1:I2"/><mergeCell ref="M5:N6"/></mergeCells>
+copy_sheet_after			+ Data (2) <sheetFormatPr baseColWidth="10" defaultRowHeight="16" x14ac:dyDescent="0.2"/>
+copy_sheet_after			+ Data (2) row r="1" x14ac:dyDescent="0.2"
+copy_sheet_after			+ Data (2) row r="2" ht="34" x14ac:dyDescent="0.2"
+copy_sheet_after			+ Data (2) row r="3" ht="30" customHeight="1" x14ac:dyDescent="0.2"
+copy_sheet_after			+ Data (2) row r="4" x14ac:dyDescent="0.2"
+copy_sheet_after			+ Data (2) row r="5" x14ac:dyDescent="0.2"
+copy_sheet_after			+ Data (2) row r="6" x14ac:dyDescent="0.2"
+copy_sheet_after			+ Data (2)!A1 1.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+copy_sheet_after			+ Data (2)!B1 2.0 =A1*2 fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+copy_sheet_after			+ Data (2)!C1 3.0 =$A$1+A$2 fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+copy_sheet_after			+ Data (2)!D1 21.0 =SUM(A1:A6) fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+copy_sheet_after			+ Data (2)!E1 6.0 =Other!A1+1 fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+copy_sheet_after			+ Data (2)!H1 'merged' None fmt=0,None,('Aptos Narrow', 12.0, True),PatternFill(pattern='solid', foreground=Color(rgb='FFFFF2CC',None
+copy_sheet_after			+ Data (2)!I1 None None fmt=0,None,('Aptos Narrow', 12.0, True),PatternFill(pattern='solid', foreground=Color(rgb='FFFFF2CC',None
+copy_sheet_after			+ Data (2)!K1 10.0 =A1:A3*10 fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+copy_sheet_after			+ Data (2)!A2 2.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+copy_sheet_after			+ Data (2)!B2 4.0 =A2*2 fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+copy_sheet_after			+ Data (2)!F2 'a wrapped text in F2' None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,(None, True)
+copy_sheet_after			+ Data (2)!H2 None None fmt=0,None,('Aptos Narrow', 12.0, True),PatternFill(pattern='solid', foreground=Color(rgb='FFFFF2CC',None
+copy_sheet_after			+ Data (2)!I2 None None fmt=0,None,('Aptos Narrow', 12.0, True),PatternFill(pattern='solid', foreground=Color(rgb='FFFFF2CC',None
+copy_sheet_after			+ Data (2)!K2 20.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+copy_sheet_after			+ Data (2)!A3 3.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+copy_sheet_after			+ Data (2)!B3 6.0 =A3*2 fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+copy_sheet_after			+ Data (2)!K3 30.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+copy_sheet_after			+ Data (2)!A4 4.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+copy_sheet_after			+ Data (2)!B4 8.0 =A4*2 fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+copy_sheet_after			+ Data (2)!A5 5.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+copy_sheet_after			+ Data (2)!B5 10.0 =A5*2 fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+copy_sheet_after			+ Data (2)!M5 None None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='solid', foreground=Color(rgb='FFDDEBF7',None
+copy_sheet_after			+ Data (2)!N5 None None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='solid', foreground=Color(rgb='FFDDEBF7',None
+copy_sheet_after			+ Data (2)!A6 6.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+copy_sheet_after			+ Data (2)!B6 12.0 =A6*2 fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+copy_sheet_after			+ Data (2)!M6 None None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='solid', foreground=Color(rgb='FFDDEBF7',None
+copy_sheet_after			+ Data (2)!N6 None None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='solid', foreground=Color(rgb='FFDDEBF7',None
+copy_sheet_after			- sheets ['Data', 'Other']
+copy_sheet_after			- active Data
+copy_sheet_after			- sheets Data Other
+copy_sheet_before	made	changed
+copy_sheet_before			+ sheets ['Other (2)', 'Data', 'Other']
+copy_sheet_before			+ active Other (2)
+copy_sheet_before			+ sheets Other (2) Data Other
+copy_sheet_before			+ Other (2)!A1 5.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+copy_sheet_before			+ Other (2)!A2 4.0 ('Data!B2', 'normal', None) fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+copy_sheet_before			+ Other (2)!A3 6.0 ('SUM(Data!A1:A3)', 'normal', None) fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+copy_sheet_before			+ Other (2) <dimension ref="A1:A3"/>
+copy_sheet_before			+ Other (2) -
+copy_sheet_before			+ Other (2) -
+copy_sheet_before			+ Other (2) <sheetFormatPr baseColWidth="10" defaultRowHeight="16" x14ac:dyDescent="0.2"/>
+copy_sheet_before			+ Other (2) row r="1" x14ac:dyDescent="0.2"
+copy_sheet_before			+ Other (2) row r="2" x14ac:dyDescent="0.2"
+copy_sheet_before			+ Other (2) row r="3" x14ac:dyDescent="0.2"
+copy_sheet_before			+ Other (2)!A1 5.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+copy_sheet_before			+ Other (2)!A2 4.0 =Data!B2 fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+copy_sheet_before			+ Other (2)!A3 6.0 =SUM(Data!A1:A3) fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+copy_sheet_before			- sheets ['Data', 'Other']
+copy_sheet_before			- active Data
+copy_sheet_before			- sheets Data Other

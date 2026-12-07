@@ -1,0 +1,72 @@
+# capture/enter_accept.py; jobs xlcraft-20261206-123044-enter-base, xlcraft-20261206-123043-enter-excel
+# Excel 16.0.20527.20196, {'name': 'en-US', 'decimal': '.', 'list': ',', 'short_date': 'M/d/yyyy', 'long_date': 'dddd, MMMM d, yyyy', 'time': 'h:mm:ss tt', 'ansi_code_page': 1252, 'oem_code_page': 437, 'two_digit_year_max': 2049, 'sort_locale': 'en-US', 'sort_version': {'nls': 394498, 'defined': 394498, 'custom': '01000000ee575c1e00b4d0000bb1e11e'}, 'two_digit_year_max_setting': None}
+# cols	<cols><col min="2" max="2" width="12" bestFit="1" customWidth="1"/></cols>
+# row_height	2	30
+# row_height	13	30
+# clip_text	a,b\tsay "hi"\r\na,"b"\t"x\ny"\r\n"a\tb"\t lead\r\n"q"\t€5 日本\r\n1,234.50\t\r\n\tlast\r\n
+# clip_csv	"a,b",say "hi"\r\n"a,""b""","x\ny"\r\n"a\tb", lead\r\n"q",€5 ??\r\n"1,234.50",\r\n,last\r\n
+cell	value	type	formula	number_format_id	number_format	quote_prefix	wrap
+B1	123.0	n		0		0	0
+C1	1.0	n	_xlfn.SEQUENCE(2)	0		0	0
+D1	0.5	n		2		0	0
+F1	'x'	s		0		0	0
+H1	"'7"	s		0		0	0
+J1	'a,b'	s		0		0	0
+K1	'say "hi"'	s		0		0	0
+B2	1234.5	n		4		0	0
+C2	2.0	n		0		0	0
+D2	5.0	n		2		0	0
+F2	'a\\tb'	s		0		0	0
+G2	46024.0	n		16		0	0
+H2	123.0	n	B1	0		0	0
+J2	'a,"b"'	s		0		0	0
+K2	'x\\ny'	s		0		0	1
+B3	5.0	n		6	"$"#,##0_);[Red]\\("$"#,##0\\)	0	0
+D3	0.5	n		9		0	0
+J3	'a\\tb'	s		0		0	0
+K3	' lead'	s		0		0	0
+B4	0.5	n		9		0	0
+C4	123.0	n	B1:B2	0		0	0
+D4	0.005	n		9		0	0
+F4	'a'	s		0		0	0
+J4	'"q"'	s		0		0	0
+K4	'€5 日本'	s		0		0	0
+B5	46381.0	n		14		0	0
+C5	1234.5	n		0		0	0
+D5	'=A1'	s		49		0	0
+J5	1234.5	n		4		0	0
+B6	0.5625	n		18		0	0
+D6	'5'	s		49		0	0
+F6	'b'	s		0		0	0
+K6	'last'	s		0		0	0
+B7	'007'	s		0		1	0
+D7	'plain'	s		49		1	0
+B8	2.0	n	1+1	0		0	0
+D8	5.0	n		14		0	0
+F8	'x\\ty'	s		0		0	0
+B9	0.0	n	-1+1	0		0	0
+D9	'xyz'	s		0		1	0
+B10	246.0	n	B1*2	0		0	0
+F10	'x\\n"y"'	s		0		0	1
+G10	'z'	s		0		0	0
+B11	True	b		0		0	0
+B12	ErrorCode.NA	e		0		0	0
+B13	'a\\nb'	s		0		0	1
+F13	5.0	n		0		1	0
+B14	'='	s		0		0	0
+F14	'a'	s		0		0	0
+G14	'b'	s		0		0	0
+H14	'c'	s		0		0	0
+B15	'+'	s		0		0	0
+F15	'd'	s		0		0	0
+B16	'-'	s		0		0	0
+B17	46024.0	n		16		0	0
+F17	50.0	n		9		0	0
+B18	-5.0	n		0		0	0
+F18	46024.0	n		16		0	0
+B19	123456789012.0	n		0		0	0
+B20	1.0	n	1	0		0	0
+F20	'=1+'	s		0		0	0
+B21	1.0	n	1	0		0	0
+B22	-5.0	n		0		0	0
+B23	1000.0	n		11		0	0

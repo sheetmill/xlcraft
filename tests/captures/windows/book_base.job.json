@@ -1,0 +1,51 @@
+{
+ "schema": 1,
+ "job_id": "xlcraft-20261206-123034-book-base",
+ "package": "xlcraft",
+ "purpose": "xlcraft acceptance, base: sheets added, moved, hidden, colored; names",
+ "requires": {
+  "edition": "Microsoft 365"
+ },
+ "workbooks": [
+  {
+   "steps": [
+    {
+     "op": "new_workbook"
+    },
+    {
+     "op": "set_text",
+     "range": "A1",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "op": "add_sheet",
+     "name": "Two",
+     "after": "Sheet1"
+    },
+    {
+     "op": "add_sheet",
+     "name": "Three",
+     "after": "Two"
+    },
+    {
+     "op": "defined_name",
+     "name": "Gone",
+     "refers_to": "=Sheet1!$A$1"
+    },
+    {
+     "op": "view",
+     "sheet": "Sheet1"
+    },
+    {
+     "op": "save_as",
+     "name": "base.xlsx",
+     "format": "xlsx"
+    }
+   ]
+  }
+ ]
+}

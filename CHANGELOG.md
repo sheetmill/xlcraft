@@ -1,0 +1,198 @@
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+First release.
+
+### Added
+- `open`, `Workbook.save` (atomic; in place or to a new path; `recalculate="excel"`, `"full"`
+  or `"off"`) and `close`; `Sheet.set`, `Sheet.set_values` and `Sheet.format` (a whole column or
+  row is refused, `format.whole_lines`). Formulas that
+  depend on edited cells are recomputed on saving; a formula that cannot be computed keeps its
+  value and is marked for Excel to recompute, with a `values.left_to_excel` notice. Saving sets
+  the document's modified time, as Excel does.
+- `new(platform=)`: the workbook Excel's File > New makes on Windows or on the Mac, each part as
+  Excel writes it but for the ids and times every new workbook gets anew; `author=` is its
+  creator and last author.
+- `author=` on `open` and `new`: the one name written wherever Excel records who edited the
+  workbook; on saving, the last author. Empty by default, when the file keeps the names it has;
+  never read from the system. The documentation says where Excel takes these names from.
+- `Sheet.enter` and `enter_values` (text as typed into a cell: formulas, numbers, dates, percentages
+  and the rest converted as Excel converts typed text, with the cell's number format taking part, a
+  leading apostrophe marking the cell, a line break turning wrapping on) and `Sheet.write_text`
+  (tab-separated text spread over cells as Excel's paste spreads it: the whole rectangle; a last LF
+  adds an empty row, a last CR LF or CR none; `drop_final_break=True` drops one). A formula Excel
+  does not take as typed (`=1+`, `-5-`) raises `xlrecalc.FormulaError` and changes nothing. A
+  formula entered is stored as Excel stores a typed one: a dynamic array where it needs to be one.
+- `set_formula` (as the formula bar takes it, spilling as in Excel 365), `set_array_formula` (a
+  legacy array over its range) and `clear` (Excel's Clear menu: contents, formats, all, notes,
+  hyperlinks), removing the hyperlinks, notes and conditional formats each command removes, as
+  Excel does on both platforms.
+- `CellView`, the read-only view `Sheet.cells` gives, is public; `BuiltinFormat` (xlformat's
+  built-in number formats by name) is re-exported; `number_format=` takes a format's code or a
+  built-in format's id. A date or time written to a General cell gets the built-in format Excel
+  gives a typed one (14, 20, 21, 22), which follows the viewer's locale.
+- Reads that see every edit made so far: `Sheet.value`, `formula`, `values`, `texts` (each value as
+  its number format shows it, in full), `read_text` (the range as one delimited text, exactly as
+  Python's `csv.writer` writes it for `"excel-tab"`, `"excel"` or a `csv.Dialect`; hidden rows and
+  columns included unless `include_hidden=False`), `cells` and `cell_format`. A read may compute
+  formulas.
+- String values are spelled in lowercase snake case, as the file's camel case is not:
+  `Alignment.horizontal="center_continuous"`, `Font.underline="single_accounting"`,
+  `Fill.pattern="dark_grid"`, border styles such as `"medium_dash_dot"`, and a sheet's
+  visibility `"very_hidden"`. A camel-case spelling is refused, naming the right one.
+- `Sheet.cell_format` and `CellView.format` give xlcraft's own read types, every part of the
+  format resolved (no `None`) and spelled in snake case, frozen: `ResolvedFormat`, `ResolvedFont`,
+  `ResolvedFill`, `ResolvedBorder`, `ResolvedSide`, `ResolvedAlignment`, `ResolvedProtection` and
+  `IndexedColor`. Fitted rows and new sheets take Excel's descent and defaults for the platform.
+- Columns and rows: `set_column_width` (Column Width dialog units, stored as Excel stores them for
+  the workbook's platform and Normal font), `set_row_height` (points), `hide_columns`,
+  `show_columns`, `hide_rows`, `show_rows`, `autofit_columns`, `autofit_rows`, `merge_cells`
+  (refusing to discard values unless `discard=True`; `center=True` for Merge & Center),
+  `unmerge_cells` and `set_default_column_width` (Format > Default Width). A wrapped cell autofits
+  to its widest line as it wraps at the column's width. Typing refits as Excel does:
+  a number, date or formula result that does not fit widens its column, a line break refits its row
+  (`refit_columns`, `refit_rows`).
+- `set_row_height` stores a height as Excel does for the workbook's platform: in whole quarter
+  pixels on Windows, saved rounded up to a whole twip (22.3 points is saved as 22.35), and in
+  whole quarter points on the Mac (22.3 is saved as 22.25).
+- Sheets and names: `create_sheet` (after the active sheet, as Excel's + button, with Excel's next
+  `SheetN`; activated unless `activate=False`), `move_sheet`, `set_sheet_visibility` (refusing to
+  hide the last visible sheet, `sheets.last_visible`), `set_active_sheet`, `Sheet.set_tab_color`,
+  `Sheet.visibility`, `define_name` (with the Name Manager's comment) and `delete_name`.
+- Structural edits: `Sheet.insert_rows`, `delete_rows`, `insert_columns`, `delete_columns` (`at` a
+  number or text, `count=1`), `Sheet.insert_cells(range, shift=)` and `delete_cells(range,
+  shift=)`, `Workbook.rename_sheet` and `delete_sheet`. References move on every sheet, in names,
+  merges, conditional formats, validation and tables, as Excel moves them; inserted rows take the
+  custom height and the formats of the row above; formulas are recomputed. Excel's refusals raise `RefusedError`
+  (`rows.legacy_array`, `rows.off_grid`, `rows.pivot_table`, `rows.table_header`, `cells.table`,
+  the `columns.` and `cells.` forms, `sheets.name_invalid`, `sheets.name_taken`,
+  `sheets.last_visible`); where Excel for Mac makes no change and raises nothing (part of a legacy
+  array, a table's header row), xlcraft refuses on both platforms. Ranges are taken as given: a
+  merge cells shifted cut is unmerged. Cells shifted inside a table insert or delete its rows
+  (down, up), insert its columns (right) or delete them (left), the range giving the count; starting
+  before a table, or crossing its header or last data row, they are refused (`cells.table`). Notes, their boxes and
+  threaded comments move with their cells; a table all of whose rows are deleted is removed.
+  Drawings' anchors move (placed as the workbook's platform lays out rows and columns), charts'
+  series and pivot caches follow their ranges on any sheet, pivot tables move, and so do a sheet's
+  own auto filter, page breaks, sparklines, ignored errors, protected ranges, scenarios and
+  watched cells. OLE objects' and form controls' anchors move, and the controls' links on any
+  sheet follow their cells. A part not moved yet (a sort state, web publish items, slicers,
+  custom views, ...) raises `UnsupportedError` (`structure.<part>`), before anything changes.
+- Copies and moves, as Excel's object model makes them on the ranges given:
+  `Sheet.copy_range(source, destination)` and `Sheet.move_range(source, destination)` (a
+  destination cell or range, on this sheet or another; a whole multiple of the block's size is
+  filled with it, any other size takes it once at its top-left), and `Workbook.copy_sheet(name, *,
+  before=, after=, activate=True)` (one of `before` and `after` required; named `Data (2)` as Excel
+  names it, its names and notes copied, its ignored errors dropped as Excel's copy drops them). A copy's formulas shift their relative references; a
+  move's references follow it on every sheet, in names and in charts; notes go with their cells.
+  Excel's refusals raise `RefusedError` (`range.legacy_array`, `range.off_grid`, `range.merged`,
+  a copy onto or a move of part of a merge); parts not written yet raise `UnsupportedError`
+  before anything changes (`copy.table`, `copy.table_growth`, `copy.threaded_comments`,
+  `copy.hyperlink`, `copy.drawing`, `copy.conditional_format`, `copy.pivot_table`,
+  `copy.line_sizes`, `copy.sheet_name`, and `structure.ole_objects` or `structure.controls` from
+  a sheet holding OLE objects or form controls, which Excel copies or moves with their cells).
+- Tables: `Sheet.add_table(range, *, name=None, style=None, header=True, totals=False)`, as Excel's
+  Create Table makes one: header cells left empty, numbers and repeated names written as Excel
+  names them (`Column1`, `"2024"`, `Name2`), the workbook's default table style, and with
+  `totals` Excel's total row (`Total` and a `SUBTOTAL(109, ...)` of the last column, computed by the formula engine). Without a
+  header row, the range moves down one row through the first empty row below it and `Column1`,
+  ... go above, as Excel does. A total row Excel's capture does not cover is refused
+  (`table.totals`).
+- `Workbook.convert_to_range(table_name)`, as Convert to Range (a table's name is the
+  workbook's, so the workbook finds it on any sheet): the table goes, its cells keep their
+  values and take the table style's look into their own formats, as Excel writes them. Every
+  formula naming the table, on any sheet, in another table's column or total formulas and in
+  defined names, names the cells instead, as Excel rewrites them (a this-row reference reads the
+  formula's own row). A calculated column's data format is not drawn into its
+  cells, as Excel converts one. A table of another kind or with other formats of its own is
+  refused (`table.convert`), as is one a pivot cache, slicer or query names (`structure.*`).
+- `Workbook.rename_table(table_name, new_name)` and `Workbook.rename_table_column(table_name,
+  column, new_name)`, as Table Design's Table Name box and typing a header: every structured
+  reference follows, on every sheet, in every table's formulas and in defined names, text naming
+  the table aside. A name Excel does not take is refused (`table.name_invalid`,
+  `table.name_taken`, `table.column_taken`, `table.column_empty`).
+- `fill_table_columns=True` on `xlcraft.open` and `xlcraft.new`: a formula set or typed in a
+  table's data row fills its column and becomes its calculated column formula, as Excel's "Fill
+  formulas in tables to create calculated columns" does (on by default, as in Excel); `False`
+  sets the one cell. The filled cells without a number format of their own take the typed
+  cell's number format, and nothing else of its format, and the column records it as its data
+  format (`dataDxfId`), as Excel fills them (capture `table_dxf`, both platforms). A formula is stored as Excel stores it, every structured
+  reference naming its table (`[@Amount]` typed in table `Tb` is `Tb[[#This Row],[Amount]]`).
+- Notes and threaded comments: `Sheet.set_note(ref, text, *, author=None)` and `delete_note(ref)`,
+  `Sheet.add_comment(ref, text, *, author=None)` and `delete_comment(ref)`, written as Excel adds
+  them, each box where Excel places a new note's box. `author=None` takes the workbook's
+  `author=`. `set_note` on a cell that has a note replaces its text, keeping its author and box,
+  as Edit Note does; a note and a threaded comment are not mixed on a cell.
+- Hyperlinks: `Sheet.set_hyperlink(ref, target, *, text=None, tooltip=None)`, as the object
+  model's `Hyperlinks.Add` adds one: a URL, e-mail address or path, or `"#Sheet2!A1"` for a place
+  in the workbook; the cell takes Excel's Hyperlink cell style, and the text Excel gives it (the
+  target in an empty cell, a value kept). A link over several cells is refused (`link.range`).
+- Conditional formats: `Sheet.add_conditional_format(range, rule, *, position="first")` with the
+  rules of `xlcraft.cf` (`CellIs`, `Formula`, `Text`, `DateOccurring`, `Blanks`, `NoBlanks`,
+  `Errors`, `NoErrors`, `Duplicate`, `Unique`, `Top10`, `AboveAverage`, `ColorScale` with its
+  `two()` and `three()` presets, `DataBar`, `IconSet`, and `Stop` for their points), each with
+  the New Formatting Rule dialog's defaults and written as the dialog writes it (a data bar with
+  its Excel 2010 twin); `"last"` places a rule below the sheet's others, as the object model
+  does. `Sheet.clear_conditional_formats(range)` takes cells out of every format, as Clear Rules
+  does. A rule's own format (`font=`, `fill=`, `border=`, `number_format=`) is written as its
+  differential format; given none, a rule that formats cells takes the dialog's on the Mac (Light
+  Red Fill with Dark Red Text) and none on Windows. A color scale's points without a color take
+  the dialog's colors for the platform.
+- Data validation: `Sheet.add_data_validation(range, rule)` with the rules of `xlcraft.dv`
+  (`WholeNumber`, `Decimal`, `Date`, `Time`, `TextLength`, `List`, `Custom`), the dialog's
+  settings as keywords (`allow_blank`, `show_input`, `input_title`, `input_message`,
+  `show_error`, `error_title`, `error_message`, `error_style`). Bounds are numbers, dates and
+  times, or formulas as typed; a formula naming another sheet goes in the Excel 2010 extension,
+  as Excel writes it. Cells already validated take the new rule as the dialog gives it them: the
+  range is cut from every rule and the new rule follows the others (where the range is a rule's
+  whole range, Excel keeps its place in the file: a known deviation of order).
+  `Sheet.clear_data_validation(range)` cuts the range from every rule, as Clear All does.
+- `Sheet.insert_picture(ref, image, *, width=None, height=None, alt_text=None)` inserts a picture
+  over the cells from `ref`, as Insert > Pictures does, and returns its name.
+  Its size is the one Excel gives it on the workbook's platform: the picture's own resolution (a
+  JPEG's EXIF resolution first), without one 96 dpi on Windows and 144 dpi on the Mac, which
+  floors to whole points; an EMF by its frame. Its anchor is where Excel puts it, through
+  xlformat's `SheetGrid`. A WMF is sized by its own inches (on Windows Excel's size follows the
+  screen's reported resolution, which differs between machines). A picture Excel's dialog marks for print (shown
+  at 220.5 ppi or more, across or down) is marked the same way, its bytes kept as given where Excel
+  would store a smaller resampled copy: a documented deviation.
+- Sparklines: `Sheet.add_sparklines(location, data, *, kind="line", markers=False,
+  high_point=False, low_point=False, first_point=False, last_point=False, negative_points=None,
+  show_axis=False, empty_cells="gap", show_hidden=False, right_to_left=False, color=None)`, as
+  Insert > Sparklines makes a group: one sparkline per row of `data` (per column when `location` is
+  a row), each reading its cells on their sheet; the dialog's defaults, negative points shown for
+  win/loss. A location or data the dialog refuses raises `ValueError`.
+- Data frames: `Workbook.write_dataframe(frame, sheet_name, *, if_sheet_exists="error",
+  startrow=0, startcol=0, index=True, header=True, na_rep="", inf_rep="inf", index_label=None,
+  columns=None)` and `Sheet.write_dataframe(frame, top_left="A1", *, index=True, header=True,
+  na_rep="", inf_rep="inf", index_label=None, columns=None)`, laying the cells out as pandas'
+  `to_excel` does (checked against pandas 3.1 cell by cell: missing values, infinities, its date,
+  date-and-time and duration formats, an unstyled header, each keyword) without losing anything
+  else in the workbook. A text starting with `=` stays a text, as `set` stores it, where pandas'
+  writers make it a formula. A pandas frame is read through `columns`, `index` and `itertuples`, a Polars frame
+  through `columns` and `iter_rows`; neither package is imported. `if_sheet_exists` follows
+  pandas' append mode, except that `"replace"` clears the sheet in place (Clear All) where
+  pandas deletes and re-adds it, so formulas naming the sheet keep working. A frame with
+  several levels of columns or index is refused (`frame.multi_index`).
+- Documentation: "What an edit keeps" (every part an edit does not change is copied as stored, a
+  changed part is patched, and what saving, recalculation and structural edits change; tested
+  over every captured workbook), "Data frames" and "Pictures"; `CAPTURING.md` lists every capture
+  of Excel the behavior rests on, the command that regenerates it, and the known deviations.
+
+### Known limits
+- Named cell styles (`Sheet.apply_style`) raise `NotImplementedError`.
+- `write_dataframe` does not take `float_format`, `merge_cells`, `freeze_panes` or `autofilter`,
+  and refuses a frame with several levels of columns or index (`frame.multi_index`).
+- An edit that would have to change a part not rewritten yet raises `UnsupportedError` before
+  anything changes; the codes name the part.
+- Known deviations from what Excel writes (unused shared strings, cell and differential formats
+  kept; the calculation chain not rebuilt; formulas that cannot be computed left to Excel; the
+  save folder never written; a marked picture's bytes kept; a WMF on Windows sized by its own
+  inches; a validation rule's place in the file) are listed with their evidence in
+  `CAPTURING.md`.

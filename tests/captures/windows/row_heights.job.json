@@ -1,0 +1,71 @@
+{
+ "schema": 1,
+ "job_id": "xlcraft-20261206-123053-row-heights",
+ "package": "xlcraft",
+ "purpose": "xlcraft row heights: how a set height is kept and saved",
+ "requires": {
+  "edition": "Microsoft 365"
+ },
+ "workbooks": [
+  {
+   "steps": [
+    {
+     "op": "new_workbook"
+    },
+    {
+     "op": "set_size",
+     "id": "h0",
+     "rows": "1:1",
+     "height": 20.1
+    },
+    {
+     "op": "set_size",
+     "id": "h1",
+     "rows": "2:2",
+     "height": 22.3
+    },
+    {
+     "op": "set_size",
+     "id": "h2",
+     "rows": "3:3",
+     "height": 15.2
+    },
+    {
+     "op": "set_size",
+     "id": "h3",
+     "rows": "4:4",
+     "height": 30.7
+    },
+    {
+     "op": "set_size",
+     "id": "h4",
+     "rows": "5:5",
+     "height": 12.34
+    },
+    {
+     "op": "set_size",
+     "id": "h5",
+     "rows": "6:6",
+     "height": 17.6
+    },
+    {
+     "op": "set_size",
+     "id": "h6",
+     "rows": "7:7",
+     "height": 22.25
+    },
+    {
+     "op": "set_size",
+     "id": "h7",
+     "rows": "8:8",
+     "height": 9.9
+    },
+    {
+     "op": "save_as",
+     "name": "heights.xlsx",
+     "format": "xlsx"
+    }
+   ]
+  }
+ ]
+}

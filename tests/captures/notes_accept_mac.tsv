@@ -1,0 +1,15 @@
+# capture/notes_accept.py mac; Excel for Mac 16.115
+note_a1	box 0 0 anchor 1,15,0,2,1,119,2,39 height=69pt margin-left=80pt margin-top=2pt width=104pt
+note_a1	note A1 first
+note_tall_wide	box 2 2 anchor 3,15,1,6,4,54,4,3 height=69pt margin-left=330pt margin-top=22pt width=104pt
+note_tall_wide	note C3 beside a wide column, in a tall row
+note_merge	box 4 3 anchor 5,15,3,6,7,54,7,11 height=69pt margin-left=460pt margin-top=78pt width=104pt
+note_merge	note D5 on a merge
+note_hidden	box 1 5 anchor 7,15,0,6,8,54,3,3 height=69pt margin-left=525pt margin-top=6pt width=104pt
+note_hidden	note F2 its box over a hidden column
+note_right_edge	box 9 16382 anchor 16380,11,8,6,16381,50,12,11 height=69pt margin-left=1064766pt margin-top=158pt width=104pt
+note_right_edge	note XFC10 near the last column
+note_bottom_edge	box 1048574 0 anchor 1,15,1048570,5,1,119,1048574,10 height=69pt margin-left=80pt margin-top=16777149pt width=104pt
+note_bottom_edge	note A1048575 near the last row
+note_replace	box 7 1 anchor 2,15,6,6,3,54,10,11 height=69pt margin-left=265pt margin-top=126pt width=104pt
+note_replace	note B8 the first text

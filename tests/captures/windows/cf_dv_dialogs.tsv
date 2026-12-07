@@ -1,0 +1,48 @@
+# capture/cf_dv_dialogs.py job xlcraft-20261206-123035-cf-dv-dialogs (manifest_sha256 1d8450131153a15864d26352952a1fb4d0fea97fcdb2a0bc65a6f273c8058ac1); Excel 16.0.20527.20196
+# capture/cf_dv_dialogs.py job xlcraft-20261206-123036-cf-dv-dialogs (manifest_sha256 1d078da0ece5848189ea298a40372108f5d151386d9ece67d69007938e939252); Excel 16.0.20527.20196
+# capture/cf_dv_dialogs.py job xlcraft-20261206-123037-cf-dv-dialogs (manifest_sha256 f31522edde8d9c6f21541ed88be5195c21787648ff3a41e99b2799cd8f85f5dd); Excel 16.0.20527.20196
+cf_color_scale_2	conditionalFormatting	<conditionalFormatting sqref="A1:A6"><cfRule type="colorScale" priority="1"><colorScale><cfvo type="min"/><cfvo type="max"/><color rgb="FFFF7128"/><color rgb="FFFFEF9C"/></colorScale></cfRule></conditionalFormatting>
+cf_color_scale_2	dxfs	<dxfs count="0"/>
+cf_color_scale_3	conditionalFormatting	<conditionalFormatting sqref="A1:A6"><cfRule type="colorScale" priority="1"><colorScale><cfvo type="min"/><cfvo type="percentile" val="50"/><cfvo type="max"/><color rgb="FFF8696B"/><color rgb="FFFFEB84"/><color rgb="FF63BE7B"/></colorScale></cfRule></conditionalFormatting>
+cf_color_scale_3	dxfs	<dxfs count="0"/>
+cf_data_bar	conditionalFormatting	<conditionalFormatting sqref="A1:A6"><cfRule type="dataBar" priority="1"><dataBar><cfvo type="min"/><cfvo type="max"/><color rgb="FF638EC6"/></dataBar><extLst><ext uri="{B025F937-C7B1-47D3-B67F-A62EFF666E3E}" xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main"><x14:id>{49DFA153-41B7-4072-9B76-1849FF445188}</x14:id></ext></extLst></cfRule></conditionalFormatting>
+cf_data_bar	x14	<x14:conditionalFormattings><x14:conditionalFormatting xmlns:xm="http://schemas.microsoft.com/office/excel/2006/main"><x14:cfRule type="dataBar" id="{49DFA153-41B7-4072-9B76-1849FF445188}"><x14:dataBar minLength="0" maxLength="100" gradient="0"><x14:cfvo type="autoMin"/><x14:cfvo type="autoMax"/><x14:negativeFillColor rgb="FFFF0000"/><x14:axisColor rgb="FF000000"/></x14:dataBar></x14:cfRule><xm:sqref>A1:A6</xm:sqref></x14:conditionalFormatting></x14:conditionalFormattings>
+cf_data_bar	dxfs	<dxfs count="0"/>
+cf_icon_set	conditionalFormatting	<conditionalFormatting sqref="A1:A6"><cfRule type="iconSet" priority="1"><iconSet><cfvo type="percent" val="0"/><cfvo type="percent" val="33"/><cfvo type="percent" val="67"/></iconSet></cfRule></conditionalFormatting>
+cf_icon_set	dxfs	<dxfs count="0"/>
+cf_cell_between	conditionalFormatting	<conditionalFormatting sqref="A1:A6"><cfRule type="cellIs" priority="1" operator="between"><formula>2</formula><formula>4</formula></cfRule></conditionalFormatting>
+cf_cell_between	dxfs	<dxfs count="0"/>
+cf_text	conditionalFormatting	<conditionalFormatting sqref="A1:A6"><cfRule type="containsText" priority="1" operator="containsText" text="abc"><formula>NOT(ISERROR(SEARCH("abc",A1)))</formula></cfRule></conditionalFormatting>
+cf_text	dxfs	<dxfs count="0"/>
+cf_dates	conditionalFormatting	<conditionalFormatting sqref="A1:A6"><cfRule type="timePeriod" priority="1" timePeriod="yesterday"><formula>FLOOR(A1,1)=TODAY()-1</formula></cfRule></conditionalFormatting>
+cf_dates	dxfs	<dxfs count="0"/>
+cf_blanks	conditionalFormatting	<conditionalFormatting sqref="A1:A6"><cfRule type="containsBlanks" priority="1"><formula>LEN(TRIM(A1))=0</formula></cfRule></conditionalFormatting>
+cf_blanks	dxfs	<dxfs count="0"/>
+cf_no_blanks	conditionalFormatting	<conditionalFormatting sqref="A1:A6"><cfRule type="notContainsBlanks" priority="1"><formula>LEN(TRIM(A1))&gt;0</formula></cfRule></conditionalFormatting>
+cf_no_blanks	dxfs	<dxfs count="0"/>
+cf_errors	conditionalFormatting	<conditionalFormatting sqref="A1:A6"><cfRule type="containsErrors" priority="1"><formula>ISERROR(A1)</formula></cfRule></conditionalFormatting>
+cf_errors	dxfs	<dxfs count="0"/>
+cf_no_errors	conditionalFormatting	<conditionalFormatting sqref="A1:A6"><cfRule type="notContainsErrors" priority="1"><formula>NOT(ISERROR(A1))</formula></cfRule></conditionalFormatting>
+cf_no_errors	dxfs	<dxfs count="0"/>
+cf_top10	conditionalFormatting	<conditionalFormatting sqref="A1:A6"><cfRule type="top10" priority="1" rank="10"/></conditionalFormatting>
+cf_top10	dxfs	<dxfs count="0"/>
+cf_above_average	conditionalFormatting	<conditionalFormatting sqref="A1:A6"><cfRule type="aboveAverage" priority="1"/></conditionalFormatting>
+cf_above_average	dxfs	<dxfs count="0"/>
+cf_duplicate	conditionalFormatting	<conditionalFormatting sqref="A1:A6"><cfRule type="duplicateValues" priority="1"/></conditionalFormatting>
+cf_duplicate	dxfs	<dxfs count="0"/>
+cf_formula	conditionalFormatting	<conditionalFormatting sqref="A1:A6"><cfRule type="expression" priority="1"><formula>A1&gt;3</formula></cfRule></conditionalFormatting>
+cf_formula	dxfs	<dxfs count="0"/>
+dv_whole	dataValidations	<dataValidations count="1"><dataValidation type="whole" allowBlank="1" showInputMessage="1" showErrorMessage="1" sqref="A1:A6" xr:uid="{F3EA077F-76C3-4DE8-B40C-65E498F1071D}"><formula1>1</formula1><formula2>5</formula2></dataValidation></dataValidations>
+dv_whole	dxfs	<dxfs count="0"/>
+dv_decimal	dataValidations	<dataValidations count="1"><dataValidation type="decimal" allowBlank="1" showInputMessage="1" showErrorMessage="1" sqref="A1:A6" xr:uid="{33A441B0-44C5-4C01-B31E-6637894ED5B4}"><formula1>1.5</formula1><formula2>5.5</formula2></dataValidation></dataValidations>
+dv_decimal	dxfs	<dxfs count="0"/>
+dv_list	dataValidations	<dataValidations count="1"><dataValidation type="list" allowBlank="1" showInputMessage="1" showErrorMessage="1" sqref="A1:A6" xr:uid="{EC42BA96-F39E-4E0B-8CCE-2C8DB89A9E33}"><formula1>"a,b,c"</formula1></dataValidation></dataValidations>
+dv_list	dxfs	<dxfs count="0"/>
+dv_date	dataValidations	<dataValidations count="1"><dataValidation type="date" allowBlank="1" showInputMessage="1" showErrorMessage="1" sqref="A1:A6" xr:uid="{B250106A-8DF1-4007-860C-97D0146877D9}"><formula1>46023</formula1><formula2>46387</formula2></dataValidation></dataValidations>
+dv_date	dxfs	<dxfs count="0"/>
+dv_time	dataValidations	<dataValidations count="1"><dataValidation type="time" allowBlank="1" showInputMessage="1" showErrorMessage="1" sqref="A1:A6" xr:uid="{76991EB1-5F4E-40D8-9CA8-C011A4D67279}"><formula1>0.375</formula1><formula2>0.708333333333333</formula2></dataValidation></dataValidations>
+dv_time	dxfs	<dxfs count="0"/>
+dv_text_length	dataValidations	<dataValidations count="1"><dataValidation type="textLength" allowBlank="1" showInputMessage="1" showErrorMessage="1" sqref="A1:A6" xr:uid="{284033E8-D301-4AF4-8D7D-7ECA79BCD689}"><formula1>1</formula1><formula2>10</formula2></dataValidation></dataValidations>
+dv_text_length	dxfs	<dxfs count="0"/>
+dv_custom	dataValidations	<dataValidations count="1"><dataValidation type="custom" allowBlank="1" showInputMessage="1" showErrorMessage="1" sqref="A1:A6" xr:uid="{675289FC-3C8C-4786-98BC-CA24C13C5051}"><formula1>A1&gt;0</formula1></dataValidation></dataValidations>
+dv_custom	dxfs	<dxfs count="0"/>

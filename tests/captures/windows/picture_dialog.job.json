@@ -1,0 +1,1212 @@
+{
+ "schema": 1,
+ "job_id": "xlcraft-20261206-123052-picture-dialog",
+ "package": "xlcraft",
+ "purpose": "xlcraft: the size and place Insert > Pictures gives each kind of picture",
+ "requires": {
+  "edition": "Microsoft 365"
+ },
+ "workbooks": [
+  {
+   "steps": [
+    {
+     "op": "new_workbook"
+    },
+    {
+     "op": "press_keys",
+     "id": "png_none",
+     "select": "B2",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "n",
+      {
+       "wait": 1
+      },
+      "p",
+      {
+       "wait": 1
+      },
+      "o",
+      {
+       "wait": 1
+      },
+      "d",
+      {
+       "wait": 3
+      },
+      {
+       "input_path": "png_none.png"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 4
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "png_72",
+     "select": "B6",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "n",
+      {
+       "wait": 1
+      },
+      "p",
+      {
+       "wait": 1
+      },
+      "o",
+      {
+       "wait": 1
+      },
+      "d",
+      {
+       "wait": 3
+      },
+      {
+       "input_path": "png_72.png"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 4
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "png_144",
+     "select": "B10",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "n",
+      {
+       "wait": 1
+      },
+      "p",
+      {
+       "wait": 1
+      },
+      "o",
+      {
+       "wait": 1
+      },
+      "d",
+      {
+       "wait": 3
+      },
+      {
+       "input_path": "png_144.png"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 4
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "gif",
+     "select": "B14",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "n",
+      {
+       "wait": 1
+      },
+      "p",
+      {
+       "wait": 1
+      },
+      "o",
+      {
+       "wait": 1
+      },
+      "d",
+      {
+       "wait": 3
+      },
+      {
+       "input_path": "gif.gif"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 4
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "jpeg_72",
+     "select": "B18",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "n",
+      {
+       "wait": 1
+      },
+      "p",
+      {
+       "wait": 1
+      },
+      "o",
+      {
+       "wait": 1
+      },
+      "d",
+      {
+       "wait": 3
+      },
+      {
+       "input_path": "jpeg_72.jpg"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 4
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "jpeg_300",
+     "select": "B22",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "n",
+      {
+       "wait": 1
+      },
+      "p",
+      {
+       "wait": 1
+      },
+      "o",
+      {
+       "wait": 1
+      },
+      "d",
+      {
+       "wait": 3
+      },
+      {
+       "input_path": "jpeg_300.jpg"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 4
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "tiff_72",
+     "select": "B26",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "n",
+      {
+       "wait": 1
+      },
+      "p",
+      {
+       "wait": 1
+      },
+      "o",
+      {
+       "wait": 1
+      },
+      "d",
+      {
+       "wait": 3
+      },
+      {
+       "input_path": "tiff_72.tiff"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 4
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "tiff_300",
+     "select": "B30",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "n",
+      {
+       "wait": 1
+      },
+      "p",
+      {
+       "wait": 1
+      },
+      "o",
+      {
+       "wait": 1
+      },
+      "d",
+      {
+       "wait": 3
+      },
+      {
+       "input_path": "tiff_300.tiff"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 4
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "emf",
+     "select": "B34",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "n",
+      {
+       "wait": 1
+      },
+      "p",
+      {
+       "wait": 1
+      },
+      "o",
+      {
+       "wait": 1
+      },
+      "d",
+      {
+       "wait": 3
+      },
+      {
+       "input_path": "emf.emf"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 4
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "emf_frame2",
+     "select": "B38",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "n",
+      {
+       "wait": 1
+      },
+      "p",
+      {
+       "wait": 1
+      },
+      "o",
+      {
+       "wait": 1
+      },
+      "d",
+      {
+       "wait": 3
+      },
+      {
+       "input_path": "emf_frame2.emf"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 4
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "wmf_96",
+     "select": "B42",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "n",
+      {
+       "wait": 1
+      },
+      "p",
+      {
+       "wait": 1
+      },
+      "o",
+      {
+       "wait": 1
+      },
+      "d",
+      {
+       "wait": 3
+      },
+      {
+       "input_path": "wmf_96.wmf"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 4
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "wmf_72",
+     "select": "B46",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "n",
+      {
+       "wait": 1
+      },
+      "p",
+      {
+       "wait": 1
+      },
+      "o",
+      {
+       "wait": 1
+      },
+      "d",
+      {
+       "wait": 3
+      },
+      {
+       "input_path": "wmf_72.wmf"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 4
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "png_96",
+     "select": "B50",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "n",
+      {
+       "wait": 1
+      },
+      "p",
+      {
+       "wait": 1
+      },
+      "o",
+      {
+       "wait": 1
+      },
+      "d",
+      {
+       "wait": 3
+      },
+      {
+       "input_path": "png_96.png"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 4
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "png_100",
+     "select": "B54",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "n",
+      {
+       "wait": 1
+      },
+      "p",
+      {
+       "wait": 1
+      },
+      "o",
+      {
+       "wait": 1
+      },
+      "d",
+      {
+       "wait": 3
+      },
+      {
+       "input_path": "png_100.png"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 4
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "png_150",
+     "select": "B58",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "n",
+      {
+       "wait": 1
+      },
+      "p",
+      {
+       "wait": 1
+      },
+      "o",
+      {
+       "wait": 1
+      },
+      "d",
+      {
+       "wait": 3
+      },
+      {
+       "input_path": "png_150.png"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 4
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "png_300",
+     "select": "B62",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "n",
+      {
+       "wait": 1
+      },
+      "p",
+      {
+       "wait": 1
+      },
+      "o",
+      {
+       "wait": 1
+      },
+      "d",
+      {
+       "wait": 3
+      },
+      {
+       "input_path": "png_300.png"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 4
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "jpeg_150",
+     "select": "B66",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "n",
+      {
+       "wait": 1
+      },
+      "p",
+      {
+       "wait": 1
+      },
+      "o",
+      {
+       "wait": 1
+      },
+      "d",
+      {
+       "wait": 3
+      },
+      {
+       "input_path": "jpeg_150.jpg"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 4
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "jpeg_220",
+     "select": "B70",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "n",
+      {
+       "wait": 1
+      },
+      "p",
+      {
+       "wait": 1
+      },
+      "o",
+      {
+       "wait": 1
+      },
+      "d",
+      {
+       "wait": 3
+      },
+      {
+       "input_path": "jpeg_220.jpg"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 4
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "emf_512",
+     "select": "B74",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "n",
+      {
+       "wait": 1
+      },
+      "p",
+      {
+       "wait": 1
+      },
+      "o",
+      {
+       "wait": 1
+      },
+      "d",
+      {
+       "wait": 3
+      },
+      {
+       "input_path": "emf_512.emf"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 4
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "jpeg_jfif_dpi150",
+     "select": "B78",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "n",
+      {
+       "wait": 1
+      },
+      "p",
+      {
+       "wait": 1
+      },
+      "o",
+      {
+       "wait": 1
+      },
+      "d",
+      {
+       "wait": 3
+      },
+      {
+       "input_path": "jpeg_jfif_dpi150.jpg"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 4
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "jpeg_jfif_units0_150",
+     "select": "B82",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "n",
+      {
+       "wait": 1
+      },
+      "p",
+      {
+       "wait": 1
+      },
+      "o",
+      {
+       "wait": 1
+      },
+      "d",
+      {
+       "wait": 3
+      },
+      {
+       "input_path": "jpeg_jfif_units0_150.jpg"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 4
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "jpeg_exif150_jfif72",
+     "select": "B86",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "n",
+      {
+       "wait": 1
+      },
+      "p",
+      {
+       "wait": 1
+      },
+      "o",
+      {
+       "wait": 1
+      },
+      "d",
+      {
+       "wait": 3
+      },
+      {
+       "input_path": "jpeg_exif150_jfif72.jpg"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 4
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "jpeg_8bim150_jfif72",
+     "select": "B90",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "n",
+      {
+       "wait": 1
+      },
+      "p",
+      {
+       "wait": 1
+      },
+      "o",
+      {
+       "wait": 1
+      },
+      "d",
+      {
+       "wait": 3
+      },
+      {
+       "input_path": "jpeg_8bim150_jfif72.jpg"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 4
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "jpeg_plain",
+     "select": "B94",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "n",
+      {
+       "wait": 1
+      },
+      "p",
+      {
+       "wait": 1
+      },
+      "o",
+      {
+       "wait": 1
+      },
+      "d",
+      {
+       "wait": 3
+      },
+      {
+       "input_path": "jpeg_plain.jpg"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 4
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "wmf_1440",
+     "select": "B98",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "n",
+      {
+       "wait": 1
+      },
+      "p",
+      {
+       "wait": 1
+      },
+      "o",
+      {
+       "wait": 1
+      },
+      "d",
+      {
+       "wait": 3
+      },
+      {
+       "input_path": "wmf_1440.wmf"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 4
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "wmf_96_big",
+     "select": "B102",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "n",
+      {
+       "wait": 1
+      },
+      "p",
+      {
+       "wait": 1
+      },
+      "o",
+      {
+       "wait": 1
+      },
+      "d",
+      {
+       "wait": 3
+      },
+      {
+       "input_path": "wmf_96_big.wmf"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 4
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "wmf_window2x",
+     "select": "B106",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "n",
+      {
+       "wait": 1
+      },
+      "p",
+      {
+       "wait": 1
+      },
+      "o",
+      {
+       "wait": 1
+      },
+      "d",
+      {
+       "wait": 3
+      },
+      {
+       "input_path": "wmf_window2x.wmf"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 4
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "wmf_odd",
+     "select": "B110",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "n",
+      {
+       "wait": 1
+      },
+      "p",
+      {
+       "wait": 1
+      },
+      "o",
+      {
+       "wait": 1
+      },
+      "d",
+      {
+       "wait": 3
+      },
+      {
+       "input_path": "wmf_odd.wmf"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 4
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "wmf_plain",
+     "select": "B114",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "n",
+      {
+       "wait": 1
+      },
+      "p",
+      {
+       "wait": 1
+      },
+      "o",
+      {
+       "wait": 1
+      },
+      "d",
+      {
+       "wait": 3
+      },
+      {
+       "input_path": "wmf_plain.wmf"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 4
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "picture_dialog.xlsx",
+     "format": "xlsx"
+    }
+   ]
+  }
+ ]
+}

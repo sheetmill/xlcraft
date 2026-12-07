@@ -1,0 +1,14 @@
+# capture/layout_accept.py; capture.layout_accept mac; Excel for Mac 16.115 (16.115.26110837), en-US
+sheet_format	<sheetFormatPr baseColWidth="10" defaultRowHeight="16" x14ac:dyDescent="0.2"/>
+cols	<cols><col min="1" max="1" width="23.5" bestFit="1" customWidth="1"/><col min="2" max="2" width="18.83203125" customWidth="1"/><col min="3" max="3" width="8.1640625" bestFit="1" customWidth="1"/><col min="6" max="6" width="0" hidden="1" customWidth="1"/><col min="10" max="10" width="11.1640625" bestFit="1" customWidth="1"/><col min="11" max="12" width="12.1640625" bestFit="1" customWidth="1"/><col min="14" max="14" width="11.6640625" bestFit="1" customWidth="1"/><col min="15" max="16" width="13.33203125" bestFit="1" customWidth="1"/><col min="18" max="18" width="12.1640625" bestFit="1" customWidth="1"/><col min="21" max="21" width="11.6640625" bestFit="1" customWidth="1"/></cols>
+merges	<mergeCells count="2"><mergeCell ref="B8:C9"/><mergeCell ref="D8:E8"/></mergeCells>
+row 1	<row r="1" ht="27" x14ac:dyDescent="0.35">
+row 2	<row r="2" x14ac:dyDescent="0.2">
+row 3	<row r="3" ht="30" customHeight="1" x14ac:dyDescent="0.2">
+row 4	<row r="4" ht="51" x14ac:dyDescent="0.2">
+row 5	<row r="5" hidden="1" x14ac:dyDescent="0.2"/>
+row 6	<row r="6" hidden="1" x14ac:dyDescent="0.2"/>
+row 8	<row r="8" x14ac:dyDescent="0.2">
+row 9	<row r="9" x14ac:dyDescent="0.2">
+row 10	<row r="10" ht="27" x14ac:dyDescent="0.35">
+row 11	<row r="11" ht="68" x14ac:dyDescent="0.2">

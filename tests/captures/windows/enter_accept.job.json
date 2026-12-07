@@ -1,0 +1,467 @@
+{
+ "schema": 1,
+ "job_id": "xlcraft-20261206-123043-enter-excel",
+ "package": "xlcraft",
+ "purpose": "xlcraft acceptance, excel: texts typed and pasted, compared with xlcraft's",
+ "requires": {
+  "edition": "Microsoft 365"
+ },
+ "workbooks": [
+  {
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "copy_text",
+     "id": "clip_text",
+     "range": "J1:K6"
+    },
+    {
+     "op": "copy_text",
+     "id": "clip_csv",
+     "range": "J1:K6",
+     "format": "csv"
+    },
+    {
+     "op": "type_keys",
+     "id": "typed_b1",
+     "range": "B1",
+     "text": [
+      "123",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "typed_b2",
+     "range": "B2",
+     "text": [
+      "1,234.5",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "typed_b3",
+     "range": "B3",
+     "text": [
+      "$5",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "typed_b4",
+     "range": "B4",
+     "text": [
+      "50%",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "typed_b5",
+     "range": "B5",
+     "text": [
+      "12/25/2026",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "typed_b6",
+     "range": "B6",
+     "text": [
+      "1:30 PM",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "typed_b7",
+     "range": "B7",
+     "text": [
+      "'007",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "typed_b8",
+     "range": "B8",
+     "text": [
+      "+1+1",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "typed_b9",
+     "range": "B9",
+     "text": [
+      "-1+1",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "typed_b10",
+     "range": "B10",
+     "text": [
+      "=B1*2",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "typed_b11",
+     "range": "B11",
+     "text": [
+      "TRUE",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "typed_b12",
+     "range": "B12",
+     "text": [
+      "#N/A",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "typed_b13",
+     "range": "B13",
+     "text": [
+      "a",
+      {
+       "key": "alt_enter"
+      },
+      "b",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "typed_b14",
+     "range": "B14",
+     "text": [
+      "=",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "typed_b15",
+     "range": "B15",
+     "text": [
+      "+",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "typed_b16",
+     "range": "B16",
+     "text": [
+      "-",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "typed_b17",
+     "range": "B17",
+     "text": [
+      "1/2",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "typed_b18",
+     "range": "B18",
+     "text": [
+      "(5)",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "typed_b19",
+     "range": "B19",
+     "text": [
+      "123456789012",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "typed_b20",
+     "range": "B20",
+     "text": [
+      "=1+",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "typed_b21",
+     "range": "B21",
+     "text": [
+      "==1",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "typed_b22",
+     "range": "B22",
+     "text": [
+      "-5-",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "typed_b23",
+     "range": "B23",
+     "text": [
+      "1e3",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "typed_c1",
+     "range": "C1",
+     "text": [
+      "=SEQUENCE(2)",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "typed_c4",
+     "range": "C4",
+     "text": [
+      "=B1:B2",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "typed_d1",
+     "range": "D1",
+     "text": [
+      "1/2",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "typed_d2",
+     "range": "D2",
+     "text": [
+      "5",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "typed_d3",
+     "range": "D3",
+     "text": [
+      "50",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "typed_d4",
+     "range": "D4",
+     "text": [
+      "1/2",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "typed_d5",
+     "range": "D5",
+     "text": [
+      "=A1",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "typed_d6",
+     "range": "D6",
+     "text": [
+      "5",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "typed_d7",
+     "range": "D7",
+     "text": [
+      "plain",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "typed_d8",
+     "range": "D8",
+     "text": [
+      "5",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "typed_d9",
+     "range": "D9",
+     "text": [
+      "xyz",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "paste_text",
+     "id": "pasted_f1",
+     "range": "F1",
+     "text": "x\t\t'7\n\"a\tb\"\t1/2\t=B1\n"
+    },
+    {
+     "op": "paste_text",
+     "id": "pasted_f4",
+     "range": "F4",
+     "text": "a\n\nb"
+    },
+    {
+     "op": "paste_text",
+     "id": "pasted_f8",
+     "range": "F8",
+     "text": "\"x\ty"
+    },
+    {
+     "op": "paste_text",
+     "id": "pasted_f10",
+     "range": "F10",
+     "text": "\"x\n\"\"y\"\"\"\tz"
+    },
+    {
+     "op": "paste_text",
+     "id": "pasted_f13",
+     "range": "F13",
+     "text": "5"
+    },
+    {
+     "op": "paste_text",
+     "id": "pasted_f14",
+     "range": "F14",
+     "text": "a\tb\tc\nd"
+    },
+    {
+     "op": "paste_text",
+     "id": "pasted_f17",
+     "range": "F17",
+     "text": "50"
+    },
+    {
+     "op": "paste_text",
+     "id": "pasted_f18",
+     "range": "F18",
+     "text": "1/2"
+    },
+    {
+     "op": "paste_text",
+     "id": "pasted_f20",
+     "range": "F20",
+     "text": "=1+"
+    },
+    {
+     "op": "save_as",
+     "name": "excel_edited.xlsx",
+     "format": "xlsx"
+    }
+   ],
+   "file": "base.xlsx"
+  }
+ ]
+}

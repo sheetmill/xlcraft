@@ -1,0 +1,206 @@
+{
+ "schema": 1,
+ "job_id": "xlcraft-20261206-123100-structure-objects",
+ "package": "xlcraft",
+ "purpose": "xlcraft structural edits: charts, drawings and a sheet's own places",
+ "requires": {
+  "edition": "Microsoft 365"
+ },
+ "workbooks": [
+  {
+   "file": "structure_objects_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "save_as",
+     "name": "none.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "structure_objects_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "insert",
+     "range": "S!3:4",
+     "id": "rows_insert_0"
+    },
+    {
+     "op": "save_as",
+     "name": "rows_insert.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "structure_objects_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "delete",
+     "range": "S!6:6",
+     "id": "rows_delete_0"
+    },
+    {
+     "op": "save_as",
+     "name": "rows_delete.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "structure_objects_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "insert",
+     "range": "S!B:B",
+     "id": "columns_insert_0"
+    },
+    {
+     "op": "save_as",
+     "name": "columns_insert.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "structure_objects_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "delete",
+     "range": "S!C:C",
+     "id": "columns_delete_0"
+    },
+    {
+     "op": "save_as",
+     "name": "columns_delete.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "structure_objects_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "insert",
+     "range": "S!A12:A13",
+     "shift": "right",
+     "id": "cells_right_0"
+    },
+    {
+     "op": "save_as",
+     "name": "cells_right.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "structure_objects_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "rename_sheet",
+     "sheet": "S",
+     "name": "Data S",
+     "id": "rename_0"
+    },
+    {
+     "op": "save_as",
+     "name": "rename.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "structure_objects_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "delete_sheet",
+     "sheet": "Other",
+     "id": "delete_other_0"
+    },
+    {
+     "op": "save_as",
+     "name": "delete_other.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "structure_objects_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "delete_sheet",
+     "sheet": "S",
+     "id": "delete_s_0"
+    },
+    {
+     "op": "save_as",
+     "name": "delete_s.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  }
+ ]
+}

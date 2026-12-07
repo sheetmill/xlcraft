@@ -1,0 +1,276 @@
+{
+ "schema": 1,
+ "job_id": "xlcraft-20261206-123059-structure-notes",
+ "package": "xlcraft",
+ "purpose": "xlcraft structural edits with notes and threaded comments",
+ "requires": {
+  "edition": "Microsoft 365"
+ },
+ "workbooks": [
+  {
+   "file": "structure_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "add_note",
+     "range": "Data!C2",
+     "text": "note on C2"
+    },
+    {
+     "op": "add_note",
+     "range": "Data!C5",
+     "text": "note on C5"
+    },
+    {
+     "op": "add_note",
+     "range": "Data!E8",
+     "text": "note on E8"
+    },
+    {
+     "op": "add_threaded_comment",
+     "range": "Data!B9",
+     "text": "thread on B9"
+    },
+    {
+     "op": "add_threaded_comment",
+     "range": "Data!D3",
+     "text": "thread on D3"
+    },
+    {
+     "op": "save_as",
+     "name": "rows_insert_base.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "insert",
+     "range": "Data!2:3"
+    },
+    {
+     "op": "save_as",
+     "name": "rows_insert.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "structure_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "add_note",
+     "range": "Data!C2",
+     "text": "note on C2"
+    },
+    {
+     "op": "add_note",
+     "range": "Data!C5",
+     "text": "note on C5"
+    },
+    {
+     "op": "add_note",
+     "range": "Data!E8",
+     "text": "note on E8"
+    },
+    {
+     "op": "add_threaded_comment",
+     "range": "Data!B9",
+     "text": "thread on B9"
+    },
+    {
+     "op": "add_threaded_comment",
+     "range": "Data!D3",
+     "text": "thread on D3"
+    },
+    {
+     "op": "save_as",
+     "name": "rows_delete_base.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "delete",
+     "range": "Data!5:5"
+    },
+    {
+     "op": "delete",
+     "range": "Data!8:8"
+    },
+    {
+     "op": "save_as",
+     "name": "rows_delete.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "structure_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "add_note",
+     "range": "Data!C2",
+     "text": "note on C2"
+    },
+    {
+     "op": "add_note",
+     "range": "Data!C5",
+     "text": "note on C5"
+    },
+    {
+     "op": "add_note",
+     "range": "Data!E8",
+     "text": "note on E8"
+    },
+    {
+     "op": "add_threaded_comment",
+     "range": "Data!B9",
+     "text": "thread on B9"
+    },
+    {
+     "op": "add_threaded_comment",
+     "range": "Data!D3",
+     "text": "thread on D3"
+    },
+    {
+     "op": "save_as",
+     "name": "columns_base.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "insert",
+     "range": "Data!B:B"
+    },
+    {
+     "op": "delete",
+     "range": "Data!E:E"
+    },
+    {
+     "op": "save_as",
+     "name": "columns.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "structure_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "add_note",
+     "range": "Data!C2",
+     "text": "note on C2"
+    },
+    {
+     "op": "add_note",
+     "range": "Data!C5",
+     "text": "note on C5"
+    },
+    {
+     "op": "add_note",
+     "range": "Data!E8",
+     "text": "note on E8"
+    },
+    {
+     "op": "add_threaded_comment",
+     "range": "Data!B9",
+     "text": "thread on B9"
+    },
+    {
+     "op": "add_threaded_comment",
+     "range": "Data!D3",
+     "text": "thread on D3"
+    },
+    {
+     "op": "save_as",
+     "name": "cells_down_base.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "insert",
+     "range": "Data!C1:C2",
+     "shift": "down"
+    },
+    {
+     "op": "save_as",
+     "name": "cells_down.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "structure_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "add_note",
+     "range": "Data!C2",
+     "text": "note on C2"
+    },
+    {
+     "op": "add_note",
+     "range": "Data!C5",
+     "text": "note on C5"
+    },
+    {
+     "op": "add_note",
+     "range": "Data!E8",
+     "text": "note on E8"
+    },
+    {
+     "op": "add_threaded_comment",
+     "range": "Data!B9",
+     "text": "thread on B9"
+    },
+    {
+     "op": "add_threaded_comment",
+     "range": "Data!D3",
+     "text": "thread on D3"
+    },
+    {
+     "op": "save_as",
+     "name": "cells_left_base.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "delete",
+     "range": "Data!A9:A9",
+     "shift": "left"
+    },
+    {
+     "op": "save_as",
+     "name": "cells_left.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,34 @@
+# suite: refit
+# excel: Excel for Mac 16.115 (16.115.26110837)
+# macos: 26.6.2
+# regional settings: en-US
+# date: 2026-12-06
+# method: AppleScript object model, each step in turn
+# sheet format: SheetFormat(base_col_width=10, default_col_width=None, default_row_height=16.0, custom_height=False, zero_height=False, thick_top=False, thick_bottom=False, outline_level_row=0, outline_level_col=0, raw_default_col_width=None, raw_default_row_height='16')
+axis	key	ref	shown	live_size	file_size	custom	best_fit
+row	font_size_up	A2	x	27.0	27.0	0	
+row	font_size_up_empty	A3		27.0	27.0	0	
+row	font_size_up_custom_height	A4	x	15.0	15.0	1	
+row	font_size_down	A5	x	16.0			
+row	wrap_on_long_text	A6	a text long enough to need several lines in a column of the default width	136.0	136.0	0	
+row	value_into_wrapped	A7	a text long enough to need several lines in a column of the default width	136.0	136.0	0	
+row	formula_into_wrapped	A8	a text long enough to need several lines in a column of the default width	136.0	136.0	0	
+row	clear_tall_cell	A9		27.0	27.0	0	
+row	value_with_line_break	A10	a	34.0	34.0	0	
+row	formula_with_line_break	A11	a	34.0	34.0	0	
+row	wrap_off_after_fit	A12	a text long enough to need several lines in a column of the default width	16.0			
+row	control_untouched	A13	x	16.0			
+column	number_value	C2	##########	10.0			
+column	number_formula	D2	##########	10.0			
+column	currency_typed	E2	##########	10.0			
+column	date_value	F2	##########	10.0			
+column	date_formula	G2	##########	10.0			
+column	general_big_value	H2	1.2346E+11	10.0			
+column	general_big_formula	I2	1.2346E+11	10.0			
+column	format_after_value	J2	1,234,567.89	10.83	11.6640625	1	1
+column	custom_width_first	K2	#####	5.0	5.83203125	1	0
+column	long_text	L2	a text long enough to need several lines in a column of the default width	10.0			
+column	datetime_typed	M2	##########	10.0			
+column	percent_typed	N2	12.35%	10.0			
+column	formula_result	O2	##########	10.0			
+column	control_untouched	P2	x	10.0			

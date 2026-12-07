@@ -1,0 +1,761 @@
+{
+ "schema": 1,
+ "job_id": "xlcraft-20261206-123105-picture-wmf-sweep",
+ "package": "xlcraft",
+ "purpose": "xlcraft: the size and place Insert > Pictures gives each kind of picture",
+ "requires": {
+  "edition": "Microsoft 365"
+ },
+ "workbooks": [
+  {
+   "steps": [
+    {
+     "op": "new_workbook"
+    },
+    {
+     "op": "press_keys",
+     "id": "wmf_w8",
+     "select": "B2",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "n",
+      {
+       "wait": 1
+      },
+      "p",
+      {
+       "wait": 1
+      },
+      "o",
+      {
+       "wait": 1
+      },
+      "d",
+      {
+       "wait": 3
+      },
+      {
+       "input_path": "wmf_w8.wmf"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 4
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "wmf_w16",
+     "select": "B10",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "n",
+      {
+       "wait": 1
+      },
+      "p",
+      {
+       "wait": 1
+      },
+      "o",
+      {
+       "wait": 1
+      },
+      "d",
+      {
+       "wait": 3
+      },
+      {
+       "input_path": "wmf_w16.wmf"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 4
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "wmf_w24",
+     "select": "B18",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "n",
+      {
+       "wait": 1
+      },
+      "p",
+      {
+       "wait": 1
+      },
+      "o",
+      {
+       "wait": 1
+      },
+      "d",
+      {
+       "wait": 3
+      },
+      {
+       "input_path": "wmf_w24.wmf"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 4
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "wmf_w32",
+     "select": "B26",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "n",
+      {
+       "wait": 1
+      },
+      "p",
+      {
+       "wait": 1
+      },
+      "o",
+      {
+       "wait": 1
+      },
+      "d",
+      {
+       "wait": 3
+      },
+      {
+       "input_path": "wmf_w32.wmf"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 4
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "wmf_w48",
+     "select": "B34",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "n",
+      {
+       "wait": 1
+      },
+      "p",
+      {
+       "wait": 1
+      },
+      "o",
+      {
+       "wait": 1
+      },
+      "d",
+      {
+       "wait": 3
+      },
+      {
+       "input_path": "wmf_w48.wmf"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 4
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "wmf_w64",
+     "select": "B42",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "n",
+      {
+       "wait": 1
+      },
+      "p",
+      {
+       "wait": 1
+      },
+      "o",
+      {
+       "wait": 1
+      },
+      "d",
+      {
+       "wait": 3
+      },
+      {
+       "input_path": "wmf_w64.wmf"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 4
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "wmf_w80",
+     "select": "B50",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "n",
+      {
+       "wait": 1
+      },
+      "p",
+      {
+       "wait": 1
+      },
+      "o",
+      {
+       "wait": 1
+      },
+      "d",
+      {
+       "wait": 3
+      },
+      {
+       "input_path": "wmf_w80.wmf"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 4
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "wmf_w96",
+     "select": "B58",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "n",
+      {
+       "wait": 1
+      },
+      "p",
+      {
+       "wait": 1
+      },
+      "o",
+      {
+       "wait": 1
+      },
+      "d",
+      {
+       "wait": 3
+      },
+      {
+       "input_path": "wmf_w96.wmf"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 4
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "wmf_w128",
+     "select": "B66",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "n",
+      {
+       "wait": 1
+      },
+      "p",
+      {
+       "wait": 1
+      },
+      "o",
+      {
+       "wait": 1
+      },
+      "d",
+      {
+       "wait": 3
+      },
+      {
+       "input_path": "wmf_w128.wmf"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 4
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "wmf_w192",
+     "select": "B74",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "n",
+      {
+       "wait": 1
+      },
+      "p",
+      {
+       "wait": 1
+      },
+      "o",
+      {
+       "wait": 1
+      },
+      "d",
+      {
+       "wait": 3
+      },
+      {
+       "input_path": "wmf_w192.wmf"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 4
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "wmf_w256",
+     "select": "B82",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "n",
+      {
+       "wait": 1
+      },
+      "p",
+      {
+       "wait": 1
+      },
+      "o",
+      {
+       "wait": 1
+      },
+      "d",
+      {
+       "wait": 3
+      },
+      {
+       "input_path": "wmf_w256.wmf"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 4
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "wmf_h8",
+     "select": "B90",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "n",
+      {
+       "wait": 1
+      },
+      "p",
+      {
+       "wait": 1
+      },
+      "o",
+      {
+       "wait": 1
+      },
+      "d",
+      {
+       "wait": 3
+      },
+      {
+       "input_path": "wmf_h8.wmf"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 4
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "wmf_h16",
+     "select": "B98",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "n",
+      {
+       "wait": 1
+      },
+      "p",
+      {
+       "wait": 1
+      },
+      "o",
+      {
+       "wait": 1
+      },
+      "d",
+      {
+       "wait": 3
+      },
+      {
+       "input_path": "wmf_h16.wmf"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 4
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "wmf_h24",
+     "select": "B106",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "n",
+      {
+       "wait": 1
+      },
+      "p",
+      {
+       "wait": 1
+      },
+      "o",
+      {
+       "wait": 1
+      },
+      "d",
+      {
+       "wait": 3
+      },
+      {
+       "input_path": "wmf_h24.wmf"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 4
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "wmf_h32",
+     "select": "B114",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "n",
+      {
+       "wait": 1
+      },
+      "p",
+      {
+       "wait": 1
+      },
+      "o",
+      {
+       "wait": 1
+      },
+      "d",
+      {
+       "wait": 3
+      },
+      {
+       "input_path": "wmf_h32.wmf"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 4
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "wmf_h48",
+     "select": "B122",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "n",
+      {
+       "wait": 1
+      },
+      "p",
+      {
+       "wait": 1
+      },
+      "o",
+      {
+       "wait": 1
+      },
+      "d",
+      {
+       "wait": 3
+      },
+      {
+       "input_path": "wmf_h48.wmf"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 4
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "wmf_h64",
+     "select": "B130",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "n",
+      {
+       "wait": 1
+      },
+      "p",
+      {
+       "wait": 1
+      },
+      "o",
+      {
+       "wait": 1
+      },
+      "d",
+      {
+       "wait": 3
+      },
+      {
+       "input_path": "wmf_h64.wmf"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 4
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "wmf_h96",
+     "select": "B138",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "n",
+      {
+       "wait": 1
+      },
+      "p",
+      {
+       "wait": 1
+      },
+      "o",
+      {
+       "wait": 1
+      },
+      "d",
+      {
+       "wait": 3
+      },
+      {
+       "input_path": "wmf_h96.wmf"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 4
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "wmf_sweep.xlsx",
+     "format": "xlsx"
+    }
+   ]
+  }
+ ]
+}

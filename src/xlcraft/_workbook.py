@@ -1,0 +1,1414 @@
+"""A workbook being edited: opening, creating, saving (private module)."""
+
+from __future__ import annotations
+
+import contextlib
+import dataclasses
+import datetime as dt
+import io
+import os
+import re
+import warnings
+from collections.abc import Callable, Sequence
+from dataclasses import dataclass
+from pathlib import Path
+from types import TracebackType
+from typing import Any, BinaryIO, Literal, Self
+
+import xlio
+import xlio.edit
+import xlrecalc
+from xlrecalc import structure
+
+from xlcraft._blank import blank_workbook
+from xlcraft._errors import EditNoticeWarning, Notice, RefusedError, UnsupportedError
+from xlcraft._frames import frame_cells, new_sheet_name
+from xlcraft._layout import Layout, sheet_format
+from xlcraft._refs import MAX_COLUMN, MAX_ROW, PlatformName, address, cell_position
+from xlcraft._sheet import Sheet
+from xlcraft._structure import _PIVOT_CACHE, Box, Lines, Paste, Plan, _mentions, shape_block
+from xlcraft._styles import SheetState, file_spelling
+
+__all__ = ["Recalculate", "SaveReport", "Workbook", "new", "open"]
+
+_WORKSHEET_TYPE = "application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"
+_WORKSHEET_REL = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet"
+
+
+# Parts a sheet's copy gets its own copy of: name pattern, content type (None: by extension).
+_COPIED_PARTS = {
+    "printerSettings": ("xl/printerSettings/printerSettings{}.{}", None),
+    "comments": (
+        "xl/comments{}.{}",
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.comments+xml",
+    ),
+    "vmlDrawing": ("xl/drawings/vmlDrawing{}.{}", None),
+}
+_PLACEHOLDER_BOX = xlio.edit.NoteBox((1, 15, 0, 2, 3, 31, 4, 1), 59.25, 1.5, 108, 59.25)
+
+
+def _kind_of(rel_type: str) -> str:
+    return rel_type.rsplit("/", 1)[-1]
+
+
+Recalculate = Literal["excel", "full", "off"]
+"""How formulas are recomputed when saving: ``"excel"`` what Excel would recompute after the
+same edits, ``"full"`` every formula (Excel's Calculate Full), ``"off"`` none."""
+
+OnNotice = Callable[[Notice], object] | Literal["ignore"] | None
+IfSheetExists = Literal["error", "new", "replace", "overlay"]
+_RECALCULATE = ("excel", "full", "off")
+
+
+@dataclass(frozen=True, slots=True)
+class SaveReport:
+    """What :meth:`Workbook.save` wrote and did."""
+
+    path: Path
+    """The file written."""
+    notices: tuple[Notice, ...]
+    """What the edits and the save did differently from Excel, or left for Excel to do."""
+    recalculation: xlrecalc.Report | None
+    """What the recalculation could not compute; ``None`` with ``recalculate="off"``."""
+
+
+def _io_limits(limits: xlrecalc.ReadLimits | None) -> xlio.ReadLimits | None:
+    """The limits for reading, from the fields xlrecalc's limits share with xlio's."""
+    if limits is None:
+        return None
+    names = {f.name for f in dataclasses.fields(xlio.ReadLimits)}
+    shared = {
+        f.name: getattr(limits, f.name) for f in dataclasses.fields(limits) if f.name in names
+    }
+    return xlio.ReadLimits(**shared)
+
+
+class Workbook:
+    """A workbook being edited. Use :func:`xlcraft.open` or :func:`xlcraft.new` to get one.
+
+    Edits are made in memory, each in full or not at all, and reads see them; nothing is written
+    until :meth:`save`, which writes the whole result at once. Leaving a ``with`` block closes
+    the workbook without saving.
+
+    This is not :class:`xlrecalc.Workbook`, the formula engine's workbook, which computes values;
+    this one edits a file as Excel would, and uses that engine to recompute what an edit changes.
+    One workbook is used from one thread at a time.
+    """
+
+    def __init__(
+        self,
+        package: xlio.edit.Package | None = None,
+        source: str | os.PathLike[str] | BinaryIO | None = None,
+        *,
+        platform: PlatformName = None,
+        limits: xlrecalc.ReadLimits | None = None,
+        on_notice: OnNotice = None,
+        closing: contextlib.ExitStack | None = None,
+        author: str = "",
+        refit_rows: bool = True,
+        refit_columns: bool = True,
+        fill_table_columns: bool = True,
+    ) -> None:
+        self.refit_rows = refit_rows
+        self.refit_columns = refit_columns
+        self.fill_table_columns = fill_table_columns
+        self._units: Layout | None = None
+        self._closing = closing
+        self._author = author
+        self._package = package
+        self._source = source
+        self._platform = platform
+        self._limits = limits
+        self._on_notice = on_notice
+        self._notices: list[Notice] = []
+        self._sheets: dict[str, Sheet] = {}
+        self._date1904: bool | None = None
+        self._number_formats: dict[int, tuple[int | str, bool]] | None = None
+        self._snapshot: tuple[xlrecalc.Workbook, bytes] | None = None
+        self._tables: list[tuple[str, bytes]] | None = None
+
+    # Internals the sheets use ----------------------------------------------------------------
+
+    @property
+    def _pkg(self) -> xlio.edit.Package:
+        """The package being edited."""
+        if self._package is None:
+            raise ValueError("the workbook is closed")
+        return self._package
+
+    @property
+    def date1904(self) -> bool:
+        """Whether the workbook counts dates from 1904."""
+        if self._date1904 is None:
+            with self._pkg.workbook() as book:
+                self._date1904 = bool(book.properties.date1904)
+        return self._date1904
+
+    def _edited(self) -> None:
+        """Note that an edit was made: the next read takes a new snapshot."""
+        self._snapshot = None
+
+    def _engine_snapshot(self) -> tuple[xlrecalc.Workbook, bytes]:
+        """The formula engine over the edited workbook, and the edited package's bytes.
+
+        Taken at the first read after an edit and kept until the next edit; the engine computes
+        what a read needs, as :meth:`save` would.
+        """
+        if self._snapshot is None:
+            engine, buffer = self._engine("excel")
+            self._snapshot = (engine, buffer.getvalue())
+        return self._snapshot
+
+    @property
+    def platform(self) -> PlatformName:
+        """Which Excel the workbook's edits and reads follow."""
+        return self._platform
+
+    def _format_info(self) -> dict[int, tuple[int | str, bool]]:
+        """Each cell format's number format (a built-in id or a code) and quote prefix."""
+        if self._number_formats is None:
+            with self._pkg.workbook() as book:
+                self._number_formats = {
+                    i: (f.number_format or f.number_format_id, f.quote_prefix)
+                    for i, f in enumerate(book.styles.cell_formats)
+                }
+        return self._number_formats
+
+    def _number_format_of(self, style: int) -> int | str:
+        """Cell format ``style``'s number format: a built-in format's id, or a code."""
+        return self._format_info().get(style, (0, False))[0]
+
+    def _quote_prefix_of(self, style: int) -> bool:
+        """Whether cell format ``style`` marks its text as entered after an apostrophe."""
+        return self._format_info().get(style, (0, False))[1]
+
+    def _is_general(self, style: int) -> bool:
+        """Whether cell format ``style`` has the General number format."""
+        code = self._number_format_of(style)
+        return code == 0 or (isinstance(code, str) and code.strip().lower() == "general")
+
+    def _note_format(
+        self,
+        style: int,
+        base: int,
+        number_format: str | int | None,
+        quote_prefix: bool | None = None,
+    ) -> None:
+        """Record cell format ``style``, made from ``base`` with the changes given."""
+        info = self._format_info()
+        code, prefix = info.get(base, (0, False))
+        info[style] = (
+            code if number_format is None else number_format,
+            prefix if quote_prefix is None else quote_prefix,
+        )
+
+    def _layout_units(self) -> Layout:
+        """A layout of the first sheet, for its Normal font's units (read once)."""
+        if self._units is None:
+            buffer = io.BytesIO()
+            self._pkg.save_to(buffer)
+            name = self._pkg.sheet_names[0]
+            self._units = Layout(buffer.getvalue(), name, self._platform)
+        return self._units
+
+    def _notice(self, notice: Notice) -> None:
+        """Report ``notice`` as the workbook was asked to."""
+        if self._on_notice == "ignore":
+            return
+        if self._on_notice is not None:
+            self._on_notice(notice)
+            return
+        self._notices.append(notice)
+
+    # Sheets ----------------------------------------------------------------------------------
+
+    @property
+    def sheets(self) -> tuple[Sheet, ...]:
+        """The sheets that hold cells, in tab order."""
+        return tuple(self[name] for name in self._pkg.sheet_names)
+
+    def __getitem__(self, name: str) -> Sheet:
+        """The sheet named ``name`` (in any case, as Excel matches names).
+
+        Raises:
+            KeyError: No sheet has that name.
+        """
+        for actual in self._pkg.sheet_names:
+            if actual.casefold() == name.casefold():
+                if actual not in self._sheets:
+                    self._sheets[actual] = Sheet(self, actual)
+                return self._sheets[actual]
+        raise KeyError(name)
+
+    def create_sheet(
+        self,
+        name: str | None = None,
+        *,
+        before: str | None = None,
+        after: str | None = None,
+        activate: bool = True,
+    ) -> Sheet:
+        """Add a sheet, as Excel's New Sheet button (+) does, and return it.
+
+        By default the sheet goes after the active one, as the + button puts it (xlio places a
+        sheet given no place before the active one, as Excel's object model does), and takes
+        Excel's name: the first ``SheetN`` no sheet has. It becomes the active sheet, alone in
+        the selection, as in Excel, unless ``activate`` is false. Its defaults (row height,
+        descent, base width) are Excel's for the workbook's Normal font on its platform.
+
+        Raises:
+            KeyError: ``before`` or ``after`` names no sheet.
+            ValueError: A name Excel refuses (empty, past 31 characters, holding a bracket, a
+                colon, an asterisk, a question mark or a slash, starting or ending with an
+                apostrophe, ``History``), one a sheet has in any case, or both ``before`` and
+                ``after``.
+        """
+        position = self._place(None, before, after)
+        sheet = self._pkg.book.create_sheet(
+            name,
+            position=position,
+            sheet_format=sheet_format(self._layout_units().normal, self._platform),
+        )
+        if activate:
+            self._pkg.book.set_active_sheet(sheet.name)
+        self._edited()
+        return self[sheet.name]
+
+    def _tabs(self) -> tuple[list[str], str, dict[str, str]]:
+        """Every sheet's name in tab order, the active sheet's, and each one's state."""
+        with self._pkg.workbook() as book:
+            names = [s.name for s in book.sheets]
+            states = {s.name: str(s.state) for s in book.sheets}
+            views = book.views
+            active = views[0].active_tab if views else 0
+        return names, names[min(active, len(names) - 1)], states
+
+    def _place(self, moving: str | None, before: str | None, after: str | None) -> int:
+        """The position (as xlio counts it) for a sheet put before or after another."""
+        if before is not None and after is not None:
+            raise ValueError("give before or after, not both")
+        names, active, _ = self._tabs()
+        if moving is not None:
+            names.remove(moving)
+        anchor = before if before is not None else after
+        if anchor is None:
+            if moving is not None:
+                raise ValueError("give before or after")
+            return names.index(active) + 1  # after the active sheet, as the + button does
+        found = next((n for n in names if n.casefold() == anchor.casefold()), None)
+        if found is None:
+            raise KeyError(anchor)
+        return names.index(found) + (1 if after is not None else 0)
+
+    # Structural edits ------------------------------------------------------------------------
+
+    def _rebase(self) -> bytes:
+        """Write every pending change into the parts: the package re-read from its own bytes.
+
+        A structural edit works on whole parts, so the sheets' pending cell changes and the
+        refits Excel would already have made go in first.
+        """
+        for sheet in self._sheets.values():
+            sheet._refit()
+        buffer = io.BytesIO()
+        self._pkg.save_to(buffer)
+        return self._reopen(buffer.getvalue())
+
+    def _reopen(self, data: bytes) -> bytes:
+        """Edit the package ``data`` from now on (xlio reads the sheets' list on opening)."""
+        if self._closing is None:
+            self._closing = contextlib.ExitStack()
+        self._package = self._closing.enter_context(
+            xlio.edit.open(io.BytesIO(data), limits=_io_limits(self._limits))
+        )
+        self._units = None
+        self._tables = None
+        return data
+
+    def _table_parts(self) -> list[tuple[str, bytes]]:
+        """Every table part of the workbook with its sheet's name, read once per package."""
+        if self._tables is None:
+            package = self._pkg
+            self._tables = [
+                (name, package.read(target))
+                for name in package.sheet_names
+                for _, kind, target, external in package.relationships(package.sheet(name).part)
+                if not external and kind.endswith("/table") and package.exists(target)
+            ]
+        return self._tables
+
+    def _formula_cells(
+        self, data: bytes
+    ) -> dict[str, dict[tuple[int, int], tuple[str | None, int | None]]]:
+        """Each sheet's formula cells: text (``None``: a shared formula's dependent), group."""
+        out: dict[str, dict[tuple[int, int], tuple[str | None, int | None]]] = {}
+        with xlio.open(io.BytesIO(data), limits=_io_limits(self._limits)) as book:
+            for sheet in book.sheets:
+                if sheet.kind != "worksheet":
+                    continue
+                out[sheet.name] = {
+                    (f.row, f.column): (f.formula.text, f.formula.si) for f in sheet.formulas()
+                }
+        return out
+
+    def _structural(
+        self,
+        edit: Any,
+        *,
+        sheet: str | None,
+        lines: Lines | None = None,
+        renamed: tuple[str, str] | None = None,
+        deleted: str | None = None,
+    ) -> None:
+        """Make a structural edit on every part it changes, then on xlcraft's own state.
+
+        Refusals (Excel's, and the parts xlcraft cannot move yet) come before any change.
+        """
+        data = self._rebase()
+        plan = Plan(self._pkg, data)
+        if lines is not None and sheet is not None:
+            plan.check_lines(sheet, edit)
+        named = renamed[0] if renamed else deleted
+        if named is not None:
+            plan.check_naming(named, "renaming it" if renamed else "deleting it")
+        gone = plan.deleted_parts(deleted) if deleted is not None else []
+        made, cells, tables = plan.made(edit, sheet or deleted, deleting=deleted is not None)
+        before = self._formula_cells(data)
+        plan.apply(
+            made, cells, tables, edited=sheet, deleted=deleted, made_lines=lines is not None,
+            platform=self._platform,
+        )  # fmt: skip
+        if deleted is not None:
+            self._pkg.remove(plan.sheets[deleted])
+            for part in gone:
+                if self._pkg.exists(part):
+                    self._pkg.remove(part)
+        inserted = lines is not None and lines.whole and lines.rows and lines.count > 0
+        if inserted and sheet is not None and lines is not None and lines.at > 1:
+            # inserted rows take the formats of the row above's cells (their custom height is
+            # edit_sheet's); a merge they extend holds a cell in each of them, with its first
+            # cell's format (capture structure_notes)
+            layout = Layout(data, sheet, self._platform)
+            last = lines.at + lines.count - 1
+            writer = self._pkg.sheet(sheet)
+            styles = _row_styles(data, sheet, lines.at - 1, self._limits)
+            for column, style in styles.items():
+                for row in range(lines.at, last + 1):
+                    writer.set_style(row, column, style)
+            for r1, c1, r2, c2 in layout.merges:
+                if r1 < lines.at <= r2:
+                    first = _row_styles(data, sheet, r1, self._limits, every=True).get(c1, 0)
+                    for column in range(c1, c2 + 1):
+                        for row in range(lines.at, last + 1):
+                            writer.set(row, column, None, style=first)
+        if self._pkg.exists("xl/calcChain.xml"):
+            self._pkg.remove("xl/calcChain.xml")  # its cells have moved
+        buffer = io.BytesIO()
+        self._pkg.save_to(buffer)
+        after = self._formula_cells(self._reopen(buffer.getvalue()))
+        self._after_structural(
+            made, before, after, sheet=sheet, lines=lines, renamed=renamed, deleted=deleted
+        )
+
+    def _table_edit(self, edit: Any, sheet: str, table: str) -> None:
+        """Convert or rename a table, or rename one of its columns, on every part it changes.
+
+        Excel's refusals and the parts xlcraft does not rewrite for a table (a pivot cache, a
+        slicer, a query table that names it) come before any change; then every sheet's
+        formulas, every table part's column and total formulas, and the defined names follow
+        (xlrecalc's table edits, capture ``structure_table_names`` there, both platforms).
+        """
+        data = self._rebase()
+        plan = Plan(self._pkg, data)
+        part = plan.sheets[sheet]
+        tables = {name: plan.tables(name) for name in plan.sheets}
+        names = [
+            m.decode() for parts in tables.values() for _, xml in parts
+            for m in _TABLE_NAME.findall(xml)
+        ]  # fmt: skip
+        reason = structure.refusal(
+            edit, self._pkg.read(part), [d for _, d in tables[sheet]], plan.pivots(sheet),
+            workbook=self._pkg.read(self._pkg.workbook_part), table_names=names,
+        )  # fmt: skip
+        if reason is not None:
+            raise RefusedError(reason.code, f"Excel makes no such edit: {reason}", sheet=sheet)
+        plan.check_naming(table, "the table's edit")
+        for name in plan.names:
+            if _PIVOT_CACHE.fullmatch(name) and _mentions(self._pkg.read(name), table):
+                raise plan.unsupported(
+                    "structure.pivotCacheDefinition", sheet, f"the table's edit would change {name}"
+                )
+        made, cells = structure.effective_edit(edit, [d for _, d in tables[sheet]])
+        moved = [
+            (target, xml, structure.edit_table(xml, made))
+            for parts in tables.values() for target, xml in parts
+        ]  # fmt: skip
+        before = self._formula_cells(data)
+        plan.apply(made, cells, moved, edited=sheet, platform=self._platform)
+        buffer = io.BytesIO()
+        self._pkg.save_to(buffer)
+        after = self._formula_cells(self._reopen(buffer.getvalue()))
+        self._after_structural(
+            made, before, after, sheet=sheet, lines=None, renamed=None, deleted=None
+        )
+        held = self._sheets.get(sheet)
+        if held is not None:
+            held.edited.update(_cell_places(cells))
+
+    def _paste(self, kind: str, sheet: str, box: Box, to_sheet: str, target: Box) -> None:
+        """Copy (``kind`` ``"copy"``) or move the cells of ``box`` onto ``target``, as Excel pastes.
+
+        ``target`` is the destination as selected (merges it touches included): a whole multiple
+        of the block's size is filled with it, any other size takes it once at its top-left
+        (captures ``copy_accept``, both platforms, both routes).
+        """
+        rows, columns = box[2] - box[0] + 1, box[3] - box[1] + 1
+        down, across = target[2] - target[0] + 1, target[3] - target[1] + 1
+        repeat = (1, 1)
+        if kind == "copy" and down % rows == 0 and across % columns == 0:
+            repeat = (down // rows, across // columns)
+        to = (target[0], target[1])
+        tiles = [
+            (to[0] + i * rows, to[1] + j * columns,
+             to[0] + (i + 1) * rows - 1, to[1] + (j + 1) * columns - 1)
+            for i in range(repeat[0]) for j in range(repeat[1])
+        ]  # fmt: skip
+        data = self._rebase()
+        plan = Plan(self._pkg, data)
+        if to[0] + rows - 1 > MAX_ROW or to[1] + columns - 1 > MAX_COLUMN:
+            raise RefusedError(
+                "range.off_grid", "Excel makes no such edit: the cells pasted run past the grid",
+                sheet=sheet,
+            )  # fmt: skip
+        other = {} if to_sheet == sheet else {"to_sheet": to_sheet}
+        if kind == "copy":
+            edit = structure.Edit.copy_range(sheet, box, to, repeat=repeat, **other)
+        else:
+            edit = structure.Edit.move_range(sheet, box, to, **other)
+        paste = Paste(plan, kind, sheet, box, to_sheet, tiles)
+        paste.check(edit)
+        if paste.notes_needed():
+            # the other sheet gets its notes parts as xlio writes them, through a placeholder
+            # on the target's first cell, which the paste writes over
+            self._pkg.sheet(to_sheet).set_note(*to, "", box=_PLACEHOLDER_BOX)
+            rebased = self._rebase()  # a new package: read it after
+            plan = Plan(self._pkg, rebased)
+            paste = Paste(plan, kind, sheet, box, to_sheet, tiles)
+        whole_rows = (box[1], box[3]) == (1, MAX_COLUMN)
+        whole_columns = (box[0], box[2]) == (1, MAX_ROW)
+        layout = Layout(data, sheet, self._platform) if whole_rows or whole_columns else None
+        if kind == "move" and layout is not None:
+            sized = layout.rows if whole_rows else layout.columns
+            lines = range(box[0], box[2] + 1) if whole_rows else range(box[1], box[3] + 1)
+            if any(n in sized for n in lines):
+                raise UnsupportedError(
+                    "copy.line_sizes",
+                    "whole rows or columns moved with their own sizes, which xlcraft does not "
+                    "move yet: nothing was changed",
+                    sheet=sheet,
+                )  # fmt: skip
+        made, cells = structure.effective_edit(edit, [d for _, d in plan.tables(sheet)])
+        paste.apply(made, cells)
+        if kind == "copy" and layout is not None:
+            self._copy_sizes(layout, box, tiles, to_sheet, whole_rows)
+        if self._pkg.exists("xl/calcChain.xml"):
+            self._pkg.remove("xl/calcChain.xml")  # its cells have moved
+        buffer = io.BytesIO()
+        self._pkg.save_to(buffer)
+        after = self._formula_cells(self._reopen(buffer.getvalue()))
+        for name, held in self._sheets.items():
+            held._after_paste(made, kind, box, sheet, to_sheet, tiles, here=name)
+        for name, cells_of in after.items():
+            # cells written or moved: any formula may read them (a whole column, a name)
+            self[name].edited.update(cells_of)
+        self._number_formats = None
+        self._edited()
+
+    def _copy_sizes(
+        self, layout: Layout, box: Box, tiles: list[Box], to_sheet: str, rows: bool
+    ) -> None:
+        """Whole rows or columns copied take the source's sizes set by hand.
+
+        Capture ``copy_accept``: row 3's height and column C's width, both platforms.
+        """
+        writer = self._pkg.sheet(to_sheet)
+        first = box[0] if rows else box[1]
+        for tile in tiles:
+            start = tile[0] if rows else tile[1]
+            if rows:
+                for n, row in layout.rows.items():
+                    if box[0] <= n <= box[2] and row.custom_height and row.height is not None:
+                        height = xlio.edit.RowChange(height=row.height, custom_height=True)
+                        writer.set_rows(start + n - first, start + n - first, height)
+            else:
+                for n, column in layout.columns.items():
+                    if box[1] <= n <= box[3] and column.custom and column.file_width is not None:
+                        change = xlio.edit.ColumnChange(
+                            width=column.file_width, custom_width=True, best_fit=column.best_fit
+                        )
+                        writer.set_columns(start + n - first, start + n - first, change)
+
+    def _after_structural(
+        self,
+        made: Any,
+        before: dict[str, dict[tuple[int, int], tuple[str | None, int | None]]],
+        after: dict[str, dict[tuple[int, int], tuple[str | None, int | None]]],
+        *,
+        sheet: str | None,
+        lines: Lines | None,
+        renamed: tuple[str, str] | None,
+        deleted: str | None,
+    ) -> None:
+        """Bring xlcraft's own state up to the edit: sheets renamed or gone, places moved.
+
+        Formula cells to recompute: after rows, columns or cells moved or a sheet deleted, every
+        one; after a rename, each one whose text changed.
+        """
+        if renamed is not None:
+            old, new = renamed
+            moving = self._sheets.pop(old, None)
+            if moving is not None:
+                moving._name = new
+                self._sheets[new] = moving
+        if deleted is not None:
+            gone_sheet = self._sheets.pop(deleted, None)
+            if gone_sheet is not None:
+                gone_sheet._deleted = True
+        for name, held in self._sheets.items():
+            held._after_structural(made, lines if name == sheet else None)
+        everything = lines is not None or deleted is not None
+        for name, cells in after.items():
+            held = self[name]
+            if everything:
+                # cells moved or deleted: any formula may read them (a whole column, a name)
+                held.edited.update(cells)
+                continue
+            old_name = renamed[0] if renamed is not None and name == renamed[1] else name
+            old_cells = before.get(old_name, {})
+            changed_groups = {
+                group for at, (text, group) in cells.items()
+                if group is not None and text is not None and old_cells.get(at) != (text, group)
+            }  # fmt: skip
+            for at, (text, group) in cells.items():
+                if old_cells.get(at) != (text, group) or group in changed_groups:
+                    held.edited.add(at)
+        self._number_formats = None
+        self._edited()
+
+    def _rename(self, name: str, new_name: str) -> None:
+        actual = self[name].name
+        names, _, _ = self._tabs()
+        _check_sheet_name(new_name, [n for n in names if n != actual])
+        if new_name == actual:
+            return
+        edit = structure.Edit.rename_sheet(actual, new_name)
+        self._structural(edit, sheet=None, renamed=(actual, new_name))
+
+    def _delete(self, name: str) -> None:
+        actual = self[name].name
+        names, active, states = self._tabs()
+        if states[actual] == "visible" and not any(
+            v == "visible" for n, v in states.items() if n != actual
+        ):
+            raise RefusedError(
+                "sheets.last_visible",
+                f"{actual!r} is the last visible sheet, which Excel does not delete",
+                sheet=actual,
+            )
+        edit = structure.Edit.delete_sheet(actual, names)
+        self._structural(edit, sheet=None, deleted=actual)
+        if actual == active:
+            place = names.index(actual)
+            later = [n for n in names[place + 1 :] if states[n] == "visible"]
+            earlier = [n for n in reversed(names[:place]) if states[n] == "visible"]
+            self._pkg.book.set_active_sheet((later or earlier)[0])
+            self._edited()
+
+    # Tables ----------------------------------------------------------------------------------
+
+    def _table_sheet(self, table_name: str) -> Sheet:
+        """The sheet holding the table ``table_name`` (in any case: names are the workbook's)."""
+        self._rebase()
+        wanted = str(table_name).casefold()
+        with self._pkg.workbook() as book:
+            for sheet in book.sheets:
+                if sheet.kind == "worksheet" and any(
+                    t.name.casefold() == wanted for t in sheet.tables
+                ):
+                    return self[sheet.name]
+        raise ValueError(f"no table {table_name!r} in the workbook")
+
+    def convert_to_range(self, table_name: str) -> None:
+        """Turn a table back into plain cells, as Convert to Range does; the cells stay.
+
+        Route: Table Design > Convert to Range (Windows), the list object's ``convert to range``
+        (Mac), capture ``table_accept``. The table goes; its cells keep their values and take
+        the table style's look into their own formats, beneath what they set themselves, as
+        Excel writes it (xlio's ``Table.cell_formats`` and ``Styles.table_format``, capture
+        ``table_convert`` there, both platforms).
+
+        Every formula naming the table (on any sheet, in its own cells, in another table's
+        column or total formulas and in defined names) names the cells instead, as Excel
+        rewrites them: the sheet named and every part absolute, a this-row reference the
+        formula's own row (``S!$C3``) (xlrecalc's ``Edit.convert_to_range``, capture
+        ``structure_table_names`` there, both platforms). Text naming it
+        (``INDIRECT("Tb[Amount]")``) stays.
+
+        Raises:
+            ValueError: No table of that name (in any case) in the workbook.
+            UnsupportedError: ``table.convert``: a table of another kind (a query table, an XML
+                map's) or with formats of its own (``dxfId``); ``structure.*``: a part xlcraft
+                does not rewrite names the table (a pivot cache, a slicer, a query): nothing
+                is changed.
+        """
+        self._table_sheet(table_name)._convert_to_range(table_name)
+
+    def rename_table(self, table_name: str, new_name: str) -> None:
+        """Rename a table, as Table Design's Table Name box does.
+
+        Every structured reference to it, on every sheet, in every table's column and total
+        formulas and in defined names, names it ``new_name``; text naming it stays (xlrecalc's
+        ``Edit.rename_table``, capture ``structure_table_names`` there, both platforms).
+
+        Raises:
+            ValueError: No table of that name in the workbook, or an empty new name.
+            RefusedError: ``table.name_invalid``: a name Excel does not take (a cell's
+                reference, a space, a leading digit, past 255 characters);
+                ``table.name_taken``: another table or a defined name has it, ignoring case
+                (a rename changing only the case included, which Excel does not make).
+        """
+        self._table_sheet(table_name)._rename_table(table_name, new_name)
+
+    def rename_table_column(self, table_name: str, column: str, new_name: str) -> None:
+        """Rename a table's column, as typing its name into the header cell does.
+
+        The header cell holds ``new_name`` and every structured reference to the column follows,
+        escaped as needed, the table's own column and total formulas included (xlrecalc's
+        ``Edit.rename_table_column``, capture ``structure_table_names`` there, both platforms).
+
+        Raises:
+            ValueError: No table of that name in the workbook, or no such column in it.
+            RefusedError: ``table.column_taken``: another column has the name, ignoring case
+                (Excel would keep it and rename the other); ``table.column_empty``: an empty
+                name (Excel would name the column ``Column1``).
+        """
+        self._table_sheet(table_name)._rename_table_column(table_name, column, new_name)
+
+    def rename_sheet(self, old: str, new: str) -> None:
+        r"""Rename a sheet, as Excel does; every reference to it follows.
+
+        Route: the tab's Rename (Format > Sheet > Rename) and the object model's
+        ``Worksheet.Name`` give the same results (capture ``structure_ui``, both platforms) but
+        where xlcraft departs from the menu route: the rename box takes 31 characters, silently
+        dropping the 32nd typed, and on Windows it also drops the characters a name cannot hold
+        (``a:b`` becomes ``ab``) and a leading ``'``, where the Mac's box refuses the name.
+        xlcraft refuses such a name, as the object model does, so that the name given is never
+        changed without a word.
+
+        Formulas on every sheet, defined names, conditional formats and data validation that
+        name the sheet are rewritten with the new name, quoted where it needs quotes. A change
+        of case only is a rename too.
+
+        Raises:
+            KeyError: No sheet ``old`` (sheet names match without regard to case).
+            RefusedError: A name Excel refuses (``sheets.name_invalid``: empty, longer than 31
+                characters, holding one of ``: \ / ? * [ ]``, starting or ending with ``'``,
+                or ``History`` in any case), or one another sheet has in any case
+                (``sheets.name_taken``).
+            UnsupportedError: A part naming the sheet that xlcraft does not rewrite yet (a
+                slicer, a query table, ...): nothing is changed.
+        """
+        self._rename(old, new)
+
+    def delete_sheet(self, name: str) -> None:
+        """Delete a sheet, as Excel does; references to it become ``#REF!``.
+
+        Route: Edit > Sheet > Delete Sheet (confirmed) and the object model's
+        ``Worksheet.Delete`` give the same results (capture ``structure_ui``, both platforms).
+
+        Its defined names go with it but for those Excel keeps as the workbook's; the parts
+        only it used (its tables, notes, drawings) go too. If it was the active sheet, the next
+        visible sheet after it becomes active, or the last visible one before it, as in Excel.
+
+        Raises:
+            KeyError: No such sheet.
+            RefusedError: It is the last visible sheet (``sheets.last_visible``).
+            UnsupportedError: A part naming the sheet that xlcraft does not rewrite yet: nothing
+                is changed.
+        """
+        self._delete(name)
+
+    def copy_sheet(
+        self,
+        name: str,
+        *,
+        before: str | None = None,
+        after: str | None = None,
+        activate: bool = True,
+    ) -> Sheet:
+        """Copy a sheet before or after another, as Excel copies it, and return the copy.
+
+        As the object model's ``Worksheet.Copy`` with ``Before`` or ``After`` makes it (capture
+        ``copy_accept``, both platforms); Move or Copy with Create a copy makes the same copy.
+        One of ``before`` and ``after`` is required: with neither, Excel's object model copies
+        the sheet into a new workbook, which xlcraft does not make.
+
+        The copy is named as Excel names it, the name then `` (2)`` (or the next free number),
+        and becomes the active sheet unless ``activate`` is false. Its cells, formats, merges,
+        notes, conditional formats, validation and layout are the sheet's; its formulas that
+        name the sheet read the copy; its own defined names, and the workbook's names that read
+        the sheet, are copied for it, each reading the copy. Nothing else changes.
+
+        Raises:
+            KeyError: No such sheet, or no sheet ``before`` or ``after``.
+            ValueError: Neither or both of ``before`` and ``after``.
+            UnsupportedError: The sheet holds a part xlcraft does not copy yet (``copy.table``,
+                ``copy.pivot_table``, ``copy.drawing``, ``copy.threaded_comments``), or its
+                copy's name would need shortening (``copy.sheet_name``): nothing is changed.
+        """
+        actual = self[name].name
+        names, _, _ = self._tabs()
+        if before is None and after is None:
+            raise ValueError("give before or after: the sheet's place among the tabs")
+        position = self._place(None, before, after)
+        new = self._copy_name(actual, names)
+        data = self._rebase()
+        plan = Plan(self._pkg, data)
+        part = plan.sheets[actual]
+        probe = structure.Edit.copy_sheet(actual, new, [*names, new])
+        threads = [
+            self._pkg.read(t) for _, k, t, ext in plan.rels(part)
+            if not ext and _kind_of(k) == "threadedComment"
+        ]  # fmt: skip
+        reason = structure.refusal(
+            probe, self._pkg.read(part), [d for _, d in plan.tables(actual)],
+            plan.pivots(actual), threaded_comments=threads[0] if threads else None,
+        )  # fmt: skip
+        if reason is not None:
+            raise UnsupportedError(
+                reason.code, f"{reason}, which xlcraft does not copy yet: nothing was changed",
+                sheet=actual,
+            )  # fmt: skip
+        copied: list[tuple[str, str, str, bool]] = []
+        for rid, kind, target, external in plan.rels(part):
+            k = _kind_of(kind)
+            if external or k in ("printerSettings", "image", "comments", "vmlDrawing"):
+                copied.append((rid, kind, target, external))
+                continue
+            code = {"threadedComment": "threaded_comments"}.get(k, k)
+            raise UnsupportedError(
+                f"copy.{code}", f"the sheet holds {target}, which xlcraft does not copy yet: "
+                "nothing was changed", sheet=actual,
+            )  # fmt: skip
+        order = [*names[:position], new, *names[position:]]
+        made = structure.Edit.copy_sheet(actual, new, order)
+        # The copy's part: the source's XML given for the copy's name, its formulas reading the
+        # copy, its ignored errors dropped, as Excel's copy writes it (xlrecalc's call order).
+        xml = structure.edit_sheet(self._pkg.read(part), made, sheet=new, edited=False)
+        xml = re.sub(rb'\stabSelected="(?:1|true)"', b"", xml)
+        target_part = self._pkg.free_name("xl/worksheets/sheet{}.xml")
+        self._pkg.add(target_part, b"", _WORKSHEET_TYPE)
+        ids = {}
+        for rid, kind, target, external in copied:
+            k = _kind_of(kind)
+            if not external and k in _COPIED_PARTS:
+                pattern, content_type = _COPIED_PARTS[k]
+                extension = target.rpartition(".")[2]
+                own = self._pkg.free_name(pattern.format("{}", extension))
+                data_of = self._pkg.read(target)
+                if k == "vmlDrawing":
+                    data_of = self._fresh_shape_ids(data_of, plan.names)
+                self._pkg.add(own, data_of, content_type)
+                target = own
+            ids[rid] = self._pkg.relate(target_part, target, kind, external=external)
+        xml = re.sub(
+            rb'(\br:id=")([^"]+)(")',
+            lambda m: (
+                m.group(1) + ids.get(m.group(2).decode(), m.group(2).decode()).encode() + m.group(3)
+            ),
+            xml,
+        )
+        self._pkg.set(target_part, xml)
+        workbook_rel = self._pkg.relate(self._pkg.workbook_part, target_part, _WORKSHEET_REL)
+        book = self._pkg.read(self._pkg.workbook_part)
+        self._pkg.set(
+            self._pkg.workbook_part,
+            structure.edit_workbook(book, made, relationship=workbook_rel),
+        )
+        buffer = io.BytesIO()
+        self._pkg.save_to(buffer)
+        self._reopen(buffer.getvalue())
+        if activate:
+            self._pkg.book.set_active_sheet(new)
+        copy = self[new]
+        copy.edited.update(self._formula_cells(buffer.getvalue()).get(new, {}))
+        self._number_formats = None
+        self._edited()
+        return copy
+
+    def _fresh_shape_ids(self, vml: bytes, names: list[str]) -> bytes:
+        """A copied notes drawing with its shapes in a block of ids no other drawing uses."""
+        block = 1 + max(
+            (shape_block(self._pkg.read(n)) for n in names if n.endswith(".vml")), default=0
+        )
+        old = [int(n) for n in re.findall(rb"_x0000_s(\d+)", vml)]
+        start = min(old, default=1025) // 1024 * 1024
+        vml = re.sub(
+            rb"_x0000_s(\d+)",
+            lambda m: b"_x0000_s%d" % (int(m.group(1)) - start + block * 1024),
+            vml,
+        )
+        return re.sub(rb'(<o:idmap\b[^>]*\bdata=")[^"]*"', rb'\g<1>%d"' % block, vml)
+
+    @staticmethod
+    def _copy_name(name: str, names: list[str]) -> str:
+        """The copy's name as Excel gives it: ``Data (2)``, or the next number free."""
+        taken = {n.casefold() for n in names}
+        n = 2
+        while f"{name} ({n})".casefold() in taken:
+            n += 1
+        new = f"{name} ({n})"
+        if len(new) > 31:
+            raise UnsupportedError(
+                "copy.sheet_name",
+                f"the copy of {name!r} would be named {new!r}, past 31 characters, which Excel "
+                "shortens in a way xlcraft does not reproduce yet: nothing was changed",
+                sheet=name,
+            )
+        return new
+
+    def move_sheet(
+        self,
+        name: str,
+        *,
+        before: str | None = None,
+        after: str | None = None,
+        activate: bool = True,
+    ) -> None:
+        """Move a sheet among the tabs, before or after another.
+
+        Route: the object model's ``Worksheet.Move``; dragging a tab and the Move or Copy
+        dialog are not captured apart.
+
+        It becomes the active one, as in Excel, unless ``activate`` is false.
+
+        Raises:
+            KeyError: A sheet the workbook lacks.
+            ValueError: Neither or both of ``before`` and ``after``.
+        """
+        actual = self[name].name
+        self._pkg.book.move_sheet(actual, self._place(actual, before, after))
+        if activate:
+            self._pkg.book.set_active_sheet(actual)
+        self._edited()
+
+    def set_sheet_visibility(self, name: str, visibility: SheetState) -> None:
+        """Show or hide a sheet: ``"visible"``, ``"hidden"`` or ``"very_hidden"``.
+
+        Route: the object model's ``Worksheet.Visible``; Format > Sheet > Hide and Unhide are
+        not captured apart.
+
+        Raises:
+            KeyError: A sheet the workbook lacks.
+            RefusedError: It would hide the last visible sheet (``sheets.last_visible``), as
+                Excel refuses to.
+            ValueError: Not one of the three.
+        """
+        actual = self[name].name
+        state = file_spelling("visibility", visibility)
+        _, _, states = self._tabs()
+        if state != "visible" and all(v != "visible" for n, v in states.items() if n != actual):
+            raise RefusedError(
+                "sheets.last_visible",
+                f"{actual!r} is the last visible sheet, which Excel does not hide",
+                sheet=actual,
+            )
+        self._pkg.book.set_sheet_state(actual, state)  # type: ignore[arg-type]
+        self._edited()
+
+    def set_active_sheet(self, name: str) -> None:
+        """Make a sheet the one Excel shows when it opens the file, alone in the selection.
+
+        Route: the object model's ``Worksheet.Activate``; a click on the tab is not captured apart.
+
+        Raises:
+            KeyError: A sheet the workbook lacks.
+            ValueError: The sheet is hidden.
+        """
+        self._pkg.book.set_active_sheet(self[name].name)
+        self._edited()
+
+    # Names -----------------------------------------------------------------------------------
+
+    def define_name(
+        self,
+        name: str,
+        refers_to: str,
+        *,
+        scope: str | None = None,
+        comment: str | None = None,
+    ) -> None:
+        """Define a name, as Excel's Name Manager does.
+
+        ``refers_to`` is as typed there (``"='Sales data'!$E$20"``); ``scope`` is a sheet's name,
+        for a name local to that sheet. A name the scope holds in another case is replaced.
+        ``comment`` is the Name Manager's Comment; ``None`` keeps the comment a name has (a new
+        name gets none), as Excel's ``Names.Add`` does.
+
+        Raises:
+            xlrecalc.FormulaError: ``refers_to`` is not a formula Excel takes.
+            KeyError: ``scope`` names no sheet.
+            ValueError: A name Excel refuses (one that reads as a cell, ``R``, ``C``, ``TRUE``,
+                one with a space).
+        """
+        if not refers_to.startswith("="):
+            raise xlrecalc.FormulaError(
+                f"{refers_to!r}: a name refers to a formula: start it with ="
+            )
+        formula = xlrecalc.file_formula(refers_to, dynamic=False)
+        sheet = None if scope is None else self[scope].name
+        self._pkg.book.set_name(name, formula, sheet=sheet, comment=comment)
+        self._edited()
+
+    def delete_name(self, name: str, *, scope: str | None = None) -> None:
+        """Delete a defined name; ``scope`` is the sheet of a local one.
+
+        Route: the object model's ``Name.Delete``; the Name Manager's Delete is not captured
+        apart.
+
+        Raises:
+            KeyError: The scope holds no such name, or ``scope`` names no sheet.
+        """
+        self._pkg.book.remove_name(name, sheet=None if scope is None else self[scope].name)
+        self._edited()
+
+    # pandas and other frames -----------------------------------------------------------------
+
+    def write_dataframe(
+        self,
+        frame: Any,
+        sheet_name: str,
+        *,
+        if_sheet_exists: IfSheetExists = "error",
+        startrow: int = 0,
+        startcol: int = 0,
+        index: bool = True,
+        header: bool = True,
+        na_rep: str = "",
+        inf_rep: str = "inf",
+        index_label: str | None = None,
+        columns: Sequence[Any] | None = None,
+    ) -> None:
+        """Write a data frame to a sheet, losing nothing else in the workbook.
+
+        The cells are laid out as ``DataFrame.to_excel`` lays them out through
+        ``ExcelWriter(mode="a", if_sheet_exists=...)`` (see :meth:`Sheet.write_dataframe`),
+        from ``startrow`` and ``startcol`` (counted from 0, as pandas counts them); ``index``,
+        ``header``, ``na_rep``, ``inf_rep``, ``index_label`` and ``columns`` are
+        :meth:`Sheet.write_dataframe`'s, as ``to_excel`` takes them. A sheet of
+        that name that does not exist is added after the last sheet, as pandas adds it, without
+        becoming the active sheet. When one exists (in any case):
+
+        - ``"error"`` (the default): :class:`ValueError`, as pandas raises.
+        - ``"new"``: a new sheet named as pandas' openpyxl engine names it (``Data1``).
+        - ``"replace"``: the sheet's cells are cleared in place, as Excel's Clear All clears
+          them (values, formats, notes and links), and the frame written there. pandas deletes
+          the sheet and adds another; xlcraft keeps it, so formulas elsewhere that name it keep
+          working, where deleting it in Excel would turn them into ``#REF!``.
+        - ``"overlay"``: the frame is written over the sheet's cells, the rest kept.
+
+        Raises:
+            ValueError: A sheet of that name exists and ``if_sheet_exists`` is ``"error"``,
+                ``if_sheet_exists`` is not one of the four, a negative start, or
+                :meth:`Sheet.write_dataframe`'s.
+            KeyError, TypeError, UnsupportedError: As :meth:`Sheet.write_dataframe`.
+        """
+        if if_sheet_exists not in ("error", "new", "replace", "overlay"):
+            raise ValueError(
+                f"{if_sheet_exists!r} is not valid for if_sheet_exists: "
+                "'error', 'new', 'replace' or 'overlay'"
+            )
+        if startrow < 0 or startcol < 0:
+            raise ValueError(f"startrow and startcol count from 0: {startrow}, {startcol}")
+        options: dict[str, Any] = {
+            "index": index, "header": header, "na_rep": na_rep, "inf_rep": inf_rep,
+            "index_label": index_label, "columns": columns,
+        }  # fmt: skip
+        height, width, _ = frame_cells(frame, **options)  # checked first
+        if startrow + height > MAX_ROW or startcol + width > MAX_COLUMN:
+            raise ValueError("the frame reaches past the sheet's last cell")
+        names = list(self._pkg.sheet_names)
+        existing = next((n for n in names if n.casefold() == sheet_name.casefold()), None)
+        if existing is None or if_sheet_exists == "new":
+            name = sheet_name if existing is None else new_sheet_name(sheet_name, names)
+            sheet = self.create_sheet(name, after=names[-1], activate=False)
+        elif if_sheet_exists == "error":
+            raise ValueError(
+                f"sheet {existing!r} already exists and if_sheet_exists is set to 'error'"
+            )
+        else:
+            sheet = self[existing]
+            if if_sheet_exists == "replace":
+                sheet.clear(f"A1:{address(MAX_ROW, MAX_COLUMN)}", "all")
+        sheet.write_dataframe(frame, address(startrow + 1, startcol + 1), **options)
+
+    # Values, notices, saving -----------------------------------------------------------------
+
+    @property
+    def notices(self) -> tuple[Notice, ...]:
+        """The notices so far, when the workbook was not opened with ``on_notice``."""
+        return tuple(self._notices)
+
+    def recalculate(self) -> xlrecalc.Report:
+        """Recompute now what :meth:`save` would recompute; returns what could not be."""
+        engine, _ = self._engine("excel")
+        engine.cached_updates()
+        return engine.recalculate()
+
+    def _engine(self, recalculate: Recalculate) -> tuple[xlrecalc.Workbook, io.BytesIO]:
+        """The formula engine over the edited package, and the package it read.
+
+        The engine is told which cells the edits changed.
+        """
+        buffer = io.BytesIO()
+        self._pkg.save_to(buffer)
+        buffer.seek(0)
+        engine = xlrecalc.load(
+            buffer,
+            limits=self._limits,
+            recalc_on_load="full" if recalculate == "full" else "excel",
+            platform=self._platform,
+        )
+        changed = [
+            f"{_quoted(sheet.name)}!{address(row, column)}"
+            for sheet in self._sheets.values()
+            for row, column in sorted(sheet.edited)
+            if (row, column) not in sheet.entered
+        ]
+        if changed:
+            engine.mark_changed(changed)
+        for sheet in self._sheets.values():  # as typed: the engine decides spill and marker
+            for (row, column), formula in sorted(sheet.entered.items()):
+                # a column a formula fills is filled when it is entered (Sheet._fill_column)
+                engine.set_formula(
+                    f"{_quoted(sheet.name)}!{address(row, column)}",
+                    formula,
+                    fill_table_column=False,
+                )
+        return engine, buffer
+
+    def save(
+        self, path: str | os.PathLike[str] | None = None, *, recalculate: Recalculate = "excel"
+    ) -> SaveReport:
+        """Write the workbook with its edits, atomically: a failure leaves the target as it was.
+
+        Args:
+            path: Where to write; by default the file the workbook was opened from.
+            recalculate: ``"excel"`` (the default) recomputes what Excel would recompute after
+                the same edits; ``"full"`` every formula; ``"off"`` none, asking Excel to
+                recompute every formula when it opens the file. A formula that cannot be
+                computed here keeps its value and is marked for Excel to recompute when it
+                opens the file, with a ``values.left_to_excel`` notice.
+
+        Raises:
+            ValueError: No ``path`` for a workbook made by :func:`xlcraft.new` or opened from a
+                file object, or ``recalculate`` is not one of the three.
+        """
+        if recalculate not in _RECALCULATE:
+            raise ValueError(f"recalculate must be one of {_RECALCULATE}: {recalculate!r}")
+        if path is None and not isinstance(self._source, str | os.PathLike):
+            raise ValueError("this workbook has no file of its own: give a path to save to")
+        target = Path(path if path is not None else self._source)  # type: ignore[arg-type]
+        package = self._pkg
+        report: xlrecalc.Report | None = None
+        for sheet in self._sheets.values():
+            sheet._refit()
+        if recalculate != "off":
+            engine, edited = self._engine(recalculate)
+            updates = engine.cached_updates()
+            report = engine.recalculate()
+            self._write_updates(updates, report, edited)
+        elif any(sheet.entered for sheet in self._sheets.values()):
+            self._write_entered()
+        self._set_core_properties()
+        package.save(target, full_calc_on_load=True if recalculate == "off" else None)
+        notices = self.notices
+        if notices and self._on_notice is None and any(n.outcome != "kept" for n in notices):
+            warnings.warn(
+                f"{len(notices)} notice(s) about the save: see SaveReport.notices",
+                EditNoticeWarning,
+                stacklevel=2,
+            )
+        return SaveReport(target, notices, report)
+
+    def _write_entered(self) -> None:
+        """Write entered formulas as Excel stores them, uncomputed (``recalculate="off"``).
+
+        The engine still reads each one, to say whether the file marks it a dynamic array, as
+        Excel does; no value is computed or written, and Excel computes them on opening.
+        """
+        engine, _ = self._engine("off")
+        for name, cells in engine.cached_updates().cells.items():
+            sheet = self._sheets.get(name)
+            if sheet is None:
+                continue
+            for at, edit in cells.items():
+                if at in sheet.entered and edit.formula is not None:
+                    self._pkg.sheet(name).set_formula(
+                        *at, edit.formula, array_ref=edit.array_ref, dynamic=edit.dynamic,
+                        recalculate=True,
+                    )  # fmt: skip
+
+    def _set_core_properties(self) -> None:
+        """The document properties a save changes, as Excel changes them.
+
+        The modified time, and the last author when ``author`` is given.
+        """
+        package = self._pkg
+        core = next(
+            (t for _, kind, t, ext in package.relationships("")
+             if kind.endswith("/core-properties") and not ext),
+            None,
+        )  # fmt: skip
+        if core is None or not package.exists(core):
+            return
+        now = dt.datetime.now(dt.UTC).strftime("%Y-%m-%dT%H:%M:%SZ").encode()
+        data = package.read(core)
+        new = re.sub(
+            rb"(<(?:[\w.-]+:)?modified\b[^>]*>)[^<]*(</(?:[\w.-]+:)?modified>)",
+            lambda m: m[1] + now + m[2],
+            data,
+            count=1,
+        )
+        if self._author:
+            name = _xml_text(self._author)
+            if re.search(rb"<cp:lastModifiedBy\b", new):
+                new = re.sub(
+                    rb"(<cp:lastModifiedBy\b[^>]*?)(?:/>|>[^<]*</cp:lastModifiedBy>)",
+                    lambda m: m[1] + b">" + name + b"</cp:lastModifiedBy>",
+                    new,
+                    count=1,
+                )
+            elif b'xmlns:cp="' in new:
+                new = re.sub(
+                    rb"</cp:coreProperties>",
+                    lambda m: b"<cp:lastModifiedBy>" + name + b"</cp:lastModifiedBy>" + m[0],
+                    new,
+                    count=1,
+                )
+        if new != data:
+            package.set(core, new)
+
+    def _write_updates(self, updates: Any, report: xlrecalc.Report, edited: io.BytesIO) -> None:
+        package = self._pkg
+        for name, cells in updates.cells.items():
+            sheet = package.sheet(name)
+            for (row, column), edit in cells.items():
+                if edit.formula is None:
+                    sheet.set(row, column, edit.value)
+                else:
+                    sheet.set_formula(
+                        row, column, edit.formula, value=edit.value,
+                        array_ref=edit.array_ref, dynamic=edit.dynamic,
+                    )  # fmt: skip
+        edited.seek(0)
+        with xlio.open(edited, limits=_io_limits(self._limits)) as book:
+            formulas = {
+                name: [(f.row, f.column) for f in book.sheet(name).formulas()]
+                for name in updates.cached
+            }
+        for name, lookup in updates.cached.items():
+            sheet = package.sheet(name)
+            for row, column in formulas[name]:
+                value = lookup(row, column)
+                if value is not None:
+                    sheet.set_cached(row, column, value)
+        for name, fills in updates.fills.items():
+            for fill in fills:
+                package.sheet(name).set_fill(fill)
+        for name, marked in updates.recalculate.items():
+            for row, column in marked:
+                package.sheet(name).mark_recalculate(row, column)
+        left: dict[str, list[str]] = {}
+        for ref in report.uncomputed:
+            package.sheet(ref.sheet).mark_recalculate(ref.row, ref.col)
+            left.setdefault(ref.sheet, []).append(address(ref.row, ref.col))
+        for name, cells in left.items():
+            self._notice(
+                Notice(
+                    "values.left_to_excel",
+                    "left_to_excel",
+                    f"{len(cells)} formula cell(s) on {name!r} could not be computed here: they "
+                    "keep their values and are marked for Excel to recompute on opening",
+                    sheet=name,
+                    cells=tuple(cells[:1000]),
+                    count=len(cells),
+                )
+            )
+
+    def close(self) -> None:
+        """Release the source file and temporary files. Never saves."""
+        if self._package is not None:
+            self._package = None
+            if self._closing is not None:
+                self._closing.close()
+
+    def __enter__(self) -> Self:
+        return self
+
+    def __exit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc: BaseException | None,
+        tb: TracebackType | None,
+    ) -> None:
+        self.close()
+
+
+def _row_styles(
+    data: bytes, sheet: str, row: int, limits: xlrecalc.ReadLimits | None, *, every: bool = False
+) -> dict[int, int]:
+    """The formats of a row's cells that differ from the default one (``every``: all), by column."""
+    with xlio.open(io.BytesIO(data), limits=_io_limits(limits)) as book:
+        formats = book.styles.cell_formats
+        plain = formats[0] if formats else None
+        return {
+            c.column: c.style
+            for c in book.sheet(sheet).cells(f"A{row}:XFD{row}")
+            if every or (c.style and c.style < len(formats) and formats[c.style] != plain)
+        }
+
+
+_SHEET_NAME_CHARACTERS = set("\\/?*[]:")
+
+
+def _check_sheet_name(name: str, others: list[str]) -> None:
+    """Refuse a name Excel does not give a sheet."""
+    if (
+        not isinstance(name, str)
+        or not name
+        or len(name) > 31
+        or _SHEET_NAME_CHARACTERS & set(name)
+        or name.startswith("'")
+        or name.endswith("'")
+        or name.casefold() == "history"
+    ):
+        raise RefusedError("sheets.name_invalid", f"Excel gives no sheet the name {name!r}")
+    if name.casefold() in {n.casefold() for n in others}:
+        raise RefusedError("sheets.name_taken", f"a sheet is already named {name!r}")
+
+
+def _xml_text(text: str) -> bytes:
+    """``text`` as XML character data."""
+    return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").encode("utf-8")
+
+
+# A table part's name, on its opening tag.
+_TABLE_NAME = re.compile(rb"<(?:[\w.-]+:)?table\b[^>]*?\sname=\"([^\"]*)\"")
+
+
+def _cell_places(cells: dict[str, str | None]) -> set[tuple[int, int]]:
+    """The places of the cells an edit sets, by address."""
+    return {cell_position(ref) for ref in cells}
+
+
+def _quoted(name: str) -> str:
+    """A sheet's name as a reference writes it, quoted where Excel quotes it."""
+    if name.replace("_", "a").isalnum() and not name[0].isdigit():
+        return name
+    return "'" + name.replace("'", "''") + "'"
+
+
+def open(  # noqa: A001 - the module's verb, as xlio.open
+    source: str | os.PathLike[str] | BinaryIO,
+    *,
+    platform: PlatformName = None,
+    limits: xlrecalc.ReadLimits | None = None,
+    on_notice: OnNotice = None,
+    refit_rows: bool = True,
+    refit_columns: bool = True,
+    fill_table_columns: bool = True,
+    author: str = "",
+) -> Workbook:
+    """Open an xlsx file to edit it.
+
+    Args:
+        source: The file, as a path or a binary file object.
+        platform: Which Excel the edits follow: ``"windows"`` (the default) or ``"mac"``.
+        limits: What reading and recomputing the file may cost; ``ReadLimits.UNTRUSTED`` for
+            files from people you do not trust.
+        on_notice: Called with each notice; ``"ignore"`` drops them; ``None`` collects them in
+            :attr:`Workbook.notices`.
+        refit_rows: Refit a row without a height set by hand when a line break is typed into
+            it with :meth:`Sheet.enter`, as Excel does.
+        refit_columns: Widen a column not sized by hand when a number or date typed with
+            :meth:`Sheet.enter` does not fit, as Excel does. A value written by
+            :meth:`Sheet.set` never widens one, as a script's write in Excel does not.
+        fill_table_columns: A formula entered in a table's data row fills its column, as
+            Excel's "Fill formulas in tables to create calculated columns" (on by default, an
+            application setting): through :meth:`Sheet.set_formula` and :meth:`Sheet.enter`,
+            in a column whose other data cells are empty or in a calculated column. ``False``
+            sets the one cell, as Excel with the setting off.
+        author: The name written wherever Excel writes who edited the workbook: the last
+            author on saving (``cp:lastModifiedBy``), and, as they come, a new workbook's
+            creator, a new note's author and a new threaded comment's person. Excel takes these
+            from two places that can differ: its "User name" option for a note's author, and
+            the signed-in account's name for the creator, the last author and a threaded
+            comment's person. xlcraft writes this one name in all of them, as Excel does when the
+            two are the same. Never read from the system. Empty (the default): no name is
+            written, and the file keeps the names it has.
+
+    Raises:
+        xlio.PackageError: The file is refused (not a workbook, encrypted, past the limits).
+    """
+    closing = contextlib.ExitStack()
+    package = closing.enter_context(xlio.edit.open(source, limits=_io_limits(limits)))
+    return Workbook(
+        package,
+        source,
+        platform=platform,
+        limits=limits,
+        on_notice=on_notice,
+        closing=closing,
+        author=author,
+        refit_rows=refit_rows,
+        refit_columns=refit_columns,
+        fill_table_columns=fill_table_columns,
+    )
+
+
+def new(
+    *,
+    platform: PlatformName = None,
+    on_notice: OnNotice = None,
+    refit_rows: bool = True,
+    refit_columns: bool = True,
+    fill_table_columns: bool = True,
+    author: str = "",
+) -> Workbook:
+    """A new workbook, as Excel's File > New makes it on ``platform``; save it with a path.
+
+    One sheet, ``Sheet1``, in the workbook Excel makes on that platform (capture
+    ``new_workbook``: Excel for Windows writes an 11-point Normal font and 15-point rows, Excel
+    for Mac a 12-point font and 16-point rows). ``author`` is written as the creator and the
+    last author, as Excel writes the signed-in name; empty, neither is written. The other
+    arguments are :func:`open`'s.
+    """
+    name = str(getattr(platform, "name", platform or "windows")).lower()
+    if name not in ("windows", "mac"):
+        raise ValueError(f"platform must be 'windows' or 'mac': {platform!r}")
+    closing = contextlib.ExitStack()
+    package = closing.enter_context(
+        xlio.edit.open(io.BytesIO(blank_workbook(name, author)), limits=None)
+    )
+    return Workbook(
+        package,
+        None,
+        platform=platform,
+        on_notice=on_notice,
+        closing=closing,
+        author=author,
+        refit_rows=refit_rows,
+        refit_columns=refit_columns,
+        fill_table_columns=fill_table_columns,
+    )

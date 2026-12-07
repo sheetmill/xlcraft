@@ -1,0 +1,176 @@
+{
+ "schema": 1,
+ "job_id": "xlcraft-20261206-123048-layout-base",
+ "package": "xlcraft",
+ "purpose": "xlcraft acceptance, base: hiding, merges and typed widths",
+ "requires": {
+  "edition": "Microsoft 365"
+ },
+ "workbooks": [
+  {
+   "steps": [
+    {
+     "op": "new_workbook"
+    },
+    {
+     "op": "set_text",
+     "range": "A1",
+     "text": [
+      [
+       "Name"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "A2",
+     "text": [
+      [
+       "a fairly long text in column A"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "A3",
+     "text": [
+      [
+       "12345.678"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "B1",
+     "text": [
+      [
+       "x"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "C1",
+     "text": [
+      [
+       "1234567"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "C2",
+     "text": [
+      [
+       "7"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "D4",
+     "text": [
+      [
+       "a long text that wraps over lines"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "E1",
+     "text": [
+      [
+       "big"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "D8",
+     "text": [
+      [
+       "kept"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "E8",
+     "text": [
+      [
+       "lost"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "F1",
+     "text": [
+      [
+       "hidden"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "G1",
+     "text": [
+      [
+       "m"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "A10",
+     "text": [
+      [
+       "size"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "D11",
+     "text": [
+      [
+       "a long text that wraps over several lines"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "U1",
+     "text": [
+      [
+       "1234567.89"
+      ]
+     ]
+    },
+    {
+     "op": "format",
+     "range": "D4",
+     "align": {
+      "wrap": true
+     }
+    },
+    {
+     "op": "format",
+     "range": "E1",
+     "font": {
+      "size": 20
+     }
+    },
+    {
+     "op": "merge",
+     "range": "Sheet1!G1:H2"
+    },
+    {
+     "op": "save_as",
+     "name": "base.xlsx",
+     "format": "xlsx"
+    }
+   ]
+  }
+ ]
+}

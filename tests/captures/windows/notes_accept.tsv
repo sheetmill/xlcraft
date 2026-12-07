@@ -1,0 +1,16 @@
+# capture/notes_accept.py job xlcraft-20261206-123051-notes (manifest_sha256 0ab48d4fc7dec06a4c2e651d0b748ad92af65ab3b7f37bac67fe5eabf5e7ce74); Excel 16.0.20527.20196
+note_a1	box 0 0 anchor 1,15,0,2,1,159,2,41 height=59.25pt margin-left=59.25pt margin-top=1.5pt width=108pt
+note_a1	note A1 first
+note_tall_wide	box 2 2 anchor 3,15,1,10,5,31,3,16 height=59.25pt margin-left=268.5pt margin-top=22.5pt width=108pt
+note_tall_wide	note C3 beside a wide column, in a tall row
+note_merge	box 4 3 anchor 5,15,3,10,8,31,7,9 height=59.25pt margin-left=364.5pt margin-top=77.25pt width=108pt
+note_merge	note D5 on a merge
+note_hidden	box 1 5 anchor 7,15,0,10,9,31,2,49 height=59.25pt margin-left=412.5pt margin-top=7.5pt width=108pt
+note_hidden	note F2 its box over a hidden column
+note_right_edge	box 9 16382 anchor 16379,33,8,10,16381,49,12,9 height=59.25pt margin-left=786282pt margin-top=152.25pt width=108pt
+note_right_edge	note XFC10 near the last column
+note_bottom_edge	box 1048574 0 anchor 1,15,1048570,11,1,159,1048574,10 height=59.25pt margin-left=59.25pt margin-top=15728583pt width=108pt
+note_bottom_edge	note A1048575 near the last row
+note_replace	refused
+thread	box 9 1 anchor 2,15,8,10,4,31,12,9 height=59.25pt margin-left=220.5pt margin-top=152.25pt width=108pt
+thread	thread B10 a threaded comment

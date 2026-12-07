@@ -1,0 +1,5 @@
+# capture/copy_accept.py job xlcraft-20261206-123041-copy-dialog (manifest_sha256 32e02e76fc194d0bb0872e7db122fdba909aff6c70677d013ef3b5ca46d19dab); Excel 16.0.20527.20196; base copy_base.xlsx, the active sheet Other (Ctrl+PageDown from Data); Alt, H, O, M, then Alt+C (Create a copy), Enter
+status: ok
+windows: , Move or Copy
+active after: Other (2)
+sheets: Other (2), Data, Other

@@ -1,0 +1,623 @@
+# capture/structure_accept.py mac; Excel for Mac 16.115, en-US
+rows	sheets Data Other Gone Edge
+rows	name <definedName name="Local" localSheetId="1">Other!$A$1</definedName>
+rows	name <definedName name="Rate">Data!$A$1:$A$11</definedName>
+rows	titles Data Other Gone Edge Other!Local Rate
+rows	Data!A1 1.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows	Data!B1 49.0 ('SUM(A1:A11)', 'normal', None) fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows	Data!C1 'one' None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows	Data!E1 'a long text that wraps over several lines in this column' None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,(None, True)
+rows	Data!F1 None None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows	Data!G1 None None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows	Data!H1 'a wider text in H' None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows	Data!I1 'short' None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows	Data!A2 2.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows	Data!B2 10.0 ('A7*2', 'normal', None) fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows	Data!C2 'two' None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows	Data!F2 None None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows	Data!G2 None None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows	Data!A5 3.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows	Data!B5 5.0 ('ROW()', 'normal', None) fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows	Data!C5 'three' None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows	Data!A6 4.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows	Data!B6 8.0 ('Other!A1+1', 'normal', None) fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows	Data!A7 5.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows	Data!A8 7.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows	Data!A9 8.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows	Data!A10 9.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows	Data!A11 10.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows	Data!D21 2.0 ('A1:A5*2', 'array', 'D21:D23') fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows	Data!D22 4.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows	Data!D23 0.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows	Other!A1 7.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows	Other!A2 11.0 ('Data!A11+1', 'normal', None) fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows	Other!A3 49.0 ('SUM(Data!A:A)', 'normal', None) fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows	Other!A4 10.0 ('Gone!A1*2', 'normal', None) fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows	Other!A5 6.0 ('SUM(Data!A1:A5)', 'normal', None) fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows	Gone!A1 5.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows	Edge!A1048576 1.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rows	Data <dimension ref="A1:I23"/>
+rows	Data <cols><col min="3" max="3" width="15.83203125" customWidth="1"/><col min="5" max="5" width="10.83203125" customWidth="1"/><col min="8" max="8" width="14" bestFit="1" customWidth="1"/><col min="9" max="9" width="5.33203125" bestFit="1" customWidth="1"/></cols>
+rows	Data <mergeCells count="1"><mergeCell ref="F1:G2"/></mergeCells>
+rows	Data <sheetFormatPr baseColWidth="10" defaultRowHeight="16" x14ac:dyDescent="0.2"/>
+rows	Data -
+rows	Data row r="1" ht="85" x14ac:dyDescent="0.2"
+rows	Data row r="2" ht="25" customHeight="1" x14ac:dyDescent="0.2"
+rows	Data row r="3" ht="25" customHeight="1" x14ac:dyDescent="0.2"/
+rows	Data row r="4" ht="25" customHeight="1" x14ac:dyDescent="0.2"/
+rows	Data row r="5" x14ac:dyDescent="0.2"
+rows	Data row r="6" x14ac:dyDescent="0.2"
+rows	Data row r="7" x14ac:dyDescent="0.2"
+rows	Data row r="8" x14ac:dyDescent="0.2"
+rows	Data row r="9" x14ac:dyDescent="0.2"
+rows	Data row r="10" x14ac:dyDescent="0.2"
+rows	Data row r="11" x14ac:dyDescent="0.2"
+rows	Data row r="21" x14ac:dyDescent="0.2"
+rows	Data row r="22" x14ac:dyDescent="0.2"
+rows	Data row r="23" x14ac:dyDescent="0.2"
+rows	Other <dimension ref="A1:A5"/>
+rows	Other -
+rows	Other -
+rows	Other <sheetFormatPr baseColWidth="10" defaultRowHeight="16" x14ac:dyDescent="0.2"/>
+rows	Other -
+rows	Other row r="1" x14ac:dyDescent="0.2"
+rows	Other row r="2" x14ac:dyDescent="0.2"
+rows	Other row r="3" x14ac:dyDescent="0.2"
+rows	Other row r="4" x14ac:dyDescent="0.2"
+rows	Other row r="5" x14ac:dyDescent="0.2"
+rows	Gone <dimension ref="A1"/>
+rows	Gone -
+rows	Gone -
+rows	Gone <sheetFormatPr baseColWidth="10" defaultRowHeight="16" x14ac:dyDescent="0.2"/>
+rows	Gone -
+rows	Gone row r="1" x14ac:dyDescent="0.2"
+rows	Edge <dimension ref="A1048576"/>
+rows	Edge -
+rows	Edge -
+rows	Edge <sheetFormatPr baseColWidth="10" defaultRowHeight="16" x14ac:dyDescent="0.2"/>
+rows	Edge -
+rows	Edge row r="1048576" x14ac:dyDescent="0.2"
+columns	sheets Data Other Gone Edge
+columns	name <definedName name="Local" localSheetId="1">Other!$A$1</definedName>
+columns	name <definedName name="Rate">Data!$A$1:$A$10</definedName>
+columns	titles Data Other Gone Edge Other!Local Rate
+columns	Data!A1 1.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+columns	Data!C1 55.0 ('SUM(A1:A10)', 'normal', None) fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+columns	Data!D1 'a long text that wraps over several lines in this column' None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,(None, True)
+columns	Data!E1 None None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+columns	Data!F1 None None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+columns	Data!G1 'a wider text in H' None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+columns	Data!H1 'short' None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+columns	Data!A2 2.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+columns	Data!C2 10.0 ('A5*2', 'normal', None) fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+columns	Data!E2 None None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+columns	Data!F2 None None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+columns	Data!A3 3.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+columns	Data!C3 3.0 ('ROW()', 'normal', None) fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+columns	Data!A4 4.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+columns	Data!C4 8.0 ('Other!A1+1', 'normal', None) fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+columns	Data!A5 5.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+columns	Data!A6 6.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+columns	Data!C6 3.0 ('COLUMN()', 'normal', None) fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+columns	Data!A7 7.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+columns	Data!A8 8.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+columns	Data!A9 9.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+columns	Data!A10 10.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+columns	Other!A1 7.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+columns	Other!A2 11.0 ('Data!A10+1', 'normal', None) fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+columns	Other!A3 55.0 ('SUM(Data!A:A)', 'normal', None) fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+columns	Other!A4 10.0 ('Gone!A1*2', 'normal', None) fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+columns	Other!A5 6.0 ('SUM(Data!A1:A3)', 'normal', None) fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+columns	Gone!A1 5.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+columns	Edge!A1048576 1.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+columns	Data <dimension ref="A1:H10"/>
+columns	Data <cols><col min="4" max="4" width="10.83203125" customWidth="1"/><col min="7" max="7" width="14" bestFit="1" customWidth="1"/><col min="8" max="8" width="5.33203125" bestFit="1" customWidth="1"/></cols>
+columns	Data <mergeCells count="1"><mergeCell ref="E1:F2"/></mergeCells>
+columns	Data <sheetFormatPr baseColWidth="10" defaultRowHeight="16" x14ac:dyDescent="0.2"/>
+columns	Data -
+columns	Data row r="1" ht="85" x14ac:dyDescent="0.2"
+columns	Data row r="2" ht="25" customHeight="1" x14ac:dyDescent="0.2"
+columns	Data row r="3" x14ac:dyDescent="0.2"
+columns	Data row r="4" x14ac:dyDescent="0.2"
+columns	Data row r="5" x14ac:dyDescent="0.2"
+columns	Data row r="6" x14ac:dyDescent="0.2"
+columns	Data row r="7" x14ac:dyDescent="0.2"
+columns	Data row r="8" x14ac:dyDescent="0.2"
+columns	Data row r="9" x14ac:dyDescent="0.2"
+columns	Data row r="10" x14ac:dyDescent="0.2"
+columns	Other <dimension ref="A1:A5"/>
+columns	Other -
+columns	Other -
+columns	Other <sheetFormatPr baseColWidth="10" defaultRowHeight="16" x14ac:dyDescent="0.2"/>
+columns	Other -
+columns	Other row r="1" x14ac:dyDescent="0.2"
+columns	Other row r="2" x14ac:dyDescent="0.2"
+columns	Other row r="3" x14ac:dyDescent="0.2"
+columns	Other row r="4" x14ac:dyDescent="0.2"
+columns	Other row r="5" x14ac:dyDescent="0.2"
+columns	Gone <dimension ref="A1"/>
+columns	Gone -
+columns	Gone -
+columns	Gone <sheetFormatPr baseColWidth="10" defaultRowHeight="16" x14ac:dyDescent="0.2"/>
+columns	Gone -
+columns	Gone row r="1" x14ac:dyDescent="0.2"
+columns	Edge <dimension ref="A1048576"/>
+columns	Edge -
+columns	Edge -
+columns	Edge <sheetFormatPr baseColWidth="10" defaultRowHeight="16" x14ac:dyDescent="0.2"/>
+columns	Edge -
+columns	Edge row r="1048576" x14ac:dyDescent="0.2"
+cells	sheets Data Other Gone Edge
+cells	name <definedName name="Local" localSheetId="1">Other!$A$1</definedName>
+cells	name <definedName name="Rate">Data!$A$1:$A$12</definedName>
+cells	titles Data Other Gone Edge Other!Local Rate
+cells	Data!A1 1.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+cells	Data!B1 55.0 ('SUM(A1:A12)', 'normal', None) fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+cells	Data!D1 'a long text that wraps over several lines in this column' None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,(None, True)
+cells	Data!E1 None None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+cells	Data!F1 None None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+cells	Data!G1 'a wider text in H' None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+cells	Data!H1 'short' None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+cells	Data!B2 10.0 ('A7*2', 'normal', None) fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+cells	Data!E2 None None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+cells	Data!F2 None None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+cells	Data!B3 3.0 ('ROW()', 'normal', None) fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+cells	Data!C3 'three' None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+cells	Data!A4 2.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+cells	Data!B4 8.0 ('Other!A1+1', 'normal', None) fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+cells	Data!A5 3.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+cells	Data!A6 4.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+cells	Data!B6 2.0 ('COLUMN()', 'normal', None) fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+cells	Data!A7 5.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+cells	Data!A8 6.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+cells	Data!A9 7.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+cells	Data!A10 8.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+cells	Data!A11 9.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+cells	Data!A12 10.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+cells	Data!D20 2.0 ('A1:A5*2', 'array', 'D20:D22') fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+cells	Data!D21 0.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+cells	Data!D22 0.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+cells	Other!A1 7.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+cells	Other!A2 11.0 ('Data!A12+1', 'normal', None) fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+cells	Other!A3 55.0 ('SUM(Data!A:A)', 'normal', None) fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+cells	Other!A4 10.0 ('Gone!A1*2', 'normal', None) fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+cells	Other!A5 6.0 ('SUM(Data!A1:A5)', 'normal', None) fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+cells	Gone!A1 5.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+cells	Edge!A1048576 1.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+cells	Data <dimension ref="A1:H22"/>
+cells	Data <cols><col min="3" max="3" width="15.83203125" customWidth="1"/><col min="5" max="5" width="10.83203125" customWidth="1"/><col min="8" max="8" width="14" bestFit="1" customWidth="1"/><col min="9" max="9" width="5.33203125" bestFit="1" customWidth="1"/></cols>
+cells	Data <mergeCells count="1"><mergeCell ref="E1:F2"/></mergeCells>
+cells	Data <sheetFormatPr baseColWidth="10" defaultRowHeight="16" x14ac:dyDescent="0.2"/>
+cells	Data -
+cells	Data row r="1" ht="85" x14ac:dyDescent="0.2"
+cells	Data row r="2" ht="25" customHeight="1" x14ac:dyDescent="0.2"
+cells	Data row r="3" x14ac:dyDescent="0.2"
+cells	Data row r="4" x14ac:dyDescent="0.2"
+cells	Data row r="5" x14ac:dyDescent="0.2"
+cells	Data row r="6" x14ac:dyDescent="0.2"
+cells	Data row r="7" x14ac:dyDescent="0.2"
+cells	Data row r="8" x14ac:dyDescent="0.2"
+cells	Data row r="9" x14ac:dyDescent="0.2"
+cells	Data row r="10" x14ac:dyDescent="0.2"
+cells	Data row r="11" x14ac:dyDescent="0.2"
+cells	Data row r="12" x14ac:dyDescent="0.2"
+cells	Data row r="20" x14ac:dyDescent="0.2"
+cells	Data row r="21" x14ac:dyDescent="0.2"
+cells	Data row r="22" x14ac:dyDescent="0.2"
+cells	Other <dimension ref="A1:A5"/>
+cells	Other -
+cells	Other -
+cells	Other <sheetFormatPr baseColWidth="10" defaultRowHeight="16" x14ac:dyDescent="0.2"/>
+cells	Other -
+cells	Other row r="1" x14ac:dyDescent="0.2"
+cells	Other row r="2" x14ac:dyDescent="0.2"
+cells	Other row r="3" x14ac:dyDescent="0.2"
+cells	Other row r="4" x14ac:dyDescent="0.2"
+cells	Other row r="5" x14ac:dyDescent="0.2"
+cells	Gone <dimension ref="A1"/>
+cells	Gone -
+cells	Gone -
+cells	Gone <sheetFormatPr baseColWidth="10" defaultRowHeight="16" x14ac:dyDescent="0.2"/>
+cells	Gone -
+cells	Gone row r="1" x14ac:dyDescent="0.2"
+cells	Edge <dimension ref="A1048576"/>
+cells	Edge -
+cells	Edge -
+cells	Edge <sheetFormatPr baseColWidth="10" defaultRowHeight="16" x14ac:dyDescent="0.2"/>
+cells	Edge -
+cells	Edge row r="1048576" x14ac:dyDescent="0.2"
+rename	sheets Data Other sheet Gone Edge
+rename	name <definedName name="Local" localSheetId="1">'Other sheet'!$A$1</definedName>
+rename	name <definedName name="Rate">Data!$A$1:$A$10</definedName>
+rename	titles Data Other sheet Gone Edge 'Other sheet'!Local Rate
+rename	Data!A1 1.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rename	Data!B1 55.0 ('SUM(A1:A10)', 'normal', None) fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rename	Data!C1 'one' None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rename	Data!E1 'a long text that wraps over several lines in this column' None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,(None, True)
+rename	Data!F1 None None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rename	Data!G1 None None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rename	Data!H1 'a wider text in H' None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rename	Data!I1 'short' None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rename	Data!A2 2.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rename	Data!B2 10.0 ('A5*2', 'normal', None) fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rename	Data!C2 'two' None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rename	Data!F2 None None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rename	Data!G2 None None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rename	Data!A3 3.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rename	Data!B3 3.0 ('ROW()', 'normal', None) fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rename	Data!C3 'three' None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rename	Data!A4 4.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rename	Data!B4 8.0 ("'Other sheet'!A1+1", 'normal', None) fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rename	Data!A5 5.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rename	Data!A6 6.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rename	Data!B6 2.0 ('COLUMN()', 'normal', None) fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rename	Data!A7 7.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rename	Data!A8 8.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rename	Data!A9 9.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rename	Data!A10 10.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rename	Data!D20 2.0 ('A1:A3*2', 'array', 'D20:D22') fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rename	Data!D21 4.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rename	Data!D22 6.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rename	Other sheet!A1 7.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rename	Other sheet!A2 11.0 ('Data!A10+1', 'normal', None) fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rename	Other sheet!A3 55.0 ('SUM(Data!A:A)', 'normal', None) fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rename	Other sheet!A4 10.0 ('Gone!A1*2', 'normal', None) fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rename	Other sheet!A5 6.0 ('SUM(Data!A1:A3)', 'normal', None) fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rename	Gone!A1 5.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rename	Edge!A1048576 1.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+rename	Data <dimension ref="A1:I22"/>
+rename	Data <cols><col min="3" max="3" width="15.83203125" customWidth="1"/><col min="5" max="5" width="10.83203125" customWidth="1"/><col min="8" max="8" width="14" bestFit="1" customWidth="1"/><col min="9" max="9" width="5.33203125" bestFit="1" customWidth="1"/></cols>
+rename	Data <mergeCells count="1"><mergeCell ref="F1:G2"/></mergeCells>
+rename	Data <sheetFormatPr baseColWidth="10" defaultRowHeight="16" x14ac:dyDescent="0.2"/>
+rename	Data -
+rename	Data row r="1" ht="85" x14ac:dyDescent="0.2"
+rename	Data row r="2" ht="25" customHeight="1" x14ac:dyDescent="0.2"
+rename	Data row r="3" x14ac:dyDescent="0.2"
+rename	Data row r="4" x14ac:dyDescent="0.2"
+rename	Data row r="5" x14ac:dyDescent="0.2"
+rename	Data row r="6" x14ac:dyDescent="0.2"
+rename	Data row r="7" x14ac:dyDescent="0.2"
+rename	Data row r="8" x14ac:dyDescent="0.2"
+rename	Data row r="9" x14ac:dyDescent="0.2"
+rename	Data row r="10" x14ac:dyDescent="0.2"
+rename	Data row r="20" x14ac:dyDescent="0.2"
+rename	Data row r="21" x14ac:dyDescent="0.2"
+rename	Data row r="22" x14ac:dyDescent="0.2"
+rename	Other sheet <dimension ref="A1:A5"/>
+rename	Other sheet -
+rename	Other sheet -
+rename	Other sheet <sheetFormatPr baseColWidth="10" defaultRowHeight="16" x14ac:dyDescent="0.2"/>
+rename	Other sheet -
+rename	Other sheet row r="1" x14ac:dyDescent="0.2"
+rename	Other sheet row r="2" x14ac:dyDescent="0.2"
+rename	Other sheet row r="3" x14ac:dyDescent="0.2"
+rename	Other sheet row r="4" x14ac:dyDescent="0.2"
+rename	Other sheet row r="5" x14ac:dyDescent="0.2"
+rename	Gone <dimension ref="A1"/>
+rename	Gone -
+rename	Gone -
+rename	Gone <sheetFormatPr baseColWidth="10" defaultRowHeight="16" x14ac:dyDescent="0.2"/>
+rename	Gone -
+rename	Gone row r="1" x14ac:dyDescent="0.2"
+rename	Edge <dimension ref="A1048576"/>
+rename	Edge -
+rename	Edge -
+rename	Edge <sheetFormatPr baseColWidth="10" defaultRowHeight="16" x14ac:dyDescent="0.2"/>
+rename	Edge -
+rename	Edge row r="1048576" x14ac:dyDescent="0.2"
+delete_sheet	sheets Data Other Edge
+delete_sheet	name <definedName name="Local" localSheetId="1">Other!$A$1</definedName>
+delete_sheet	name <definedName name="Rate">Data!$A$1:$A$10</definedName>
+delete_sheet	titles Data Other Edge Other!Local Rate
+delete_sheet	Data!A1 1.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+delete_sheet	Data!B1 55.0 ('SUM(A1:A10)', 'normal', None) fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+delete_sheet	Data!C1 'one' None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+delete_sheet	Data!E1 'a long text that wraps over several lines in this column' None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,(None, True)
+delete_sheet	Data!F1 None None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+delete_sheet	Data!G1 None None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+delete_sheet	Data!H1 'a wider text in H' None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+delete_sheet	Data!I1 'short' None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+delete_sheet	Data!A2 2.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+delete_sheet	Data!B2 10.0 ('A5*2', 'normal', None) fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+delete_sheet	Data!C2 'two' None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+delete_sheet	Data!F2 None None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+delete_sheet	Data!G2 None None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+delete_sheet	Data!A3 3.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+delete_sheet	Data!B3 3.0 ('ROW()', 'normal', None) fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+delete_sheet	Data!C3 'three' None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+delete_sheet	Data!A4 4.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+delete_sheet	Data!B4 8.0 ('Other!A1+1', 'normal', None) fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+delete_sheet	Data!A5 5.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+delete_sheet	Data!A6 6.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+delete_sheet	Data!B6 2.0 ('COLUMN()', 'normal', None) fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+delete_sheet	Data!A7 7.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+delete_sheet	Data!A8 8.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+delete_sheet	Data!A9 9.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+delete_sheet	Data!A10 10.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+delete_sheet	Data!D20 2.0 ('A1:A3*2', 'array', 'D20:D22') fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+delete_sheet	Data!D21 4.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+delete_sheet	Data!D22 6.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+delete_sheet	Other!A1 7.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+delete_sheet	Other!A2 11.0 ('Data!A10+1', 'normal', None) fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+delete_sheet	Other!A3 55.0 ('SUM(Data!A:A)', 'normal', None) fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+delete_sheet	Other!A4 ErrorCode.REF ('#REF!*2', 'normal', None) fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+delete_sheet	Other!A5 6.0 ('SUM(Data!A1:A3)', 'normal', None) fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+delete_sheet	Edge!A1048576 1.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+delete_sheet	Data <dimension ref="A1:I22"/>
+delete_sheet	Data <cols><col min="3" max="3" width="15.83203125" customWidth="1"/><col min="5" max="5" width="10.83203125" customWidth="1"/><col min="8" max="8" width="14" bestFit="1" customWidth="1"/><col min="9" max="9" width="5.33203125" bestFit="1" customWidth="1"/></cols>
+delete_sheet	Data <mergeCells count="1"><mergeCell ref="F1:G2"/></mergeCells>
+delete_sheet	Data <sheetFormatPr baseColWidth="10" defaultRowHeight="16" x14ac:dyDescent="0.2"/>
+delete_sheet	Data -
+delete_sheet	Data row r="1" ht="85" x14ac:dyDescent="0.2"
+delete_sheet	Data row r="2" ht="25" customHeight="1" x14ac:dyDescent="0.2"
+delete_sheet	Data row r="3" x14ac:dyDescent="0.2"
+delete_sheet	Data row r="4" x14ac:dyDescent="0.2"
+delete_sheet	Data row r="5" x14ac:dyDescent="0.2"
+delete_sheet	Data row r="6" x14ac:dyDescent="0.2"
+delete_sheet	Data row r="7" x14ac:dyDescent="0.2"
+delete_sheet	Data row r="8" x14ac:dyDescent="0.2"
+delete_sheet	Data row r="9" x14ac:dyDescent="0.2"
+delete_sheet	Data row r="10" x14ac:dyDescent="0.2"
+delete_sheet	Data row r="20" x14ac:dyDescent="0.2"
+delete_sheet	Data row r="21" x14ac:dyDescent="0.2"
+delete_sheet	Data row r="22" x14ac:dyDescent="0.2"
+delete_sheet	Other <dimension ref="A1:A5"/>
+delete_sheet	Other -
+delete_sheet	Other -
+delete_sheet	Other <sheetFormatPr baseColWidth="10" defaultRowHeight="16" x14ac:dyDescent="0.2"/>
+delete_sheet	Other -
+delete_sheet	Other row r="1" x14ac:dyDescent="0.2"
+delete_sheet	Other row r="2" x14ac:dyDescent="0.2"
+delete_sheet	Other row r="3" x14ac:dyDescent="0.2"
+delete_sheet	Other row r="4" x14ac:dyDescent="0.2"
+delete_sheet	Other row r="5" x14ac:dyDescent="0.2"
+delete_sheet	Edge <dimension ref="A1048576"/>
+delete_sheet	Edge -
+delete_sheet	Edge -
+delete_sheet	Edge <sheetFormatPr baseColWidth="10" defaultRowHeight="16" x14ac:dyDescent="0.2"/>
+delete_sheet	Edge -
+delete_sheet	Edge row r="1048576" x14ac:dyDescent="0.2"
+fit_rows	sheets Data Other Gone Edge
+fit_rows	name <definedName name="Local" localSheetId="1">Other!$A$1</definedName>
+fit_rows	name <definedName name="Rate">Data!$A$3:$A$12</definedName>
+fit_rows	titles Data Other Gone Edge Other!Local Rate
+fit_rows	Data!A3 1.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+fit_rows	Data!B3 55.0 ('SUM(A3:A12)', 'normal', None) fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+fit_rows	Data!C3 'one' None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+fit_rows	Data!E3 'a long text that wraps over several lines in this column' None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,(None, True)
+fit_rows	Data!F3 None None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+fit_rows	Data!G3 None None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+fit_rows	Data!H3 'a wider text in H' None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+fit_rows	Data!I3 'short' None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+fit_rows	Data!A4 2.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+fit_rows	Data!B4 10.0 ('A7*2', 'normal', None) fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+fit_rows	Data!C4 'two' None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+fit_rows	Data!F4 None None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+fit_rows	Data!G4 None None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+fit_rows	Data!A5 3.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+fit_rows	Data!B5 5.0 ('ROW()', 'normal', None) fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+fit_rows	Data!C5 'three' None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+fit_rows	Data!A6 4.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+fit_rows	Data!B6 8.0 ('Other!A1+1', 'normal', None) fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+fit_rows	Data!A7 5.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+fit_rows	Data!A8 6.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+fit_rows	Data!B8 2.0 ('COLUMN()', 'normal', None) fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+fit_rows	Data!A9 7.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+fit_rows	Data!A10 8.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+fit_rows	Data!A11 9.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+fit_rows	Data!A12 10.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+fit_rows	Data!D22 2.0 ('A3:A5*2', 'array', 'D22:D24') fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+fit_rows	Data!D23 4.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+fit_rows	Data!D24 6.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+fit_rows	Other!A1 7.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+fit_rows	Other!A2 11.0 ('Data!A12+1', 'normal', None) fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+fit_rows	Other!A3 55.0 ('SUM(Data!A:A)', 'normal', None) fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+fit_rows	Other!A4 10.0 ('Gone!A1*2', 'normal', None) fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+fit_rows	Other!A5 6.0 ('SUM(Data!A3:A5)', 'normal', None) fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+fit_rows	Gone!A1 5.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+fit_rows	Edge!A1048576 1.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+fit_rows	Data <dimension ref="A3:I24"/>
+fit_rows	Data <cols><col min="3" max="3" width="15.83203125" customWidth="1"/><col min="5" max="5" width="10.83203125" customWidth="1"/><col min="8" max="8" width="14" bestFit="1" customWidth="1"/><col min="9" max="9" width="5.33203125" bestFit="1" customWidth="1"/></cols>
+fit_rows	Data <mergeCells count="1"><mergeCell ref="F3:G4"/></mergeCells>
+fit_rows	Data <sheetFormatPr baseColWidth="10" defaultRowHeight="16" x14ac:dyDescent="0.2"/>
+fit_rows	Data -
+fit_rows	Data row r="3" ht="85" x14ac:dyDescent="0.2"
+fit_rows	Data row r="4" ht="25" customHeight="1" x14ac:dyDescent="0.2"
+fit_rows	Data row r="5" x14ac:dyDescent="0.2"
+fit_rows	Data row r="6" x14ac:dyDescent="0.2"
+fit_rows	Data row r="7" x14ac:dyDescent="0.2"
+fit_rows	Data row r="8" x14ac:dyDescent="0.2"
+fit_rows	Data row r="9" x14ac:dyDescent="0.2"
+fit_rows	Data row r="10" x14ac:dyDescent="0.2"
+fit_rows	Data row r="11" x14ac:dyDescent="0.2"
+fit_rows	Data row r="12" x14ac:dyDescent="0.2"
+fit_rows	Data row r="22" x14ac:dyDescent="0.2"
+fit_rows	Data row r="23" x14ac:dyDescent="0.2"
+fit_rows	Data row r="24" x14ac:dyDescent="0.2"
+fit_rows	Other <dimension ref="A1:A5"/>
+fit_rows	Other -
+fit_rows	Other -
+fit_rows	Other <sheetFormatPr baseColWidth="10" defaultRowHeight="16" x14ac:dyDescent="0.2"/>
+fit_rows	Other -
+fit_rows	Other row r="1" x14ac:dyDescent="0.2"
+fit_rows	Other row r="2" x14ac:dyDescent="0.2"
+fit_rows	Other row r="3" x14ac:dyDescent="0.2"
+fit_rows	Other row r="4" x14ac:dyDescent="0.2"
+fit_rows	Other row r="5" x14ac:dyDescent="0.2"
+fit_rows	Gone <dimension ref="A1"/>
+fit_rows	Gone -
+fit_rows	Gone -
+fit_rows	Gone <sheetFormatPr baseColWidth="10" defaultRowHeight="16" x14ac:dyDescent="0.2"/>
+fit_rows	Gone -
+fit_rows	Gone row r="1" x14ac:dyDescent="0.2"
+fit_rows	Edge <dimension ref="A1048576"/>
+fit_rows	Edge -
+fit_rows	Edge -
+fit_rows	Edge <sheetFormatPr baseColWidth="10" defaultRowHeight="16" x14ac:dyDescent="0.2"/>
+fit_rows	Edge -
+fit_rows	Edge row r="1048576" x14ac:dyDescent="0.2"
+fit_columns	sheets Data Other Gone Edge
+fit_columns	name <definedName name="Local" localSheetId="1">Other!$A$1</definedName>
+fit_columns	name <definedName name="Rate">Data!$A$1:$A$10</definedName>
+fit_columns	titles Data Other Gone Edge Other!Local Rate
+fit_columns	Data!A1 1.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+fit_columns	Data!B1 55.0 ('SUM(A1:A10)', 'normal', None) fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+fit_columns	Data!C1 'one' None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+fit_columns	Data!E1 'a long text that wraps over several lines in this column' None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,(None, True)
+fit_columns	Data!F1 None None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+fit_columns	Data!G1 None None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+fit_columns	Data!H1 'short' None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+fit_columns	Data!A2 2.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+fit_columns	Data!B2 10.0 ('A5*2', 'normal', None) fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+fit_columns	Data!C2 'two' None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+fit_columns	Data!F2 None None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+fit_columns	Data!G2 None None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+fit_columns	Data!A3 3.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+fit_columns	Data!B3 3.0 ('ROW()', 'normal', None) fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+fit_columns	Data!C3 'three' None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+fit_columns	Data!A4 4.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+fit_columns	Data!B4 8.0 ('Other!A1+1', 'normal', None) fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+fit_columns	Data!A5 5.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+fit_columns	Data!A6 6.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+fit_columns	Data!B6 2.0 ('COLUMN()', 'normal', None) fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+fit_columns	Data!A7 7.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+fit_columns	Data!A8 8.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+fit_columns	Data!A9 9.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+fit_columns	Data!A10 10.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+fit_columns	Data!D20 2.0 ('A1:A3*2', 'array', 'D20:D22') fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+fit_columns	Data!D21 4.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+fit_columns	Data!D22 6.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+fit_columns	Other!A1 7.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+fit_columns	Other!A2 11.0 ('Data!A10+1', 'normal', None) fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+fit_columns	Other!A3 55.0 ('SUM(Data!A:A)', 'normal', None) fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+fit_columns	Other!A4 10.0 ('Gone!A1*2', 'normal', None) fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+fit_columns	Other!A5 6.0 ('SUM(Data!A1:A3)', 'normal', None) fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+fit_columns	Gone!A1 5.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+fit_columns	Edge!A1048576 1.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+fit_columns	Data <dimension ref="A1:H22"/>
+fit_columns	Data <cols><col min="3" max="3" width="15.83203125" customWidth="1"/><col min="5" max="5" width="10.83203125" customWidth="1"/><col min="8" max="8" width="5.33203125" bestFit="1" customWidth="1"/></cols>
+fit_columns	Data <mergeCells count="1"><mergeCell ref="F1:G2"/></mergeCells>
+fit_columns	Data <sheetFormatPr baseColWidth="10" defaultRowHeight="16" x14ac:dyDescent="0.2"/>
+fit_columns	Data -
+fit_columns	Data row r="1" ht="85" x14ac:dyDescent="0.2"
+fit_columns	Data row r="2" ht="25" customHeight="1" x14ac:dyDescent="0.2"
+fit_columns	Data row r="3" x14ac:dyDescent="0.2"
+fit_columns	Data row r="4" x14ac:dyDescent="0.2"
+fit_columns	Data row r="5" x14ac:dyDescent="0.2"
+fit_columns	Data row r="6" x14ac:dyDescent="0.2"
+fit_columns	Data row r="7" x14ac:dyDescent="0.2"
+fit_columns	Data row r="8" x14ac:dyDescent="0.2"
+fit_columns	Data row r="9" x14ac:dyDescent="0.2"
+fit_columns	Data row r="10" x14ac:dyDescent="0.2"
+fit_columns	Data row r="20" x14ac:dyDescent="0.2"
+fit_columns	Data row r="21" x14ac:dyDescent="0.2"
+fit_columns	Data row r="22" x14ac:dyDescent="0.2"
+fit_columns	Other <dimension ref="A1:A5"/>
+fit_columns	Other -
+fit_columns	Other -
+fit_columns	Other <sheetFormatPr baseColWidth="10" defaultRowHeight="16" x14ac:dyDescent="0.2"/>
+fit_columns	Other -
+fit_columns	Other row r="1" x14ac:dyDescent="0.2"
+fit_columns	Other row r="2" x14ac:dyDescent="0.2"
+fit_columns	Other row r="3" x14ac:dyDescent="0.2"
+fit_columns	Other row r="4" x14ac:dyDescent="0.2"
+fit_columns	Other row r="5" x14ac:dyDescent="0.2"
+fit_columns	Gone <dimension ref="A1"/>
+fit_columns	Gone -
+fit_columns	Gone -
+fit_columns	Gone <sheetFormatPr baseColWidth="10" defaultRowHeight="16" x14ac:dyDescent="0.2"/>
+fit_columns	Gone -
+fit_columns	Gone row r="1" x14ac:dyDescent="0.2"
+fit_columns	Edge <dimension ref="A1048576"/>
+fit_columns	Edge -
+fit_columns	Edge -
+fit_columns	Edge <sheetFormatPr baseColWidth="10" defaultRowHeight="16" x14ac:dyDescent="0.2"/>
+fit_columns	Edge -
+fit_columns	Edge row r="1048576" x14ac:dyDescent="0.2"
+recalc	sheets Data Other Gone Edge
+recalc	name <definedName name="Local" localSheetId="1">Other!$A$1</definedName>
+recalc	name <definedName name="Rate">Data!$A$2:$A$11</definedName>
+recalc	titles Data Other Gone Edge Other!Local Rate
+recalc	Data!A2 1.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+recalc	Data!B2 100.0 ('SUM(A2:A11)', 'normal', None) fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+recalc	Data!C2 'one' None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+recalc	Data!E2 'a long text that wraps over several lines in this column' None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,(None, True)
+recalc	Data!F2 None None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+recalc	Data!G2 None None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+recalc	Data!H2 'a wider text in H' None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+recalc	Data!I2 'short' None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+recalc	Data!A3 2.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+recalc	Data!B3 100.0 ('A6*2', 'normal', None) fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+recalc	Data!C3 'two' None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+recalc	Data!F3 None None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+recalc	Data!G3 None None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+recalc	Data!A4 3.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+recalc	Data!B4 4.0 ('ROW()', 'normal', None) fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+recalc	Data!C4 'three' None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+recalc	Data!A5 4.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+recalc	Data!B5 8.0 ('Other!A1+1', 'normal', None) fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+recalc	Data!A6 50.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+recalc	Data!A7 6.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+recalc	Data!B7 2.0 ('COLUMN()', 'normal', None) fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+recalc	Data!A8 7.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+recalc	Data!A9 8.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+recalc	Data!A10 9.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+recalc	Data!A11 10.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+recalc	Data!D21 2.0 ('A2:A4*2', 'array', 'D21:D23') fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+recalc	Data!D22 4.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+recalc	Data!D23 6.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+recalc	Other!A1 7.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+recalc	Other!A2 11.0 ('Data!A11+1', 'normal', None) fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+recalc	Other!A3 100.0 ('SUM(Data!A:A)', 'normal', None) fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+recalc	Other!A4 10.0 ('Gone!A1*2', 'normal', None) fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+recalc	Other!A5 6.0 ('SUM(Data!A2:A4)', 'normal', None) fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+recalc	Gone!A1 5.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+recalc	Edge!A1048576 1.0 None fmt=0,None,('Aptos Narrow', 12.0, False),PatternFill(pattern='none', foreground=None, background=None,None
+recalc	Data <dimension ref="A2:I23"/>
+recalc	Data <cols><col min="3" max="3" width="15.83203125" customWidth="1"/><col min="5" max="5" width="10.83203125" customWidth="1"/><col min="8" max="8" width="14" bestFit="1" customWidth="1"/><col min="9" max="9" width="5.33203125" bestFit="1" customWidth="1"/></cols>
+recalc	Data <mergeCells count="1"><mergeCell ref="F2:G3"/></mergeCells>
+recalc	Data <sheetFormatPr baseColWidth="10" defaultRowHeight="16" x14ac:dyDescent="0.2"/>
+recalc	Data -
+recalc	Data row r="2" ht="85" x14ac:dyDescent="0.2"
+recalc	Data row r="3" ht="25" customHeight="1" x14ac:dyDescent="0.2"
+recalc	Data row r="4" x14ac:dyDescent="0.2"
+recalc	Data row r="5" x14ac:dyDescent="0.2"
+recalc	Data row r="6" x14ac:dyDescent="0.2"
+recalc	Data row r="7" x14ac:dyDescent="0.2"
+recalc	Data row r="8" x14ac:dyDescent="0.2"
+recalc	Data row r="9" x14ac:dyDescent="0.2"
+recalc	Data row r="10" x14ac:dyDescent="0.2"
+recalc	Data row r="11" x14ac:dyDescent="0.2"
+recalc	Data row r="21" x14ac:dyDescent="0.2"
+recalc	Data row r="22" x14ac:dyDescent="0.2"
+recalc	Data row r="23" x14ac:dyDescent="0.2"
+recalc	Other <dimension ref="A1:A5"/>
+recalc	Other -
+recalc	Other -
+recalc	Other <sheetFormatPr baseColWidth="10" defaultRowHeight="16" x14ac:dyDescent="0.2"/>
+recalc	Other -
+recalc	Other row r="1" x14ac:dyDescent="0.2"
+recalc	Other row r="2" x14ac:dyDescent="0.2"
+recalc	Other row r="3" x14ac:dyDescent="0.2"
+recalc	Other row r="4" x14ac:dyDescent="0.2"
+recalc	Other row r="5" x14ac:dyDescent="0.2"
+recalc	Gone <dimension ref="A1"/>
+recalc	Gone -
+recalc	Gone -
+recalc	Gone <sheetFormatPr baseColWidth="10" defaultRowHeight="16" x14ac:dyDescent="0.2"/>
+recalc	Gone -
+recalc	Gone row r="1" x14ac:dyDescent="0.2"
+recalc	Edge <dimension ref="A1048576"/>
+recalc	Edge -
+recalc	Edge -
+recalc	Edge <sheetFormatPr baseColWidth="10" defaultRowHeight="16" x14ac:dyDescent="0.2"/>
+recalc	Edge -
+recalc	Edge row r="1048576" x14ac:dyDescent="0.2"
+refusal	('insert', 'Data!21:21', None)	refused
+refusal	('insert', 'Edge!5:5', None)	refused
+refusal	('delete', 'Data!D21:D21', 'up')	made
+refusal	('rename', 'Other', 'a:b')	refused
+refusal	('rename', 'Other', 'History')	refused
+refusal	('rename', 'Other', 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx')	refused
+refusal	('rename', 'Other', 'gone')	refused
+refusal	('rename', 'Other', "'quoted")	refused

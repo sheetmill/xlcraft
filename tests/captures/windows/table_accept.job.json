@@ -1,0 +1,263 @@
+{
+ "schema": 1,
+ "job_id": "xlcraft-20261206-123102-tables",
+ "package": "xlcraft",
+ "purpose": "xlcraft tables: made, headers, a total row, converted to a range",
+ "requires": {
+  "edition": "Microsoft 365"
+ },
+ "workbooks": [
+  {
+   "file": "table_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "add_table",
+     "range": "Data!A1:C5",
+     "has_headers": true,
+     "id": "plain_0"
+    },
+    {
+     "op": "save_as",
+     "name": "plain.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "table_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "add_table",
+     "range": "Data!E1:H4",
+     "has_headers": true,
+     "id": "odd_headers_0"
+    },
+    {
+     "op": "save_as",
+     "name": "odd_headers.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "table_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "add_table",
+     "range": "Data!J2:K5",
+     "has_headers": false,
+     "id": "no_header_0"
+    },
+    {
+     "op": "save_as",
+     "name": "no_header.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "table_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "add_table",
+     "range": "Data!M2:N5",
+     "has_headers": false,
+     "id": "no_header_full_0"
+    },
+    {
+     "op": "save_as",
+     "name": "no_header_full.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "table_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "add_table",
+     "range": "Data!A1:C5",
+     "has_headers": true,
+     "id": "totals_keys_0"
+    },
+    {
+     "op": "press_keys",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "g"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "Data!B3",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "ctrl",
+        "shift",
+        "t"
+       ]
+      },
+      {
+       "wait": 1.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      }
+     ],
+     "id": "totals_keys_1"
+    },
+    {
+     "op": "save_as",
+     "name": "totals_keys.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "table_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "add_table",
+     "range": "Data!A1:C5",
+     "has_headers": true,
+     "id": "convert_keys_0"
+    },
+    {
+     "op": "press_keys",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "g"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "Data!B3",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "j",
+      {
+       "wait": 0.5
+      },
+      "t",
+      {
+       "wait": 0.7
+      },
+      "g",
+      {
+       "wait": 1.5
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      }
+     ],
+     "id": "convert_keys_1"
+    },
+    {
+     "op": "save_as",
+     "name": "convert_keys.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  }
+ ]
+}

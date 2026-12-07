@@ -1,0 +1,269 @@
+{
+ "schema": 1,
+ "job_id": "xlcraft-20261206-123056-structure",
+ "package": "xlcraft",
+ "purpose": "xlcraft acceptance: rows, columns, cells, sheets renamed and deleted",
+ "requires": {
+  "edition": "Microsoft 365"
+ },
+ "workbooks": [
+  {
+   "file": "structure_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "insert",
+     "range": "Data!3:4"
+    },
+    {
+     "op": "delete",
+     "range": "Data!8:8"
+    },
+    {
+     "op": "save_as",
+     "name": "rows.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "structure_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "insert",
+     "range": "Data!B:B"
+    },
+    {
+     "op": "delete",
+     "range": "Data!D:E"
+    },
+    {
+     "op": "save_as",
+     "name": "columns.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "structure_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "insert",
+     "range": "Data!A2:A3",
+     "shift": "down"
+    },
+    {
+     "op": "delete",
+     "range": "Data!C1:C2",
+     "shift": "left"
+    },
+    {
+     "op": "save_as",
+     "name": "cells.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "structure_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "rename_sheet",
+     "sheet": "Other",
+     "name": "Other sheet"
+    },
+    {
+     "op": "save_as",
+     "name": "rename.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "structure_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "delete_sheet",
+     "sheet": "Gone"
+    },
+    {
+     "op": "save_as",
+     "name": "delete_sheet.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "structure_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "insert",
+     "range": "Data!1:2"
+    },
+    {
+     "op": "autofit",
+     "columns": "Data!E:E"
+    },
+    {
+     "op": "save_as",
+     "name": "fit_rows.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "structure_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "delete",
+     "range": "Data!H:H"
+    },
+    {
+     "op": "autofit",
+     "columns": "Data!H:H"
+    },
+    {
+     "op": "save_as",
+     "name": "fit_columns.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "structure_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "set_text",
+     "range": "Data!A5",
+     "text": [
+      [
+       "50"
+      ]
+     ]
+    },
+    {
+     "op": "insert",
+     "range": "Data!1:1"
+    },
+    {
+     "op": "save_as",
+     "name": "recalc.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "structure_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "insert",
+     "range": "Data!21:21",
+     "id": "refusal_0"
+    },
+    {
+     "op": "insert",
+     "range": "Edge!5:5",
+     "id": "refusal_1"
+    },
+    {
+     "op": "delete",
+     "range": "Data!D21:D21",
+     "shift": "up",
+     "id": "refusal_2"
+    },
+    {
+     "op": "rename_sheet",
+     "sheet": "Other",
+     "name": "a:b",
+     "id": "refusal_3"
+    },
+    {
+     "op": "rename_sheet",
+     "sheet": "Other",
+     "name": "History",
+     "id": "refusal_4"
+    },
+    {
+     "op": "rename_sheet",
+     "sheet": "Other",
+     "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+     "id": "refusal_5"
+    },
+    {
+     "op": "rename_sheet",
+     "sheet": "Other",
+     "name": "gone",
+     "id": "refusal_6"
+    },
+    {
+     "op": "rename_sheet",
+     "sheet": "Other",
+     "name": "'quoted",
+     "id": "refusal_7"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  }
+ ]
+}

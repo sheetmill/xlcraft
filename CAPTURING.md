@@ -1,0 +1,587 @@
+# Capturing Excel's behavior
+
+Every edit xlcraft makes is checked against Excel making the same edit. Such behavior is captured
+from Excel, never written from memory or taken from another program's output. Captured data lives
+in `tests/captures/` (Excel for Mac) and `tests/captures/windows/` (Excel for Windows), the
+scripts that produce it in `capture/`, and each test that uses a capture names it.
+
+## Method
+
+1. A script in `capture/` builds a small workbook and states the edit: rows inserted, a format
+   applied, a sheet renamed.
+2. Excel opens the workbook, a person's edit is made through Excel's own interface for scripts
+   (AppleScript on the Mac; on Windows, a job manifest in the public format described in
+   sheetmill's [`docs/capture-jobs.md`](https://github.com/sheetmill/sheetmill/blob/bc3f30ba51666c1f45fd89797f539bee2f33e467/docs/capture-jobs.md)), and Excel saves a copy.
+   A job manifest is run by a job runner: a program that opens each of the manifest's workbooks
+   in Excel for Windows, makes its steps through Excel's object model or keystrokes as the step
+   says, saves the copies the steps name, and records each step's result in `result.json`.
+3. xlcraft makes the same edit to the same workbook. The two results are compared part by part;
+   the differences expected between them are listed with the capture, each with its reason.
+4. What the comparison needs is committed as text (TSV): never a screenshot,
+   and an Excel-saved workbook only where a test needs the file itself.
+
+## Rules for the scripts
+
+- A capture script never drives Excel unless told to: its actions are explicit command-line
+  arguments (`argparse`), and running it with none does nothing but print its help.
+- A workbook Excel saved is committed only after `x15ac:absPath`, `dc:creator` and
+  `cp:lastModifiedBy` (and a pivot cache's `refreshedBy`) are removed from it, and no part of
+  it names a home directory.
+- A workbook with links to other files is opened without updating them.
+
+## Platforms
+
+Each capture records the platform, the Excel build, the operating system version and the regional
+settings. The default is Excel for Windows; where the platforms differ, both are captured and
+`platform=` chooses.
+
+## Helpers
+
+These scripts produce no capture of their own; the others import them:
+
+- `capture/accept.py`: writes a job's folder (the manifest and its input files) for every script
+  with a Windows job.
+- `capture/excel.py`: Excel for Mac driven through AppleScript, a list of steps on a new
+  workbook, and the paths of the Mac's build folder and Excel's container.
+- `capture/keys_probe.py`: runs AppleScript and checks that the screen is unlocked before typing,
+  for every Mac script.
+- `capture/typing_jobs.py`: the entry texts and the job steps that type, paste or set them, for
+  the scripts that enter text.
+- `capture/checks.py`: builds a workbook whose document properties name other people, which the
+  tests import.
+
+## Regenerating the captures
+
+Each recording is written by a script's record step from a run's saved results, none of which
+drives Excel: `RESULTS` is a Windows job's results folder (`result.json` and `artifacts/`), `BUILD`
+the `capture/build/` folder a Mac action fills. Run again on the same results, each step writes the
+committed file byte for byte. Every command is `uv run python -m capture.<script> ...`; paths are
+under `tests/captures/`.
+
+| files | record step |
+|---|---|
+| `windows/structure.tsv`, `structure_mac.tsv` | `structure_accept record windows RESULTS`, `record mac BUILD` |
+| `windows/structure_more.tsv`, `structure_more_mac.tsv` | `structure_more record windows RESULTS`, `record mac BUILD` |
+| `windows/structure_notes.tsv`, `structure_notes_mac.tsv` | `structure_notes record windows RESULTS`, `record mac BUILD` |
+| `windows/structure_objects.tsv`, `structure_objects_mac.tsv` | `structure_objects record windows RESULTS`, `record mac BUILD` |
+| `windows/structure_ui.tsv`, `structure_ui_mac.tsv` | `structure_ui record-windows RESULTS`, `record BUILD` |
+| `windows/notes_accept.tsv`, `notes_accept_mac.tsv` | `notes_accept record windows RESULTS`, `record mac BUILD` |
+| `windows/table_accept.tsv`, `table_accept_mac.tsv` | `table_accept record windows RESULTS`, `record mac BUILD` |
+| `windows/table_convert_calc.tsv`, `table_convert_calc_mac.tsv` | `table_convert_calc record windows RESULTS`, `record mac BUILD` |
+| `windows/copy_script.tsv`, `copy_keys.tsv`, `copy_dialog.txt` | `copy_accept record windows script RESULTS`, `keys RESULTS`, `dialog RESULTS` |
+| `copy_script_mac.tsv`, `copy_keys_mac.tsv`, `copy_dialog_mac.txt` | `copy_accept record mac script BUILD`, `keys BUILD`, `dialog BUILD` |
+| `windows/cf_dv_dialogs.tsv` | `cf_dv_dialogs record RESULTS RESULTS_2 RESULTS_3` (the three jobs, in order) |
+| `windows/cf_formulas.tsv`, `windows/dv_overlap.tsv` | `cf_dv_dialogs om-record RESULTS`, `overlap-record RESULTS` |
+| `cf_dv_dialogs_mac.tsv` | `cf_dv_mac record BUILD BUILD_NESTED` (the `mac` and `mac-nested` builds) |
+| `dv_overlap_mac.tsv`, `link_accept_mac.tsv` | `cf_dv_mac overlap-record BUILD`, `link_accept mac-record BUILD` |
+| `windows/link_accept.tsv` | `link_accept record RESULTS` |
+| `windows/picture_dialog.tsv`, `windows/wmf_sweep.tsv`, `picture_dialog_mac.tsv` | `picture_dialog windows-record RESULTS`, `wmf-record RESULTS`, `record BUILD` |
+| `windows/row_heights_set.tsv`, `windows/row_heights_file.tsv` | `row_heights record-windows RESULTS JOB` (`JOB`: the job's folder, for its input) |
+| `windows/row_heights.tsv` | `row_heights record-set-size RESULTS` (the job in `windows/row_heights.job.json`) |
+| `row_heights_mac_set.tsv`, `row_heights_mac_file.tsv` | `row_heights record-mac BUILD` |
+| `windows/trailing_breaks.tsv`, `trailing_breaks_mac.tsv` | `trailing_breaks record windows RESULTS`, `record mac BUILD` |
+| `windows/wrap_fit.tsv`, `wrap_fit_mac.tsv` | `wrap_fit record windows RESULTS`, `record mac BUILD` |
+| `windows/wrap_held.tsv`, `wrap_held_mac.tsv` | `wrap_fit held-record windows RESULTS`, `held-record mac BUILD` |
+| `windows/layout.tsv`, `windows/layout_full.tsv`, `layout_mac.tsv` | `layout_accept record EXCEL BASE NAME SOURCE` (`EXCEL` the edit job's or Mac run's saved workbook, `BASE` the base it was made on, `SOURCE` the header's text after `capture/layout_accept.py; `) |
+| `windows/enter_accept.tsv` | `enter_accept record RESULTS BASE_RESULTS` (the edit job's and the base job's folders) |
+| `clear_mac.tsv`, `clear_mac_base.xlsx` | `clear_accept record EXCEL BASE` (the Mac run's cleared and base workbooks) |
+| `windows/table_columns_left.tsv` | `table_columns_left extract SOURCE` (xlrecalc's `tests/captures/windows/structure_table_commands.tsv`) |
+| `entry.tsv`, `refit.tsv` | written by `entry_probe run` and `refit_probe run` themselves, from the run's readings; no saved results to record from |
+
+`layout_accept record` and `enter_accept record` leave the committed bases alone: the edits were
+made on those files. Given `--write-base`, they replace them with the base the run made, names
+removed.
+
+Workbooks Excel saved are each a run's saved file with names and paths removed, by
+`structure_notes scrub SAVED OUT`: on Windows `book_base.xlsx`, `book_excel.xlsx`,
+`clear_excel.xlsx`, `dv_overlap_base.xlsx`, `enter_accept_base.xlsx`, `layout_base.xlsx`,
+`layout_full_base.xlsx`, `new_workbook.xlsx`, `structure_more_pivot.xlsx`,
+`structure_notes_base.xlsx` and `structure_objects_excel.xlsx`; on the Mac `book_mac_base.xlsx`,
+`book_mac_excel.xlsx`, `clear_on_base_mac.xlsx`, `layout_mac_base.xlsx`, `new_workbook_mac.xlsx`
+and `structure_objects_excel_mac.xlsx`. Excel writes new ids and times into every save, so a new
+run gives an equal workbook, not the same bytes; a base that later jobs were run on stays as
+committed.
+
+Bases made by the package (`base PLATFORM` of `structure_accept`, `structure_more`,
+`notes_accept`, `table_accept`, `copy_accept` and `table_convert_calc`; `structure_objects base`;
+`row_heights mac-input`, and the job folder's input `row_heights job` writes) are rebuilt by
+those actions. Each save takes new ids (`documentId`, `xr:uid`) and the time it was made, so a
+rebuilt base equals the committed one but for those; `structure_more`'s bases also number their
+shared strings in another order, as the package's sheet rename writes them.
+
+The job manifests in `windows/*.job.json` are the jobs as they ran; a script's job action writes a
+new one, under a new `job_id`, from the script as it now is. Copies of sibling packages' captures
+are their files copied unchanged: xlio's `tests/captures/sparkline_add.tsv` and `table_dxf.tsv`
+(as `sparkline_add_mac.tsv` and `table_dxf_mac.tsv`) and its `windows/sparkline_add.*` and
+`windows/table_dxf.*`; xlrecalc's `structure_controls.tsv`, `structure_controls_base.xlsx` and
+the same under `windows/` with the job.
+
+## Captures
+
+| capture | script | what it holds |
+|---|---|---|
+| `entry.tsv` | `capture/entry_probe.py` | 145 texts entered into General, Text, `0.00`, `m/d/yyyy` and `0%` cells, each through the object model's `formula` and its `value`: the text shown, the stored type and value, the formula, the number format, the quote prefix and wrapping |
+| `refit.tsv` | `capture/refit_probe.py` | 12 row cases and 14 column cases: the height or width after a font size, wrapping, an entry, a cleared cell or a number format changes, live and as saved (`ht`, `customHeight`, `width`, `customWidth`, `bestFit`) |
+
+Both were made with Excel for Mac 16.115 (build 16.115.26110837), en-US.
+
+| capture (Windows) | script | what it holds |
+|---|---|---|
+| `windows/enter_accept.tsv`, `enter_accept_base.xlsx`, `enter_accept*.job.json` | `capture/enter_accept.py` | 34 texts typed with real keystrokes and 9 pasted outside edit mode into a base Excel made (formatted cells, cells to overwrite, cells marked with a quote prefix); Excel's cells afterwards, its column and row sizes, and the clipboard's plain text and CSV for a block of texts |
+
+Made with Excel for Windows 16.0.20527.20196 (Microsoft 365), en-US, code page 1252.
+
+`trailing_breaks_mac.tsv` (`capture/trailing_breaks.py mac`, Excel for Mac 16.115, by
+Command+V) and its Windows job (`xlcraft-20261206-123104-trailing-breaks`, same build as above)
+paste text ending in no, one and two line breaks (LF, CR LF, CR) above a block filled
+beforehand. Both platforms agree: a last CR LF or CR adds nothing, a last LF adds an empty row,
+which empties the cells it covers.
+
+`layout_mac.tsv` with `layout_mac_base.xlsx` (`capture/layout_accept.py mac`, Excel for Mac
+16.115) and `windows/layout.tsv` with `windows/layout_base.xlsx` and its jobs: Excel's sheet
+records (`sheetFormatPr`, `cols`, `mergeCells`, every `row`) after hiding a column and two rows,
+merging, unmerging and typing ten numbers and dates into default-width columns; on the Mac also
+a column width, a row height and fitting two columns and two rows (on Windows these are
+`windows/layout_full.tsv`, below). xlcraft's records equal Excel's on both platforms. What they show about typing:
+a General number too wide is widened to its General text, every character counted as a digit
+of the Normal font plus autofit's padding (`1.23457E+11`: 11 digits); a General number with
+decimals is rounded to fit, keeping one decimal (`1234567.891` widens to 9 characters on
+Windows and fits the Mac's wider default); other formats widen to autofit's width of the
+displayed text, a `_)` measured as `)`; a typed formula's result widens too. The Mac run also changes a font
+size, wraps a long text and gives a number `#,##0.00`: the column widens and the rows refit,
+as xlcraft does, descents included.
+
+`windows/new_workbook.xlsx` (job `xlcraft-20261206-123050-new-workbook`, `new_workbook` saved
+untouched) and `new_workbook_mac.xlsx` (`capture/new_workbook.py mac`), names and the save
+folder removed: the workbook File > New makes. Two saved on each platform differ only in
+`documentId`, the view's and the sheet's `uid`, the times, the names and `absPath`. Between the
+platforms, `app.xml`'s `Application`, `fileVersion rupBuild`, `calcPr calcId`, the window's
+position and size, the Normal font's size (11 on Windows, 12 on the Mac) and the sheet's
+`sheetFormatPr` (the Mac adds `baseColWidth="10"`; rows 15 or 16 points; descent 0.25 or 0.2)
+differ; the theme, the content types and the relationships are the same. xlcraft keeps the parts
+as data (`src/xlcraft/blank/`) and fills these in.
+
+`clear_mac.tsv` with `clear_mac_base.xlsx` (`capture/clear_accept.py mac`, Excel for Mac 16.115;
+names removed, a note's author written `Author`): Excel's Clear commands on rows holding a
+formatted number, a formatted formula, a note, a hyperlink and a conditional format. Clear
+Contents removes values, formulas and the hyperlink, keeping formats, the note and the
+conditional format; Clear Formats resets the cells' formats, removes the conditional format
+over the range and unmerges, keeping values, the note and the hyperlink (its cell loses the
+Hyperlink style); Clear All removes everything; Clear Notes the note alone. A range takes no
+`clear hyperlinks` on the Mac; `Hyperlinks.Delete` removes the link and its cell's Hyperlink
+style. The TSV holds the rows without a note, link or conditional format.
+
+`windows/clear_excel.xlsx` with `windows/clear.job.json` (job `xlcraft-20261206-123039-clear`,
+the job format's `clear`, listed in sheetmill's
+[`docs/capture-jobs.md`](https://github.com/sheetmill/sheetmill/blob/bc3f30ba51666c1f45fd89797f539bee2f33e467/docs/capture-jobs.md); Excel for
+Windows 16.0.20527): the same clears on the Mac capture's base, through
+Excel's own commands, Clear Hyperlinks (`ClearHyperlinks`) included. The cells, conditional
+formats, hyperlinks, notes and note boxes Excel keeps are those the Mac kept, and xlcraft keeps
+the same on both. Clear Hyperlinks removes the link and keeps its cell's Hyperlink style, where
+the Mac's `Hyperlinks.Delete` also resets it: a difference of command, not of platform. Excel's
+save of the Mac file also writes its own descent into every row, its own note boxes and new
+relationship ids, which xlcraft leaves as they were.
+
+`clear_on_base_mac.xlsx` (`capture/clear_accept.py mac-base`, Excel for Mac 16.115, names
+removed): the same clears on the same base on the Mac. Every cell, conditional format, link
+and note equals xlcraft's but the cleared link's cell, whose style `Hyperlinks.Delete` resets.
+Both platforms' saves also renumber the remaining note boxes' `z-index`, which xlcraft keeps.
+
+`book_mac_*.xlsx` and `windows/book_*.xlsx` (`capture/book_accept.py`; Mac by AppleScript,
+Windows jobs `xlcraft-20261206-123034-book-base` and `-123033-book-excel`; names and folders
+removed): Excel adds a sheet after the active one (on the Mac with its own name, `Sheet2`), adds
+one before another, moves one, hides one, colors a tab, sets a workbook and a sheet name,
+deletes a name and activates a sheet. Excel's save renames the sheets' parts in tab order and
+renumbers the workbook's relationships; matched by name, every part xlcraft writes equals
+Excel's on both platforms, the added sheets' root element (revision namespaces, `xr:uid`)
+included.
+
+`windows/layout_full.tsv` with its base and jobs (the job format's `set_size` and `autofit`):
+the Mac's sizes, fits and refits made on Windows. Every record equals xlcraft's, a height of
+22.3 points included (saved as 22.35).
+
+`windows/row_heights_set.tsv`, `windows/row_heights_file.tsv` (job
+`xlcraft-20261206-123054-row-heights`, committed with `windows/row_heights_rule.job.json` and its
+input `windows/row_heights_stored.xlsx`; Excel for Windows 16.0.20527, 96 dpi, Aptos Narrow 11)
+and `row_heights_mac_set.tsv`, `row_heights_mac_file.tsv` (`capture/row_heights.py mac`, Excel
+for Mac 16.115, input `row_heights_stored_mac.xlsx`): 932 heights set one row at a time (every
+0.01 point in 10-13 and 20-23, 300 seeded in 0.25-409, 30 with three or four decimals), read
+back and saved; and a file storing the same heights as `ht`, and in rows 1001-1932 the values
+Excel saves for them, opened, read and saved again, so each stored value is paired with Excel's
+reading of that same value. Excel keeps a height as a whole number of its platform's unit: a
+quarter pixel (3/16 point at 96 dpi) on Windows, a quarter point on the Mac. A set height is
+rounded half up to twips, then to the nearest unit; a stored `ht` is truncated to twips first.
+Windows saves the height rounded up to a whole twip (22.3 is saved as 22.35) and reports it to
+the nearest quarter point (22.25); the Mac saves and reports the unit itself (22.25). A value
+Excel saved is read back as itself on both platforms. xlcraft stores heights by this rule.
+
+`windows/wrap_fit.tsv` and `wrap_fit_mac.tsv` (`capture/wrap_fit.py`): wrapped texts in columns
+set to 18.5 units, then fitted. On both platforms Excel fits a wrapped text to its lines as they
+wrap at the column's width (a long text, a text with a line break, a word that cannot break all
+stay near 18.5); a short wrapped text fits as any text. xlcraft gives the same widths on both
+platforms, its lines from xlformat's `wrap_lines`.
+
+`windows/wrap_held.tsv` (job in `windows/wrap_held.job.json`) and `wrap_held_mac.tsv`
+(`capture/wrap_fit.py held-job`, `held-mac`): one wrapped text per row and column, its column's
+width changed after wrapping was turned on (narrower and wider than the default, with and
+without AutoFit), before it, and followed by a row AutoFit. On both platforms a row keeps the
+height it was fitted at when wrapping was turned on, whatever its column's width becomes, until
+the row itself is fitted again; and a column's AutoFit lays its wrapped cell out at the wider of
+the column's width and the width its row was fitted at, so a narrowed column fits back to lines
+wrapped at the default width. On Windows an AutoFit that keeps a column's width as it is leaves
+its record alone (no `bestFit`). xlcraft's records equal Excel's in every case.
+
+`windows/structure.tsv` (job in `windows/structure.job.json`, on `windows/structure_base.xlsx`)
+and `structure_mac.tsv` (`capture/structure_accept.py mac`, on `structure_base_mac.xlsx`; Excel for
+Mac 16.115): rows, columns and cells inserted and deleted, a sheet renamed and one deleted, each
+sequence on its own copy of a base made by xlcraft; a column fitted after rows are inserted above
+its wrapped text, one fitted after the column before it is deleted, and a cell changed before a
+row is inserted above it; and eight edits Excel refuses. Every cell, formula, name, merge, column
+and row record equals xlcraft's, and so do the sheets and names `docProps/app.xml` lists, but
+for one: Excel quotes a sheet-level name's sheet there as a formula does (`'Other sheet'!Local`).
+Inserted rows take
+the height of the row above them; on Windows a row whose cells were shifted is refitted. Excel
+refuses an insertion through a legacy array, one that pushes a cell off the grid, and names that
+hold `:`, are `History`, are longer than 31 characters, start with `'` or are taken; a deletion
+of part of a legacy array is refused on Windows, and on the Mac makes no change without an
+error.
+
+`windows/structure_more.tsv` (job in `windows/structure_more.job.json`, on
+`windows/structure_more_base.xlsx`; the pivot table Excel made, `windows/structure_more_pivot.xlsx`)
+and `structure_more_mac.tsv` (`capture/structure_more.py mac`, Excel for Mac 16.115): each case on
+its own copy, saved, so an edit Excel makes without an error and without a change shows. Excel
+makes a shift of cells that cuts a merge, unmerging it, on both platforms. It refuses shifting
+cells through a table, and a sheet name taken by another in any case, `History` in any case,
+one holding `\ / ? * [ ] :` or ending with `'`; it takes `x'y`, 31 characters, and a change of
+case of the sheet's own name. Deleting rows through a table's header row but not the whole table
+is refused on Windows and makes no change, without an error, on the Mac; deleting the whole
+table's rows removes the table, as xlcraft does. On
+Windows, rows or columns inserted through a pivot table are refused. When the active sheet is
+deleted, the next visible sheet after it becomes active, or the last visible one before it when
+none follows, hidden sheets skipped, on both platforms.
+
+`windows/structure_notes.tsv` (job in `windows/structure_notes.job.json`; each sequence's base
+saved by Excel after `add_note` and `add_threaded_comment`, one committed as
+`windows/structure_notes_base.xlsx`, names removed) and `structure_notes_mac.tsv`
+(`capture/structure_notes.py mac`: Excel for Mac 16.115 edits that Windows base, as its
+AppleScript adds no threaded comment): rows, columns and cells inserted and deleted on a sheet
+with three notes and two threaded comments. On both platforms every note and thread moves with
+its cell, and goes with a deleted one, as xlcraft moves them. Inserted rows take the formats the
+row above has, and a merge they extend holds a cell in each of them. The notes' boxes differ in
+two ways. On Windows, rows 2 and 3 inserted below row 1 (105 points tall, fitted to its text, not
+set by hand) are saved at the default height, yet the boxes below them move as far as two rows of
+row 1's height would take them (280 pixels), which xlrecalc's `edit_note_shapes` does not follow.
+On the Mac, Excel's save of this Windows file lays out again boxes the edit does not move (the box
+for D3, above both rows deleted), so its boxes are not compared. Excel keeps the record of a row a
+shift empties when a note is in it.
+
+`windows/structure_ui.tsv` (job in `windows/structure_ui.job.json`, Excel 16.0.20527): the
+`structure_ui` cases on Windows, each reaching its cells by Go To and taking the Home tab's commands
+by their key tips. As on the Mac: a cell inside a merge selects the whole merge; inside a table,
+Insert Cells inserts a table row whichever the shift and Delete Cells deletes a table row; the
+rename box takes 31 characters. Unlike the Mac's, whose rename box refuses a name holding a
+character a name cannot hold, Windows' box drops such characters as they are typed (`a:b` becomes
+`ab`) and a leading `'` (`'quoted` becomes `quoted`); a trailing `'` and `History` are refused.
+
+`windows/table_columns_left.tsv`: the records of xlrecalc's capture `structure_table_commands`
+(Excel for Windows, Insert Table Columns to the Left through the ribbon) for a range inside a table
+and one partly outside it, copied for the test of `insert_cells(shift="right")` inside a table; the
+base is rebuilt by the test as that capture builds it. Excel for Mac's command inserts whole sheet
+columns there instead; xlcraft makes the Windows edit on both platforms.
+
+`windows/notes_accept.tsv` (job in `windows/notes_accept.job.json`, on `windows/notes_base.xlsx`)
+and `notes_accept_mac.tsv` (`capture/notes_accept.py mac`, Excel for Mac 16.115, on
+`notes_base_mac.xlsx`; bases made by xlcraft): notes added by the object model (`add_note`;
+AppleScript's `add comment`) beside a widened column and a taller row, on a merge, over a hidden
+column and near the grid's last column and row, and a threaded comment on Windows. Every box, its
+anchor, place and size, is where xlcraft places it. A second note on a cell is refused by both
+(Windows raises; the Mac's script errors and keeps the first note).
+
+`windows/table_accept.tsv` (job in `windows/table_accept.job.json`, on `windows/table_base.xlsx`)
+and `table_accept_mac.tsv` (`capture/table_accept.py mac`, Excel for Mac 16.115, on
+`table_base_mac.xlsx`; bases made by xlcraft): tables made by `ListObjects.Add` on Windows and by
+Create Table (Command+T, its headers box set) on the Mac. Both name an empty header cell
+`Column1` by its place, write a number header as text and a repeated name with a number after it
+(`Name2`), each into the cell. Without headers, both move the range's cells down one row, through
+the first empty row below them (a value directly below moves too; one further down stays), and
+write `Column1`, `Column2` above. The total row (Ctrl+Shift+T on Windows; the list object's
+`total` on the Mac, whose Command+Shift+T is AutoSum) writes `Total` in the first column and
+`SUBTOTAL(109,Table1[Price])` in the last. Convert to Range (Windows' Table Design tab, the Mac's
+`convert to range`) leaves the table style's look in the cells' own formats.
+
+`cf_dv_dialogs_mac.tsv` (`capture/cf_dv_mac.py mac`, Excel for Mac 16.115, each dialog driven
+by its controls through System Events; `probe` lists them): the Mac twin of
+`windows/cf_dv_dialogs.tsv`. Color scales, data bar, icon set and validation are written as on
+Windows, but a 3-Color Scale keeps the 2-Color Scale's ends (orange `FF7128`, yellow `FFEB84`,
+light yellow `FFEF9C`), and every rule of the Classic style (top or bottom, above or below
+average, unique or duplicate, a formula) comes with a format, the dialog's first, Light Red Fill
+with Dark Red Text (`dxf` font `9C0006`, fill `FFC7CE`). The cases whose dialog fields are nested (a whole-number
+validation, the Classic rules of cells that contain, whose dialog opens on Specific Text) come from
+`capture/cf_dv_mac.py mac-nested`: every rule as on Windows but for that format, every validation as on
+Windows.
+
+`sparkline_add_mac.tsv` and `windows/sparkline_add.tsv` (with its job): xlio's capture
+`sparkline_add` (Insert > Sparklines, both platforms), copied unchanged; every case of it equals
+xlcraft's sparkline group but for its revision id.
+
+`link_accept_mac.tsv` (`capture/cf_dv_mac.py links`, Excel for Mac 16.115, AppleScript's
+`make new hyperlink`): the Mac twin of `windows/link_accept.tsv`. Every link to an address is
+written as on Windows, the cell in the Hyperlink style. A place in the workbook and an e-mail
+address on an empty cell get texts of the Mac's scripting (a default address before the place, a
+file URL for the address), which xlcraft does not follow.
+
+`dv_overlap_mac.tsv` (`capture/cf_dv_mac.py overlap`, Excel for Mac 16.115, on the Windows
+job's base `windows/dv_overlap_base.xlsx`): the Mac twin of `windows/dv_overlap.tsv`. The Mac asks
+nothing: its dialog opens on the selection's rule (or on Any value over two rules). A rule's whole
+range takes the new settings in place; part of a rule, or a selection partly validated, is cut from
+the rule and the new rule added after the sheet's; OK with a partly validated selection's settings
+unchanged extends the rule over it, as Windows' Yes does; over two rules, both are cut.
+
+`windows/link_accept.tsv` (`capture/link_accept.py job`, job in `windows/link_accept.job.json`):
+links added by Excel for Windows' object model (`Hyperlinks.Add`) and by a person's keys (Ctrl+K).
+Every linked cell takes the Hyperlink cell style. Without a text to display, an empty cell takes
+the address as its text (a place in the workbook also as the link's `display`), and a cell with a
+value keeps it, the object model writing the address as `display` and the keys nothing; with one,
+the cell takes the text and the link has no `display`.
+
+`windows/dv_overlap.tsv` (`capture/cf_dv_dialogs.py overlap-job`, job in
+`windows/dv_overlap.job.json`): validation added by Excel for Windows' Data Validation dialog over
+cells already validated (whole numbers on A1:A6, a list on C1:C6). A rule's whole range takes the
+new settings in its place; part of it is cut from the rule (`A1 A4:A6`) and the new rule is added
+after the sheet's; a selection partly validated asks first: No cuts the validated part and adds the
+new rule over the selection, Yes extends the old rule over it (`A1:A4 A5:A8`); a selection over
+two rules asks to erase them, and OK cuts both. In that last case the new rule typed after it was
+not saved, in two runs (the keys do not reach the dialog after the question); the Mac twin shows
+the new rule added after the cut.
+
+`windows/picture_dialog.tsv` (`capture/picture_dialog.py windows-job`, job in
+`windows/picture_dialog.job.json`): the same pictures, and WMFs of other units an inch, sizes and
+window extents and one without the placeable header, by Excel for Windows' Insert > Pictures >
+Place over Cells > This Device. Windows follows the picture's resolution as stored (the JPEG's
+EXIF resolution first, a PNG's `pHYs` unrounded), 96 dpi when it has none, to the nearest EMU,
+the resolution held in single precision (40 pixels at 2835 pixels a meter are 507936 EMUs); an
+EMF by the Mac's frame rule, in pixels at 96 an inch. Above 220 dpi it marks the picture for print
+and stored a JPEG or TIFF resampled (a PNG kept its bytes); at 220 dpi it marks nothing, where the
+Mac does (the Mac shows a picture at whole points, cut: the captured pictures of 220 dpi come to
+more than 220.5 ppi there): both follow the rule under "Known deviations". A WMF's size
+follows its inches (its units an inch and window extent aside) but is not the inches exactly
+(40 units at 96 an inch are 382385 by 189470 EMUs). `windows/wmf_sweep.tsv`
+(`capture/picture_dialog.py wmf-job`, job in `windows/wmf_sweep.job.json`) sweeps the width and
+the height: a WMF is counted in whole units of a device of about 110.1 to 110.25 dots an inch
+across and 110.5 to 111 down, then shown at 110 and 111, and one 16 units or fewer on a side is
+scaled by 96/110 and 96/111 unrounded. The device is the screen's reported physical size, so the
+size depends on the machine's display; xlcraft sizes a WMF on Windows by its own inches instead
+(a known deviation, below).
+
+`windows/cf_dv_dialogs.tsv` (`capture/cf_dv_dialogs.py job`, three jobs: every case in
+`windows/cf_dv_dialogs.job.json`, the validation cases in `cf_dv_dialogs_2.job.json`, and date,
+text length and custom in `cf_dv_dialogs_3.job.json`; each case recorded from the first of these
+jobs that saved it): a person's keys, by the job format's `press_keys`, through Excel for Windows' New
+Formatting Rule and Data Validation dialogs, choosing each kind of rule and typing only the values
+it needs, so every other setting is the dialog's default. A 2-Color Scale is orange `FF7128` to
+light yellow `FFEF9C`; a 3-Color Scale red `F8696B`, yellow `FFEB84` at the 50th percentile, green
+`63BE7B`; a data bar `638EC6` with an Excel 2010 twin, solid and without a border, from automatic
+lowest to highest; an icon set three traffic lights at 0, 33 and 67 percent; a rule with no format
+has no `dxfId`. A validation allows blanks and shows its input and error messages, its operator
+`between` left out, a time bound written to 15 significant digits.
+`windows/cf_formulas.tsv` (`capture/cf_dv_dialogs.py om-job`, job in
+`windows/cf_formulas.job.json`): the formula Excel writes for each date period, text operator and
+blank or error rule, by the object model, each on its own range (its rules carry
+`stopIfTrue="1"`, the object model's default, which xlcraft does not take).
+
+`picture_dialog_mac.tsv` (`capture/picture_dialog.py mac`, Excel for Mac 16.115, on
+`new_workbook_mac.xlsx`; inputs in `capture/pictures/`): one picture 40 by 20 pixels in each form,
+inserted through Insert > Picture > Place over Cells > Picture from File... at its own cell. The
+size follows the file's resolution (a PNG's `pHYs`, a JPEG's JFIF density, a TIFF's resolution),
+a JPEG's EXIF resolution over its JFIF density, a density without units and a Photoshop
+resolution block not read; 144 dpi when it has none (PNG without `pHYs`, GIF), floored to whole points: 40 pixels at 150 dpi
+are 19 points, not 19.2. An EMF is one point per device pixel of its frame (the frame's
+hundredths of a millimeter through the header's device size in pixels and millimeters), floored,
+plus one: 40.13 pixels give 41 points, exactly 512 give 513. A placeable WMF is its units through
+its units an inch. Every picture is a `twoCellAnchor` with `editAs="oneCell"` from the cell's
+top-left, named `Picture N` with N one less than its id, with no description. A picture of 220 dpi
+or more (shown at 220.5 ppi or more at its whole points) gets `cstate="print"` on its blip; a
+JPEG or TIFF above 220 dpi is stored re-encoded at
+220 dpi (40 by 20 pixels at 300 dpi became 28 by 12), a PNG keeps its bytes.
+
+`structure_controls.tsv` and `structure_controls_base.xlsx` (Excel for Mac 16.115), and the same
+under `windows/` with the job in `windows/structure_controls.job.json`: xlrecalc's capture
+`structure_controls`, copied unchanged and read by `capture/structure_controls.py`. On a sheet with
+an embedded workbook (an OLE object) and two form controls (a check box and a list box listing
+another sheet's cells), rows and columns are inserted and deleted, cells shifted, and the list's
+sheet renamed and deleted. Every object's and control's anchor, its shape in the legacy drawing,
+the drawing Excel adds for the controls and the controls' links are where xlcraft puts them, on
+both platforms.
+
+`windows/structure_objects.tsv` (job in `windows/structure_objects.job.json`) and
+`structure_objects_mac.tsv` (`capture/structure_objects.py mac`, Excel for Mac 16.115), on
+`structure_objects_base.xlsx` (built with openpyxl; each platform's unedited save committed as
+`windows/structure_objects_excel.xlsx` and `structure_objects_excel_mac.xlsx`): rows and columns
+inserted and deleted, cells shifted, a sheet renamed or deleted, on a sheet with two charts (one
+moving and sizing with its cells, one moving only), a chart on another sheet reading it, an auto
+filter, page breaks, sparklines, an ignored error, a protected range, a scenario and a watched
+cell. Both platforms move every one of them as xlcraft moves them, but for three forms: a deleted
+series title's reference and a deleted sheet's series, which Excel writes as one `#REF!` with
+their cached values, and the order of an ignored error's ranges after a shift. Both drop the sort
+condition openpyxl writes in the auto filter on their first save, so a sort is not exercised here.
+
+`copy_script_mac.tsv` and `copy_keys_mac.tsv` (`capture/copy_accept.py mac script` and
+`mac keys`, Excel for Mac 16.115, on `copy_base_mac.xlsx`): ranges copied and cut, and sheets
+copied, by the object model (`copy range ... destination`; a cut by `cut range` then
+`paste worksheet ... destination`; `copy worksheet`) and by a person's keys (Command+C or
+Command+X, then Command+V), on the base with formatted merges and with the cases whose source
+covers part of a merge.
+Both routes give the same results but where a cell of a merge is selected: selecting it by hand
+selects the whole merge. As a destination, the keys paste over the merge (unmerging it), where the
+object model pastes at the cell, or refuses a copy there; as a source (its first cell, a cell it
+covers, half of it cut), the keys copy or cut the whole merge, pasted as a merge, where the object
+model copies the cell alone or refuses the cut. The keys route does the same on Windows, cell for
+cell, the Normal font and a row's descent aside. Whole rows copied carry their height and whole
+columns their width; a copy onto part of a legacy array or past the grid, and a cut of part of an
+array, change nothing; a copy into a destination that is not a multiple of the source is pasted
+at its first cell. A sheet copied is named `Data (2)`, made active, and keeps its sheet-level
+names. A whole row cut onto another moves with its references; one holding part of a legacy
+array (row 3, through `K1:K3`) is left unchanged, without an error, on both routes.
+
+`copy_dialog_mac.txt` (`capture/copy_accept.py mac-dialog`, Excel for Mac 16.115): Edit > Sheet >
+Move or Copy Sheet... with `Other` active and only Create a copy ticked puts the copy, `Other
+(2)`, first among the sheets: before the first sheet the dialog lists.
+
+`windows/copy_script.tsv` and `windows/copy_keys.tsv` (job in `windows/copy.job.json`, on
+`windows/copy_base.xlsx`, Excel 16.0.20527): the same cases on Windows, by the object model
+(`Range.Copy` and `Range.Cut` with a destination, `Worksheet.Copy`) and by keys (Ctrl+C or Ctrl+X,
+Go To, Ctrl+V). They agree with the Mac's keys: a destination not a multiple of the block takes it
+once at its top-left, by both routes; a cell inside a merge selects the whole merge by keys, where
+the object model refuses the copy ("We can't do that to a merged cell"). Windows refuses, with a
+message, what the Mac leaves unchanged: a copy onto part of an array or past the grid, and a cut
+of part of an array, the whole row 3 included. `windows/copy_dialog.txt` (job in
+`windows/copy_dialog.job.json`): Home > Format > Move or Copy Sheet... (Alt, H, O, M) with `Other`
+made active by Ctrl+PageDown and only Create a copy ticked puts `Other (2)` first, as on the Mac.
+The cases with a source covering part of a merge (both platforms, object model): a copy of the
+merge's first cell alone pastes its value alone, unmerged; a copy of a cell the merge covers
+pastes nothing; a cut of half the merge is refused ("We can't do that to a merged cell" on
+Windows, an error on the Mac).
+
+`structure_ui_mac.tsv` (`capture/structure_ui.py mac`, Excel for Mac 16.115, on the
+`structure_accept` and `structure_more` bases): the same edits made as a person makes them,
+through Insert > Rows, Columns or Cells..., Edit > Delete... (with Excel's shift dialog for cells),
+Format > Sheet > Rename and Edit > Sheet > Delete Sheet, alerts on. They give the records the
+object model gives, refusals included, but where the person's selection differs from the range
+named: a cell inside a merge selects the whole merge, so cells shifted there move or delete the
+whole merge where the object model cuts it; inside a table, Insert > Cells inserts a table row
+(no dialog; the table grows) where the object model refuses; and the rename box takes 31
+characters, so a 32nd typed is dropped and the sheet takes the first 31, where the object model
+refuses the name. A sheet must be selected to act on it, so it is active afterwards.
+Inside a table the menus offer no shift: Insert > Cells... inserts a table row and Edit >
+Delete... deletes one, whatever the cells chosen. The object model deletes the table's row for
+cells shifted up and its column for cells shifted left, inserts a table row for cells across the
+table's width, and refuses a narrower insertion; both routes refuse cells partly inside a table.
+
+### What `enter_accept` shows
+
+- Typing and pasting, as xlcraft's `enter` and `write_text` do them, give Excel's cells, but for the
+  differences listed in `tests/test_captures.py` (`ENTER_EXPECTED`).
+- With Excel's alerts off, as the job runs, Excel accepts the correction it offers for a typed
+  formula it does not take: `=1+` and `==1` become `=1`, `-5-` the number -5 (a typed `+` or `-`
+  starts a formula; `5-` stays text, capture `trailing_breaks`). With alerts on, Excel asks.
+  Pasted, `=1+` stays the text `=1+`.
+- A quote prefix is never taken away by an entry: typing a plain text or pasting a number into a
+  marked cell, General or Text, keeps the mark.
+- A paste fills a rectangle: a line with fewer fields than the longest empties the cells it does
+  not reach. A quoted field's line break turns the cell's wrapping on.
+- Typing `123456789012` widened column B (`bestFit`, `customWidth`), and typing a line break
+  refit its row's height.
+- Excel's CSV clipboard format (which `read_text` does not follow) quotes a field holding a comma, a tab or a line break, doubling
+  its quotes; a field holding only quotes is written as it is. It is in the ANSI code page: a
+  character the code page lacks becomes `?`.
+
+### What these captures show, and what they cannot
+
+- Through the object model, `formula` and `value` give the same result for every input in
+  `entry.tsv`, a formula's text included.
+- The object model is not the keyboard. Entered this way, `+1+1` stays a text where typing it
+  makes a formula, and a date, time or percentage entered into a cell formatted `0.00` or
+  `m/d/yyyy` keeps the cell's format. What typing itself does is not captured here.
+- Rows follow scripted edits: a font size raised or lowered, wrapping turned on or off, or a text
+  with a line break refits a row whose height was not set by hand (`customHeight` stays 0); a
+  height set by hand stays; clearing a cell keeps its format, so the row keeps its height.
+- Columns do not widen for a value written through the object model, whatever its format: the cell
+  shows `####`. Applying a number format to a number already in the cell widens the column, saved
+  with `bestFit` and `customWidth` set.
+
+`table_dxf_mac.tsv` (Excel for Mac 16.115) and `windows/table_dxf.tsv` with the job in
+`windows/table_dxf.job.json`: xlio's capture `table_dxf`, copied unchanged and read by
+`tests/test_table_formats.py`. A table at B2:E7 whose empty `Total` column's cells carry
+number formats of their own (the typed cell and the first data row different, the typed cell
+bold, a built-in format, every row the same), and a formula typed into one of them. Excel fills
+the column; each filled cell without a number format of its own takes the typed cell's number
+format and nothing else of its format, a cell with its own keeps it, and the column records the
+typed cell's number format as its data format (`dataDxfId`, written through xlio's
+`Sheet.set_calculated_column`). The package's fill gives the same cells and the same data format
+on both platforms.
+
+`table_convert_calc_mac.tsv` with `table_calc_{number,general,own}_mac.xlsx` (Excel for Mac 16.115,
+`capture/table_convert_calc.py mac`), and `windows/table_convert_calc.tsv` with the Windows bases and
+the job in `windows/table_convert_calc.job.json`: Convert to Range on a table whose `Total` column a
+typed formula filled, so the column records a calculated formula and a data format (`dataDxfId`).
+The bases are the package's own: the typed cell formatted `0.00`, unformatted, and formatted with
+one filled cell set back to General after the fill. Excel removes the table; the formulas name the
+cells (`Data!$B2*Data!$C2`, `SUM(Data!$D$2:$D$5)`); every cell keeps its own number format, the
+column's data format not drawn into the General one; and its save drops the `dxf` no record uses
+any more.
+
+## Known deviations
+
+What xlcraft writes differently from Excel, each with its evidence:
+
+- **A typed formula missing its closing parenthesis is refused.** Excel's formula bar closes
+  `=SUM(A1:A3` itself; `enter` and `set_formula` raise `FormulaError` for it, as for every
+  formula Excel would complete or offer to correct, and change nothing.
+
+- **A cell format left unused is kept.** When an edit changes cells' formats, a cell format no
+  cell uses any more stays in `styles.xml`; Excel drops it when it saves, renumbering the later
+  ones (xlio's capture `style_apply`, case `restyle`). It goes at the file's next save in Excel;
+  no cell refers to it.
+
+- **A differential format left unused is kept.** After Convert to Range on a table with a
+  calculated column, the column's data format (a `dxf`) stays in `styles.xml`; Excel's save drops
+  it (capture `table_convert_calc`, both platforms). No record refers to it.
+
+- **A shared string left unused is kept.** When an edit replaces the last cell holding a text,
+  the text stays in `sharedStrings.xml`; Excel drops it when it saves, renumbering the later
+  ones (xlio's capture `string_apply`). No cell refers to it, and it goes at the file's next
+  save in Excel.
+
+- **The calculation chain is not rebuilt.** `xl/calcChain.xml` is Excel's record of the order
+  it last calculated in. xlcraft drops it after an edit that moves cells or renames a sheet (rows,
+  columns or cells inserted, deleted, copied or moved; a sheet renamed, copied or deleted), and
+  a formula xlcraft adds gets no entry; Excel
+  writes a full chain at every save (its saved captures here carry one:
+  `windows/structure_objects_excel.xlsx`, `clear_mac_base.xlsx`). Excel rebuilds the chain
+  when it next calculates; values do not depend on it.
+
+- **A formula xlcraft cannot compute is left to Excel.** Excel's save computes every formula.
+  One xlrecalc cannot compute (a function it lacks, a link to another file it cannot read)
+  keeps its cached value, is marked for Excel to recompute when it opens the file (`ca="1"`),
+  and is reported in a `values.left_to_excel` notice and `SaveReport.recalculation`.
+
+- **The folder a workbook is saved to is never written.** Excel writes it into each save
+  (`x15ac:absPath` in `workbook.xml`, removed from the committed captures by the rule above);
+  xlcraft never writes a path from the machine it runs on. A new workbook has none, and an
+  opened one keeps the one Excel last wrote.
+
+- **A validation rule set over a rule's whole range is written last.** Excel's Data Validation
+  dialog keeps the new rule in the old rule's place among the sheet's `<dataValidation>`
+  elements; xlcraft cuts the old rule and appends the new one (captures `dv_overlap`, both
+  platforms, case `same_range`). Every cell's validation is the same; only the elements' order
+  differs, which Excel does not show.
+
+- **A marked picture keeps its bytes.** Excel's dialog marks a picture for print when it is shown
+  at 220.5 ppi or more, across or down, and stores a copy resampled to about 220 ppi (a JPEG or a
+  smaller PNG) where that is smaller than the file given. xlcraft writes the mark and keeps the
+  bytes as given (`docs/pictures.md`; captures `picture_dialog` here, `picture_dpi`,
+  `picture_routes`, `picture_marks`, `picture_bands` and `picture_edges` in xlio); the size,
+  place and mark are Excel's.
+
+- **A WMF on Windows is sized by its own inches.** Excel for Windows sizes it through the
+  screen's reported resolution, which differs between machines (capture `windows/wmf_sweep.tsv`).

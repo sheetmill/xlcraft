@@ -1,0 +1,254 @@
+{
+ "schema": 1,
+ "job_id": "xlcraft-20261206-123247-table-convert-calc",
+ "package": "xlcraft",
+ "purpose": "xlcraft Convert to Range on a table with a calculated column and its format",
+ "requires": {
+  "edition": "Microsoft 365"
+ },
+ "workbooks": [
+  {
+   "file": "table_calc_number.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "id": "convert_number",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "g"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "Data!B3",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "j",
+      {
+       "wait": 0.5
+      },
+      "t",
+      {
+       "wait": 0.7
+      },
+      "g",
+      {
+       "wait": 1.5
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "number.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "table_calc_general.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "id": "convert_general",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "g"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "Data!B3",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "j",
+      {
+       "wait": 0.5
+      },
+      "t",
+      {
+       "wait": 0.7
+      },
+      "g",
+      {
+       "wait": 1.5
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "general.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "table_calc_own.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "id": "convert_own",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "g"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "Data!B3",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "j",
+      {
+       "wait": 0.5
+      },
+      "t",
+      {
+       "wait": 0.7
+      },
+      "g",
+      {
+       "wait": 1.5
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "own.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  }
+ ]
+}

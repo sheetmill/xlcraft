@@ -1,0 +1,4165 @@
+{
+ "schema": 1,
+ "job_id": "xlcraft-20261206-123101-structure-ui",
+ "package": "xlcraft",
+ "purpose": "xlcraft structural edits through the ribbon's commands, as a person makes them",
+ "requires": {
+  "edition": "Microsoft 365"
+ },
+ "workbooks": [
+  {
+   "file": "structure_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "g"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "Data!3:4",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "h",
+      {
+       "wait": 0.5
+      },
+      "i",
+      {
+       "wait": 0.5
+      },
+      "r",
+      {
+       "wait": 1
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      }
+     ],
+     "id": "rows_0"
+    },
+    {
+     "op": "press_keys",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "g"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "Data!8:8",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "h",
+      {
+       "wait": 0.5
+      },
+      "d",
+      {
+       "wait": 0.5
+      },
+      "r",
+      {
+       "wait": 1
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      }
+     ],
+     "id": "rows_1"
+    },
+    {
+     "op": "save_as",
+     "name": "ui_rows.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "structure_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "g"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "Data!B:B",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "h",
+      {
+       "wait": 0.5
+      },
+      "i",
+      {
+       "wait": 0.5
+      },
+      "c",
+      {
+       "wait": 1
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      }
+     ],
+     "id": "columns_0"
+    },
+    {
+     "op": "press_keys",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "g"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "Data!D:E",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "h",
+      {
+       "wait": 0.5
+      },
+      "d",
+      {
+       "wait": 0.5
+      },
+      "c",
+      {
+       "wait": 1
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      }
+     ],
+     "id": "columns_1"
+    },
+    {
+     "op": "save_as",
+     "name": "ui_columns.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "structure_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "g"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "Data!A2:A3",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "h",
+      {
+       "wait": 0.5
+      },
+      "i",
+      {
+       "wait": 0.5
+      },
+      "i",
+      {
+       "wait": 1.5
+      },
+      {
+       "chord": [
+        "alt",
+        "d"
+       ]
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      }
+     ],
+     "id": "cells_0"
+    },
+    {
+     "op": "press_keys",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "g"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "Data!C1:C2",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "h",
+      {
+       "wait": 0.5
+      },
+      "d",
+      {
+       "wait": 0.5
+      },
+      "d",
+      {
+       "wait": 1.5
+      },
+      {
+       "chord": [
+        "alt",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      }
+     ],
+     "id": "cells_1"
+    },
+    {
+     "op": "save_as",
+     "name": "ui_cells.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "structure_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "g"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "Other!A1",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "h",
+      {
+       "wait": 0.5
+      },
+      "o",
+      {
+       "wait": 0.5
+      },
+      "r",
+      {
+       "wait": 1
+      },
+      "Other sheet",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      }
+     ],
+     "id": "rename_0"
+    },
+    {
+     "op": "save_as",
+     "name": "ui_rename.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "structure_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "g"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "Gone!A1",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "h",
+      {
+       "wait": 0.5
+      },
+      "d",
+      {
+       "wait": 0.5
+      },
+      "s",
+      {
+       "wait": 1.5
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      }
+     ],
+     "id": "delete_sheet_0"
+    },
+    {
+     "op": "save_as",
+     "name": "ui_delete_sheet.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "structure_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "g"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "Data!21:21",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "h",
+      {
+       "wait": 0.5
+      },
+      "i",
+      {
+       "wait": 0.5
+      },
+      "r",
+      {
+       "wait": 1
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      }
+     ],
+     "id": "refusal_0_0"
+    },
+    {
+     "op": "save_as",
+     "name": "ui_refusal_0.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "structure_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "g"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "Edge!5:5",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "h",
+      {
+       "wait": 0.5
+      },
+      "i",
+      {
+       "wait": 0.5
+      },
+      "r",
+      {
+       "wait": 1
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      }
+     ],
+     "id": "refusal_1_0"
+    },
+    {
+     "op": "save_as",
+     "name": "ui_refusal_1.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "structure_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "g"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "Data!D21:D21",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "h",
+      {
+       "wait": 0.5
+      },
+      "d",
+      {
+       "wait": 0.5
+      },
+      "d",
+      {
+       "wait": 1.5
+      },
+      {
+       "chord": [
+        "alt",
+        "u"
+       ]
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      }
+     ],
+     "id": "refusal_2_0"
+    },
+    {
+     "op": "save_as",
+     "name": "ui_refusal_2.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "structure_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "g"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "Other!A1",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "h",
+      {
+       "wait": 0.5
+      },
+      "o",
+      {
+       "wait": 0.5
+      },
+      "r",
+      {
+       "wait": 1
+      },
+      "a:b",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      }
+     ],
+     "id": "refusal_3_0"
+    },
+    {
+     "op": "save_as",
+     "name": "ui_refusal_3.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "structure_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "g"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "Other!A1",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "h",
+      {
+       "wait": 0.5
+      },
+      "o",
+      {
+       "wait": 0.5
+      },
+      "r",
+      {
+       "wait": 1
+      },
+      "History",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      }
+     ],
+     "id": "refusal_4_0"
+    },
+    {
+     "op": "save_as",
+     "name": "ui_refusal_4.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "structure_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "g"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "Other!A1",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "h",
+      {
+       "wait": 0.5
+      },
+      "o",
+      {
+       "wait": 0.5
+      },
+      "r",
+      {
+       "wait": 1
+      },
+      "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      }
+     ],
+     "id": "refusal_5_0"
+    },
+    {
+     "op": "save_as",
+     "name": "ui_refusal_5.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "structure_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "g"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "Other!A1",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "h",
+      {
+       "wait": 0.5
+      },
+      "o",
+      {
+       "wait": 0.5
+      },
+      "r",
+      {
+       "wait": 1
+      },
+      "gone",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      }
+     ],
+     "id": "refusal_6_0"
+    },
+    {
+     "op": "save_as",
+     "name": "ui_refusal_6.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "structure_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "g"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "Other!A1",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "h",
+      {
+       "wait": 0.5
+      },
+      "o",
+      {
+       "wait": 0.5
+      },
+      "r",
+      {
+       "wait": 1
+      },
+      "'quoted",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      }
+     ],
+     "id": "refusal_7_0"
+    },
+    {
+     "op": "save_as",
+     "name": "ui_refusal_7.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "structure_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "g"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "Data!G1:G1",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "h",
+      {
+       "wait": 0.5
+      },
+      "i",
+      {
+       "wait": 0.5
+      },
+      "i",
+      {
+       "wait": 1.5
+      },
+      {
+       "chord": [
+        "alt",
+        "d"
+       ]
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      }
+     ],
+     "id": "merge_cut_down_0"
+    },
+    {
+     "op": "save_as",
+     "name": "ui_merge_cut_down.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "structure_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "g"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "Data!F1:F1",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "h",
+      {
+       "wait": 0.5
+      },
+      "d",
+      {
+       "wait": 0.5
+      },
+      "d",
+      {
+       "wait": 1.5
+      },
+      {
+       "chord": [
+        "alt",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      }
+     ],
+     "id": "merge_cut_left_0"
+    },
+    {
+     "op": "save_as",
+     "name": "ui_merge_cut_left.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "structure_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "g"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "Data!F1:G2",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "h",
+      {
+       "wait": 0.5
+      },
+      "i",
+      {
+       "wait": 0.5
+      },
+      "i",
+      {
+       "wait": 1.5
+      },
+      {
+       "chord": [
+        "alt",
+        "d"
+       ]
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      }
+     ],
+     "id": "merge_whole_down_0"
+    },
+    {
+     "op": "save_as",
+     "name": "ui_merge_whole_down.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "structure_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "g"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "Tab!A3:A3",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "h",
+      {
+       "wait": 0.5
+      },
+      "i",
+      {
+       "wait": 0.5
+      },
+      "i",
+      {
+       "wait": 1.5
+      },
+      {
+       "chord": [
+        "alt",
+        "d"
+       ]
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      }
+     ],
+     "id": "table_cut_down_0"
+    },
+    {
+     "op": "save_as",
+     "name": "ui_table_cut_down.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "structure_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "g"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "Tab!A3:A3",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "h",
+      {
+       "wait": 0.5
+      },
+      "i",
+      {
+       "wait": 0.5
+      },
+      "i",
+      {
+       "wait": 1.5
+      },
+      {
+       "chord": [
+        "alt",
+        "i"
+       ]
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      }
+     ],
+     "id": "table_cut_right_0"
+    },
+    {
+     "op": "save_as",
+     "name": "ui_table_cut_right.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "structure_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "g"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "Tab!A7:B7",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "h",
+      {
+       "wait": 0.5
+      },
+      "i",
+      {
+       "wait": 0.5
+      },
+      "i",
+      {
+       "wait": 1.5
+      },
+      {
+       "chord": [
+        "alt",
+        "d"
+       ]
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      }
+     ],
+     "id": "table_below_down_0"
+    },
+    {
+     "op": "save_as",
+     "name": "ui_table_below_down.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "structure_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "g"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "Tab!A3:A3",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "h",
+      {
+       "wait": 0.5
+      },
+      "d",
+      {
+       "wait": 0.5
+      },
+      "d",
+      {
+       "wait": 1.5
+      },
+      {
+       "chord": [
+        "alt",
+        "u"
+       ]
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      }
+     ],
+     "id": "table_delete_up_0"
+    },
+    {
+     "op": "save_as",
+     "name": "ui_table_delete_up.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "structure_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "g"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "Tab!A3:A3",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "h",
+      {
+       "wait": 0.5
+      },
+      "d",
+      {
+       "wait": 0.5
+      },
+      "d",
+      {
+       "wait": 1.5
+      },
+      {
+       "chord": [
+        "alt",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      }
+     ],
+     "id": "table_delete_left_0"
+    },
+    {
+     "op": "save_as",
+     "name": "ui_table_delete_left.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "structure_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "g"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "Tab!A3:B3",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "h",
+      {
+       "wait": 0.5
+      },
+      "i",
+      {
+       "wait": 0.5
+      },
+      "i",
+      {
+       "wait": 1.5
+      },
+      {
+       "chord": [
+        "alt",
+        "d"
+       ]
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      }
+     ],
+     "id": "table_rows_down_0"
+    },
+    {
+     "op": "save_as",
+     "name": "ui_table_rows_down.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "structure_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "g"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "Tab!B3:C3",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "h",
+      {
+       "wait": 0.5
+      },
+      "i",
+      {
+       "wait": 0.5
+      },
+      "i",
+      {
+       "wait": 1.5
+      },
+      {
+       "chord": [
+        "alt",
+        "d"
+       ]
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      }
+     ],
+     "id": "table_partly_down_0"
+    },
+    {
+     "op": "save_as",
+     "name": "ui_table_partly_down.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "structure_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "g"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "Tab!B3:C3",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "h",
+      {
+       "wait": 0.5
+      },
+      "i",
+      {
+       "wait": 0.5
+      },
+      "i",
+      {
+       "wait": 1.5
+      },
+      {
+       "chord": [
+        "alt",
+        "i"
+       ]
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      }
+     ],
+     "id": "table_partly_right_0"
+    },
+    {
+     "op": "save_as",
+     "name": "ui_table_partly_right.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "structure_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "g"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "Tab!1:2",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "h",
+      {
+       "wait": 0.5
+      },
+      "d",
+      {
+       "wait": 0.5
+      },
+      "r",
+      {
+       "wait": 1
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      }
+     ],
+     "id": "table_header_rows_0"
+    },
+    {
+     "op": "save_as",
+     "name": "ui_table_header_rows.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "structure_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "g"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "Tab!1:5",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "h",
+      {
+       "wait": 0.5
+      },
+      "d",
+      {
+       "wait": 0.5
+      },
+      "r",
+      {
+       "wait": 1
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      }
+     ],
+     "id": "table_whole_rows_0"
+    },
+    {
+     "op": "save_as",
+     "name": "ui_table_whole_rows.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "structure_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "g"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "Other!A1",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "h",
+      {
+       "wait": 0.5
+      },
+      "o",
+      {
+       "wait": 0.5
+      },
+      "r",
+      {
+       "wait": 1
+      },
+      "DATA",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      }
+     ],
+     "id": "name_case_taken_0"
+    },
+    {
+     "op": "save_as",
+     "name": "ui_name_case_taken.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "structure_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "g"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "Other!A1",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "h",
+      {
+       "wait": 0.5
+      },
+      "o",
+      {
+       "wait": 0.5
+      },
+      "r",
+      {
+       "wait": 1
+      },
+      "OTHER",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      }
+     ],
+     "id": "name_own_case_0"
+    },
+    {
+     "op": "save_as",
+     "name": "ui_name_own_case.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "structure_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "g"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "Other!A1",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "h",
+      {
+       "wait": 0.5
+      },
+      "o",
+      {
+       "wait": 0.5
+      },
+      "r",
+      {
+       "wait": 1
+      },
+      "history",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      }
+     ],
+     "id": "name_history_lower_0"
+    },
+    {
+     "op": "save_as",
+     "name": "ui_name_history_lower.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "structure_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "g"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "Other!A1",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "h",
+      {
+       "wait": 0.5
+      },
+      "o",
+      {
+       "wait": 0.5
+      },
+      "r",
+      {
+       "wait": 1
+      },
+      "a\\b",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      }
+     ],
+     "id": "name_backslash_0"
+    },
+    {
+     "op": "save_as",
+     "name": "ui_name_backslash.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "structure_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "g"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "Other!A1",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "h",
+      {
+       "wait": 0.5
+      },
+      "o",
+      {
+       "wait": 0.5
+      },
+      "r",
+      {
+       "wait": 1
+      },
+      "a/b",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      }
+     ],
+     "id": "name_slash_0"
+    },
+    {
+     "op": "save_as",
+     "name": "ui_name_slash.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "structure_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "g"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "Other!A1",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "h",
+      {
+       "wait": 0.5
+      },
+      "o",
+      {
+       "wait": 0.5
+      },
+      "r",
+      {
+       "wait": 1
+      },
+      "a?b",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      }
+     ],
+     "id": "name_question_0"
+    },
+    {
+     "op": "save_as",
+     "name": "ui_name_question.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "structure_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "g"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "Other!A1",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "h",
+      {
+       "wait": 0.5
+      },
+      "o",
+      {
+       "wait": 0.5
+      },
+      "r",
+      {
+       "wait": 1
+      },
+      "a*b",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      }
+     ],
+     "id": "name_star_0"
+    },
+    {
+     "op": "save_as",
+     "name": "ui_name_star.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "structure_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "g"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "Other!A1",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "h",
+      {
+       "wait": 0.5
+      },
+      "o",
+      {
+       "wait": 0.5
+      },
+      "r",
+      {
+       "wait": 1
+      },
+      "a[b",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      }
+     ],
+     "id": "name_open_bracket_0"
+    },
+    {
+     "op": "save_as",
+     "name": "ui_name_open_bracket.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "structure_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "g"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "Other!A1",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "h",
+      {
+       "wait": 0.5
+      },
+      "o",
+      {
+       "wait": 0.5
+      },
+      "r",
+      {
+       "wait": 1
+      },
+      "a]b",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      }
+     ],
+     "id": "name_close_bracket_0"
+    },
+    {
+     "op": "save_as",
+     "name": "ui_name_close_bracket.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "structure_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "g"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "Other!A1",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "h",
+      {
+       "wait": 0.5
+      },
+      "o",
+      {
+       "wait": 0.5
+      },
+      "r",
+      {
+       "wait": 1
+      },
+      "x'",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      }
+     ],
+     "id": "name_ends_quote_0"
+    },
+    {
+     "op": "save_as",
+     "name": "ui_name_ends_quote.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "structure_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "g"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "Other!A1",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "h",
+      {
+       "wait": 0.5
+      },
+      "o",
+      {
+       "wait": 0.5
+      },
+      "r",
+      {
+       "wait": 1
+      },
+      "x'y",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      }
+     ],
+     "id": "name_inner_quote_0"
+    },
+    {
+     "op": "save_as",
+     "name": "ui_name_inner_quote.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "structure_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "g"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "Other!A1",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "h",
+      {
+       "wait": 0.5
+      },
+      "o",
+      {
+       "wait": 0.5
+      },
+      "r",
+      {
+       "wait": 1
+      },
+      "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      }
+     ],
+     "id": "name_31_0"
+    },
+    {
+     "op": "save_as",
+     "name": "ui_name_31.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "structure_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "g"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "Other!A1",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      }
+     ],
+     "id": "active_middle_0"
+    },
+    {
+     "op": "press_keys",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "g"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "Other!A1",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "h",
+      {
+       "wait": 0.5
+      },
+      "d",
+      {
+       "wait": 0.5
+      },
+      "s",
+      {
+       "wait": 1.5
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      }
+     ],
+     "id": "active_middle_1"
+    },
+    {
+     "op": "save_as",
+     "name": "ui_active_middle.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "structure_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "g"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "Tab!A1",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      }
+     ],
+     "id": "active_last_0"
+    },
+    {
+     "op": "press_keys",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "g"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "Tab!A1",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "h",
+      {
+       "wait": 0.5
+      },
+      "d",
+      {
+       "wait": 0.5
+      },
+      "s",
+      {
+       "wait": 1.5
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      }
+     ],
+     "id": "active_last_1"
+    },
+    {
+     "op": "save_as",
+     "name": "ui_active_last.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "structure_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "sheet_visibility",
+     "sheet": "Gone",
+     "visibility": "hidden"
+    },
+    {
+     "op": "press_keys",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "g"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "Other!A1",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      }
+     ],
+     "id": "active_hidden_next_1"
+    },
+    {
+     "op": "press_keys",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "g"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "Other!A1",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "h",
+      {
+       "wait": 0.5
+      },
+      "d",
+      {
+       "wait": 0.5
+      },
+      "s",
+      {
+       "wait": 1.5
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      }
+     ],
+     "id": "active_hidden_next_2"
+    },
+    {
+     "op": "save_as",
+     "name": "ui_active_hidden_next.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "structure_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "sheet_visibility",
+     "sheet": "Edge",
+     "visibility": "hidden"
+    },
+    {
+     "op": "press_keys",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "g"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "Tab!A1",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      }
+     ],
+     "id": "active_hidden_before_end_1"
+    },
+    {
+     "op": "press_keys",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "g"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "Tab!A1",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "h",
+      {
+       "wait": 0.5
+      },
+      "d",
+      {
+       "wait": 0.5
+      },
+      "s",
+      {
+       "wait": 1.5
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 0.5
+      }
+     ],
+     "id": "active_hidden_before_end_2"
+    },
+    {
+     "op": "save_as",
+     "name": "ui_active_hidden_before_end.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  }
+ ]
+}

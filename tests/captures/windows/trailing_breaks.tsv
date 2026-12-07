@@ -1,0 +1,14 @@
+# capture/trailing_breaks.py read; job xlcraft-20261206-123104-trailing-breaks; Excel 16.0.20527.20196, en-US
+case	text	block (rows of B|C)
+none	"a"	a|old / old|old / old|old / old|old
+lf1	"a\n"	a|old / |old / old|old / old|old
+lf2	"a\n\n"	a|old / |old / |old / old|old
+crlf1	"a\r\n"	a|old / old|old / old|old / old|old
+crlf2	"a\r\n\r\n"	a|old / |old / old|old / old|old
+cr1	"a\r"	a|old / old|old / old|old / old|old
+tab_lf1	"a\tb\n"	a|b / | / old|old / old|old
+two_lf1	"a\nb\n"	a|old / b|old / |old / old|old
+typed E1	"5-"	s '5-' 
+typed E2	"-5-"	n -5.0 
+typed E3	"1,234-"	s '1,234-' 
+typed E4	"+5-"	n 5.0 
