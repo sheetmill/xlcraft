@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-07
+
 First release.
 
 ### Added
@@ -196,3 +198,6 @@ First release.
   save folder never written; a marked picture's bytes kept; a WMF on Windows sized by its own
   inches; a validation rule's place in the file) are listed with their evidence in
   `CAPTURING.md`.
+
+[Unreleased]: https://github.com/sheetmill/xlcraft/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/sheetmill/xlcraft/releases/tag/v0.1.0
