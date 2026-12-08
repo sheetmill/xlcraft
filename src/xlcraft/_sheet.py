@@ -278,6 +278,17 @@ def _frozen(freeze_panes: Any) -> tuple[int, int] | None:
     return None if rows == columns == 0 else (rows, columns)
 
 
+def _spans(lines: list[int]) -> list[tuple[int, int]]:
+    """Sorted line numbers as runs of consecutive lines, each (first, last)."""
+    out: list[tuple[int, int]] = []
+    for n in lines:
+        if out and out[-1][1] == n - 1:
+            out[-1] = (out[-1][0], n)
+        else:
+            out.append((n, n))
+    return out
+
+
 def _runs(first: int, last: int, have: Mapping[int, object]) -> list[tuple[int, int, bool]]:
     """Columns ``first`` to ``last`` in runs alike in whether ``have`` holds them."""
     runs: list[tuple[int, int, bool]] = []
@@ -2421,6 +2432,44 @@ class Sheet:
     def expand_columns(self, columns: Line | tuple[Line, Line]) -> None:
         """Show the detail of the group holding ``columns``, as :meth:`expand_rows` does."""
         self._detail(False, column_span(columns), show=True)
+
+    def show_outline_levels(self, *, rows: int | None = None, columns: int | None = None) -> None:
+        """Show the outline to a level, as the outline's level buttons do (``1`` to ``8``).
+
+        As ``Outline.ShowLevels`` shows them (capture ``outline_levels``, Windows): the lines
+        of the levels past it are hidden, the others shown, and only the summary lines of that
+        level's groups are marked collapsed.
+
+        Args:
+            rows: The level of the rows to show, or ``None`` to leave the rows.
+            columns: The level of the columns to show, or ``None`` to leave the columns.
+
+        Raises:
+            ValueError: A level outside 1 to 8.
+        """
+        for level in (rows, columns):
+            if level is not None and not 1 <= level <= 8:
+                raise ValueError(f"an outline level is 1 to 8: {level}")
+        self._guard("sheet")
+        for is_rows, level in ((True, rows), (False, columns)):
+            if level is None:
+                continue
+            self._workbook._rebase()
+            levels, collapsed, hidden, after, own = self._outline(is_rows)
+            marks: dict[int, bool] = {}
+            for k in builtins_range(1, max(levels.values(), default=0) + 1):
+                runs = sorted(n for n, v in levels.items() if v >= k)
+                for start, end in _spans(runs):
+                    line = end + 1 if after else start - 1
+                    if line >= 1:
+                        marks[line] = k == level
+            for n, v in levels.items():
+                if (v >= level) != (n in hidden):
+                    self._change_lines(is_rows, n, n, own, hidden=v >= level)
+            for line, mark in marks.items():
+                if mark != (line in collapsed):
+                    self._change_lines(is_rows, line, line, own, collapsed=mark)
+        self._workbook._edited()
 
     def _outline(
         self, rows: bool

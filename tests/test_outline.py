@@ -76,3 +76,25 @@ def test_eight_levels_at_most_and_ungroup_needs_a_group():
         with pytest.raises(xlcraft.RefusedError) as caught:
             sheet.group_rows((2, 9))
         assert caught.value.code == "outline.levels"
+
+
+LEVELS = CAPTURES / "windows" / "outline_levels.tsv"
+
+
+@pytest.mark.parametrize("case", ["rows_1", "rows_2", "rows_1_then_3", "columns_1"])
+def test_show_outline_levels_is_excel_s(tmp_path, case):
+    from capture.outline import LEVELS as SHOWS
+
+    out = tmp_path / "out.xlsx"
+    with xlcraft.new() as book:
+        sheet = book["Sheet1"]
+        sheet.set_values("A1", [[f"row {r}"] for r in range(1, 11)])
+        sheet.group_rows((2, 9))
+        sheet.group_rows((3, 5))
+        sheet.group_columns(("C", "E"))
+        for rows, columns in SHOWS[case]:
+            sheet.show_outline_levels(rows=rows, columns=columns)
+        book.save(out, recalculate="off")
+    rows = [ln.split("\t", 1) for ln in LEVELS.read_text(encoding="utf-8").splitlines()]
+    excel = [r[1] for r in rows if r[0] == case and not r[1].startswith("status")]
+    assert _comparable(outline(out)["Sheet1"]) == _comparable(excel)

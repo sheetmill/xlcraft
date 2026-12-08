@@ -45,7 +45,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Outline: `Sheet.group_rows`, `ungroup_rows`, `group_columns`, `ungroup_columns`,
   `collapse_rows`, `expand_rows`, `collapse_columns`, `expand_columns`, as Data > Group,
   Ungroup, Hide Detail and Show Detail (capture `outline`, both platforms); eight levels at most
-  (`outline.levels`). Needs xlio's outline levels.
+  (`outline.levels`); `show_outline_levels(rows=, columns=)` as the level buttons (capture
+  `outline_levels`). Needs xlio's outline levels.
 
 ### Changed
 - **A protected sheet refuses what Excel refuses** (capture `protected_edits`, both platforms):
