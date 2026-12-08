@@ -19,6 +19,7 @@ from xlformat import BuiltinFormat
 
 from xlcraft import cf, dv
 from xlcraft._errors import EditError, EditNoticeWarning, Notice, RefusedError, UnsupportedError
+from xlcraft._page import HeaderFooter, Margins
 from xlcraft._read import (
     IndexedColor,
     ResolvedAlignment,
@@ -44,7 +45,9 @@ __all__ = [
     "EditNoticeWarning",
     "Fill",
     "Font",
+    "HeaderFooter",
     "IndexedColor",
+    "Margins",
     "Notice",
     "Protection",
     "RefusedError",

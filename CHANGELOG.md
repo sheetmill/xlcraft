@@ -47,6 +47,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Ungroup, Hide Detail and Show Detail (capture `outline`, both platforms); eight levels at most
   (`outline.levels`); `show_outline_levels(rows=, columns=)` as the level buttons (capture
   `outline_levels`). Needs xlio's outline levels.
+- Print setup: `Sheet.set_page_setup(*, orientation=, paper_size=, scale=, fit_to=, margins=,
+  center_horizontally=, center_vertically=, header=, footer=, first_header=, first_footer=,
+  even_header=, even_footer=, print_gridlines=, print_headings=, first_page_number=,
+  black_and_white=, draft=, page_order=)`, `Sheet.set_print_area(range)` and
+  `Sheet.set_print_titles(rows=, columns=)`, with `xlcraft.Margins` and `xlcraft.HeaderFooter`
+  (Excel's codes such as `&P`), as Page Setup writes them (capture `page_setup`, both
+  platforms). What Excel takes from the machine's printer (a printer settings part, its paper
+  size) is not written: a known deviation. Needs xlio's page setup writer.
 
 ### Changed
 - **A protected sheet refuses what Excel refuses** (capture `protected_edits`, both platforms):

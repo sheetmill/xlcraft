@@ -781,14 +781,10 @@ total row and its first two levels of outer row labels in bold (`PivotStyleLight
 
 What xlcraft writes differently from Excel, each with its evidence:
 
-- **Widths and heights of text xlformat does not measure are estimates.** A font Excel does not have
-  is measured in the face it draws in its place (`xlformat.fallback_font`, from xlformat's captures).
-  Where that face is not measured (on the Mac an italic of a font Excel does not have, Geneva), where
-  a row's font is above 72 points, and for wrapped or turned text on Windows outside about 8 to 24
-  points, or turned by other angles than 90 degrees, a column or row fitted beside an edit takes an
-  estimate: Arial's width, or a measured size's scaled, or between the level and the upright
-  text's. Excel fits it exactly when it is next fitted there. `autofit_columns` and `autofit_rows`
-  raise `LookupError` for a font drawn in a face that is not measured, and change nothing.
+- **No printer settings.** Excel writes a printer settings part and its default printer's paper
+  size, orientation and resolutions with every page setup (`windows/page_setup.tsv`: A4 from the
+  capture machine's printer); they describe the machine, not the workbook, and xlcraft writes
+  neither the part nor a paper size the caller did not give.
 
 - **An empty header beside formulas that show numbers.** Excel names the empty headers of a new table
   `Column1`, `Column2`, ... (`overwrites_3`); in a row that also held header formulas showing numbers and

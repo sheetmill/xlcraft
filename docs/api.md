@@ -89,6 +89,12 @@ format as it is. `Sheet.cell_format` returns the cell's whole format as a read-o
 
 .. autoclass:: xlcraft.ThemeColor
    :members:
+
+.. autoclass:: xlcraft.Margins
+   :members:
+
+.. autoclass:: xlcraft.HeaderFooter
+   :members:
 ```
 
 A cell's whole format, as `Sheet.cell_format` and `CellView.format` read it: every part resolved

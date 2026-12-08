@@ -35,6 +35,7 @@ from xlcraft._layout import (
     row_span,
     stored_height,
 )
+from xlcraft._page import HeaderFooter, Margins, header_footer_code
 from xlcraft._pictures import fitted, natural_size, print_mark, read_image
 from xlcraft._read import ResolvedFormat, resolved
 from xlcraft._refs import (
@@ -276,6 +277,17 @@ def _frozen(freeze_panes: Any) -> tuple[int, int] | None:
     if rows < 0 or columns < 0:
         raise ValueError(f"freeze_panes counts from 0: {freeze_panes}")
     return None if rows == columns == 0 else (rows, columns)
+
+
+_NORMAL_MARGINS = {"left": 0.7, "right": 0.7, "top": 0.75, "bottom": 0.75, "header": 0.3,
+                   "footer": 0.3}  # fmt: skip
+
+
+def _quoted_sheet(name: str) -> str:
+    """A sheet's name as a reference writes it, quoted where Excel quotes it."""
+    if name.replace("_", "a").isalnum() and not name[0].isdigit():
+        return name
+    return "'" + name.replace("'", "''") + "'"
 
 
 def _spans(lines: list[int]) -> list[tuple[int, int]]:
@@ -2371,6 +2383,189 @@ class Sheet:
             c in column_styles and not locked(column_styles[c]) for c in builtins_range(c1, c2 + 1)
         )
         return not (rows_unlocked or columns_unlocked)
+
+    # Page setup -----------------------------------------------------------------------------
+
+    def set_page_setup(
+        self,
+        *,
+        orientation: Literal["portrait", "landscape"] | None = None,
+        paper_size: int | None = None,
+        scale: int | None = None,
+        fit_to: tuple[int, int] | None = None,
+        margins: Margins | None = None,
+        center_horizontally: bool | None = None,
+        center_vertically: bool | None = None,
+        header: HeaderFooter | None = None,
+        footer: HeaderFooter | None = None,
+        first_header: HeaderFooter | None = None,
+        first_footer: HeaderFooter | None = None,
+        even_header: HeaderFooter | None = None,
+        even_footer: HeaderFooter | None = None,
+        print_gridlines: bool | None = None,
+        print_headings: bool | None = None,
+        first_page_number: int | None = None,
+        black_and_white: bool | None = None,
+        draft: bool | None = None,
+        page_order: Literal["down_then_over", "over_then_down"] | None = None,
+    ) -> None:
+        """Change the sheet's page setup, as File > Page Setup does; ``None`` leaves each as is.
+
+        Route: the Page Setup dialog, the object model's ``PageSetup`` setting the same (capture
+        ``page_setup``, both platforms; the keys' cases equal the object model's). What Excel
+        takes from the machine's printer, a printer settings part and the printer's paper size
+        when none is given, is not written (a known deviation).
+
+        Args:
+            orientation: Portrait or landscape.
+            paper_size: Excel's paper number (``XlPaperSize``: 1 Letter, 5 Legal, 9 A4).
+            scale: Adjust to this percent (10 to 400); turns fitting off.
+            fit_to: Fit to (pages wide, pages tall), 0 for automatic (the dialog's blank); turns
+                the scale off.
+            margins: The margins in inches; a margin left ``None`` stays as it is.
+            center_horizontally: Center on the page horizontally.
+            center_vertically: Center on the page vertically.
+            header: The header (every page, or the odd pages with ``even_header``).
+            footer: The footer.
+            first_header: A header of its own on the first page ("Different first page").
+            first_footer: A footer of its own on the first page.
+            even_header: A header of its own on even pages ("Different odd and even pages").
+            even_footer: A footer of its own on even pages.
+            print_gridlines: Print the gridlines.
+            print_headings: Print the row and column headings.
+            first_page_number: The first page's number (automatic when not given).
+            black_and_white: Print in black and white.
+            draft: Print in draft quality.
+            page_order: Down, then over, or over, then down.
+
+        Raises:
+            ValueError: Both ``scale`` and ``fit_to``, a scale outside 10 to 400, a page count
+                outside 0 to 32767, a negative margin or a header over 255 characters: nothing
+                is changed.
+        """
+        if scale is not None and fit_to is not None:
+            raise ValueError("give scale or fit_to, not both: the dialog has one or the other")
+        if fit_to is not None and (len(fit_to) != 2 or not all(0 <= n <= 32767 for n in fit_to)):
+            raise ValueError(f"fit_to is (pages wide, pages tall), each 0 to 32767: {fit_to}")
+        if scale is not None and not 10 <= scale <= 400:
+            raise ValueError(f"a scale is 10 to 400 percent: {scale}")
+        with self._workbook._pkg.workbook() as book:
+            current = book.sheet(self._name).page_setup
+        old_margins = current.margins or xlio.PageMargins()
+        new_margins = None
+        if margins is not None:
+            values = {}
+            for name in ("left", "right", "top", "bottom", "header", "footer"):
+                given = getattr(margins, name)
+                if given is not None and given < 0:
+                    raise ValueError(f"a margin is 0 or more: {name} {given}")
+                old = getattr(old_margins, name)
+                values[name] = given if given is not None else (
+                    old if old is not None else _NORMAL_MARGINS[name])  # fmt: skip
+            new_margins = xlio.PageMargins(**values)
+        options = None
+        if any(v is not None for v in (center_horizontally, center_vertically, print_gridlines,
+                                       print_headings)):  # fmt: skip
+            was = current.options or xlio.PrintOptions()
+            options = xlio.PrintOptions(
+                grid_lines=was.grid_lines if print_gridlines is None else print_gridlines,
+                headings=was.headings if print_headings is None else print_headings,
+                horizontal_centered=was.horizontal_centered
+                if center_horizontally is None else center_horizontally,
+                vertical_centered=was.vertical_centered
+                if center_vertically is None else center_vertically,
+            )  # fmt: skip
+        texts = {
+            "odd_header": header, "odd_footer": footer, "first_header": first_header,
+            "first_footer": first_footer, "even_header": even_header, "even_footer": even_footer,
+        }  # fmt: skip
+        headers = None
+        if any(v is not None for v in texts.values()):
+            was_hf = current.header_footer or xlio.HeaderFooter()
+            codes = {k: header_footer_code(v) for k, v in texts.items() if v is not None}
+            headers = dataclasses.replace(
+                was_hf,
+                **codes,  # type: ignore[arg-type]
+                different_first=was_hf.different_first
+                or bool(codes.get("first_header") or codes.get("first_footer")),
+                different_odd_even=was_hf.different_odd_even
+                or bool(codes.get("even_header") or codes.get("even_footer")),
+            )
+        change = xlio.edit.PageSetupChange(
+            paper_size=paper_size,
+            orientation=orientation,
+            scale=scale,
+            fit_to_width=None if fit_to is None else fit_to[0],
+            fit_to_height=None if fit_to is None else fit_to[1],
+            fit_to_page=True if fit_to is not None else (False if scale is not None else None),
+            first_page_number=first_page_number,
+            page_order=None if page_order is None else (
+                "downThenOver" if page_order == "down_then_over" else "overThenDown"),
+            black_and_white=black_and_white,
+            draft=draft,
+            margins=new_margins,
+            options=options,
+            header_footer=headers,
+        )  # fmt: skip
+        self._xlio().set_page_setup(change)
+        self._workbook._edited()
+
+    def set_print_area(self, range: str | Sequence[str] | None) -> None:
+        """Set the sheet's print area, as Page Layout > Print Area > Set Print Area does.
+
+        The print area is the sheet's ``Print_Area`` name (capture ``page_setup``: the keys'
+        and the object model's ``PageSetup.PrintArea`` write the same), several areas as a
+        list; ``None`` clears it.
+        """
+        self._print_name("Print_Area", None if range is None else
+                         ([range] if isinstance(range, str) else list(range)))  # fmt: skip
+
+    def set_print_titles(self, *, rows: str | None = None, columns: str | None = None) -> None:
+        """Set the rows and columns repeated on every printed page (Page Setup's Sheet tab).
+
+        ``rows`` such as ``"1:2"``, ``columns`` such as ``"A:B"``; ``None`` leaves each as it
+        is, ``""`` clears it. Written as the sheet's ``Print_Titles`` name, the columns first, as
+        Excel writes it (capture ``page_setup``).
+        """
+        with self._workbook._pkg.workbook() as book:
+            found = book.sheet(self._name).print_titles
+        was_rows = (found.rows or "").replace("$", "") if found else ""
+        was_columns = (found.columns or "").replace("$", "") if found else ""
+        rows = was_rows if rows is None else rows
+        columns = was_columns if columns is None else columns
+        parts = []
+        for lines, digits in ((columns, False), (rows, True)):
+            if lines:
+                first, _, last = lines.partition(":")
+                last = last or first
+                if first.isdigit() != digits or last.isdigit() != digits:
+                    raise ValueError(f"not whole {'rows' if digits else 'columns'}: {lines!r}")
+                parts.append(f"${first}:${last}")
+        self._print_name("Print_Titles", parts or None)
+
+    def _print_name(self, name: str, areas: list[str] | None) -> None:
+        book = self._workbook._pkg.book
+        if areas is None:
+            with self._workbook._pkg.workbook() as read:
+                sheet_read = read.sheet(self._name)
+                found = sheet_read.print_area if name == "Print_Area" else sheet_read.print_titles
+            there = found is not None
+            if there:
+                book.remove_name(name, sheet=self._name)
+        else:
+            sheet = _quoted_sheet(self._name)
+            parts = []
+            for part in areas:
+                if name == "Print_Area":
+                    r1, c1, r2, c2 = area(part)
+                    part = f"${address(r1, c1).replace(str(r1), '')}${r1}" + (
+                        "" if (r1, c1) == (r2, c2)
+                        else f":${address(r2, c2).replace(str(r2), '')}${r2}")  # fmt: skip
+                parts.append(f"{sheet}!{part}")
+            book.set_name(name, ",".join(parts), sheet=self._name)
+            # Excel gives the sheet its page setup with the name (capture page_setup)
+            self._xlio().set_page_setup(xlio.edit.PageSetupChange())
+        self._workbook._edited()
 
     # Outline --------------------------------------------------------------------------------
 

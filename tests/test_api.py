@@ -9,7 +9,8 @@ def test_public_names():
     assert sorted(xlcraft.__all__) == sorted(
         [
             "Alignment", "Border", "BuiltinFormat", "CellView", "EditError", "EditNoticeWarning",
-            "Fill", "Font", "IndexedColor", "Notice", "ResolvedAlignment", "ResolvedBorder",
+            "Fill", "Font", "HeaderFooter", "IndexedColor", "Margins", "Notice",
+            "ResolvedAlignment", "ResolvedBorder",
             "ResolvedFill", "ResolvedFont", "ResolvedFormat", "ResolvedProtection", "ResolvedSide",
             "Protection", "RefusedError", "SaveReport", "Sheet", "Side", "ThemeColor",
             "UnsupportedError", "Workbook", "__version__", "cf", "dv", "new", "open",
