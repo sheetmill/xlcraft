@@ -89,7 +89,7 @@ under `tests/captures/`.
 | `windows/freeze_panes.tsv`, `freeze_panes_mac.tsv` | `freeze_panes record RESULTS`, `mac-record BUILD` |
 | `windows/ui_only.tsv`, `ui_only_mac.tsv` | `ui_only record RESULTS`, `mac-record BUILD` |
 | `windows/autofilter_record.tsv` | `autofilter_record record RESULTS` |
-| `windows/replace_all.tsv` | `replace_all record RESULTS` |
+| `windows/replace_all.tsv`, `replace_all_mac.tsv` | `replace_all record RESULTS`, `mac-record BUILD` |
 | `windows/page_setup.tsv` | `page_setup record RESULTS` |
 | `windows/outline.tsv`, `outline_mac.tsv` | `outline record RESULTS`, `mac-record BUILD` |
 | `windows/line_sizes.tsv`, `line_sizes_mac.tsv` | `line_sizes record RESULTS`, `mac-record BUILD` |

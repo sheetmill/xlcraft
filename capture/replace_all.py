@@ -2,14 +2,19 @@
 
     uv run python -m capture.replace_all job OUT_DIR     # the Windows job's folder
     uv run python -m capture.replace_all record RESULTS  # windows/replace_all.tsv
+    uv run python -m capture.replace_all mac             # Excel for Mac: drives it
+    uv run python -m capture.replace_all mac-record BUILD  # replace_all_mac.tsv
 
-Excel is driven only by the job. A new workbook, one sheet per case, each with the same cells:
-texts in several cases, a text with a quote prefix, a number, formulas, a text that becomes a
-number or a formula when a part of it is replaced. Then Find and Replace's Replace All: by a
-person's keys (Ctrl+H, the texts typed, Alt+A, Enter on Excel's count, Escape), with the dialog's
-options as they open, or through the object model (the job format's ``replace``,
+Excel is driven only by the job and the ``mac`` action. A new workbook, one sheet per case, each
+with the same cells: texts in several cases, a text with a quote prefix, a number, formulas, a text
+that becomes a number or a formula when a part of it is replaced. Then Find and Replace's Replace
+All: by a person's keys (Ctrl+H, the texts typed, Alt+A, Enter on Excel's count, Escape), with the
+dialog's options as they open, or through the object model (the job format's ``replace``,
 ``Range.Replace`` on the sheet's cells) with the case's options. Recorded per sheet and cell, as
 saved: the cell's type, its formula and its value, and the quote prefix of its format.
+
+The Mac twin makes the object model's cases through AppleScript's ``replace`` (``look at`` part or
+whole, ``match case``); the keys' case is Windows' only.
 """
 
 from __future__ import annotations
@@ -136,16 +141,79 @@ def record(results: Path) -> Path:
     return target
 
 
+def mac() -> None:
+    """Run the object model's cases in Excel for Mac and save into ``capture/build``."""
+    import shutil
+
+    from capture.excel import BUILD, CONTAINER, excel_version
+    from capture.keys_probe import osascript
+
+    CONTAINER.mkdir(parents=True, exist_ok=True)
+    BUILD.mkdir(parents=True, exist_ok=True)
+    path = CONTAINER / "replace_all_mac.xlsx"
+    path.unlink(missing_ok=True)
+    log: dict[str, Any] = {"excel": excel_version(), "steps": []}
+
+    def tell(*lines: str) -> None:
+        r = osascript('tell application "Microsoft Excel"\n' + "\n".join(lines) + "\nend tell")
+        log["steps"].append(f"{lines[0][:90]!r}: {r.returncode} {r.stderr.strip()[:160]}")
+
+    def ws(name: str) -> str:
+        return f'worksheet "{name}" of active workbook'
+
+    names = [n for n, case in CASES.items() if "keys" not in case]
+    tell("activate", "make new workbook", "delay 1")
+    tell(f'set name of worksheet 1 of active workbook to "{names[0]}"')
+    for before, name in itertools.pairwise(names):
+        tell(f'make new worksheet at after {ws(before)} with properties {{name:"{name}"}}')
+    for name in names:
+        case = CASES[name]
+        for ref, text in CELLS:
+            quoted = text.replace("\\", "\\\\").replace('"', '\\"')
+            tell(f'set formula of range "{ref}" of {ws(name)} to "{quoted}"')
+        look = "whole" if case["look_at"] == "whole" else "part"
+        tell(f'replace range "A1:A10" of {ws(name)} what "{case["what"]}" replacement '
+             f'"{case["replacement"]}" look at {look} match case '
+             f"{str(case['match_case']).lower()}")  # fmt: skip
+    tell(f"activate object {ws(names[0])}")
+    tell("set display alerts to false",
+         f'save workbook as active workbook filename "{path}" file format workbook normal '
+         "file format", "set display alerts to true")  # fmt: skip
+    tell("close active workbook saving no")
+    shutil.copy(path, BUILD / path.name)
+    (BUILD / "replace_all_mac.json").write_text(json.dumps(log, indent=1) + "\n")
+    print("\n".join(s for s in log["steps"] if ": 0 " not in s) or "every step ok")
+
+
+def mac_record(build: Path) -> Path:
+    from capture.excel import ROOT
+
+    log = json.loads((build / "replace_all_mac.json").read_text(encoding="utf-8"))
+    failed = [s for s in log["steps"] if ": 0 " not in s]
+    lines = [f"# capture/replace_all.py mac; Excel for Mac {log['excel']}, AppleScript's replace; "
+             f"{len(failed)} steps failed"]  # fmt: skip
+    lines.append("case\tcell\ttype\tformula\tvalue\tquote_prefix")
+    for name, found in cells(build / "replace_all_mac.xlsx").items():
+        lines += [f"{name}\t{line}" for line in found]
+    target = ROOT / "tests" / "captures" / "replace_all_mac.tsv"
+    target.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return target
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("action", choices=["job", "record"])
-    parser.add_argument("path")
+    parser.add_argument("action", choices=["job", "record", "mac", "mac-record"])
+    parser.add_argument("path", nargs="?", default="")
     args = parser.parse_args()
     if args.action == "job":
         from capture.accept import write_job
 
         stamp = dt.datetime.now().strftime("%Y%m%d-%H%M%S")
         print(write_job(Path(args.path), job(stamp), []))
+    elif args.action == "mac":
+        mac()
+    elif args.action == "mac-record":
+        print(mac_record(Path(args.path)))
     else:
         print(record(Path(args.path)))
 
