@@ -1,30 +1,34 @@
 """What Excel writes when Outline Settings changes where summaries go: ``outline_settings``.
 
+    uv run python -m capture.outline_settings job OUT_DIR       # the Windows job's folder
+    uv run python -m capture.outline_settings record RESULTS    # windows/outline_settings.tsv
     uv run python -m capture.outline_settings mac               # Excel for Mac: drives it
     uv run python -m capture.outline_settings mac-record BUILD  # outline_settings_mac.tsv
 
-Excel is driven only by the ``mac`` action. A new workbook, one sheet per case, with texts in
-A1:A10 and A1:F1, as ``capture/outline.py`` makes them. Each case groups whole rows or columns
-and hides their detail as ``capture/outline.py``'s Mac twin does (the lines selected through
+Excel is driven only by the job and the ``mac`` action. A new workbook, one sheet per case, with
+texts in A1:A10 and A1:F1, as ``capture/outline.py`` makes them. Each case groups whole rows or
+columns and hides their detail as ``capture/outline.py``'s Mac twin does (the lines selected through
 AppleScript, Command+Shift+K; the Data menu's Group and Outline items), then sets where the
 outline's summary rows or columns go through AppleScript's ``outline object`` of the sheet
 (``summary row``, ``summary column``: the object model's ``Outline.SummaryRow`` and
 ``SummaryColumn``, which Data > Outline Settings sets), in the order the case gives. Recorded per
 sheet as ``capture/outline.py`` records it: its ``<sheetPr>``, its ``<sheetFormatPr>``, its
-``<col>`` elements and its rows' elements, as saved; so whether a change of setting moves or
-keeps the collapse marks and hidden lines already there. The Windows twin waits on a job
-operation for ``Outline.SummaryRow``.
+``<col>`` elements and its rows' elements, as saved; so whether a change of setting moves or keeps
+the collapse marks and hidden lines already there. The Windows job groups and hides by a person's
+keys as ``capture/outline.py``'s job does, and sets the summaries' side through the job format's
+``outline_settings`` (``Outline.SummaryRow``, ``SummaryColumn``).
 """
 
 from __future__ import annotations
 
 import argparse
+import datetime as dt
 import itertools
 import json
 from pathlib import Path
 from typing import Any
 
-from capture.outline import outline
+from capture.outline import COLUMNS, GROUP, HIDE, ROWS, SHOW, outline
 
 # case -> steps: ("group", lines), ("hide", cell), ("show", cell), ("row", "above"|"below"),
 # ("column", "left"|"right")
@@ -44,6 +48,70 @@ SETTINGS = {
     ("column", "left"): "set summary column of outline object of {ws} to summary on left",
     ("column", "right"): "set summary column of outline object of {ws} to summary on right",
 }
+
+
+def _cells(lines: str) -> tuple[str, list[Any]]:
+    """The cells the Windows keys start from for whole ``lines`` (``3:5``, ``C:D``), and the keys
+    that select the lines from them."""
+    first, last = lines.split(":")
+    if first.isdigit():
+        return f"A{first}:A{last}", ROWS
+    return f"{first}1:{last}1", COLUMNS
+
+
+def job(stamp: str) -> dict[str, Any]:
+    steps: list[dict[str, Any]] = [{"op": "new_workbook"}]
+    names = list(CASES)
+    steps.append({"op": "rename_sheet", "sheet": "Sheet1", "name": names[0]})
+    for before, name in itertools.pairwise(names):
+        steps.append({"op": "add_sheet", "name": name, "after": before})
+    for name, case in CASES.items():
+        steps.append({"op": "write", "range": f"{name}!A1:A10",
+                      "values": [[f"row {r}"] for r in range(1, 11)]})  # fmt: skip
+        steps.append({"op": "write", "range": f"{name}!B1:F1",
+                      "values": [[f"col {c}" for c in "BCDEF"]]})  # fmt: skip
+        for n, (kind, arg) in enumerate(case):
+            step_id = f"{name}__{n}"
+            if kind == "group":
+                cells, select = _cells(arg)
+                steps.append({"op": "press_keys", "id": step_id, "sheet": name,
+                              "select": f"{name}!{cells}", "keys": select + GROUP})  # fmt: skip
+            elif kind in ("hide", "show"):
+                keys = HIDE if kind == "hide" else SHOW
+                steps.append({"op": "press_keys", "id": step_id, "sheet": name,
+                              "select": f"{name}!{arg}", "keys": keys})  # fmt: skip
+            else:
+                key = "summary_row" if kind == "row" else "summary_column"
+                steps.append({"op": "outline_settings", "id": step_id, "sheet": name, key: arg})
+    steps.append({"op": "save_as", "name": "outline_settings.xlsx", "format": "xlsx"})
+    return {
+        "schema": 1,
+        "job_id": f"xlcraft-{stamp}-outline-settings",
+        "package": "xlcraft",
+        "purpose": "xlcraft outline settings: where summaries go, set before or after lines are "
+        "grouped and collapsed",
+        "requires": {"edition": "Microsoft 365"},
+        "workbooks": [{"steps": steps}],
+    }
+
+
+def record(results: Path) -> Path:
+    from capture.excel import ROOT
+
+    result = json.loads((results / "result.json").read_text(encoding="utf-8"))
+    build = result["environment"]["excel"]["build"]
+    lines = [f"# capture/outline_settings.py job {result['job_id']} (manifest_sha256 "
+             f"{result['manifest_sha256']}); Excel {build}"]  # fmt: skip
+    steps = {s.get("id"): s for s in result["workbooks"][0]["steps"] if s.get("id")}
+    for name, found in outline(results / "artifacts" / "outline_settings.xlsx").items():
+        status = sorted(
+            {str(s.get("status")) for k, s in steps.items() if k.startswith(name + "__")}
+        )
+        lines.append(f"{name}\tstatus\t{','.join(status) or 'absent'}")
+        lines += [f"{name}\t{line}" for line in found]
+    target = ROOT / "tests" / "captures" / "windows" / "outline_settings.tsv"
+    target.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return target
 
 
 def mac() -> None:
@@ -123,10 +191,17 @@ def mac_record(build: Path) -> Path:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("action", choices=["mac", "mac-record"])
+    parser.add_argument("action", choices=["job", "record", "mac", "mac-record"])
     parser.add_argument("path", nargs="?", default="")
     args = parser.parse_args()
-    if args.action == "mac":
+    if args.action == "job":
+        from capture.accept import write_job
+
+        stamp = dt.datetime.now().strftime("%Y%m%d-%H%M%S")
+        print(write_job(Path(args.path), job(stamp), []))
+    elif args.action == "record":
+        print(record(Path(args.path)))
+    elif args.action == "mac":
         mac()
     else:
         print(mac_record(Path(args.path)))
