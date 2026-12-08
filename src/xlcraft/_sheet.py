@@ -2832,6 +2832,44 @@ class Sheet:
                     self._change_lines(is_rows, line, line, own, collapsed=mark)
         self._workbook._edited()
 
+    def set_outline_settings(
+        self, *, summary_below: bool | None = None, summary_right: bool | None = None
+    ) -> None:
+        """Set where the outline's summary rows and columns go, as Data > Outline Settings does.
+
+        As the object model's ``Outline.SummaryRow`` and ``SummaryColumn`` set them (capture
+        ``outline_settings``, both platforms): the sheet's ``outlinePr`` changes, and a group
+        whose detail is hidden is marked collapsed on its summary line on the new side too, its
+        mark on the old side kept; nothing is hidden or shown.
+
+        Args:
+            summary_below: Summary rows below their detail (``True``, Excel's default) or above
+                it (``False``); ``None`` leaves the rows as they are.
+            summary_right: Summary columns right of their detail (``True``, the default) or left
+                of it (``False``); ``None`` leaves the columns as they are.
+        """
+        self._guard("sheet")
+        self._workbook._rebase()  # a line's pending change would replace, not join, a mark
+        marks: list[tuple[bool, int, AbstractSet[int]]] = []
+        for is_rows, wanted in ((True, summary_below), (False, summary_right)):
+            if wanted is None:
+                continue
+            levels, collapsed, hidden, after, own = self._outline(is_rows)
+            if wanted == after:
+                continue
+            for k in builtins_range(1, max(levels.values(), default=0) + 1):
+                for start, end in _spans(sorted(n for n, v in levels.items() if v >= k)):
+                    line = end + 1 if wanted else start - 1
+                    detail = builtins_range(start, end + 1)
+                    if line >= 1 and line not in collapsed and all(n in hidden for n in detail):
+                        marks.append((is_rows, line, own))
+        self._xlio().set_outline_properties(
+            summary_below=summary_below, summary_right=summary_right
+        )
+        for is_rows, line, own in marks:
+            self._change_lines(is_rows, line, line, own, collapsed=True)
+        self._workbook._edited()
+
     def _outline(
         self, rows: bool
     ) -> tuple[dict[int, int], AbstractSet[int], AbstractSet[int], bool, AbstractSet[int]]:

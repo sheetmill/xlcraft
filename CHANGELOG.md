@@ -25,6 +25,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `whole_lines`, `clear_col_keys`, both platforms); whole rows with formats of their own are
   still refused (`format.whole_lines`). Need xlio's `reset_rows`, `reset_columns` and
   `ColumnChange.style`.
+- `Sheet.set_outline_settings(*, summary_below=None, summary_right=None)`: where an outline's
+  summary rows and columns go, as Data > Outline Settings sets them (capture `outline_settings`,
+  both platforms): a group whose detail is hidden is marked collapsed on its new side too. Needs
+  xlio's `set_outline_properties`.
 - `copy_sheet` copies a sheet holding tables, threaded comments, pictures and shapes, as
   Excel's `Worksheet.Copy` does (capture `sheet_copy_parts`, both platforms): each table made
   anew and named as Excel names a copy, the copy's formulas naming it; threads, notes and
