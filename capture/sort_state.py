@@ -111,7 +111,12 @@ def states(path: Path) -> dict[str, list[str]]:
     with zipfile.ZipFile(path) as z:
         book = z.read("xl/workbook.xml").decode()
         rels = z.read("xl/_rels/workbook.xml.rels").decode()
-        targets = dict(re.findall(r'Id="([^"]+)"[^>]*Target="([^"]+)"', rels))
+        targets = {}
+        for element in re.findall(r"<Relationship\b[^>]*>", rels):  # attributes in any order
+            rid = re.search(r'\bId="([^"]+)"', element)
+            target = re.search(r'\bTarget="([^"]+)"', element)
+            if rid and target:
+                targets[rid[1]] = target[1]
         xml = {
             name: z.read("xl/" + targets[rid].removeprefix("/xl/")).decode()
             for name, rid in re.findall(r'<sheet name="([^"]+)"[^>]*?r:id="([^"]+)"', book)
