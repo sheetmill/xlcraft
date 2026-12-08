@@ -4131,7 +4131,9 @@ class Sheet:
             RefusedError: ``sort.merged`` (the range holds part of a merge), ``sort.array``
                 (part of an array formula), as Excel refuses them; ``protection.locked``.
             UnsupportedError: ``sort.color_key`` (a key by color or icon), ``sort.table``
-                (a range inside a table, whose own sort state Excel writes),
+                (part of a table: Excel sorts a table's whole body, which ``sort_range`` sorts
+                as a person's sort of the table does, writing the table's own sort state:
+                capture ``table_sort``),
                 ``sort.table_partial`` (a range partly inside a table), ``sort.pivot_table`` (a
                 range meeting a pivot table): nothing is changed.
         """

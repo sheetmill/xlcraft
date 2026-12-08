@@ -14,8 +14,8 @@ from collections.abc import Callable, Collection, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from types import TracebackType
-from typing import Any, BinaryIO, Literal, Self, TypeVar
-from xml.sax.saxutils import unescape
+from typing import Any, BinaryIO, Literal, Self
+from xml.sax.saxutils import escape
 
 import xlio
 import xlio.edit
@@ -57,6 +57,51 @@ _PLACEHOLDER_BOX = xlio.edit.NoteBox((1, 15, 0, 2, 3, 31, 4, 1), 59.25, 1.5, 108
 _GUID = re.compile(rb"\{[0-9A-Fa-f]{8}-(?:[0-9A-Fa-f]{4}-){3}[0-9A-Fa-f]{12}\}")
 _CREATION_ID = re.compile(rb'(<a16:creationId\b[^>]*?\sid=")\{[^"]+\}(")')
 _DRAWING_TYPE = "application/vnd.openxmlformats-officedocument.drawing+xml"
+
+
+def _ELEMENT(name: str) -> re.Pattern[bytes]:  # noqa: N802 - reads as a pattern's name
+    """An element of ``name`` (any prefix), self-closed or to its end tag."""
+    n = name.encode()
+    return re.compile(
+        rb"<(?:\w+:)?" + n + rb"\b[^>]*/>|<((?:\w+:)?)" + n + rb"\b.*?</\1" + n + rb">", re.S
+    )
+
+
+def _table_body(xml: bytes, ref: Box) -> Box:
+    """A table's data rows across its columns: its range less its header and totals rows."""
+    root = re.search(rb"<(?:\w+:)?table\b[^>]*>", xml)
+    head = root[0] if root else b""
+    header = re.search(rb'\sheaderRowCount="(\d+)"', head)
+    totals = re.search(rb'\stotalsRowCount="(\d+)"', head)
+    top = ref[0] + (int(header[1]) if header else 1)
+    bottom = ref[2] - (int(totals[1]) if totals else 0)
+    return (top, ref[1], bottom, ref[3])
+
+
+def _table_sort_state(xml: bytes, state: xlio.SortState, header_row: int) -> bytes:
+    """The table part with ``state`` as its own ``sortState``, after its ``autoFilter``."""
+    conditions = ""
+    for c in state.conditions:
+        found = re.fullmatch(r"([A-Z]+)(\d+)", c.ref)
+        assert found is not None
+        last = area(state.ref)[2]
+        attrs = ' descending="1"' if c.descending else ""
+        attrs += f' ref="{found[1]}{header_row}:{found[1]}{last}"'
+        if c.custom_list is not None:
+            attrs += f' customList="{escape(c.custom_list, {chr(34): "&quot;"})}"'
+        conditions += f"<sortCondition{attrs}/>"
+    case = ' caseSensitive="1"' if state.case_sensitive else ""
+    xlrd2 = "http://schemas.microsoft.com/office/spreadsheetml/2017/richdata2"
+    element = (
+        f'<sortState{case} ref="{state.ref}" xmlns:xlrd2="{xlrd2}">{conditions}</sortState>'
+    ).encode()  # as Excel writes it, the rich-data namespace declared
+    xml = _ELEMENT("sortState").sub(b"", xml)
+    after = _ELEMENT("autoFilter").search(xml)
+    if after is not None:
+        return xml[: after.end()] + element + xml[after.end() :]
+    before = re.search(rb"<(?:\w+:)?tableColumns\b", xml)
+    assert before is not None
+    return xml[: before.start()] + element + xml[before.start() :]
 
 
 def _new_guid() -> bytes:
@@ -605,26 +650,43 @@ class Workbook:
         )
         if reason is not None:
             raise RefusedError(reason.code, f"Excel makes no such edit: {reason}", sheet=sheet)
+        in_table: tuple[str, tuple[int, int, int, int]] | None = None
         for target, kind, code in (
             *((t, "table", "sort.table_partial") for t, _ in tables),
             *((p, "pivot table", "sort.pivot_table") for p in plan.pivot_parts(sheet)),
         ):
-            found = re.search(rb'<(?:\w+:)?(?:table|location)\b[^>]*?\sref="([^"]+)"',
-                              self._pkg.read(target))  # fmt: skip
+            xml = self._pkg.read(target)
+            found = re.search(rb'<(?:\w+:)?(?:table|location)\b[^>]*?\sref="([^"]+)"', xml)
             if found is None:
                 continue
             t1, u1, t2, u2 = area(found[1].decode())
-            if t1 <= box[2] and box[0] <= t2 and u1 <= box[3] and box[1] <= u2:
-                within = t1 <= box[0] and box[2] <= t2 and u1 <= box[1] and box[3] <= u2
-                if code == "sort.table_partial" and within:
-                    code = "sort.table"  # a sort inside a table: the table's own sort state
-                raise UnsupportedError(
-                    code, f"the sorted cells meet a {kind} ({found[1].decode()}), which xlcraft "
-                    "does not sort yet: nothing was changed", sheet=sheet,
-                )  # fmt: skip
+            if not (t1 <= box[2] and box[0] <= t2 and u1 <= box[3] and box[1] <= u2):
+                continue
+            if code == "sort.table_partial" and not by_columns:
+                body = _table_body(xml, (t1, u1, t2, u2))
+                if box == body:
+                    in_table = (target, (t1, u1, t2, u2))
+                    continue  # the table's whole body, as a person sorts a table
+                if t1 <= box[0] and box[2] <= t2 and u1 <= box[1] and box[3] <= u2:
+                    raise UnsupportedError(
+                        "sort.table", f"the sorted cells are part of the table "
+                        f"{found[1].decode()}, of which Excel sorts the whole body: nothing was "
+                        "changed", sheet=sheet,
+                    )  # fmt: skip
+            raise UnsupportedError(
+                code, f"the sorted cells meet a {kind} ({found[1].decode()}), which xlcraft "
+                "does not sort yet: nothing was changed", sheet=sheet,
+            )  # fmt: skip
         made, cells, moved = plan.made(edit, sheet)
         plan.apply(made, cells, moved, edited=sheet, notes_moved=True, platform=self._platform)
-        self._pkg.sheet(sheet).set_sort_state(state)
+        if in_table is None:
+            self._pkg.sheet(sheet).set_sort_state(state)
+        else:
+            # a person's sort of a table: the table's own sort state, each key the table's
+            # column from its header down as the filter button writes it, none on the sheet
+            # (capture table_sort, Windows: keys_az and button)
+            target, (t1, _, _, _) = in_table
+            self._pkg.set(target, _table_sort_state(self._pkg.read(target), state, t1))
         if self._pkg.exists("xl/calcChain.xml"):
             self._pkg.remove("xl/calcChain.xml")  # its cells have moved
         buffer = io.BytesIO()

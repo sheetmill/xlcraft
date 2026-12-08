@@ -116,7 +116,7 @@ def test_refusals_come_before_any_change(tmp_path):
         ("array", lambda s: s.set_array_formula("C2:C3", "=B2:B3*2"), xlcraft.RefusedError,
          "sort.array", {"range": "A1:C4"}),
         ("table", lambda s: s.add_table("A1:B4", name="Items"), xlcraft.UnsupportedError,
-         "sort.table", {}),
+         "sort.table", {"range": "A1:B3"}),  # part of the table's body (the whole: table_sort)
         ("table partly", lambda s: s.add_table("A1:B3", name="Items"), xlcraft.UnsupportedError,
          "sort.table_partial", {}),
         ("color", lambda s: None, xlcraft.UnsupportedError, "sort.color_key",

@@ -13,6 +13,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   both platforms): the table's own cells measured through xlformat (in the default style's
   compact layout, the header and grand total rows bold, the label cells with their drop-down
   button), a column the table leaves keeping its width.
+- `sort_range` sorts a table's whole body as a person sorts a table (capture `table_sort`,
+  Windows' filter button and Data > Sort A to Z; one behavior on both platforms): the table's
+  own `sortState`, each key its column from the header down, none on the sheet. Part of a
+  table is refused (`sort.table`): Excel sorts the whole table.
 - `Sheet.sort_range(range, keys, *, header=False, case_sensitive=False, by_columns=False)` and
   `xlcraft.SortKey(column, *, descending=False, by="values", custom_list=None)`, as Data > Sort
   sorts (xlrecalc's capture `sort_order`, and `sort_moves`, `sort_more`, `sort_state`, all both
