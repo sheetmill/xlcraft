@@ -1,0 +1,81 @@
+# capture/page_setup.py mac; Excel for Mac 16.115 (16.115.26110837), AppleScript's page setup object; 3 steps failed
+failed	'set orientation of page setup object of worksheet "om_landscape" of active workbook to lan': 1 33:132: execution error: Microsoft Excel got an error: Can’t set orientation of page setup object of worksheet "om_landscape" of active workbook to landscape. (
+failed	'set paper size of page setup object of worksheet "om_a4" of active workbook to paper a4': 1 39:49: syntax error: A property can’t go after this identifier. (-2740)
+failed	'set fit to pages tall of page setup object of worksheet "om_fit_wide" of active workbook t': 1 33:133: execution error: Microsoft Excel got an error: Can’t set fit to pages tall of page setup object of worksheet "om_fit_wide" of active workbook to false. 
+om_landscape	sheetPr	-
+om_landscape	printOptions	-
+om_landscape	pageMargins	<pageMargins left="0.7" right="0.7" top="0.75" bottom="0.75" header="0.3" footer="0.3"/>
+om_landscape	pageSetup	-
+om_landscape	headerFooter	-
+om_landscape	name	-
+om_landscape	relationships	-
+om_a4	sheetPr	-
+om_a4	printOptions	-
+om_a4	pageMargins	<pageMargins left="0.7" right="0.7" top="0.75" bottom="0.75" header="0.3" footer="0.3"/>
+om_a4	pageSetup	-
+om_a4	headerFooter	-
+om_a4	name	-
+om_a4	relationships	-
+om_zoom	sheetPr	-
+om_zoom	printOptions	-
+om_zoom	pageMargins	<pageMargins left="0.7" right="0.7" top="0.75" bottom="0.75" header="0.3" footer="0.3"/>
+om_zoom	pageSetup	<pageSetup scale="75" orientation="portrait" horizontalDpi="0" verticalDpi="0"/>
+om_zoom	headerFooter	-
+om_zoom	name	-
+om_zoom	relationships	-
+om_fit_wide	sheetPr	-
+om_fit_wide	printOptions	-
+om_fit_wide	pageMargins	<pageMargins left="0.7" right="0.7" top="0.75" bottom="0.75" header="0.3" footer="0.3"/>
+om_fit_wide	pageSetup	<pageSetup orientation="portrait" horizontalDpi="0" verticalDpi="0"/>
+om_fit_wide	headerFooter	-
+om_fit_wide	name	-
+om_fit_wide	relationships	-
+om_margins	sheetPr	-
+om_margins	printOptions	-
+om_margins	pageMargins	<pageMargins left="0.5" right="0.5" top="1" bottom="1" header="0.25" footer="0.25"/>
+om_margins	pageSetup	<pageSetup orientation="portrait" horizontalDpi="0" verticalDpi="0"/>
+om_margins	headerFooter	-
+om_margins	name	-
+om_margins	relationships	-
+om_center_grid	sheetPr	-
+om_center_grid	printOptions	<printOptions horizontalCentered="1" verticalCentered="1" headings="1" gridLines="1"/>
+om_center_grid	pageMargins	<pageMargins left="0.7" right="0.7" top="0.75" bottom="0.75" header="0.3" footer="0.3"/>
+om_center_grid	pageSetup	<pageSetup orientation="portrait" horizontalDpi="0" verticalDpi="0"/>
+om_center_grid	headerFooter	-
+om_center_grid	name	-
+om_center_grid	relationships	-
+om_headers	sheetPr	-
+om_headers	printOptions	-
+om_headers	pageMargins	<pageMargins left="0.7" right="0.7" top="0.75" bottom="0.75" header="0.3" footer="0.3"/>
+om_headers	pageSetup	<pageSetup orientation="portrait" horizontalDpi="0" verticalDpi="0"/>
+om_headers	headerFooter	<headerFooter><oddHeader>&amp;C&amp;P of &amp;N</oddHeader><oddFooter>&amp;L&amp;D&amp;R&amp;A</oddFooter></headerFooter>
+om_headers	name	-
+om_headers	relationships	-
+om_print_area	sheetPr	-
+om_print_area	printOptions	-
+om_print_area	pageMargins	<pageMargins left="0.7" right="0.7" top="0.75" bottom="0.75" header="0.3" footer="0.3"/>
+om_print_area	pageSetup	<pageSetup orientation="portrait" horizontalDpi="0" verticalDpi="0"/>
+om_print_area	headerFooter	-
+om_print_area	name	<definedName name="_xlnm.Print_Area" localSheetId="7">om_print_area!$A$1:$C$7</definedName>
+om_print_area	relationships	-
+om_titles	sheetPr	-
+om_titles	printOptions	-
+om_titles	pageMargins	<pageMargins left="0.7" right="0.7" top="0.75" bottom="0.75" header="0.3" footer="0.3"/>
+om_titles	pageSetup	<pageSetup orientation="portrait" horizontalDpi="0" verticalDpi="0"/>
+om_titles	headerFooter	-
+om_titles	name	<definedName name="_xlnm.Print_Titles" localSheetId="8">om_titles!$A:$A,om_titles!$1:$1</definedName>
+om_titles	relationships	-
+om_first_page	sheetPr	-
+om_first_page	printOptions	-
+om_first_page	pageMargins	<pageMargins left="0.7" right="0.7" top="0.75" bottom="0.75" header="0.3" footer="0.3"/>
+om_first_page	pageSetup	<pageSetup firstPageNumber="3" orientation="portrait" useFirstPageNumber="1" horizontalDpi="0" verticalDpi="0"/>
+om_first_page	headerFooter	-
+om_first_page	name	-
+om_first_page	relationships	-
+om_bw_draft_order	sheetPr	-
+om_bw_draft_order	printOptions	-
+om_bw_draft_order	pageMargins	<pageMargins left="0.7" right="0.7" top="0.75" bottom="0.75" header="0.3" footer="0.3"/>
+om_bw_draft_order	pageSetup	<pageSetup pageOrder="overThenDown" orientation="portrait" blackAndWhite="1" draft="1" horizontalDpi="0" verticalDpi="0"/>
+om_bw_draft_order	headerFooter	-
+om_bw_draft_order	name	-
+om_bw_draft_order	relationships	-
