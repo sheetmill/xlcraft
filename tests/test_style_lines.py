@@ -21,7 +21,6 @@ PATHS = {
     "windows": CAPTURES / "windows" / "style_lines.tsv",
     "mac": CAPTURES / "style_lines_mac.tsv",
 }
-THICK = {"col_heading", "row_heading"}  # a thick bottom border: refused (format.whole_lines)
 
 
 def _excel(platform: str, case: str) -> list[str]:
@@ -47,25 +46,21 @@ def _made(platform: str, case: str, out: Path) -> None:
 
 
 @pytest.mark.parametrize("platform", list(PATHS))
-@pytest.mark.parametrize("case", [c for c in CASES if c not in THICK])
+@pytest.mark.parametrize("case", list(CASES))
 def test_styled_lines_are_excel_s(tmp_path, case, platform):
     _made(platform, case, tmp_path / "out.xlsx")
     ours = sheets(tmp_path / "out.xlsx")["Sheet1"]
     assert _comparable(ours, platform) == _comparable(_excel(platform, case), platform)
 
 
-@pytest.mark.parametrize("case", sorted(THICK))
-def test_a_thick_bordered_style_on_whole_lines_is_refused_before_any_change(tmp_path, case):
-    with pytest.raises(xlcraft.UnsupportedError) as caught:
-        _made("windows", case, tmp_path / "out.xlsx")
-    assert caught.value.code == "format.whole_lines"
+def test_uncaptured_borders_on_whole_lines_are_refused_before_any_change(tmp_path):
     with xlcraft.new() as book:
         sheet = book["Sheet1"]
         sheet.enter("B2", "x")
-        with pytest.raises(xlcraft.UnsupportedError):
-            sheet.apply_style(CASES[case]["style"][0], "Heading 1")
-        with pytest.raises(xlcraft.UnsupportedError):
-            sheet.apply_style("A:XFD", "Good")
+        for lines, name in (("B:B", "Heading 3"), ("3:3", "Total"), ("A:XFD", "Good")):
+            with pytest.raises(xlcraft.UnsupportedError) as caught:
+                sheet.apply_style(lines, name)
+            assert caught.value.code == "format.whole_lines"
         book.save(tmp_path / "after.xlsx")
     with xlcraft.new() as fresh:
         fresh["Sheet1"].enter("B2", "x")
