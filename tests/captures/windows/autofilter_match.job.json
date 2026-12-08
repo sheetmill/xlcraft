@@ -1,0 +1,2058 @@
+{
+ "schema": 1,
+ "job_id": "xlcraft-20261208-081612-autofilter-match",
+ "package": "xlcraft",
+ "purpose": "xlcraft autofilter: which rows each criterion hides and the record Excel saves (filters reapplied by Ctrl+Alt+L, criteria applied by the object model; built 2026-12-08)",
+ "requires": {
+  "edition": "Microsoft 365"
+ },
+ "limits": {
+  "job_seconds": 1800,
+  "step_seconds": 300
+ },
+ "workbooks": [
+  {
+   "file": "af_values.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "id": "reapply_values",
+     "sheet": "v_text",
+     "select": "A1",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.3
+      },
+      {
+       "chord": [
+        "ctrl",
+        "page_down"
+       ]
+      },
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.3
+      },
+      {
+       "chord": [
+        "ctrl",
+        "page_down"
+       ]
+      },
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.3
+      },
+      {
+       "chord": [
+        "ctrl",
+        "page_down"
+       ]
+      },
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.3
+      },
+      {
+       "chord": [
+        "ctrl",
+        "page_down"
+       ]
+      },
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.3
+      },
+      {
+       "chord": [
+        "ctrl",
+        "page_down"
+       ]
+      },
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.3
+      },
+      {
+       "chord": [
+        "ctrl",
+        "page_down"
+       ]
+      },
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.3
+      },
+      {
+       "chord": [
+        "ctrl",
+        "page_down"
+       ]
+      },
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.3
+      },
+      {
+       "chord": [
+        "ctrl",
+        "page_down"
+       ]
+      },
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.3
+      },
+      {
+       "chord": [
+        "ctrl",
+        "page_down"
+       ]
+      },
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.3
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "af_values.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "af_custom.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "id": "reapply_custom",
+     "sheet": "c_eq",
+     "select": "A1",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.3
+      },
+      {
+       "chord": [
+        "ctrl",
+        "page_down"
+       ]
+      },
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.3
+      },
+      {
+       "chord": [
+        "ctrl",
+        "page_down"
+       ]
+      },
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.3
+      },
+      {
+       "chord": [
+        "ctrl",
+        "page_down"
+       ]
+      },
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.3
+      },
+      {
+       "chord": [
+        "ctrl",
+        "page_down"
+       ]
+      },
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.3
+      },
+      {
+       "chord": [
+        "ctrl",
+        "page_down"
+       ]
+      },
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.3
+      },
+      {
+       "chord": [
+        "ctrl",
+        "page_down"
+       ]
+      },
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.3
+      },
+      {
+       "chord": [
+        "ctrl",
+        "page_down"
+       ]
+      },
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.3
+      },
+      {
+       "chord": [
+        "ctrl",
+        "page_down"
+       ]
+      },
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.3
+      },
+      {
+       "chord": [
+        "ctrl",
+        "page_down"
+       ]
+      },
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.3
+      },
+      {
+       "chord": [
+        "ctrl",
+        "page_down"
+       ]
+      },
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.3
+      },
+      {
+       "chord": [
+        "ctrl",
+        "page_down"
+       ]
+      },
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.3
+      },
+      {
+       "chord": [
+        "ctrl",
+        "page_down"
+       ]
+      },
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.3
+      },
+      {
+       "chord": [
+        "ctrl",
+        "page_down"
+       ]
+      },
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.3
+      },
+      {
+       "chord": [
+        "ctrl",
+        "page_down"
+       ]
+      },
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.3
+      },
+      {
+       "chord": [
+        "ctrl",
+        "page_down"
+       ]
+      },
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.3
+      },
+      {
+       "chord": [
+        "ctrl",
+        "page_down"
+       ]
+      },
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.3
+      },
+      {
+       "chord": [
+        "ctrl",
+        "page_down"
+       ]
+      },
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.3
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "af_custom.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "af_top.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "id": "reapply_top",
+     "sheet": "t_top3",
+     "select": "A1",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.3
+      },
+      {
+       "chord": [
+        "ctrl",
+        "page_down"
+       ]
+      },
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.3
+      },
+      {
+       "chord": [
+        "ctrl",
+        "page_down"
+       ]
+      },
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.3
+      },
+      {
+       "chord": [
+        "ctrl",
+        "page_down"
+       ]
+      },
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.3
+      },
+      {
+       "chord": [
+        "ctrl",
+        "page_down"
+       ]
+      },
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.3
+      },
+      {
+       "chord": [
+        "ctrl",
+        "page_down"
+       ]
+      },
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.3
+      },
+      {
+       "chord": [
+        "ctrl",
+        "page_down"
+       ]
+      },
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.3
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "af_top.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "af_average.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "id": "reapply_average",
+     "sheet": "a_above",
+     "select": "A1",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.3
+      },
+      {
+       "chord": [
+        "ctrl",
+        "page_down"
+       ]
+      },
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.3
+      },
+      {
+       "chord": [
+        "ctrl",
+        "page_down"
+       ]
+      },
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.3
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "af_average.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "af_dynamic.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "id": "reapply_dynamic",
+     "sheet": "d_today",
+     "select": "A1",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.3
+      },
+      {
+       "chord": [
+        "ctrl",
+        "page_down"
+       ]
+      },
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.3
+      },
+      {
+       "chord": [
+        "ctrl",
+        "page_down"
+       ]
+      },
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.3
+      },
+      {
+       "chord": [
+        "ctrl",
+        "page_down"
+       ]
+      },
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.3
+      },
+      {
+       "chord": [
+        "ctrl",
+        "page_down"
+       ]
+      },
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.3
+      },
+      {
+       "chord": [
+        "ctrl",
+        "page_down"
+       ]
+      },
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.3
+      },
+      {
+       "chord": [
+        "ctrl",
+        "page_down"
+       ]
+      },
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.3
+      },
+      {
+       "chord": [
+        "ctrl",
+        "page_down"
+       ]
+      },
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.3
+      },
+      {
+       "chord": [
+        "ctrl",
+        "page_down"
+       ]
+      },
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.3
+      },
+      {
+       "chord": [
+        "ctrl",
+        "page_down"
+       ]
+      },
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.3
+      },
+      {
+       "chord": [
+        "ctrl",
+        "page_down"
+       ]
+      },
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.3
+      },
+      {
+       "chord": [
+        "ctrl",
+        "page_down"
+       ]
+      },
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.3
+      },
+      {
+       "chord": [
+        "ctrl",
+        "page_down"
+       ]
+      },
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.3
+      },
+      {
+       "chord": [
+        "ctrl",
+        "page_down"
+       ]
+      },
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.3
+      },
+      {
+       "chord": [
+        "ctrl",
+        "page_down"
+       ]
+      },
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.3
+      },
+      {
+       "chord": [
+        "ctrl",
+        "page_down"
+       ]
+      },
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.3
+      },
+      {
+       "chord": [
+        "ctrl",
+        "page_down"
+       ]
+      },
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.3
+      },
+      {
+       "chord": [
+        "ctrl",
+        "page_down"
+       ]
+      },
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.3
+      },
+      {
+       "chord": [
+        "ctrl",
+        "page_down"
+       ]
+      },
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.3
+      },
+      {
+       "chord": [
+        "ctrl",
+        "page_down"
+       ]
+      },
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.3
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "af_dynamic.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "af_color.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "id": "reapply_color",
+     "sheet": "k_cell",
+     "select": "A1",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.3
+      },
+      {
+       "chord": [
+        "ctrl",
+        "page_down"
+       ]
+      },
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.3
+      },
+      {
+       "chord": [
+        "ctrl",
+        "page_down"
+       ]
+      },
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.3
+      },
+      {
+       "chord": [
+        "ctrl",
+        "page_down"
+       ]
+      },
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.3
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "af_color.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "af_multi.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "id": "reapply_multi",
+     "sheet": "m_two",
+     "select": "A1",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.3
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "af_multi.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "af_held.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "id": "reapply_held",
+     "sheet": "h_trim_values",
+     "select": "A1",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.3
+      },
+      {
+       "chord": [
+        "ctrl",
+        "page_down"
+       ]
+      },
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.3
+      },
+      {
+       "chord": [
+        "ctrl",
+        "page_down"
+       ]
+      },
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.3
+      },
+      {
+       "chord": [
+        "ctrl",
+        "page_down"
+       ]
+      },
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.3
+      },
+      {
+       "chord": [
+        "ctrl",
+        "page_down"
+       ]
+      },
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.3
+      },
+      {
+       "chord": [
+        "ctrl",
+        "page_down"
+       ]
+      },
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.3
+      },
+      {
+       "chord": [
+        "ctrl",
+        "page_down"
+       ]
+      },
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.3
+      },
+      {
+       "chord": [
+        "ctrl",
+        "page_down"
+       ]
+      },
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.3
+      },
+      {
+       "chord": [
+        "ctrl",
+        "page_down"
+       ]
+      },
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.3
+      },
+      {
+       "chord": [
+        "ctrl",
+        "page_down"
+       ]
+      },
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.3
+      },
+      {
+       "chord": [
+        "ctrl",
+        "page_down"
+       ]
+      },
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.3
+      },
+      {
+       "chord": [
+        "ctrl",
+        "page_down"
+       ]
+      },
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.3
+      },
+      {
+       "chord": [
+        "ctrl",
+        "page_down"
+       ]
+      },
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.3
+      },
+      {
+       "chord": [
+        "ctrl",
+        "page_down"
+       ]
+      },
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.3
+      },
+      {
+       "chord": [
+        "ctrl",
+        "page_down"
+       ]
+      },
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.3
+      },
+      {
+       "chord": [
+        "ctrl",
+        "page_down"
+       ]
+      },
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.3
+      },
+      {
+       "chord": [
+        "ctrl",
+        "page_down"
+       ]
+      },
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.3
+      },
+      {
+       "chord": [
+        "ctrl",
+        "page_down"
+       ]
+      },
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.3
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "af_held.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "af_held3.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "id": "reapply_held3",
+     "sheet": "g_wild_end5",
+     "select": "A1",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.3
+      },
+      {
+       "chord": [
+        "ctrl",
+        "page_down"
+       ]
+      },
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.3
+      },
+      {
+       "chord": [
+        "ctrl",
+        "page_down"
+       ]
+      },
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.3
+      },
+      {
+       "chord": [
+        "ctrl",
+        "page_down"
+       ]
+      },
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.3
+      },
+      {
+       "chord": [
+        "ctrl",
+        "page_down"
+       ]
+      },
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.3
+      },
+      {
+       "chord": [
+        "ctrl",
+        "page_down"
+       ]
+      },
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.3
+      },
+      {
+       "chord": [
+        "ctrl",
+        "page_down"
+       ]
+      },
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.3
+      },
+      {
+       "chord": [
+        "ctrl",
+        "page_down"
+       ]
+      },
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.3
+      },
+      {
+       "chord": [
+        "ctrl",
+        "page_down"
+       ]
+      },
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.3
+      },
+      {
+       "chord": [
+        "ctrl",
+        "page_down"
+       ]
+      },
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.3
+      },
+      {
+       "chord": [
+        "ctrl",
+        "page_down"
+       ]
+      },
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.3
+      },
+      {
+       "chord": [
+        "ctrl",
+        "page_down"
+       ]
+      },
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.3
+      },
+      {
+       "chord": [
+        "ctrl",
+        "page_down"
+       ]
+      },
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.3
+      },
+      {
+       "chord": [
+        "ctrl",
+        "page_down"
+       ]
+      },
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.3
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "af_held3.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "af_theme.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "id": "reapply_theme",
+     "sheet": "kt_cell_acc1",
+     "select": "A1",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.3
+      },
+      {
+       "chord": [
+        "ctrl",
+        "page_down"
+       ]
+      },
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.3
+      },
+      {
+       "chord": [
+        "ctrl",
+        "page_down"
+       ]
+      },
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.3
+      },
+      {
+       "chord": [
+        "ctrl",
+        "page_down"
+       ]
+      },
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.3
+      },
+      {
+       "chord": [
+        "ctrl",
+        "page_down"
+       ]
+      },
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.3
+      },
+      {
+       "chord": [
+        "ctrl",
+        "page_down"
+       ]
+      },
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.3
+      },
+      {
+       "chord": [
+        "ctrl",
+        "page_down"
+       ]
+      },
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.3
+      },
+      {
+       "chord": [
+        "ctrl",
+        "page_down"
+       ]
+      },
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.3
+      },
+      {
+       "chord": [
+        "ctrl",
+        "page_down"
+       ]
+      },
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.3
+      },
+      {
+       "chord": [
+        "ctrl",
+        "page_down"
+       ]
+      },
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.3
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "af_theme.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "af_om.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "autofilter",
+     "id": "o_values_fmt",
+     "range": "'o_values_fmt'!A1:B14",
+     "field": 2,
+     "operator": "values",
+     "values": [
+      "1,234.50",
+      "3.0"
+     ]
+    },
+    {
+     "op": "autofilter",
+     "id": "o_begins",
+     "range": "'o_begins'!A1:B17",
+     "field": 2,
+     "criteria1": "=app*"
+    },
+    {
+     "op": "autofilter",
+     "id": "o_eq5",
+     "range": "'o_eq5'!A1:B14",
+     "field": 2,
+     "criteria1": "=5"
+    },
+    {
+     "op": "autofilter",
+     "id": "o_gt10",
+     "range": "'o_gt10'!A1:B17",
+     "field": 2,
+     "criteria1": ">10"
+    },
+    {
+     "op": "autofilter",
+     "id": "o_top3",
+     "range": "'o_top3'!A1:B13",
+     "field": 2,
+     "operator": "top10_items",
+     "criteria1": 3
+    },
+    {
+     "op": "autofilter",
+     "id": "o_pct25",
+     "range": "'o_pct25'!A1:B11",
+     "field": 2,
+     "operator": "top10_percent",
+     "criteria1": 25
+    },
+    {
+     "op": "autofilter",
+     "id": "o_above",
+     "range": "'o_above'!A1:B9",
+     "field": 2,
+     "operator": "dynamic",
+     "dynamic": "above_average"
+    },
+    {
+     "op": "autofilter",
+     "id": "o_today",
+     "range": "'o_today'!A1:B816",
+     "field": 2,
+     "operator": "dynamic",
+     "dynamic": "today"
+    },
+    {
+     "op": "autofilter",
+     "id": "o_lastmonth",
+     "range": "'o_lastmonth'!A1:B816",
+     "field": 2,
+     "operator": "dynamic",
+     "dynamic": "last_month"
+    },
+    {
+     "op": "autofilter",
+     "id": "o_blank",
+     "range": "'o_blank'!A1:B6",
+     "field": 2,
+     "criteria1": "="
+    },
+    {
+     "op": "autofilter",
+     "id": "o_nonblank",
+     "range": "'o_nonblank'!A1:B6",
+     "field": 2,
+     "criteria1": "<>"
+    },
+    {
+     "op": "autofilter",
+     "id": "o_cellcolor",
+     "range": "'o_cellcolor'!A1:B9",
+     "field": 2,
+     "operator": "cell_color",
+     "color": 255
+    },
+    {
+     "op": "autofilter",
+     "id": "o_fontcolor",
+     "range": "'o_fontcolor'!A1:B5",
+     "field": 2,
+     "operator": "font_color",
+     "color": 255
+    },
+    {
+     "op": "autofilter",
+     "id": "o_top_noerr",
+     "range": "'o_top_noerr'!A1:B11",
+     "field": 2,
+     "operator": "top10_items",
+     "criteria1": 3
+    },
+    {
+     "op": "autofilter",
+     "id": "o_ne5",
+     "range": "'o_ne5'!A1:B7",
+     "field": 2,
+     "criteria1": "<>5"
+    },
+    {
+     "op": "autofilter",
+     "id": "o_eq_date",
+     "range": "'o_eq_date'!A1:B5",
+     "field": 2,
+     "criteria1": "=3/5/2025"
+    },
+    {
+     "op": "autofilter",
+     "id": "o_values_order",
+     "range": "'o_values_order'!A1:B11",
+     "field": 2,
+     "operator": "values",
+     "values": [
+      "b",
+      "C",
+      "a",
+      "10",
+      "9",
+      "\u00e9",
+      "e"
+     ]
+    },
+    {
+     "op": "autofilter",
+     "id": "o_cell_acc1",
+     "range": "'o_cell_acc1'!A1:B8",
+     "field": 2,
+     "operator": "cell_color",
+     "color": 12419407
+    },
+    {
+     "op": "autofilter",
+     "id": "o_font_acc2",
+     "range": "'o_font_acc2'!A1:B9",
+     "field": 2,
+     "operator": "font_color",
+     "color": 5066944
+    },
+    {
+     "op": "save_as",
+     "name": "af_om.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  }
+ ]
+}
