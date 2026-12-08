@@ -97,6 +97,7 @@ under `tests/captures/`.
 | `windows/sort_more.tsv`, `sort_more_mac.tsv` | `sort_more record RESULTS`, `mac-record BUILD` |
 | `windows/table_copy_names.tsv`, `table_copy_names_mac.tsv` | `table_copy_names record RESULTS`, `mac-record BUILD` |
 | `xlio/files/pivot_refresh/`, `xlio/files/pivot_spill/`, `xlio/pivot_refresh.tsv`, `xlio/pivot_spill.tsv`, `xlio/windows/pivot_refresh.tsv`, `xlio/windows/pivot_spill.tsv` | `capture/pivot_import.py` (xlio's `capture/pivot_refresh.py` and `capture/pivot_spill.py`) | xlio's captures of Excel refreshing a pivot table after its source range changes (13 cases: items changed, added, gone and back, aggregation over text, blanks and errors, nested and column fields, number formats, a table shrinking and growing; 3 more where it would grow over a value and is left as `#SPILL!`): each case's workbook before (Windows' build) and after (Windows' refresh), and both platforms' recordings of the cache, its records, the table part and sheet `Pivot`'s cells. xlcraft's refresh is checked end to end against them |
+| `xlio/files/copies/`, `xlio/copies.tsv`, `xlio/note_copy.tsv`, `xlio/windows/copies.tsv`, `xlio/windows/note_copy.tsv` (with their jobs) | `capture/copies_import.py` (xlio's `capture/copies.py` and `capture/note_copy.py`) | xlio's captures of Excel copying ranges by keys and by the object model (10 copies: a whole table, part of one and a table pasted twice; a note and a threaded comment, a picture and a text box, on the same sheet and to another; everything at once; and five note boxes at several offsets and sizes copied on the sheet and to another): the bases as xlio builds them, and both platforms' recordings of each sheet's formulas, tables, notes, threads, note boxes and drawings. xlcraft's `copy_range` is checked end to end against them |
 | `windows/replace_all.tsv`, `replace_all_mac.tsv` | `replace_all record RESULTS`, `mac-record BUILD` |
 | `windows/replace_more.tsv`, `replace_more_mac.tsv` | `replace_more record RESULTS`, `mac-record BUILD` |
 | `windows/page_setup.tsv`, `page_setup_mac.tsv` | `page_setup record RESULTS`, `mac-record BUILD` |
@@ -108,6 +109,7 @@ under `tests/captures/`.
 | `clear_mac.tsv`, `clear_mac_base.xlsx` | `clear_accept record EXCEL BASE` (the Mac run's cleared and base workbooks) |
 | `windows/table_columns_left.tsv` | `table_columns_left extract SOURCE` (xlrecalc's `tests/captures/windows/structure_table_commands.tsv`) |
 | `xlio/` (pivot workbooks and recordings) | `pivot_import extract XLIO` (an xlio checkout: its `pivot_refresh` and `pivot_spill` files and recordings, copied byte for byte) |
+| `xlio/files/copies/`, `xlio/*copies*`, `xlio/*note_copy*` | `copies_import build XLIO` (an archive of xlio's main, with XlsxWriter 3.3.1: the bases built by xlio's own `bases`, their random ids and clock times written fixed; the recordings and jobs copied byte for byte) |
 | `entry.tsv`, `refit.tsv` | written by `entry_probe run` and `refit_probe run` themselves, from the run's readings; no saved results to record from |
 
 `layout_accept record` and `enter_accept record` leave the committed bases alone: the edits were
