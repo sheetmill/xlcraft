@@ -22,8 +22,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   and outline levels, as Excel's cut and paste does (capture `line_sizes`, both platforms); only
   lines moved onto lines they overlap, or to another sheet, are still refused (`copy.line_sizes`).
   `clear(range, "formats")` and `"all"` on whole columns remove the columns' own formats (capture
-  `whole_lines`, `clear_col_keys`, both platforms); whole rows with formats of their own are
-  still refused (`format.whole_lines`). Need xlio's `reset_rows`, `reset_columns` and
+  `whole_lines`, `clear_col_keys`, both platforms), and on whole rows the rows' own formats,
+  their heights kept (capture `clear_rows`, both platforms); an emptied cell under a line that
+  keeps its format stays, without a format. Only the whole sheet over rows with formats of their
+  own is still refused (`format.whole_lines`). Need xlio's `reset_rows`, `reset_columns` and
   `ColumnChange.style`.
 - `Sheet.set_outline_settings(*, summary_below=None, summary_right=None)`: where an outline's
   summary rows and columns go, as Data > Outline Settings sets them (capture `outline_settings`,

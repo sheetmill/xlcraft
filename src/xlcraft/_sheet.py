@@ -1091,9 +1091,10 @@ class Sheet:
                 Excel refuses part of one, and removes the table where the range holds it whole,
                 its report filters too, which xlcraft does not. Nothing is changed.
             ValueError: Not a range, or ``what`` is not one of the five.
-            UnsupportedError: ``format.whole_lines``: ``"formats"`` or ``"all"`` on whole rows
-                that have a format of their own (not captured yet): nothing is changed. Whole
-                columns lose their own format, as Excel clears them (capture ``whole_lines``).
+            UnsupportedError: ``format.whole_lines``: ``"formats"`` or ``"all"`` on the whole
+                sheet over rows that have a format of their own (not captured yet): nothing is
+                changed. Whole columns and whole rows lose their own format, as Excel clears
+                them (captures ``whole_lines`` and ``clear_rows``), a row keeping its height.
         """
         if what in ("contents", "all"):
             self._guard_cells(range_of=range)
@@ -1114,15 +1115,37 @@ class Sheet:
             raise ValueError(f"what must be one of {', '.join(parts)}: {what!r}")
         r1, c1, r2, c2 = area(range)
         line_styles = self._line_styles(r1, c1, r2, c2) if what in ("formats", "all") else None
-        if line_styles is not None and line_styles[1]:
+        whole_sheet = (r1, c1, r2, c2) == (1, 1, MAX_ROW, MAX_COLUMN)
+        if line_styles is not None and line_styles[1] and whole_sheet:
             raise UnsupportedError(
                 "format.whole_lines",
-                "clearing the formats of whole rows with formats of their own is not captured",
+                "clearing the formats of the whole sheet over rows with formats of their own is "
+                "not captured",
                 sheet=self._name,
                 cells=(range,),
             )
+        if line_styles is not None and (line_styles[0] or line_styles[1]):
+            self._workbook._rebase()  # a line's pending change would replace, not join, this one
         _, data = self._workbook._engine_snapshot()
         with xlio.open(io.BytesIO(data)) as book:
+            read = book.sheet(self._name)
+            # lines keeping a format of their own after the clear: an emptied cell on one stays,
+            # without a format, so as not to take the line's (capture clear_rows, B3)
+            cleared_columns = {
+                c for a, b in (line_styles or ([], []))[0] for c in builtins_range(a, b + 1)
+            }
+            styled_columns = {
+                c
+                for span in read.columns
+                if span.style
+                for c in builtins_range(max(span.min, c1), min(span.max, c2) + 1)
+                if c not in cleared_columns
+            }
+            cleared_rows = set((line_styles or ([], []))[1])
+            styled_rows = {
+                r for r, f in read.rows.items()
+                if f.custom_format and f.style and r1 <= r <= r2 and r not in cleared_rows
+            }  # fmt: skip
             cells = [
                 (c.row, c.column, c.value is not None or c.formula is not None, c.style)
                 for c in book.sheet(self._name).cells()
@@ -1140,6 +1163,9 @@ class Sheet:
             self.unmerge_cells(range)  # Clear Formats unmerges (capture clear_accept)
         if line_styles is not None and line_styles[0]:
             self._clear_column_styles(line_styles[0])
+        for row in line_styles[1] if line_styles is not None else []:
+            # a row's own format goes, its height kept (capture clear_rows, both platforms)
+            writer.set_rows(row, row, xlio.edit.RowChange(style=0))
         formulas = self._formula_cells()
         spills = self._held().spills
         for row, column, has_content, style in cells:
@@ -1154,7 +1180,8 @@ class Sheet:
                 self.widen_cells.discard(at)
                 self.edited.add(at)
             if what in ("formats", "all") and style:
-                if (what == "all" and spill is None) or not has_content:
+                stays = column in styled_columns or row in styled_rows
+                if what == "all" or (not has_content and not stays):
                     writer.set(row, column, None, style=0)
                 else:
                     writer.set_style(row, column, 0)
