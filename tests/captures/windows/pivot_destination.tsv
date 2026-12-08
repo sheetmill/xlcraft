@@ -1,0 +1,25 @@
+# capture/pivot_destination.py job xlcraft-20261208-155118-pivot-destination (manifest_sha256 6467c81e1dbfed7cb925ff835b1161acd1e00cb8e1adbc2ad6888142508d5b06); Excel 16.0.20527.20196
+clear	status	ok	
+clear	pivot	New	H3:L8
+clear	pivot	PT	A3:E8
+clear	cell	I5	10.0
+clear	cell	J5	20.0
+value	status	ok	
+value	pivot	New	H3
+value	pivot	PT	A3:E8
+value	cell	I5	'in the way'
+value	cell	J5	None
+table	status	ok	
+table	pivot	New	H3
+table	pivot	PT	A3:E8
+table	table	InTheWay	I5:J6
+table	cell	I5	'Head'
+table	cell	J5	'Other'
+merged	status	ok	
+merged	pivot	New	H3
+merged	pivot	PT	A3:E8
+merged	merge	I5:J5
+merged	cell	I5	None
+merged	cell	J5	None
+pivot	status	error	We couldn't insert your PivotTable at the selected location in the sheet "Pivot" because there's already a PivotTable "PT" there. Make space and try again.
+pivot	absent

@@ -1,0 +1,191 @@
+{
+ "schema": 1,
+ "job_id": "xlcraft-20261208-155118-pivot-destination",
+ "package": "xlcraft",
+ "purpose": "xlcraft pivot tables: building one over a value, a table, a merge or another pivot table",
+ "requires": {
+  "edition": "Microsoft 365"
+ },
+ "workbooks": [
+  {
+   "file": "clear.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "pivot_table",
+     "id": "clear",
+     "source": "Data!A1:D9",
+     "destination": "Pivot!H3",
+     "name": "New",
+     "rows": [
+      "Region"
+     ],
+     "columns": [
+      "Product"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "clear.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "value.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "pivot_table",
+     "id": "value",
+     "source": "Data!A1:D9",
+     "destination": "Pivot!H3",
+     "name": "New",
+     "rows": [
+      "Region"
+     ],
+     "columns": [
+      "Product"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "value.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "table.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "pivot_table",
+     "id": "table",
+     "source": "Data!A1:D9",
+     "destination": "Pivot!H3",
+     "name": "New",
+     "rows": [
+      "Region"
+     ],
+     "columns": [
+      "Product"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "table.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "merged.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "pivot_table",
+     "id": "merged",
+     "source": "Data!A1:D9",
+     "destination": "Pivot!H3",
+     "name": "New",
+     "rows": [
+      "Region"
+     ],
+     "columns": [
+      "Product"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "merged.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "pivot.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "pivot_table",
+     "id": "pivot",
+     "source": "Data!A1:D9",
+     "destination": "Pivot!B5",
+     "name": "New",
+     "rows": [
+      "Region"
+     ],
+     "columns": [
+      "Product"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "pivot.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  }
+ ]
+}
