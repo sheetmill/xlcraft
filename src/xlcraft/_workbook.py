@@ -999,7 +999,7 @@ class Workbook:
         index_label: str | None = None,
         columns: Sequence[Any] | None = None,
     ) -> None:
-        """Write a data frame to a sheet, losing nothing else in the workbook.
+        """Write a data frame to a sheet, keeping the rest of the workbook as it was.
 
         The cells are laid out as ``DataFrame.to_excel`` lays them out through
         ``ExcelWriter(mode="a", if_sheet_exists=...)`` (see :meth:`Sheet.write_dataframe`),

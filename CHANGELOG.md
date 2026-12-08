@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- The README, the package summary and the module's docstring describe what an edit keeps as
+  "keeping what each edit does not concern" (was "losing nothing").
+
 ## [0.1.0] - 2026-12-07
 
 First release.

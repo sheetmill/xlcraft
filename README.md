@@ -1,7 +1,7 @@
 # xlcraft
 
-Edit existing xlsx files through Python calls, as Excel makes the same edits, losing nothing,
-with formula results recomputed.
+Edit existing xlsx files through Python calls, as Excel makes the same edits, keeping what each
+edit does not concern, with formula results recomputed.
 
 ```
 pip install xlcraft
@@ -21,8 +21,8 @@ What it is meant to promise, in this order:
 1. **An edit does what Excel does** when a person makes the same edit: references move as Excel
    moves them, and formats and other records are added and reused as Excel adds them. Each
    behavior rests on a capture of Excel making that edit (`CAPTURING.md`).
-2. **Nothing is lost:** every part of the file an edit does not concern stays as it was, byte for
-   byte where possible. What cannot be kept is refused before anything is written, never dropped.
+2. **What an edit does not concern is kept:** every part of the file outside the edit stays as
+   it was, byte for byte where possible. What cannot be kept is refused before anything is written, never dropped.
 3. **Values are right after an edit:** formulas the edit affects are recomputed. A formula that
    cannot be computed here keeps its value and is marked for Excel to recompute when it opens
    the file.

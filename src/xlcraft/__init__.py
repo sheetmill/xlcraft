@@ -1,7 +1,8 @@
 """Edit existing xlsx files as Excel makes the same edits.
 
-Nothing is lost, and formula results are recomputed. Open a workbook with :func:`open` (or
-make one with :func:`new`), edit its sheets, and :meth:`Workbook.save` it::
+What each edit does not concern is kept, and formula results are recomputed. Open a workbook
+with :func:`open` (or make one with :func:`new`), edit its sheets, and :meth:`Workbook.save`
+it::
 
     import xlcraft
 

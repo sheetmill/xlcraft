@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "xlcraft"
 dynamic = ["version"]
-description = "Edit existing xlsx files as Excel makes the same edits, losing nothing, with formula results recomputed."
+description = "Edit existing xlsx files as Excel makes the same edits, keeping what each edit does not concern, with formula results recomputed."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
