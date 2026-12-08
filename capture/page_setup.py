@@ -2,14 +2,19 @@
 
     uv run python -m capture.page_setup job OUT_DIR     # the Windows job's folder
     uv run python -m capture.page_setup record RESULTS  # windows/page_setup.tsv
+    uv run python -m capture.page_setup mac             # Excel for Mac: drives it
+    uv run python -m capture.page_setup mac-record BUILD  # page_setup_mac.tsv
 
-Excel is driven only by the job. A new workbook, one sheet per case, each with texts in A1:C7.
-Each case sets page setup through the object model (the job format's ``page_setup``, the
-``PageSetup`` properties, the print area and titles) or by a person's keys on the Page Layout tab
-(Orientation > Landscape: Alt P O, Down, Enter; Print Area > Set Print Area: Alt P R S with A1:C7
-selected). Recorded per sheet: ``<sheetPr>``, ``<printOptions>``, ``<pageMargins>``,
-``<pageSetup>``, ``<headerFooter>`` as saved, the sheet's print names and its relationships'
-kinds (a printer settings part).
+Excel is driven only by the job and the ``mac`` action. A new workbook, one sheet per case, each
+with texts in A1:C7. Each case sets page setup through the object model (the job format's
+``page_setup``, the ``PageSetup`` properties, the print area and titles) or by a person's keys on
+the Page Layout tab (Orientation > Landscape: Alt P O, Down, Enter; Print Area > Set Print Area:
+Alt P R S with A1:C7 selected). Recorded per sheet: ``<sheetPr>``, ``<printOptions>``,
+``<pageMargins>``, ``<pageSetup>``, ``<headerFooter>`` as saved, the sheet's print names and its
+relationships' kinds (a printer settings part).
+
+The Mac twin sets the object model's cases through AppleScript's ``page setup object`` of the
+sheet, each property as the job sets it (margins in points); the keys' cases are Windows' only.
 """
 
 from __future__ import annotations
@@ -139,16 +144,103 @@ def record(results: Path) -> Path:
     return target
 
 
+# The job's names as AppleScript's page setup properties, and their values' spelling there.
+_MAC_PROPS = {
+    "orientation": "orientation", "paper_size": "paper size", "zoom": "zoom",
+    "fit_to_pages_wide": "fit to pages wide", "fit_to_pages_tall": "fit to pages tall",
+    "left_margin": "left margin", "right_margin": "right margin", "top_margin": "top margin",
+    "bottom_margin": "bottom margin", "header_margin": "header margin",
+    "footer_margin": "footer margin", "center_horizontally": "center horizontally",
+    "center_vertically": "center vertically", "print_gridlines": "print gridlines",
+    "print_headings": "print headings", "black_and_white": "black and white", "draft": "draft",
+    "first_page_number": "first page number", "order": "order",
+    "center_header": "center header", "left_footer": "left footer", "right_footer": "right footer",
+    "print_area": "print area", "print_title_rows": "print title rows",
+    "print_title_columns": "print title columns",
+}  # fmt: skip
+_MAC_VALUES = {"landscape": "landscape", "over_then_down": "over then down", 9: "paper a4"}
+
+
+def _mac_value(value: Any) -> str:
+    if isinstance(value, bool):
+        return str(value).lower()
+    if value in _MAC_VALUES:
+        return _MAC_VALUES[value]
+    if isinstance(value, str):
+        return '"' + value.replace('"', '\\"') + '"'
+    return str(value)
+
+
+def mac() -> None:
+    """Run the object model's cases in Excel for Mac and save into ``capture/build``."""
+    import shutil
+
+    from capture.excel import BUILD, CONTAINER, excel_version
+    from capture.keys_probe import osascript
+
+    CONTAINER.mkdir(parents=True, exist_ok=True)
+    BUILD.mkdir(parents=True, exist_ok=True)
+    path = CONTAINER / "page_setup_mac.xlsx"
+    path.unlink(missing_ok=True)
+    log: dict[str, Any] = {"excel": excel_version(), "steps": []}
+
+    def tell(*lines: str) -> None:
+        r = osascript('tell application "Microsoft Excel"\n' + "\n".join(lines) + "\nend tell")
+        log["steps"].append(f"{lines[0][:90]!r}: {r.returncode} {r.stderr.strip()[:160]}")
+
+    def ws(name: str) -> str:
+        return f'worksheet "{name}" of active workbook'
+
+    names = [n for n, case in CASES.items() if "keys" not in case]
+    tell("activate", "set display alerts to false", "make new workbook", "delay 1")
+    tell(f'set name of worksheet 1 of active workbook to "{names[0]}"')
+    for before, name in itertools.pairwise(names):
+        tell(f'make new worksheet at after {ws(before)} with properties {{name:"{name}"}}')
+    for name in names:
+        for r in range(1, 8):
+            for c in "ABC":
+                tell(f'set value of range "{c}{r}" of {ws(name)} to "{c}{r}"')
+        for key, value in CASES[name].items():
+            tell(f"set {_MAC_PROPS[key]} of page setup object of {ws(name)} to "
+                 f"{_mac_value(value)}")  # fmt: skip
+    tell(f"activate object {ws(names[0])}")
+    tell(f'save workbook as active workbook filename "{path}" file format workbook normal '
+         "file format")  # fmt: skip
+    tell("close active workbook saving no", "set display alerts to true")
+    shutil.copy(path, BUILD / path.name)
+    (BUILD / "page_setup_mac.json").write_text(json.dumps(log, indent=1) + "\n")
+    print("\n".join(s for s in log["steps"] if ": 0 " not in s) or "every step ok")
+
+
+def mac_record(build: Path) -> Path:
+    from capture.excel import ROOT
+
+    log = json.loads((build / "page_setup_mac.json").read_text(encoding="utf-8"))
+    failed = [s for s in log["steps"] if ": 0 " not in s]
+    lines = [f"# capture/page_setup.py mac; Excel for Mac {log['excel']}, AppleScript's page "
+             f"setup object; {len(failed)} steps failed"]  # fmt: skip
+    lines += [f"failed\t{s}" for s in failed]
+    for name, found in setups(build / "page_setup_mac.xlsx").items():
+        lines += [f"{name}\t{line}" for line in found]
+    target = ROOT / "tests" / "captures" / "page_setup_mac.tsv"
+    target.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return target
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("action", choices=["job", "record"])
-    parser.add_argument("path")
+    parser.add_argument("action", choices=["job", "record", "mac", "mac-record"])
+    parser.add_argument("path", nargs="?", default="")
     args = parser.parse_args()
     if args.action == "job":
         from capture.accept import write_job
 
         stamp = dt.datetime.now().strftime("%Y%m%d-%H%M%S")
         print(write_job(Path(args.path), job(stamp), []))
+    elif args.action == "mac":
+        mac()
+    elif args.action == "mac-record":
+        print(mac_record(Path(args.path)))
     else:
         print(record(Path(args.path)))
 

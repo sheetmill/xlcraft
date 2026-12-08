@@ -90,7 +90,7 @@ under `tests/captures/`.
 | `windows/ui_only.tsv`, `ui_only_mac.tsv` | `ui_only record RESULTS`, `mac-record BUILD` |
 | `windows/autofilter_record.tsv` | `autofilter_record record RESULTS` |
 | `windows/replace_all.tsv`, `replace_all_mac.tsv` | `replace_all record RESULTS`, `mac-record BUILD` |
-| `windows/page_setup.tsv` | `page_setup record RESULTS` |
+| `windows/page_setup.tsv`, `page_setup_mac.tsv` | `page_setup record RESULTS`, `mac-record BUILD` |
 | `windows/outline.tsv`, `outline_mac.tsv` | `outline record RESULTS`, `mac-record BUILD` |
 | `windows/line_sizes.tsv`, `line_sizes_mac.tsv` | `line_sizes record RESULTS`, `mac-record BUILD` |
 | `windows/protected_edits.tsv`, `protected_edits_mac.tsv` | `protected_edits record RESULTS`, `mac-record BUILD` |
