@@ -604,6 +604,66 @@ class Paste:
             if pattern.search(source_xml):  # Excel copies or moves the objects inside the block
                 raise plan.unsupported(code, self.sheet, "the paste would copy or move them")
 
+    def comments_by_copy(self) -> bool:
+        """Whether xlio's ``copy_comments`` copies the block's notes and threads.
+
+        For a copy whose tiles leave the block's own cells alone (xlio reads the source as it
+        is at the save); a copy onto its own block keeps xlrecalc's notes and refuses threads.
+        """
+        if self.kind != "copy":
+            return False
+        if self.across:
+            return True
+        return not any(_meets(tile, self.box) for tile in self.targets)
+
+    def drawings_by_copy(self) -> bool:
+        """Whether xlio's ``copy_drawings`` copies every object anchored in the block.
+
+        Not for a move, nor for a chart or an object related to anything but an image, nor
+        a drawing named otherwise than Excel names it, which xlio does not copy.
+        """
+        if self.kind != "copy":
+            return False
+        source = self._related(self.sheet, "drawing")
+        if not source:
+            return True
+        target = self._related(self.to_sheet, "drawing")
+        for _, part in source + target:
+            if not _excel_drawing(self.plan._pkg.read(part)):
+                return False
+        _, part = source[0]
+        images = {
+            rid for rid, kind, _, external in self.plan.rels(part)
+            if not external and _kind(kind) == "image"
+        }  # fmt: skip
+        for anchor in _ANCHOR.finditer(self.plan._pkg.read(part)):
+            at = _FROM.search(anchor[0])
+            if at is None or not _inside(self.box, int(at[2]) + 1, int(at[1]) + 1):
+                continue
+            if b"<xdr:graphicFrame" in anchor[0] or b"/chart" in anchor[0]:
+                return False
+            if any(r.decode() not in images for r in _ANCHOR_RID.findall(anchor[0])):
+                return False
+        return True
+
+    def handled(self, tables: bool) -> set[str]:
+        """The ``copy.`` codes whose parts xlio makes for this paste."""
+        out = {"copy.table"} if tables else set()
+        if self.comments_by_copy():
+            out.add("copy.threaded_comments")
+        if self.drawings_by_copy():
+            out.add("copy.drawing")
+        return out
+
+    def notes_written_over(self) -> bool:
+        """Whether a note (a thread's placeholder too) is on a cell the copy writes."""
+        notes = [
+            area(ref.decode())
+            for _, target in self._related(self.to_sheet, "comments")
+            for ref in _REF.findall(self.plan._pkg.read(target))
+        ]
+        return any(_meets(n, tile) for n in notes for tile in self.targets)
+
     def notes_needed(self) -> bool:
         """Whether notes go to another sheet that has no notes part yet."""
         if not self.across:
@@ -619,8 +679,13 @@ class Paste:
         )
         return inside and not self._related(self.to_sheet, "comments")
 
-    def apply(self, made: structure.Edit, cells: dict[str, str | None]) -> None:
-        """Make the copy or move on every worksheet, the notes, charts, caches and names."""
+    def apply(
+        self, made: structure.Edit, cells: dict[str, str | None], *, notes: bool = True
+    ) -> None:
+        """Make the copy or move on every worksheet, the notes, charts, caches and names.
+
+        ``notes=False``: the notes and threads are left to the caller (xlio's copies).
+        """
         plan, package = self.plan, self.plan._pkg
         source = package.read(plan.sheets[self.sheet])
         for name, part in plan.sheets.items():
@@ -632,7 +697,8 @@ class Paste:
             )  # fmt: skip
             if new != old:
                 package.set(part, new)
-        self._notes(made)
+        if notes:
+            self._notes(made)
         if self.kind == "move":
             for part in plan.names:
                 if re.fullmatch(r"xl/charts/chart\d*\.xml", part):
@@ -685,6 +751,36 @@ class Paste:
                     continue
                 if new != old:
                     package.set(target, new)
+
+
+_ANCHOR = re.compile(
+    rb"<xdr:(?:twoCellAnchor|oneCellAnchor|absoluteAnchor)\b[^>]*>.*?"
+    rb"</xdr:(?:twoCellAnchor|oneCellAnchor|absoluteAnchor)>",
+    re.S,
+)
+_FROM = re.compile(
+    rb"<xdr:from>\s*<xdr:col>(\d+)</xdr:col>\s*<xdr:colOff>-?\d+</xdr:colOff>\s*"
+    rb"<xdr:row>(\d+)</xdr:row>",
+    re.S,
+)
+_ANCHOR_RID = re.compile(rb'\br:(?:embed|link|id)="([^"]*)"')
+_DRAWING_ROOT = re.compile(rb"<((?:[\w.-]+:)?)wsDr\b[^>]*?/?>")
+_XDR = b'xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing"'
+_A = b'xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"'
+
+
+def _excel_drawing(xml: bytes) -> bool:
+    """A drawing part whose root names its namespaces as Excel's does (as xlio copies them)."""
+    root = _DRAWING_ROOT.search(xml)
+    return root is not None and root[1] == b"xdr:" and _XDR in root[0] and _A in root[0]
+
+
+def _inside(box: Box, row: int, column: int) -> bool:
+    return box[0] <= row <= box[2] and box[1] <= column <= box[3]
+
+
+def _meets(a: Box, b: Box) -> bool:
+    return a[0] <= b[2] and b[0] <= a[2] and a[1] <= b[3] and b[1] <= a[3]
 
 
 def shifted(cells: Iterable[tuple[int, int]], lines: Lines) -> set[tuple[int, int]]:

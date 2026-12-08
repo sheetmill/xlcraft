@@ -12,6 +12,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Excel names the copy (capture `table_copy_names`, both platforms: `Sales` to `Sales3`), formulas
   copied with it naming the copy. A repeated paste of a block holding a table is still refused
   (`copy.table`). Needs xlio's `Sheet.copy_table` and xlrecalc's `Edit.copy_range(tables=)`.
+- `copy_range` copies threaded comments, pictures and shapes, as Excel pastes them (xlio's
+  captures `copies` and `note_copy`, both platforms, end to end): a thread with new ids, its
+  replies, person, time and text kept; a copied note's or thread's box at the new cell's default
+  place, the source's size kept, measured on the workbook's platform; a picture or shape anchored
+  in the block with new ids, its image shared. Notes and threads on the cells written over go.
+  Still refused: a thread pasted onto its own block (`copy.threaded_comments`), a chart or an
+  object related to anything but an image (`copy.drawing`). Needs xlio's `Sheet.copy_comments`,
+  `copy_drawings` and xlrecalc's `refusal(handled=)`.
 - Pivot tables: `Sheet.refresh_pivot(name)` and `Workbook.refresh_pivots()`, as Refresh and
   Refresh All, for the core subset (one source range in the workbook, row and column fields,
   sum and count, compact layout): items, lines, values, the cache and the cells as Excel's

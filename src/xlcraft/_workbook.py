@@ -25,7 +25,7 @@ from xlcraft import _held, _lost
 from xlcraft._blank import blank_workbook
 from xlcraft._errors import EditNoticeWarning, Notice, RefusedError, UnsupportedError
 from xlcraft._frames import frame_cells, new_sheet_name
-from xlcraft._layout import Layout, sheet_format
+from xlcraft._layout import Layout, LineSizes, sheet_format
 from xlcraft._refs import MAX_COLUMN, MAX_ROW, PlatformName, address, cell_position
 from xlcraft._sheet import Sheet, _frozen
 from xlcraft._structure import _PIVOT_CACHE, Box, Lines, Paste, Plan, _mentions, shape_block
@@ -659,8 +659,19 @@ class Workbook:
         else:
             edit = structure.Edit.move_range(sheet, box, to, to_sheet=other)
         paste = Paste(plan, kind, sheet, box, to_sheet, tiles)
-        paste.check(edit, handled={"copy.table"} if copies else ())
-        if paste.notes_needed():
+        handled = paste.handled(bool(copies))
+        paste.check(edit, handled=handled)
+        # notes, threads and drawings copied as xlio copies them, onto cells whose notes and
+        # threads go first (a note on a cell written over goes: capture structure_copy)
+        by_copy = "copy.threaded_comments" in handled
+        if by_copy and paste.notes_written_over():
+            writer = self._pkg.sheet(to_sheet)
+            for tile in tiles:
+                writer.clear_notes(*tile)
+            data = self._rebase()  # a new package: read it after
+            plan = Plan(self._pkg, data)
+            paste = Paste(plan, kind, sheet, box, to_sheet, tiles)
+        if not by_copy and paste.notes_needed():
             # the other sheet gets its notes parts as xlio writes them, through a placeholder
             # on the target's first cell, which the paste writes over
             self._pkg.sheet(to_sheet).set_note(*to, "", box=_PLACEHOLDER_BOX)
@@ -681,11 +692,21 @@ class Workbook:
                     sheet=sheet,
                 )  # fmt: skip
         made, cells = structure.effective_edit(edit, [d for _, d in plan.tables(sheet)])
-        paste.apply(made, cells)
+        paste.apply(made, cells, notes=not by_copy)
+        writer = self._pkg.sheet(to_sheet)
         for name, (new, down, right) in copies.items():
-            self._pkg.sheet(to_sheet).copy_table(
-                sheet, name, name=new, row=to[0] + down, column=to[1] + right
-            )
+            writer.copy_table(sheet, name, name=new, row=to[0] + down, column=to[1] + right)
+        sizes = LineSizes(data, self._platform)
+        source = address(box[0], box[1]) + ":" + address(box[2], box[3])
+        for tile in tiles if kind == "copy" else []:
+            down, right = tile[0] - box[0], tile[1] - box[1]
+            if by_copy:
+                writer.copy_comments(
+                    sheet, source, rows=down, columns=right,
+                    column_width=sizes.column_width, row_height=sizes.row_height,
+                )  # fmt: skip
+            if "copy.drawing" in handled:
+                writer.copy_drawings(sheet, source, rows=down, columns=right)
         if kind == "copy" and layout is not None:
             self._copy_sizes(layout, box, tiles, to_sheet, whole_rows)
         if self._pkg.exists("xl/calcChain.xml"):

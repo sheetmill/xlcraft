@@ -18,7 +18,7 @@ import xlio
 from xlcraft._measure import Measure
 from xlcraft._refs import Line, PlatformName, area, column_number, row_number
 
-__all__ = ["Layout", "column_span", "font_spec", "row_span"]
+__all__ = ["Layout", "LineSizes", "column_span", "font_spec", "row_span"]
 
 MAX_WIDTH = 255.0  # Column Width dialog units
 MAX_HEIGHT = 409.5  # points
@@ -346,18 +346,10 @@ def note_box(layout: Layout, row: int, column: int) -> xlio.edit.NoteBox:
     )
 
 
-def picture_box(
-    layout: Layout, row: int, column: int, width: int, height: int
-) -> xlio.edit.PictureBox:
-    """Where Excel puts a picture it inserts at a cell, ``width`` by ``height`` EMUs.
-
-    A two-cell anchor, ``edit_as="oneCell"``, from the cell's top-left corner (captures
-    ``picture_add`` in xlio and ``picture_dialog``, both platforms); its far corner and the
-    picture's position from the sheet's columns and rows on the platform, through
-    ``xlformat.SheetGrid.anchor``.
-    """
+def sheet_grid(layout: Layout) -> xlformat.SheetGrid:
+    """The sheet's columns and rows as Excel walks them to place a drawing (xlformat's grid)."""
     widths = {c: col.file_width for c, col in layout.columns.items() if col.file_width is not None}
-    grid = xlformat.SheetGrid(
+    return xlformat.SheetGrid(
         column_widths=widths,
         row_heights={r: info.height for r, info in layout.rows.items() if info.height is not None},
         hidden_columns=[c for c, col in layout.columns.items() if col.hidden],
@@ -368,7 +360,44 @@ def picture_box(
         normal_font=layout.normal,
         platform=layout.platform,
     )
-    found = grid.anchor(row, column, width / 12700, height / 12700)
+
+
+class LineSizes:
+    """Each sheet's column widths and row heights in points, as xlio's copies measure them.
+
+    ``column_width(sheet, column)`` and ``row_height(sheet, row)`` (1-based; a hidden line is
+    0), from ``data`` on ``platform``, each sheet's grid built once when first asked for.
+    """
+
+    def __init__(self, data: bytes, platform: PlatformName) -> None:
+        self._data, self._platform = data, platform
+        self._grids: dict[str, xlformat.SheetGrid] = {}
+
+    def _grid(self, sheet: str) -> xlformat.SheetGrid:
+        if sheet not in self._grids:
+            self._grids[sheet] = sheet_grid(Layout(self._data, sheet, self._platform))
+        return self._grids[sheet]
+
+    def column_width(self, sheet: str, column: int) -> float:
+        grid = self._grid(sheet)
+        return grid.column_left(column + 1) - grid.column_left(column)
+
+    def row_height(self, sheet: str, row: int) -> float:
+        grid = self._grid(sheet)
+        return grid.row_top(row + 1) - grid.row_top(row)
+
+
+def picture_box(
+    layout: Layout, row: int, column: int, width: int, height: int
+) -> xlio.edit.PictureBox:
+    """Where Excel puts a picture it inserts at a cell, ``width`` by ``height`` EMUs.
+
+    A two-cell anchor, ``edit_as="oneCell"``, from the cell's top-left corner (captures
+    ``picture_add`` in xlio and ``picture_dialog``, both platforms); its far corner and the
+    picture's position from the sheet's columns and rows on the platform, through
+    ``xlformat.SheetGrid.anchor``.
+    """
+    found = sheet_grid(layout).anchor(row, column, width / 12700, height / 12700)
     anchor = xlio.Anchor(
         "twoCell", from_=xlio.Marker(*found.from_), to=xlio.Marker(*found.to), edit_as="oneCell"
     )

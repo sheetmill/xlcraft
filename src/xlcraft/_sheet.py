@@ -3674,10 +3674,15 @@ class Sheet:
         ``"Other!E1"``, ``"E1:G6"``). A destination a whole multiple of the block's size is
         filled with it; any other size takes it once, at its top-left.
 
-        Values, formulas, cell formats, merges, notes, links, conditional formats and validation
-        are pasted; formulas' relative references shift as Excel fills them (past the grid,
-        ``#REF!``); nothing else moves. Whole rows or columns take the source's heights or widths
-        set by hand. The cells written over lose what they held.
+        Values, formulas, cell formats, merges, notes, threaded comments, links, conditional
+        formats and validation are pasted; formulas' relative references shift as Excel fills
+        them (past the grid, ``#REF!``); nothing else moves. Whole rows or columns take the
+        source's heights or widths set by hand. The cells written over lose what they held, their
+        notes and threads too. A table the block holds whole is copied as a new table, named as
+        Excel names the copy, the formulas copied with it naming the copy. A note or thread goes
+        with a new box at its new cell's default place, the source's size kept, as Excel places
+        it on the workbook's platform; pictures and shapes whose top-left cell is in the block
+        are copied with new ids (xlio's captures ``copies`` and ``note_copy``, both platforms).
 
         Raises:
             KeyError: No such destination sheet.
@@ -3686,9 +3691,12 @@ class Sheet:
                 (onto a pivot table's cells; over a whole one Excel pastes, and the table
                 goes, which xlcraft does not make), ``range.off_grid`` (past
                 the last row or column).
-            UnsupportedError: The paste makes a part xlcraft does not write yet (``copy.table``,
-                ``copy.table_growth``, ``copy.threaded_comments``, ``copy.hyperlink``,
-                ``copy.drawing``, ``copy.conditional_format``): nothing is changed.
+            UnsupportedError: The paste makes a part xlcraft does not write yet: nothing is
+                changed. ``copy.table`` (a repeated paste of a block holding a table),
+                ``copy.table_growth`` (a paste beside a table, which Excel grows),
+                ``copy.threaded_comments`` (a thread pasted onto its own block),
+                ``copy.hyperlink``, ``copy.drawing`` (a chart, or an object related to anything
+                but a picture), ``copy.conditional_format``.
             ValueError: Not a range, or several areas.
         """
         self._guard_cells(range_of=destination, extent_of=source)

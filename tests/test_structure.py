@@ -206,7 +206,10 @@ def test_parts_not_copied_yet_refuse_before_any_change():
     with xlcraft.open(CAPTURES / "windows" / "structure_notes_base.xlsx") as book:
         data = book["Data"]
         with pytest.raises(xlcraft.UnsupportedError) as e:
-            data.copy_range("B9", "Z1")  # a threaded comment in the block
+            data.move_range("B9", "Other!Z1")  # a threaded comment moved to another sheet
+        assert e.value.code == "copy.threaded_comments"
+        with pytest.raises(xlcraft.UnsupportedError) as e:
+            data.copy_range("B8:B9", "B9")  # a thread copied onto its own block
         assert e.value.code == "copy.threaded_comments"
         with pytest.raises(xlcraft.UnsupportedError) as e:
             book.copy_sheet("Data", after="Edge")
