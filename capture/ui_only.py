@@ -203,6 +203,10 @@ def record(results: Path) -> Path:
             text = error.get("description", "") if isinstance(error, dict) else str(error)
             outcome = json.dumps(step.get("result"), sort_keys=True) if step.get("result") else ""
             lines.append(f"{step['id']}\t{step.get('status')}\t{outcome}\t{text}")
+    stopped = result.get("stopped") or {}
+    if stopped:  # the step Excel held with a dialog: the runner stops the job there
+        titles = ",".join(w.get("title", "") for w in stopped.get("detail", []))
+        lines.append(f"stopped at {stopped.get('step')}\t{result.get('status')}\t\t{titles}")
     target = ROOT / "tests" / "captures" / "windows" / "ui_only.tsv"
     target.write_text("\n".join(lines) + "\n", encoding="utf-8")
     return target

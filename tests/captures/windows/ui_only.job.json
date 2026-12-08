@@ -1,0 +1,297 @@
+{
+ "schema": 1,
+ "job_id": "xlcraft-20261207-230529-ui-only",
+ "package": "xlcraft",
+ "purpose": "xlcraft protection for the user interface only: what scripts may edit, and after a reopen",
+ "requires": {
+  "edition": "Microsoft 365"
+ },
+ "workbooks": [
+  {
+   "steps": [
+    {
+     "op": "new_workbook"
+    },
+    {
+     "op": "rename_sheet",
+     "sheet": "Sheet1",
+     "name": "Open"
+    },
+    {
+     "op": "set_text",
+     "range": "Open!A1",
+     "text": [
+      [
+       "start"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Open!D1",
+     "text": [
+      [
+       "column D"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Open!A5",
+     "text": [
+      [
+       "row 5"
+      ]
+     ]
+    },
+    {
+     "op": "protect",
+     "sheet": "Open",
+     "id": "open__protect",
+     "user_interface_only": true
+    },
+    {
+     "op": "try_edit",
+     "id": "open__value",
+     "range": "Open!A1",
+     "what": "value",
+     "value": "open"
+    },
+    {
+     "op": "try_edit",
+     "id": "open__bold",
+     "range": "Open!A1",
+     "what": "bold"
+    },
+    {
+     "op": "try_edit",
+     "id": "open__number_format",
+     "range": "Open!A1",
+     "what": "number_format"
+    },
+    {
+     "op": "try_edit",
+     "id": "open__insert_row",
+     "range": "Open!A1",
+     "what": "insert_row"
+    },
+    {
+     "op": "try_edit",
+     "id": "open__delete_column",
+     "range": "Open!A1",
+     "what": "delete_column"
+    },
+    {
+     "op": "save_as",
+     "name": "open.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "reopen",
+     "name": "open.xlsx"
+    },
+    {
+     "op": "try_edit",
+     "id": "open_reopened__value",
+     "range": "Open!A1",
+     "what": "value",
+     "value": "reopened"
+    }
+   ]
+  },
+  {
+   "steps": [
+    {
+     "op": "new_workbook"
+    },
+    {
+     "op": "rename_sheet",
+     "sheet": "Sheet1",
+     "name": "Locked"
+    },
+    {
+     "op": "set_text",
+     "range": "Locked!A1",
+     "text": [
+      [
+       "start"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Locked!D1",
+     "text": [
+      [
+       "column D"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Locked!A5",
+     "text": [
+      [
+       "row 5"
+      ]
+     ]
+    },
+    {
+     "op": "protect",
+     "sheet": "Locked",
+     "id": "locked__protect_pw",
+     "password": "pw"
+    },
+    {
+     "op": "try_edit",
+     "id": "locked__plain_value",
+     "range": "Locked!A1",
+     "what": "value",
+     "value": "plain"
+    },
+    {
+     "op": "protect",
+     "sheet": "Locked",
+     "id": "locked__ui_wrong_pw",
+     "password": "xx",
+     "user_interface_only": true
+    },
+    {
+     "op": "try_edit",
+     "id": "locked__after_wrong_pw",
+     "range": "Locked!A1",
+     "what": "value",
+     "value": "wrong_pw"
+    },
+    {
+     "op": "protect",
+     "sheet": "Locked",
+     "id": "locked__ui_pw",
+     "password": "pw",
+     "user_interface_only": true
+    },
+    {
+     "op": "try_edit",
+     "id": "locked__value",
+     "range": "Locked!A1",
+     "what": "value",
+     "value": "locked"
+    },
+    {
+     "op": "try_edit",
+     "id": "locked__bold",
+     "range": "Locked!A1",
+     "what": "bold"
+    },
+    {
+     "op": "try_edit",
+     "id": "locked__number_format",
+     "range": "Locked!A1",
+     "what": "number_format"
+    },
+    {
+     "op": "try_edit",
+     "id": "locked__insert_row",
+     "range": "Locked!A1",
+     "what": "insert_row"
+    },
+    {
+     "op": "try_edit",
+     "id": "locked__delete_column",
+     "range": "Locked!A1",
+     "what": "delete_column"
+    },
+    {
+     "op": "save_as",
+     "name": "locked.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "reopen",
+     "name": "locked.xlsx"
+    },
+    {
+     "op": "try_edit",
+     "id": "locked_reopened__value",
+     "range": "Locked!A1",
+     "what": "value",
+     "value": "reopened"
+    }
+   ]
+  },
+  {
+   "steps": [
+    {
+     "op": "new_workbook"
+    },
+    {
+     "op": "rename_sheet",
+     "sheet": "Sheet1",
+     "name": "Locked"
+    },
+    {
+     "op": "set_text",
+     "range": "Locked!A1",
+     "text": [
+      [
+       "start"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Locked!D1",
+     "text": [
+      [
+       "column D"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Locked!A5",
+     "text": [
+      [
+       "row 5"
+      ]
+     ]
+    },
+    {
+     "op": "protect",
+     "sheet": "Locked",
+     "id": "no_password__protect_pw",
+     "password": "pw"
+    },
+    {
+     "op": "protect",
+     "sheet": "Locked",
+     "id": "no_password__ui",
+     "user_interface_only": true
+    },
+    {
+     "op": "try_edit",
+     "id": "no_password__value",
+     "range": "Locked!A1",
+     "what": "value",
+     "value": "no_pw"
+    },
+    {
+     "op": "save_as",
+     "name": "no_password.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "reopen",
+     "name": "no_password.xlsx"
+    },
+    {
+     "op": "try_edit",
+     "id": "no_password_reopened__value",
+     "range": "Locked!A1",
+     "what": "value",
+     "value": "reopened"
+    }
+   ]
+  }
+ ]
+}

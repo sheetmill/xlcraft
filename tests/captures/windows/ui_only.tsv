@@ -1,0 +1,22 @@
+# capture/ui_only.py job xlcraft-20261207-230529-ui-only (manifest_sha256 90aea247c76b6a2419962706d3063455303b7c294a9b84321fd886e1bcc5a0b8); Excel 16.0.20527.20196
+step	status	result	error
+open__protect	ok	{"allow": {"deleting_columns": false, "deleting_rows": false, "filtering": false, "formatting_cells": false, "formatting_columns": false, "formatting_rows": false, "inserting_columns": false, "inserting_hyperlinks": false, "inserting_rows": false, "sorting": false, "using_pivot_tables": false}, "protect_contents": true, "protect_drawing_objects": true, "protect_scenarios": true, "sheet": "Open", "user_interface_only": true}	
+open__value	ok	{"done": true, "what": "value"}	
+open__bold	ok	{"done": true, "what": "bold"}	
+open__number_format	ok	{"done": true, "what": "number_format"}	
+open__insert_row	ok	{"done": true, "what": "insert_row"}	
+open__delete_column	ok	{"done": true, "what": "delete_column"}	
+open_reopened__value	refused		The cell or chart you're trying to change is on a protected sheet. To make a change, unprotect the sheet. You might be requested to enter a password.
+locked__protect_pw	ok	{"allow": {"deleting_columns": false, "deleting_rows": false, "filtering": false, "formatting_cells": false, "formatting_columns": false, "formatting_rows": false, "inserting_columns": false, "inserting_hyperlinks": false, "inserting_rows": false, "sorting": false, "using_pivot_tables": false}, "protect_contents": true, "protect_drawing_objects": true, "protect_scenarios": true, "sheet": "Locked", "user_interface_only": false}	
+locked__plain_value	refused		The cell or chart you're trying to change is on a protected sheet. To make a change, unprotect the sheet. You might be requested to enter a password.
+locked__ui_wrong_pw	refused		The password you supplied is not correct. Verify that the CAPS LOCK key is off and be sure to use the correct capitalization.
+locked__after_wrong_pw	refused		The cell or chart you're trying to change is on a protected sheet. To make a change, unprotect the sheet. You might be requested to enter a password.
+locked__ui_pw	ok	{"allow": {"deleting_columns": false, "deleting_rows": false, "filtering": false, "formatting_cells": false, "formatting_columns": false, "formatting_rows": false, "inserting_columns": false, "inserting_hyperlinks": false, "inserting_rows": false, "sorting": false, "using_pivot_tables": false}, "protect_contents": true, "protect_drawing_objects": true, "protect_scenarios": true, "sheet": "Locked", "user_interface_only": true}	
+locked__value	ok	{"done": true, "what": "value"}	
+locked__bold	ok	{"done": true, "what": "bold"}	
+locked__number_format	ok	{"done": true, "what": "number_format"}	
+locked__insert_row	ok	{"done": true, "what": "insert_row"}	
+locked__delete_column	ok	{"done": true, "what": "delete_column"}	
+locked_reopened__value	refused		The cell or chart you're trying to change is on a protected sheet. To make a change, unprotect the sheet. You might be requested to enter a password.
+no_password__protect_pw	ok	{"allow": {"deleting_columns": false, "deleting_rows": false, "filtering": false, "formatting_cells": false, "formatting_columns": false, "formatting_rows": false, "inserting_columns": false, "inserting_hyperlinks": false, "inserting_rows": false, "sorting": false, "using_pivot_tables": false}, "protect_contents": true, "protect_drawing_objects": true, "protect_scenarios": true, "sheet": "Locked", "user_interface_only": false}	
+stopped at workbooks[2].steps[6] protect	dialog		Unprotect Sheet
