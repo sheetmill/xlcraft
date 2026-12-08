@@ -792,12 +792,6 @@ What xlcraft writes differently from Excel, each with its evidence:
   (`g_cell_nofill`, `g_font_auto`); Excel's object model gives them a format of their own (a
   `none` pattern; an `auto` foreground: `o_nofill`, `o_autofont`), which keeps the same rows.
 
-- **A filter turned off loses its name; an empty values list has an end tag.** Excel keeps the
-  hidden `_xlnm._FilterDatabase` name when Data > Filter turns a filter off
-  (`windows/autofilter_record.tsv`, `keys_off` and `om_remove`); xlio's writer removes it with
-  the filter. xlio writes a values list of blanks alone as `<filters blank="1"></filters>`, Excel
-  as `<filters blank="1"/>` (`h_trim_blank`, `o_blank`). Both are xlio's, to be matched there.
-
 - **No printer settings.** Excel writes a printer settings part and its default printer's paper
   size, orientation and resolutions with every page setup (`windows/page_setup.tsv`: A4 from the
   capture machine's printer); they describe the machine, not the workbook, and xlcraft writes

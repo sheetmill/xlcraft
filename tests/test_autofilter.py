@@ -144,13 +144,12 @@ def _saved(out: Path) -> dict[str, str]:
 
 
 def _record(text: str, *, as_written: bool = False) -> str:
-    """A record compared: no uid, no dxf index, numbers as numbers, an empty element closed.
+    """A record compared: no uid, no dxf index, numbers as numbers.
 
     ``as_written``: a record Excel reapplied keeps its values in the order the file wrote them,
     where a criterion set in Excel sorts them (case ``o_values_order``): compared sorted.
     """
     text = re.sub(r' xr:uid="[^"]*"| dxfId="\d+"', "", text)
-    text = re.sub(r"<(\w+)([^<>]*)></\1>", r"<\1\2/>", text)
     text = re.sub(r'\b(val|filterVal|maxVal)="(-?\d+(?:\.\d+)?(?:E-?\d+)?)"',
                   lambda m: f'{m[1]}="{float(m[2])!r}"', text)  # fmt: skip
     if as_written:

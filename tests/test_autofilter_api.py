@@ -107,8 +107,10 @@ def test_remove_autofilter_shows_the_rows(tmp_path: Path, case: str) -> None:
         sheet.remove_autofilter()
         sheet.remove_autofilter()  # nothing to remove: nothing happens
         book.save(out)
-    element, _, hidden = _parts(out)
+    element, name, hidden = _parts(out)
     assert (element, hidden) == (excel["autoFilter"], excel["hidden"])
+    kept = re.sub(r'localSheetId="\d+"', 'localSheetId="0"', excel["name"].replace(case, "Sheet1"))
+    assert name == kept  # the name stays, as in Excel
 
 
 def test_clear_filters_and_clearing_a_column(tmp_path: Path) -> None:
