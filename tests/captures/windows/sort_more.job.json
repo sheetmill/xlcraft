@@ -1,0 +1,40 @@
+{
+ "schema": 1,
+ "job_id": "xlcraft-20261208-112833-sort-more",
+ "package": "xlcraft",
+ "purpose": "xlcraft sort: threaded comments and links over several cells in sorted rows",
+ "requires": {
+  "edition": "Microsoft 365"
+ },
+ "workbooks": [
+  {
+   "file": "sort_more.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "sort",
+     "id": "whole",
+     "range": "whole!A1:D6",
+     "keys": [
+      {
+       "key": "B1",
+       "order": "ascending"
+      }
+     ],
+     "header": "yes"
+    },
+    {
+     "op": "save_as",
+     "name": "sort_more.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  }
+ ]
+}
