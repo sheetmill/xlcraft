@@ -169,6 +169,34 @@ def test_tables_outside_the_subset_are_refused(
             book.refresh_pivots()
 
 
+def test_a_cache_shared_by_two_tables_is_refused(tmp_path: Path) -> None:
+    """A second table on the same cache: Refresh would redo both (``pivot.shared_cache``)."""
+    out = tmp_path / "shared.xlsx"
+    kind = b"application/vnd.openxmlformats-officedocument.spreadsheetml.pivotTable+xml"
+    override = b'<Override PartName="/xl/pivotTables/pivotTable2.xml" ContentType="' + kind
+    rel = b"http://schemas.openxmlformats.org/officeDocument/2006/relationships/pivotTable"
+    relation = b'<Relationship Id="rId9" Type="' + rel + b'" Target="../pivotTables/pivotTable2'
+    with zipfile.ZipFile(REFRESH / "basic.before.xlsx") as src, zipfile.ZipFile(out, "w") as dst:
+        for info in src.infolist():
+            body = src.read(info)
+            if info.filename == "[Content_Types].xml":
+                body = body.replace(b"</Types>", override + b'"/></Types>')
+            elif info.filename == "xl/worksheets/_rels/sheet3.xml.rels":
+                body = body.replace(b"</Relationships>", relation + b'.xml"/></Relationships>')
+            elif info.filename.startswith("xl/pivotTables/"):
+                twin = info.filename.replace("pivotTable1", "pivotTable2")
+                copy = body.replace(b'name="PT"', b'name="PT2"')
+                dst.writestr(twin, copy.replace(b'ref="A3:E8"', b'ref="J3:N8"'))
+            dst.writestr(info, body)
+    with xlcraft.open(out) as book:
+        for name in ("PT", "PT2"):
+            with pytest.raises(xlcraft.UnsupportedError) as raised:
+                book["Pivot"].refresh_pivot(name)
+            assert raised.value.code == "pivot.shared_cache"
+        with pytest.raises(xlcraft.UnsupportedError):
+            book.refresh_pivots()
+
+
 def test_refusals_by_name_and_protection() -> None:
     with xlcraft.open(REFRESH / "basic.before.xlsx") as book:
         with pytest.raises(KeyError):

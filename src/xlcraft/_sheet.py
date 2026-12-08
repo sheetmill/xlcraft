@@ -3270,8 +3270,9 @@ class Sheet:
                 or tabular), ``pivot.page_fields`` (report filters), ``pivot.function`` (not sum
                 or count, or Show Values As), ``pivot.grouped`` (a grouped or calculated field),
                 ``pivot.sorted`` (a sorted field), ``pivot.hidden_items`` (items filtered out),
-                ``pivot.shape`` (column fields with two row or value fields, or a cache shared
-                with another table). Nothing is changed.
+                ``pivot.shape`` (column fields with two row or value fields),
+                ``pivot.shared_cache`` (a cache shared with another table, which Refresh would
+                redo too). Nothing is changed.
             RefusedError: ``protection.sheet``: the sheet is protected (Excel refuses it).
         """
         self._guard("sheet")

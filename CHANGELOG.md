@@ -26,7 +26,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   refresh writes them, a table that would grow over a value left as `#SPILL!` (xlio's captures
   `pivot_refresh` and `pivot_spill`, both platforms, end to end). Other tables are refused by
   kind (`pivot.source`, `pivot.layout`, `pivot.page_fields`, `pivot.function`, `pivot.grouped`,
-  `pivot.sorted`, `pivot.hidden_items`, `pivot.shape`); a value whose rule rests on one case is
+  `pivot.sorted`, `pivot.hidden_items`, `pivot.shape`, `pivot.shared_cache`); a value whose rule rests on one case is
   reported (`pivot.unverified`). Needs xlio's `Sheet.refresh_pivot` and `xlrecalc.pivot`.
 - Find and replace: `Sheet.find_all(what, ...)`, `Sheet.replace_all(what, replacement, ...)`
   and their `Workbook` forms over every sheet, as Find All and Replace All (captures

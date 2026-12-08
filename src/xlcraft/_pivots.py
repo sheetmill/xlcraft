@@ -59,7 +59,7 @@ def check(sheet: str, table: xlio.PivotTable, shared: int) -> None:
     if (len(rows) > 1 or len(table.data_fields) > 1) and columns:
         raise _refuse("pivot.shape", sheet, name, "column fields with two row or value fields")
     if shared > 1:
-        raise _refuse("pivot.shape", sheet, name, "a cache shared with another pivot table")
+        raise _refuse("pivot.shared_cache", sheet, name, "a cache shared with another pivot table")
     for f in table.cache.fields:
         if f.grouped or f.formula is not None:
             raise _refuse("pivot.grouped", sheet, name, f"a grouped or calculated field {f.name!r}")
