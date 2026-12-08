@@ -80,6 +80,50 @@ def _value(value: object) -> CellValue:
     return value  # type: ignore[return-value]
 
 
+def _find_pattern(what: str, match_case: bool) -> re.Pattern[str]:
+    """Find's ``what`` as a pattern (capture ``replace_more``).
+
+    ``*`` is as few characters as it can be, ``?`` one, ``~`` before either (or itself) that
+    character.
+    """
+    if what == "":
+        raise ValueError("what to find is empty")
+    parts = []
+    i = 0
+    while i < len(what):
+        ch = what[i]
+        if ch == "~" and i + 1 < len(what) and what[i + 1] in "*?~":
+            parts.append(re.escape(what[i + 1]))
+            i += 2
+            continue
+        parts.append(".*?" if ch == "*" else "." if ch == "?" else re.escape(ch))
+        i += 1
+    return re.compile("".join(parts), re.S | (0 if match_case else re.I))
+
+
+def _bar_text(value: object, code: str, date1904: bool) -> str:
+    """A constant as the formula bar shows it (en-US).
+
+    A number without its format, a date as ``m/d/yyyy`` (capture ``replace_more``), ``TRUE``,
+    an error's code, text itself.
+    """
+    if value is None:
+        return ""
+    if isinstance(value, bool):
+        return "TRUE" if value else "FALSE"
+    if isinstance(value, xlrecalc.ErrorValue):
+        return value.text
+    if isinstance(value, float):
+        if xlformat.NumberFormat.parse(code).is_date and value >= 1:
+            text = xlformat.format_value(value, "m/d/yyyy", date1904=date1904)
+            if value != int(value):
+                text += " " + xlformat.format_value(value, "h:mm:ss AM/PM", date1904=date1904)
+            return text
+        text = f"{value:.15g}"
+        return text.replace("e+", "E+").replace("e-", "E-")
+    return str(value)
+
+
 def _text(value: object, code: str, date1904: bool, platform: object) -> str:
     """``value`` as Excel copies it under number format ``code``."""
     if value is None:
@@ -1766,6 +1810,159 @@ class Sheet:
         for m in touched:
             self._xlio().unmerge(*m)
         self._workbook._edited()
+
+    # Find and replace -------------------------------------------------------------------------
+
+    def _found(
+        self, what: str, range: str | None, match_case: bool, match_entire_cell: bool
+    ) -> list[tuple[int, int, str, re.Match[str], bool, bool]]:
+        """The cells whose formula-bar text matches, by rows.
+
+        Each as (row, column, text, match, quote prefix, in an array formula).
+        """
+        pattern = _find_pattern(what, match_case)
+        engine, data = self._workbook._engine_snapshot()
+        box = area(range) if range is not None else None
+        with xlio.open(io.BytesIO(data)) as book:
+            sheet = book.sheet(self._name)
+            places = sorted(
+                (c.row, c.column)
+                for c in sheet.cells()
+                if box is None or (box[0] <= c.row <= box[2] and box[1] <= c.column <= box[3])
+            )
+            arrays = [
+                area(f.formula.ref)
+                for f in sheet.formulas()
+                if f.formula.kind == "array" and f.formula.ref
+            ]
+        if not places:
+            return []
+        first = min(r for r, _ in places), min(c for _, c in places)
+        last = max(r for r, _ in places), max(c for _, c in places)
+        formats, _ = self._formats(data, address(*first) + ":" + address(*last))
+        platform = self._workbook.platform
+        date1904 = self._workbook.date1904
+        out = []
+        for row, column in places:
+            ref = self._ref(address(row, column))
+            fmt = formats.get((row, column)) or formats[None]
+            code = fmt.number_format or xlformat.builtin_format(
+                fmt.number_format_id, platform=platform
+            )
+            text = engine.formula(ref) or _bar_text(engine.value(ref), code, date1904)
+            if text == "":
+                continue
+            found = pattern.fullmatch(text) if match_entire_cell else pattern.search(text)
+            if found is None:
+                continue
+            in_array = any(a <= row <= c and b <= column <= d for a, b, c, d in arrays)
+            out.append((row, column, text, found, fmt.quote_prefix, in_array))
+        return out
+
+    def find_all(
+        self,
+        what: str,
+        *,
+        range: str | None = None,
+        look_in: Literal["formulas", "values", "notes"] = "formulas",
+        match_case: bool = False,
+        match_entire_cell: bool = False,
+    ) -> list[str]:
+        """The cells Find All lists for ``what``, by rows, as ``"B2"``.
+
+        A cell is read as the formula bar shows it: a formula's text, a number without its
+        format (1234 under ``#,##0`` is ``1234``), a date as ``3/5/2025``, ``TRUE``; ``*``
+        stands for any characters, ``?`` for one, ``~`` before either for itself, and case
+        counts only with ``match_case`` (the cells Replace All changes for the same options:
+        captures ``replace_all`` and ``replace_more``, both platforms). ``range`` limits the
+        search to its cells (one cell is that cell); ``None`` searches the sheet.
+
+        Raises:
+            ValueError: ``what`` is empty.
+            UnsupportedError: ``find.look_in``: ``look_in`` other than ``"formulas"`` (not
+                captured yet).
+        """
+        if look_in != "formulas":
+            raise UnsupportedError(
+                "find.look_in",
+                f"look_in={look_in!r} is not captured yet; only 'formulas' is searched",
+                sheet=self._name,
+            )
+        return [
+            address(r, c) for r, c, *_ in self._found(what, range, match_case, match_entire_cell)
+        ]
+
+    def replace_all(
+        self,
+        what: str,
+        replacement: str,
+        *,
+        range: str | None = None,
+        match_case: bool = False,
+        match_entire_cell: bool = False,
+    ) -> int:
+        """Replace ``what`` with ``replacement`` in the cells, as Replace All; returns how many.
+
+        Cells are searched as :meth:`find_all` searches them. Each match is replaced (``*``
+        taking as few characters as it can: ``a*b`` in ``aXbYb`` makes ``ZYb``), and the cell
+        is entered again as typed (:meth:`enter`): ``x12`` without ``x`` is the number 12,
+        ``zz=1`` without ``zz`` the formula ``=1``, a formula's text is a new formula
+        (``=A6*2`` with ``A6`` replaced by ``A1`` reads A1). A quote-prefixed cell stays text and
+        keeps its mark; a cell replaced by nothing is emptied. Route: Replace All, as the
+        object model's ``Range.Replace`` makes it (captures ``replace_all`` and ``replace_more``,
+        both platforms the same).
+
+        Raises:
+            ValueError: ``what`` is empty.
+            RefusedError: ``replace.formula``: a replacement would make a formula Excel does not
+                take; ``replace.array``: a matching cell is in an array formula. Nothing is
+                changed.
+        """
+        found = self._found(what, range, match_case, match_entire_cell)
+        plans = self._replacements(found, what, replacement, match_case, match_entire_cell)
+        for row, column, text, prefixed in plans:
+            self._put_replaced(row, column, text, prefixed)
+        return len(plans)
+
+    def _replacements(
+        self,
+        found: list[tuple[int, int, str, re.Match[str], bool, bool]],
+        what: str,
+        replacement: str,
+        match_case: bool,
+        match_entire_cell: bool,
+    ) -> list[tuple[int, int, str, bool]]:
+        """Each found cell's new text, every one checked before any is written."""
+        pattern = _find_pattern(what, match_case)
+        plans = []
+        for row, column, text, _, prefixed, in_array in found:
+            at = address(row, column)
+            if in_array:
+                raise RefusedError(
+                    "replace.array", f"{at} is part of an array formula", sheet=self._name,
+                    cells=(at,),
+                )  # fmt: skip
+            new = replacement if match_entire_cell else pattern.sub(lambda _: replacement, text)
+            if new == text:
+                continue
+            if new.startswith("=") and not prefixed:
+                try:
+                    xlrecalc.Formula.parse(new, platform=self._workbook.platform)
+                except xlrecalc.FormulaError as exc:
+                    raise RefusedError(
+                        "replace.formula",
+                        f"{at} would hold {new!r}, a formula Excel does not take: {exc}",
+                        sheet=self._name,
+                        cells=(at,),
+                    ) from exc
+            plans.append((row, column, new, prefixed))
+        return plans
+
+    def _put_replaced(self, row: int, column: int, text: str, prefixed: bool) -> None:
+        if prefixed and text != "":
+            self.set(address(row, column), text)  # stays text; the cell keeps its mark
+        else:
+            self._enter(row, column, text, "typed")
 
     def set_tab_color(self, color: Color | None) -> None:
         """Set the tab's color (``"#RRGGBB"`` or a :class:`ThemeColor`); ``None`` removes it.

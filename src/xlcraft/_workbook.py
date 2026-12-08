@@ -986,6 +986,51 @@ class Workbook:
 
     # pandas and other frames -----------------------------------------------------------------
 
+    def find_all(
+        self,
+        what: str,
+        *,
+        look_in: Literal["formulas", "values", "notes"] = "formulas",
+        match_case: bool = False,
+        match_entire_cell: bool = False,
+    ) -> list[tuple[str, str]]:
+        """The cells Find All lists over every sheet ("Within: Workbook"), as (sheet, cell).
+
+        Sheet by sheet in the workbook's order, each as :meth:`Sheet.find_all` searches it.
+        """
+        return [
+            (sheet.name, cell)
+            for sheet in self.sheets
+            for cell in sheet.find_all(
+                what, look_in=look_in, match_case=match_case, match_entire_cell=match_entire_cell
+            )
+        ]
+
+    def replace_all(
+        self,
+        what: str,
+        replacement: str,
+        *,
+        match_case: bool = False,
+        match_entire_cell: bool = False,
+    ) -> int:
+        """Replace All over every sheet ("Within: Workbook"); returns how many cells changed.
+
+        Each sheet as :meth:`Sheet.replace_all` replaces; every sheet's cells are checked before
+        any is written, so a refusal changes nothing.
+        """
+        plans = []
+        for sheet in self.sheets:
+            found = sheet._found(what, None, match_case, match_entire_cell)
+            plans.append(
+                (sheet, sheet._replacements(found, what, replacement, match_case,
+                                            match_entire_cell))
+            )  # fmt: skip
+        for sheet, changes in plans:
+            for row, column, text, prefixed in changes:
+                sheet._put_replaced(row, column, text, prefixed)
+        return sum(len(changes) for _, changes in plans)
+
     def write_dataframe(
         self,
         frame: Any,
