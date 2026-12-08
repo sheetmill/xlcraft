@@ -1,0 +1,100 @@
+# capture/outline.py mac; Excel for Mac 16.115 (16.115.26110837), Command+Shift+K and J, the Data menu; 0 steps failed
+rows_3_5	sheetPr	-
+rows_3_5	sheetFormatPr	<sheetFormatPr baseColWidth="10" defaultRowHeight="16" outlineLevelRow="1" x14ac:dyDescent="0.2"/>
+rows_3_5	row	<row r="1" spans="1:6" x14ac:dyDescent="0.2">
+rows_3_5	row	<row r="2" spans="1:6" x14ac:dyDescent="0.2">
+rows_3_5	row	<row r="3" spans="1:6" outlineLevel="1" x14ac:dyDescent="0.2">
+rows_3_5	row	<row r="4" spans="1:6" outlineLevel="1" x14ac:dyDescent="0.2">
+rows_3_5	row	<row r="5" spans="1:6" outlineLevel="1" x14ac:dyDescent="0.2">
+rows_3_5	row	<row r="6" spans="1:6" x14ac:dyDescent="0.2">
+rows_3_5	row	<row r="7" spans="1:6" x14ac:dyDescent="0.2">
+rows_3_5	row	<row r="8" spans="1:6" x14ac:dyDescent="0.2">
+rows_3_5	row	<row r="9" spans="1:6" x14ac:dyDescent="0.2">
+rows_3_5	row	<row r="10" spans="1:6" x14ac:dyDescent="0.2">
+nested	sheetPr	-
+nested	sheetFormatPr	<sheetFormatPr baseColWidth="10" defaultRowHeight="16" outlineLevelRow="2" x14ac:dyDescent="0.2"/>
+nested	row	<row r="1" spans="1:6" x14ac:dyDescent="0.2">
+nested	row	<row r="2" spans="1:6" x14ac:dyDescent="0.2">
+nested	row	<row r="3" spans="1:6" outlineLevel="1" x14ac:dyDescent="0.2">
+nested	row	<row r="4" spans="1:6" outlineLevel="2" x14ac:dyDescent="0.2">
+nested	row	<row r="5" spans="1:6" outlineLevel="2" x14ac:dyDescent="0.2">
+nested	row	<row r="6" spans="1:6" outlineLevel="1" x14ac:dyDescent="0.2">
+nested	row	<row r="7" spans="1:6" outlineLevel="1" x14ac:dyDescent="0.2">
+nested	row	<row r="8" spans="1:6" x14ac:dyDescent="0.2">
+nested	row	<row r="9" spans="1:6" x14ac:dyDescent="0.2">
+nested	row	<row r="10" spans="1:6" x14ac:dyDescent="0.2">
+columns_c_d	sheetPr	-
+columns_c_d	sheetFormatPr	<sheetFormatPr baseColWidth="10" defaultRowHeight="16" outlineLevelCol="1" x14ac:dyDescent="0.2"/>
+columns_c_d	col	<col min="3" max="4" width="10.83203125" outlineLevel="1"/>
+columns_c_d	row	<row r="1" spans="1:6" x14ac:dyDescent="0.2">
+columns_c_d	row	<row r="2" spans="1:6" x14ac:dyDescent="0.2">
+columns_c_d	row	<row r="3" spans="1:6" x14ac:dyDescent="0.2">
+columns_c_d	row	<row r="4" spans="1:6" x14ac:dyDescent="0.2">
+columns_c_d	row	<row r="5" spans="1:6" x14ac:dyDescent="0.2">
+columns_c_d	row	<row r="6" spans="1:6" x14ac:dyDescent="0.2">
+columns_c_d	row	<row r="7" spans="1:6" x14ac:dyDescent="0.2">
+columns_c_d	row	<row r="8" spans="1:6" x14ac:dyDescent="0.2">
+columns_c_d	row	<row r="9" spans="1:6" x14ac:dyDescent="0.2">
+columns_c_d	row	<row r="10" spans="1:6" x14ac:dyDescent="0.2">
+ungroup_inner	sheetPr	-
+ungroup_inner	sheetFormatPr	<sheetFormatPr baseColWidth="10" defaultRowHeight="16" outlineLevelRow="1" x14ac:dyDescent="0.2"/>
+ungroup_inner	row	<row r="1" spans="1:6" x14ac:dyDescent="0.2">
+ungroup_inner	row	<row r="2" spans="1:6" x14ac:dyDescent="0.2">
+ungroup_inner	row	<row r="3" spans="1:6" outlineLevel="1" x14ac:dyDescent="0.2">
+ungroup_inner	row	<row r="4" spans="1:6" outlineLevel="1" x14ac:dyDescent="0.2">
+ungroup_inner	row	<row r="5" spans="1:6" outlineLevel="1" x14ac:dyDescent="0.2">
+ungroup_inner	row	<row r="6" spans="1:6" outlineLevel="1" x14ac:dyDescent="0.2">
+ungroup_inner	row	<row r="7" spans="1:6" outlineLevel="1" x14ac:dyDescent="0.2">
+ungroup_inner	row	<row r="8" spans="1:6" x14ac:dyDescent="0.2">
+ungroup_inner	row	<row r="9" spans="1:6" x14ac:dyDescent="0.2">
+ungroup_inner	row	<row r="10" spans="1:6" x14ac:dyDescent="0.2">
+collapse_rows	sheetPr	-
+collapse_rows	sheetFormatPr	<sheetFormatPr baseColWidth="10" defaultRowHeight="16" outlineLevelRow="1" x14ac:dyDescent="0.2"/>
+collapse_rows	row	<row r="1" spans="1:6" x14ac:dyDescent="0.2">
+collapse_rows	row	<row r="2" spans="1:6" x14ac:dyDescent="0.2">
+collapse_rows	row	<row r="3" spans="1:6" hidden="1" outlineLevel="1" x14ac:dyDescent="0.2">
+collapse_rows	row	<row r="4" spans="1:6" hidden="1" outlineLevel="1" x14ac:dyDescent="0.2">
+collapse_rows	row	<row r="5" spans="1:6" hidden="1" outlineLevel="1" x14ac:dyDescent="0.2">
+collapse_rows	row	<row r="6" spans="1:6" collapsed="1" x14ac:dyDescent="0.2">
+collapse_rows	row	<row r="7" spans="1:6" x14ac:dyDescent="0.2">
+collapse_rows	row	<row r="8" spans="1:6" x14ac:dyDescent="0.2">
+collapse_rows	row	<row r="9" spans="1:6" x14ac:dyDescent="0.2">
+collapse_rows	row	<row r="10" spans="1:6" x14ac:dyDescent="0.2">
+collapse_columns	sheetPr	-
+collapse_columns	sheetFormatPr	<sheetFormatPr baseColWidth="10" defaultRowHeight="16" outlineLevelCol="1" x14ac:dyDescent="0.2"/>
+collapse_columns	col	<col min="3" max="4" width="0" hidden="1" customWidth="1" outlineLevel="1"/>
+collapse_columns	col	<col min="5" max="5" width="10.83203125" collapsed="1"/>
+collapse_columns	row	<row r="1" spans="1:6" x14ac:dyDescent="0.2">
+collapse_columns	row	<row r="2" spans="1:6" x14ac:dyDescent="0.2">
+collapse_columns	row	<row r="3" spans="1:6" x14ac:dyDescent="0.2">
+collapse_columns	row	<row r="4" spans="1:6" x14ac:dyDescent="0.2">
+collapse_columns	row	<row r="5" spans="1:6" x14ac:dyDescent="0.2">
+collapse_columns	row	<row r="6" spans="1:6" x14ac:dyDescent="0.2">
+collapse_columns	row	<row r="7" spans="1:6" x14ac:dyDescent="0.2">
+collapse_columns	row	<row r="8" spans="1:6" x14ac:dyDescent="0.2">
+collapse_columns	row	<row r="9" spans="1:6" x14ac:dyDescent="0.2">
+collapse_columns	row	<row r="10" spans="1:6" x14ac:dyDescent="0.2">
+row_1	sheetPr	-
+row_1	sheetFormatPr	<sheetFormatPr baseColWidth="10" defaultRowHeight="16" outlineLevelRow="1" x14ac:dyDescent="0.2"/>
+row_1	row	<row r="1" spans="1:6" outlineLevel="1" x14ac:dyDescent="0.2">
+row_1	row	<row r="2" spans="1:6" outlineLevel="1" x14ac:dyDescent="0.2">
+row_1	row	<row r="3" spans="1:6" x14ac:dyDescent="0.2">
+row_1	row	<row r="4" spans="1:6" x14ac:dyDescent="0.2">
+row_1	row	<row r="5" spans="1:6" x14ac:dyDescent="0.2">
+row_1	row	<row r="6" spans="1:6" x14ac:dyDescent="0.2">
+row_1	row	<row r="7" spans="1:6" x14ac:dyDescent="0.2">
+row_1	row	<row r="8" spans="1:6" x14ac:dyDescent="0.2">
+row_1	row	<row r="9" spans="1:6" x14ac:dyDescent="0.2">
+row_1	row	<row r="10" spans="1:6" x14ac:dyDescent="0.2">
+expand	sheetPr	-
+expand	sheetFormatPr	<sheetFormatPr baseColWidth="10" defaultRowHeight="16" outlineLevelRow="1" x14ac:dyDescent="0.2"/>
+expand	row	<row r="1" spans="1:6" x14ac:dyDescent="0.2">
+expand	row	<row r="2" spans="1:6" x14ac:dyDescent="0.2">
+expand	row	<row r="3" spans="1:6" outlineLevel="1" x14ac:dyDescent="0.2">
+expand	row	<row r="4" spans="1:6" outlineLevel="1" x14ac:dyDescent="0.2">
+expand	row	<row r="5" spans="1:6" outlineLevel="1" x14ac:dyDescent="0.2">
+expand	row	<row r="6" spans="1:6" x14ac:dyDescent="0.2">
+expand	row	<row r="7" spans="1:6" x14ac:dyDescent="0.2">
+expand	row	<row r="8" spans="1:6" x14ac:dyDescent="0.2">
+expand	row	<row r="9" spans="1:6" x14ac:dyDescent="0.2">
+expand	row	<row r="10" spans="1:6" x14ac:dyDescent="0.2">
