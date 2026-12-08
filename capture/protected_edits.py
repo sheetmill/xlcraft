@@ -2,6 +2,8 @@
 
     uv run python -m capture.protected_edits job OUT_DIR     # the Windows job's folder
     uv run python -m capture.protected_edits record RESULTS  # windows/protected_edits.tsv
+    uv run python -m capture.protected_edits mac             # Excel for Mac: drives it
+    uv run python -m capture.protected_edits mac-record BUILD  # protected_edits_mac.tsv
 
 Excel is driven only by the job. A new workbook: A1:A5 hold locked texts, B1:B5 unlocked ones
 (``Locked`` off). The sheet is protected by a person's keys through Review > Protect Sheet
@@ -10,12 +12,19 @@ Then one edit, made through the object model as the job format's step makes it, 
 saved: one workbook per edit, so that an edit Excel stops on leaves the others alone. Recorded
 per edit: made, refused (the step's or a cell's) or an error, with Excel's message, and whether
 the saved sheet is still protected.
+
+The Mac twin (``mac``) protects one sheet per case through AppleScript's ``protect worksheet``,
+with the dialog's defaults or with one of its ``allow ...`` options, makes the case's edit and
+reads it back (AppleScript reports no error for an edit a protected sheet refuses): made when the
+read shows the edit. The Mac has no threaded comments in AppleScript, and conditional formats and
+validation are not tried there.
 """
 
 from __future__ import annotations
 
 import argparse
 import datetime as dt
+import itertools
 import json
 import re
 import zipfile
@@ -142,16 +151,265 @@ def _one(text: str) -> str:
     return re.sub(r"\s+", " ", text or "").strip()
 
 
+# Mac: case -> (the protection's allow option or "", the edit, the read, what the read shows
+# when the edit was made). In each case's sheet: A1:A5 locked, B1:B6 unlocked, markers in C8,
+# C10, E1, G1, D8.
+_MAC_EDITS: dict[str, tuple[str, str, str, str]] = {
+    "value_locked": ("", 'set value of range "A1" of WS to "new"', 'value of range "A1"', "new"),
+    "value_unlocked": ("", 'set value of range "B1" of WS to "new"', 'value of range "B1"', "new"),
+    "bold_locked": (
+        "",
+        'set bold of font object of range "A2" of WS to true',
+        'bold of font object of range "A2"',
+        "true",
+    ),
+    "bold_unlocked": (
+        "",
+        'set bold of font object of range "B2" of WS to true',
+        'bold of font object of range "B2"',
+        "true",
+    ),
+    "clear_locked": ("", 'clear range contents range "A3" of WS', 'value of range "A3"', ""),
+    "clear_unlocked": ("", 'clear range contents range "B3" of WS', 'value of range "B3"', ""),
+    "copy_to_unlocked": (
+        "",
+        'copy range range "A4" of WS destination range "B4" of WS',
+        'value of range "B4"',
+        "locked 4",
+    ),
+    "copy_to_locked": (
+        "",
+        'copy range range "B5" of WS destination range "A5" of WS',
+        'value of range "A5"',
+        "unlocked 5",
+    ),
+    "insert_row": (
+        "",
+        'insert into range (range "8:8" of WS) shift shift down',
+        'value of range "C9"',
+        "r8",
+    ),
+    "delete_row": (
+        "",
+        'delete range (range "9:9" of WS) shift shift up',
+        'value of range "C9"',
+        "r10",
+    ),
+    "insert_column": (
+        "",
+        'insert into range (range "E:E" of WS) shift shift to right',
+        'value of range "F1"',
+        "colE",
+    ),
+    "delete_column": (
+        "",
+        'delete range (range "F:F" of WS) shift shift to left',
+        'value of range "F1"',
+        "colG",
+    ),
+    "insert_cells": (
+        "",
+        'insert into range (range "D8" of WS) shift shift down',
+        'value of range "D9"',
+        "d8",
+    ),
+    "column_width": (
+        "",
+        'set column width of range "C:C" of WS to 20',
+        'column width of range "C1"',
+        "20.0",
+    ),
+    "row_height": (
+        "",
+        'set row height of range "7:7" of WS to 30',
+        'row height of range "7:7"',
+        "30.0",
+    ),
+    "hide_row": (
+        "",
+        'set hidden of range "10:10" of WS to true',
+        'hidden of range "10:10"',
+        "true",
+    ),
+    "merge": ("", 'merge range "C1:C2" of WS', 'merge cells of range "C1"', "true"),
+    "link_unlocked": (
+        "",
+        'make new hyperlink at range "B6" of WS with properties {address:"https://example.com/"}',
+        'count of hyperlinks of range "B6"',
+        "1",
+    ),
+    "note_unlocked": (
+        "",
+        'add comment range "B6" of WS comment text "a note"',
+        "count of comments of WS",
+        "1",
+    ),
+    "tab_color": (
+        "",
+        "set color of sheet tab of WS to {255, 0, 0}",
+        "color of sheet tab",
+        "255, 0, 0",
+    ),
+    "allow_format_cells": (
+        "allow formatting cells",
+        'set bold of font object of range "A2" of WS to true',
+        'bold of font object of range "A2"',
+        "true",
+    ),
+    "allow_format_columns": (
+        "allow formatting columns",
+        'set column width of range "C:C" of WS to 20',
+        'column width of range "C1"',
+        "20.0",
+    ),
+    "allow_format_rows": (
+        "allow formatting rows",
+        'set row height of range "7:7" of WS to 30',
+        'row height of range "7:7"',
+        "30.0",
+    ),
+    "allow_hide_rows": (
+        "allow formatting rows",
+        'set hidden of range "10:10" of WS to true',
+        'hidden of range "10:10"',
+        "true",
+    ),
+    "allow_insert_rows": (
+        "allow inserting rows",
+        'insert into range (range "8:8" of WS) shift shift down',
+        'value of range "C9"',
+        "r8",
+    ),
+    "allow_insert_columns": (
+        "allow inserting columns",
+        'insert into range (range "E:E" of WS) shift shift to right',
+        'value of range "F1"',
+        "colE",
+    ),
+    "allow_delete_rows_locked": (
+        "allow deleting rows",
+        'delete range (range "9:9" of WS) shift shift up',
+        'value of range "C9"',
+        "r10",
+    ),
+    "allow_delete_columns": (
+        "allow deleting columns",
+        'delete range (range "F:F" of WS) shift shift to left',
+        'value of range "F1"',
+        "colG",
+    ),
+    "allow_links_unlocked": (
+        "allow inserting hyperlinks",
+        'make new hyperlink at range "B6" of WS with properties {address:"https://example.com/"}',
+        'count of hyperlinks of range "B6"',
+        "1",
+    ),
+}
+
+
+def _same(shown: str, made: str) -> bool:
+    """Whether a read shows the edit: the same text, or the same number."""
+    try:
+        return float(shown) == float(made)
+    except ValueError:
+        return shown == made
+
+
+def mac() -> None:
+    """Run every Mac case in Excel for Mac and save the workbook into ``capture/build``."""
+    import shutil
+    import subprocess
+
+    from capture.excel import BUILD, CONTAINER, excel_version
+    from capture.keys_probe import osascript
+
+    CONTAINER.mkdir(parents=True, exist_ok=True)
+    BUILD.mkdir(parents=True, exist_ok=True)
+    path = CONTAINER / "protected_edits_mac.xlsx"
+    path.unlink(missing_ok=True)
+    log: dict[str, Any] = {"excel": excel_version(), "cases": {}}
+
+    def tell(*lines: str) -> tuple[int, str, str]:
+        script = 'tell application "Microsoft Excel"\n' + "\n".join(lines) + "\nend tell"
+        try:
+            r = osascript(script)
+        except subprocess.TimeoutExpired:
+            osascript('tell application "System Events" to tell process "Microsoft Excel" to '
+                      "key code 53")  # fmt: skip
+            return -1, "", "dialog"
+        return r.returncode, r.stdout.strip(), r.stderr.strip()[:200]
+
+    tell("activate", "set display alerts to false", "make new workbook", "delay 1")
+    names = list(_MAC_EDITS)
+    tell(f'set name of worksheet 1 of active workbook to "{names[0][:31]}"')
+    for before, name in itertools.pairwise(names):
+        tell(f'make new worksheet at after worksheet "{before[:31]}" of active workbook '
+             f'with properties {{name:"{name[:31]}"}}')  # fmt: skip
+    for name, (allow, edit, read, made) in _MAC_EDITS.items():
+        ws = f'worksheet "{name[:31]}" of active workbook'
+        setup = [f'set value of range "A{r}" of {ws} to "locked {r}"' for r in range(1, 6)]
+        setup += [f'set value of range "B{r}" of {ws} to "unlocked {r}"' for r in range(1, 6)]
+        setup += [
+            f'set value of range "{ref}" of {ws} to "{text}"'
+            for ref, text in (
+                ("C8", "r8"),
+                ("C10", "r10"),
+                ("E1", "colE"),
+                ("G1", "colG"),
+                ("D8", "d8"),
+            )
+        ]
+        setup.append(f'set locked of range "B1:B6" of {ws} to false')
+        tell(*setup)
+        option = f" {allow} true" if allow else ""
+        protect = tell(f"protect worksheet {ws}{option}")
+        code, _, err = tell(edit.replace("WS", ws))
+        _, shown, _ = tell(f"get {read} of {ws}")
+        log["cases"][name] = {"protect": protect[0], "edit": code, "error": err, "read": shown,
+                              "made": _same(shown, made)}  # fmt: skip
+    tell("set display alerts to false",
+         f'save workbook as active workbook filename "{path}" file format workbook normal '
+         "file format", "close active workbook saving no",
+         "set display alerts to true")  # fmt: skip
+    shutil.copy(path, BUILD / path.name)
+    (BUILD / "protected_edits_mac.json").write_text(json.dumps(log, indent=1) + "\n")
+    for name, case in log["cases"].items():
+        print(name, case["protect"], case["edit"], case["read"], case["made"], sep="\t")
+
+
+def mac_record(build: Path) -> Path:
+    from capture.excel import ROOT
+
+    log = json.loads((build / "protected_edits_mac.json").read_text(encoding="utf-8"))
+    lines = [f"# capture/protected_edits.py mac; Excel for Mac {log['excel']}, AppleScript's "
+             "protect worksheet, each edit read back"]  # fmt: skip
+    lines.append("edit\tallow\toutcome\tread")
+    for name, case in log["cases"].items():
+        allow = _MAC_EDITS[name][0] or "-"
+        if case["protect"] != 0:
+            outcome = "protect failed"
+        else:
+            outcome = "made" if case["made"] else "refused"
+        lines.append(f"{name}\t{allow}\t{outcome}\t{case['read']}")
+    target = ROOT / "tests" / "captures" / "protected_edits_mac.tsv"
+    target.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return target
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("action", choices=["job", "record"])
-    parser.add_argument("path")
+    parser.add_argument("action", choices=["job", "record", "mac", "mac-record"])
+    parser.add_argument("path", nargs="?", default="")
     args = parser.parse_args()
     if args.action == "job":
         from capture.accept import write_job
 
         stamp = dt.datetime.now().strftime("%Y%m%d-%H%M%S")
         print(write_job(Path(args.path), job(stamp), []))
+    elif args.action == "mac":
+        mac()
+    elif args.action == "mac-record":
+        print(mac_record(Path(args.path)))
     else:
         print(record(Path(args.path)))
 
