@@ -1,0 +1,55 @@
+# capture/clear_rows.py mac; Excel for Mac 16.115 (16.115.26110837), AppleScript; 0 steps failed
+row_formats	sheetFormatPr	<sheetFormatPr baseColWidth="10" defaultRowHeight="16" x14ac:dyDescent="0.2"/>
+row_formats	row	<row r="2" spans="2:4" x14ac:dyDescent="0.2">	-
+row_formats	cell	B2 t=s	numFmt=0 | font=<font><sz val="12"/><color theme="1"/><name val="Aptos Narrow"/><family val="2"/><scheme val="minor"/></font> | fill=<fill><patternFill patternType="none"/></fill> | border=<border><left/><right/><top/><bottom/><diagonal/></border>
+row_formats	row	<row r="3" spans="2:4" x14ac:dyDescent="0.2">	-
+row_formats	cell	C3 t=s	numFmt=0 | font=<font><sz val="12"/><color theme="1"/><name val="Aptos Narrow"/><family val="2"/><scheme val="minor"/></font> | fill=<fill><patternFill patternType="none"/></fill> | border=<border><left/><right/><top/><bottom/><diagonal/></border>
+row_formats	row	<row r="4" spans="2:4" x14ac:dyDescent="0.2">	-
+row_formats	cell	B4 t=n	numFmt=0 | font=<font><sz val="12"/><color theme="1"/><name val="Aptos Narrow"/><family val="2"/><scheme val="minor"/></font> | fill=<fill><patternFill patternType="none"/></fill> | border=<border><left/><right/><top/><bottom/><diagonal/></border>
+row_formats	row	<row r="6" spans="2:4" x14ac:dyDescent="0.2">	-
+row_formats	cell	D6 t=n	numFmt=0 | font=<font><sz val="12"/><color theme="1"/><name val="Aptos Narrow"/><family val="2"/><scheme val="minor"/></font> | fill=<fill><patternFill patternType="none"/></fill> | border=<border><left/><right/><top/><bottom/><diagonal/></border>
+rows_formats	sheetFormatPr	<sheetFormatPr baseColWidth="10" defaultRowHeight="16" x14ac:dyDescent="0.2"/>
+rows_formats	row	<row r="2" spans="2:4" x14ac:dyDescent="0.2">	-
+rows_formats	cell	B2 t=s	numFmt=0 | font=<font><sz val="12"/><color theme="1"/><name val="Aptos Narrow"/><family val="2"/><scheme val="minor"/></font> | fill=<fill><patternFill patternType="none"/></fill> | border=<border><left/><right/><top/><bottom/><diagonal/></border>
+rows_formats	row	<row r="3" spans="2:4" x14ac:dyDescent="0.2">	-
+rows_formats	cell	C3 t=s	numFmt=0 | font=<font><sz val="12"/><color theme="1"/><name val="Aptos Narrow"/><family val="2"/><scheme val="minor"/></font> | fill=<fill><patternFill patternType="none"/></fill> | border=<border><left/><right/><top/><bottom/><diagonal/></border>
+rows_formats	row	<row r="4" spans="2:4" x14ac:dyDescent="0.2">	-
+rows_formats	cell	B4 t=n	numFmt=0 | font=<font><sz val="12"/><color theme="1"/><name val="Aptos Narrow"/><family val="2"/><scheme val="minor"/></font> | fill=<fill><patternFill patternType="none"/></fill> | border=<border><left/><right/><top/><bottom/><diagonal/></border>
+rows_formats	row	<row r="6" spans="2:4" x14ac:dyDescent="0.2">	-
+rows_formats	cell	D6 t=n	numFmt=0 | font=<font><sz val="12"/><color theme="1"/><name val="Aptos Narrow"/><family val="2"/><scheme val="minor"/></font> | fill=<fill><patternFill patternType="none"/></fill> | border=<border><left/><right/><top/><bottom/><diagonal/></border>
+row_crosses_col	sheetFormatPr	<sheetFormatPr baseColWidth="10" defaultRowHeight="16" x14ac:dyDescent="0.2"/>
+row_crosses_col	col	<col min="2" max="2" width="10.83203125" style="1"/>	numFmt=0 | font=<font><sz val="12"/><color theme="1"/><name val="Aptos Narrow"/><family val="2"/><scheme val="minor"/></font> | fill=<fill><patternFill patternType="solid"><fgColor rgb="FFFFFF00"/><bgColor indexed="64"/></patternFill></fill> | border=<border><left/><right/><top/><bottom/><diagonal/></border>
+row_crosses_col	row	<row r="2" spans="2:4" x14ac:dyDescent="0.2">	-
+row_crosses_col	cell	B2 t=s	numFmt=0 | font=<font><sz val="12"/><color theme="1"/><name val="Aptos Narrow"/><family val="2"/><scheme val="minor"/></font> | fill=<fill><patternFill patternType="solid"><fgColor rgb="FFFFFF00"/><bgColor indexed="64"/></patternFill></fill> | border=<border><left/><right/><top/><bottom/><diagonal/></border>
+row_crosses_col	row	<row r="3" spans="2:4" x14ac:dyDescent="0.2">	-
+row_crosses_col	cell	B3 t=n	numFmt=0 | font=<font><sz val="12"/><color theme="1"/><name val="Aptos Narrow"/><family val="2"/><scheme val="minor"/></font> | fill=<fill><patternFill patternType="none"/></fill> | border=<border><left/><right/><top/><bottom/><diagonal/></border>
+row_crosses_col	cell	C3 t=s	numFmt=0 | font=<font><sz val="12"/><color theme="1"/><name val="Aptos Narrow"/><family val="2"/><scheme val="minor"/></font> | fill=<fill><patternFill patternType="none"/></fill> | border=<border><left/><right/><top/><bottom/><diagonal/></border>
+row_crosses_col	row	<row r="4" spans="2:4" x14ac:dyDescent="0.2">	-
+row_crosses_col	cell	B4 t=n	numFmt=0 | font=<font><sz val="12"/><color theme="1"/><name val="Aptos Narrow"/><family val="2"/><scheme val="minor"/></font> | fill=<fill><patternFill patternType="solid"><fgColor rgb="FFFFFF00"/><bgColor indexed="64"/></patternFill></fill> | border=<border><left/><right/><top/><bottom/><diagonal/></border>
+row_crosses_col	row	<row r="6" spans="2:4" x14ac:dyDescent="0.2">	-
+row_crosses_col	cell	D6 t=n	numFmt=0 | font=<font><sz val="12"/><color theme="1"/><name val="Aptos Narrow"/><family val="2"/><scheme val="minor"/></font> | fill=<fill><patternFill patternType="none"/></fill> | border=<border><left/><right/><top/><bottom/><diagonal/></border>
+row_height	sheetFormatPr	<sheetFormatPr baseColWidth="10" defaultRowHeight="16" x14ac:dyDescent="0.2"/>
+row_height	row	<row r="2" spans="2:4" x14ac:dyDescent="0.2">	-
+row_height	cell	B2 t=s	numFmt=0 | font=<font><sz val="12"/><color theme="1"/><name val="Aptos Narrow"/><family val="2"/><scheme val="minor"/></font> | fill=<fill><patternFill patternType="none"/></fill> | border=<border><left/><right/><top/><bottom/><diagonal/></border>
+row_height	row	<row r="3" spans="2:4" ht="30" customHeight="1" x14ac:dyDescent="0.2">	-
+row_height	cell	C3 t=s	numFmt=0 | font=<font><sz val="12"/><color theme="1"/><name val="Aptos Narrow"/><family val="2"/><scheme val="minor"/></font> | fill=<fill><patternFill patternType="none"/></fill> | border=<border><left/><right/><top/><bottom/><diagonal/></border>
+row_height	row	<row r="4" spans="2:4" x14ac:dyDescent="0.2">	-
+row_height	cell	B4 t=n	numFmt=0 | font=<font><sz val="12"/><color theme="1"/><name val="Aptos Narrow"/><family val="2"/><scheme val="minor"/></font> | fill=<fill><patternFill patternType="none"/></fill> | border=<border><left/><right/><top/><bottom/><diagonal/></border>
+row_height	row	<row r="6" spans="2:4" x14ac:dyDescent="0.2">	-
+row_height	cell	D6 t=n	numFmt=0 | font=<font><sz val="12"/><color theme="1"/><name val="Aptos Narrow"/><family val="2"/><scheme val="minor"/></font> | fill=<fill><patternFill patternType="none"/></fill> | border=<border><left/><right/><top/><bottom/><diagonal/></border>
+row_all	sheetFormatPr	<sheetFormatPr baseColWidth="10" defaultRowHeight="16" x14ac:dyDescent="0.2"/>
+row_all	row	<row r="2" spans="2:4" x14ac:dyDescent="0.2">	-
+row_all	cell	B2 t=s	numFmt=0 | font=<font><sz val="12"/><color theme="1"/><name val="Aptos Narrow"/><family val="2"/><scheme val="minor"/></font> | fill=<fill><patternFill patternType="none"/></fill> | border=<border><left/><right/><top/><bottom/><diagonal/></border>
+row_all	row	<row r="4" spans="2:4" x14ac:dyDescent="0.2">	-
+row_all	cell	B4 t=n	numFmt=0 | font=<font><sz val="12"/><color theme="1"/><name val="Aptos Narrow"/><family val="2"/><scheme val="minor"/></font> | fill=<fill><patternFill patternType="none"/></fill> | border=<border><left/><right/><top/><bottom/><diagonal/></border>
+row_all	row	<row r="6" spans="2:4" x14ac:dyDescent="0.2">	-
+row_all	cell	D6 t=n	numFmt=0 | font=<font><sz val="12"/><color theme="1"/><name val="Aptos Narrow"/><family val="2"/><scheme val="minor"/></font> | fill=<fill><patternFill patternType="none"/></fill> | border=<border><left/><right/><top/><bottom/><diagonal/></border>
+row_plain	sheetFormatPr	<sheetFormatPr baseColWidth="10" defaultRowHeight="16" x14ac:dyDescent="0.2"/>
+row_plain	row	<row r="2" spans="2:4" x14ac:dyDescent="0.2">	-
+row_plain	cell	B2 t=s	numFmt=0 | font=<font><sz val="12"/><color theme="1"/><name val="Aptos Narrow"/><family val="2"/><scheme val="minor"/></font> | fill=<fill><patternFill patternType="none"/></fill> | border=<border><left/><right/><top/><bottom/><diagonal/></border>
+row_plain	row	<row r="3" spans="2:4" x14ac:dyDescent="0.2">	-
+row_plain	cell	C3 t=s	numFmt=0 | font=<font><sz val="12"/><color theme="1"/><name val="Aptos Narrow"/><family val="2"/><scheme val="minor"/></font> | fill=<fill><patternFill patternType="none"/></fill> | border=<border><left/><right/><top/><bottom/><diagonal/></border>
+row_plain	row	<row r="4" spans="2:4" x14ac:dyDescent="0.2">	-
+row_plain	cell	B4 t=n	numFmt=0 | font=<font><sz val="12"/><color theme="1"/><name val="Aptos Narrow"/><family val="2"/><scheme val="minor"/></font> | fill=<fill><patternFill patternType="none"/></fill> | border=<border><left/><right/><top/><bottom/><diagonal/></border>
+row_plain	row	<row r="6" spans="2:4" x14ac:dyDescent="0.2">	-
+row_plain	cell	D6 t=n	numFmt=0 | font=<font><sz val="12"/><color theme="1"/><name val="Aptos Narrow"/><family val="2"/><scheme val="minor"/></font> | fill=<fill><patternFill patternType="none"/></fill> | border=<border><left/><right/><top/><bottom/><diagonal/></border>

@@ -1,0 +1,556 @@
+{
+ "schema": 1,
+ "job_id": "xlcraft-20261208-122509-clear-rows",
+ "package": "xlcraft",
+ "purpose": "xlcraft whole-row clears: what Excel writes clearing the formats of whole rows",
+ "requires": {
+  "edition": "Microsoft 365"
+ },
+ "workbooks": [
+  {
+   "steps": [
+    {
+     "op": "new_workbook"
+    },
+    {
+     "op": "rename_sheet",
+     "sheet": "Sheet1",
+     "name": "row_formats"
+    },
+    {
+     "op": "add_sheet",
+     "name": "rows_formats",
+     "after": "row_formats"
+    },
+    {
+     "op": "add_sheet",
+     "name": "row_crosses_col",
+     "after": "rows_formats"
+    },
+    {
+     "op": "add_sheet",
+     "name": "row_height",
+     "after": "row_crosses_col"
+    },
+    {
+     "op": "add_sheet",
+     "name": "row_all",
+     "after": "row_height"
+    },
+    {
+     "op": "add_sheet",
+     "name": "row_plain",
+     "after": "row_all"
+    },
+    {
+     "op": "set_text",
+     "range": "row_formats!B2",
+     "text": [
+      [
+       "x"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "row_formats!B4",
+     "text": [
+      [
+       "12.5"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "row_formats!C3",
+     "text": [
+      [
+       "y"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "row_formats!D6",
+     "text": [
+      [
+       "7"
+      ]
+     ]
+    },
+    {
+     "op": "format",
+     "range": "row_formats!3:3",
+     "font": {
+      "bold": true
+     },
+     "interior": {
+      "color": 65535
+     }
+    },
+    {
+     "op": "press_keys",
+     "id": "row_formats",
+     "sheet": "row_formats",
+     "select": "row_formats!A3",
+     "keys": [
+      {
+       "chord": [
+        "shift",
+        "space"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "h",
+      {
+       "wait": 1
+      },
+      "e",
+      {
+       "wait": 1
+      },
+      "f",
+      {
+       "wait": 2
+      }
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "rows_formats!B2",
+     "text": [
+      [
+       "x"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "rows_formats!B4",
+     "text": [
+      [
+       "12.5"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "rows_formats!C3",
+     "text": [
+      [
+       "y"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "rows_formats!D6",
+     "text": [
+      [
+       "7"
+      ]
+     ]
+    },
+    {
+     "op": "format",
+     "range": "rows_formats!2:4",
+     "font": {
+      "bold": true
+     },
+     "interior": {
+      "color": 65535
+     }
+    },
+    {
+     "op": "press_keys",
+     "id": "rows_formats",
+     "sheet": "rows_formats",
+     "select": "rows_formats!A2",
+     "keys": [
+      {
+       "chord": [
+        "shift",
+        "space"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "shift",
+        "down"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "shift",
+        "down"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "h",
+      {
+       "wait": 1
+      },
+      "e",
+      {
+       "wait": 1
+      },
+      "f",
+      {
+       "wait": 2
+      }
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "row_crosses_col!B2",
+     "text": [
+      [
+       "x"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "row_crosses_col!B4",
+     "text": [
+      [
+       "12.5"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "row_crosses_col!C3",
+     "text": [
+      [
+       "y"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "row_crosses_col!D6",
+     "text": [
+      [
+       "7"
+      ]
+     ]
+    },
+    {
+     "op": "format",
+     "range": "row_crosses_col!B:B",
+     "interior": {
+      "color": 65535
+     }
+    },
+    {
+     "op": "format",
+     "range": "row_crosses_col!3:3",
+     "font": {
+      "bold": true
+     }
+    },
+    {
+     "op": "press_keys",
+     "id": "row_crosses_col",
+     "sheet": "row_crosses_col",
+     "select": "row_crosses_col!A3",
+     "keys": [
+      {
+       "chord": [
+        "shift",
+        "space"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "h",
+      {
+       "wait": 1
+      },
+      "e",
+      {
+       "wait": 1
+      },
+      "f",
+      {
+       "wait": 2
+      }
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "row_height!B2",
+     "text": [
+      [
+       "x"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "row_height!B4",
+     "text": [
+      [
+       "12.5"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "row_height!C3",
+     "text": [
+      [
+       "y"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "row_height!D6",
+     "text": [
+      [
+       "7"
+      ]
+     ]
+    },
+    {
+     "op": "format",
+     "range": "row_height!3:3",
+     "font": {
+      "bold": true
+     },
+     "interior": {
+      "color": 65535
+     }
+    },
+    {
+     "op": "set_size",
+     "rows": "row_height!3:3",
+     "height": 30
+    },
+    {
+     "op": "press_keys",
+     "id": "row_height",
+     "sheet": "row_height",
+     "select": "row_height!A3",
+     "keys": [
+      {
+       "chord": [
+        "shift",
+        "space"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "h",
+      {
+       "wait": 1
+      },
+      "e",
+      {
+       "wait": 1
+      },
+      "f",
+      {
+       "wait": 2
+      }
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "row_all!B2",
+     "text": [
+      [
+       "x"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "row_all!B4",
+     "text": [
+      [
+       "12.5"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "row_all!C3",
+     "text": [
+      [
+       "y"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "row_all!D6",
+     "text": [
+      [
+       "7"
+      ]
+     ]
+    },
+    {
+     "op": "format",
+     "range": "row_all!3:3",
+     "font": {
+      "bold": true
+     },
+     "interior": {
+      "color": 65535
+     }
+    },
+    {
+     "op": "press_keys",
+     "id": "row_all",
+     "sheet": "row_all",
+     "select": "row_all!A3",
+     "keys": [
+      {
+       "chord": [
+        "shift",
+        "space"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "h",
+      {
+       "wait": 1
+      },
+      "e",
+      {
+       "wait": 1
+      },
+      "a",
+      {
+       "wait": 2
+      }
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "row_plain!B2",
+     "text": [
+      [
+       "x"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "row_plain!B4",
+     "text": [
+      [
+       "12.5"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "row_plain!C3",
+     "text": [
+      [
+       "y"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "row_plain!D6",
+     "text": [
+      [
+       "7"
+      ]
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "row_plain",
+     "sheet": "row_plain",
+     "select": "row_plain!A3",
+     "keys": [
+      {
+       "chord": [
+        "shift",
+        "space"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "h",
+      {
+       "wait": 1
+      },
+      "e",
+      {
+       "wait": 1
+      },
+      "f",
+      {
+       "wait": 2
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "clear_rows.xlsx",
+     "format": "xlsx"
+    }
+   ]
+  }
+ ]
+}
