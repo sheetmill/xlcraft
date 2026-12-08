@@ -11,8 +11,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `Sheet.apply_style(range, name)` applies a named cell style as Home > Cell Styles applies it:
   the workbook's own styles and Excel's built-in ones (added as Excel adds them, on the
   workbook's platform), checked against Excel's records on both platforms.
+- `Sheet.format` on whole columns (`"B:D"`), whole rows (`"3:5"`) and the whole sheet
+  (`"A:XFD"`), as Excel formats them (capture `whole_lines`, both platforms): the line's own
+  format and every cell it holds, the cells Excel makes where a formatted column crosses a
+  formatted row, a column's outline as its left and right edges, and the sheet's default row
+  height raised for a larger font on whole columns. Still refused (`format.whole_lines`): other
+  borders on whole lines, the whole sheet over formatted rows, `apply_style` on whole lines and
+  clearing the formats of formatted lines.
 
 ### Fixed
+- `clear` on whole columns or rows raised `ValueError`.
 - `platform="mac"` now reaches the file-level writers: a built-in style added, a note's font and
   a new sheet's row descent were written as Excel for Windows writes them.
 

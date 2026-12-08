@@ -72,8 +72,8 @@ def test_format_merges(tmp_path):
 def test_refusals_and_save_in_place(tmp_path):
     source = write(tmp_path / "in.xlsx", SUM)
     with xlcraft.open(source) as book:
-        with pytest.raises(xlcraft.UnsupportedError):
-            book["Data"].format("A:A", font=xlcraft.Font(bold=True))
+        with pytest.raises(xlcraft.UnsupportedError):  # every cell's top border: not captured
+            book["Data"].format("A:A", border=xlcraft.Border(top="thin"))
         with pytest.raises(TypeError):
             book["Data"].set_values("A1", ["abc"])
         with pytest.raises(ValueError, match="recalculate"):

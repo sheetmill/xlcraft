@@ -543,6 +543,12 @@ any more.
 
 What xlcraft writes differently from Excel, each with its evidence:
 
+- **A font made on the Mac keeps its family.** Excel for Mac's object model writes a font it
+  adds (bold, italic, a size, on whole columns or rows) without `<family val="2"/>`, where the
+  font it starts from has one (`whole_lines_mac.tsv`); xlio's format keeps the family, as Excel
+  for Windows and both platforms' Cell Styles gallery write it (`windows/whole_lines.tsv`,
+  `cell_styles_mac.tsv`). Whether the Mac's Format Cells dialog drops it too is not captured.
+
 - **A typed formula missing its closing parenthesis is refused.** Excel's formula bar closes
   `=SUM(A1:A3` itself; `enter` and `set_formula` raise `FormulaError` for it, as for every
   formula Excel would complete or offer to correct, and change nothing.

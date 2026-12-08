@@ -7,7 +7,7 @@ import dataclasses
 import io
 import re
 import xml.etree.ElementTree as ET
-from collections.abc import Callable, Iterable, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from os import PathLike
 from typing import TYPE_CHECKING, Any, Literal
@@ -28,6 +28,7 @@ from xlcraft._layout import (
     Layout,
     _platform_name,
     column_span,
+    font_spec,
     note_box,
     picture_box,
     row_span,
@@ -203,6 +204,24 @@ _FORMULA_TEXT = re.compile(
     r"<(?:\w+:)?(f|formula|formula1|formula2|definedName)\b[^>]*>(.*?)</(?:\w+:)?\1>", re.S
 )
 _LITERAL = re.compile(r'"(?:[^"]|"")*"')
+
+
+def _runs(first: int, last: int, have: Mapping[int, object]) -> list[tuple[int, int, bool]]:
+    """Columns ``first`` to ``last`` in runs alike in whether ``have`` holds them."""
+    runs: list[tuple[int, int, bool]] = []
+    own = sorted(c for c in have if first <= c <= last)
+    at = first
+    for c in own:
+        if c > at:
+            runs.append((at, c - 1, False))
+        if runs and runs[-1][2] and runs[-1][1] == c - 1:
+            runs[-1] = (runs[-1][0], c, True)
+        else:
+            runs.append((c, c, True))
+        at = c + 1
+    if at <= last:
+        runs.append((at, last, False))
+    return runs
 
 
 @dataclass(frozen=True, slots=True)
@@ -880,6 +899,9 @@ class Sheet:
 
         Raises:
             ValueError: Not a range, or ``what`` is not one of the five.
+            UnsupportedError: ``format.whole_lines``: ``"formats"`` or ``"all"`` on whole
+                columns or rows that have a format of their own, which Excel removes and xlcraft
+                does not yet: nothing is changed.
         """
         parts = {
             "contents": ("hyperlinks",),
@@ -891,11 +913,20 @@ class Sheet:
         if what not in parts:
             raise ValueError(f"what must be one of {', '.join(parts)}: {what!r}")
         r1, c1, r2, c2 = area(range)
+        if what in ("formats", "all") and self._lines_formatted(r1, c1, r2, c2):
+            raise UnsupportedError(
+                "format.whole_lines",
+                "clearing the formats of whole columns or rows with formats of their own is not "
+                "written yet",
+                sheet=self._name,
+                cells=(range,),
+            )
         _, data = self._workbook._engine_snapshot()
         with xlio.open(io.BytesIO(data)) as book:
             cells = [
                 (c.row, c.column, c.value is not None or c.formula is not None, c.style)
-                for c in book.sheet(self._name).cells(range)
+                for c in book.sheet(self._name).cells()
+                if r1 <= c.row <= r2 and c1 <= c.column <= c2
             ]
         writer = self._xlio()
         clears = {
@@ -1077,18 +1108,27 @@ class Sheet:
         ``Borders``, alignment, ``Locked``), as captured; the Format Cells dialog sets the same
         properties and is not captured apart.
 
+        Whole columns (``"B:D"``), whole rows (``"3:5"``) and the whole sheet (``"A:XFD"``)
+        take the format themselves, as Excel formats ``EntireColumn`` and ``EntireRow`` (capture
+        ``whole_lines``, both platforms): the column's or row's own format changes, and every cell
+        it holds; a cell is made where a formatted column crosses a row with a format of its own
+        (and the reverse), each from the row's (or column's) format; the whole sheet is its
+        columns'. ``border``'s ``outline`` on whole columns draws their left and right edges
+        (Excel drops the top and bottom ones). A larger font on whole columns raises the sheet's
+        default row height, as Excel does; on whole rows, those rows are refitted.
+
         Raises:
-            UnsupportedError: ``format.whole_lines``: a whole column or row (``"B:B"``,
-                ``"3:3"``), whose own format is not written: nothing is changed.
+            UnsupportedError: ``format.whole_lines``: a border other than ``outline`` on whole
+                columns, any border on whole rows or the whole sheet, or the whole sheet over
+                rows with formats of their own (not captured yet): nothing is changed.
         """
         r1, c1, r2, c2 = area(range)
         if (r1, r2) == (1, MAX_ROW) or (c1, c2) == (1, MAX_COLUMN):
-            raise UnsupportedError(
-                "format.whole_lines",
-                "formats of whole columns or rows are not written yet",
-                sheet=self._name,
-                cells=(range,),
-            )
+            self._format_lines(
+                range, font=font, fill=fill, border=border, alignment=alignment,
+                protection=protection, number_format=number_format,
+            )  # fmt: skip
+            return
         styles = self._workbook._pkg.styles
         cells = self._cell_info()
         sheet = self._xlio()
@@ -1123,6 +1163,140 @@ class Sheet:
         if font is not None or alignment is not None:
             self.fit_rows.update(builtins_range(r1, r2 + 1))  # capture refit (Mac)
             self._note_row_fits(builtins_range(r1, r2 + 1))
+
+    def _format_lines(
+        self,
+        range: str,
+        *,
+        font: Font | None,
+        fill: Color | Fill | Literal["none"] | None,
+        border: Border | None,
+        alignment: Alignment | None,
+        protection: Protection | None,
+        number_format: str | int | None,
+    ) -> None:
+        """:meth:`format` on whole columns, whole rows or the whole sheet."""
+        r1, c1, r2, c2 = area(range)
+        columns = (r1, r2) == (1, MAX_ROW)  # the whole sheet is its columns (whole_lines)
+
+        def refuse(why: str) -> UnsupportedError:
+            return UnsupportedError("format.whole_lines", why, sheet=self._name, cells=(range,))
+
+        inner = border is not None and any(
+            getattr(border, side) is not None
+            for side in ("left", "right", "top", "bottom", "diagonal", "diagonal_up",
+                         "diagonal_down")
+        )  # fmt: skip
+        if inner or (border is not None and not columns):
+            raise refuse("borders on whole lines other than a column's outline are not captured")
+        workbook = self._workbook
+        workbook._rebase()  # the lines' formats go in at once, before the cells read here
+        with workbook._pkg.workbook() as book:
+            read = book.sheet(self._name)
+            row_styles = {r: f.style for r, f in read.rows.items() if f.custom_format and f.style}
+            column_styles = {
+                c: span.style
+                for span in read.columns
+                if span.style
+                for c in builtins_range(span.min, min(span.max, MAX_COLUMN) + 1)
+            }
+        whole_sheet = columns and (c1, c2) == (1, MAX_COLUMN)
+        if whole_sheet and row_styles:
+            raise refuse("the whole sheet over rows with formats of their own is not captured")
+        edge = border.outline if border is not None else None
+        groups: list[tuple[int, int, dict[str, Side | str]]] = []
+        if not columns or edge is None:
+            groups.append((c1, c2, {}) if columns else (r1, r2, {}))
+        elif c1 == c2:
+            groups.append((c1, c1, {"left": edge, "right": edge}))
+        else:
+            groups.append((c1, c1, {"left": edge}))
+            if c2 - c1 > 1:
+                groups.append((c1 + 1, c2 - 1, {}))
+            groups.append((c2, c2, {"right": edge}))
+        styles = workbook._pkg.styles
+        sheet = self._xlio()
+        made = {
+            first: change(
+                font=font, fill=fill, border=border, alignment=alignment, protection=protection,
+                number_format=number_format, sides=sides,
+            )
+            for first, _, sides in groups
+        }  # fmt: skip
+        layout = self._layout() if columns else None
+        for first, last, _ in groups:
+            if layout is not None:
+                # a column without a <col> takes the sheet's default width, as Excel writes it
+                default = layout.file_width(layout.dialog_width_of(None))
+                for lo, hi, own in _runs(first, last, layout.columns):
+                    sheet.set_columns(lo, hi, xlio.edit.ColumnChange(
+                        format=made[first],
+                        width=None if own else default,
+                        custom_width=None if own else False,
+                    ))  # fmt: skip
+            else:
+                sheet.set_rows(first, last, xlio.edit.RowChange(format=made[first]))
+        workbook._edited()
+        cells = set(self._cell_info())
+        inside = [at for at in cells if (c1 <= at[1] <= c2 if columns else r1 <= at[0] <= r2)]
+        if number_format is not None:
+            self.widen_cells.update(inside)
+        for at in inside:
+            self._styled.pop(at, None)
+        crossings: dict[tuple[int, int], int] = {}
+        for first, last, _ in groups:
+            if columns:
+                for row, style in row_styles.items():
+                    for column in builtins_range(first, last + 1):
+                        crossings[(row, column)] = styles.cell_format(style, made[first])
+            else:
+                for column, style in column_styles.items():
+                    for row in builtins_range(first, last + 1):
+                        crossings[(row, column)] = styles.cell_format(style, made[first])
+        workbook._rebase()
+        sheet = self._xlio()
+        for at, style in crossings.items():
+            if at not in cells:
+                sheet.set_style(*at, style)
+                self._styled[at] = style
+        self._cells = None
+        workbook._number_formats = None
+        if font is not None and columns:
+            self._raise_default_height()
+        elif not columns and (font is not None or alignment is not None):
+            self.fit_rows.update(builtins_range(r1, r2 + 1))
+            self._note_row_fits(builtins_range(r1, r2 + 1))
+
+    def _lines_formatted(self, r1: int, c1: int, r2: int, c2: int) -> bool:
+        """Whether the area is whole columns or rows of which one has a format of its own."""
+        columns, rows = (r1, r2) == (1, MAX_ROW), (c1, c2) == (1, MAX_COLUMN)
+        if not (columns or rows):
+            return False
+        with self._workbook._pkg.workbook() as book:
+            read = book.sheet(self._name)
+            if columns and any(s.style and s.min <= c2 and s.max >= c1 for s in read.columns):
+                return True
+            return rows and any(
+                f.custom_format and f.style and r1 <= r <= r2 for r, f in read.rows.items()
+            )
+
+    def _raise_default_height(self) -> None:
+        """The sheet's default row height for its columns' fonts, as Excel sets it (whole_lines)."""
+        layout = self._layout()
+        with self._workbook._pkg.workbook() as book:
+            formats = book.styles.cell_formats
+            fonts = [
+                f
+                for span in book.sheet(self._name).columns
+                if span.style and (f := font_spec(formats[span.style].font)) is not None
+            ]
+        metrics = xlformat.row_metrics(layout.normal, cell_fonts=fonts, platform=layout.platform)
+        if metrics.height != layout.default_height:
+            self._xlio().set_sheet_format(
+                xlio.edit.SheetFormat(
+                    default_row_height=metrics.height, descent=metrics.file_descent
+                )
+            )
 
     def apply_style(self, range: str, name: str) -> None:
         """Apply a named cell style to each cell of the range, as Home > Cell Styles applies it.
