@@ -80,7 +80,7 @@ def job(root: Path, stamp: str) -> Path:
                 "op": "sort",
                 "id": name,
                 "range": f"{name}!{ref}",
-                "keys": [{"key": f"{name}!B1", "order": "ascending"}],
+                "keys": [{"key": "B1", "order": "ascending"}],
                 "header": "yes",
             }
         )
