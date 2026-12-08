@@ -42,8 +42,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   and indexed colors by their resolved color, merged cells. Refused: icon filters
   (`filter.icon`), Top 10 on a column holding an error (`filter.error_column`, as Excel for
   Windows), a range in a table (`filter.table`). `write_dataframe(autofilter=True)`, as pandas'
-  `to_excel` takes it. `now=` on `open()` and `new()`: the clock for `TODAY`, `NOW` and date
-  filters. Needs xlio's `Sheet.set_autofilter`; a color filter's format needs xlio's next
+  `to_excel` takes it. `now=` on `open()` and `new()`: the clock for `TODAY`, `NOW`, date
+  filters and the times the file records (created, modified, a comment's or reply's time). Needs xlio's `Sheet.set_autofilter`; a color filter's format needs xlio's next
   writer.
 
 - `Sheet.add_reply(ref, text, *, author=None)`: a reply at the end of a cell's thread, as

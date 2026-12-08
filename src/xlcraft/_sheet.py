@@ -3853,7 +3853,12 @@ class Sheet:
         if (row, column) in notes or (row, column) in threads:
             raise ValueError(f"{ref!r} already holds a note or a threaded comment")
         self._xlio().add_comment(
-            row, column, text, author=name, box=note_box(self._layout(), row, column)
+            row,
+            column,
+            text,
+            author=name,
+            box=note_box(self._layout(), row, column),
+            when=self._workbook._when(),
         )
         self._workbook._edited()
 
@@ -3885,7 +3890,7 @@ class Sheet:
         _, threads = self._notes_and_threads()
         if (row, column) not in threads:
             raise ValueError(f"{ref!r} has no threaded comment to reply to")
-        self._xlio().add_reply(row, column, text, author=name)
+        self._xlio().add_reply(row, column, text, author=name, when=self._workbook._when())
         self._workbook._edited()
 
     def delete_comment(self, ref: str) -> None:

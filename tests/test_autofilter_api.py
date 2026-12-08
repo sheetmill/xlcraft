@@ -208,3 +208,18 @@ def test_write_dataframe_filters_what_pandas_filters(
         book.write_dataframe(frame, "Data", autofilter=True, **options)
         book.save(out, recalculate="off")
     assert openpyxl.load_workbook(out)["Data"].auto_filter.ref == expected
+
+
+def test_now_is_the_file_s_time_too(tmp_path: Path) -> None:
+    out = tmp_path / "out.xlsx"
+    moment = dt.datetime(2026, 3, 15, 9, 30, tzinfo=dt.UTC).astimezone().replace(tzinfo=None)
+    with xlcraft.new(now=moment, author="Ann") as book:
+        book["Sheet1"].add_comment("A1", "first")
+        book["Sheet1"].add_reply("A1", "second")
+        book.save(out)
+    with zipfile.ZipFile(out) as z:
+        core = z.read("docProps/core.xml").decode()
+        threads = next(z.read(n).decode() for n in z.namelist() if "threadedComment" in n
+                       and n.endswith(".xml") and "rels" not in n)  # fmt: skip
+    assert core.count("2026-03-15T09:30:00Z") == 2  # created and modified
+    assert threads.count('dT="2026-03-15T09:30:00') == 2

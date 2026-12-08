@@ -1369,6 +1369,16 @@ class Workbook:
         """The moment an edit reads: ``now=``, or the system's local time."""
         return self._now if self._now is not None else dt.datetime.now()
 
+    def _when(self) -> dt.datetime | None:
+        """A comment's time: ``now=`` in UTC, or ``None`` for the clock at the save."""
+        return None if self._now is None else self._now.astimezone(dt.UTC)
+
+    def _utc(self) -> dt.datetime:
+        """``now=`` as a time in UTC (the file's timestamps), or the system's clock."""
+        if self._now is None:
+            return dt.datetime.now(dt.UTC)
+        return self._now.astimezone(dt.UTC)
+
     def _engine(self, recalculate: Recalculate) -> tuple[xlrecalc.Workbook, io.BytesIO]:
         """The formula engine over the edited package, and the package it read.
 
@@ -1490,7 +1500,7 @@ class Workbook:
         )  # fmt: skip
         if core is None or not package.exists(core):
             return
-        now = dt.datetime.now(dt.UTC).strftime("%Y-%m-%dT%H:%M:%SZ").encode()
+        now = self._utc().strftime("%Y-%m-%dT%H:%M:%SZ").encode()
         data = package.read(core)
         new = re.sub(
             rb"(<(?:[\w.-]+:)?modified\b[^>]*>)[^<]*(</(?:[\w.-]+:)?modified>)",
@@ -1724,9 +1734,9 @@ def open(  # noqa: A001 - the module's verb, as xlio.open
         now: The clock the edits read, a ``datetime`` in local time as Excel reads it:
             ``TODAY`` and ``NOW`` when formulas are recomputed, and a date filter's period
             (:class:`filters.DateDynamic`); ``None`` (the default) reads the system's clock
-            each time, as Excel does. Give one for results that do not change from day to
-            day. Times the file records (when it was saved, a reply's time) are not this
-            clock's.
+            each time, as Excel does. It is also the time the file records: when the workbook
+            was created (:func:`new`) and saved (``dcterms:modified``), and when a comment or
+            reply was written. Give one for output that does not change from run to run.
 
     Raises:
         xlio.PackageError: The file is refused (not a workbook, encrypted, past the limits).
@@ -1773,7 +1783,11 @@ def new(
         raise ValueError(f"platform must be 'windows' or 'mac': {platform!r}")
     closing = contextlib.ExitStack()
     package = closing.enter_context(
-        xlio.edit.open(io.BytesIO(blank_workbook(name, author)), limits=None, platform=name)
+        xlio.edit.open(
+            io.BytesIO(blank_workbook(name, author, now.astimezone(dt.UTC) if now else None)),
+            limits=None,
+            platform=name,
+        )
     )
     return Workbook(
         package,
