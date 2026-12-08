@@ -169,8 +169,8 @@ _MAC_EDITS: dict[str, tuple[str, str, str, str]] = {
         'bold of font object of range "B2"',
         "true",
     ),
-    "clear_locked": ("", 'clear range contents range "A3" of WS', 'value of range "A3"', ""),
-    "clear_unlocked": ("", 'clear range contents range "B3" of WS', 'value of range "B3"', ""),
+    "clear_locked": ("", 'clear contents range "A3" of WS', 'value of range "A3"', ""),
+    "clear_unlocked": ("", 'clear contents range "B3" of WS', 'value of range "B3"', ""),
     "copy_to_unlocked": (
         "",
         'copy range range "A4" of WS destination range "B4" of WS',
@@ -227,8 +227,8 @@ _MAC_EDITS: dict[str, tuple[str, str, str, str]] = {
     ),
     "hide_row": (
         "",
-        'set hidden of range "10:10" of WS to true',
-        'hidden of range "10:10"',
+        'set hidden of entire row of range "A10" of WS to true',
+        'hidden of entire row of range "A10"',
         "true",
     ),
     "merge": ("", 'merge range "C1:C2" of WS', 'merge cells of range "C1"', "true"),
@@ -270,8 +270,8 @@ _MAC_EDITS: dict[str, tuple[str, str, str, str]] = {
     ),
     "allow_hide_rows": (
         "allow formatting rows",
-        'set hidden of range "10:10" of WS to true',
-        'hidden of range "10:10"',
+        'set hidden of entire row of range "A10" of WS to true',
+        'hidden of entire row of range "A10"',
         "true",
     ),
     "allow_insert_rows": (
@@ -297,6 +297,18 @@ _MAC_EDITS: dict[str, tuple[str, str, str, str]] = {
         'delete range (range "F:F" of WS) shift shift to left',
         'value of range "F1"',
         "colG",
+    ),
+    "allow_merge": (
+        "allow formatting cells",
+        'merge range "C1:C2" of WS',
+        'merge cells of range "C1"',
+        "true",
+    ),
+    "allow_note": (
+        "drawing objects false",
+        'add comment range "B6" of WS comment text "a note"',
+        "count of comments of WS",
+        "1",
     ),
     "allow_links_unlocked": (
         "allow inserting hyperlinks",
@@ -361,7 +373,7 @@ def mac() -> None:
         ]
         setup.append(f'set locked of range "B1:B6" of {ws} to false')
         tell(*setup)
-        option = f" {allow} true" if allow else ""
+        option = f" {allow}" if allow.endswith(" false") else (f" {allow} true" if allow else "")
         protect = tell(f"protect worksheet {ws}{option}")
         code, _, err = tell(edit.replace("WS", ws))
         _, shown, _ = tell(f"get {read} of {ws}")
