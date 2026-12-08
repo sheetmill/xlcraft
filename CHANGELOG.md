@@ -25,6 +25,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `whole_lines`, `clear_col_keys`, both platforms); whole rows with formats of their own are
   still refused (`format.whole_lines`). Need xlio's `reset_rows`, `reset_columns` and
   `ColumnChange.style`.
+- `copy_sheet` copies a sheet holding tables, threaded comments, pictures and shapes, as
+  Excel's `Worksheet.Copy` does (capture `sheet_copy_parts`, both platforms): each table made
+  anew and named as Excel names a copy, the copy's formulas naming it; threads, notes and
+  drawings in their places with new ids, persons and images shared. Charts and pivot tables
+  are still refused (`copy.drawing`, `copy.pivot_table`).
 - `copy_range` copies threaded comments, pictures and shapes, as Excel pastes them (xlio's
   captures `copies` and `note_copy`, both platforms, end to end): a thread with new ids, its
   replies, person, time and text kept; a copied note's or thread's box at the new cell's default

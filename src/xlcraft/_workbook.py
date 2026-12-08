@@ -8,6 +8,7 @@ import datetime as dt
 import io
 import os
 import re
+import uuid
 import warnings
 from collections.abc import Callable, Collection, Sequence
 from dataclasses import dataclass
@@ -45,8 +46,45 @@ _COPIED_PARTS = {
         "application/vnd.openxmlformats-officedocument.spreadsheetml.comments+xml",
     ),
     "vmlDrawing": ("xl/drawings/vmlDrawing{}.{}", None),
+    "threadedComment": (
+        "xl/threadedComments/threadedComment{}.{}",
+        "application/vnd.ms-excel.threadedcomments+xml",
+    ),
 }
 _PLACEHOLDER_BOX = xlio.edit.NoteBox((1, 15, 0, 2, 3, 31, 4, 1), 59.25, 1.5, 108, 59.25)
+
+
+_GUID = re.compile(rb"\{[0-9A-Fa-f]{8}-(?:[0-9A-Fa-f]{4}-){3}[0-9A-Fa-f]{12}\}")
+_CREATION_ID = re.compile(rb'(<a16:creationId\b[^>]*?\sid=")\{[^"]+\}(")')
+_DRAWING_TYPE = "application/vnd.openxmlformats-officedocument.drawing+xml"
+
+
+def _new_guid() -> bytes:
+    return b"{" + str(uuid.uuid4()).upper().encode() + b"}"
+
+
+def _related_again(xml: bytes, ids: dict[str, str]) -> bytes:
+    """``xml`` with each ``r:embed``, ``r:link`` and ``r:id`` given its new relationship id."""
+    return re.sub(
+        rb'(\br:(?:embed|link|id)=")([^"]+)(")',
+        lambda m: m[1] + ids.get(m[2].decode(), m[2].decode()).encode() + m[3],
+        xml,
+    )
+
+
+def _keep_person_ids(source: bytes, copied: bytes) -> bytes:
+    """``copied`` with each thread's ``personId`` as ``source`` has it, in order."""
+    people = iter(re.findall(rb'\spersonId="([^"]*)"', source))
+    return re.sub(rb'(\spersonId=")[^"]*(")', lambda m: m[1] + next(people) + m[2], copied)
+
+
+def _copyable_drawing(plan: Plan, drawing: str) -> bool:
+    """A drawing whose objects relate to images only, no chart among them (copied as a part)."""
+    if b"<xdr:graphicFrame" in plan._pkg.read(drawing):
+        return False
+    return all(
+        not external and _kind_of(kind) == "image" for _, kind, _, external in plan.rels(drawing)
+    )
 
 
 def _kind_of(rel_type: str) -> str:
@@ -977,16 +1015,20 @@ class Workbook:
 
         The copy is named as Excel names it, the name then `` (2)`` (or the next free number),
         and becomes the active sheet unless ``activate`` is false. Its cells, formats, merges,
-        notes, conditional formats, validation and layout are the sheet's; its formulas that
-        name the sheet read the copy; its own defined names, and the workbook's names that read
-        the sheet, are copied for it, each reading the copy. Nothing else changes.
+        notes, threaded comments, pictures and shapes, conditional formats, validation and
+        layout are the sheet's; its formulas that name the sheet read the copy; its own defined
+        names, and the workbook's names that read the sheet, are copied for it, each reading the
+        copy. Its tables are made anew, named as Excel names a copy (``Sales`` to ``Sales3``),
+        and the copy's formulas name them; threads, notes and drawings keep their places and
+        take new ids (capture ``sheet_copy_parts``, both platforms). Nothing else changes.
 
         Raises:
             KeyError: No such sheet, or no sheet ``before`` or ``after``.
             ValueError: Neither or both of ``before`` and ``after``.
-            UnsupportedError: The sheet holds a part xlcraft does not copy yet (``copy.table``,
-                ``copy.pivot_table``, ``copy.drawing``, ``copy.threaded_comments``), or its
-                copy's name would need shortening (``copy.sheet_name``): nothing is changed.
+            UnsupportedError: The sheet holds a part xlcraft does not copy yet
+                (``copy.pivot_table``; ``copy.drawing`` for a chart or an object related to
+                anything but an image), or its copy's name would need shortening
+                (``copy.sheet_name``): nothing is changed.
         """
         actual = self[name].name
         names, _, _ = self._tabs()
@@ -997,7 +1039,10 @@ class Workbook:
         data = self._rebase()
         plan = Plan(self._pkg, data)
         part = plan.sheets[actual]
-        probe = structure.Edit.copy_sheet(actual, new, [*names, new])
+        # tables are made anew, named as Excel names a copy's (capture sheet_copy_parts)
+        copies = plan.table_copies(actual, (1, 1, MAX_ROW, MAX_COLUMN))
+        renames = {old: copy for old, (copy, _, _) in copies.items()} or None
+        probe = structure.Edit.copy_sheet(actual, new, [*names, new], tables=renames)
         threads = [
             self._pkg.read(t) for _, k, t, ext in plan.rels(part)
             if not ext and _kind_of(k) == "threadedComment"
@@ -1005,6 +1050,7 @@ class Workbook:
         reason = structure.refusal(
             probe, self._pkg.read(part), [d for _, d in plan.tables(actual)],
             plan.pivots(actual), threaded_comments=threads[0] if threads else None,
+            handled={"copy.table", "copy.threaded_comments"},
         )  # fmt: skip
         if reason is not None:
             raise UnsupportedError(
@@ -1014,7 +1060,10 @@ class Workbook:
         copied: list[tuple[str, str, str, bool]] = []
         for rid, kind, target, external in plan.rels(part):
             k = _kind_of(kind)
-            if external or k in ("printerSettings", "image", "comments", "vmlDrawing"):
+            if k == "table" and not external:
+                continue  # made anew by copy_table
+            copyable = ("printerSettings", "image", "comments", "vmlDrawing", "threadedComment")
+            if external or k in copyable or (k == "drawing" and _copyable_drawing(plan, target)):
                 copied.append((rid, kind, target, external))
                 continue
             code = {"threadedComment": "threaded_comments"}.get(k, k)
@@ -1023,11 +1072,20 @@ class Workbook:
                 "nothing was changed", sheet=actual,
             )  # fmt: skip
         order = [*names[:position], new, *names[position:]]
-        made = structure.Edit.copy_sheet(actual, new, order)
+        made = structure.Edit.copy_sheet(actual, new, order, tables=renames)
         # The copy's part: the source's XML given for the copy's name, its formulas reading the
         # copy, its ignored errors dropped, as Excel's copy writes it (xlrecalc's call order).
         xml = edit_sheet(self._pkg.read(part), made, sheet=new, edited=False)
         xml = re.sub(rb'\stabSelected="(?:1|true)"', b"", xml)
+        xml = re.sub(rb"<tableParts\b.*?</tableParts>|<tableParts\b[^>]*/>", b"", xml, flags=re.S)
+        # a thread copied takes a new id, its placeholder note's author and id with it; every
+        # note a new revision id; a drawing's objects new creation ids (capture sheet_copy_parts)
+        fresh: dict[bytes, bytes] = {}
+        for _, kind, target, external in copied:
+            if not external and _kind_of(kind) == "threadedComment":
+                for guid in re.findall(rb'<(?:\w+:)?threadedComment\b[^>]*?\sid="(\{[^"]+\})"',
+                                       self._pkg.read(target)):  # fmt: skip
+                    fresh[guid] = _new_guid()
         target_part = self._pkg.free_name("xl/worksheets/sheet{}.xml")
         self._pkg.add(target_part, b"", _WORKSHEET_TYPE)
         ids = {}
@@ -1040,7 +1098,25 @@ class Workbook:
                 data_of = self._pkg.read(target)
                 if k == "vmlDrawing":
                     data_of = self._fresh_shape_ids(data_of, plan.names)
+                elif k in ("comments", "threadedComment"):
+                    data_of = _GUID.sub(lambda m: fresh.get(m[0]) or _new_guid(), data_of)
+                    if k == "threadedComment":  # the persons' ids stay
+                        data_of = _keep_person_ids(self._pkg.read(target), data_of)
                 self._pkg.add(own, data_of, content_type)
+                target = own
+            elif not external and k == "drawing":
+                own = self._pkg.free_name("xl/drawings/drawing{}.xml")
+                data_of = _CREATION_ID.sub(
+                    lambda m: m[1] + _new_guid() + m[2], self._pkg.read(target)
+                )
+                self._pkg.add(own, b"", _DRAWING_TYPE)
+                images = {}
+                for image_rid, image_kind, image, image_external in plan.rels(target):
+                    images[image_rid] = self._pkg.relate(
+                        own, image, image_kind, external=image_external
+                    )
+                data_of = _related_again(data_of, images)
+                self._pkg.set(own, data_of)
                 target = own
             ids[rid] = self._pkg.relate(target_part, target, kind, external=external)
         xml = re.sub(
@@ -1060,6 +1136,13 @@ class Workbook:
         buffer = io.BytesIO()
         self._write_to(buffer)
         self._reopen(buffer.getvalue())
+        if copies:
+            writer = self._pkg.sheet(new)
+            for table, (copy_name, down, right) in copies.items():
+                writer.copy_table(actual, table, name=copy_name, row=1 + down, column=1 + right)
+            buffer = io.BytesIO()
+            self._pkg.save_to(buffer)
+            self._reopen(buffer.getvalue())
         if activate:
             self._pkg.book.set_active_sheet(new)
         copy = self[new]
