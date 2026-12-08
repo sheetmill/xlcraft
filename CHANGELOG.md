@@ -8,6 +8,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- `refresh_pivot` and `refresh_pivots` fit the columns a pivot table covers when its "Autofit
+  column widths on update" is on, as Excel does on every refresh (xlio's capture `pivot_widths`,
+  both platforms): the table's own cells measured through xlformat (in the default style's
+  compact layout, the header and grand total rows bold, the label cells with their drop-down
+  button), a column the table leaves keeping its width.
 - `Sheet.sort_range(range, keys, *, header=False, case_sensitive=False, by_columns=False)` and
   `xlcraft.SortKey(column, *, descending=False, by="values", custom_list=None)`, as Data > Sort
   sorts (xlrecalc's capture `sort_order`, and `sort_moves`, `sort_more`, `sort_state`, all both

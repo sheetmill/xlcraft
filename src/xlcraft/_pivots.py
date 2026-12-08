@@ -33,6 +33,7 @@ class Refresh:
     name: str
     refresh: xlio.edit.PivotRefresh
     unverified: tuple[str, ...]
+    autofit: bool = False  # "Autofit column widths on update" (useAutoFormatting)
 
 
 def _refuse(code: str, sheet: str, table: str, what: str) -> UnsupportedError:

@@ -7,6 +7,7 @@ import dataclasses
 import io
 import re
 import xml.etree.ElementTree as ET
+import zipfile
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from collections.abc import Set as AbstractSet
 from dataclasses import dataclass, field
@@ -3434,16 +3435,26 @@ class Sheet:
                     )
                     codes[r, c] = (code, fmt.number_format_id)
             now = self._workbook._now
-            plans.append(
-                _pivots.plan(
-                    self._name, table, values, codes, date1904=self._workbook.date1904,
-                    author=self._workbook._author, now=now,
-                )
+            made = _pivots.plan(
+                self._name, table, values, codes, date1904=self._workbook.date1904,
+                author=self._workbook._author, now=now,
             )  # fmt: skip
+            head = re.search(
+                rb"<(?:\w+:)?pivotTableDefinition\b[^>]*>", self._read_part(data, table.part)
+            )
+            autofit = head is not None and re.search(rb'\suseAutoFormatting="(?:1|true)"', head[0])
+            plans.append(dataclasses.replace(made, autofit=autofit is not None))
         return plans
+
+    @staticmethod
+    def _read_part(data: bytes, part: str) -> bytes:
+        with zipfile.ZipFile(io.BytesIO(data)) as z:
+            return z.read(part.lstrip("/"))
 
     def _refresh(self, plan: _pivots.Refresh) -> str:
         ref = self._xlio().refresh_pivot(plan.name, plan.refresh)
+        if plan.autofit and ":" in str(ref):
+            self._fit_pivot(plan.name)
         if plan.unverified:
             self._workbook._notice(
                 Notice(
@@ -3457,6 +3468,67 @@ class Sheet:
             )
         self._workbook._edited()
         return str(ref)
+
+    def _fit_pivot(self, name: str) -> None:
+        """Fit the columns a pivot table covers to its own cells, as Excel does on a refresh.
+
+        With "Autofit column widths on update" on, Excel fits every column of the table to the
+        displayed text of the table's cells only (a value above or below it in the same column
+        does not count), writing the width as fitted and set; a column the table leaves keeps
+        its width (xlio's capture ``pivot_widths``, both platforms). In the compact layout of
+        the default style (``PivotStyleLight16``) the header rows and the grand total row are
+        measured bold, as the style draws them, and the ``Row Labels`` and ``Column Labels``
+        cells with their drop-down button (16 pixels on Windows, 15 points on the Mac): the
+        capture's widths, every column on both platforms, rest on that.
+        """
+        data = self._workbook._rebase()
+        self._workbook._edited()  # the table's cells as the refresh wrote them
+        self._cells = None
+        self._formulas = None
+        with xlio.open(io.BytesIO(data)) as book:
+            table = next(t for t in book.sheet(self._name).pivot_tables if t.name == name)
+        r1, c1, r2, c2 = area(table.location.ref)
+        styled = (
+            table.compact and table.style is not None and (table.style.name == "PivotStyleLight16")
+        )
+        header_last = r1 + table.location.first_data_row - 1
+        bold_rows = set(builtins_range(r1, header_last + 1)) if styled else set()
+        if styled and table.column_grand_totals:
+            bold_rows.add(r2)
+        buttons = set()
+        if styled:
+            if table.row_fields:
+                buttons.add((header_last, c1))
+            if table.column_fields:
+                buttons.add((r1 + table.location.first_header_row - 1,
+                             c1 + table.location.first_data_column))  # fmt: skip
+        mac = _platform_name(self._workbook.platform) == "mac"
+        button = 15.0 if mac else 12.0  # points: 15 on the Mac, 16 pixels on Windows
+        layout = self._layout()
+        views = self.cells(f"{address(r1, c1)}:{address(r2, c2)}")
+        sheet = self._xlio()
+        for c in builtins_range(c1, c2 + 1):
+            if layout.column_dialog_width(c) == 0:
+                continue
+            widest: float | None = None
+            for k, row in enumerate(views):
+                view = row[c - c1]
+                fmt = view._raw
+                if r1 + k in bold_rows and fmt.font is not None:
+                    fmt = dataclasses.replace(fmt, font=dataclasses.replace(fmt.font, bold=True))
+                points = layout.fit_width([(_autofit_text(view, self._workbook), fmt, None)])
+                if points is None:
+                    continue
+                if (r1 + k, c) in buttons:
+                    points += button
+                widest = points if widest is None else max(widest, points)
+            if widest is None:
+                continue
+            width = min(layout.file_width_from_points(widest), layout.file_width(MAX_WIDTH))
+            self._note_widths(c, c, width, layout)
+            sheet.set_columns(
+                c, c, xlio.edit.ColumnChange(width=width, best_fit=True, custom_width=True)
+            )
 
     def refresh_pivot(self, name: str) -> str:
         """Refresh the pivot table ``name`` from its source, as PivotTable Analyze > Refresh.
