@@ -144,6 +144,7 @@ def record(results: Path) -> Path:
 def mac() -> None:
     """Run the object model's cases in Excel for Mac and save into ``capture/build``."""
     import shutil
+    import subprocess
 
     from capture.excel import BUILD, CONTAINER, excel_version
     from capture.keys_probe import osascript
@@ -155,14 +156,21 @@ def mac() -> None:
     log: dict[str, Any] = {"excel": excel_version(), "steps": []}
 
     def tell(*lines: str) -> None:
-        r = osascript('tell application "Microsoft Excel"\n' + "\n".join(lines) + "\nend tell")
+        script = 'tell application "Microsoft Excel"\n' + "\n".join(lines) + "\nend tell"
+        try:
+            r = osascript(script)
+        except subprocess.TimeoutExpired:  # Excel's count message: Return answers it
+            osascript('tell application "System Events" to tell process "Microsoft Excel" to '
+                      "key code 36")  # fmt: skip
+            log["steps"].append(f"{lines[0][:90]!r}: 0 (Excel's message answered)")
+            return
         log["steps"].append(f"{lines[0][:90]!r}: {r.returncode} {r.stderr.strip()[:160]}")
 
     def ws(name: str) -> str:
         return f'worksheet "{name}" of active workbook'
 
     names = [n for n, case in CASES.items() if "keys" not in case]
-    tell("activate", "make new workbook", "delay 1")
+    tell("activate", "set display alerts to false", "make new workbook", "delay 1")
     tell(f'set name of worksheet 1 of active workbook to "{names[0]}"')
     for before, name in itertools.pairwise(names):
         tell(f'make new worksheet at after {ws(before)} with properties {{name:"{name}"}}')
