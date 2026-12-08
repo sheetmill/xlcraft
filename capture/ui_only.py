@@ -19,6 +19,7 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import subprocess
 import zipfile
 from pathlib import Path
 from typing import Any
@@ -57,7 +58,17 @@ def mac() -> None:
     log: dict[str, Any] = {"excel": excel_version(), "steps": []}
 
     def tell(name: str, *lines: str) -> None:
-        r = osascript('tell application "Microsoft Excel"\n' + "\n".join(lines) + "\nend tell")
+        script = 'tell application "Microsoft Excel"\n' + "\n".join(lines) + "\nend tell"
+        try:
+            r = osascript(script)
+        except subprocess.TimeoutExpired:  # Excel asked something: name its windows, cancel
+            seen = osascript('tell application "System Events" to get name of every window of '
+                             'process "Microsoft Excel"').stdout.strip()  # fmt: skip
+            osascript('tell application "System Events" to tell process "Microsoft Excel" to '
+                      "key code 53")  # fmt: skip
+            osascript("delay 1")
+            log["steps"].append([name, -1, "", f"dialog: {seen}"])
+            return
         log["steps"].append([name, r.returncode, r.stdout.strip()[:80], r.stderr.strip()[:200]])
 
     tell("setup", "activate", "set display alerts to false", "make new workbook", "delay 1")
@@ -126,7 +137,8 @@ def mac_record(build: Path) -> Path:
         if name == "setup":
             continue
         error = re.sub(r"^.*?execution error: ", "", err)
-        lines.append(f"{name}\t{'yes' if code == 0 else 'no'}\t{out}\t{error}")
+        made = "yes" if code == 0 else ("asked" if code == -1 else "no")
+        lines.append(f"{name}\t{made}\t{out}\t{error}")
     for sheet, element in protections(build / "ui_only_mac.xlsx").items():
         lines.append(f"saved.{sheet}\t-\t{element}\t")
     target = ROOT / "tests" / "captures" / "ui_only_mac.tsv"
