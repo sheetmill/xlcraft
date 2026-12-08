@@ -4,15 +4,19 @@
     uv run python -m capture.table_sort record RESULTS    # windows/table_sort.tsv
     uv run python -m capture.table_sort mac               # Excel for Mac: drives it
     uv run python -m capture.table_sort mac-record BUILD  # table_sort_mac.tsv
+    uv run python -m capture.table_sort mac-person        # Excel for Mac, its Data menu: drives it
+    uv run python -m capture.table_sort mac-person-record BUILD  # table_sort_person_mac.tsv
 
 Excel is driven only by the job and the ``mac`` action. A workbook built with openpyxl, one sheet
 per case, each with the table ``T_<case>`` over A1:C7 (``Name``, ``Qty``, ``Grade``). Each case
 sorts inside the table: through the object model (Windows: the job format's ``sort``,
-``Worksheet.Sort``; the Mac: AppleScript's ``sort``) over the whole table with its header, over
-its data rows, over some of its columns, or by two keys; on Windows also by a person's keys from
-a cell of the table, Data > Sort A to Z (Alt A S A), or the table's own filter button on the
-header (Alt+Down, then Sort Smallest to Largest). Recorded per case: the table's part whole (its
-``autoFilter`` and ``sortState``), the sheet's own ``sortState``, and the rows after the sort.
+``Worksheet.Sort``; the Mac: AppleScript's ``sort``) over the whole table with its header, over its
+data rows, over some of its columns, or by two keys; on Windows also by a person's keys from a cell
+of the table, Data > Sort A to Z (Alt A S A), or the table's own filter button on the header
+(Alt+Down, then Sort Smallest to Largest); on the Mac, ``mac-person``, a person's sort from the Data
+menu (System Events) with B3 of ``keys_az``'s table selected. Recorded per case: the table's part
+whole (its ``autoFilter`` and ``sortState``), the sheet's own ``sortState``, and the rows after the
+sort.
 """
 
 from __future__ import annotations
@@ -239,9 +243,67 @@ def mac_record(build: Path) -> Path:
     return target
 
 
+def mac_person() -> None:
+    """A person's Sort A to Z from the Data menu in Excel for Mac, B3 of a table selected."""
+    import shutil
+
+    from capture.excel import BUILD, CONTAINER, excel_version
+    from capture.keys_probe import osascript
+
+    CONTAINER.mkdir(parents=True, exist_ok=True)
+    BUILD.mkdir(parents=True, exist_ok=True)
+    src, dst = CONTAINER / "table_sort.xlsx", CONTAINER / "table_sort.person.mac.xlsx"
+    src.unlink(missing_ok=True)
+    dst.unlink(missing_ok=True)
+    base(src)
+    log: dict[str, Any] = {"excel": excel_version(), "steps": {}}
+    book = f'workbook "{src.name}"'
+
+    def run(label: str, script: str) -> None:
+        r = osascript(script)
+        log["steps"][label] = f"{r.returncode} {(r.stdout + r.stderr).strip()[:600]}".strip()
+
+    run("open", 'tell application "Microsoft Excel"\nactivate\nset display alerts to false\n'
+        f'open workbook workbook file name "{src}" update links do not update links\n'
+        f'activate object worksheet "keys_az" of {book}\n'
+        f'select range "B3" of worksheet "keys_az" of {book}\nend tell\ndelay 1')  # fmt: skip
+    excel = 'tell application "System Events" to tell process "Microsoft Excel" to '
+    run("menu items", excel + 'get name of every menu item of menu "Data" of menu bar 1')
+    for item in ("Sort A to Z", "Sort Ascending", "Sort Smallest to Largest"):
+        run(f"click {item}",
+            excel + f'click menu item "{item}" of menu "Data" of menu bar 1\ndelay 1')  # fmt: skip
+        if log["steps"][f"click {item}"].startswith("0"):
+            break
+    run("save", 'tell application "Microsoft Excel"\n'
+        f'save workbook as {book} filename "{dst}" file format workbook normal file format\n'
+        f'close workbook "{dst.name}" saving no\nset display alerts to true\nend tell')  # fmt: skip
+    if dst.exists():
+        shutil.copy(dst, BUILD / dst.name)
+    (BUILD / "table_sort_person_mac.json").write_text(json.dumps(log, indent=1) + "\n")
+    print(json.dumps(log["steps"], indent=1))
+
+
+def mac_person_record(build: Path) -> Path:
+    from capture.excel import ROOT
+
+    log = json.loads((build / "table_sort_person_mac.json").read_text(encoding="utf-8"))
+    clicked = next((k for k, v in log["steps"].items() if k.startswith("click") and
+                    v.startswith("0")), "no menu item")  # fmt: skip
+    lines = [f"# capture/table_sort.py mac-person; Excel for Mac {log['excel']}, the Data menu "
+             f"through System Events ({clicked}), B3 of the table selected"]  # fmt: skip
+    saved = build / "table_sort.person.mac.xlsx"
+    found = states(saved)["keys_az"] if saved.exists() else ["absent"]
+    lines += [f"keys_az\t{line}" for line in found]
+    target = ROOT / "tests" / "captures" / "table_sort_person_mac.tsv"
+    target.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return target
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("action", choices=["job", "record", "mac", "mac-record"])
+    parser.add_argument(
+        "action", choices=["job", "record", "mac", "mac-record", "mac-person", "mac-person-record"]
+    )
     parser.add_argument("path", nargs="?", default="")
     args = parser.parse_args()
     if args.action == "job":
@@ -251,6 +313,10 @@ def main() -> None:
         mac()
     elif args.action == "mac-record":
         print(mac_record(Path(args.path)))
+    elif args.action == "mac-person":
+        mac_person()
+    elif args.action == "mac-person-record":
+        print(mac_person_record(Path(args.path)))
     else:
         print(record(Path(args.path)))
 
