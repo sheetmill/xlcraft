@@ -1,23 +1,32 @@
 """What protection for the user interface only lets a script do: ``ui_only``.
 
+    uv run python -m capture.ui_only job OUT_DIR       # the Windows job's folder
+    uv run python -m capture.ui_only record RESULTS    # tests/captures/windows/ui_only.tsv
     uv run python -m capture.ui_only mac               # Excel for Mac (AppleScript): drives it
     uv run python -m capture.ui_only mac-record BUILD  # tests/captures/ui_only_mac.tsv
 
-Excel is driven only by the ``mac`` action. Excel's object model protects a sheet "for the user
-interface only" (``Protect UserInterfaceOnly:=True``; AppleScript's ``protect worksheet ... user
-interface only true``): a person can't change its locked cells, a script can. A new workbook with
-two sheets: ``Open`` protected that way without a password, ``Locked`` protected with the
-password ``pw`` and then again for the user interface only without it, with a wrong one and with
-it. After each protection the script tries edits a protected sheet refuses (a locked cell's
+Excel is driven only by the job and the ``mac`` action. Excel's object model protects a sheet "for
+the user interface only" (``Protect UserInterfaceOnly:=True``; AppleScript's ``protect worksheet
+... user interface only true``): a person can't change its locked cells, a script can. A new
+workbook with two sheets: ``Open`` protected that way without a password, ``Locked`` protected with
+the password ``pw`` and then again for the user interface only without it, with a wrong one and
+with it. After each protection the script tries edits a protected sheet refuses (a locked cell's
 value and font, a row inserted, a column deleted), each read back after it (AppleScript reports no
-error when a protected sheet refuses an edit); the workbook is saved,
-closed, opened again and the value edit tried again. Recorded per step: whether Excel made it
-(and its error), the value read back, and each sheet's ``<sheetProtection>`` as saved.
+error when a protected sheet refuses an edit); the workbook is saved, closed, opened again and the
+value edit tried again. Recorded per step: whether Excel made it (and its error), the value read
+back, and each sheet's ``<sheetProtection>`` as saved.
+
+The Windows job makes the same through the job format's ``protect`` (``Worksheet.Protect``),
+``try_edit`` (each edit tried through the object model, made or refused) and ``reopen``, in
+three workbooks so a step Excel stops on leaves the others alone: the sheet protected for the
+user interface only; the password-protected sheet with a wrong and the right password; and the
+same sheet protected for the user interface only without its password.
 """
 
 from __future__ import annotations
 
 import argparse
+import datetime as dt
 import json
 import re
 import subprocess
@@ -115,6 +124,90 @@ def mac() -> None:
         print(name, code, out, err[:100], sep="\t")
 
 
+_TRIES = ("value", "bold", "number_format", "insert_row", "delete_column")
+
+
+def _tries(sheet: str, tag: str) -> list[dict[str, Any]]:
+    steps: list[dict[str, Any]] = []
+    for what in _TRIES:
+        step: dict[str, Any] = {"op": "try_edit", "id": f"{tag}__{what}",
+                                "range": f"{sheet}!A1", "what": what}  # fmt: skip
+        if what == "value":
+            step["value"] = tag
+        steps.append(step)
+    return steps
+
+
+def _book(sheet: str, name: str, body: list[dict[str, Any]]) -> dict[str, Any]:
+    steps: list[dict[str, Any]] = [{"op": "new_workbook"}]
+    steps.append({"op": "rename_sheet", "sheet": "Sheet1", "name": sheet})
+    for ref, text in (("A1", "start"), ("D1", "column D"), ("A5", "row 5")):
+        steps.append({"op": "set_text", "range": f"{sheet}!{ref}", "text": [[text]]})
+    steps += body
+    steps.append({"op": "save_as", "name": f"{name}.xlsx", "format": "xlsx"})
+    steps.append({"op": "reopen", "name": f"{name}.xlsx"})
+    steps.append({"op": "try_edit", "id": f"{name}_reopened__value", "range": f"{sheet}!A1",
+                  "what": "value", "value": "reopened"})  # fmt: skip
+    return {"steps": steps}
+
+
+def job(stamp: str) -> dict[str, Any]:
+    protect = {"op": "protect", "sheet": "Locked"}
+    books = [
+        _book("Open", "open", [
+            {**protect, "sheet": "Open", "id": "open__protect", "user_interface_only": True},
+            *_tries("Open", "open"),
+        ]),
+        _book("Locked", "locked", [
+            {**protect, "id": "locked__protect_pw", "password": "pw"},
+            {"op": "try_edit", "id": "locked__plain_value", "range": "Locked!A1",
+             "what": "value", "value": "plain"},
+            {**protect, "id": "locked__ui_wrong_pw", "password": "xx",
+             "user_interface_only": True},
+            {"op": "try_edit", "id": "locked__after_wrong_pw", "range": "Locked!A1",
+             "what": "value", "value": "wrong_pw"},
+            {**protect, "id": "locked__ui_pw", "password": "pw", "user_interface_only": True},
+            *_tries("Locked", "locked"),
+        ]),
+        _book("Locked", "no_password", [
+            {**protect, "id": "no_password__protect_pw", "password": "pw"},
+            {**protect, "id": "no_password__ui", "user_interface_only": True},
+            {"op": "try_edit", "id": "no_password__value", "range": "Locked!A1",
+             "what": "value", "value": "no_pw"},
+        ]),
+    ]  # fmt: skip
+    return {
+        "schema": 1,
+        "job_id": f"xlcraft-{stamp}-ui-only",
+        "package": "xlcraft",
+        "purpose": "xlcraft protection for the user interface only: what scripts may edit, and "
+        "after a reopen",
+        "requires": {"edition": "Microsoft 365"},
+        "workbooks": books,
+    }
+
+
+def record(results: Path) -> Path:
+    from capture.excel import ROOT
+
+    result = json.loads((results / "result.json").read_text(encoding="utf-8"))
+    build = result["environment"]["excel"]["build"]
+    lines = [f"# capture/ui_only.py job {result['job_id']} (manifest_sha256 "
+             f"{result['manifest_sha256']}); Excel {build}"]  # fmt: skip
+    lines.append("step\tstatus\tresult\terror")
+    for book in result["workbooks"]:
+        for step in book["steps"]:
+            if not step.get("id"):
+                continue
+            error = step.get("error") or {}
+            text = error.get("description", "") if isinstance(error, dict) else str(error)
+            outcome = json.dumps(step.get("result"), sort_keys=True) if step.get("result") else ""
+            lines.append(f"{step['id']}\t{step.get('status')}\t{outcome}\t{text}")
+    target = ROOT / "tests" / "captures" / "windows" / "ui_only.tsv"
+    target.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return target
+
+
 def protections(path: Path) -> dict[str, str]:
     """Each sheet's ``<sheetProtection>`` as saved, its hash and salt shown as their lengths."""
     with zipfile.ZipFile(path) as z:
@@ -156,10 +249,17 @@ def mac_record(build: Path) -> Path:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("action", choices=["mac", "mac-record"])
+    parser.add_argument("action", choices=["job", "record", "mac", "mac-record"])
     parser.add_argument("path", nargs="?", default="")
     args = parser.parse_args()
-    if args.action == "mac":
+    if args.action == "job":
+        from capture.accept import write_job
+
+        stamp = dt.datetime.now().strftime("%Y%m%d-%H%M%S")
+        print(write_job(Path(args.path), job(stamp), []))
+    elif args.action == "record":
+        print(record(Path(args.path)))
+    elif args.action == "mac":
         mac()
     else:
         print(mac_record(Path(args.path)))
