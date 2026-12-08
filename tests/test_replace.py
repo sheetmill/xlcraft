@@ -153,3 +153,15 @@ def test_find_look_in_capture(tmp_path: Path, search: str, platform: str) -> Non
             presses[: presses.index(presses[0], 1)] if presses.count(presses[0]) > 1 else presses
         )
         assert found == cycle
+
+
+def test_a_protected_sheet_refuses_locked_cells(tmp_path: Path) -> None:
+    with xlcraft.new() as book:
+        sheet = book["Sheet1"]
+        sheet.enter("A1", "Low")
+        sheet.protect()
+        with pytest.raises(xlcraft.RefusedError) as raised:
+            sheet.replace_all("Low", "High")
+        assert raised.value.code == "protection.locked"
+        assert sheet.value("A1") == "Low"
+        assert sheet.find_all("Low") == ["A1"]

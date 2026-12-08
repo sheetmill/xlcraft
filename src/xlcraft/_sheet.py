@@ -2135,8 +2135,9 @@ class Sheet:
         Raises:
             ValueError: ``what`` is empty.
             RefusedError: ``replace.formula``: a replacement would make a formula Excel does not
-                take; ``replace.array``: a matching cell is in an array formula. Nothing is
-                changed.
+                take; ``replace.array``: a matching cell is in an array formula;
+                ``protection.locked``: a cell to change is locked on a protected sheet. Nothing
+                is changed.
         """
         found = self._found(what, range, match_case, match_entire_cell)
         plans = self._replacements(found, what, replacement, match_case, match_entire_cell)
@@ -2175,6 +2176,7 @@ class Sheet:
                         sheet=self._name,
                         cells=(at,),
                     ) from exc
+            self._guard_cells(box=(row, column, row, column))
             plans.append((row, column, new, prefixed))
         return plans
 
@@ -2183,6 +2185,7 @@ class Sheet:
             self.set(address(row, column), text)  # stays text; the cell keeps its mark
         else:
             self._enter(row, column, text, "typed")
+
     # Protection ------------------------------------------------------------------------------
 
     @property
