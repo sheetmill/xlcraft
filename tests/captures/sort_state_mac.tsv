@@ -1,0 +1,49 @@
+# capture/sort_state.py mac; Excel for Mac 16.115 (16.115.26110837), AppleScript's sort; run 0
+key_header	sortState	<sortState ref="A2:C7" xmlns:xlrd2="http://schemas.microsoft.com/office/spreadsheetml/2017/richdata2"><sortCondition ref="B1"/></sortState>
+key_header	row1	Name	Qty	Grade
+key_header	row2	b	10.0	Y
+key_header	row3	f	10.0	Feb
+key_header	row4	d	20.0	y
+key_header	row5	a	30.0	x
+key_header	row6	e	40.0	Jan
+key_header	row7	c	50.0	x
+key_middle	sortState	<sortState ref="A2:C7" xmlns:xlrd2="http://schemas.microsoft.com/office/spreadsheetml/2017/richdata2"><sortCondition descending="1" ref="B4"/></sortState>
+key_middle	row1	Name	Qty	Grade
+key_middle	row2	c	50.0	x
+key_middle	row3	e	40.0	Jan
+key_middle	row4	a	30.0	x
+key_middle	row5	d	20.0	y
+key_middle	row6	b	10.0	Y
+key_middle	row7	f	10.0	Feb
+two_keys	sortState	<sortState ref="A2:C7" xmlns:xlrd2="http://schemas.microsoft.com/office/spreadsheetml/2017/richdata2"><sortCondition ref="B1"/><sortCondition descending="1" ref="C1"/></sortState>
+two_keys	row1	Name	Qty	Grade
+two_keys	row2	b	10.0	Y
+two_keys	row3	f	10.0	Feb
+two_keys	row4	d	20.0	y
+two_keys	row5	a	30.0	x
+two_keys	row6	e	40.0	Jan
+two_keys	row7	c	50.0	x
+no_header	sortState	<sortState ref="A2:C7" xmlns:xlrd2="http://schemas.microsoft.com/office/spreadsheetml/2017/richdata2"><sortCondition ref="B2"/></sortState>
+no_header	row1	Name	Qty	Grade
+no_header	row2	b	10.0	Y
+no_header	row3	f	10.0	Feb
+no_header	row4	d	20.0	y
+no_header	row5	a	30.0	x
+no_header	row6	e	40.0	Jan
+no_header	row7	c	50.0	x
+match_case	sortState	<sortState caseSensitive="1" ref="A2:C7" xmlns:xlrd2="http://schemas.microsoft.com/office/spreadsheetml/2017/richdata2"><sortCondition ref="C1"/></sortState>
+match_case	row1	Name	Qty	Grade
+match_case	row2	f	10.0	Feb
+match_case	row3	e	40.0	Jan
+match_case	row4	a	30.0	x
+match_case	row5	c	50.0	x
+match_case	row6	d	20.0	y
+match_case	row7	b	10.0	Y
+custom	sortState	<sortState ref="A2:C7" xmlns:xlrd2="http://schemas.microsoft.com/office/spreadsheetml/2017/richdata2"><sortCondition ref="C1" customList="Jan,Feb,Mar,Apr,May,Jun,Jul,Aug,Sep,Oct,Nov,Dec"/></sortState>
+custom	row1	Name	Qty	Grade
+custom	row2	e	40.0	Jan
+custom	row3	f	10.0	Feb
+custom	row4	a	30.0	x
+custom	row5	c	50.0	x
+custom	row6	b	10.0	Y
+custom	row7	d	20.0	y

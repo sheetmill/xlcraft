@@ -1,0 +1,163 @@
+{
+ "schema": 1,
+ "job_id": "xlcraft-20261208-141316-sort-state",
+ "package": "xlcraft",
+ "purpose": "xlcraft sort: the sort state Excel writes after sorting a range",
+ "requires": {
+  "edition": "Microsoft 365"
+ },
+ "workbooks": [
+  {
+   "file": "sort_state.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "sort",
+     "id": "key_header",
+     "range": "key_header!A1:C7",
+     "keys": [
+      {
+       "key": "B1",
+       "order": "ascending"
+      }
+     ],
+     "header": "yes",
+     "match_case": false
+    },
+    {
+     "op": "sort",
+     "id": "key_middle",
+     "range": "key_middle!A1:C7",
+     "keys": [
+      {
+       "key": "B4",
+       "order": "descending"
+      }
+     ],
+     "header": "yes",
+     "match_case": false
+    },
+    {
+     "op": "sort",
+     "id": "two_keys",
+     "range": "two_keys!A1:C7",
+     "keys": [
+      {
+       "key": "B1",
+       "order": "ascending"
+      },
+      {
+       "key": "C1",
+       "order": "descending"
+      }
+     ],
+     "header": "yes",
+     "match_case": false
+    },
+    {
+     "op": "sort",
+     "id": "no_header",
+     "range": "no_header!A2:C7",
+     "keys": [
+      {
+       "key": "B2",
+       "order": "ascending"
+      }
+     ],
+     "header": "no",
+     "match_case": false
+    },
+    {
+     "op": "sort",
+     "id": "match_case",
+     "range": "match_case!A1:C7",
+     "keys": [
+      {
+       "key": "C1",
+       "order": "ascending"
+      }
+     ],
+     "header": "yes",
+     "match_case": true
+    },
+    {
+     "op": "sort",
+     "id": "custom",
+     "range": "custom!A1:C7",
+     "keys": [
+      {
+       "key": "C1",
+       "order": "ascending",
+       "custom_order": "Jan,Feb,Mar,Apr,May,Jun,Jul,Aug,Sep,Oct,Nov,Dec"
+      }
+     ],
+     "header": "yes",
+     "match_case": false
+    },
+    {
+     "op": "press_keys",
+     "id": "keys_az",
+     "sheet": "keys_az",
+     "select": "keys_az!B3",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "a",
+      {
+       "wait": 1
+      },
+      "s",
+      {
+       "wait": 1
+      },
+      "a",
+      {
+       "wait": 2
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "keys_za",
+     "sheet": "keys_za",
+     "select": "keys_za!C5",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "a",
+      {
+       "wait": 1
+      },
+      "s",
+      {
+       "wait": 1
+      },
+      "d",
+      {
+       "wait": 2
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "sort_state.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  }
+ ]
+}
