@@ -2,12 +2,18 @@
 
     uv run python -m capture.outline job OUT_DIR      # the Windows job's folder
     uv run python -m capture.outline record RESULTS   # windows/outline.tsv
+    uv run python -m capture.outline mac              # Excel for Mac: drives it
+    uv run python -m capture.outline mac-record BUILD # outline_mac.tsv
 
-Excel is driven only by the job. A new workbook, one sheet per case, with texts in A1:A10 and
-A1:F1. Each case's commands are a person's keys on whole rows or columns, selected from their
-cells (Shift+Space, Ctrl+Space): Data > Group (Shift+Alt+Right), Ungroup (Shift+Alt+Left), Hide
-Detail and Show Detail (Alt A H, Alt A J). Recorded per sheet: its ``<sheetPr>``, its
-``<sheetFormatPr>``, its ``<col>`` elements and its rows' elements, as saved.
+Excel is driven only by the job and the ``mac`` action. A new workbook, one sheet per case, with
+texts in A1:A10 and A1:F1. Each case's commands are a person's keys on whole rows or columns,
+selected from their cells (Shift+Space, Ctrl+Space): Data > Group (Shift+Alt+Right), Ungroup
+(Shift+Alt+Left), Hide Detail and Show Detail (Alt A H, Alt A J). Recorded per sheet: its
+``<sheetPr>``, its ``<sheetFormatPr>``, its ``<col>`` elements and its rows' elements, as saved.
+
+The Mac twin selects the lines through AppleScript and groups and ungroups them by the Mac's keys
+(Command+Shift+K, Command+Shift+J); Hide Detail and Show Detail go through AppleScript's ``show
+detail`` of the summary line's cell (the object model's ``Range.ShowDetail``).
 """
 
 from __future__ import annotations
@@ -106,16 +112,99 @@ def record(results: Path) -> Path:
     return target
 
 
+def _mac_lines(cells: str, keys: list[Any]) -> str:
+    """The whole lines the Windows keys select from ``cells`` (Shift+Space rows, Ctrl+Space)."""
+    first, _, last = cells.partition(":")
+    last = last or first
+    if keys[:1] == ROWS[:1]:
+        return f"{first.lstrip('ABCDEFG')}:{last.lstrip('ABCDEFG')}"
+    return f"{first.rstrip('0123456789')}:{last.rstrip('0123456789')}"
+
+
+def mac() -> None:
+    """Run every case in Excel for Mac and save the workbook into ``capture/build``."""
+    import shutil
+
+    from capture.excel import BUILD, CONTAINER, excel_version
+    from capture.keys_probe import osascript
+
+    CONTAINER.mkdir(parents=True, exist_ok=True)
+    BUILD.mkdir(parents=True, exist_ok=True)
+    path = CONTAINER / "outline_mac.xlsx"
+    path.unlink(missing_ok=True)
+    log: dict[str, Any] = {"excel": excel_version(), "steps": []}
+
+    def tell(*lines: str) -> None:
+        r = osascript('tell application "Microsoft Excel"\n' + "\n".join(lines) + "\nend tell")
+        log["steps"].append(f"{lines[0][:90]!r}: {r.returncode} {r.stderr.strip()[:160]}")
+
+    def press(key: str) -> None:
+        r = osascript('tell application "System Events" to keystroke "' + key
+                      + '" using {command down, shift down}')  # fmt: skip
+        log["steps"].append(f"keys {key}: {r.returncode} {r.stderr.strip()[:160]}")
+        osascript("delay 1")
+
+    def ws(name: str) -> str:
+        return f'worksheet "{name}" of active workbook'
+
+    names = list(CASES)
+    tell("activate", "make new workbook", "delay 1")
+    tell(f'set name of worksheet 1 of active workbook to "{names[0]}"')
+    for before, name in itertools.pairwise(names):
+        tell(f'make new worksheet at after {ws(before)} with properties {{name:"{name}"}}')
+    for name, commands in CASES.items():
+        for r in range(1, 11):
+            tell(f'set value of range "A{r}" of {ws(name)} to "row {r}"')
+        for c in "BCDEF":
+            tell(f'set value of range "{c}1" of {ws(name)} to "col {c}"')
+        tell(f"activate object {ws(name)}")
+        for cells, keys in commands:
+            if keys in (HIDE, SHOW):
+                show = "true" if keys == SHOW else "false"
+                summary = "A6" if cells.startswith("A") else "E1"  # the line after the group
+                tell(f'set show detail of range "{summary}" of {ws(name)} to {show}')
+                continue
+            tell(f'select range "{_mac_lines(cells, keys)}" of {ws(name)}', "activate")
+            osascript("delay 0.5")
+            press("k" if keys[-2:] == GROUP else "j")
+    tell(f"activate object {ws(names[0])}")
+    tell("set display alerts to false",
+         f'save workbook as active workbook filename "{path}" file format workbook normal '
+         "file format", "set display alerts to true")  # fmt: skip
+    tell("close active workbook saving no")
+    shutil.copy(path, BUILD / path.name)
+    (BUILD / "outline_mac.json").write_text(json.dumps(log, indent=1) + "\n")
+    print("\n".join(s for s in log["steps"] if ": 0 " not in s) or "every step ok")
+
+
+def mac_record(build: Path) -> Path:
+    from capture.excel import ROOT
+
+    log = json.loads((build / "outline_mac.json").read_text(encoding="utf-8"))
+    failed = [s for s in log["steps"] if ": 0 " not in s]
+    lines = [f"# capture/outline.py mac; Excel for Mac {log['excel']}, Command+Shift+K and J, "
+             f"AppleScript's show detail; {len(failed)} steps failed"]  # fmt: skip
+    for name, found in outline(build / "outline_mac.xlsx").items():
+        lines += [f"{name}\t{line}" for line in found]
+    target = ROOT / "tests" / "captures" / "outline_mac.tsv"
+    target.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return target
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("action", choices=["job", "record"])
-    parser.add_argument("path")
+    parser.add_argument("action", choices=["job", "record", "mac", "mac-record"])
+    parser.add_argument("path", nargs="?", default="")
     args = parser.parse_args()
     if args.action == "job":
         from capture.accept import write_job
 
         stamp = dt.datetime.now().strftime("%Y%m%d-%H%M%S")
         print(write_job(Path(args.path), job(stamp), []))
+    elif args.action == "mac":
+        mac()
+    elif args.action == "mac-record":
+        print(mac_record(Path(args.path)))
     else:
         print(record(Path(args.path)))
 
