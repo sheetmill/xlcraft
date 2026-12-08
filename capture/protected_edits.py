@@ -318,6 +318,10 @@ _MAC_EDITS: dict[str, tuple[str, str, str, str]] = {
     ),
 }
 
+# The statement failed, or its read showed nothing, even where the option allows the edit: the
+# script's AppleScript is not shown to work, so these outcomes say nothing about Excel.
+_MAC_UNVERIFIED = {"merge", "allow_merge", "note_unlocked", "allow_note"}
+
 
 def _same(shown: str, made: str) -> bool:
     """Whether a read shows the edit: the same text, or the same number."""
@@ -398,7 +402,9 @@ def mac_record(build: Path) -> Path:
     lines.append("edit\tallow\toutcome\tread")
     for name, case in log["cases"].items():
         allow = _MAC_EDITS[name][0] or "-"
-        if case["protect"] != 0:
+        if name in _MAC_UNVERIFIED:
+            outcome = "unverified"
+        elif case["protect"] != 0:
             outcome = "protect failed"
         else:
             outcome = "made" if case["made"] else "refused"

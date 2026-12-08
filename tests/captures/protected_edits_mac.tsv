@@ -1,0 +1,33 @@
+# capture/protected_edits.py mac; Excel for Mac 16.115 (16.115.26110837), AppleScript's protect worksheet, each edit read back
+edit	allow	outcome	read
+value_locked	-	refused	locked 1
+value_unlocked	-	made	new
+bold_locked	-	refused	false
+bold_unlocked	-	refused	false
+clear_locked	-	refused	locked 3
+clear_unlocked	-	made	
+copy_to_unlocked	-	made	locked 4
+copy_to_locked	-	refused	locked 5
+insert_row	-	refused	
+delete_row	-	refused	
+insert_column	-	refused	
+delete_column	-	refused	
+insert_cells	-	refused	
+column_width	-	refused	10.0
+row_height	-	refused	16.0
+hide_row	-	refused	false
+merge	-	unverified	false
+link_unlocked	-	refused	0
+note_unlocked	-	unverified	
+tab_color	-	made	255, 0, 0
+allow_format_cells	allow formatting cells	made	true
+allow_format_columns	allow formatting columns	made	20.0
+allow_format_rows	allow formatting rows	made	30.0
+allow_hide_rows	allow formatting rows	made	true
+allow_insert_rows	allow inserting rows	made	r8
+allow_insert_columns	allow inserting columns	made	colE
+allow_delete_rows_locked	allow deleting rows	refused	
+allow_delete_columns	allow deleting columns	refused	
+allow_merge	allow formatting cells	unverified	false
+allow_note	drawing objects false	unverified	
+allow_links_unlocked	allow inserting hyperlinks	made	1
