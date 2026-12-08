@@ -1,0 +1,474 @@
+{
+ "schema": 1,
+ "job_id": "xlcraft-20261208-120017-style-lines",
+ "package": "xlcraft",
+ "purpose": "xlcraft whole-line styles: what Excel writes giving whole columns and rows a cell style",
+ "requires": {
+  "edition": "Microsoft 365"
+ },
+ "workbooks": [
+  {
+   "steps": [
+    {
+     "op": "new_workbook"
+    },
+    {
+     "op": "rename_sheet",
+     "sheet": "Sheet1",
+     "name": "col_good"
+    },
+    {
+     "op": "add_sheet",
+     "name": "row_good",
+     "after": "col_good"
+    },
+    {
+     "op": "add_sheet",
+     "name": "cols_good",
+     "after": "row_good"
+    },
+    {
+     "op": "add_sheet",
+     "name": "col_over_format",
+     "after": "cols_good"
+    },
+    {
+     "op": "add_sheet",
+     "name": "col_crosses_row",
+     "after": "col_over_format"
+    },
+    {
+     "op": "add_sheet",
+     "name": "row_crosses_col",
+     "after": "col_crosses_row"
+    },
+    {
+     "op": "add_sheet",
+     "name": "col_heading",
+     "after": "row_crosses_col"
+    },
+    {
+     "op": "add_sheet",
+     "name": "row_heading",
+     "after": "col_heading"
+    },
+    {
+     "op": "add_sheet",
+     "name": "col_normal",
+     "after": "row_heading"
+    },
+    {
+     "op": "set_text",
+     "range": "col_good!B2",
+     "text": [
+      [
+       "x"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "col_good!B4",
+     "text": [
+      [
+       "12.5"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "col_good!C3",
+     "text": [
+      [
+       "y"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "col_good!D6",
+     "text": [
+      [
+       "7"
+      ]
+     ]
+    },
+    {
+     "op": "style",
+     "id": "col_good",
+     "range": "col_good!B:B",
+     "name": "Good"
+    },
+    {
+     "op": "set_text",
+     "range": "row_good!B2",
+     "text": [
+      [
+       "x"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "row_good!B4",
+     "text": [
+      [
+       "12.5"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "row_good!C3",
+     "text": [
+      [
+       "y"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "row_good!D6",
+     "text": [
+      [
+       "7"
+      ]
+     ]
+    },
+    {
+     "op": "style",
+     "id": "row_good",
+     "range": "row_good!3:3",
+     "name": "Good"
+    },
+    {
+     "op": "set_text",
+     "range": "cols_good!B2",
+     "text": [
+      [
+       "x"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "cols_good!B4",
+     "text": [
+      [
+       "12.5"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "cols_good!C3",
+     "text": [
+      [
+       "y"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "cols_good!D6",
+     "text": [
+      [
+       "7"
+      ]
+     ]
+    },
+    {
+     "op": "style",
+     "id": "cols_good",
+     "range": "cols_good!B:D",
+     "name": "Good"
+    },
+    {
+     "op": "set_text",
+     "range": "col_over_format!B2",
+     "text": [
+      [
+       "x"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "col_over_format!B4",
+     "text": [
+      [
+       "12.5"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "col_over_format!C3",
+     "text": [
+      [
+       "y"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "col_over_format!D6",
+     "text": [
+      [
+       "7"
+      ]
+     ]
+    },
+    {
+     "op": "format",
+     "range": "col_over_format!C:C",
+     "font": {
+      "bold": true
+     }
+    },
+    {
+     "op": "style",
+     "id": "col_over_format",
+     "range": "col_over_format!C:C",
+     "name": "Good"
+    },
+    {
+     "op": "set_text",
+     "range": "col_crosses_row!B2",
+     "text": [
+      [
+       "x"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "col_crosses_row!B4",
+     "text": [
+      [
+       "12.5"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "col_crosses_row!C3",
+     "text": [
+      [
+       "y"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "col_crosses_row!D6",
+     "text": [
+      [
+       "7"
+      ]
+     ]
+    },
+    {
+     "op": "format",
+     "range": "col_crosses_row!3:3",
+     "interior": {
+      "color": 65535
+     }
+    },
+    {
+     "op": "style",
+     "id": "col_crosses_row",
+     "range": "col_crosses_row!B:B",
+     "name": "Good"
+    },
+    {
+     "op": "set_text",
+     "range": "row_crosses_col!B2",
+     "text": [
+      [
+       "x"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "row_crosses_col!B4",
+     "text": [
+      [
+       "12.5"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "row_crosses_col!C3",
+     "text": [
+      [
+       "y"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "row_crosses_col!D6",
+     "text": [
+      [
+       "7"
+      ]
+     ]
+    },
+    {
+     "op": "format",
+     "range": "row_crosses_col!B:B",
+     "interior": {
+      "color": 65535
+     }
+    },
+    {
+     "op": "style",
+     "id": "row_crosses_col",
+     "range": "row_crosses_col!3:3",
+     "name": "Good"
+    },
+    {
+     "op": "set_text",
+     "range": "col_heading!B2",
+     "text": [
+      [
+       "x"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "col_heading!B4",
+     "text": [
+      [
+       "12.5"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "col_heading!C3",
+     "text": [
+      [
+       "y"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "col_heading!D6",
+     "text": [
+      [
+       "7"
+      ]
+     ]
+    },
+    {
+     "op": "style",
+     "id": "col_heading",
+     "range": "col_heading!B:B",
+     "name": "Heading 1"
+    },
+    {
+     "op": "set_text",
+     "range": "row_heading!B2",
+     "text": [
+      [
+       "x"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "row_heading!B4",
+     "text": [
+      [
+       "12.5"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "row_heading!C3",
+     "text": [
+      [
+       "y"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "row_heading!D6",
+     "text": [
+      [
+       "7"
+      ]
+     ]
+    },
+    {
+     "op": "style",
+     "id": "row_heading",
+     "range": "row_heading!3:3",
+     "name": "Heading 1"
+    },
+    {
+     "op": "set_text",
+     "range": "col_normal!B2",
+     "text": [
+      [
+       "x"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "col_normal!B4",
+     "text": [
+      [
+       "12.5"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "col_normal!C3",
+     "text": [
+      [
+       "y"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "col_normal!D6",
+     "text": [
+      [
+       "7"
+      ]
+     ]
+    },
+    {
+     "op": "format",
+     "range": "col_normal!C:C",
+     "font": {
+      "bold": true
+     }
+    },
+    {
+     "op": "style",
+     "id": "col_normal",
+     "range": "col_normal!C:C",
+     "name": "Normal"
+    },
+    {
+     "op": "save_as",
+     "name": "style_lines.xlsx",
+     "format": "xlsx"
+    }
+   ]
+  }
+ ]
+}
