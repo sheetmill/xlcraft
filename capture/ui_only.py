@@ -9,7 +9,8 @@ interface only true``): a person can't change its locked cells, a script can. A 
 two sheets: ``Open`` protected that way without a password, ``Locked`` protected with the
 password ``pw`` and then again for the user interface only without it, with a wrong one and with
 it. After each protection the script tries edits a protected sheet refuses (a locked cell's
-value and font, a row inserted, a column deleted), reading the cell back; the workbook is saved,
+value and font, a row inserted, a column deleted), each read back after it (AppleScript reports no
+error when a protected sheet refuses an edit); the workbook is saved,
 closed, opened again and the value edit tried again. Recorded per step: whether Excel made it
 (and its error), the value read back, and each sheet's ``<sheetProtection>`` as saved.
 """
@@ -36,10 +37,13 @@ def _edits(sheet: str, tag: str) -> list[tuple[str, str]]:
     ws = _ws(sheet)
     return [
         (f"{tag}.value", f'set value of range "A1" of {ws} to "{tag}"'),
-        (f"{tag}.read", f'get value of range "A1" of {ws}'),
+        (f"{tag}.value_read", f'get value of range "A1" of {ws}'),
         (f"{tag}.bold", f'set bold of font object of range "A1" of {ws} to true'),
+        (f"{tag}.bold_read", f'get bold of font object of range "A1" of {ws}'),
         (f"{tag}.insert_row", f'insert into range (range "3:3" of {ws}) shift shift down'),
+        (f"{tag}.insert_row_read", f'get value of range "A6" of {ws}'),  # "row 5" moved: made
         (f"{tag}.delete_column", f'delete range (range "D:D" of {ws}) shift shift to left'),
+        (f"{tag}.delete_column_read", f'get value of range "D1" of {ws}'),  # "" when made
         (f"{tag}.protected", f"get protect contents of {ws}"),
     ]
 
@@ -77,16 +81,20 @@ def mac() -> None:
     for sheet in ("Open", "Locked"):
         tell("setup", f'set value of range "A1" of {_ws(sheet)} to "start"')
         tell("setup", f'set value of range "D1" of {_ws(sheet)} to "column D"')
+        tell("setup", f'set value of range "A5" of {_ws(sheet)} to "row 5"')
     tell("open.protect", f"protect worksheet {_ws('Open')} user interface only true")
     for step in _edits("Open", "open"):
         tell(*step)
     tell("locked.protect_pw", f'protect worksheet {_ws("Locked")} password "pw"')
     tell("locked.plain_value", f'set value of range "A1" of {_ws("Locked")} to "plain"')
+    tell("locked.plain_value_read", f'get value of range "A1" of {_ws("Locked")}')
     tell("locked.ui_no_pw", f"protect worksheet {_ws('Locked')} user interface only true")
     tell("locked.after_no_pw", f'set value of range "A1" of {_ws("Locked")} to "no_pw"')
+    tell("locked.after_no_pw_read", f'get value of range "A1" of {_ws("Locked")}')
     tell("locked.ui_wrong_pw",
          f'protect worksheet {_ws("Locked")} password "xx" user interface only true')  # fmt: skip
     tell("locked.after_wrong_pw", f'set value of range "A1" of {_ws("Locked")} to "wrong_pw"')
+    tell("locked.after_wrong_pw_read", f'get value of range "A1" of {_ws("Locked")}')
     tell(
         "locked.ui_pw", f'protect worksheet {_ws("Locked")} password "pw" user interface only true'
     )
@@ -98,7 +106,7 @@ def mac() -> None:
     for sheet in ("Open", "Locked"):
         tag = f"reopen_{sheet.lower()}"
         tell(f"{tag}.value", f'set value of range "A1" of {_ws(sheet)} to "{tag}"')
-        tell(f"{tag}.read", f'get value of range "A1" of {_ws(sheet)}')
+        tell(f"{tag}.value_read", f'get value of range "A1" of {_ws(sheet)}')
         tell(f"{tag}.protected", f"get protect contents of {_ws(sheet)}")
     tell("close", f"close {WB} saving no", "set display alerts to true")
     shutil.copy(path, BUILD / path.name)
