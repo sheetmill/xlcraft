@@ -154,3 +154,10 @@ re-exported: `sheet.format("A1", number_format=xlcraft.BuiltinFormat.DECIMAL_2)`
 .. automodule:: xlcraft.dv
    :members:
 ```
+
+## Filters
+
+```{eval-rst}
+.. automodule:: xlcraft.filters
+   :members:
+```

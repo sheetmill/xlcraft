@@ -32,6 +32,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   then freezes the middle of its window. `write_dataframe(freeze_panes=(row, column))`, as
   pandas' `to_excel` takes it. Needs xlio's `Sheet.freeze` (its next release).
 
+- AutoFilter: `Sheet.add_autofilter(range)`, `Sheet.filter_column(column, criterion)`,
+  `Sheet.clear_filters()`, `Sheet.remove_autofilter()`, and the criteria in `xlcraft.filters`
+  (`Values`, `Compare`, `Top`, `AboveAverage`, `BelowAverage`, `DateDynamic`, `CellColor`,
+  `FontColor`). The rows each criterion hides and the record written are Excel's, checked
+  against 124 cases on Windows and 114 on the Mac (capture `autofilter_match`): displayed text
+  for values, wildcards on text only, `COUNTIF`'s comparisons, top and bottom with ties,
+  averages, dynamic dates, colors shown by a cell's own format or a conditional format, theme
+  and indexed colors by their resolved color, merged cells. Refused: icon filters
+  (`filter.icon`), Top 10 on a column holding an error (`filter.error_column`, as Excel for
+  Windows), a range in a table (`filter.table`). `write_dataframe(autofilter=True)`, as pandas'
+  `to_excel` takes it. `now=` on `open()` and `new()`: the clock for `TODAY`, `NOW` and date
+  filters. Needs xlio's `Sheet.set_autofilter`; a color filter's format needs xlio's next
+  writer.
+
 - `Sheet.add_reply(ref, text, *, author=None)`: a reply at the end of a cell's thread, as
   Excel's Reply writes it (xlio's capture `reply_add`). Needs xlio's `Sheet.add_reply`.
 

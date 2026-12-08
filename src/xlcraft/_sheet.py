@@ -19,7 +19,7 @@ import xlio.edit
 import xlrecalc
 from xlrecalc import structure
 
-from xlcraft import _held, dv
+from xlcraft import _filter, dv, filters
 from xlcraft._convert import change, file_value
 from xlcraft._errors import Notice, RefusedError, UnsupportedError
 from xlcraft._frames import frame_cells
@@ -47,6 +47,7 @@ from xlcraft._refs import (
     address,
     area,
     cell_position,
+    column_number,
     rows_of,
     split_sheet,
 )
@@ -258,7 +259,25 @@ _FORBIDS = {
     "format_rows": "format_rows", "insert_columns": "insert_columns",
     "insert_rows": "insert_rows", "insert_hyperlinks": "insert_hyperlinks",
     "delete_columns": "delete_columns", "delete_rows": "delete_rows", "edit_objects": "objects",
+    "use_autofilter": "auto_filter",
 }  # fmt: skip
+
+_NO_CF: Any = object()  # no conditional format sets this color
+
+
+def _row_runs(rows: Iterable[int]) -> list[tuple[int, int]]:
+    """Consecutive rows as (first, last) runs."""
+    out: list[tuple[int, int]] = []
+    for r in sorted(rows):
+        if out and out[-1][1] == r - 1:
+            out[-1] = (out[-1][0], r)
+        else:
+            out.append((r, r))
+    return out
+
+
+def _wants_color(criterion: object) -> bool:
+    return isinstance(criterion, (filters.CellColor, filters.FontColor))
 
 
 def _frozen(freeze_panes: Any) -> tuple[int, int] | None:
@@ -2803,6 +2822,374 @@ class Sheet:
         self._xlio().unfreeze()
         self._workbook._edited()
 
+    # AutoFilter -------------------------------------------------------------------------------
+
+    def _filter_state(self) -> tuple[xlio.AutoFilter | None, tuple[xlio.Table, ...]]:
+        _, data = self._workbook._engine_snapshot()
+        with xlio.open(io.BytesIO(data)) as book:
+            sheet = book.sheet(self._name)
+            return sheet.autofilter, sheet.tables
+
+    def add_autofilter(self, range: str) -> None:
+        """Turn on the filter buttons over ``range``, its first row the header, as Data > Filter.
+
+        Route: Data > Filter (Ctrl+Shift+L) with the list selected (capture
+        ``autofilter_record``, the keys and the object model alike): the sheet's filter record
+        and the hidden sheet-level name ``_xlnm._FilterDatabase`` for the range. A sheet has one
+        filter, as in Excel.
+
+        Raises:
+            ValueError: The sheet has a filter already (``filter.exists``), or ``range`` is one
+                row, or whole rows or columns (give the list's range).
+            UnsupportedError: ``filter.table``: the range overlaps a table (a table's own filter
+                is not written yet).
+            RefusedError: ``protection.sheet``: the sheet is protected.
+        """
+        self._guard("sheet")
+        r1, c1, r2, c2 = area(range)
+        if r1 == r2 or (r1, r2) == (1, MAX_ROW) or (c1, c2) == (1, MAX_COLUMN):
+            raise ValueError(f"give the list's range, its header row and the rows below: {range!r}")
+        self._add_filter(r1, c1, r2, c2)
+
+    def _add_filter(self, r1: int, c1: int, r2: int, c2: int) -> None:
+        existing, tables = self._filter_state()
+        if existing is not None:
+            raise ValueError(
+                f"filter.exists: the sheet {self._name!r} has a filter over {existing.ref}; "
+                "Excel allows one a sheet: remove it first"
+            )
+        for table in tables:
+            t1, u1, t2, u2 = area(table.ref)
+            if t1 <= r2 and r1 <= t2 and u1 <= c2 and c1 <= u2:
+                raise UnsupportedError(
+                    "filter.table",
+                    f"the range overlaps the table {table.name!r}, whose own filter is not "
+                    "written yet",
+                    sheet=self._name,
+                    cells=(table.ref,),
+                )
+        self._xlio().set_autofilter(xlio.AutoFilter(address(r1, c1) + ":" + address(r2, c2)))
+        self._workbook._edited()
+
+    def filter_column(self, column: Line, criterion: filters.Criterion | None) -> None:
+        """Filter the sheet's list by ``criterion`` on ``column``, hiding the rows not kept.
+
+        ``column`` is the sheet's column (``"B"`` or ``2``) inside the filter's range;
+        ``None`` clears that column's criterion. Every filtered column is evaluated again over
+        all the list's rows, and a row is shown when each column keeps it, as Excel does; rows
+        hidden by hand inside the list are shown or hidden like the others. The rows are
+        hidden now and not refiltered after later edits, as in Excel. Which rows each kind of
+        criterion keeps, and the record written, are Excel's (:mod:`xlcraft.filters`;
+        captures ``autofilter_match`` and ``autofilter_record``, both platforms).
+
+        Raises:
+            ValueError: ``column`` is outside the filter's range, or the criterion is not one
+                Excel takes (a count of 0, an unknown period).
+            UnsupportedError: ``filter.no_filter``: the sheet has no filter
+                (:meth:`add_autofilter`); ``filter.error_column``: :class:`filters.Top` on a
+                column holding an error (Excel for Windows refuses it); ``filter.icon``: a
+                filter by icon; ``filter.conditional_color``: a color filter over a conditional
+                format xlcraft does not evaluate (a color scale).
+            RefusedError: ``protection.use_autofilter``: a protected sheet that does not allow
+                filtering.
+        """
+        self._guard("use_autofilter")
+        existing, _ = self._filter_state()
+        if existing is None or existing.ref is None:
+            raise UnsupportedError(
+                "filter.no_filter",
+                f"the sheet {self._name!r} has no filter: add one first (add_autofilter)",
+                sheet=self._name,
+            )
+        r1, c1, r2, c2 = area(existing.ref)
+        number = column_number(column)
+        if not c1 <= number <= c2:
+            raise ValueError(f"column {column!r} is outside the filter's range {existing.ref}")
+        column_id = number - c1
+        others = [c for c in existing.columns if c.column_id != column_id]
+        mine = next((c for c in existing.columns if c.column_id == column_id), None)
+        hidden_button = mine.hidden_button if mine is not None else False
+        show_button = mine.show_button if mine is not None else True
+        buttons = hidden_button or not show_button
+        ctx, made = self._filter_context()
+        new: list[xlio.FilterColumn] = []
+        if criterion is None:
+            if buttons:
+                new = [xlio.FilterColumn(column_id, hidden_button=hidden_button,
+                                         show_button=show_button)]  # fmt: skip
+        else:
+            entries = self._filter_entries(r1 + 1, r2, number, _wants_color(criterion))
+            fc, dxf = _filter.record(column_id, criterion, entries, ctx, self._filter_rgb)
+            if dxf is not None and isinstance(criterion, (filters.CellColor, filters.FontColor)):
+                dxf_id = self._add_dxf(dxf)
+                made[dxf_id] = self._filter_rgb(criterion.color) if criterion.color else None
+                cell = isinstance(criterion, filters.CellColor)
+                fc = dataclasses.replace(fc, color=xlio.ColorFilter(dxf_id, cell_color=cell))
+            new = [dataclasses.replace(fc, hidden_button=hidden_button, show_button=show_button)]
+        columns = sorted([*others, *new], key=lambda c: c.column_id)
+        self._refilter(r1, r2, c1, columns, ctx)
+        self._xlio().set_autofilter(
+            xlio.AutoFilter(existing.ref, tuple(columns), existing.sort_state)
+        )
+        self._workbook._edited()
+
+    def clear_filters(self) -> None:
+        """Clear every column's criterion and show the list's rows, as Data > Clear does.
+
+        The filter's buttons stay. Rows hidden inside the list are shown, those hidden by hand
+        too.
+
+        Raises:
+            UnsupportedError: ``filter.no_filter``: the sheet has no filter.
+            RefusedError: ``protection.use_autofilter``: a protected sheet that does not allow
+                filtering.
+        """
+        self._guard("use_autofilter")
+        existing, _ = self._filter_state()
+        if existing is None or existing.ref is None:
+            raise UnsupportedError(
+                "filter.no_filter", f"the sheet {self._name!r} has no filter", sheet=self._name
+            )
+        buttons = tuple(
+            xlio.FilterColumn(c.column_id, hidden_button=c.hidden_button, show_button=c.show_button)
+            for c in existing.columns
+            if c.hidden_button or not c.show_button
+        )
+        r1, _, r2, _ = area(existing.ref)
+        self._show_rows(r1 + 1, r2)
+        self._xlio().set_autofilter(xlio.AutoFilter(existing.ref, buttons, existing.sort_state))
+        self._workbook._edited()
+
+    def remove_autofilter(self) -> None:
+        """Turn the filter off, as Data > Filter toggled again.
+
+        Its buttons and criteria go, and the list's rows are shown (capture
+        ``autofilter_record``, cases ``keys_off`` and ``om_remove``). Nothing happens on a
+        sheet without a filter.
+
+        Raises:
+            RefusedError: ``protection.sheet``: the sheet is protected.
+        """
+        self._guard("sheet")
+        existing, _ = self._filter_state()
+        if existing is None:
+            return
+        if existing.ref is not None:
+            r1, _, r2, _ = area(existing.ref)
+            self._show_rows(r1 + 1, r2)
+        self._xlio().set_autofilter(None)
+        self._workbook._edited()
+
+    def _show_rows(self, first: int, last: int) -> None:
+        _, data = self._workbook._engine_snapshot()
+        with xlio.open(io.BytesIO(data)) as book:
+            rows = book.sheet(self._name).rows
+            hidden = [r for r, f in rows.items() if f.hidden and first <= r <= last]
+        for start, end in _row_runs(hidden):
+            self._xlio().set_rows(start, end, xlio.edit.RowChange(hidden=False))
+
+    def _add_dxf(self, dxf: xlio.DifferentialFormat) -> int:
+        add = getattr(self._workbook._pkg.styles, "add_differential", None)
+        if add is None:
+            raise UnsupportedError(
+                "filter.color",
+                "a color filter's format needs xlio's add_differential (not released yet)",
+                sheet=self._name,
+            )
+        return int(add(dxf))
+
+    def _filter_context(self) -> tuple[_filter.Context, dict[int, str | None]]:
+        """The context criteria are evaluated in, and the dxfs made in this call."""
+        _, data = self._workbook._engine_snapshot()
+        with xlio.open(io.BytesIO(data)) as book:
+            dxfs = book.styles.differential_formats
+            theme = book.theme.colors if book.theme is not None else None
+            palette = book.styles.indexed_colors
+        made: dict[int, str | None] = {}
+
+        def dxf_color(index: int, cell: bool) -> str | None:
+            if index in made:
+                return made[index]
+            dxf = dxfs[index] if index < len(dxfs) else None
+            fill = dxf.fill if dxf is not None else None
+            if not isinstance(fill, xlio.PatternFill):
+                return None
+            # Excel reads a cell color's background and a font color's foreground (capture
+            # autofilter_match, cases g_cell_red_excel and g_font_red); a theme or indexed color
+            # there matches no cell (kt_*_dxf_*), and a white background is No Fill
+            # (g_cell_red_excel, saved again as a filter without a format)
+            color = fill.background if cell else fill.foreground
+            if color is not None and (color.theme is not None or color.indexed is not None):
+                return _filter.NOTHING
+            rgb = _filter.rgb_of(color, theme, palette, font=False)
+            return None if cell and rgb == _filter.WHITE else rgb
+
+        platform = self._workbook.platform
+        ctx = _filter.Context(
+            str(getattr(platform, "name", platform) or "windows").lower(),
+            self._workbook.date1904,
+            self._workbook._clock(),
+            dxf_color,
+        )  # fmt: skip
+        return ctx, made
+
+    def _filter_rgb(self, color: Color) -> str:
+        """A criterion's color as ``RRGGBB``, a theme color through the workbook's theme."""
+        if isinstance(color, ThemeColor):
+            _, data = self._workbook._engine_snapshot()
+            with xlio.open(io.BytesIO(data)) as book:
+                theme = book.theme.colors if book.theme is not None else None
+            rgb = _filter.rgb_of(color, theme, None, font=False)
+            return rgb or "000000"
+        text = color.lstrip("#").upper()
+        if not re.fullmatch(r"[0-9A-F]{6}", text):
+            raise ValueError(f"not a color: {color!r} (write '#RRGGBB')")
+        return text
+
+    def _refilter(
+        self, r1: int, r2: int, c1: int, columns: Sequence[xlio.FilterColumn],
+        ctx: _filter.Context,
+    ) -> None:  # fmt: skip
+        """Hide the list's rows that some column does not keep, and show the others."""
+        shown = [True] * (r2 - r1)
+        for fc in columns:
+            entries = self._filter_entries(r1 + 1, r2, c1 + fc.column_id, fc.color is not None)
+            for i, keep in enumerate(_filter.keeps(fc, entries, ctx)):
+                shown[i] = shown[i] and keep
+        _, data = self._workbook._engine_snapshot()
+        with xlio.open(io.BytesIO(data)) as book:
+            rows = book.sheet(self._name).rows
+            now = {r for r, f in rows.items() if f.hidden and r1 < r <= r2}
+        hide = [r1 + 1 + i for i, s in enumerate(shown) if not s and r1 + 1 + i not in now]
+        show = [r1 + 1 + i for i, s in enumerate(shown) if s and r1 + 1 + i in now]
+        for rows_, hidden in ((hide, True), (show, False)):
+            for start, end in _row_runs(rows_):
+                self._xlio().set_rows(start, end, xlio.edit.RowChange(hidden=hidden))
+
+    def _filter_entries(
+        self, first: int, last: int, column: int, colors: bool
+    ) -> list[_filter.Entry]:
+        """The cells of ``column`` from row ``first`` to ``last``, as a filter reads them."""
+        ref = address(first, column) + ":" + address(last, column)
+        engine, data = self._workbook._engine_snapshot()
+        values = [row[0] for row in engine.values(self._ref(ref))]
+        formats, normal = self._formats(data, ref)
+        date1904 = self._workbook.date1904
+        platform = self._workbook.platform
+        with xlio.open(io.BytesIO(data)) as book:
+            sheet = book.sheet(self._name)
+            covered = set()
+            for merge in sheet.merges:
+                m1, n1, m2, n2 = area(merge)
+                if n1 <= column <= n2:
+                    covered |= {(r, c) for r in builtins_range(m1, m2 + 1)
+                                for c in builtins_range(n1, n2 + 1)} - {(m1, n1)}  # fmt: skip
+            theme = book.theme.colors if book.theme is not None else None
+            palette = book.styles.indexed_colors
+            shown = self._cf_colors(sheet, first, last, column) if colors else {}
+        out = []
+        for i, value in enumerate(values):
+            row = first + i
+            if (row, column) in covered:
+                out.append(_filter.Entry(None, ""))
+                continue
+            fmt = formats.get((row, column)) or formats[None]
+            code = fmt.number_format or xlformat.builtin_format(
+                fmt.number_format_id, platform=platform
+            )
+            text = _text(value, code, date1904, platform).strip(" ")
+            number = isinstance(value, float) and not isinstance(value, bool)
+            date = number and xlformat.NumberFormat.parse(code).is_date
+            fill = font = None
+            if colors:
+                fill, font = shown.get(row, (_NO_CF, _NO_CF))
+                if fill is _NO_CF:
+                    pattern = fmt.fill
+                    fill = (
+                        _filter.rgb_of(pattern.foreground, theme, palette, font=False)
+                        if isinstance(pattern, xlio.PatternFill)
+                        and pattern.pattern not in (None, "none")
+                        else None
+                    )
+                if font is _NO_CF:
+                    face = fmt.font or normal
+                    font = _filter.rgb_of(face.color if face else None, theme, palette,
+                                          font=True)  # fmt: skip
+            out.append(_filter.Entry(value, text, bool(date), fill, font))
+        return out
+
+    def _cf_colors(
+        self, sheet: xlio.Sheet, first: int, last: int, column: int
+    ) -> dict[int, tuple[Any, Any]]:
+        """The fill and font colors conditional formats show in the column, by row."""
+        found: dict[int, list[Any]] = {}
+        theme = None
+        rules = []
+        for cf in sheet.conditional_formats:
+            boxes = [area(part) for part in cf.sqref.split()]
+            rows = [
+                r
+                for r in builtins_range(first, last + 1)
+                if any(b[0] <= r <= b[2] and b[1] <= column <= b[3] for b in boxes)
+            ]
+            if rows:
+                rules += [(rule.priority or 0, cf, rule, rows) for rule in cf.rules]
+        if not rules:
+            return {}
+        engine, _ = self._workbook._engine_snapshot()
+
+        def resolver(ref: xlrecalc.Reference) -> Any:
+            text = ref.a1 if ref.sheet is not None else self._ref(ref.a1)
+            if ref.is_cell:
+                return engine.value(text)
+            return tuple(tuple(row) for row in engine.values(text))
+
+        stopped: set[int] = set()
+        for _, cf, rule, rows in sorted(rules, key=lambda t: t[0]):
+            dxf = rule.dxf
+            if rule.type in ("colorScale",):
+                raise UnsupportedError(
+                    "filter.conditional_color",
+                    "a color filter over a color scale's colors",
+                    sheet=self._name,
+                    cells=(cf.sqref,),
+                )
+            if dxf is None or rule.type in ("dataBar", "iconSet"):
+                continue
+            try:
+                formula = xlrecalc.ConditionalFormula.from_rule(
+                    rule.type or "", rule.formulas, sqref=cf.sqref, text=rule.text,
+                    operator=rule.operator, time_period=rule.time_period, sheet=self._name,
+                    platform=self._workbook.platform,
+                )  # fmt: skip
+                cells = [address(r, column) for r in rows]
+                applies = formula.applies_many(
+                    cells, resolver=resolver, date1904=self._workbook.date1904,
+                    now=self._workbook._clock(),
+                )  # fmt: skip
+            except (ValueError, xlrecalc.UnsupportedError, xlrecalc.FormulaError) as exc:
+                raise UnsupportedError(
+                    "filter.conditional_color",
+                    f"a color filter over a conditional format xlcraft does not evaluate: {exc}",
+                    sheet=self._name,
+                    cells=(cf.sqref,),
+                ) from exc
+            fill = dxf.fill if isinstance(dxf.fill, xlio.PatternFill) else None
+            color = dxf.font.color if dxf.font is not None else None
+            for r, hit in zip(rows, applies, strict=True):
+                if not hit or r in stopped:
+                    continue
+                slot = found.setdefault(r, [_NO_CF, _NO_CF])
+                if fill is not None and slot[0] is _NO_CF:
+                    # a rule's solid fill shows its background (xlio's capture cf_ui)
+                    shade = fill.background or fill.foreground
+                    slot[0] = _filter.rgb_of(shade, theme, None, font=False)
+                if color is not None and slot[1] is _NO_CF:
+                    slot[1] = _filter.rgb_of(color, theme, None, font=True)
+                if rule.stop_if_true:
+                    stopped.add(r)
+        return {r: (v[0], v[1]) for r, v in found.items()}
+
     def set_tab_color(self, color: Color | None) -> None:
         """Set the tab's color (``"#RRGGBB"`` or a :class:`ThemeColor`); ``None`` removes it.
 
@@ -4066,6 +4453,7 @@ class Sheet:
         index_label: str | None = None,
         columns: Sequence[Any] | None = None,
         freeze_panes: tuple[int, int] | None = None,
+        autofilter: bool = False,
     ) -> None:
         """Write a data frame's cells from ``top_left``, as ``DataFrame.to_excel`` lays them out.
 
@@ -4080,7 +4468,9 @@ class Sheet:
         order. Cells the frame does not cover are left as they are. ``freeze_panes``, as
         ``to_excel`` takes it, is the last row and column frozen, counted from 1 and from A1
         whatever ``top_left`` (``(1, 1)``: row 1 and column A): :meth:`freeze_panes` at the cell
-        after them; ``(0, 0)`` freezes nothing, as pandas' writers do.
+        after them; ``(0, 0)`` freezes nothing, as pandas' writers do. ``autofilter=True`` turns
+        on a filter over the range pandas gives it (:meth:`add_autofilter`): the header row and
+        the data rows, every written column, the index included.
 
         A text is always a text, one starting with ``=`` included, as :meth:`set` stores it.
         pandas' own writers store such a text as a formula, so a frame's data can turn into
@@ -4097,7 +4487,9 @@ class Sheet:
             ValueError: The block reaches past the sheet's last cell, or a date and time has a
                 time zone (pandas refuses it too); nothing is written.
             UnsupportedError: ``frame.multi_index``: several levels of columns or index, which
-                pandas writes with merged cells: nothing is written.
+                pandas writes with merged cells: nothing is written. ``filter.table``: with
+                ``autofilter``, the range overlaps a table.
+            ValueError: With ``autofilter``, the sheet has a filter already (``filter.exists``).
         """
         frozen = _frozen(freeze_panes)
         top, left = cell_position(top_left)
@@ -4109,11 +4501,22 @@ class Sheet:
             raise ValueError(f"the frame reaches past the sheet's last cell from {top_left}")
         block = list(rows)  # converted in full first: a refused value writes nothing
         self._guard_cells(box=(top, left, top + height - 1, left + width - 1))
+        if autofilter:
+            self._guard("sheet")
+            existing, _ = self._filter_state()
+            if existing is not None:
+                raise ValueError(f"filter.exists: the sheet {self._name!r} has a filter")
         for r, line in enumerate(block):
             for c, (value, number_format) in enumerate(line):
                 self._write(top + r, left + c, value, number_format)
         if frozen is not None:
             self._xlio().freeze(*frozen)
+        if autofilter:
+            # pandas' range: the header row to one row per data row below it, whether or not
+            # a header is written (``ExcelFormatter.write``'s arithmetic)
+            data_rows = height - 1 if header else height
+            self._add_filter(top, left, top + data_rows, left + max(width, 1) - 1)
+        self._workbook._edited()
 
     def __repr__(self) -> str:
         return f"<xlcraft.Sheet {self._name!r}>"

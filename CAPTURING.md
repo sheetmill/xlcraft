@@ -781,6 +781,18 @@ total row and its first two levels of outer row labels in bold (`PivotStyleLight
 
 What xlcraft writes differently from Excel, each with its evidence:
 
+- **A cell-color filter names its color twice.** Excel's own record for a cell-color filter
+  holds the color as the fill's foreground with a white background (`windows/autofilter_match.tsv`,
+  `o_cellcolor`); Excel reading such a record back reads the background, white, as No Fill
+  (case `g_cell_red_excel`, both platforms). xlcraft writes the color in both slots, which Excel
+  reapplies to that color (case `k_cell`), so the file filters the same rows when Excel opens it.
+
+- **A filter turned off loses its name; an empty values list has an end tag.** Excel keeps the
+  hidden `_xlnm._FilterDatabase` name when Data > Filter turns a filter off
+  (`windows/autofilter_record.tsv`, `keys_off` and `om_remove`); xlio's writer removes it with
+  the filter. xlio writes a values list of blanks alone as `<filters blank="1"></filters>`, Excel
+  as `<filters blank="1"/>` (`h_trim_blank`, `o_blank`). Both are xlio's, to be matched there.
+
 - **No printer settings.** Excel writes a printer settings part and its default printer's paper
   size, orientation and resolutions with every page setup (`windows/page_setup.tsv`: A4 from the
   capture machine's printer); they describe the machine, not the workbook, and xlcraft writes

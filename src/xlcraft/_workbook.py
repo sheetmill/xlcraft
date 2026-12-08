@@ -111,6 +111,7 @@ class Workbook:
         refit_rows: bool = True,
         refit_columns: bool = True,
         fill_table_columns: bool = True,
+        now: dt.datetime | None = None,
     ) -> None:
         self.refit_rows = refit_rows
         self.refit_columns = refit_columns
@@ -124,6 +125,7 @@ class Workbook:
         """Whether the package reads its parts from the file opened, by its path."""
         self._closing = closing
         self._author = author
+        self._now = now
         self._package = package
         self._source = source
         self._platform = platform
@@ -1287,13 +1289,15 @@ class Workbook:
         index_label: str | None = None,
         columns: Sequence[Any] | None = None,
         freeze_panes: tuple[int, int] | None = None,
+        autofilter: bool = False,
     ) -> None:
         """Write a data frame to a sheet, keeping the rest of the workbook as it was.
 
         The cells are laid out as ``DataFrame.to_excel`` lays them out through
         ``ExcelWriter(mode="a", if_sheet_exists=...)`` (see :meth:`Sheet.write_dataframe`),
         from ``startrow`` and ``startcol`` (counted from 0, as pandas counts them); ``index``,
-        ``header``, ``na_rep``, ``inf_rep``, ``index_label``, ``columns`` and ``freeze_panes`` are
+        ``header``, ``na_rep``, ``inf_rep``, ``index_label``, ``columns``, ``freeze_panes`` and
+        ``autofilter`` are
         :meth:`Sheet.write_dataframe`'s, as ``to_excel`` takes them. A sheet of
         that name that does not exist is added after the last sheet, as pandas adds it, without
         becoming the active sheet. When one exists (in any case):
@@ -1341,7 +1345,11 @@ class Workbook:
             if if_sheet_exists == "replace":
                 sheet.clear(f"A1:{address(MAX_ROW, MAX_COLUMN)}", "all")
         sheet.write_dataframe(
-            frame, address(startrow + 1, startcol + 1), freeze_panes=freeze_panes, **options
+            frame,
+            address(startrow + 1, startcol + 1),
+            freeze_panes=freeze_panes,
+            autofilter=autofilter,
+            **options,
         )
 
     # Values, notices, saving -----------------------------------------------------------------
@@ -1357,6 +1365,10 @@ class Workbook:
         engine.cached_updates()
         return engine.recalculate()
 
+    def _clock(self) -> dt.datetime:
+        """The moment an edit reads: ``now=``, or the system's local time."""
+        return self._now if self._now is not None else dt.datetime.now()
+
     def _engine(self, recalculate: Recalculate) -> tuple[xlrecalc.Workbook, io.BytesIO]:
         """The formula engine over the edited package, and the package it read.
 
@@ -1370,6 +1382,7 @@ class Workbook:
             limits=self._limits,
             recalc_on_load="full" if recalculate == "full" else "excel",
             platform=self._platform,
+            now=self._now,
         )
         changed = [
             f"{_quoted(sheet.name)}!{address(row, column)}"
@@ -1679,6 +1692,7 @@ def open(  # noqa: A001 - the module's verb, as xlio.open
     refit_columns: bool = True,
     fill_table_columns: bool = True,
     author: str = "",
+    now: dt.datetime | None = None,
 ) -> Workbook:
     """Open an xlsx file to edit it.
 
@@ -1707,6 +1721,12 @@ def open(  # noqa: A001 - the module's verb, as xlio.open
             comment's person. xlcraft writes this one name in all of them, as Excel does when the
             two are the same. Never read from the system. Empty (the default): no name is
             written, and the file keeps the names it has.
+        now: The clock the edits read, a ``datetime`` in local time as Excel reads it:
+            ``TODAY`` and ``NOW`` when formulas are recomputed, and a date filter's period
+            (:class:`filters.DateDynamic`); ``None`` (the default) reads the system's clock
+            each time, as Excel does. Give one for results that do not change from day to
+            day. Times the file records (when it was saved, a reply's time) are not this
+            clock's.
 
     Raises:
         xlio.PackageError: The file is refused (not a workbook, encrypted, past the limits).
@@ -1726,6 +1746,7 @@ def open(  # noqa: A001 - the module's verb, as xlio.open
         refit_rows=refit_rows,
         refit_columns=refit_columns,
         fill_table_columns=fill_table_columns,
+        now=now,
     )
 
 
@@ -1737,6 +1758,7 @@ def new(
     refit_columns: bool = True,
     fill_table_columns: bool = True,
     author: str = "",
+    now: dt.datetime | None = None,
 ) -> Workbook:
     """A new workbook, as Excel's File > New makes it on ``platform``; save it with a path.
 
@@ -1763,4 +1785,5 @@ def new(
         refit_rows=refit_rows,
         refit_columns=refit_columns,
         fill_table_columns=fill_table_columns,
+        now=now,
     )

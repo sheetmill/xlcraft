@@ -1,0 +1,259 @@
+"""AutoFilter: the rows each criterion hides and the record written, against Excel's.
+
+Each case of capture ``autofilter_match`` (both platforms) is rebuilt as a plain list, filtered
+through xlcraft with the criterion the case's record holds, and saved: its hidden rows and its
+``<autoFilter>`` are compared with what Excel saved.
+"""
+
+from __future__ import annotations
+
+import datetime as dt
+import io
+import re
+import zipfile
+from pathlib import Path
+from typing import Any
+
+import pytest
+import xlio
+import xlio.edit
+from capture import autofilter_match as am
+
+import xlcraft
+from xlcraft import filters
+
+HERE = Path(__file__).parent / "captures"
+NOW = dt.datetime(2026, 12, 8, 12, 0)  # the day the captures' workbooks were built
+CAMEL = {
+    "equal": "equal", "notEqual": "not_equal", "greaterThan": "greater_than",
+    "greaterThanOrEqual": "greater_than_or_equal", "lessThan": "less_than",
+    "lessThanOrEqual": "less_than_or_equal",
+}  # fmt: skip
+MONTHS = ["january", "february", "march", "april", "may", "june", "july", "august",
+          "september", "october", "november", "december"]  # fmt: skip
+# the record's own form is the question, not a criterion's: Excel's object-model cell-color
+# form (fg the color, bg white), a font-only dxf, a theme or indexed color in the dxf
+RECORD_FORMS = {"g_cell_red_excel", "k_font", "h_font_red", "h_font_blue", "kt_cell_dxf_theme",
+                "kt_cell_dxf_indexed", "kt_font_dxf_theme"}  # fmt: skip
+TOP_ERROR = {"t_top3", "t_bot2", "h_top_err"}  # refused: filter.error_column (F2)
+ICONS = {"i_arrow0", "i_arrow2", "h_icon_none"}  # refused: filter.icon
+
+
+def _load(path: Path) -> dict[str, dict[str, str]]:
+    out: dict[str, dict[str, str]] = {}
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if line.startswith("#"):
+            continue
+        name, key, value = line.split("\t", 2)
+        out.setdefault(name, {})[key] = value
+    return out
+
+
+CAPTURED = {
+    "windows": _load(HERE / "windows" / "autofilter_match.tsv"),
+    "mac": _load(HERE / "autofilter_match_mac.tsv"),
+}
+
+
+def criterion(fc: dict[str, Any]) -> filters.Criterion:
+    """The criterion whose record is ``fc`` (the capture's case form)."""
+    if "values" in fc:
+        dates = [filters.DateGroup(y, m, d) for _, y, m, d in fc.get("dates", ())]
+        return filters.Values(fc["values"], blanks=bool(fc.get("blank")), dates=dates)
+    if "custom" in fc:
+        (op, value), *rest = fc["custom"]
+        op2, value2 = rest[0] if rest else (None, None)
+        return filters.Compare(
+            CAMEL[op], value, op2=CAMEL[op2] if op2 else None, value2=value2,  # type: ignore[arg-type]
+            join="and" if fc.get("and") else "or",
+        )  # fmt: skip
+    if "top10" in fc:
+        t = fc["top10"]
+        return filters.Top(t["val"], percent=t["percent"], bottom=not t["top"])
+    if "dynamic" in fc:
+        kind = fc["dynamic"]
+        if kind == "aboveAverage":
+            return filters.AboveAverage()
+        if kind == "belowAverage":
+            return filters.BelowAverage()
+        if kind[0] == "M":
+            return filters.DateDynamic(MONTHS[int(kind[1:]) - 1])  # type: ignore[arg-type]
+        snake = re.sub(r"([A-Z])", lambda m: "_" + m[1].lower(), kind).lstrip("_")
+        return filters.DateDynamic(snake)  # type: ignore[arg-type]
+    if "color" in fc:
+        c = fc["color"]
+        color = "#" + c["rgb"][2:] if c["rgb"] else None
+        return filters.CellColor(color) if c["cell"] else filters.FontColor(color)
+    if "icon" in fc:
+        return filters.Icon(fc["icon"]["set"], fc["icon"]["id"])
+    raise ValueError(fc)
+
+
+OM = {
+    "o_values_fmt": filters.Values(["1,234.50", "3.0"]),
+    "o_begins": filters.Compare("begins_with", "app"),
+    "o_eq5": filters.Compare("equal", "5"),
+    "o_gt10": filters.Compare("greater_than", "10"),
+    "o_top3": filters.Top(3),
+    "o_pct25": filters.Top(25, percent=True),
+    "o_above": filters.AboveAverage(),
+    "o_today": filters.DateDynamic("today"),
+    "o_lastmonth": filters.DateDynamic("last_month"),
+    "o_blank": filters.Compare("equal", ""),
+    "o_nonblank": filters.Compare("not_equal", ""),
+    "o_cellcolor": filters.CellColor("#FF0000"),
+    "o_fontcolor": filters.FontColor("#FF0000"),
+    "o_top_noerr": filters.Top(3),
+    "o_ne5": filters.Compare("not_equal", "5"),
+    "o_eq_date": filters.Compare("equal", "3/5/2025"),
+    "o_values_order": filters.Values(["b", "C", "a", "10", "9", "é", "e"]),
+    "o_cell_acc1": filters.CellColor("#4F81BD"),
+    "o_font_acc2": filters.FontColor("#C0504D"),
+}
+
+
+def _base(cells: Any, colc: Any = None, merges: Any = (), cf: str | None = None) -> bytes:
+    from openpyxl import Workbook
+
+    wb = Workbook()
+    am.fill_sheet(wb.active, am.cells_of(cells, NOW.date()), colc, merges, cf)
+    buffer = io.BytesIO()
+    wb.save(buffer)
+    return buffer.getvalue()
+
+
+def _filtered(
+    base: bytes, last: int, platform: str, columns: list[tuple[str, Any]], out: Path
+) -> Path:
+    right = "C" if len(columns) > 1 else "B"
+    with xlcraft.open(io.BytesIO(base), platform=platform, now=NOW) as book:
+        sheet = book.sheets[0]
+        sheet.add_autofilter(f"A1:{right}{last}")
+        for column, c in columns:
+            sheet.filter_column(column, c)
+        book.save(out)
+    return out
+
+
+def _saved(out: Path) -> dict[str, str]:
+    with zipfile.ZipFile(out) as z:
+        xml = z.read("xl/worksheets/sheet1.xml").decode()
+    found = re.search(r"<autoFilter\b[^>]*/>|<autoFilter\b.*?</autoFilter>", xml, re.S)
+    hidden = re.findall(r'<row r="(\d+)"[^>]*\bhidden="1"', xml)
+    return {"autoFilter": found[0] if found else "-", "hidden": ",".join(hidden) or "-"}
+
+
+def _record(text: str, *, as_written: bool = False) -> str:
+    """A record compared: no uid, no dxf index, numbers as numbers, an empty element closed.
+
+    ``as_written``: a record Excel reapplied keeps its values in the order the file wrote them,
+    where a criterion set in Excel sorts them (case ``o_values_order``): compared sorted.
+    """
+    text = re.sub(r' xr:uid="[^"]*"| dxfId="\d+"', "", text)
+    text = re.sub(r"<(\w+)([^<>]*)></\1>", r"<\1\2/>", text)
+    text = re.sub(r'\b(val|filterVal|maxVal)="(-?\d+(?:\.\d+)?(?:E-?\d+)?)"',
+                  lambda m: f'{m[1]}="{float(m[2])!r}"', text)  # fmt: skip
+    if as_written:
+        runs = r"(?:<filter val=\"[^\"]*\"/>)+"
+        text = re.sub(runs, lambda m: "".join(sorted(re.findall(r"<filter [^>]*/>", m[0]))), text)
+    return text
+
+
+def _needs_dxf(c: Any, monkeypatch: pytest.MonkeyPatch) -> bool:
+    """Whether the record can be compared: a color's format needs xlio's ``add_differential``
+    (not released yet); without it the rows are compared, the format given a stand-in index."""
+    colored = isinstance(c, (filters.CellColor, filters.FontColor)) and c.color is not None
+    if colored and not hasattr(xlio.edit.Styles, "add_differential"):
+        monkeypatch.setattr(xlcraft.Sheet, "_add_dxf", lambda self, dxf: 10_000)
+        return False
+    return True
+
+
+REAPPLY = [c for c in am.CASES if c["name"] not in RECORD_FORMS]
+
+
+@pytest.mark.parametrize("platform", ["windows", "mac"])
+@pytest.mark.parametrize("case", REAPPLY, ids=[c["name"] for c in REAPPLY])
+def test_reapply_cases(
+    case: dict[str, Any], platform: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    excel = CAPTURED[platform][case["name"]]
+    assert excel["status"] == "ok"
+    cells = am.cells_of(case["cells"], NOW.date())
+    base = _base(case["cells"], case.get("colc"), case.get("merges", ()), case.get("cf"))
+    columns = [("B", criterion(case["fc"]))]
+    if "fc_c" in case:
+        columns.append(("C", criterion(case["fc_c"])))
+    if case["name"] in TOP_ERROR or case["name"] in ICONS:
+        code = "filter.error_column" if case["name"] in TOP_ERROR else "filter.icon"
+        with pytest.raises(xlcraft.UnsupportedError) as raised:
+            _filtered(base, len(cells) + 1, platform, columns, tmp_path / "out.xlsx")
+        assert raised.value.code == code
+        return
+    comparable = _needs_dxf(columns[0][1], monkeypatch)
+    saved = _saved(_filtered(base, len(cells) + 1, platform, columns, tmp_path / "out.xlsx"))
+    assert saved["hidden"] == excel["hidden"]
+    if not comparable:
+        return
+    written = _record(excel["autoFilter"], as_written=True)
+    assert _record(saved["autoFilter"], as_written=True) == written
+
+
+OM_CASES = [c for c in am.OM_CASES if c[0] != "o_top3"]
+
+
+@pytest.mark.parametrize("platform", ["windows", "mac"])
+@pytest.mark.parametrize("case", OM_CASES, ids=[c[0] for c in OM_CASES])
+def test_object_model_cases(
+    case: tuple[Any, ...], platform: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    name, cells, _, script = case
+    if platform == "mac" and script is None:
+        pytest.skip("AppleScript's autofilter range takes no such criterion")
+    excel = CAPTURED[platform][name]
+    c = OM[name]
+    comparable = _needs_dxf(c, monkeypatch)
+    base = _base(cells, cf="fill" if name == "o_cellcolor" else None)
+    last = len(am.cells_of(cells, NOW.date())) + 1
+    saved = _saved(_filtered(base, last, platform, [("B", c)], tmp_path / "out.xlsx"))
+    assert saved["hidden"] == excel["hidden"]
+    if comparable:
+        assert _record(saved["autoFilter"]) == _record(excel["autoFilter"])
+
+
+def test_top_on_an_error_column_is_refused_as_windows_refuses_it(tmp_path: Path) -> None:
+    assert CAPTURED["windows"]["o_top3"]["status"] == "refused"
+    base = _base(am.TOPDATA)
+    with pytest.raises(xlcraft.UnsupportedError) as raised:
+        _filtered(base, len(am.TOPDATA) + 1, "windows", [("B", filters.Top(3))], tmp_path / "o")
+    assert raised.value.code == "filter.error_column"
+
+
+FORMS = [c for c in am.CASES if c["name"] in RECORD_FORMS]
+
+
+@pytest.mark.parametrize("platform", ["windows", "mac"])
+@pytest.mark.parametrize("case", FORMS, ids=[c["name"] for c in FORMS])
+def test_records_excel_reapplies(case: dict[str, Any], platform: str) -> None:
+    """A record in a form xlcraft does not write is evaluated as Excel reapplies it."""
+    from openpyxl import Workbook
+
+    from xlcraft import _filter
+
+    wb = Workbook()
+    cells = am.cells_of(case["cells"], NOW.date())
+    last = am.fill_sheet(wb.active, cells, None, case.get("merges", ()), case.get("cf"))
+    wb.active.auto_filter.ref = f"A1:B{last}"
+    wb.active.auto_filter.filterColumn.append(am.filter_column(1, case["fc"], wb))
+    buffer = io.BytesIO()
+    wb.save(buffer)
+    with xlcraft.open(buffer, platform=platform, now=NOW) as book:
+        sheet = book.sheets[0]
+        with xlio.open(io.BytesIO(buffer.getvalue())) as read:
+            record = read.sheet(0).autofilter
+        assert record is not None
+        ctx, _ = sheet._filter_context()
+        entries = sheet._filter_entries(2, last, 2, True)
+        kept = _filter.keeps(record.columns[0], entries, ctx)
+    hidden = ",".join(str(r + 2) for r, k in enumerate(kept) if not k) or "-"
+    assert hidden == CAPTURED[platform][case["name"]]["hidden"]

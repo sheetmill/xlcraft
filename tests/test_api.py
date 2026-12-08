@@ -13,7 +13,7 @@ def test_public_names():
             "ResolvedAlignment", "ResolvedBorder",
             "ResolvedFill", "ResolvedFont", "ResolvedFormat", "ResolvedProtection", "ResolvedSide",
             "Protection", "RefusedError", "SaveReport", "Sheet", "Side", "ThemeColor",
-            "UnsupportedError", "Workbook", "__version__", "cf", "dv", "new", "open",
+            "UnsupportedError", "Workbook", "__version__", "cf", "dv", "filters", "new", "open",
         ]
     )  # fmt: skip
     for name in xlcraft.__all__:

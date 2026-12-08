@@ -17,7 +17,7 @@ from __future__ import annotations
 
 from xlformat import BuiltinFormat
 
-from xlcraft import cf, dv
+from xlcraft import cf, dv, filters
 from xlcraft._errors import EditError, EditNoticeWarning, Notice, RefusedError, UnsupportedError
 from xlcraft._page import HeaderFooter, Margins
 from xlcraft._read import (
@@ -67,6 +67,7 @@ __all__ = [
     "__version__",
     "cf",
     "dv",
+    "filters",
     "new",
     "open",
 ]
