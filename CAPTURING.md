@@ -86,6 +86,7 @@ under `tests/captures/`.
 | `windows/enter_accept.tsv` | `enter_accept record RESULTS BASE_RESULTS` (the edit job's and the base job's folders) |
 | `windows/typing_keys.tsv`, `windows/typing_script.tsv` | `typing_jobs record RESULTS --route keys`, `record RESULTS --route script` |
 | `windows/whole_lines.tsv`, `whole_lines_mac.tsv` | `whole_lines record RESULTS`, `mac-record BUILD` |
+| `windows/freeze_panes.tsv`, `freeze_panes_mac.tsv` | `freeze_panes record RESULTS`, `mac-record BUILD` |
 | `clear_mac.tsv`, `clear_mac_base.xlsx` | `clear_accept record EXCEL BASE` (the Mac run's cleared and base workbooks) |
 | `windows/table_columns_left.tsv` | `table_columns_left extract SOURCE` (xlrecalc's `tests/captures/windows/structure_table_commands.tsv`) |
 | `entry.tsv`, `refit.tsv` | written by `entry_probe run` and `refit_probe run` themselves, from the run's readings; no saved results to record from |

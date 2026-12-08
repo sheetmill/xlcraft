@@ -1,9 +1,9 @@
 """What Excel writes when it freezes panes: ``freeze_panes``.
 
     uv run python -m capture.freeze_panes job OUT_DIR       # the Windows job's folder
-    uv run python -m capture.freeze_panes record RESULTS    # tests/captures/windows/freeze_panes.tsv
+    uv run python -m capture.freeze_panes record RESULTS    # windows/freeze_panes.tsv
     uv run python -m capture.freeze_panes mac               # Excel for Mac (AppleScript): drives it
-    uv run python -m capture.freeze_panes mac-record BUILD  # tests/captures/freeze_panes_mac.tsv
+    uv run python -m capture.freeze_panes mac-record BUILD  # freeze_panes_mac.tsv
 
 Excel is driven only by the job and the ``mac`` action. A new workbook, one sheet per case: the
 sheet scrolled and a cell selected (the job format's ``view``), then View > Freeze Panes and its
@@ -54,14 +54,15 @@ def job(stamp: str) -> dict[str, Any]:
                           "scroll_row": row, "scroll_column": column})  # fmt: skip
             keys: list[Any] = [{"key": "alt"}, {"wait": 1}, "w", {"wait": 1}, "f", {"wait": 1},
                                key, {"wait": 2}]  # fmt: skip
-            steps.append({"op": "press_keys", "id": f"{name}.{n}", "sheet": name, "keys": keys})
+            steps.append({"op": "press_keys", "id": f"{name}__{n}", "sheet": name, "keys": keys})
     steps.append({"op": "view", "sheet": names[0], "select": f"{names[0]}!B2"})
     steps.append({"op": "save_as", "name": "freeze_panes.xlsx", "format": "xlsx"})
     return {
         "schema": 1,
         "job_id": f"xlcraft-{stamp}-freeze-panes",
         "package": "xlcraft",
-        "purpose": "xlcraft freeze panes: what Excel writes for Freeze Panes, Top Row, First Column",
+        "purpose": "xlcraft freeze panes: what Excel writes for Freeze Panes and its two other "
+        "commands",
         "requires": {"edition": "Microsoft 365"},
         "workbooks": [{"steps": steps}],
     }
@@ -94,7 +95,7 @@ def record(results: Path) -> Path:
     steps = {s.get("id"): s for s in result["workbooks"][0]["steps"] if s.get("id")}
     for name, elements in views(results / "artifacts" / "freeze_panes.xlsx").items():
         status = sorted(
-            {str(s.get("status")) for k, s in steps.items() if k.startswith(name + ".")}
+            {str(s.get("status")) for k, s in steps.items() if k.startswith(name + "__")}
         )
         lines.append(f"{name}\tstatus\t{','.join(status) or 'absent'}")
         lines += [f"{name}\tview\t{e}" for e in elements]
