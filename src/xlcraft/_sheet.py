@@ -8,6 +8,7 @@ import io
 import re
 import xml.etree.ElementTree as ET
 from collections.abc import Callable, Iterable, Mapping, Sequence
+from collections.abc import Set as AbstractSet
 from dataclasses import dataclass, field
 from os import PathLike
 from typing import TYPE_CHECKING, Any, Literal
@@ -2359,6 +2360,175 @@ class Sheet:
             c in column_styles and not locked(column_styles[c]) for c in builtins_range(c1, c2 + 1)
         )
         return not (rows_unlocked or columns_unlocked)
+
+    # Outline --------------------------------------------------------------------------------
+
+    def group_rows(self, rows: Line | tuple[Line, Line]) -> None:
+        """Group rows one level deeper, as Data > Group does on whole rows.
+
+        Route: Group on the rows selected (capture ``outline``, both platforms; the object
+        model's ``Range.Group`` gives the same): each row's outline level grows by one, the
+        sheet's deepest level follows.
+
+        Raises:
+            RefusedError: ``outline.levels``: a row would pass Excel's eighth level.
+        """
+        self._group(True, row_span(rows), 1)
+
+    def ungroup_rows(self, rows: Line | tuple[Line, Line]) -> None:
+        """Ungroup rows one level, as Data > Ungroup does on whole rows.
+
+        Raises:
+            ValueError: None of the rows is grouped (Excel's ``Ungroup`` fails there).
+        """
+        self._group(True, row_span(rows), -1)
+
+    def group_columns(self, columns: Line | tuple[Line, Line]) -> None:
+        """Group columns one level deeper, as :meth:`group_rows` groups rows."""
+        self._group(False, column_span(columns), 1)
+
+    def ungroup_columns(self, columns: Line | tuple[Line, Line]) -> None:
+        """Ungroup columns one level, as :meth:`ungroup_rows` ungroups rows."""
+        self._group(False, column_span(columns), -1)
+
+    def collapse_rows(self, rows: Line | tuple[Line, Line]) -> None:
+        """Hide the detail of the group holding ``rows``, as Data > Hide Detail does.
+
+        The group is the deepest one the rows are in, as far as it runs; its rows are hidden
+        and its summary row (below it, or above as the sheet's outline settings say) is marked
+        collapsed (capture ``outline``).
+
+        Raises:
+            ValueError: The rows are in no group, nor a group's summary row.
+        """
+        self._detail(True, row_span(rows), show=False)
+
+    def expand_rows(self, rows: Line | tuple[Line, Line]) -> None:
+        """Show the detail of the group holding ``rows``, as Data > Show Detail does.
+
+        The group's rows are shown, but those of a deeper group that stays collapsed, and its
+        summary row is no longer marked collapsed.
+
+        Raises:
+            ValueError: The rows are in no group, nor a group's summary row.
+        """
+        self._detail(True, row_span(rows), show=True)
+
+    def collapse_columns(self, columns: Line | tuple[Line, Line]) -> None:
+        """Hide the detail of the group holding ``columns``, as :meth:`collapse_rows` does."""
+        self._detail(False, column_span(columns), show=False)
+
+    def expand_columns(self, columns: Line | tuple[Line, Line]) -> None:
+        """Show the detail of the group holding ``columns``, as :meth:`expand_rows` does."""
+        self._detail(False, column_span(columns), show=True)
+
+    def _outline(
+        self, rows: bool
+    ) -> tuple[dict[int, int], AbstractSet[int], AbstractSet[int], bool, AbstractSet[int]]:
+        """Lines' outline levels, collapsed and hidden lines, and summaries' side.
+
+        Also, for columns, the columns with a ``<col>`` of their own.
+        """
+        with self._workbook._pkg.workbook() as book:
+            read = book.sheet(self._name)
+            properties = read.properties
+            if rows:
+                lines = {r: (f.outline_level, f.collapsed, f.hidden) for r, f in read.rows.items()}
+                after = properties.summary_below
+                own: AbstractSet[int] = frozenset()
+            else:
+                lines = {
+                    c: (span.outline_level, span.collapsed, span.hidden)
+                    for span in read.columns
+                    for c in builtins_range(span.min, min(span.max, MAX_COLUMN) + 1)
+                }
+                after = properties.summary_right
+                own = set(lines)
+        levels = {n: v[0] for n, v in lines.items() if v[0]}
+        return (
+            levels,
+            {n for n, v in lines.items() if v[1]},
+            {n for n, v in lines.items() if v[2]},
+            after,
+            own,
+        )
+
+    def _change_lines(
+        self, rows: bool, first: int, last: int, own: AbstractSet[int], **change: Any
+    ) -> None:
+        sheet = self._xlio()
+        if rows:
+            sheet.set_rows(first, last, xlio.edit.RowChange(**change))
+            return
+        layout = self._layout()
+        default = layout.file_width(layout.dialog_width_of(None))
+        for lo, hi, has in _runs(first, last, dict.fromkeys(own)):
+            sized = xlio.edit.ColumnChange(**change)
+            if not has:  # a column without a <col> takes the sheet's default width
+                sized = dataclasses.replace(sized, width=default, custom_width=False)
+            sheet.set_columns(lo, hi, sized)
+
+    def _group(self, rows: bool, span: tuple[int, int], delta: int) -> None:
+        self._guard("sheet")
+        self._workbook._rebase()  # a line's pending change would replace, not join, this one
+        first, last = span
+        levels, _, _, _, own = self._outline(rows)
+        now = {n: levels.get(n, 0) for n in builtins_range(first, last + 1)}
+        if delta > 0 and max(now.values()) >= 7:
+            raise RefusedError(
+                "outline.levels",
+                "Excel groups at most eight levels: the lines are at the deepest already",
+                sheet=self._name,
+            )
+        if delta < 0 and not any(now.values()):
+            raise ValueError("none of the lines is grouped")
+        new = {n: max(0, v + delta) for n, v in now.items()}
+        start = first
+        for n in builtins_range(first + 1, last + 2):
+            if n > last or new[n] != new[start]:
+                self._change_lines(rows, start, n - 1, own, outline_level=new[start])
+                start = n
+        self._workbook._edited()
+
+    def _detail(self, rows: bool, span: tuple[int, int], *, show: bool) -> None:
+        self._guard("sheet")
+        self._workbook._rebase()  # a line's pending change would replace, not join, this one
+        first, last = span
+        levels, collapsed, hidden, after, own = self._outline(rows)
+        level = max((levels.get(n, 0) for n in builtins_range(first, last + 1)), default=0)
+        if level == 0:  # a summary line: the group beside it, as Hide or Show Detail takes it
+            beside = first - 1 if after else last + 1
+            level = levels.get(beside, 0)
+            first = last = beside
+        if level == 0:
+            raise ValueError("the lines are in no group, nor summarize one")
+
+        def extent(n: int, k: int) -> tuple[int, int]:
+            s, e = n, n
+            while levels.get(s - 1, 0) >= k:
+                s -= 1
+            while levels.get(e + 1, 0) >= k:
+                e += 1
+            return s, e
+
+        def summary(s: int, e: int) -> int:
+            return e + 1 if after else s - 1
+
+        s, e = extent(first, level)
+        if show:
+            for n in builtins_range(s, e + 1):
+                inner = any(
+                    summary(*extent(n, k)) in collapsed
+                    for k in builtins_range(level + 1, levels.get(n, 0) + 1)
+                )
+                if n in hidden and not inner:
+                    self._change_lines(rows, n, n, own, hidden=False)
+        else:
+            self._change_lines(rows, s, e, own, hidden=True)
+        line = summary(s, e)
+        if 1 <= line <= (MAX_ROW if rows else MAX_COLUMN):
+            self._change_lines(rows, line, line, own, collapsed=not show)
+        self._workbook._edited()
 
     def freeze_panes(self, cell: str) -> None:
         """Freeze the rows above ``cell`` and the columns left of it, as View > Freeze Panes does.

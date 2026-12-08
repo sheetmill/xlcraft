@@ -42,6 +42,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   one raises `RefusedError` (`protection.password`). `user_interface_only=True` allows
   xlcraft's own edits until the workbook is closed, as Excel's `UserInterfaceOnly` (not saved;
   capture `ui_only`, both platforms). Needs xlio's protection writers.
+- Outline: `Sheet.group_rows`, `ungroup_rows`, `group_columns`, `ungroup_columns`,
+  `collapse_rows`, `expand_rows`, `collapse_columns`, `expand_columns`, as Data > Group,
+  Ungroup, Hide Detail and Show Detail (capture `outline`, both platforms); eight levels at most
+  (`outline.levels`). Needs xlio's outline levels.
 
 ### Changed
 - **A protected sheet refuses what Excel refuses** (capture `protected_edits`, both platforms):
