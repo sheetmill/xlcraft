@@ -688,7 +688,14 @@ class Workbook:
             )  # fmt: skip
         other = None if to_sheet == sheet else to_sheet
         # tables the block holds whole are copied anew, as Excel pastes them (one paste only)
-        copies = plan.table_copies(sheet, box) if kind == "copy" and repeat == (1, 1) else {}
+        copies = plan.table_copies(sheet, box) if kind == "copy" else {}
+        if copies and repeat != (1, 1):
+            raise RefusedError(
+                "copy.table_repeated",
+                "Excel makes no such edit: a block holding a table pasted onto several of its "
+                "sizes (capture table_copy_repeat)",
+                sheet=sheet,
+            )  # fmt: skip
         if kind == "copy":
             renames = {old: new for old, (new, _, _) in copies.items()}
             edit = structure.Edit.copy_range(

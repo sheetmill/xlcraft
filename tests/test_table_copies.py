@@ -6,6 +6,7 @@ from pathlib import Path
 
 import pytest
 from capture import table_copy_names as tcn
+from capture import table_copy_repeat as tcr
 
 import xlcraft
 
@@ -58,3 +59,28 @@ def test_copied_tables_are_named_as_excel_names_them(
             book[sheet].copy_range(ref, dest)
         book.save(out)
     assert sorted(tcn.tables(out)) == sorted(_captured(platform, case))
+
+
+@pytest.mark.parametrize("case", list(tcr.CASES))
+def test_a_table_pasted_onto_several_of_its_sizes_is_refused(tmp_path: Path, case: str) -> None:
+    """Excel refuses it on both platforms (capture ``table_copy_repeat``): nothing changes."""
+    for platform in ("windows", "mac"):
+        path = CAPTURES / "windows" / "table_copy_repeat.tsv"
+        if platform == "mac":
+            path = CAPTURES / "table_copy_repeat_mac.tsv"
+        status = next(
+            line.split("\t")[2]
+            for line in path.read_text(encoding="utf-8").splitlines()
+            if line.startswith(f"{case}\tstatus\t")
+        )
+        assert status != "ok", platform
+    base = tmp_path / "base.xlsx"
+    tcr.base(base, tcr.TABLES)
+    _excel_root(base)
+    with xlcraft.open(base) as book:
+        with pytest.raises(xlcraft.RefusedError) as caught:
+            book["Data"].copy_range("A1:B3", tcr.CASES[case])
+        assert caught.value.code == "copy.table_repeated"
+        book.save(tmp_path / "out.xlsx")
+    assert tcr.tables(tmp_path / "out.xlsx") == ["Data\t1\tSales\tA1:B3"]
+    assert tcr.cells(tmp_path / "out.xlsx") == tcr.cells(base)

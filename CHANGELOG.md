@@ -10,8 +10,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - `copy_range` copies a table the block holds whole, as Excel pastes it: a new table named as
   Excel names the copy (capture `table_copy_names`, both platforms: `Sales` to `Sales3`), formulas
-  copied with it naming the copy. A repeated paste of a block holding a table is still refused
-  (`copy.table`). Needs xlio's `Sheet.copy_table` and xlrecalc's `Edit.copy_range(tables=)`.
+  copied with it naming the copy. A block holding a table pasted onto several of its sizes is
+  refused as Excel refuses it (`RefusedError("copy.table_repeated")`, capture
+  `table_copy_repeat`, both platforms). Needs xlio's `Sheet.copy_table` and xlrecalc's `Edit.copy_range(tables=)`.
 - `apply_style` on whole columns and rows, as Excel styles `EntireColumn` and `EntireRow`
   (capture `style_lines`, both platforms): the line's own format and every cell it holds; a
   styled column makes a cell where it crosses a formatted row, a styled row makes none; Normal on

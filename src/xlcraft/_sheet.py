@@ -3897,13 +3897,11 @@ class Sheet:
         Raises:
             KeyError: No such destination sheet.
             RefusedError: Excel refuses it: ``range.merged`` (onto part of a merge),
-                ``range.legacy_array`` (onto part of an array formula), ``range.pivot_table``
-                (onto a pivot table's cells; over a whole one Excel pastes, and the table
-                goes, which xlcraft does not make), ``range.off_grid`` (past
-                the last row or column).
+                ``range.legacy_array`` (onto part of an array formula), ``range.off_grid`` (past
+                the last row or column), ``copy.table_repeated`` (a block holding a table pasted
+                onto several of its sizes: capture ``table_copy_repeat``, both platforms).
             UnsupportedError: The paste makes a part xlcraft does not write yet: nothing is
-                changed. ``copy.table`` (a repeated paste of a block holding a table),
-                ``copy.table_growth`` (a paste beside a table, which Excel grows),
+                changed. ``copy.table_growth`` (a paste beside a table, which Excel grows),
                 ``copy.threaded_comments`` (a thread pasted onto its own block),
                 ``copy.hyperlink``, ``copy.drawing`` (a chart, or an object related to anything
                 but a picture), ``copy.conditional_format``.
