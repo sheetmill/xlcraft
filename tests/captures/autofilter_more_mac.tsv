@@ -1,0 +1,15 @@
+# capture/autofilter_more.py mac; Excel for Mac 16.115 (16.115.26110837), AppleScript's apply filter and show all data; 0 steps failed
+k_white_both	status	ok
+k_white_both	autoFilter	<autoFilter ref="A1:B6"><filterColumn colId="1"><colorFilter dxfId="1"/></filterColumn></autoFilter>
+k_white_both	dxf	<dxf><fill><patternFill patternType="solid"><fgColor rgb="FFFFFFFF"/><bgColor rgb="FFFFFFFF"/></patternFill></fill></dxf>
+k_white_both	hidden	2,3,5,6
+k_red_fg_only	status	ok
+k_red_fg_only	autoFilter	<autoFilter ref="A1:B6"><filterColumn colId="1"><colorFilter dxfId="0"/></filterColumn></autoFilter>
+k_red_fg_only	dxf	<dxf><fill><patternFill patternType="solid"><fgColor rgb="FFFF0000"/></patternFill></fill></dxf>
+k_red_fg_only	hidden	3,4,5,6
+v_dates_mixed	status	ok
+v_dates_mixed	autoFilter	<autoFilter ref="A1:B10"><filterColumn colId="1"><filters><dateGroupItem year="2026" dateTimeGrouping="year"/><dateGroupItem year="2025" month="3" dateTimeGrouping="month"/><dateGroupItem year="2025" month="4" day="1" dateTimeGrouping="day"/><dateGroupItem year="2024" dateTimeGrouping="year"/><dateGroupItem year="2024" month="3" dateTimeGrouping="month"/></filters></filterColumn></autoFilter>
+v_dates_mixed	hidden	6,7,10
+clear	status	ok
+clear	autoFilter	<autoFilter ref="A1:B9"/>
+clear	hidden	12

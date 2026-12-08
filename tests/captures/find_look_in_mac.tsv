@@ -1,0 +1,35 @@
+# capture/find_look_in.py mac; Excel for Mac 16.115 (16.115.26110837), AppleScript's find and find next
+search	press	found
+comma_values	1	A2
+comma_values	2	A7
+comma_values	3	A9
+comma_values	4	A2
+comma_formulas	1	A7
+comma_formulas	2	A9
+comma_formulas	3	A7
+2468_values	1	A3
+2468_values	2	A3
+2468_formulas	1	error 44:251: execution error: Microsoft Excel got an error: Parameter error. (-50)
+
+a2_formulas	1	A3
+a2_formulas	2	A3
+a2_values	1	error 44:247: execution error: Microsoft Excel got an error: Parameter error. (-50)
+
+date_values	1	error 44:252: execution error: Microsoft Excel got an error: Parameter error. (-50)
+
+date_formulas	1	error 44:254: execution error: Microsoft Excel got an error: Parameter error. (-50)
+
+find_notes	1	A6
+find_notes	2	A6
+find_values	1	error 44:249: execution error: Microsoft Excel got an error: Parameter error. (-50)
+
+1234_values	1	A8
+1234_values	2	A8
+1234_formulas	1	A2
+1234_formulas	2	A8
+1234_formulas	3	A2
+abc_values	1	A4
+abc_values	2	A9
+abc_values	3	A4
+abc_notes	1	error 44:250: execution error: Microsoft Excel got an error: Parameter error. (-50)
+

@@ -1,0 +1,27 @@
+# capture/autofilter_more.py job xlcraft-20261208-090640-autofilter-more (manifest_sha256 945a0c908b3557865e5faf62b6492b996cc4164204d1d2a1fca0fdd13e8ebd52); Excel 16.0.20527.20196
+k_white_both	status	ok
+k_white_both	autoFilter	<autoFilter ref="A1:B6"><filterColumn colId="1"><colorFilter dxfId="1"/></filterColumn></autoFilter>
+k_white_both	dxf	<dxf><fill><patternFill patternType="solid"><fgColor rgb="FFFFFFFF"/><bgColor rgb="FFFFFFFF"/></patternFill></fill></dxf>
+k_white_both	hidden	2,3,5,6
+k_red_fg_only	status	ok
+k_red_fg_only	autoFilter	<autoFilter ref="A1:B6"><filterColumn colId="1"><colorFilter dxfId="0"/></filterColumn></autoFilter>
+k_red_fg_only	dxf	<dxf><fill><patternFill patternType="solid"><fgColor rgb="FFFF0000"/></patternFill></fill></dxf>
+k_red_fg_only	hidden	3,4,5,6
+v_dates_mixed	status	ok
+v_dates_mixed	autoFilter	<autoFilter ref="A1:B10"><filterColumn colId="1"><filters><dateGroupItem year="2026" dateTimeGrouping="year"/><dateGroupItem year="2025" month="3" dateTimeGrouping="month"/><dateGroupItem year="2025" month="4" day="1" dateTimeGrouping="day"/><dateGroupItem year="2024" dateTimeGrouping="year"/><dateGroupItem year="2024" month="3" dateTimeGrouping="month"/></filters></filterColumn></autoFilter>
+v_dates_mixed	hidden	6,7,10
+o_white	status	ok
+o_white	autoFilter	<autoFilter ref="A1:B6"><filterColumn colId="1"><colorFilter dxfId="2"/></filterColumn></autoFilter>
+o_white	dxf	<dxf><fill><patternFill patternType="solid"><fgColor rgb="FFFFFFFF"/><bgColor rgb="FFFFFFFF"/></patternFill></fill></dxf>
+o_white	hidden	2,3,5,6
+o_nofill	status	ok
+o_nofill	autoFilter	<autoFilter ref="A1:B6"><filterColumn colId="1"><colorFilter dxfId="1"/></filterColumn></autoFilter>
+o_nofill	dxf	<dxf><fill><patternFill patternType="none"><fgColor indexed="64"/><bgColor indexed="65"/></patternFill></fill></dxf>
+o_nofill	hidden	2,4,5
+o_autofont	status	ok
+o_autofont	autoFilter	<autoFilter ref="A1:B9"><filterColumn colId="1"><colorFilter dxfId="0" cellColor="0"/></filterColumn></autoFilter>
+o_autofont	dxf	<dxf><fill><patternFill patternType="solid"><fgColor auto="1"/><bgColor indexed="65"/></patternFill></fill></dxf>
+o_autofont	hidden	2,3,5,6,7
+clear	status	ok
+clear	autoFilter	<autoFilter ref="A1:B9"/>
+clear	hidden	12

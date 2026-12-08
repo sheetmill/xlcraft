@@ -1,0 +1,156 @@
+{
+ "schema": 1,
+ "job_id": "xlcraft-20261208-090640-autofilter-more",
+ "package": "xlcraft",
+ "purpose": "xlcraft autofilter: Data > Clear, white and partial color formats, date groups' order (built 2026-12-08)",
+ "requires": {
+  "edition": "Microsoft 365"
+ },
+ "workbooks": [
+  {
+   "file": "af_more.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "id": "reapply_more",
+     "sheet": "k_white_both",
+     "select": "A1",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.3
+      },
+      {
+       "chord": [
+        "ctrl",
+        "page_down"
+       ]
+      },
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.3
+      },
+      {
+       "chord": [
+        "ctrl",
+        "page_down"
+       ]
+      },
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.3
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "af_more.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "af_om.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "autofilter",
+     "id": "o_white",
+     "range": "'o_white'!A1:B6",
+     "field": 2,
+     "operator": "cell_color",
+     "color": 16777215
+    },
+    {
+     "op": "autofilter",
+     "id": "o_nofill",
+     "range": "'o_nofill'!A1:B6",
+     "field": 2,
+     "operator": "no_fill"
+    },
+    {
+     "op": "autofilter",
+     "id": "o_autofont",
+     "range": "'o_autofont'!A1:B9",
+     "field": 2,
+     "operator": "automatic_font_color"
+    },
+    {
+     "op": "save_as",
+     "name": "af_om.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "af_clear.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "id": "clear",
+     "sheet": "clear",
+     "select": "A1",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "A",
+      {
+       "wait": 1
+      },
+      "C",
+      {
+       "wait": 1
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "af_clear.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  }
+ ]
+}

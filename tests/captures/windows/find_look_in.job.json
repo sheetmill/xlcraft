@@ -1,0 +1,1620 @@
+{
+ "schema": 1,
+ "job_id": "xlcraft-20261208-090640-find-look-in",
+ "package": "xlcraft",
+ "purpose": "xlcraft find: the cells Find Next reaches looking in formulas, values, notes",
+ "requires": {
+  "edition": "Microsoft 365"
+ },
+ "limits": {
+  "job_seconds": 1800,
+  "step_seconds": 120
+ },
+ "workbooks": [
+  {
+   "file": "find_01.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "id": "comma_values__1",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "f"
+       ]
+      },
+      {
+       "wait": 1.5
+      },
+      {
+       "chord": [
+        "alt",
+        "t"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "alt",
+        "l"
+       ]
+      },
+      "v",
+      {
+       "wait": 0.5
+      },
+      {
+       "chord": [
+        "alt",
+        "n"
+       ]
+      },
+      ",",
+      {
+       "wait": 0.5
+      },
+      {
+       "chord": [
+        "alt",
+        "f"
+       ]
+      },
+      {
+       "wait": 1.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "sheet": "Find",
+     "select": "A1"
+    },
+    {
+     "op": "press_keys",
+     "id": "comma_values__2",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "f"
+       ]
+      },
+      {
+       "wait": 1.5
+      },
+      {
+       "chord": [
+        "alt",
+        "l"
+       ]
+      },
+      "v",
+      {
+       "wait": 0.5
+      },
+      {
+       "chord": [
+        "alt",
+        "n"
+       ]
+      },
+      ",",
+      {
+       "wait": 0.5
+      },
+      {
+       "chord": [
+        "alt",
+        "f"
+       ]
+      },
+      {
+       "wait": 1.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 1
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "comma_values__3",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "f"
+       ]
+      },
+      {
+       "wait": 1.5
+      },
+      {
+       "chord": [
+        "alt",
+        "l"
+       ]
+      },
+      "v",
+      {
+       "wait": 0.5
+      },
+      {
+       "chord": [
+        "alt",
+        "n"
+       ]
+      },
+      ",",
+      {
+       "wait": 0.5
+      },
+      {
+       "chord": [
+        "alt",
+        "f"
+       ]
+      },
+      {
+       "wait": 1.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 1
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "comma_values__4",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "f"
+       ]
+      },
+      {
+       "wait": 1.5
+      },
+      {
+       "chord": [
+        "alt",
+        "l"
+       ]
+      },
+      "v",
+      {
+       "wait": 0.5
+      },
+      {
+       "chord": [
+        "alt",
+        "n"
+       ]
+      },
+      ",",
+      {
+       "wait": 0.5
+      },
+      {
+       "chord": [
+        "alt",
+        "f"
+       ]
+      },
+      {
+       "wait": 1.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 1
+      }
+     ]
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "find_02.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "id": "comma_formulas__1",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "f"
+       ]
+      },
+      {
+       "wait": 1.5
+      },
+      {
+       "chord": [
+        "alt",
+        "l"
+       ]
+      },
+      "f",
+      {
+       "wait": 0.5
+      },
+      {
+       "chord": [
+        "alt",
+        "n"
+       ]
+      },
+      ",",
+      {
+       "wait": 0.5
+      },
+      {
+       "chord": [
+        "alt",
+        "f"
+       ]
+      },
+      {
+       "wait": 1.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "sheet": "Find",
+     "select": "A1"
+    },
+    {
+     "op": "press_keys",
+     "id": "comma_formulas__2",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "f"
+       ]
+      },
+      {
+       "wait": 1.5
+      },
+      {
+       "chord": [
+        "alt",
+        "l"
+       ]
+      },
+      "f",
+      {
+       "wait": 0.5
+      },
+      {
+       "chord": [
+        "alt",
+        "n"
+       ]
+      },
+      ",",
+      {
+       "wait": 0.5
+      },
+      {
+       "chord": [
+        "alt",
+        "f"
+       ]
+      },
+      {
+       "wait": 1.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 1
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "comma_formulas__3",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "f"
+       ]
+      },
+      {
+       "wait": 1.5
+      },
+      {
+       "chord": [
+        "alt",
+        "l"
+       ]
+      },
+      "f",
+      {
+       "wait": 0.5
+      },
+      {
+       "chord": [
+        "alt",
+        "n"
+       ]
+      },
+      ",",
+      {
+       "wait": 0.5
+      },
+      {
+       "chord": [
+        "alt",
+        "f"
+       ]
+      },
+      {
+       "wait": 1.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 1
+      }
+     ]
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "find_03.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "id": "2468_values__1",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "f"
+       ]
+      },
+      {
+       "wait": 1.5
+      },
+      {
+       "chord": [
+        "alt",
+        "l"
+       ]
+      },
+      "v",
+      {
+       "wait": 0.5
+      },
+      {
+       "chord": [
+        "alt",
+        "n"
+       ]
+      },
+      "2468",
+      {
+       "wait": 0.5
+      },
+      {
+       "chord": [
+        "alt",
+        "f"
+       ]
+      },
+      {
+       "wait": 1.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "sheet": "Find",
+     "select": "A1"
+    },
+    {
+     "op": "press_keys",
+     "id": "2468_values__2",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "f"
+       ]
+      },
+      {
+       "wait": 1.5
+      },
+      {
+       "chord": [
+        "alt",
+        "l"
+       ]
+      },
+      "v",
+      {
+       "wait": 0.5
+      },
+      {
+       "chord": [
+        "alt",
+        "n"
+       ]
+      },
+      "2468",
+      {
+       "wait": 0.5
+      },
+      {
+       "chord": [
+        "alt",
+        "f"
+       ]
+      },
+      {
+       "wait": 1.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 1
+      }
+     ]
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "find_04.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "id": "2468_formulas__1",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "f"
+       ]
+      },
+      {
+       "wait": 1.5
+      },
+      {
+       "chord": [
+        "alt",
+        "l"
+       ]
+      },
+      "f",
+      {
+       "wait": 0.5
+      },
+      {
+       "chord": [
+        "alt",
+        "n"
+       ]
+      },
+      "2468",
+      {
+       "wait": 0.5
+      },
+      {
+       "chord": [
+        "alt",
+        "f"
+       ]
+      },
+      {
+       "wait": 1.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "sheet": "Find",
+     "select": "A1"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "find_05.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "id": "a2_formulas__1",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "f"
+       ]
+      },
+      {
+       "wait": 1.5
+      },
+      {
+       "chord": [
+        "alt",
+        "l"
+       ]
+      },
+      "f",
+      {
+       "wait": 0.5
+      },
+      {
+       "chord": [
+        "alt",
+        "n"
+       ]
+      },
+      "A2",
+      {
+       "wait": 0.5
+      },
+      {
+       "chord": [
+        "alt",
+        "f"
+       ]
+      },
+      {
+       "wait": 1.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "sheet": "Find",
+     "select": "A1"
+    },
+    {
+     "op": "press_keys",
+     "id": "a2_formulas__2",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "f"
+       ]
+      },
+      {
+       "wait": 1.5
+      },
+      {
+       "chord": [
+        "alt",
+        "l"
+       ]
+      },
+      "f",
+      {
+       "wait": 0.5
+      },
+      {
+       "chord": [
+        "alt",
+        "n"
+       ]
+      },
+      "A2",
+      {
+       "wait": 0.5
+      },
+      {
+       "chord": [
+        "alt",
+        "f"
+       ]
+      },
+      {
+       "wait": 1.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 1
+      }
+     ]
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "find_06.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "id": "a2_values__1",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "f"
+       ]
+      },
+      {
+       "wait": 1.5
+      },
+      {
+       "chord": [
+        "alt",
+        "l"
+       ]
+      },
+      "v",
+      {
+       "wait": 0.5
+      },
+      {
+       "chord": [
+        "alt",
+        "n"
+       ]
+      },
+      "A2",
+      {
+       "wait": 0.5
+      },
+      {
+       "chord": [
+        "alt",
+        "f"
+       ]
+      },
+      {
+       "wait": 1.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "sheet": "Find",
+     "select": "A1"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "find_07.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "id": "date_values__1",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "f"
+       ]
+      },
+      {
+       "wait": 1.5
+      },
+      {
+       "chord": [
+        "alt",
+        "l"
+       ]
+      },
+      "v",
+      {
+       "wait": 0.5
+      },
+      {
+       "chord": [
+        "alt",
+        "n"
+       ]
+      },
+      "2025-03",
+      {
+       "wait": 0.5
+      },
+      {
+       "chord": [
+        "alt",
+        "f"
+       ]
+      },
+      {
+       "wait": 1.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "sheet": "Find",
+     "select": "A1"
+    },
+    {
+     "op": "press_keys",
+     "id": "date_values__2",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "f"
+       ]
+      },
+      {
+       "wait": 1.5
+      },
+      {
+       "chord": [
+        "alt",
+        "l"
+       ]
+      },
+      "v",
+      {
+       "wait": 0.5
+      },
+      {
+       "chord": [
+        "alt",
+        "n"
+       ]
+      },
+      "2025-03",
+      {
+       "wait": 0.5
+      },
+      {
+       "chord": [
+        "alt",
+        "f"
+       ]
+      },
+      {
+       "wait": 1.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 1
+      }
+     ]
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "find_08.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "id": "date_formulas__1",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "f"
+       ]
+      },
+      {
+       "wait": 1.5
+      },
+      {
+       "chord": [
+        "alt",
+        "l"
+       ]
+      },
+      "f",
+      {
+       "wait": 0.5
+      },
+      {
+       "chord": [
+        "alt",
+        "n"
+       ]
+      },
+      "2025-03",
+      {
+       "wait": 0.5
+      },
+      {
+       "chord": [
+        "alt",
+        "f"
+       ]
+      },
+      {
+       "wait": 1.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "sheet": "Find",
+     "select": "A1"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "find_09.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "id": "find_notes__1",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "f"
+       ]
+      },
+      {
+       "wait": 1.5
+      },
+      {
+       "chord": [
+        "alt",
+        "l"
+       ]
+      },
+      "n",
+      {
+       "wait": 0.5
+      },
+      {
+       "chord": [
+        "alt",
+        "n"
+       ]
+      },
+      "find",
+      {
+       "wait": 0.5
+      },
+      {
+       "chord": [
+        "alt",
+        "f"
+       ]
+      },
+      {
+       "wait": 1.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "sheet": "Find",
+     "select": "A1"
+    },
+    {
+     "op": "press_keys",
+     "id": "find_notes__2",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "f"
+       ]
+      },
+      {
+       "wait": 1.5
+      },
+      {
+       "chord": [
+        "alt",
+        "l"
+       ]
+      },
+      "n",
+      {
+       "wait": 0.5
+      },
+      {
+       "chord": [
+        "alt",
+        "n"
+       ]
+      },
+      "find",
+      {
+       "wait": 0.5
+      },
+      {
+       "chord": [
+        "alt",
+        "f"
+       ]
+      },
+      {
+       "wait": 1.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 1
+      }
+     ]
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "find_10.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "id": "find_values__1",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "f"
+       ]
+      },
+      {
+       "wait": 1.5
+      },
+      {
+       "chord": [
+        "alt",
+        "l"
+       ]
+      },
+      "v",
+      {
+       "wait": 0.5
+      },
+      {
+       "chord": [
+        "alt",
+        "n"
+       ]
+      },
+      "find",
+      {
+       "wait": 0.5
+      },
+      {
+       "chord": [
+        "alt",
+        "f"
+       ]
+      },
+      {
+       "wait": 1.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "sheet": "Find",
+     "select": "A1"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "find_11.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "id": "1234_values__1",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "f"
+       ]
+      },
+      {
+       "wait": 1.5
+      },
+      {
+       "chord": [
+        "alt",
+        "l"
+       ]
+      },
+      "v",
+      {
+       "wait": 0.5
+      },
+      {
+       "chord": [
+        "alt",
+        "n"
+       ]
+      },
+      "1234",
+      {
+       "wait": 0.5
+      },
+      {
+       "chord": [
+        "alt",
+        "f"
+       ]
+      },
+      {
+       "wait": 1.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "sheet": "Find",
+     "select": "A1"
+    },
+    {
+     "op": "press_keys",
+     "id": "1234_values__2",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "f"
+       ]
+      },
+      {
+       "wait": 1.5
+      },
+      {
+       "chord": [
+        "alt",
+        "l"
+       ]
+      },
+      "v",
+      {
+       "wait": 0.5
+      },
+      {
+       "chord": [
+        "alt",
+        "n"
+       ]
+      },
+      "1234",
+      {
+       "wait": 0.5
+      },
+      {
+       "chord": [
+        "alt",
+        "f"
+       ]
+      },
+      {
+       "wait": 1.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 1
+      }
+     ]
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "find_12.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "id": "1234_formulas__1",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "f"
+       ]
+      },
+      {
+       "wait": 1.5
+      },
+      {
+       "chord": [
+        "alt",
+        "l"
+       ]
+      },
+      "f",
+      {
+       "wait": 0.5
+      },
+      {
+       "chord": [
+        "alt",
+        "n"
+       ]
+      },
+      "1234",
+      {
+       "wait": 0.5
+      },
+      {
+       "chord": [
+        "alt",
+        "f"
+       ]
+      },
+      {
+       "wait": 1.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "sheet": "Find",
+     "select": "A1"
+    },
+    {
+     "op": "press_keys",
+     "id": "1234_formulas__2",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "f"
+       ]
+      },
+      {
+       "wait": 1.5
+      },
+      {
+       "chord": [
+        "alt",
+        "l"
+       ]
+      },
+      "f",
+      {
+       "wait": 0.5
+      },
+      {
+       "chord": [
+        "alt",
+        "n"
+       ]
+      },
+      "1234",
+      {
+       "wait": 0.5
+      },
+      {
+       "chord": [
+        "alt",
+        "f"
+       ]
+      },
+      {
+       "wait": 1.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 1
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "1234_formulas__3",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "f"
+       ]
+      },
+      {
+       "wait": 1.5
+      },
+      {
+       "chord": [
+        "alt",
+        "l"
+       ]
+      },
+      "f",
+      {
+       "wait": 0.5
+      },
+      {
+       "chord": [
+        "alt",
+        "n"
+       ]
+      },
+      "1234",
+      {
+       "wait": 0.5
+      },
+      {
+       "chord": [
+        "alt",
+        "f"
+       ]
+      },
+      {
+       "wait": 1.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 1
+      }
+     ]
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "find_13.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "id": "abc_values__1",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "f"
+       ]
+      },
+      {
+       "wait": 1.5
+      },
+      {
+       "chord": [
+        "alt",
+        "l"
+       ]
+      },
+      "v",
+      {
+       "wait": 0.5
+      },
+      {
+       "chord": [
+        "alt",
+        "n"
+       ]
+      },
+      "abc",
+      {
+       "wait": 0.5
+      },
+      {
+       "chord": [
+        "alt",
+        "f"
+       ]
+      },
+      {
+       "wait": 1.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "sheet": "Find",
+     "select": "A1"
+    },
+    {
+     "op": "press_keys",
+     "id": "abc_values__2",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "f"
+       ]
+      },
+      {
+       "wait": 1.5
+      },
+      {
+       "chord": [
+        "alt",
+        "l"
+       ]
+      },
+      "v",
+      {
+       "wait": 0.5
+      },
+      {
+       "chord": [
+        "alt",
+        "n"
+       ]
+      },
+      "abc",
+      {
+       "wait": 0.5
+      },
+      {
+       "chord": [
+        "alt",
+        "f"
+       ]
+      },
+      {
+       "wait": 1.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 1
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "abc_values__3",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "f"
+       ]
+      },
+      {
+       "wait": 1.5
+      },
+      {
+       "chord": [
+        "alt",
+        "l"
+       ]
+      },
+      "v",
+      {
+       "wait": 0.5
+      },
+      {
+       "chord": [
+        "alt",
+        "n"
+       ]
+      },
+      "abc",
+      {
+       "wait": 0.5
+      },
+      {
+       "chord": [
+        "alt",
+        "f"
+       ]
+      },
+      {
+       "wait": 1.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 1
+      }
+     ]
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "find_14.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "id": "abc_notes__1",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "f"
+       ]
+      },
+      {
+       "wait": 1.5
+      },
+      {
+       "chord": [
+        "alt",
+        "l"
+       ]
+      },
+      "n",
+      {
+       "wait": 0.5
+      },
+      {
+       "chord": [
+        "alt",
+        "n"
+       ]
+      },
+      "abc",
+      {
+       "wait": 0.5
+      },
+      {
+       "chord": [
+        "alt",
+        "f"
+       ]
+      },
+      {
+       "wait": 1.5
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "sheet": "Find",
+     "select": "A1"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  }
+ ]
+}
