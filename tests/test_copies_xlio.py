@@ -42,9 +42,12 @@ def _records(data: bytes) -> Records:
 
 
 def _as_excel_saves(path: Path) -> bytes:
-    """The base with its totals row's formula as Excel saves it, ``SUBTOTAL(109,Sales[Qty])``
-    (XlsxWriter writes ``[Qty]``, which xlrecalc's loader does not read twice on one sheet yet:
-    :func:`test_a_bare_totals_reference_copied_on_its_sheet`)."""
+    """The base with its totals row's formula as Excel saves it, ``SUBTOTAL(109,Sales[Qty])``.
+
+    XlsxWriter writes ``[Qty]``; Excel's recordings hold the form it saves again, so the copies
+    are compared from that (the bare form, copied:
+    :func:`test_a_bare_totals_reference_copied_on_its_sheet`).
+    """
     out = io.BytesIO()
     with zipfile.ZipFile(path) as src, zipfile.ZipFile(out, "w") as dst:
         for info in src.infolist():
@@ -281,7 +284,6 @@ def test_a_copy_over_a_note_writes_it_over(tmp_path):
     assert [n[2] for n in notes] == ["a note", "a note"]
 
 
-@pytest.mark.xfail(strict=True, reason="xlrecalc's loader: one bare [Qty] per sheet (reported)")
 def test_a_bare_totals_reference_copied_on_its_sheet(tmp_path):
     """A table whose totals row reads ``[Qty]`` (XlsxWriter's form), copied on its sheet."""
     path = tmp_path / "base.xlsx"
