@@ -1,0 +1,123 @@
+# capture/replace_more.py job xlcraft-20261208-083141-replace-more (manifest_sha256 1cabb95acbe486fd3c012af1f70b1bcf5ee925ac888cffcbf87b44b02a6949c8); Excel 16.0.20527.20196
+case	cell	type	formula	value	number_format	quote_prefix
+greedy	status	ok 1	-	-	-	-
+greedy	A1	s	-	ZYb	0	0
+greedy	A2	s	-	Law Low	0	0
+greedy	A3	s	-	2*3	0	0
+greedy	A4	n	-	1234	3	0
+greedy	A5	n	-	45721	14	0
+greedy	A6	b	-	1	0	0
+greedy	A7	s	-	x12	0	1
+greedy	A8	s	-	Low	0	0
+greedy	A9	s	-	x12	0	0
+greedy	A10	n	A4+2	1236	0	0
+question	status	ok 2	-	-	-	-
+question	A1	s	-	aXbYb	0	0
+question	A2	s	-	Q Q	0	0
+question	A3	s	-	2*3	0	0
+question	A4	n	-	1234	3	0
+question	A5	n	-	45721	14	0
+question	A6	b	-	1	0	0
+question	A7	s	-	x12	0	1
+question	A8	s	-	Q	0	0
+question	A9	s	-	x12	0	0
+question	A10	n	A4+2	1236	0	0
+tilde	status	ok 1	-	-	-	-
+tilde	A1	s	-	aXbYb	0	0
+tilde	A2	s	-	Law Low	0	0
+tilde	A3	s	-	2+3	0	0
+tilde	A4	n	-	1234	3	0
+tilde	A5	n	-	45721	14	0
+tilde	A6	b	-	1	0	0
+tilde	A7	s	-	x12	0	1
+tilde	A8	s	-	Low	0	0
+tilde	A9	s	-	x12	0	0
+tilde	A10	n	A4+2	1236	0	0
+comma	status	ok 0	-	-	-	-
+comma	A1	s	-	aXbYb	0	0
+comma	A2	s	-	Law Low	0	0
+comma	A3	s	-	2*3	0	0
+comma	A4	n	-	1234	3	0
+comma	A5	n	-	45721	14	0
+comma	A6	b	-	1	0	0
+comma	A7	s	-	x12	0	1
+comma	A8	s	-	Low	0	0
+comma	A9	s	-	x12	0	0
+comma	A10	n	A4+2	1236	0	0
+digits	status	ok 1	-	-	-	-
+digits	A1	s	-	aXbYb	0	0
+digits	A2	s	-	Law Low	0	0
+digits	A3	s	-	2*3	0	0
+digits	A4	n	-	1994	3	0
+digits	A5	n	-	45721	14	0
+digits	A6	b	-	1	0	0
+digits	A7	s	-	x12	0	1
+digits	A8	s	-	Low	0	0
+digits	A9	s	-	x12	0	0
+digits	A10	n	A4+2	1996	0	0
+serial	status	ok 0	-	-	-	-
+serial	A1	s	-	aXbYb	0	0
+serial	A2	s	-	Law Low	0	0
+serial	A3	s	-	2*3	0	0
+serial	A4	n	-	1234	3	0
+serial	A5	n	-	45721	14	0
+serial	A6	b	-	1	0	0
+serial	A7	s	-	x12	0	1
+serial	A8	s	-	Low	0	0
+serial	A9	s	-	x12	0	0
+serial	A10	n	A4+2	1236	0	0
+date_text	status	ok 1	-	-	-	-
+date_text	A1	s	-	aXbYb	0	0
+date_text	A2	s	-	Law Low	0	0
+date_text	A3	s	-	2*3	0	0
+date_text	A4	n	-	1234	3	0
+date_text	A5	n	-	45752	14	0
+date_text	A6	b	-	1	0	0
+date_text	A7	s	-	x12	0	1
+date_text	A8	s	-	Low	0	0
+date_text	A9	s	-	x12	0	0
+date_text	A10	n	A4+2	1236	0	0
+boolean	status	ok 1	-	-	-	-
+boolean	A1	s	-	aXbYb	0	0
+boolean	A2	s	-	Law Low	0	0
+boolean	A3	s	-	2*3	0	0
+boolean	A4	n	-	1234	3	0
+boolean	A5	n	-	45721	14	0
+boolean	A6	b	-	0	0	0
+boolean	A7	s	-	x12	0	1
+boolean	A8	s	-	Low	0	0
+boolean	A9	s	-	x12	0	0
+boolean	A10	n	A4+2	1236	0	0
+prefix	status	ok 3	-	-	-	-
+prefix	A1	s	-	abYb	0	0
+prefix	A2	s	-	Law Low	0	0
+prefix	A3	s	-	2*3	0	0
+prefix	A4	n	-	1234	3	0
+prefix	A5	n	-	45721	14	0
+prefix	A6	b	-	1	0	0
+prefix	A7	s	-	12	0	1
+prefix	A8	s	-	Low	0	0
+prefix	A9	n	-	12	0	0
+prefix	A10	n	A4+2	1236	0	0
+emptied	status	ok 1	-	-	-	-
+emptied	A1	s	-	aXbYb	0	0
+emptied	A2	s	-	Law Low	0	0
+emptied	A3	s	-	2*3	0	0
+emptied	A4	n	-	1234	3	0
+emptied	A5	n	-	45721	14	0
+emptied	A6	b	-	1	0	0
+emptied	A7	s	-	x12	0	1
+emptied	A8	-	-	-	-	-
+emptied	A9	s	-	x12	0	0
+emptied	A10	n	A4+2	1236	0	0
+reference	status	ok 1	-	-	-	-
+reference	A1	s	-	aXbYb	0	0
+reference	A2	s	-	Law Low	0	0
+reference	A3	s	-	2*3	0	0
+reference	A4	n	-	1234	3	0
+reference	A5	n	-	45721	14	0
+reference	A6	b	-	1	0	0
+reference	A7	s	-	x12	0	1
+reference	A8	s	-	Low	0	0
+reference	A9	s	-	x12	0	0
+reference	A10	e	A9+2	#VALUE!	0	0

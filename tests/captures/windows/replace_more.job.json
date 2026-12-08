@@ -1,0 +1,127 @@
+{
+ "schema": 1,
+ "job_id": "xlcraft-20261208-083141-replace-more",
+ "package": "xlcraft",
+ "purpose": "xlcraft replace all: wildcards, numbers, dates, booleans, prefixed text",
+ "requires": {
+  "edition": "Microsoft 365"
+ },
+ "workbooks": [
+  {
+   "file": "replace_more.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "replace",
+     "id": "greedy",
+     "range": "greedy!A1:A10",
+     "match_case": false,
+     "what": "a*b",
+     "replacement": "Z",
+     "look_at": "part"
+    },
+    {
+     "op": "replace",
+     "id": "question",
+     "range": "question!A1:A10",
+     "match_case": false,
+     "what": "L?w",
+     "replacement": "Q",
+     "look_at": "part"
+    },
+    {
+     "op": "replace",
+     "id": "tilde",
+     "range": "tilde!A1:A10",
+     "match_case": false,
+     "what": "~*",
+     "replacement": "+",
+     "look_at": "part"
+    },
+    {
+     "op": "replace",
+     "id": "comma",
+     "range": "comma!A1:A10",
+     "match_case": false,
+     "what": ",",
+     "replacement": "",
+     "look_at": "part"
+    },
+    {
+     "op": "replace",
+     "id": "digits",
+     "range": "digits!A1:A10",
+     "match_case": false,
+     "what": "23",
+     "replacement": "99",
+     "look_at": "part"
+    },
+    {
+     "op": "replace",
+     "id": "serial",
+     "range": "serial!A1:A10",
+     "match_case": false,
+     "what": "457",
+     "replacement": "458",
+     "look_at": "part"
+    },
+    {
+     "op": "replace",
+     "id": "date_text",
+     "range": "date_text!A1:A10",
+     "match_case": false,
+     "what": "3/",
+     "replacement": "4/",
+     "look_at": "part"
+    },
+    {
+     "op": "replace",
+     "id": "boolean",
+     "range": "boolean!A1:A10",
+     "match_case": false,
+     "what": "TRUE",
+     "replacement": "FALSE",
+     "look_at": "whole"
+    },
+    {
+     "op": "replace",
+     "id": "prefix",
+     "range": "prefix!A1:A10",
+     "match_case": false,
+     "what": "x",
+     "replacement": "",
+     "look_at": "part"
+    },
+    {
+     "op": "replace",
+     "id": "emptied",
+     "range": "emptied!A1:A10",
+     "match_case": false,
+     "what": "Low",
+     "replacement": "",
+     "look_at": "whole"
+    },
+    {
+     "op": "replace",
+     "id": "reference",
+     "range": "reference!A1:A10",
+     "match_case": false,
+     "what": "A4",
+     "replacement": "A9",
+     "look_at": "part"
+    },
+    {
+     "op": "save_as",
+     "name": "replace_more.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  }
+ ]
+}
