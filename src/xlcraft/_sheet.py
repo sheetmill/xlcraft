@@ -1814,7 +1814,12 @@ class Sheet:
     # Find and replace -------------------------------------------------------------------------
 
     def _found(
-        self, what: str, range: str | None, match_case: bool, match_entire_cell: bool
+        self,
+        what: str,
+        range: str | None,
+        match_case: bool,
+        match_entire_cell: bool,
+        look_in: str = "formulas",
     ) -> list[tuple[int, int, str, re.Match[str], bool, bool]]:
         """The cells whose formula-bar text matches, by rows.
 
@@ -1825,10 +1830,18 @@ class Sheet:
         box = area(range) if range is not None else None
         with xlio.open(io.BytesIO(data)) as book:
             sheet = book.sheet(self._name)
+            notes: dict[tuple[int, int], str] = {}
+            if look_in == "notes":
+                threads = {cell_position(t.ref) for t in sheet.threaded_comments}
+                for note in sheet.comments:
+                    at = cell_position(note.ref)
+                    if at not in threads:  # a thread's placeholder is not a note
+                        notes[at] = note.text.text
+            cells = notes if look_in == "notes" else [(c.row, c.column) for c in sheet.cells()]
             places = sorted(
-                (c.row, c.column)
-                for c in sheet.cells()
-                if box is None or (box[0] <= c.row <= box[2] and box[1] <= c.column <= box[3])
+                (row, column)
+                for row, column in cells
+                if box is None or (box[0] <= row <= box[2] and box[1] <= column <= box[3])
             )
             arrays = [
                 area(f.formula.ref)
@@ -1849,7 +1862,15 @@ class Sheet:
             code = fmt.number_format or xlformat.builtin_format(
                 fmt.number_format_id, platform=platform
             )
-            text = engine.formula(ref) or _bar_text(engine.value(ref), code, date1904)
+            value = engine.value(ref)
+            if look_in == "notes":
+                text = notes[row, column]
+            elif look_in == "values" and not (
+                isinstance(value, float) and xlformat.NumberFormat.parse(code).is_date
+            ):
+                text = _text(value, code, date1904, platform)
+            else:  # a date's displayed text is not searched (capture find_look_in)
+                text = engine.formula(ref) or _bar_text(value, code, date1904)
             if text == "":
                 continue
             found = pattern.fullmatch(text) if match_entire_cell else pattern.search(text)
@@ -1870,27 +1891,24 @@ class Sheet:
     ) -> list[str]:
         """The cells Find All lists for ``what``, by rows, as ``"B2"``.
 
-        A cell is read as the formula bar shows it: a formula's text, a number without its
-        format (1234 under ``#,##0`` is ``1234``), a date as ``3/5/2025``, ``TRUE``; ``*``
-        stands for any characters, ``?`` for one, ``~`` before either for itself, and case
-        counts only with ``match_case`` (the cells Replace All changes for the same options:
-        captures ``replace_all`` and ``replace_more``, both platforms). ``range`` limits the
-        search to its cells (one cell is that cell); ``None`` searches the sheet.
+        ``look_in`` is the dialog's Look in (capture ``find_look_in``, both platforms):
+        ``"formulas"`` reads a cell as the formula bar shows it: a formula's text, a number
+        without its format (1234 under ``#,##0`` is ``1234``), a date as ``3/5/2025``,
+        ``TRUE`` (the cells Replace All changes for the same options: captures ``replace_all``
+        and ``replace_more``); ``"values"`` reads the displayed text (``1,234``, a formula's
+        result), except a date, which is read as in formulas (Excel does not find a date by its
+        displayed text); ``"notes"`` reads the notes' text. ``*`` stands for any characters,
+        ``?`` for one, ``~`` before either for itself, and case counts only with
+        ``match_case``. ``range`` limits the search to its cells (one cell is that cell);
+        ``None`` searches the sheet.
 
         Raises:
-            ValueError: ``what`` is empty.
-            UnsupportedError: ``find.look_in``: ``look_in`` other than ``"formulas"`` (not
-                captured yet).
+            ValueError: ``what`` is empty, or ``look_in`` not one of the three.
         """
-        if look_in != "formulas":
-            raise UnsupportedError(
-                "find.look_in",
-                f"look_in={look_in!r} is not captured yet; only 'formulas' is searched",
-                sheet=self._name,
-            )
-        return [
-            address(r, c) for r, c, *_ in self._found(what, range, match_case, match_entire_cell)
-        ]
+        if look_in not in ("formulas", "values", "notes"):
+            raise ValueError(f"look_in must be 'formulas', 'values' or 'notes': {look_in!r}")
+        found = self._found(what, range, match_case, match_entire_cell, look_in)
+        return [address(r, c) for r, c, *_ in found]
 
     def replace_all(
         self,

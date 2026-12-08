@@ -14,7 +14,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `*` as few characters as it can, `?` and `~` as Excel's; a changed cell is entered again as
   typed unless quote-prefixed, and one replaced by nothing is emptied. Refused before any change:
   a replacement making a formula Excel does not take (`replace.formula`), a match in an array
-  formula (`replace.array`); `find_all(look_in=)` other than `"formulas"` (`find.look_in`).
+  formula (`replace.array`). `find_all(look_in=)` looks in formulas, values (the displayed
+  text, a date aside) or notes, as Excel's Look in (capture `find_look_in`, both platforms).
 - `Sheet.apply_style(range, name)` applies a named cell style as Home > Cell Styles applies it:
   the workbook's own styles and Excel's built-in ones (added as Excel adds them, on the
   workbook's platform), checked against Excel's records on both platforms.

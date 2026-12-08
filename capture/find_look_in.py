@@ -198,7 +198,7 @@ def mac_record(build: Path) -> Path:
         "search\tpress\tfound",
     ]
     for name, found in log["found"].items():
-        cells = found.split() if not found.startswith("error") else [found]
+        cells = found.split() if not found.startswith("error") else [" ".join(found.split())]
         for k, cell in enumerate(cells or ["none"], start=1):
             lines.append(f"{name}\t{k}\t{cell}")
     target = ROOT / "tests" / "captures" / "find_look_in_mac.tsv"

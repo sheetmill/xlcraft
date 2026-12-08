@@ -9,6 +9,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
+from capture import find_look_in as fl
 from capture import replace_all as ra
 from capture import replace_more as rm
 
@@ -98,9 +99,6 @@ def test_find_all_lists_what_replace_changes(tmp_path: Path) -> None:
         assert book["comma"].find_all("3/5/2025", match_entire_cell=True) == ["A5"]
         assert book["comma"].find_all("low", match_case=True) == []
         assert book.find_all("~*")[:2] == [("greedy", "A3"), ("question", "A3")]
-        with pytest.raises(xlcraft.UnsupportedError) as raised:
-            book["comma"].find_all("Low", look_in="values")
-        assert raised.value.code == "find.look_in"
         with pytest.raises(ValueError, match="empty"):
             book["comma"].find_all("")
 
@@ -126,3 +124,32 @@ def test_workbook_replace_all_counts_every_sheet(tmp_path: Path) -> None:
     with xlcraft.open(base) as book:
         assert book.replace_all("Low", "High", match_entire_cell=True) == len(rm.CASES)
         assert book["boolean"].value("A8") == "High"
+
+
+def _find_captured(platform: str) -> dict[str, list[str]]:
+    path = CAPTURES / (
+        "windows/find_look_in.tsv" if platform == "windows" else "find_look_in_mac.tsv"
+    )
+    out: dict[str, list[str]] = {}
+    for line in path.read_text(encoding="utf-8").splitlines()[2:]:
+        search, _, found = line.split("\t")
+        out.setdefault(search, []).append(found)
+    return out
+
+
+@pytest.mark.parametrize("platform", ["windows", "mac"])
+@pytest.mark.parametrize("search", list(fl.SEARCHES))
+def test_find_look_in_capture(tmp_path: Path, search: str, platform: str) -> None:
+    what, look_in, _ = fl.SEARCHES[search]
+    presses = _find_captured(platform)[search]
+    base = tmp_path / "find.xlsx"
+    fl.base(base)
+    with xlcraft.open(base, platform=platform) as book:
+        found = book["Find"].find_all(what, look_in=look_in)  # type: ignore[arg-type]
+    if presses[0] in ("A1", "none") or presses[0].startswith("error"):
+        assert found == []  # nothing found: the selection stays on A1, or the Mac's find errs
+    else:
+        cycle = (
+            presses[: presses.index(presses[0], 1)] if presses.count(presses[0]) > 1 else presses
+        )
+        assert found == cycle
