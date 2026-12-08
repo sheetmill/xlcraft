@@ -14,25 +14,6 @@ CAPTURES = Path(__file__).parent / "captures"
 CASES = [c for c in tcn.CASES if c != "digit_end"]  # T1 is a cell's address: Excel refuses it
 
 
-def _excel_root(path: Path) -> None:
-    """The base with ``xmlns:r`` declared on each sheet's root, as Excel writes it (openpyxl
-    declares it on ``tablePart`` alone, where xlio's ``copy_table`` does not find it yet)."""
-    import zipfile
-
-    with zipfile.ZipFile(path) as src:
-        parts = {i: src.read(i) for i in src.infolist()}
-    with zipfile.ZipFile(path, "w") as dst:
-        for info, body in parts.items():
-            if info.filename.startswith("xl/worksheets/sheet") and b" xmlns:r=" not in body[:400]:
-                body = body.replace(
-                    b'<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"',
-                    b'<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" '
-                    b'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"',
-                    1,
-                )
-            dst.writestr(info, body)
-
-
 def _captured(platform: str, case: str) -> list[str]:
     path = (CAPTURES / "windows" / "table_copy_names.tsv" if platform == "windows"
             else CAPTURES / "table_copy_names_mac.tsv")  # fmt: skip
@@ -51,7 +32,6 @@ def test_copied_tables_are_named_as_excel_names_them(
     tables, copies = tcn.CASES[case]
     base = tmp_path / "base.xlsx"
     tcn.base(base, tables)
-    _excel_root(base)
     out = tmp_path / "out.xlsx"
     with xlcraft.open(base, platform=platform) as book:
         for source, dest in copies:
@@ -76,7 +56,6 @@ def test_a_table_pasted_onto_several_of_its_sizes_is_refused(tmp_path: Path, cas
         assert status != "ok", platform
     base = tmp_path / "base.xlsx"
     tcr.base(base, tcr.TABLES)
-    _excel_root(base)
     with xlcraft.open(base) as book:
         with pytest.raises(xlcraft.RefusedError) as caught:
             book["Data"].copy_range("A1:B3", tcr.CASES[case])

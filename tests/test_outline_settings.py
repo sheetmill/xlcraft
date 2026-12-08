@@ -46,21 +46,8 @@ def _step(sheet: xlcraft.Sheet, kind: str, arg: str) -> None:
         sheet.set_outline_settings(summary_right=arg == "right")
 
 
-# waiting on xlio: set_outline_properties back to the defaults leaves <sheetPr></sheetPr>, which
-# Excel removes (requested); the case passes once xlio drops the emptied element
-WAITING = {"back_below"}
-
-
 @pytest.mark.parametrize("platform", list(PATHS))
-@pytest.mark.parametrize(
-    "case",
-    [
-        pytest.param(c, marks=pytest.mark.xfail(strict=True, reason="xlio leaves <sheetPr/>"))
-        if c in WAITING
-        else c
-        for c in CASES
-    ],
-)
+@pytest.mark.parametrize("case", list(CASES))
 def test_outline_settings_are_excel_s(tmp_path, case, platform):
     out = tmp_path / "out.xlsx"
     with xlcraft.new(platform=platform) as book:

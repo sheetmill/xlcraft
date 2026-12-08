@@ -7,7 +7,6 @@ sheet's records compared with Excel's, as ``test_whole_lines`` compares them.
 
 from __future__ import annotations
 
-import re
 from pathlib import Path
 
 import pytest
@@ -54,23 +53,8 @@ def test_lines_move_with_their_sizes(tmp_path, case, platform):
         source, target = spec["cut"]
         sheet.move_range(source, target)
         book.save(out, recalculate="off")
-    ours = _without_empty_rows(_comparable(sheets(out)["Sheet1"], platform))
+    ours = _comparable(sheets(out)["Sheet1"], platform)
     assert ours == _comparable(_excel(platform, case), platform)
-
-
-def _without_empty_rows(records: list[str]) -> list[str]:
-    """Without a ``<row>`` holding nothing of its own and no cell.
-
-    Waiting on xlio: its ``reset_rows`` leaves such a row where it was self-closed (it drops
-    one written open), which Excel does not write. Remove this filter when xlio's fix lands.
-    """
-    out = []
-    for k, record in enumerate(records):
-        following = records[k + 1] if k + 1 < len(records) else "row"
-        if re.fullmatch(r'row\t<row r="\d+">\t-', record) and following.startswith("row"):
-            continue
-        out.append(record)
-    return out
 
 
 def test_lines_moved_onto_themselves_with_sizes_are_refused():

@@ -759,12 +759,11 @@ class Workbook:
         if kind == "copy" and layout is not None:
             self._copy_sizes(layout, box, tiles, to_sheet, whole_rows)
         if moved_lines:
-            # the lines go back to the defaults first, then the destination takes the source's
-            # (xlio's set_rows does not join an earlier reset_rows in one save yet: drop this
-            # rebase when it does, as set_columns joins reset_columns)
-            _reset_lines(self._pkg.sheet(sheet), moved_lines, box, to, whole_rows)
-            self._rebase()
-            _set_lines(self._pkg.sheet(sheet), moved_lines, box, to, whole_rows)
+            # the lines go back to the defaults, then the destination takes the source's (xlio
+            # joins a set after a reset of the same lines)
+            writer = self._pkg.sheet(sheet)
+            _reset_lines(writer, moved_lines, box, to, whole_rows)
+            _set_lines(writer, moved_lines, box, to, whole_rows)
         if self._pkg.exists("xl/calcChain.xml"):
             self._pkg.remove("xl/calcChain.xml")  # its cells have moved
         buffer = io.BytesIO()
