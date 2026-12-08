@@ -150,6 +150,6 @@ def test_apply_style_covers_a_range_and_refuses_unknown_names(tmp_path):
             sheet.apply_style("A1", "No such style")
         assert sheet.cell_format("A1").number_format == "#,##0.0"  # unchanged
         with pytest.raises(xlcraft.UnsupportedError) as caught:
-            sheet.apply_style("B:B", "Good")
+            sheet.apply_style("A:XFD", "Good")  # whole columns and rows: test_style_lines
         assert caught.value.code == "format.whole_lines"
         book.save(out, recalculate="off")

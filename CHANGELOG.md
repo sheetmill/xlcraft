@@ -12,6 +12,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Excel names the copy (capture `table_copy_names`, both platforms: `Sales` to `Sales3`), formulas
   copied with it naming the copy. A repeated paste of a block holding a table is still refused
   (`copy.table`). Needs xlio's `Sheet.copy_table` and xlrecalc's `Edit.copy_range(tables=)`.
+- `apply_style` on whole columns and rows, as Excel styles `EntireColumn` and `EntireRow`
+  (capture `style_lines`, both platforms): the line's own format and every cell it holds; a
+  styled column makes a cell where it crosses a formatted row, a styled row makes none; Normal on
+  a formatted column removes its `<col>`. Refused (`format.whole_lines`): the whole sheet, and a
+  style with a medium, thick or double top or bottom border (Excel marks rows `thickTop` and
+  `thickBot`, not written yet). Needs xlio's `ColumnChange.style` and `RowChange.style`.
 - `move_range` moves whole rows or columns with their own heights or widths, hiding, formats
   and outline levels, as Excel's cut and paste does (capture `line_sizes`, both platforms); only
   lines moved onto lines they overlap, or to another sheet, are still refused (`copy.line_sizes`).

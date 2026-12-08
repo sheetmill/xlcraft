@@ -1576,18 +1576,20 @@ class Sheet:
         Raises:
             KeyError: Neither the workbook nor Excel has a style of that name: nothing is
                 changed.
-            UnsupportedError: ``format.whole_lines``: a whole column or row: a named style is
-                not given to whole lines yet.
+            UnsupportedError: ``format.whole_lines``: the whole sheet, or a style with a
+                medium, thick or double top or bottom border on whole lines (not written yet):
+                nothing is changed.
+
+        Whole columns (``"B:D"``) and whole rows (``"3:5"``) take the style themselves, as
+        Excel styles ``EntireColumn`` and ``EntireRow`` (capture ``style_lines``, both
+        platforms): the column's or row's own format, and every cell it holds; a styled column
+        makes a cell where it crosses a row with a format of its own, a styled row makes none.
         """
         self._guard("format_cells", range)
         r1, c1, r2, c2 = area(range)
         if (r1, r2) == (1, MAX_ROW) or (c1, c2) == (1, MAX_COLUMN):
-            raise UnsupportedError(
-                "format.whole_lines",
-                "a named style is not given to whole columns or rows yet",
-                sheet=self._name,
-                cells=(range,),
-            )
+            self._style_lines(range, name)
+            return
         styles = self._workbook._pkg.styles
         cells = self._cell_info()
         made: dict[int, int] = {}
@@ -1613,6 +1615,93 @@ class Sheet:
                     self.widen_cells.add((row, column))
         self.fit_rows.update(builtins_range(r1, r2 + 1))
         self._note_row_fits(builtins_range(r1, r2 + 1))
+
+    def _style_lines(self, range: str, name: str) -> None:
+        """:meth:`apply_style` on whole columns or whole rows (capture ``style_lines``)."""
+        r1, c1, r2, c2 = area(range)
+        columns = (r1, r2) == (1, MAX_ROW)
+
+        def refuse(why: str) -> UnsupportedError:
+            return UnsupportedError("format.whole_lines", why, sheet=self._name, cells=(range,))
+
+        if columns and (c1, c2) == (1, MAX_COLUMN):
+            raise refuse("a style on the whole sheet is not captured")
+        workbook = self._workbook
+        data = workbook._rebase()  # the lines' formats go in at once, before the cells read here
+        with workbook._pkg.workbook() as book:
+            read = book.sheet(self._name)
+            row_styles = {r: f.style or 0 for r, f in read.rows.items() if f.custom_format}
+            column_styles = {
+                c: span.style
+                for span in read.columns
+                for c in builtins_range(span.min, min(span.max, MAX_COLUMN) + 1)
+            }
+        styles = workbook._pkg.styles
+        cells = self._cell_info()
+        if columns:
+            lines = {c: column_styles.get(c, 0) for c in builtins_range(c1, c2 + 1)}
+            inside = [at for at in cells if c1 <= at[1] <= c2]
+            crossings = [(r, c) for r in row_styles for c in lines if (r, c) not in cells]
+        else:
+            lines = {r: row_styles.get(r, 0) for r in builtins_range(r1, r2 + 1)}
+            inside = [at for at in cells if r1 <= at[0] <= r2]
+            crossings = []  # a styled row makes no cell where a formatted column crosses it
+        bases = {*lines.values(), *(cells[at][0] for at in inside)}
+        bases |= {row_styles[r] for r, _ in crossings}
+        made = {base: styles.style_format(base, name) for base in bases}  # KeyError: no change
+        with workbook._pkg.workbook() as book:
+            formats = book.styles.cell_formats
+            thick = any(
+                side is not None and side.style in ("medium", "thick", "double")
+                for index in made.values()
+                if (border := formats[index].border) is not None
+                for side in (border.top, border.bottom)
+            )
+        if thick:
+            workbook._reopen(data)  # the style records just made go too
+            raise refuse("a style with a thick top or bottom border on whole lines is not written")
+        sheet = self._xlio()
+        if columns:
+            layout = self._layout()
+            default = layout.file_width(layout.dialog_width_of(None))
+            for column, base in lines.items():
+                index = made[base]
+                own = column in layout.columns
+                if index == 0:
+                    found = layout.columns.get(column)
+                    bare = found is None or (
+                        not (found.custom or found.best_fit or found.hidden)
+                        and found.file_width in (None, default)
+                    )
+                    if bare:
+                        sheet.reset_columns(column, column)
+                    else:
+                        sheet.set_columns(column, column, xlio.edit.ColumnChange(style=0))
+                    continue
+                sheet.set_columns(column, column, xlio.edit.ColumnChange(
+                    style=index,
+                    width=None if own else default,
+                    custom_width=None if own else False,
+                ))  # fmt: skip
+        else:
+            for row, base in lines.items():
+                sheet.set_rows(row, row, xlio.edit.RowChange(style=made[base]))
+        workbook._edited()
+        for at in inside:
+            index = made[cells[at][0]]
+            sheet.set_style(*at, index)
+            self._styled[at] = index
+        for at in crossings:
+            index = made[row_styles[at[0]]]
+            sheet.set_style(*at, index)
+            self._styled[at] = index
+        self._cells = None
+        workbook._number_formats = None
+        if columns:
+            self._raise_default_height()
+        else:
+            self.fit_rows.update(builtins_range(r1, r2 + 1))
+            self._note_row_fits(builtins_range(r1, r2 + 1))
 
     # Layout ----------------------------------------------------------------------------------
 
