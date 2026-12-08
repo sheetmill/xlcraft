@@ -1,0 +1,61 @@
+# capture/freeze_panes.py job xlcraft-20261207-210755-freeze-panes (manifest_sha256 f86be904d945863761ca1f4ede713fa6dec18f520d480ec6b13d20cb921d645d); Excel 16.0.20527.20196
+at_b2	status	ok
+at_b2	view	<sheetView tabSelected="1" workbookViewId="0">
+at_b2	view	<pane xSplit="1" ySplit="1" topLeftCell="B2" activePane="bottomRight" state="frozen"/>
+at_b2	view	<selection pane="topRight" activeCell="B1" sqref="B1"/>
+at_b2	view	<selection pane="bottomLeft" activeCell="A2" sqref="A2"/>
+at_b2	view	<selection pane="bottomRight" activeCell="B2" sqref="B2"/>
+at_a2	status	ok
+at_a2	view	<sheetView workbookViewId="0">
+at_a2	view	<pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/>
+at_a2	view	<selection pane="bottomLeft" activeCell="A2" sqref="A2"/>
+at_b1	status	ok
+at_b1	view	<sheetView workbookViewId="0">
+at_b1	view	<pane xSplit="1" topLeftCell="B1" activePane="topRight" state="frozen"/>
+at_b1	view	<selection pane="topRight" activeCell="B1" sqref="B1"/>
+at_d5	status	ok
+at_d5	view	<sheetView workbookViewId="0">
+at_d5	view	<pane xSplit="3" ySplit="4" topLeftCell="D5" activePane="bottomRight" state="frozen"/>
+at_d5	view	<selection pane="topRight" activeCell="D1" sqref="D1"/>
+at_d5	view	<selection pane="bottomLeft" activeCell="A5" sqref="A5"/>
+at_d5	view	<selection pane="bottomRight" activeCell="D5" sqref="D5"/>
+at_a1	status	ok
+at_a1	view	<sheetView workbookViewId="0">
+at_a1	view	<pane xSplit="20" ySplit="27" topLeftCell="U28" activePane="bottomRight" state="frozen"/>
+at_a1	view	<selection pane="topRight" activeCell="U1" sqref="U1"/>
+at_a1	view	<selection pane="bottomLeft" activeCell="A28" sqref="A28"/>
+at_a1	view	<selection pane="bottomRight"/>
+scrolled	status	ok
+scrolled	view	<sheetView topLeftCell="C10" workbookViewId="0">
+scrolled	view	<pane xSplit="2" ySplit="5" topLeftCell="E15" activePane="bottomRight" state="frozen"/>
+scrolled	view	<selection activeCell="C10" sqref="C10"/>
+scrolled	view	<selection pane="topRight" activeCell="E10" sqref="E10"/>
+scrolled	view	<selection pane="bottomLeft" activeCell="C15" sqref="C15"/>
+scrolled	view	<selection pane="bottomRight" activeCell="E15" sqref="E15"/>
+scrolled_above	status	ok
+scrolled_above	view	<sheetView topLeftCell="A10" workbookViewId="0">
+scrolled_above	view	<pane xSplit="20" ySplit="27" topLeftCell="U37" activePane="bottomRight" state="frozen"/>
+scrolled_above	view	<selection activeCell="A10" sqref="A10"/>
+scrolled_above	view	<selection pane="topRight" activeCell="U10" sqref="U10"/>
+scrolled_above	view	<selection pane="bottomLeft" activeCell="A37" sqref="A37"/>
+scrolled_above	view	<selection pane="bottomRight" activeCell="C3" sqref="C3"/>
+top_row	status	ok
+top_row	view	<sheetView workbookViewId="0">
+top_row	view	<pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/>
+top_row	view	<selection pane="bottomLeft" activeCell="D5" sqref="D5"/>
+top_row_scrolled	status	ok
+top_row_scrolled	view	<sheetView topLeftCell="A10" workbookViewId="0">
+top_row_scrolled	view	<pane ySplit="1" topLeftCell="A11" activePane="bottomLeft" state="frozen"/>
+top_row_scrolled	view	<selection activeCell="A10" sqref="A10"/>
+top_row_scrolled	view	<selection pane="bottomLeft" activeCell="D15" sqref="D15"/>
+first_column	status	ok
+first_column	view	<sheetView workbookViewId="0">
+first_column	view	<pane xSplit="1" topLeftCell="B1" activePane="topRight" state="frozen"/>
+first_column	view	<selection pane="topRight" activeCell="D5" sqref="D5"/>
+refreeze_unfreezes	status	ok
+refreeze_unfreezes	view	<sheetView workbookViewId="0">
+refreeze_unfreezes	view	<selection activeCell="C3" sqref="C3"/>
+top_row_over_frozen	status	ok
+top_row_over_frozen	view	<sheetView workbookViewId="0">
+top_row_over_frozen	view	<pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/>
+top_row_over_frozen	view	<selection pane="bottomLeft" activeCell="D5" sqref="D5"/>

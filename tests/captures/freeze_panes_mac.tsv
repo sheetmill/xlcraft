@@ -1,0 +1,36 @@
+# capture/freeze_panes.py mac; Excel for Mac 16.115 (16.115.26110837), AppleScript's freeze panes; 0 steps failed
+at_b2	view	<sheetView tabSelected="1" workbookViewId="0">
+at_b2	view	<pane xSplit="1" ySplit="1" topLeftCell="B2" activePane="bottomRight" state="frozen"/>
+at_b2	view	<selection pane="topRight" activeCell="B1" sqref="B1"/>
+at_b2	view	<selection pane="bottomLeft" activeCell="A2" sqref="A2"/>
+at_b2	view	<selection pane="bottomRight" activeCell="B2" sqref="B2"/>
+at_a2	view	<sheetView workbookViewId="0">
+at_a2	view	<pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/>
+at_a2	view	<selection pane="bottomLeft" activeCell="A2" sqref="A2"/>
+at_b1	view	<sheetView workbookViewId="0">
+at_b1	view	<pane xSplit="1" topLeftCell="B1" activePane="topRight" state="frozen"/>
+at_b1	view	<selection pane="topRight" activeCell="B1" sqref="B1"/>
+at_d5	view	<sheetView workbookViewId="0">
+at_d5	view	<pane xSplit="3" ySplit="4" topLeftCell="D5" activePane="bottomRight" state="frozen"/>
+at_d5	view	<selection pane="topRight" activeCell="D1" sqref="D1"/>
+at_d5	view	<selection pane="bottomLeft" activeCell="A5" sqref="A5"/>
+at_d5	view	<selection pane="bottomRight" activeCell="D5" sqref="D5"/>
+at_a1	view	<sheetView workbookViewId="0">
+at_a1	view	<pane xSplit="11" ySplit="19" topLeftCell="L20" activePane="bottomRight" state="frozen"/>
+at_a1	view	<selection pane="topRight" activeCell="L1" sqref="L1"/>
+at_a1	view	<selection pane="bottomLeft" activeCell="A20" sqref="A20"/>
+at_a1	view	<selection pane="bottomRight"/>
+scrolled	view	<sheetView topLeftCell="C10" workbookViewId="0">
+scrolled	view	<pane xSplit="2" ySplit="5" topLeftCell="E15" activePane="bottomRight" state="frozen"/>
+scrolled	view	<selection activeCell="C10" sqref="C10"/>
+scrolled	view	<selection pane="topRight" activeCell="E10" sqref="E10"/>
+scrolled	view	<selection pane="bottomLeft" activeCell="C15" sqref="C15"/>
+scrolled	view	<selection pane="bottomRight" activeCell="E15" sqref="E15"/>
+scrolled_above	view	<sheetView topLeftCell="A10" workbookViewId="0">
+scrolled_above	view	<pane xSplit="11" ySplit="19" topLeftCell="L29" activePane="bottomRight" state="frozen"/>
+scrolled_above	view	<selection activeCell="A10" sqref="A10"/>
+scrolled_above	view	<selection pane="topRight" activeCell="L10" sqref="L10"/>
+scrolled_above	view	<selection pane="bottomLeft" activeCell="A29" sqref="A29"/>
+scrolled_above	view	<selection pane="bottomRight" activeCell="C3" sqref="C3"/>
+refreeze_unfreezes	view	<sheetView workbookViewId="0">
+refreeze_unfreezes	view	<selection activeCell="C3" sqref="C3"/>

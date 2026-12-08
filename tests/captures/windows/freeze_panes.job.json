@@ -1,0 +1,536 @@
+{
+ "schema": 1,
+ "job_id": "xlcraft-20261207-210755-freeze-panes",
+ "package": "xlcraft",
+ "purpose": "xlcraft freeze panes: what Excel writes for Freeze Panes and its two other commands",
+ "requires": {
+  "edition": "Microsoft 365"
+ },
+ "workbooks": [
+  {
+   "steps": [
+    {
+     "op": "new_workbook"
+    },
+    {
+     "op": "rename_sheet",
+     "sheet": "Sheet1",
+     "name": "at_b2"
+    },
+    {
+     "op": "add_sheet",
+     "name": "at_a2",
+     "after": "at_b2"
+    },
+    {
+     "op": "add_sheet",
+     "name": "at_b1",
+     "after": "at_a2"
+    },
+    {
+     "op": "add_sheet",
+     "name": "at_d5",
+     "after": "at_b1"
+    },
+    {
+     "op": "add_sheet",
+     "name": "at_a1",
+     "after": "at_d5"
+    },
+    {
+     "op": "add_sheet",
+     "name": "scrolled",
+     "after": "at_a1"
+    },
+    {
+     "op": "add_sheet",
+     "name": "scrolled_above",
+     "after": "scrolled"
+    },
+    {
+     "op": "add_sheet",
+     "name": "top_row",
+     "after": "scrolled_above"
+    },
+    {
+     "op": "add_sheet",
+     "name": "top_row_scrolled",
+     "after": "top_row"
+    },
+    {
+     "op": "add_sheet",
+     "name": "first_column",
+     "after": "top_row_scrolled"
+    },
+    {
+     "op": "add_sheet",
+     "name": "refreeze_unfreezes",
+     "after": "first_column"
+    },
+    {
+     "op": "add_sheet",
+     "name": "top_row_over_frozen",
+     "after": "refreeze_unfreezes"
+    },
+    {
+     "op": "view",
+     "sheet": "at_b2",
+     "select": "at_b2!B2",
+     "scroll_row": 1,
+     "scroll_column": 1
+    },
+    {
+     "op": "press_keys",
+     "id": "at_b2__0",
+     "sheet": "at_b2",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "w",
+      {
+       "wait": 1
+      },
+      "f",
+      {
+       "wait": 1
+      },
+      "f",
+      {
+       "wait": 2
+      }
+     ]
+    },
+    {
+     "op": "view",
+     "sheet": "at_a2",
+     "select": "at_a2!A2",
+     "scroll_row": 1,
+     "scroll_column": 1
+    },
+    {
+     "op": "press_keys",
+     "id": "at_a2__0",
+     "sheet": "at_a2",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "w",
+      {
+       "wait": 1
+      },
+      "f",
+      {
+       "wait": 1
+      },
+      "f",
+      {
+       "wait": 2
+      }
+     ]
+    },
+    {
+     "op": "view",
+     "sheet": "at_b1",
+     "select": "at_b1!B1",
+     "scroll_row": 1,
+     "scroll_column": 1
+    },
+    {
+     "op": "press_keys",
+     "id": "at_b1__0",
+     "sheet": "at_b1",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "w",
+      {
+       "wait": 1
+      },
+      "f",
+      {
+       "wait": 1
+      },
+      "f",
+      {
+       "wait": 2
+      }
+     ]
+    },
+    {
+     "op": "view",
+     "sheet": "at_d5",
+     "select": "at_d5!D5",
+     "scroll_row": 1,
+     "scroll_column": 1
+    },
+    {
+     "op": "press_keys",
+     "id": "at_d5__0",
+     "sheet": "at_d5",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "w",
+      {
+       "wait": 1
+      },
+      "f",
+      {
+       "wait": 1
+      },
+      "f",
+      {
+       "wait": 2
+      }
+     ]
+    },
+    {
+     "op": "view",
+     "sheet": "at_a1",
+     "select": "at_a1!A1",
+     "scroll_row": 1,
+     "scroll_column": 1
+    },
+    {
+     "op": "press_keys",
+     "id": "at_a1__0",
+     "sheet": "at_a1",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "w",
+      {
+       "wait": 1
+      },
+      "f",
+      {
+       "wait": 1
+      },
+      "f",
+      {
+       "wait": 2
+      }
+     ]
+    },
+    {
+     "op": "view",
+     "sheet": "scrolled",
+     "select": "scrolled!E15",
+     "scroll_row": 10,
+     "scroll_column": 3
+    },
+    {
+     "op": "press_keys",
+     "id": "scrolled__0",
+     "sheet": "scrolled",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "w",
+      {
+       "wait": 1
+      },
+      "f",
+      {
+       "wait": 1
+      },
+      "f",
+      {
+       "wait": 2
+      }
+     ]
+    },
+    {
+     "op": "view",
+     "sheet": "scrolled_above",
+     "select": "scrolled_above!C3",
+     "scroll_row": 10,
+     "scroll_column": 1
+    },
+    {
+     "op": "press_keys",
+     "id": "scrolled_above__0",
+     "sheet": "scrolled_above",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "w",
+      {
+       "wait": 1
+      },
+      "f",
+      {
+       "wait": 1
+      },
+      "f",
+      {
+       "wait": 2
+      }
+     ]
+    },
+    {
+     "op": "view",
+     "sheet": "top_row",
+     "select": "top_row!D5",
+     "scroll_row": 1,
+     "scroll_column": 1
+    },
+    {
+     "op": "press_keys",
+     "id": "top_row__0",
+     "sheet": "top_row",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "w",
+      {
+       "wait": 1
+      },
+      "f",
+      {
+       "wait": 1
+      },
+      "r",
+      {
+       "wait": 2
+      }
+     ]
+    },
+    {
+     "op": "view",
+     "sheet": "top_row_scrolled",
+     "select": "top_row_scrolled!D15",
+     "scroll_row": 10,
+     "scroll_column": 1
+    },
+    {
+     "op": "press_keys",
+     "id": "top_row_scrolled__0",
+     "sheet": "top_row_scrolled",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "w",
+      {
+       "wait": 1
+      },
+      "f",
+      {
+       "wait": 1
+      },
+      "r",
+      {
+       "wait": 2
+      }
+     ]
+    },
+    {
+     "op": "view",
+     "sheet": "first_column",
+     "select": "first_column!D5",
+     "scroll_row": 1,
+     "scroll_column": 1
+    },
+    {
+     "op": "press_keys",
+     "id": "first_column__0",
+     "sheet": "first_column",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "w",
+      {
+       "wait": 1
+      },
+      "f",
+      {
+       "wait": 1
+      },
+      "c",
+      {
+       "wait": 2
+      }
+     ]
+    },
+    {
+     "op": "view",
+     "sheet": "refreeze_unfreezes",
+     "select": "refreeze_unfreezes!B2",
+     "scroll_row": 1,
+     "scroll_column": 1
+    },
+    {
+     "op": "press_keys",
+     "id": "refreeze_unfreezes__0",
+     "sheet": "refreeze_unfreezes",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "w",
+      {
+       "wait": 1
+      },
+      "f",
+      {
+       "wait": 1
+      },
+      "f",
+      {
+       "wait": 2
+      }
+     ]
+    },
+    {
+     "op": "view",
+     "sheet": "refreeze_unfreezes",
+     "select": "refreeze_unfreezes!C3",
+     "scroll_row": 1,
+     "scroll_column": 1
+    },
+    {
+     "op": "press_keys",
+     "id": "refreeze_unfreezes__1",
+     "sheet": "refreeze_unfreezes",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "w",
+      {
+       "wait": 1
+      },
+      "f",
+      {
+       "wait": 1
+      },
+      "f",
+      {
+       "wait": 2
+      }
+     ]
+    },
+    {
+     "op": "view",
+     "sheet": "top_row_over_frozen",
+     "select": "top_row_over_frozen!C3",
+     "scroll_row": 1,
+     "scroll_column": 1
+    },
+    {
+     "op": "press_keys",
+     "id": "top_row_over_frozen__0",
+     "sheet": "top_row_over_frozen",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "w",
+      {
+       "wait": 1
+      },
+      "f",
+      {
+       "wait": 1
+      },
+      "f",
+      {
+       "wait": 2
+      }
+     ]
+    },
+    {
+     "op": "view",
+     "sheet": "top_row_over_frozen",
+     "select": "top_row_over_frozen!D5",
+     "scroll_row": 1,
+     "scroll_column": 1
+    },
+    {
+     "op": "press_keys",
+     "id": "top_row_over_frozen__1",
+     "sheet": "top_row_over_frozen",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "w",
+      {
+       "wait": 1
+      },
+      "f",
+      {
+       "wait": 1
+      },
+      "r",
+      {
+       "wait": 2
+      }
+     ]
+    },
+    {
+     "op": "view",
+     "sheet": "at_b2",
+     "select": "at_b2!B2"
+    },
+    {
+     "op": "save_as",
+     "name": "freeze_panes.xlsx",
+     "format": "xlsx"
+    }
+   ]
+  }
+ ]
+}
