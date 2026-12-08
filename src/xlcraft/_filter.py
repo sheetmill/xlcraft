@@ -96,15 +96,8 @@ def _unescape(text: str) -> str:
 
 
 def _countif(criterion: str, ctx: Context) -> Callable[[Any], bool]:
-    """COUNTIF's test of ``criterion``, through the formula engine."""
-    formula = xlrecalc.Formula.parse("=COUNTIF(A1,B1)", platform=ctx.platform)
-
-    def test(value: Any) -> bool:
-        values = {"B1": criterion} if value is None else {"A1": value, "B1": criterion}
-        result = formula.evaluate(values, date1904=ctx.date1904, now=ctx.now)
-        return bool(result == 1)
-
-    return test
+    """COUNTIF's test of ``criterion`` (``xlrecalc.criterion``): a cell's value to a match."""
+    return xlrecalc.criterion(criterion, platform=ctx.platform, date1904=ctx.date1904, now=ctx.now)
 
 
 def _custom_test(op: str, val: str, ctx: Context) -> Callable[[Entry], bool]:

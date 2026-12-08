@@ -648,11 +648,11 @@ class Workbook:
                 "range.off_grid", "Excel makes no such edit: the cells pasted run past the grid",
                 sheet=sheet,
             )  # fmt: skip
-        other = {} if to_sheet == sheet else {"to_sheet": to_sheet}
+        other = None if to_sheet == sheet else to_sheet
         if kind == "copy":
-            edit = structure.Edit.copy_range(sheet, box, to, repeat=repeat, **other)
+            edit = structure.Edit.copy_range(sheet, box, to, to_sheet=other, repeat=repeat)
         else:
-            edit = structure.Edit.move_range(sheet, box, to, **other)
+            edit = structure.Edit.move_range(sheet, box, to, to_sheet=other)
         paste = Paste(plan, kind, sheet, box, to_sheet, tiles)
         paste.check(edit)
         if paste.notes_needed():

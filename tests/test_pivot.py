@@ -193,3 +193,20 @@ def test_refresh_pivots_and_the_refresh_s_stamps(tmp_path: Path) -> None:
                      and n.endswith(".xml"))  # fmt: skip
     assert 'refreshedBy="Ann"' in cache
     assert 'refreshedDate="46096.395833' in cache
+
+
+def test_without_an_author_the_refresh_names_no_one(tmp_path: Path) -> None:
+    """``refreshedBy`` is left out, as Excel opens and keeps it (capture ``pivot_no_author``)."""
+    out = tmp_path / "out.xlsx"
+    with xlcraft.open(REFRESH / "basic.before.xlsx") as book:
+        book["Pivot"].refresh_pivot("PT")
+        book.save(out, recalculate="off")
+    with zipfile.ZipFile(out) as z:
+        cache = next(
+            z.read(n).decode() for n in z.namelist()
+            if "pivotCacheDefinition" in n and n.endswith(".xml")
+        )  # fmt: skip
+    head = re.search(r"<pivotCacheDefinition\b[^>]*>", cache)
+    assert head is not None
+    assert "refreshedBy=" not in head[0]
+    assert "refreshedDate=" in head[0]

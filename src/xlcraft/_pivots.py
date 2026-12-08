@@ -151,7 +151,7 @@ def plan(
         row_lines=[(line.members, line.kind) for line in result.row_lines],
         column_lines=[(line.members, line.kind) for line in result.column_lines],
         values={k: _cache(v) for k, v in result.values.items()},
-        refreshed_by=author,
+        refreshed_by=author or None,  # left out without an author (capture pivot_no_author)
         number_formats={n: (next(iter(s)) if len(s) == 1 else 0) for n, s in ids.items()},
         refreshed=now,
     )
