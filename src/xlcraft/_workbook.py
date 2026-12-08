@@ -133,6 +133,7 @@ class Workbook:
         self._sheets: dict[str, Sheet] = {}
         self._date1904: bool | None = None
         self._number_formats: dict[int, tuple[int | str, bool]] | None = None
+        self._protection_state: list[xlio.WorkbookProtection | None] | None = None
         self._snapshot: tuple[xlrecalc.Workbook, bytes] | None = None
         self._tables: list[tuple[str, bytes]] | None = None
 
@@ -1117,6 +1118,70 @@ class Workbook:
         self._edited()
 
     # Names -----------------------------------------------------------------------------------
+
+    @property
+    def protected(self) -> bool:
+        """Whether the workbook's structure or windows are protected (Review > Protect Workbook)."""
+        return self._book_protection() is not None
+
+    def protect(
+        self, password: str | None = None, *, structure: bool = True, windows: bool = False
+    ) -> None:
+        """Protect the workbook, as Review > Protect Workbook does.
+
+        Route: the Protect Workbook dialog (structure, the only box Excel for Windows shows
+        now); ``windows`` is the object model's ``Workbook.Protect`` argument and the Mac's
+        box. Written as Excel writes ``workbookProtection`` (xlio's capture ``protect``, both
+        platforms), the password hashed as Excel 2013 and later hash it.
+
+        Args:
+            password: The password, or ``None`` for none.
+            structure: Lock the structure: sheets cannot be added, moved, renamed, hidden or
+                deleted in Excel.
+            windows: Lock the workbook's windows.
+
+        Raises:
+            RefusedError: ``protection.password``: the workbook is protected with a password
+                and ``password`` is missing or wrong: nothing is changed.
+        """
+        self._check_book_password(password)
+        protection = xlio.WorkbookProtection(
+            password=None if password is None else xlio.password_hash(password),
+            lock_structure=structure,
+            lock_windows=windows,
+        )
+        self._pkg.book.set_protection(protection)
+        self._protection_state = [protection]
+        self._edited()
+
+    def unprotect(self, password: str | None = None) -> None:
+        """Unprotect the workbook; nothing when it is not protected.
+
+        Raises:
+            RefusedError: ``protection.password``: the workbook is protected with a password
+                and ``password`` is missing or wrong: nothing is changed.
+        """
+        if self._book_protection() is None:
+            return
+        self._check_book_password(password)
+        self._pkg.book.set_protection(None)
+        self._protection_state = [None]
+        self._edited()
+
+    def _book_protection(self) -> xlio.WorkbookProtection | None:
+        if self._protection_state is None:
+            with self._pkg.workbook() as book:
+                self._protection_state = [book.protection]
+        return self._protection_state[0]
+
+    def _check_book_password(self, password: str | None) -> None:
+        current = self._book_protection()
+        stored = None if current is None else current.password
+        if stored is not None and (password is None or not stored.verify(password)):
+            raise RefusedError(
+                "protection.password",
+                "the workbook is protected with a password: give the workbook's password",
+            )
 
     def define_name(
         self,

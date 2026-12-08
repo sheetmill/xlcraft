@@ -35,6 +35,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `Sheet.add_reply(ref, text, *, author=None)`: a reply at the end of a cell's thread, as
   Excel's Reply writes it (xlio's capture `reply_add`). Needs xlio's `Sheet.add_reply`.
 
+- Protection: `Sheet.protect(password=None, *, ...the Protect Sheet dialog's boxes...,
+  user_interface_only=False)`, `Sheet.unprotect(password=None)`, `Sheet.protected`;
+  `Workbook.protect(password=None, *, structure=True, windows=False)`, `Workbook.unprotect`,
+  `Workbook.protected`. Passwords hashed as Excel 2013 and later hash them; a missing or wrong
+  one raises `RefusedError` (`protection.password`). `user_interface_only=True` allows
+  xlcraft's own edits until the workbook is closed, as Excel's `UserInterfaceOnly` (not saved;
+  capture `ui_only`, both platforms). Needs xlio's protection writers.
+
+### Changed
+- **A protected sheet refuses what Excel refuses** (capture `protected_edits`, both platforms):
+  changing locked cells (`protection.locked`), and each action the protection does not allow
+  (`protection.format_cells`, `format_columns`, `format_rows`, `insert_rows`,
+  `insert_columns`, `delete_rows`, `delete_columns`, `insert_hyperlinks`, `edit_objects`),
+  and what no option allows (`protection.sheet`: tables, conditional formats, validation,
+  merging, cells inserted or deleted), with `RefusedError` before anything changes. 0.1.0
+  edited protected sheets freely.
+
 ### Fixed
 - **Every edit of rows, columns, cells, sheets and tables works on files that name their elements with a prefix**
   (`<x:row>`), as some other programs write them; Excel opens them as any other. In 0.1.0 `delete_rows`, `insert_rows`,

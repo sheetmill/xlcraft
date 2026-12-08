@@ -250,6 +250,15 @@ _FORMULA_TEXT = re.compile(
 _LITERAL = re.compile(r'"(?:[^"]|"")*"')
 
 
+# protect()'s keywords as the refusal codes name them -> SheetProtection's forbidding flags
+_FORBIDS = {
+    "format_cells": "format_cells", "format_columns": "format_columns",
+    "format_rows": "format_rows", "insert_columns": "insert_columns",
+    "insert_rows": "insert_rows", "insert_hyperlinks": "insert_hyperlinks",
+    "delete_columns": "delete_columns", "delete_rows": "delete_rows", "edit_objects": "objects",
+}  # fmt: skip
+
+
 def _frozen(freeze_panes: Any) -> tuple[int, int] | None:
     """``to_excel``'s ``freeze_panes``: the rows and columns to freeze, or ``None``."""
     if freeze_panes is None:
@@ -339,8 +348,10 @@ class Sheet:
         # merges made here (xlio has no undo for them)
         self._merged: set[tuple[int, int, int, int]] = set()
         self._hidden_spans: set[tuple[int, int]] = set()  # columns hidden by this session
-        self._held_in: tuple[object, _held.Held] | None = None  # by the package it was read from
-        self._headers: set[tuple[int, int]] = set()  # tables' header cells written, to be settled
+        # protection: the sheet's as the edits leave it (read once), and the session's
+        # user-interface-only setting, which a save does not keep (capture ui_only)
+        self._protection_state: list[xlio.SheetProtection | None] | None = None
+        self._ui_only = False
         self.entered: dict[tuple[int, int], str] = {}
         """The formulas entered as typed (``"=A1:A3"``), which the formula engine reads as typed."""
         # When Excel fits a row it lays its wrapped cells out at their columns' widths then, and
@@ -600,8 +611,7 @@ class Sheet:
         """
         top, left = cell_position(top_left)
         given: Iterable[Iterable[Any]] = rows_of(rows)
-        if self._held().arrays or self._held().pivots:
-            # every value read first: a refusal writes nothing
+        if self._guarded():  # every value read first: a refusal writes nothing
             block = [list(row) for row in given]
             width = max((len(row) for row in block), default=0)
             if block and width:
@@ -1044,9 +1054,12 @@ class Sheet:
         """
         if what in ("contents", "all"):
             self._guard_cells(range_of=range)
-            self._clear_spills(area(range))
+        if what in ("formats", "all"):
+            self._guard("format_cells", range)
+        if what in ("notes", "all"):
+            self._guard("edit_objects", range)
         if what == "hyperlinks":
-            self._refuse_held(area(range))
+            self._guard("insert_hyperlinks", range)
         parts = {
             "contents": ("hyperlinks",),
             "formats": ("conditional_formats",),
@@ -1271,6 +1284,7 @@ class Sheet:
                 columns, any border on whole rows or the whole sheet, or the whole sheet over
                 rows with formats of their own (not captured yet): nothing is changed.
         """
+        self._guard("format_cells", range)
         r1, c1, r2, c2 = area(range)
         if (r1, r2) == (1, MAX_ROW) or (c1, c2) == (1, MAX_COLUMN):
             self._format_lines(
@@ -1467,6 +1481,7 @@ class Sheet:
             UnsupportedError: ``format.whole_lines``: a whole column or row: a named style is
                 not given to whole lines yet.
         """
+        self._guard("format_cells", range)
         r1, c1, r2, c2 = area(range)
         if (r1, r2) == (1, MAX_ROW) or (c1, c2) == (1, MAX_COLUMN):
             raise UnsupportedError(
@@ -1519,6 +1534,7 @@ class Sheet:
         Raises:
             ValueError: Not columns of a sheet, or a width outside 0 to 255.
         """
+        self._guard("format_columns")
         if not 0 <= width <= MAX_WIDTH:
             raise ValueError(f"a column's width is from 0 to 255: {width!r}")
         first, last = column_span(columns)
@@ -1598,6 +1614,7 @@ class Sheet:
         Raises:
             ValueError: Not rows of a sheet, or a height outside 0 to 409.5.
         """
+        self._guard("format_rows")
         if not 0 <= height <= MAX_HEIGHT:
             raise ValueError(f"a row's height is from 0 to 409.5 points: {height!r}")
         first, last = row_span(rows)
@@ -1615,6 +1632,7 @@ class Sheet:
         Raises:
             ValueError: A width outside 0 to 255.
         """
+        self._guard("format_columns")
         if not 0 <= width <= MAX_WIDTH:
             raise ValueError(f"a column's width is from 0 to 255: {width!r}")
         layout = self._layout()
@@ -1643,7 +1661,8 @@ class Sheet:
             LookupError: Excel draws a font of these cells, or the workbook's Normal font, in a
                 face xlformat does not measure. Nothing is changed.
         """
-        layout = self._layout(strict=True)
+        self._guard("format_columns")
+        layout = self._layout()
         bounds = self._fit_bounds(range, layout)
         if bounds is None:
             return
@@ -1697,7 +1716,8 @@ class Sheet:
             LookupError: Excel draws a font of these cells, or the workbook's Normal font, in a
                 face xlformat does not measure. Nothing is changed.
         """
-        layout = self._layout(strict=True)
+        self._guard("format_rows")
+        layout = self._layout()
         bounds = self._fit_bounds(range, layout)
         if bounds is None:
             return
@@ -1822,6 +1842,7 @@ class Sheet:
         Route: the object model's ``EntireColumn.Hidden``; Format > Column > Hide is not
         captured apart.
         """
+        self._guard("format_columns")
         span = column_span(columns)
         self._xlio().set_columns(*span, xlio.edit.ColumnChange(hidden=True))
         self._hidden_spans.add(span)
@@ -1833,6 +1854,7 @@ class Sheet:
         Route: the object model's ``EntireColumn.Hidden``; Format > Column > Unhide is not
         captured apart.
         """
+        self._guard("format_columns")
         self._xlio().set_columns(*column_span(columns), xlio.edit.ColumnChange(hidden=False))
         self._workbook._edited()
 
@@ -1842,6 +1864,7 @@ class Sheet:
         Route: the object model's ``EntireRow.Hidden``; Format > Row > Hide is not captured
         apart.
         """
+        self._guard("format_rows")
         self._xlio().set_rows(*row_span(rows), xlio.edit.RowChange(hidden=True))
         self._workbook._edited()
 
@@ -1851,6 +1874,7 @@ class Sheet:
         Route: the object model's ``EntireRow.Hidden``; Format > Row > Unhide is not captured
         apart.
         """
+        self._guard("format_rows")
         self._xlio().set_rows(*row_span(rows), xlio.edit.RowChange(hidden=False))
         self._workbook._edited()
 
@@ -1872,6 +1896,7 @@ class Sheet:
                 cells that a formula spills into (``range.spill``: Excel makes it ``#SPILL!``).
             ValueError: A range of one cell.
         """
+        self._guard("sheet", range)
         r1, c1, r2, c2 = area(range)
         if (r1, c1) == (r2, c2):
             raise ValueError(f"a merge covers more than one cell: {range!r}")
@@ -1926,6 +1951,7 @@ class Sheet:
         Raises:
             UnsupportedError: A merge made since the workbook was opened (not yet undone).
         """
+        self._guard("sheet", range)
         r1, c1, r2, c2 = area(range)
         touched = [
             m
@@ -2114,6 +2140,226 @@ class Sheet:
             self.set(address(row, column), text)  # stays text; the cell keeps its mark
         else:
             self._enter(row, column, text, "typed")
+    # Protection ------------------------------------------------------------------------------
+
+    @property
+    def protected(self) -> bool:
+        """Whether the sheet is protected (Review > Protect Sheet)."""
+        return self._protection_now() is not None
+
+    def protect(
+        self,
+        password: str | None = None,
+        *,
+        select_locked_cells: bool = True,
+        select_unlocked_cells: bool = True,
+        format_cells: bool = False,
+        format_columns: bool = False,
+        format_rows: bool = False,
+        insert_columns: bool = False,
+        insert_rows: bool = False,
+        insert_hyperlinks: bool = False,
+        delete_columns: bool = False,
+        delete_rows: bool = False,
+        sort: bool = False,
+        use_autofilter: bool = False,
+        use_pivot_tables: bool = False,
+        edit_objects: bool = False,
+        edit_scenarios: bool = False,
+        user_interface_only: bool = False,
+    ) -> None:
+        """Protect the sheet, as Review > Protect Sheet does; each keyword is the dialog's box.
+
+        Route: the Protect Sheet dialog, its defaults (selecting cells allowed, nothing else);
+        the object model's ``Worksheet.Protect`` writes the same (xlio's capture ``protect``,
+        both platforms). The password is stored as Excel 2013 and later store it (SHA-512,
+        a random salt, 100,000 iterations).
+
+        On a protected sheet, Excel refuses to change locked cells and every action its boxes
+        do not allow (capture ``protected_edits``, both platforms), and so does xlcraft, with
+        :class:`RefusedError` (``protection.locked``, ``protection.format_cells`` and the
+        others named after these keywords, ``protection.sheet`` for what no box allows: tables,
+        conditional formats, validation, merging, cells inserted or deleted).
+
+        ``user_interface_only=True`` is the object model's ``UserInterfaceOnly``: xlcraft's own
+        edits to the sheet are allowed until the workbook is closed, while the file is saved
+        protected as given; it is not saved (capture ``ui_only``, both platforms), so a workbook
+        opened again refuses them.
+
+        Args:
+            password: The password, or ``None`` for none. A sheet already protected with a
+                password is protected again only with it.
+            select_locked_cells: Allow selecting locked cells.
+            select_unlocked_cells: Allow selecting unlocked cells.
+            format_cells: Allow formatting cells.
+            format_columns: Allow formatting columns (widths, hiding).
+            format_rows: Allow formatting rows (heights, hiding).
+            insert_columns: Allow inserting columns.
+            insert_rows: Allow inserting rows.
+            insert_hyperlinks: Allow inserting hyperlinks (on unlocked cells).
+            delete_columns: Allow deleting columns (whose cells are all unlocked).
+            delete_rows: Allow deleting rows (whose cells are all unlocked).
+            sort: Allow sorting.
+            use_autofilter: Allow using AutoFilter.
+            use_pivot_tables: Allow using pivot tables and pivot charts.
+            edit_objects: Allow editing objects (notes, pictures).
+            edit_scenarios: Allow editing scenarios.
+            user_interface_only: Allow xlcraft's own edits until the workbook is closed.
+
+        Raises:
+            RefusedError: ``protection.password``: the sheet is protected with a password and
+                ``password`` is missing or wrong (Excel asks for it in its Unprotect Sheet
+                dialog, or with a wrong one leaves the sheet as it was): nothing is changed.
+        """
+        self._check_password(password)
+        protection = xlio.SheetProtection(
+            password=None if password is None else xlio.password_hash(password),
+            objects=not edit_objects, scenarios=not edit_scenarios,
+            format_cells=not format_cells, format_columns=not format_columns,
+            format_rows=not format_rows, insert_columns=not insert_columns,
+            insert_rows=not insert_rows, insert_hyperlinks=not insert_hyperlinks,
+            delete_columns=not delete_columns, delete_rows=not delete_rows,
+            select_locked_cells=not select_locked_cells, sort=not sort,
+            auto_filter=not use_autofilter, pivot_tables=not use_pivot_tables,
+            select_unlocked_cells=not select_unlocked_cells,
+        )  # fmt: skip
+        self._xlio().set_protection(protection)
+        self._protection_state = [protection]
+        self._ui_only = user_interface_only
+        self._workbook._edited()
+
+    def unprotect(self, password: str | None = None) -> None:
+        """Unprotect the sheet, as Review > Unprotect Sheet does; nothing on a sheet not protected.
+
+        Raises:
+            RefusedError: ``protection.password``: the sheet is protected with a password and
+                ``password`` is missing or wrong: nothing is changed.
+        """
+        if self._protection_now() is None:
+            return
+        self._check_password(password)
+        self._xlio().set_protection(None)
+        self._protection_state = [None]
+        self._ui_only = False
+        self._workbook._edited()
+
+    def _protection_now(self) -> xlio.SheetProtection | None:
+        if self._protection_state is None:
+            with self._workbook._pkg.workbook() as book:
+                self._protection_state = [book.sheet(self._name).protection]
+        return self._protection_state[0]
+
+    def _check_password(self, password: str | None) -> None:
+        current = self._protection_now()
+        stored = None if current is None else current.password
+        if stored is not None and (password is None or not stored.verify(password)):
+            raise RefusedError(
+                "protection.password",
+                "the sheet is protected with a password: give the sheet's password",
+                sheet=self._name,
+            )
+
+    def _guarded(self) -> bool:
+        """Whether the sheet's protection applies to xlcraft's edits now."""
+        return not self._ui_only and self._protection_now() is not None
+
+    def _guard(self, code: str, cells: str | None = None) -> None:
+        """Refuse an action the sheet's protection forbids (``protection.<code>``)."""
+        protection = self._protection_now()
+        if protection is None or self._ui_only:
+            return
+        if code != "sheet" and not getattr(protection, _FORBIDS[code]):
+            return
+        raise RefusedError(
+            f"protection.{code}",
+            "the sheet is protected"
+            + ("" if code == "sheet" else f" and does not allow {code.replace('_', ' ')}")
+            + ": unprotect it first, or protect it with user_interface_only=True",
+            sheet=self._name,
+            cells=(cells,) if cells else (),
+        )
+
+    def _guard_lines(self, code: str, at: Line, count: int) -> None:
+        """Refuse deleting lines the protection forbids, or that hold locked cells."""
+        self._guard(code)
+        if not self._guarded():
+            return
+        rows = code == "delete_rows"
+        first = row_span(at)[0] if rows else column_span(at)[0]
+        last = first + count - 1
+        box = (first, 1, last, MAX_COLUMN) if rows else (1, first, MAX_ROW, last)
+        self._guard_cells(box=box)
+
+    def _guard_cells(
+        self,
+        *,
+        range_of: str | None = None,
+        box: tuple[int, int, int, int] | None = None,
+        extent_of: str | None = None,
+    ) -> None:
+        """Refuse changing cells of which one is locked (``protection.locked``)."""
+        if not self._guarded():
+            return
+        if range_of is not None:
+            box = area(split_sheet(range_of)[1] if "!" in range_of else range_of)
+            if extent_of is not None and box[0] == box[2] and box[1] == box[3]:
+                s = area(split_sheet(extent_of)[1] if "!" in extent_of else extent_of)
+                box = (box[0], box[1], box[0] + s[2] - s[0], box[1] + s[3] - s[1])
+        assert box is not None
+        if self._any_locked(*box):
+            raise RefusedError(
+                "protection.locked",
+                "the cells include locked cells of a protected sheet: unprotect it first, or "
+                "protect it with user_interface_only=True",
+                sheet=self._name,
+                cells=(address(box[0], box[1]) + ":" + address(box[2], box[3]),),
+            )
+
+    def _any_locked(self, r1: int, c1: int, r2: int, c2: int) -> bool:
+        """Whether a cell of the area is locked, by its format, its row's or its column's."""
+        with self._workbook._pkg.workbook() as book:
+            formats = book.styles.cell_formats
+            read = book.sheet(self._name)
+            row_styles = {r: f.style or 0 for r, f in read.rows.items() if f.custom_format}
+            column_styles = {
+                c: span.style
+                for span in read.columns
+                if span.style
+                for c in builtins_range(max(span.min, c1), min(span.max, c2) + 1)
+            }
+
+        def locked(style: int) -> bool:
+            found = formats[style] if 0 <= style < len(formats) else None
+            return found is None or found.protection is None or found.protection.locked
+
+        cells = self._cell_info()
+        inside = 0
+        for (row, column), (style, _) in cells.items():
+            if r1 <= row <= r2 and c1 <= column <= c2:
+                inside += 1
+                if locked(style):
+                    return True
+        if inside == (r2 - r1 + 1) * (c2 - c1 + 1):
+            return False
+
+        def empty_style(row: int, column: int) -> int:
+            return row_styles.get(row, column_styles.get(column, 0))
+
+        if (r2 - r1 + 1) * (c2 - c1 + 1) <= 200_000:
+            return any(
+                (row, column) not in cells and locked(empty_style(row, column))
+                for row in builtins_range(r1, r2 + 1)
+                for column in builtins_range(c1, c2 + 1)
+            )
+        # a large area: locked unless every row in it, or every column, is formatted unlocked
+        rows_unlocked = all(
+            r in row_styles and not locked(row_styles[r]) for r in builtins_range(r1, r2 + 1)
+        )
+        columns_unlocked = all(
+            c in column_styles and not locked(column_styles[c]) for c in builtins_range(c1, c2 + 1)
+        )
+        return not (rows_unlocked or columns_unlocked)
+
     def freeze_panes(self, cell: str) -> None:
         """Freeze the rows above ``cell`` and the columns left of it, as View > Freeze Panes does.
 
@@ -2184,6 +2430,7 @@ class Sheet:
                 ``structure.custom_views`` and others): nothing is changed.
             ValueError: Not one row, or ``count`` not a whole number from 1.
         """
+        self._guard("insert_rows")
         self._edit_lines(True, at, count, insert=True)
 
     def delete_rows(self, at: Line, count: int = 1) -> None:
@@ -2218,6 +2465,7 @@ class Sheet:
                 ``structure.custom_views`` and others): nothing is changed.
             ValueError: Not one row, or ``count`` not a whole number from 1.
         """
+        self._guard_lines("delete_rows", at, count)
         self._edit_lines(True, at, count, insert=False)
 
     def insert_columns(self, at: Line, count: int = 1) -> None:
@@ -2241,6 +2489,7 @@ class Sheet:
                 ``structure.custom_views`` and others): nothing is changed.
             ValueError: Not one column, or ``count`` not a whole number from 1.
         """
+        self._guard("insert_columns")
         self._edit_lines(False, at, count, insert=True)
 
     def delete_columns(self, at: Line, count: int = 1) -> None:
@@ -2271,6 +2520,7 @@ class Sheet:
                 ``structure.custom_views`` and others): nothing is changed.
             ValueError: Not one column, or ``count`` not a whole number from 1.
         """
+        self._guard_lines("delete_columns", at, count)
         self._edit_lines(False, at, count, insert=False)
 
     def insert_cells(self, range: str, *, shift: Literal["down", "right"]) -> None:
@@ -2298,6 +2548,7 @@ class Sheet:
                 ``structure.custom_views`` and others): nothing is changed.
             ValueError: Not a range, whole rows or columns, or ``shift`` not one of the two.
         """
+        self._guard("sheet", range)
         self._edit_cells(range, shift, insert=True)
 
     def delete_cells(self, range: str, *, shift: Literal["up", "left"]) -> None:
@@ -2321,6 +2572,7 @@ class Sheet:
                 ``structure.custom_views`` and others): nothing is changed.
             ValueError: Not a range, whole rows or columns, or ``shift`` not one of the two.
         """
+        self._guard("sheet", range)
         self._edit_cells(range, shift, insert=False)
 
     def _held(self) -> _held.Held:
@@ -2550,6 +2802,7 @@ class Sheet:
                 ``copy.drawing``, ``copy.conditional_format``): nothing is changed.
             ValueError: Not a range, or several areas.
         """
+        self._guard_cells(range_of=destination, extent_of=source)
         self._paste("copy", source, destination)
 
     def move_range(self, source: str, destination: str, *, replace: bool = False) -> None:
@@ -2591,7 +2844,9 @@ class Sheet:
                 nothing is changed.
             ValueError: Not a range, or several areas.
         """
-        self._paste("move", source, destination, replace=replace)
+        self._guard_cells(range_of=source)
+        self._guard_cells(range_of=destination, extent_of=source)
+        self._paste("move", source, destination)
 
     def _paste(self, kind: str, source: str, destination: str, *, replace: bool = True) -> None:
         for given in (source, destination):
@@ -2734,6 +2989,7 @@ class Sheet:
         Edit Note does (the object model's ``Range.AddComment`` refuses such a cell instead:
         capture ``notes_accept``, both platforms); ``author`` given names the note's author.
         """
+        self._guard("edit_objects", ref)
         row, column = cell_position(ref)
         if not isinstance(text, str):
             raise TypeError(f"a note's text is a str: {text!r}")
@@ -2757,6 +3013,7 @@ class Sheet:
             KeyError: The cell has no note.
             ValueError: Not one cell.
         """
+        self._guard("edit_objects", ref)
         row, column = cell_position(ref)
         notes, threads = self._notes_and_threads()
         if (row, column) not in notes or (row, column) in threads:
@@ -2781,6 +3038,7 @@ class Sheet:
             ValueError: Not one cell, no author (neither ``author`` nor the workbook's), or a
                 cell holding a note or a threaded comment.
         """
+        self._guard_cells(range_of=ref)
         row, column = cell_position(ref)
         if not isinstance(text, str):
             raise TypeError(f"a comment's text is a str: {text!r}")
@@ -2813,6 +3071,7 @@ class Sheet:
             ValueError: Not one cell, no author, or the cell has no threaded comment: nothing
                 is changed.
         """
+        self._guard_cells(range_of=ref)
         row, column = cell_position(ref)
         if not isinstance(text, str):
             raise TypeError(f"a reply's text is a str: {text!r}")
@@ -2832,6 +3091,7 @@ class Sheet:
             KeyError: The cell has no threaded comment.
             ValueError: Not one cell.
         """
+        self._guard_cells(range_of=ref)
         row, column = cell_position(ref)
         _, threads = self._notes_and_threads()
         if (row, column) not in threads:
@@ -2900,7 +3160,8 @@ class Sheet:
                 ``str``.
             UnsupportedError: ``link.range``: a link over several cells, not captured.
         """
-        self._guard_cells(range_of=ref, held=text is not None)
+        self._guard("insert_hyperlinks", ref)
+        self._guard_cells(range_of=ref)
         if not isinstance(target, str) or target in ("", "#"):
             raise ValueError(f"a link's target is a non-empty str: {target!r}")
         for value, what in ((text, "text"), (tooltip, "tooltip")):
@@ -2975,6 +3236,7 @@ class Sheet:
                 a table, Excel makes it ``#SPILL!``). With ``totals``, a row below the range that is
                 not empty or a last column that is not all numbers (``table.totals``: not captured).
         """
+        self._guard("sheet", range)
         r1, c1, r2, c2 = area(range)
         if r2 <= r1:
             raise ValueError(f"a table needs a header row and a data row: {range!r}")
@@ -3152,6 +3414,7 @@ class Sheet:
         Red Text, and on Windows none, as each platform's dialog writes it (capture
         ``cf_dv_dialogs``).
         """
+        self._guard("sheet", range)
         r1, c1, r2, c2 = area(range)
         made = conditional(
             rule, address(r1, c1), date1904=self._workbook.date1904,
@@ -3167,6 +3430,7 @@ class Sheet:
         Route: Home > Conditional Formatting > Clear Rules > from Selected Cells. A format whose
         ranges empty goes with its rules (xlio's captures ``clear_ops`` and ``clear_cuts``).
         """
+        self._guard("sheet", range)
         r1, c1, r2, c2 = area(range)
         self._xlio().clear_conditional_formats(r1, c1, r2, c2)
         self._workbook._edited()
@@ -3193,6 +3457,7 @@ class Sheet:
                 takes another count of values.
             TypeError: Not a rule of :mod:`xlcraft.dv`.
         """
+        self._guard("sheet", range)
         box = area(range)
         made = validation(rule, date1904=self._workbook.date1904)
         # as the dialog sets a rule on cells already validated (captures dv_overlap, both
@@ -3212,6 +3477,7 @@ class Sheet:
         Raises:
             ValueError: Not one range.
         """
+        self._guard("sheet", range)
         self._xlio().clear_data_validations(*area(range))
         self._workbook._edited()
 
@@ -3263,6 +3529,7 @@ class Sheet:
                 columns) do not match it, as the dialog refuses them; a kind or empty-cells
                 choice that is not one of the three.
         """
+        self._guard("sheet")
         if kind not in ("line", "column", "win_loss"):
             raise ValueError(f"not a kind of sparkline: {kind!r}")
         if empty_cells not in ("gap", "zero", "span"):
@@ -3357,6 +3624,7 @@ class Sheet:
                 or cut short (a WMF without its placeable header); a width or height that is not
                 a positive number.
         """
+        self._guard("edit_objects", ref)
         row, column = cell_position(ref)
         if alt_text is not None and not isinstance(alt_text, str):
             raise TypeError(f"alternative text is a str: {alt_text!r}")
