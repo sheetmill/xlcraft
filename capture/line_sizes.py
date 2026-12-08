@@ -9,7 +9,7 @@ Excel is driven only by the job and the ``mac`` action. A new workbook, one shee
 texts in the lines moved, then a width, a height, hiding or a format given to them, then the
 lines cut and pasted elsewhere on the sheet through the object model (the job format's
 ``cut_range``, ``Range.Cut`` with a destination, the lines given as the cells they span, as the
-format takes them; AppleScript's ``cut range``). Recorded per sheet,
+format takes them; on the Mac AppleScript's ``cut range`` then ``paste worksheet``). Recorded per sheet,
 as ``whole_lines`` records it: its ``<col>`` elements, rows and cells, each format resolved.
 """
 
@@ -141,7 +141,8 @@ def mac() -> None:
         if "bold" in case:
             tell(f'set bold of font object of range "{case["bold"]}" of {ws(name)} to true')
         source, target = case["cut"]
-        tell(f'cut range range "{source}" of {ws(name)} destination range "{target}" of {ws(name)}')
+        tell(f"activate object {ws(name)}", f'cut range range "{source}" of {ws(name)}',
+             f'paste worksheet {ws(name)} destination range "{target}" of {ws(name)}')  # fmt: skip
     tell(f"activate object {ws(names[0])}")
     tell("set display alerts to false",
          f'save workbook as active workbook filename "{path}" file format workbook normal '
