@@ -1091,9 +1091,9 @@ class Sheet:
                 Excel refuses part of one, and removes the table where the range holds it whole,
                 its report filters too, which xlcraft does not. Nothing is changed.
             ValueError: Not a range, or ``what`` is not one of the five.
-            UnsupportedError: ``format.whole_lines``: ``"formats"`` or ``"all"`` on whole
-                columns or rows that have a format of their own, which Excel removes and xlcraft
-                does not yet: nothing is changed.
+            UnsupportedError: ``format.whole_lines``: ``"formats"`` or ``"all"`` on whole rows
+                that have a format of their own (not captured yet): nothing is changed. Whole
+                columns lose their own format, as Excel clears them (capture ``whole_lines``).
         """
         if what in ("contents", "all"):
             self._guard_cells(range_of=range)
@@ -1113,11 +1113,11 @@ class Sheet:
         if what not in parts:
             raise ValueError(f"what must be one of {', '.join(parts)}: {what!r}")
         r1, c1, r2, c2 = area(range)
-        if what in ("formats", "all") and self._lines_formatted(r1, c1, r2, c2):
+        line_styles = self._line_styles(r1, c1, r2, c2) if what in ("formats", "all") else None
+        if line_styles is not None and line_styles[1]:
             raise UnsupportedError(
                 "format.whole_lines",
-                "clearing the formats of whole columns or rows with formats of their own is not "
-                "written yet",
+                "clearing the formats of whole rows with formats of their own is not captured",
                 sheet=self._name,
                 cells=(range,),
             )
@@ -1138,6 +1138,8 @@ class Sheet:
             clears[part](r1, c1, r2, c2)
         if what in ("formats", "all"):
             self.unmerge_cells(range)  # Clear Formats unmerges (capture clear_accept)
+        if line_styles is not None and line_styles[0]:
+            self._clear_column_styles(line_styles[0])
         formulas = self._formula_cells()
         spills = self._held().spills
         for row, column, has_content, style in cells:
@@ -1472,6 +1474,59 @@ class Sheet:
         elif not columns and (font is not None or alignment is not None):
             self.fit_rows.update(builtins_range(r1, r2 + 1))
             self._note_row_fits(builtins_range(r1, r2 + 1))
+
+    def _clear_column_styles(self, spans: list[tuple[int, int]]) -> None:
+        """Clear Formats on whole columns: each column's own format goes.
+
+        Its ``<col>`` goes with it when it holds nothing else but the sheet's default width
+        (capture ``whole_lines``, ``clear_col_keys``, both platforms).
+        """
+        layout = self._layout()
+        default = layout.file_width(layout.dialog_width_of(None))
+        writer = self._xlio()
+
+        def bare(column: int) -> bool:
+            found = layout.columns.get(column)
+            return found is None or (
+                not (found.custom or found.best_fit or found.hidden)
+                and found.file_width in (None, default)
+            )
+
+        for first, last in spans:
+            start = first
+            for column in builtins_range(first, last + 1):
+                if column == last or bare(column + 1) != bare(column):
+                    if bare(column):
+                        writer.reset_columns(start, column)
+                    else:
+                        writer.set_columns(start, column, xlio.edit.ColumnChange(style=0))
+                    start = column + 1
+
+    def _line_styles(
+        self, r1: int, c1: int, r2: int, c2: int
+    ) -> tuple[list[tuple[int, int]], list[int]]:
+        """The area's whole columns with a format of their own (spans), and whole rows with one.
+
+        The whole sheet is its columns and its rows.
+        """
+        columns, rows = (r1, r2) == (1, MAX_ROW), (c1, c2) == (1, MAX_COLUMN)
+        spans: list[tuple[int, int]] = []
+        formatted: list[int] = []
+        if not (columns or rows):
+            return spans, formatted
+        with self._workbook._pkg.workbook() as book:
+            read = book.sheet(self._name)
+            if columns:
+                spans = [
+                    (max(s.min, c1), min(s.max, c2))
+                    for s in read.columns
+                    if s.style and s.min <= c2 and s.max >= c1
+                ]
+            if rows:
+                formatted = [
+                    r for r, f in read.rows.items() if f.custom_format and f.style and r1 <= r <= r2
+                ]
+        return spans, formatted
 
     def _lines_formatted(self, r1: int, c1: int, r2: int, c2: int) -> bool:
         """Whether the area is whole columns or rows of which one has a format of its own."""
@@ -3710,23 +3765,11 @@ class Sheet:
         (capture ``copy_accept``, both platforms): the block lands once, at the destination's
         top-left, and a merge it lands on is unmerged. ``source`` and ``destination`` as for
         :meth:`copy_range`. References to the moved cells follow them, on every sheet, in names
-        and in charts; formulas moved keep their targets. The source cells are left empty.
-
-        Cells that hold a value or a formula where the block lands, its own cells aside, are
-        replaced with ``replace=True`` alone. Their values go, and the formulas that read them
-        show ``#REF!`` from then on, counted by the notice ``references.lost``
-        (:meth:`delete_rows`). Excel asks before it replaces them when the cells are dragged there
-        ("There's already data here. Do you want to replace it?", capture ``overwrites``) and not
-        at a cut and paste: a script has no Undo, so here the default is to refuse.
-
-        What else is in the way follows Excel, ``replace`` or not (capture ``overwrites``, Windows):
-        a cell's note, comment, link and format go, and a merge is unmerged; a validation or a
-        conditional format there stays, and applies to the cells moved onto it. A table there is
-        not written over yet (``copy.table_growth``).
-
-        Whole rows or columns moved on their sheet take their heights or widths, hiding, formats and
-        outline levels along, replacing the destination's, and the lines they leave go back to the
-        sheet's defaults (capture ``line_sizes``, both platforms).
+        and in charts; formulas moved keep their targets; references to the cells written over
+        become ``#REF!``. The source cells are left empty. Whole rows or columns moved on
+        their sheet take their heights or widths, hiding, formats and outline levels along,
+        replacing the destination's, and the lines they leave go back to the sheet's defaults
+        (capture ``line_sizes``, both platforms).
 
         Raises:
             KeyError: No such destination sheet.

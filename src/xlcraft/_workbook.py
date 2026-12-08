@@ -681,14 +681,18 @@ class Workbook:
         whole_rows = (box[1], box[3]) == (1, MAX_COLUMN)
         whole_columns = (box[0], box[2]) == (1, MAX_ROW)
         layout = Layout(data, sheet, self._platform) if whole_rows or whole_columns else None
+        moved_lines = None
         if kind == "move" and layout is not None:
-            sized = layout.rows if whole_rows else layout.columns
-            lines = range(box[0], box[2] + 1) if whole_rows else range(box[1], box[3] + 1)
-            if any(n in sized for n in lines):
+            moved_lines = _own_lines(data, sheet, box, whole_rows)
+            first = box[0] if whole_rows else box[1]
+            count = (box[2] if whole_rows else box[3]) - first + 1
+            start = to[0] if whole_rows else to[1]
+            overlap = start <= first + count - 1 and first <= start + count - 1
+            if moved_lines and (overlap or to_sheet != sheet):
                 raise UnsupportedError(
                     "copy.line_sizes",
-                    "whole rows or columns moved with their own sizes, which xlcraft does not "
-                    "move yet: nothing was changed",
+                    "whole rows or columns moved with their own sizes onto themselves or to "
+                    "another sheet, which is not captured: nothing was changed",
                     sheet=sheet,
                 )  # fmt: skip
         made, cells = structure.effective_edit(edit, [d for _, d in plan.tables(sheet)])
@@ -709,6 +713,12 @@ class Workbook:
                 writer.copy_drawings(sheet, source, rows=down, columns=right)
         if kind == "copy" and layout is not None:
             self._copy_sizes(layout, box, tiles, to_sheet, whole_rows)
+        if moved_lines:
+            # the lines go back to the defaults first, then the destination takes the source's
+            # (xlio's set_rows does not join an earlier reset_rows in one save)
+            _reset_lines(self._pkg.sheet(sheet), moved_lines, box, to, whole_rows)
+            self._rebase()
+            _set_lines(self._pkg.sheet(sheet), moved_lines, box, to, whole_rows)
         if self._pkg.exists("xl/calcChain.xml"):
             self._pkg.remove("xl/calcChain.xml")  # its cells have moved
         buffer = io.BytesIO()
@@ -1850,3 +1860,80 @@ def new(
         fill_table_columns=fill_table_columns,
         now=now,
     )
+
+
+LineOwn = dict[int, xlio.edit.ColumnChange | xlio.edit.RowChange]
+
+
+def _own_lines(data: bytes, sheet: str, box: Box, rows: bool) -> LineOwn:
+    """The whole lines of ``box`` with a size, hiding, format or outline level of their own.
+
+    Each as the change that gives another line the same.
+    """
+    out: LineOwn = {}
+    with xlio.open(io.BytesIO(data)) as book:
+        read = book.sheet(sheet)
+        if rows:
+            for n, f in read.rows.items():
+                if box[0] <= n <= box[2] and (
+                    f.custom_height or f.hidden or f.custom_format or f.outline_level
+                ):
+                    out[n] = xlio.edit.RowChange(
+                        height=f.height if f.custom_height or f.hidden else None,
+                        custom_height=f.custom_height or None,
+                        hidden=f.hidden or None,
+                        style=f.style if f.custom_format and f.style else None,
+                        outline_level=f.outline_level or None,
+                        collapsed=f.collapsed or None,
+                    )  # fmt: skip
+        else:
+            for span in read.columns:
+                for n in range(max(span.min, box[1]), min(span.max, box[3]) + 1):
+                    out[n] = xlio.edit.ColumnChange(
+                        width=span.width if span.raw_width is not None else None,
+                        custom_width=span.custom_width if span.raw_width is not None else None,
+                        best_fit=span.best_fit or None,
+                        hidden=span.hidden or None,
+                        style=span.style or None,
+                        outline_level=span.outline_level or None,
+                        collapsed=span.collapsed or None,
+                    )  # fmt: skip
+    return out
+
+
+def _reset_lines(
+    writer: xlio.edit.Sheet, own: LineOwn, box: Box, to: tuple[int, int], rows: bool
+) -> None:
+    """Whole lines cut and pasted on their sheet, first step: both ends to the defaults.
+
+    The source lines and the destination lines go back to the sheet's defaults (capture
+    ``line_sizes``, both platforms; xlio's ``line_reset``).
+    """
+    first, last = (box[0], box[2]) if rows else (box[1], box[3])
+    offset = (to[0] if rows else to[1]) - first
+    for n in range(first, last + 1):
+        for line in (n, n + offset):
+            if rows:
+                writer.reset_rows(line, line)
+            else:
+                writer.reset_columns(line, line)
+
+
+def _set_lines(
+    writer: xlio.edit.Sheet, own: LineOwn, box: Box, to: tuple[int, int], rows: bool
+) -> None:
+    """Second step: each destination line takes the source line's own size and format.
+
+    Its size, hiding, format and outline level; a source line leaves its outline level (Excel's
+    cut moves it).
+    """
+    offset = (to[0] if rows else to[1]) - (box[0] if rows else box[1])
+    for n, change in own.items():
+        if isinstance(change, xlio.edit.RowChange):
+            if change.outline_level:
+                writer.set_rows(n, n, xlio.edit.RowChange(outline_level=0))
+            writer.set_rows(n + offset, n + offset, change)
+        else:
+            if change.outline_level:
+                writer.set_columns(n, n, xlio.edit.ColumnChange(outline_level=0))
+            writer.set_columns(n + offset, n + offset, change)

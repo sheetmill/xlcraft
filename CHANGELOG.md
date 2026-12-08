@@ -12,6 +12,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Excel names the copy (capture `table_copy_names`, both platforms: `Sales` to `Sales3`), formulas
   copied with it naming the copy. A repeated paste of a block holding a table is still refused
   (`copy.table`). Needs xlio's `Sheet.copy_table` and xlrecalc's `Edit.copy_range(tables=)`.
+- `move_range` moves whole rows or columns with their own heights or widths, hiding, formats
+  and outline levels, as Excel's cut and paste does (capture `line_sizes`, both platforms); only
+  lines moved onto lines they overlap, or to another sheet, are still refused (`copy.line_sizes`).
+  `clear(range, "formats")` and `"all"` on whole columns remove the columns' own formats (capture
+  `whole_lines`, `clear_col_keys`, both platforms); whole rows with formats of their own are
+  still refused (`format.whole_lines`). Need xlio's `reset_rows`, `reset_columns` and
+  `ColumnChange.style`.
 - `copy_range` copies threaded comments, pictures and shapes, as Excel pastes them (xlio's
   captures `copies` and `note_copy`, both platforms, end to end): a thread with new ids, its
   replies, person, time and text kept; a copied note's or thread's box at the new cell's default

@@ -24,8 +24,6 @@ PATHS = {
     "windows": CAPTURES / "windows" / "whole_lines.tsv",
     "mac": CAPTURES / "whole_lines_mac.tsv",
 }
-# Clear Formats on whole lines waits for xlio's writer of a line's format index
-NOT_BUILT = {"clear_col_keys"}
 
 
 def _format_args(step: dict[str, Any]) -> dict[str, Any]:
@@ -66,7 +64,7 @@ def _comparable(rows: list[str], platform: str) -> list[str]:
 
 
 @pytest.mark.parametrize("platform", list(PATHS))
-@pytest.mark.parametrize("case", [c for c in CASES if c not in NOT_BUILT])
+@pytest.mark.parametrize("case", list(CASES))
 def test_whole_lines_are_excel_s(tmp_path, case, platform):
     spec = CASES[case]
     out = tmp_path / "out.xlsx"
@@ -79,18 +77,20 @@ def test_whole_lines_are_excel_s(tmp_path, case, platform):
             sheet.set_column_width((first, last), 15)
         for step in [*spec.get("before", []), *spec.get("edit", [])]:
             sheet.format(step["range"], **_format_args(step))
+        if "keys" in spec:  # Home > Clear > Clear Formats on the column
+            sheet.clear(f"{spec['keys']}:{spec['keys']}", "formats")
         book.save(out, recalculate="off")
     ours = sheets(out)["Sheet1"]
     assert _comparable(ours, platform) == _comparable(_excel(platform, case), platform)
 
 
-def test_clearing_formatted_lines_and_inner_borders_are_refused_before_any_change():
+def test_clearing_formatted_rows_and_inner_borders_are_refused_before_any_change():
     with xlcraft.new() as book:
         sheet = book["Sheet1"]
         sheet.enter("C3", "y")
-        sheet.format("C:C", font=xlcraft.Font(bold=True))
+        sheet.format("3:3", font=xlcraft.Font(bold=True))
         for call in (
-            lambda: sheet.clear("C:C", "formats"),
+            lambda: sheet.clear("3:3", "formats"),
             lambda: sheet.clear("A:XFD", "all"),
             lambda: sheet.format("3:3", border=xlcraft.Border(outline="thin")),
             lambda: sheet.format("B:B", border=xlcraft.Border(left="thin")),
