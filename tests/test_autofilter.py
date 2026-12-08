@@ -257,3 +257,95 @@ def test_records_excel_reapplies(case: dict[str, Any], platform: str) -> None:
         kept = _filter.keeps(record.columns[0], entries, ctx)
     hidden = ",".join(str(r + 2) for r, k in enumerate(kept) if not k) or "-"
     assert hidden == CAPTURED[platform][case["name"]]["hidden"]
+
+
+MORE = {
+    "windows": _load(HERE / "windows" / "autofilter_more.tsv"),
+    "mac": _load(HERE / "autofilter_more_mac.tsv"),
+}
+
+
+@pytest.mark.parametrize("platform", ["windows", "mac"])
+@pytest.mark.parametrize("name", ["k_white_both", "k_red_fg_only"])
+def test_color_formats_excel_reapplies(platform: str, name: str) -> None:
+    """A cell-color format with white in both slots, or a foreground alone (autofilter_more)."""
+    from capture import autofilter_more as more
+    from openpyxl import Workbook
+
+    from xlcraft import _filter
+
+    case = next(c for c in more.CASES if c["name"] == name)
+    wb = Workbook()
+    last = am.fill_sheet(wb.active, am.cells_of(case["cells"], NOW.date()))
+    wb.active.auto_filter.ref = f"A1:B{last}"
+    wb.active.auto_filter.filterColumn.append(more._filter_column(1, case["fc"], wb))
+    buffer = io.BytesIO()
+    wb.save(buffer)
+    with xlcraft.open(buffer, platform=platform, now=NOW) as book:
+        sheet = book.sheets[0]
+        with xlio.open(io.BytesIO(buffer.getvalue())) as read:
+            record = read.sheet(0).autofilter
+        assert record is not None
+        ctx, _ = sheet._filter_context()
+        kept = _filter.keeps(record.columns[0], sheet._filter_entries(2, last, 2, True), ctx)
+    hidden = ",".join(str(r + 2) for r, k in enumerate(kept) if not k) or "-"
+    assert hidden == MORE[platform][name]["hidden"]
+
+
+@pytest.mark.parametrize("platform", ["windows", "mac"])
+def test_date_groups_are_saved_in_excel_s_order(platform: str, tmp_path: Path) -> None:
+    from capture import autofilter_more as more
+
+    case = next(c for c in more.CASES if c["name"] == "v_dates_mixed")
+    base = _base(case["cells"])
+    out = _filtered(base, len(am.DATES) + 1, platform, [("B", criterion(case["fc"]))],
+                    tmp_path / "out.xlsx")  # fmt: skip
+    saved = _saved(out)
+    excel = MORE[platform]["v_dates_mixed"]
+    assert saved["hidden"] == excel["hidden"]
+    assert _record(saved["autoFilter"]) == _record(excel["autoFilter"])
+
+
+@pytest.mark.parametrize(
+    ("name", "c"),
+    [("o_white", filters.CellColor("#FFFFFF")), ("o_nofill", filters.CellColor(None)),
+     ("o_autofont", filters.FontColor(None))],
+)  # fmt: skip
+def test_object_model_colors(
+    name: str, c: Any, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The rows Excel's own white, No Fill and Automatic filters keep (Windows' object model).
+
+    Excel writes No Fill and Automatic with a format of their own (a ``none`` pattern, an
+    ``auto`` foreground); xlcraft writes them without one, as Excel saves such a record again
+    (``autofilter_match``, ``g_cell_nofill``, ``g_font_auto``): the rows are compared.
+    """
+    from capture import autofilter_more as more
+
+    cells = next(cells for n, cells, _ in more.OM_CASES if n == name)
+    comparable = _needs_dxf(c, monkeypatch)
+    out = _filtered(_base(cells), len(cells) + 1, "windows", [("B", c)], tmp_path / "out.xlsx")
+    excel = MORE["windows"][name]
+    assert _saved(out)["hidden"] == excel["hidden"]
+    if comparable and name == "o_white":
+        assert _record(_saved(out)["autoFilter"]) == _record(excel["autoFilter"])
+
+
+@pytest.mark.parametrize("platform", ["windows", "mac"])
+def test_clear_filters_shows_the_list_s_rows(platform: str, tmp_path: Path) -> None:
+    from capture import autofilter_more as more
+
+    base = tmp_path / "clear.xlsx"
+    more.build_clear(base)
+    out = tmp_path / "out.xlsx"
+    with xlcraft.open(base, platform=platform) as book:
+        book["clear"].clear_filters()
+        book.save(out)
+    with zipfile.ZipFile(out) as z:
+        xml = z.read("xl/worksheets/sheet1.xml").decode()
+    found = re.search(r"<autoFilter\b[^>]*/>|<autoFilter\b.*?</autoFilter>", xml, re.S)
+    hidden = ",".join(re.findall(r'<row r="(\d+)"[^>]*\bhidden="1"', xml)) or "-"
+    excel = MORE[platform]["clear"]
+    assert hidden == excel["hidden"]
+    assert found is not None
+    assert _record(found[0]) == _record(excel["autoFilter"])

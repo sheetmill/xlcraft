@@ -378,21 +378,16 @@ def record(
     """
     fc = xlio.FilterColumn
     if isinstance(criterion, filters.Values):
-        # Excel saves the years before the months and the months before the days (capture
-        # autofilter_match, case v_dates), each in date order
+        # Excel saves the years descending, each year's whole-year group first, then its
+        # months and days ascending (captures autofilter_match v_dates, autofilter_more
+        # v_dates_mixed)
         groups = tuple(
             xlio.DateGroup(
                 "day" if g.day else "month" if g.month else "year", g.year, g.month, g.day
             )
             for g in sorted(
                 dict.fromkeys(criterion.dates),
-                key=lambda g: (
-                    g.day is not None,
-                    g.month is not None,
-                    g.year,
-                    g.month or 0,
-                    g.day or 0,
-                ),
+                key=lambda g: (-g.year, g.month or 0, g.day or 0),
             )
         )
         values = _sorted_values([_general(v) for v in criterion.values], ctx.platform)

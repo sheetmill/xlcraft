@@ -3015,17 +3015,21 @@ class Sheet:
                 return made[index]
             dxf = dxfs[index] if index < len(dxfs) else None
             fill = dxf.fill if dxf is not None else None
-            if not isinstance(fill, xlio.PatternFill):
+            if not isinstance(fill, xlio.PatternFill) or fill.pattern == "none":
+                return None  # No Fill, Automatic (captures autofilter_match, autofilter_more)
+            # Excel reads a font color's foreground, and a cell color's background where it
+            # differs from the foreground, a white one then being No Fill (cases g_font_red,
+            # g_cell_red_excel, k_white_both, k_red_fg_only); a theme or indexed color there
+            # matches no cell (kt_*_dxf_*), and an automatic foreground is Automatic (o_autofont)
+            fore, back = fill.foreground, fill.background
+            color = fore if not cell or back is None else back
+            if color is not None and color.auto:
                 return None
-            # Excel reads a cell color's background and a font color's foreground (capture
-            # autofilter_match, cases g_cell_red_excel and g_font_red); a theme or indexed color
-            # there matches no cell (kt_*_dxf_*), and a white background is No Fill
-            # (g_cell_red_excel, saved again as a filter without a format)
-            color = fill.background if cell else fill.foreground
             if color is not None and (color.theme is not None or color.indexed is not None):
                 return _filter.NOTHING
             rgb = _filter.rgb_of(color, theme, palette, font=False)
-            return None if cell and rgb == _filter.WHITE else rgb
+            different = cell and fore is not None and back is not None and fore.rgb != back.rgb
+            return None if different and rgb == _filter.WHITE else rgb
 
         platform = self._workbook.platform
         ctx = _filter.Context(

@@ -786,6 +786,11 @@ What xlcraft writes differently from Excel, each with its evidence:
   `o_cellcolor`); Excel reading such a record back reads the background, white, as No Fill
   (case `g_cell_red_excel`, both platforms). xlcraft writes the color in both slots, which Excel
   reapplies to that color (case `k_cell`), so the file filters the same rows when Excel opens it.
+  For white the two forms are one: Excel's object model writes white in both slots too
+  (`windows/autofilter_more.tsv`, `o_white`). No Fill and Automatic are written without a format
+  (`<colorFilter/>`, `<colorFilter cellColor="0"/>`), as Excel saves such a record again
+  (`g_cell_nofill`, `g_font_auto`); Excel's object model gives them a format of their own (a
+  `none` pattern; an `auto` foreground: `o_nofill`, `o_autofont`), which keeps the same rows.
 
 - **A filter turned off loses its name; an empty values list has an end tag.** Excel keeps the
   hidden `_xlnm._FilterDatabase` name when Data > Filter turns a filter off
