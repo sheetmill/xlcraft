@@ -13,7 +13,7 @@ from __future__ import annotations
 import io
 import re
 import zipfile
-from collections.abc import Iterable
+from collections.abc import Collection, Iterable
 from dataclasses import dataclass
 from typing import Any
 
@@ -244,6 +244,37 @@ class Plan:
             for _, kind, target, external in self.rels(self.sheets[sheet])
             if not external and _kind(kind) == "table"
         ]
+
+    def table_copies(self, sheet: str, box: Box) -> dict[str, tuple[str, int, int]]:
+        """The tables ``box`` holds whole, each with the name, row and column offsets of its copy.
+
+        Excel gives a copy an id one past the workbook's highest and the source's name with that
+        id plus one after it (capture ``table_copy_names``, both platforms: ``Sales`` with one
+        table in the workbook is copied as ``Sales3``; a copy of ``Sales3`` is ``Sales34``).
+        """
+        ids = [
+            int(m[1])
+            for name in self.sheets
+            for _, data in self.tables(name)
+            for m in [re.search(rb'<table\b[^>]*?\sid="(\d+)"', data)]
+            if m
+        ]
+        highest = max(ids, default=0)
+        out = {}
+        for _, data in self.tables(sheet):
+            name = re.search(rb'<table\b[^>]*?\sdisplayName="([^"]+)"', data)
+            ref = re.search(rb'<table\b[^>]*?\sref="([^"]+)"', data)
+            if name is None or ref is None:
+                continue
+            r1, c1, r2, c2 = area(ref[1].decode())
+            if box[0] <= r1 and r2 <= box[2] and box[1] <= c1 and c2 <= box[3]:
+                highest += 1
+                out[name[1].decode()] = (
+                    f"{name[1].decode()}{highest + 1}",
+                    r1 - box[0],
+                    c1 - box[1],
+                )
+        return out
 
     def pivots(self, sheet: str) -> list[bytes]:
         """The sheet's pivot tables, one of a single cell (``A3``) as a range of one (``A3:A3``)."""
@@ -533,7 +564,7 @@ class Paste:
             if not external and _kind(k) == kind
         ]
 
-    def check(self, edit: structure.Edit) -> None:
+    def check(self, edit: structure.Edit, handled: Collection[str] = ()) -> None:
         """Refuse what Excel refuses and what xlcraft does not write yet, before any change.
 
         Excel's refusals and the parts the paste would make that are not written yet, both
@@ -550,7 +581,7 @@ class Paste:
             edit, xml, tables, plan.pivots(self.sheet),
             destination=there, destination_tables=there_tables,
             threaded_comments=threads[0] if threads else None,
-            drawing=drawings[0] if drawings else None,
+            drawing=drawings[0] if drawings else None, handled=handled,
         )  # fmt: skip
         if reason is not None:
             if reason.code.startswith("copy."):

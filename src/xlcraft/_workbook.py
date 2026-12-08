@@ -649,12 +649,17 @@ class Workbook:
                 sheet=sheet,
             )  # fmt: skip
         other = None if to_sheet == sheet else to_sheet
+        # tables the block holds whole are copied anew, as Excel pastes them (one paste only)
+        copies = plan.table_copies(sheet, box) if kind == "copy" and repeat == (1, 1) else {}
         if kind == "copy":
-            edit = structure.Edit.copy_range(sheet, box, to, to_sheet=other, repeat=repeat)
+            renames = {old: new for old, (new, _, _) in copies.items()}
+            edit = structure.Edit.copy_range(
+                sheet, box, to, to_sheet=other, repeat=repeat, tables=renames or None
+            )
         else:
             edit = structure.Edit.move_range(sheet, box, to, to_sheet=other)
         paste = Paste(plan, kind, sheet, box, to_sheet, tiles)
-        paste.check(edit)
+        paste.check(edit, handled={"copy.table"} if copies else ())
         if paste.notes_needed():
             # the other sheet gets its notes parts as xlio writes them, through a placeholder
             # on the target's first cell, which the paste writes over
@@ -677,6 +682,10 @@ class Workbook:
                 )  # fmt: skip
         made, cells = structure.effective_edit(edit, [d for _, d in plan.tables(sheet)])
         paste.apply(made, cells)
+        for name, (new, down, right) in copies.items():
+            self._pkg.sheet(to_sheet).copy_table(
+                sheet, name, name=new, row=to[0] + down, column=to[1] + right
+            )
         if kind == "copy" and layout is not None:
             self._copy_sizes(layout, box, tiles, to_sheet, whole_rows)
         if self._pkg.exists("xl/calcChain.xml"):

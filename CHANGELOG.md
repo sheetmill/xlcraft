@@ -8,6 +8,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- `copy_range` copies a table the block holds whole, as Excel pastes it: a new table named as
+  Excel names the copy (capture `table_copy_names`, both platforms: `Sales` to `Sales3`), formulas
+  copied with it naming the copy. A repeated paste of a block holding a table is still refused
+  (`copy.table`). Needs xlio's `Sheet.copy_table` and xlrecalc's `Edit.copy_range(tables=)`.
 - Pivot tables: `Sheet.refresh_pivot(name)` and `Workbook.refresh_pivots()`, as Refresh and
   Refresh All, for the core subset (one source range in the workbook, row and column fields,
   sum and count, compact layout): items, lines, values, the cache and the cells as Excel's
