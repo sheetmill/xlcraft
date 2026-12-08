@@ -2992,14 +2992,7 @@ class Sheet:
             self._xlio().set_rows(start, end, xlio.edit.RowChange(hidden=False))
 
     def _add_dxf(self, dxf: xlio.DifferentialFormat) -> int:
-        add = getattr(self._workbook._pkg.styles, "add_differential", None)
-        if add is None:
-            raise UnsupportedError(
-                "filter.color",
-                "a color filter's format needs xlio's add_differential (not released yet)",
-                sheet=self._name,
-            )
-        return int(add(dxf))
+        return self._workbook._pkg.styles.add_differential(dxf)
 
     def _filter_context(self) -> tuple[_filter.Context, dict[int, str | None]]:
         """The context criteria are evaluated in, and the dxfs made in this call."""

@@ -140,7 +140,19 @@ def _saved(out: Path) -> dict[str, str]:
         xml = z.read("xl/worksheets/sheet1.xml").decode()
     found = re.search(r"<autoFilter\b[^>]*/>|<autoFilter\b.*?</autoFilter>", xml, re.S)
     hidden = re.findall(r'<row r="(\d+)"[^>]*\bhidden="1"', xml)
-    return {"autoFilter": found[0] if found else "-", "hidden": ",".join(hidden) or "-"}
+    dxf = [line.split("\t", 1)[1] for line in next(iter(am.filters(out).values()))
+           if line.startswith("dxf\t")]  # fmt: skip
+    saved = {"autoFilter": found[0] if found else "-", "hidden": ",".join(hidden) or "-"}
+    return saved | ({"dxf": dxf[0]} if dxf else {})
+
+
+# Excel's own cell-color record has a white background; xlcraft's names the color twice (F1)
+F1 = {"o_cellcolor", "o_cell_acc1"}
+
+
+def _same_dxf(saved: dict[str, str], excel: dict[str, str], name: str) -> None:
+    if "dxf" in excel and name not in F1:
+        assert saved.get("dxf") == excel["dxf"]
 
 
 def _record(text: str, *, as_written: bool = False) -> str:
@@ -158,24 +170,12 @@ def _record(text: str, *, as_written: bool = False) -> str:
     return text
 
 
-def _needs_dxf(c: Any, monkeypatch: pytest.MonkeyPatch) -> bool:
-    """Whether the record can be compared: a color's format needs xlio's ``add_differential``
-    (not released yet); without it the rows are compared, the format given a stand-in index."""
-    colored = isinstance(c, (filters.CellColor, filters.FontColor)) and c.color is not None
-    if colored and not hasattr(xlio.edit.Styles, "add_differential"):
-        monkeypatch.setattr(xlcraft.Sheet, "_add_dxf", lambda self, dxf: 10_000)
-        return False
-    return True
-
-
 REAPPLY = [c for c in am.CASES if c["name"] not in RECORD_FORMS]
 
 
 @pytest.mark.parametrize("platform", ["windows", "mac"])
 @pytest.mark.parametrize("case", REAPPLY, ids=[c["name"] for c in REAPPLY])
-def test_reapply_cases(
-    case: dict[str, Any], platform: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
+def test_reapply_cases(case: dict[str, Any], platform: str, tmp_path: Path) -> None:
     excel = CAPTURED[platform][case["name"]]
     assert excel["status"] == "ok"
     cells = am.cells_of(case["cells"], NOW.date())
@@ -189,13 +189,11 @@ def test_reapply_cases(
             _filtered(base, len(cells) + 1, platform, columns, tmp_path / "out.xlsx")
         assert raised.value.code == code
         return
-    comparable = _needs_dxf(columns[0][1], monkeypatch)
     saved = _saved(_filtered(base, len(cells) + 1, platform, columns, tmp_path / "out.xlsx"))
     assert saved["hidden"] == excel["hidden"]
-    if not comparable:
-        return
     written = _record(excel["autoFilter"], as_written=True)
     assert _record(saved["autoFilter"], as_written=True) == written
+    _same_dxf(saved, excel, case["name"])
 
 
 OM_CASES = [c for c in am.OM_CASES if c[0] != "o_top3"]
@@ -203,21 +201,18 @@ OM_CASES = [c for c in am.OM_CASES if c[0] != "o_top3"]
 
 @pytest.mark.parametrize("platform", ["windows", "mac"])
 @pytest.mark.parametrize("case", OM_CASES, ids=[c[0] for c in OM_CASES])
-def test_object_model_cases(
-    case: tuple[Any, ...], platform: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
+def test_object_model_cases(case: tuple[Any, ...], platform: str, tmp_path: Path) -> None:
     name, cells, _, script = case
     if platform == "mac" and script is None:
         pytest.skip("AppleScript's autofilter range takes no such criterion")
     excel = CAPTURED[platform][name]
     c = OM[name]
-    comparable = _needs_dxf(c, monkeypatch)
     base = _base(cells, cf="fill" if name == "o_cellcolor" else None)
     last = len(am.cells_of(cells, NOW.date())) + 1
     saved = _saved(_filtered(base, last, platform, [("B", c)], tmp_path / "out.xlsx"))
     assert saved["hidden"] == excel["hidden"]
-    if comparable:
-        assert _record(saved["autoFilter"]) == _record(excel["autoFilter"])
+    assert _record(saved["autoFilter"]) == _record(excel["autoFilter"])
+    _same_dxf(saved, excel, name)
 
 
 def test_top_on_an_error_column_is_refused_as_windows_refuses_it(tmp_path: Path) -> None:
@@ -310,9 +305,7 @@ def test_date_groups_are_saved_in_excel_s_order(platform: str, tmp_path: Path) -
     [("o_white", filters.CellColor("#FFFFFF")), ("o_nofill", filters.CellColor(None)),
      ("o_autofont", filters.FontColor(None))],
 )  # fmt: skip
-def test_object_model_colors(
-    name: str, c: Any, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
+def test_object_model_colors(name: str, c: Any, tmp_path: Path) -> None:
     """The rows Excel's own white, No Fill and Automatic filters keep (Windows' object model).
 
     Excel writes No Fill and Automatic with a format of their own (a ``none`` pattern, an
@@ -322,11 +315,10 @@ def test_object_model_colors(
     from capture import autofilter_more as more
 
     cells = next(cells for n, cells, _ in more.OM_CASES if n == name)
-    comparable = _needs_dxf(c, monkeypatch)
     out = _filtered(_base(cells), len(cells) + 1, "windows", [("B", c)], tmp_path / "out.xlsx")
     excel = MORE["windows"][name]
     assert _saved(out)["hidden"] == excel["hidden"]
-    if comparable and name == "o_white":
+    if name == "o_white":
         assert _record(_saved(out)["autoFilter"]) == _record(excel["autoFilter"])
 
 
