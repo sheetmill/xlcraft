@@ -1,0 +1,28 @@
+# capture/line_sizes.py mac; Excel for Mac 16.115 (16.115.26110837), AppleScript's cut range; 0 steps failed
+column_width	sheetFormatPr	<sheetFormatPr baseColWidth="10" defaultRowHeight="16" x14ac:dyDescent="0.2"/>
+column_width	col	<col min="5" max="5" width="20.83203125" customWidth="1"/>	-
+column_width	row	<row r="2" spans="5:5" x14ac:dyDescent="0.2">	-
+column_width	cell	E2 t=s	numFmt=0 | font=<font><sz val="12"/><color theme="1"/><name val="Aptos Narrow"/><family val="2"/><scheme val="minor"/></font> | fill=<fill><patternFill patternType="none"/></fill> | border=<border><left/><right/><top/><bottom/><diagonal/></border>
+column_width	row	<row r="5" spans="5:5" x14ac:dyDescent="0.2">	-
+column_width	cell	E5 t=s	numFmt=0 | font=<font><sz val="12"/><color theme="1"/><name val="Aptos Narrow"/><family val="2"/><scheme val="minor"/></font> | fill=<fill><patternFill patternType="none"/></fill> | border=<border><left/><right/><top/><bottom/><diagonal/></border>
+row_height	sheetFormatPr	<sheetFormatPr baseColWidth="10" defaultRowHeight="16" x14ac:dyDescent="0.2"/>
+row_height	row	<row r="8" spans="2:4" ht="30" customHeight="1" x14ac:dyDescent="0.2">	-
+row_height	cell	B8 t=s	numFmt=0 | font=<font><sz val="12"/><color theme="1"/><name val="Aptos Narrow"/><family val="2"/><scheme val="minor"/></font> | fill=<fill><patternFill patternType="none"/></fill> | border=<border><left/><right/><top/><bottom/><diagonal/></border>
+row_height	cell	D8 t=s	numFmt=0 | font=<font><sz val="12"/><color theme="1"/><name val="Aptos Narrow"/><family val="2"/><scheme val="minor"/></font> | fill=<fill><patternFill patternType="none"/></fill> | border=<border><left/><right/><top/><bottom/><diagonal/></border>
+hidden_column	sheetFormatPr	<sheetFormatPr baseColWidth="10" defaultRowHeight="16" x14ac:dyDescent="0.2"/>
+hidden_column	col	<col min="7" max="7" width="0" hidden="1" customWidth="1"/>	-
+hidden_column	row	<row r="2" spans="7:7" x14ac:dyDescent="0.2">	-
+hidden_column	cell	G2 t=s	numFmt=0 | font=<font><sz val="12"/><color theme="1"/><name val="Aptos Narrow"/><family val="2"/><scheme val="minor"/></font> | fill=<fill><patternFill patternType="none"/></fill> | border=<border><left/><right/><top/><bottom/><diagonal/></border>
+two_columns	sheetFormatPr	<sheetFormatPr baseColWidth="10" defaultRowHeight="16" x14ac:dyDescent="0.2"/>
+two_columns	col	<col min="6" max="6" width="20.83203125" customWidth="1"/>	-
+two_columns	row	<row r="2" spans="6:7" x14ac:dyDescent="0.2">	-
+two_columns	cell	F2 t=s	numFmt=0 | font=<font><sz val="12"/><color theme="1"/><name val="Aptos Narrow"/><family val="2"/><scheme val="minor"/></font> | fill=<fill><patternFill patternType="none"/></fill> | border=<border><left/><right/><top/><bottom/><diagonal/></border>
+two_columns	cell	G2 t=s	numFmt=0 | font=<font><sz val="12"/><color theme="1"/><name val="Aptos Narrow"/><family val="2"/><scheme val="minor"/></font> | fill=<fill><patternFill patternType="none"/></fill> | border=<border><left/><right/><top/><bottom/><diagonal/></border>
+column_format	sheetFormatPr	<sheetFormatPr baseColWidth="10" defaultRowHeight="16" x14ac:dyDescent="0.2"/>
+column_format	col	<col min="8" max="8" width="10.83203125" style="1"/>	numFmt=0 | font=<font><b/><sz val="12"/><color theme="1"/><name val="Aptos Narrow"/><scheme val="minor"/></font> | fill=<fill><patternFill patternType="none"/></fill> | border=<border><left/><right/><top/><bottom/><diagonal/></border>
+column_format	row	<row r="2" spans="8:8" x14ac:dyDescent="0.2">	-
+column_format	cell	H2 t=s	numFmt=0 | font=<font><b/><sz val="12"/><color theme="1"/><name val="Aptos Narrow"/><scheme val="minor"/></font> | fill=<fill><patternFill patternType="none"/></fill> | border=<border><left/><right/><top/><bottom/><diagonal/></border>
+onto_sized	sheetFormatPr	<sheetFormatPr baseColWidth="10" defaultRowHeight="16" x14ac:dyDescent="0.2"/>
+onto_sized	col	<col min="5" max="5" width="20.83203125" customWidth="1"/>	-
+onto_sized	row	<row r="2" spans="5:5" x14ac:dyDescent="0.2">	-
+onto_sized	cell	E2 t=s	numFmt=0 | font=<font><sz val="12"/><color theme="1"/><name val="Aptos Narrow"/><family val="2"/><scheme val="minor"/></font> | fill=<fill><patternFill patternType="none"/></fill> | border=<border><left/><right/><top/><bottom/><diagonal/></border>

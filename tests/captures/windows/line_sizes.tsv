@@ -1,0 +1,34 @@
+# capture/line_sizes.py job xlcraft-20261207-221254-line-sizes (manifest_sha256 d0eab1e78a279140217553b4d4ea2be2cba7e7966cf3a004cf551afb6fe148c9); Excel 16.0.20527.20196
+column_width	status	ok
+column_width	sheetFormatPr	<sheetFormatPr defaultRowHeight="15" x14ac:dyDescent="0.25"/>
+column_width	col	<col min="5" max="5" width="20.7109375" customWidth="1"/>	-
+column_width	row	<row r="2" spans="5:5" x14ac:dyDescent="0.25">	-
+column_width	cell	E2 t=s	numFmt=0 | font=<font><sz val="11"/><color theme="1"/><name val="Aptos Narrow"/><family val="2"/><scheme val="minor"/></font> | fill=<fill><patternFill patternType="none"/></fill> | border=<border><left/><right/><top/><bottom/><diagonal/></border>
+column_width	row	<row r="5" spans="5:5" x14ac:dyDescent="0.25">	-
+column_width	cell	E5 t=s	numFmt=0 | font=<font><sz val="11"/><color theme="1"/><name val="Aptos Narrow"/><family val="2"/><scheme val="minor"/></font> | fill=<fill><patternFill patternType="none"/></fill> | border=<border><left/><right/><top/><bottom/><diagonal/></border>
+row_height	status	ok
+row_height	sheetFormatPr	<sheetFormatPr defaultRowHeight="15" x14ac:dyDescent="0.25"/>
+row_height	row	<row r="8" spans="2:4" ht="30" customHeight="1" x14ac:dyDescent="0.25">	-
+row_height	cell	B8 t=s	numFmt=0 | font=<font><sz val="11"/><color theme="1"/><name val="Aptos Narrow"/><family val="2"/><scheme val="minor"/></font> | fill=<fill><patternFill patternType="none"/></fill> | border=<border><left/><right/><top/><bottom/><diagonal/></border>
+row_height	cell	D8 t=s	numFmt=0 | font=<font><sz val="11"/><color theme="1"/><name val="Aptos Narrow"/><family val="2"/><scheme val="minor"/></font> | fill=<fill><patternFill patternType="none"/></fill> | border=<border><left/><right/><top/><bottom/><diagonal/></border>
+hidden_column	status	ok
+hidden_column	sheetFormatPr	<sheetFormatPr defaultRowHeight="15" x14ac:dyDescent="0.25"/>
+hidden_column	col	<col min="7" max="7" width="0" hidden="1" customWidth="1"/>	-
+hidden_column	row	<row r="2" spans="7:7" x14ac:dyDescent="0.25">	-
+hidden_column	cell	G2 t=s	numFmt=0 | font=<font><sz val="11"/><color theme="1"/><name val="Aptos Narrow"/><family val="2"/><scheme val="minor"/></font> | fill=<fill><patternFill patternType="none"/></fill> | border=<border><left/><right/><top/><bottom/><diagonal/></border>
+two_columns	status	ok
+two_columns	sheetFormatPr	<sheetFormatPr defaultRowHeight="15" x14ac:dyDescent="0.25"/>
+two_columns	col	<col min="6" max="6" width="20.7109375" customWidth="1"/>	-
+two_columns	row	<row r="2" spans="6:7" x14ac:dyDescent="0.25">	-
+two_columns	cell	F2 t=s	numFmt=0 | font=<font><sz val="11"/><color theme="1"/><name val="Aptos Narrow"/><family val="2"/><scheme val="minor"/></font> | fill=<fill><patternFill patternType="none"/></fill> | border=<border><left/><right/><top/><bottom/><diagonal/></border>
+two_columns	cell	G2 t=s	numFmt=0 | font=<font><sz val="11"/><color theme="1"/><name val="Aptos Narrow"/><family val="2"/><scheme val="minor"/></font> | fill=<fill><patternFill patternType="none"/></fill> | border=<border><left/><right/><top/><bottom/><diagonal/></border>
+column_format	status	ok
+column_format	sheetFormatPr	<sheetFormatPr defaultRowHeight="15" x14ac:dyDescent="0.25"/>
+column_format	col	<col min="8" max="8" width="9.140625" style="1"/>	numFmt=0 | font=<font><b/><sz val="11"/><color theme="1"/><name val="Aptos Narrow"/><family val="2"/><scheme val="minor"/></font> | fill=<fill><patternFill patternType="none"/></fill> | border=<border><left/><right/><top/><bottom/><diagonal/></border>
+column_format	row	<row r="2" spans="8:8" x14ac:dyDescent="0.25">	-
+column_format	cell	H2 t=s	numFmt=0 | font=<font><b/><sz val="11"/><color theme="1"/><name val="Aptos Narrow"/><family val="2"/><scheme val="minor"/></font> | fill=<fill><patternFill patternType="none"/></fill> | border=<border><left/><right/><top/><bottom/><diagonal/></border>
+onto_sized	status	ok
+onto_sized	sheetFormatPr	<sheetFormatPr defaultRowHeight="15" x14ac:dyDescent="0.25"/>
+onto_sized	col	<col min="5" max="5" width="20.7109375" customWidth="1"/>	-
+onto_sized	row	<row r="2" spans="5:5" x14ac:dyDescent="0.25">	-
+onto_sized	cell	E2 t=s	numFmt=0 | font=<font><sz val="11"/><color theme="1"/><name val="Aptos Narrow"/><family val="2"/><scheme val="minor"/></font> | fill=<fill><patternFill patternType="none"/></fill> | border=<border><left/><right/><top/><bottom/><diagonal/></border>

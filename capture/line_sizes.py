@@ -5,12 +5,12 @@
     uv run python -m capture.line_sizes mac               # Excel for Mac: drives it
     uv run python -m capture.line_sizes mac-record BUILD  # line_sizes_mac.tsv
 
-Excel is driven only by the job and the ``mac`` action. A new workbook, one sheet per case:
-texts in the lines moved, then a width, a height, hiding or a format given to them, then the
-lines cut and pasted elsewhere on the sheet through the object model (the job format's
-``cut_range``, ``Range.Cut`` with a destination, the lines given as the cells they span, as the
-format takes them; on the Mac AppleScript's ``cut range`` then ``paste worksheet``). Recorded per sheet,
-as ``whole_lines`` records it: its ``<col>`` elements, rows and cells, each format resolved.
+Excel is driven only by the job and the ``mac`` action. A new workbook, one sheet per case: texts
+in the lines moved, then a width, a height, hiding or a format given to them, then the lines cut
+and pasted elsewhere on the sheet through the object model (the job format's ``cut_range``,
+``Range.Cut`` with a destination, the lines given as the cells they span, as the format takes them;
+on the Mac AppleScript's ``cut range`` then ``paste worksheet``). Recorded per sheet, as
+``whole_lines`` records it: its ``<col>`` elements, rows and cells, each format resolved.
 """
 
 from __future__ import annotations

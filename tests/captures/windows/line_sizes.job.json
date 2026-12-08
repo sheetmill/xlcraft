@@ -1,0 +1,207 @@
+{
+ "schema": 1,
+ "job_id": "xlcraft-20261207-221254-line-sizes",
+ "package": "xlcraft",
+ "purpose": "xlcraft line sizes: whole columns and rows cut and pasted with their sizes",
+ "requires": {
+  "edition": "Microsoft 365"
+ },
+ "workbooks": [
+  {
+   "steps": [
+    {
+     "op": "new_workbook"
+    },
+    {
+     "op": "rename_sheet",
+     "sheet": "Sheet1",
+     "name": "column_width"
+    },
+    {
+     "op": "add_sheet",
+     "name": "row_height",
+     "after": "column_width"
+    },
+    {
+     "op": "add_sheet",
+     "name": "hidden_column",
+     "after": "row_height"
+    },
+    {
+     "op": "add_sheet",
+     "name": "two_columns",
+     "after": "hidden_column"
+    },
+    {
+     "op": "add_sheet",
+     "name": "column_format",
+     "after": "two_columns"
+    },
+    {
+     "op": "add_sheet",
+     "name": "onto_sized",
+     "after": "column_format"
+    },
+    {
+     "op": "set_text",
+     "range": "column_width!B2",
+     "text": [
+      [
+       "B2"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "column_width!B5",
+     "text": [
+      [
+       "B5"
+      ]
+     ]
+    },
+    {
+     "op": "set_size",
+     "columns": "column_width!B:B",
+     "width": 20
+    },
+    {
+     "op": "cut_range",
+     "id": "column_width",
+     "range": "column_width!B1:B1048576",
+     "destination": "column_width!E1:E1048576"
+    },
+    {
+     "op": "set_text",
+     "range": "row_height!B3",
+     "text": [
+      [
+       "B3"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "row_height!D3",
+     "text": [
+      [
+       "D3"
+      ]
+     ]
+    },
+    {
+     "op": "set_size",
+     "rows": "row_height!3:3",
+     "height": 30
+    },
+    {
+     "op": "cut_range",
+     "id": "row_height",
+     "range": "row_height!A3:XFD3",
+     "destination": "row_height!A8:XFD8"
+    },
+    {
+     "op": "set_text",
+     "range": "hidden_column!C2",
+     "text": [
+      [
+       "C2"
+      ]
+     ]
+    },
+    {
+     "op": "hide",
+     "columns": "hidden_column!C:C",
+     "hidden": true
+    },
+    {
+     "op": "cut_range",
+     "id": "hidden_column",
+     "range": "hidden_column!C1:C1048576",
+     "destination": "hidden_column!G1:G1048576"
+    },
+    {
+     "op": "set_text",
+     "range": "two_columns!B2",
+     "text": [
+      [
+       "B2"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "two_columns!C2",
+     "text": [
+      [
+       "C2"
+      ]
+     ]
+    },
+    {
+     "op": "set_size",
+     "columns": "two_columns!B:B",
+     "width": 20
+    },
+    {
+     "op": "cut_range",
+     "id": "two_columns",
+     "range": "two_columns!B1:C1048576",
+     "destination": "two_columns!F1:G1048576"
+    },
+    {
+     "op": "set_text",
+     "range": "column_format!C2",
+     "text": [
+      [
+       "C2"
+      ]
+     ]
+    },
+    {
+     "op": "format",
+     "range": "column_format!C:C",
+     "font": {
+      "bold": true
+     }
+    },
+    {
+     "op": "cut_range",
+     "id": "column_format",
+     "range": "column_format!C1:C1048576",
+     "destination": "column_format!H1:H1048576"
+    },
+    {
+     "op": "set_text",
+     "range": "onto_sized!B2",
+     "text": [
+      [
+       "B2"
+      ]
+     ]
+    },
+    {
+     "op": "set_size",
+     "columns": "onto_sized!B:B",
+     "width": 20
+    },
+    {
+     "op": "set_size",
+     "columns": "onto_sized!E:E",
+     "width": 5
+    },
+    {
+     "op": "cut_range",
+     "id": "onto_sized",
+     "range": "onto_sized!B1:B1048576",
+     "destination": "onto_sized!E1:E1048576"
+    },
+    {
+     "op": "save_as",
+     "name": "line_sizes.xlsx",
+     "format": "xlsx"
+    }
+   ]
+  }
+ ]
+}
