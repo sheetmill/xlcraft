@@ -1,0 +1,3652 @@
+{
+ "schema": 1,
+ "job_id": "xlcraft-20261207-220100-protected-edits",
+ "package": "xlcraft",
+ "purpose": "xlcraft protection: which edits a sheet protected by Protect Sheet refuses",
+ "requires": {
+  "edition": "Microsoft 365"
+ },
+ "workbooks": [
+  {
+   "steps": [
+    {
+     "op": "new_workbook"
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!A1",
+     "text": [
+      [
+       "locked 1"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B1",
+     "text": [
+      [
+       "unlocked 1"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!A2",
+     "text": [
+      [
+       "locked 2"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B2",
+     "text": [
+      [
+       "unlocked 2"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!A3",
+     "text": [
+      [
+       "locked 3"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B3",
+     "text": [
+      [
+       "unlocked 3"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!A4",
+     "text": [
+      [
+       "locked 4"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B4",
+     "text": [
+      [
+       "unlocked 4"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!A5",
+     "text": [
+      [
+       "locked 5"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B5",
+     "text": [
+      [
+       "unlocked 5"
+      ]
+     ]
+    },
+    {
+     "op": "format",
+     "range": "Sheet1!B1:B6",
+     "locked": false
+    },
+    {
+     "op": "press_keys",
+     "id": "protect",
+     "sheet": "Sheet1",
+     "select": "Sheet1!A1",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "r",
+      {
+       "wait": 1
+      },
+      "p",
+      {
+       "wait": 1
+      },
+      "s",
+      {
+       "wait": 2
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!A1",
+     "text": [
+      [
+       "new"
+      ]
+     ],
+     "id": "value_locked"
+    },
+    {
+     "op": "save_as",
+     "name": "value_locked.xlsx",
+     "format": "xlsx"
+    }
+   ]
+  },
+  {
+   "steps": [
+    {
+     "op": "new_workbook"
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!A1",
+     "text": [
+      [
+       "locked 1"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B1",
+     "text": [
+      [
+       "unlocked 1"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!A2",
+     "text": [
+      [
+       "locked 2"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B2",
+     "text": [
+      [
+       "unlocked 2"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!A3",
+     "text": [
+      [
+       "locked 3"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B3",
+     "text": [
+      [
+       "unlocked 3"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!A4",
+     "text": [
+      [
+       "locked 4"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B4",
+     "text": [
+      [
+       "unlocked 4"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!A5",
+     "text": [
+      [
+       "locked 5"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B5",
+     "text": [
+      [
+       "unlocked 5"
+      ]
+     ]
+    },
+    {
+     "op": "format",
+     "range": "Sheet1!B1:B6",
+     "locked": false
+    },
+    {
+     "op": "press_keys",
+     "id": "protect",
+     "sheet": "Sheet1",
+     "select": "Sheet1!A1",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "r",
+      {
+       "wait": 1
+      },
+      "p",
+      {
+       "wait": 1
+      },
+      "s",
+      {
+       "wait": 2
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B1",
+     "text": [
+      [
+       "new"
+      ]
+     ],
+     "id": "value_unlocked"
+    },
+    {
+     "op": "save_as",
+     "name": "value_unlocked.xlsx",
+     "format": "xlsx"
+    }
+   ]
+  },
+  {
+   "steps": [
+    {
+     "op": "new_workbook"
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!A1",
+     "text": [
+      [
+       "locked 1"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B1",
+     "text": [
+      [
+       "unlocked 1"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!A2",
+     "text": [
+      [
+       "locked 2"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B2",
+     "text": [
+      [
+       "unlocked 2"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!A3",
+     "text": [
+      [
+       "locked 3"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B3",
+     "text": [
+      [
+       "unlocked 3"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!A4",
+     "text": [
+      [
+       "locked 4"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B4",
+     "text": [
+      [
+       "unlocked 4"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!A5",
+     "text": [
+      [
+       "locked 5"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B5",
+     "text": [
+      [
+       "unlocked 5"
+      ]
+     ]
+    },
+    {
+     "op": "format",
+     "range": "Sheet1!B1:B6",
+     "locked": false
+    },
+    {
+     "op": "press_keys",
+     "id": "protect",
+     "sheet": "Sheet1",
+     "select": "Sheet1!A1",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "r",
+      {
+       "wait": 1
+      },
+      "p",
+      {
+       "wait": 1
+      },
+      "s",
+      {
+       "wait": 2
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ]
+    },
+    {
+     "op": "format",
+     "range": "Sheet1!A2",
+     "font": {
+      "bold": true
+     },
+     "id": "bold_locked"
+    },
+    {
+     "op": "save_as",
+     "name": "bold_locked.xlsx",
+     "format": "xlsx"
+    }
+   ]
+  },
+  {
+   "steps": [
+    {
+     "op": "new_workbook"
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!A1",
+     "text": [
+      [
+       "locked 1"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B1",
+     "text": [
+      [
+       "unlocked 1"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!A2",
+     "text": [
+      [
+       "locked 2"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B2",
+     "text": [
+      [
+       "unlocked 2"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!A3",
+     "text": [
+      [
+       "locked 3"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B3",
+     "text": [
+      [
+       "unlocked 3"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!A4",
+     "text": [
+      [
+       "locked 4"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B4",
+     "text": [
+      [
+       "unlocked 4"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!A5",
+     "text": [
+      [
+       "locked 5"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B5",
+     "text": [
+      [
+       "unlocked 5"
+      ]
+     ]
+    },
+    {
+     "op": "format",
+     "range": "Sheet1!B1:B6",
+     "locked": false
+    },
+    {
+     "op": "press_keys",
+     "id": "protect",
+     "sheet": "Sheet1",
+     "select": "Sheet1!A1",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "r",
+      {
+       "wait": 1
+      },
+      "p",
+      {
+       "wait": 1
+      },
+      "s",
+      {
+       "wait": 2
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ]
+    },
+    {
+     "op": "format",
+     "range": "Sheet1!B2",
+     "font": {
+      "bold": true
+     },
+     "id": "bold_unlocked"
+    },
+    {
+     "op": "save_as",
+     "name": "bold_unlocked.xlsx",
+     "format": "xlsx"
+    }
+   ]
+  },
+  {
+   "steps": [
+    {
+     "op": "new_workbook"
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!A1",
+     "text": [
+      [
+       "locked 1"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B1",
+     "text": [
+      [
+       "unlocked 1"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!A2",
+     "text": [
+      [
+       "locked 2"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B2",
+     "text": [
+      [
+       "unlocked 2"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!A3",
+     "text": [
+      [
+       "locked 3"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B3",
+     "text": [
+      [
+       "unlocked 3"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!A4",
+     "text": [
+      [
+       "locked 4"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B4",
+     "text": [
+      [
+       "unlocked 4"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!A5",
+     "text": [
+      [
+       "locked 5"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B5",
+     "text": [
+      [
+       "unlocked 5"
+      ]
+     ]
+    },
+    {
+     "op": "format",
+     "range": "Sheet1!B1:B6",
+     "locked": false
+    },
+    {
+     "op": "press_keys",
+     "id": "protect",
+     "sheet": "Sheet1",
+     "select": "Sheet1!A1",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "r",
+      {
+       "wait": 1
+      },
+      "p",
+      {
+       "wait": 1
+      },
+      "s",
+      {
+       "wait": 2
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ]
+    },
+    {
+     "op": "clear",
+     "range": "Sheet1!A3",
+     "what": "contents",
+     "id": "clear_locked"
+    },
+    {
+     "op": "save_as",
+     "name": "clear_locked.xlsx",
+     "format": "xlsx"
+    }
+   ]
+  },
+  {
+   "steps": [
+    {
+     "op": "new_workbook"
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!A1",
+     "text": [
+      [
+       "locked 1"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B1",
+     "text": [
+      [
+       "unlocked 1"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!A2",
+     "text": [
+      [
+       "locked 2"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B2",
+     "text": [
+      [
+       "unlocked 2"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!A3",
+     "text": [
+      [
+       "locked 3"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B3",
+     "text": [
+      [
+       "unlocked 3"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!A4",
+     "text": [
+      [
+       "locked 4"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B4",
+     "text": [
+      [
+       "unlocked 4"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!A5",
+     "text": [
+      [
+       "locked 5"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B5",
+     "text": [
+      [
+       "unlocked 5"
+      ]
+     ]
+    },
+    {
+     "op": "format",
+     "range": "Sheet1!B1:B6",
+     "locked": false
+    },
+    {
+     "op": "press_keys",
+     "id": "protect",
+     "sheet": "Sheet1",
+     "select": "Sheet1!A1",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "r",
+      {
+       "wait": 1
+      },
+      "p",
+      {
+       "wait": 1
+      },
+      "s",
+      {
+       "wait": 2
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ]
+    },
+    {
+     "op": "clear",
+     "range": "Sheet1!B3",
+     "what": "contents",
+     "id": "clear_unlocked"
+    },
+    {
+     "op": "save_as",
+     "name": "clear_unlocked.xlsx",
+     "format": "xlsx"
+    }
+   ]
+  },
+  {
+   "steps": [
+    {
+     "op": "new_workbook"
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!A1",
+     "text": [
+      [
+       "locked 1"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B1",
+     "text": [
+      [
+       "unlocked 1"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!A2",
+     "text": [
+      [
+       "locked 2"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B2",
+     "text": [
+      [
+       "unlocked 2"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!A3",
+     "text": [
+      [
+       "locked 3"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B3",
+     "text": [
+      [
+       "unlocked 3"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!A4",
+     "text": [
+      [
+       "locked 4"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B4",
+     "text": [
+      [
+       "unlocked 4"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!A5",
+     "text": [
+      [
+       "locked 5"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B5",
+     "text": [
+      [
+       "unlocked 5"
+      ]
+     ]
+    },
+    {
+     "op": "format",
+     "range": "Sheet1!B1:B6",
+     "locked": false
+    },
+    {
+     "op": "press_keys",
+     "id": "protect",
+     "sheet": "Sheet1",
+     "select": "Sheet1!A1",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "r",
+      {
+       "wait": 1
+      },
+      "p",
+      {
+       "wait": 1
+      },
+      "s",
+      {
+       "wait": 2
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ]
+    },
+    {
+     "op": "copy_range",
+     "range": "Sheet1!A4",
+     "destination": "Sheet1!B4",
+     "id": "copy_to_unlocked"
+    },
+    {
+     "op": "save_as",
+     "name": "copy_to_unlocked.xlsx",
+     "format": "xlsx"
+    }
+   ]
+  },
+  {
+   "steps": [
+    {
+     "op": "new_workbook"
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!A1",
+     "text": [
+      [
+       "locked 1"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B1",
+     "text": [
+      [
+       "unlocked 1"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!A2",
+     "text": [
+      [
+       "locked 2"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B2",
+     "text": [
+      [
+       "unlocked 2"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!A3",
+     "text": [
+      [
+       "locked 3"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B3",
+     "text": [
+      [
+       "unlocked 3"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!A4",
+     "text": [
+      [
+       "locked 4"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B4",
+     "text": [
+      [
+       "unlocked 4"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!A5",
+     "text": [
+      [
+       "locked 5"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B5",
+     "text": [
+      [
+       "unlocked 5"
+      ]
+     ]
+    },
+    {
+     "op": "format",
+     "range": "Sheet1!B1:B6",
+     "locked": false
+    },
+    {
+     "op": "press_keys",
+     "id": "protect",
+     "sheet": "Sheet1",
+     "select": "Sheet1!A1",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "r",
+      {
+       "wait": 1
+      },
+      "p",
+      {
+       "wait": 1
+      },
+      "s",
+      {
+       "wait": 2
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ]
+    },
+    {
+     "op": "copy_range",
+     "range": "Sheet1!B5",
+     "destination": "Sheet1!A5",
+     "id": "copy_to_locked"
+    },
+    {
+     "op": "save_as",
+     "name": "copy_to_locked.xlsx",
+     "format": "xlsx"
+    }
+   ]
+  },
+  {
+   "steps": [
+    {
+     "op": "new_workbook"
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!A1",
+     "text": [
+      [
+       "locked 1"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B1",
+     "text": [
+      [
+       "unlocked 1"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!A2",
+     "text": [
+      [
+       "locked 2"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B2",
+     "text": [
+      [
+       "unlocked 2"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!A3",
+     "text": [
+      [
+       "locked 3"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B3",
+     "text": [
+      [
+       "unlocked 3"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!A4",
+     "text": [
+      [
+       "locked 4"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B4",
+     "text": [
+      [
+       "unlocked 4"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!A5",
+     "text": [
+      [
+       "locked 5"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B5",
+     "text": [
+      [
+       "unlocked 5"
+      ]
+     ]
+    },
+    {
+     "op": "format",
+     "range": "Sheet1!B1:B6",
+     "locked": false
+    },
+    {
+     "op": "press_keys",
+     "id": "protect",
+     "sheet": "Sheet1",
+     "select": "Sheet1!A1",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "r",
+      {
+       "wait": 1
+      },
+      "p",
+      {
+       "wait": 1
+      },
+      "s",
+      {
+       "wait": 2
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ]
+    },
+    {
+     "op": "insert",
+     "range": "Sheet1!8:8",
+     "id": "insert_row"
+    },
+    {
+     "op": "save_as",
+     "name": "insert_row.xlsx",
+     "format": "xlsx"
+    }
+   ]
+  },
+  {
+   "steps": [
+    {
+     "op": "new_workbook"
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!A1",
+     "text": [
+      [
+       "locked 1"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B1",
+     "text": [
+      [
+       "unlocked 1"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!A2",
+     "text": [
+      [
+       "locked 2"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B2",
+     "text": [
+      [
+       "unlocked 2"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!A3",
+     "text": [
+      [
+       "locked 3"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B3",
+     "text": [
+      [
+       "unlocked 3"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!A4",
+     "text": [
+      [
+       "locked 4"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B4",
+     "text": [
+      [
+       "unlocked 4"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!A5",
+     "text": [
+      [
+       "locked 5"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B5",
+     "text": [
+      [
+       "unlocked 5"
+      ]
+     ]
+    },
+    {
+     "op": "format",
+     "range": "Sheet1!B1:B6",
+     "locked": false
+    },
+    {
+     "op": "press_keys",
+     "id": "protect",
+     "sheet": "Sheet1",
+     "select": "Sheet1!A1",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "r",
+      {
+       "wait": 1
+      },
+      "p",
+      {
+       "wait": 1
+      },
+      "s",
+      {
+       "wait": 2
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ]
+    },
+    {
+     "op": "delete",
+     "range": "Sheet1!9:9",
+     "id": "delete_row"
+    },
+    {
+     "op": "save_as",
+     "name": "delete_row.xlsx",
+     "format": "xlsx"
+    }
+   ]
+  },
+  {
+   "steps": [
+    {
+     "op": "new_workbook"
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!A1",
+     "text": [
+      [
+       "locked 1"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B1",
+     "text": [
+      [
+       "unlocked 1"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!A2",
+     "text": [
+      [
+       "locked 2"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B2",
+     "text": [
+      [
+       "unlocked 2"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!A3",
+     "text": [
+      [
+       "locked 3"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B3",
+     "text": [
+      [
+       "unlocked 3"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!A4",
+     "text": [
+      [
+       "locked 4"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B4",
+     "text": [
+      [
+       "unlocked 4"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!A5",
+     "text": [
+      [
+       "locked 5"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B5",
+     "text": [
+      [
+       "unlocked 5"
+      ]
+     ]
+    },
+    {
+     "op": "format",
+     "range": "Sheet1!B1:B6",
+     "locked": false
+    },
+    {
+     "op": "press_keys",
+     "id": "protect",
+     "sheet": "Sheet1",
+     "select": "Sheet1!A1",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "r",
+      {
+       "wait": 1
+      },
+      "p",
+      {
+       "wait": 1
+      },
+      "s",
+      {
+       "wait": 2
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ]
+    },
+    {
+     "op": "insert",
+     "range": "Sheet1!E:E",
+     "id": "insert_column"
+    },
+    {
+     "op": "save_as",
+     "name": "insert_column.xlsx",
+     "format": "xlsx"
+    }
+   ]
+  },
+  {
+   "steps": [
+    {
+     "op": "new_workbook"
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!A1",
+     "text": [
+      [
+       "locked 1"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B1",
+     "text": [
+      [
+       "unlocked 1"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!A2",
+     "text": [
+      [
+       "locked 2"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B2",
+     "text": [
+      [
+       "unlocked 2"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!A3",
+     "text": [
+      [
+       "locked 3"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B3",
+     "text": [
+      [
+       "unlocked 3"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!A4",
+     "text": [
+      [
+       "locked 4"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B4",
+     "text": [
+      [
+       "unlocked 4"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!A5",
+     "text": [
+      [
+       "locked 5"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B5",
+     "text": [
+      [
+       "unlocked 5"
+      ]
+     ]
+    },
+    {
+     "op": "format",
+     "range": "Sheet1!B1:B6",
+     "locked": false
+    },
+    {
+     "op": "press_keys",
+     "id": "protect",
+     "sheet": "Sheet1",
+     "select": "Sheet1!A1",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "r",
+      {
+       "wait": 1
+      },
+      "p",
+      {
+       "wait": 1
+      },
+      "s",
+      {
+       "wait": 2
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ]
+    },
+    {
+     "op": "delete",
+     "range": "Sheet1!F:F",
+     "id": "delete_column"
+    },
+    {
+     "op": "save_as",
+     "name": "delete_column.xlsx",
+     "format": "xlsx"
+    }
+   ]
+  },
+  {
+   "steps": [
+    {
+     "op": "new_workbook"
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!A1",
+     "text": [
+      [
+       "locked 1"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B1",
+     "text": [
+      [
+       "unlocked 1"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!A2",
+     "text": [
+      [
+       "locked 2"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B2",
+     "text": [
+      [
+       "unlocked 2"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!A3",
+     "text": [
+      [
+       "locked 3"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B3",
+     "text": [
+      [
+       "unlocked 3"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!A4",
+     "text": [
+      [
+       "locked 4"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B4",
+     "text": [
+      [
+       "unlocked 4"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!A5",
+     "text": [
+      [
+       "locked 5"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B5",
+     "text": [
+      [
+       "unlocked 5"
+      ]
+     ]
+    },
+    {
+     "op": "format",
+     "range": "Sheet1!B1:B6",
+     "locked": false
+    },
+    {
+     "op": "press_keys",
+     "id": "protect",
+     "sheet": "Sheet1",
+     "select": "Sheet1!A1",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "r",
+      {
+       "wait": 1
+      },
+      "p",
+      {
+       "wait": 1
+      },
+      "s",
+      {
+       "wait": 2
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ]
+    },
+    {
+     "op": "insert",
+     "range": "Sheet1!D8",
+     "shift": "down",
+     "id": "insert_cells"
+    },
+    {
+     "op": "save_as",
+     "name": "insert_cells.xlsx",
+     "format": "xlsx"
+    }
+   ]
+  },
+  {
+   "steps": [
+    {
+     "op": "new_workbook"
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!A1",
+     "text": [
+      [
+       "locked 1"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B1",
+     "text": [
+      [
+       "unlocked 1"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!A2",
+     "text": [
+      [
+       "locked 2"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B2",
+     "text": [
+      [
+       "unlocked 2"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!A3",
+     "text": [
+      [
+       "locked 3"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B3",
+     "text": [
+      [
+       "unlocked 3"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!A4",
+     "text": [
+      [
+       "locked 4"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B4",
+     "text": [
+      [
+       "unlocked 4"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!A5",
+     "text": [
+      [
+       "locked 5"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B5",
+     "text": [
+      [
+       "unlocked 5"
+      ]
+     ]
+    },
+    {
+     "op": "format",
+     "range": "Sheet1!B1:B6",
+     "locked": false
+    },
+    {
+     "op": "press_keys",
+     "id": "protect",
+     "sheet": "Sheet1",
+     "select": "Sheet1!A1",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "r",
+      {
+       "wait": 1
+      },
+      "p",
+      {
+       "wait": 1
+      },
+      "s",
+      {
+       "wait": 2
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ]
+    },
+    {
+     "op": "set_size",
+     "columns": "Sheet1!C:C",
+     "width": 20,
+     "id": "column_width"
+    },
+    {
+     "op": "save_as",
+     "name": "column_width.xlsx",
+     "format": "xlsx"
+    }
+   ]
+  },
+  {
+   "steps": [
+    {
+     "op": "new_workbook"
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!A1",
+     "text": [
+      [
+       "locked 1"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B1",
+     "text": [
+      [
+       "unlocked 1"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!A2",
+     "text": [
+      [
+       "locked 2"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B2",
+     "text": [
+      [
+       "unlocked 2"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!A3",
+     "text": [
+      [
+       "locked 3"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B3",
+     "text": [
+      [
+       "unlocked 3"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!A4",
+     "text": [
+      [
+       "locked 4"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B4",
+     "text": [
+      [
+       "unlocked 4"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!A5",
+     "text": [
+      [
+       "locked 5"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B5",
+     "text": [
+      [
+       "unlocked 5"
+      ]
+     ]
+    },
+    {
+     "op": "format",
+     "range": "Sheet1!B1:B6",
+     "locked": false
+    },
+    {
+     "op": "press_keys",
+     "id": "protect",
+     "sheet": "Sheet1",
+     "select": "Sheet1!A1",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "r",
+      {
+       "wait": 1
+      },
+      "p",
+      {
+       "wait": 1
+      },
+      "s",
+      {
+       "wait": 2
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ]
+    },
+    {
+     "op": "set_size",
+     "rows": "Sheet1!7:7",
+     "height": 30,
+     "id": "row_height"
+    },
+    {
+     "op": "save_as",
+     "name": "row_height.xlsx",
+     "format": "xlsx"
+    }
+   ]
+  },
+  {
+   "steps": [
+    {
+     "op": "new_workbook"
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!A1",
+     "text": [
+      [
+       "locked 1"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B1",
+     "text": [
+      [
+       "unlocked 1"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!A2",
+     "text": [
+      [
+       "locked 2"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B2",
+     "text": [
+      [
+       "unlocked 2"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!A3",
+     "text": [
+      [
+       "locked 3"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B3",
+     "text": [
+      [
+       "unlocked 3"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!A4",
+     "text": [
+      [
+       "locked 4"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B4",
+     "text": [
+      [
+       "unlocked 4"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!A5",
+     "text": [
+      [
+       "locked 5"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B5",
+     "text": [
+      [
+       "unlocked 5"
+      ]
+     ]
+    },
+    {
+     "op": "format",
+     "range": "Sheet1!B1:B6",
+     "locked": false
+    },
+    {
+     "op": "press_keys",
+     "id": "protect",
+     "sheet": "Sheet1",
+     "select": "Sheet1!A1",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "r",
+      {
+       "wait": 1
+      },
+      "p",
+      {
+       "wait": 1
+      },
+      "s",
+      {
+       "wait": 2
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ]
+    },
+    {
+     "op": "hide",
+     "rows": "Sheet1!10:10",
+     "hidden": true,
+     "id": "hide_row"
+    },
+    {
+     "op": "save_as",
+     "name": "hide_row.xlsx",
+     "format": "xlsx"
+    }
+   ]
+  },
+  {
+   "steps": [
+    {
+     "op": "new_workbook"
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!A1",
+     "text": [
+      [
+       "locked 1"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B1",
+     "text": [
+      [
+       "unlocked 1"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!A2",
+     "text": [
+      [
+       "locked 2"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B2",
+     "text": [
+      [
+       "unlocked 2"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!A3",
+     "text": [
+      [
+       "locked 3"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B3",
+     "text": [
+      [
+       "unlocked 3"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!A4",
+     "text": [
+      [
+       "locked 4"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B4",
+     "text": [
+      [
+       "unlocked 4"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!A5",
+     "text": [
+      [
+       "locked 5"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B5",
+     "text": [
+      [
+       "unlocked 5"
+      ]
+     ]
+    },
+    {
+     "op": "format",
+     "range": "Sheet1!B1:B6",
+     "locked": false
+    },
+    {
+     "op": "press_keys",
+     "id": "protect",
+     "sheet": "Sheet1",
+     "select": "Sheet1!A1",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "r",
+      {
+       "wait": 1
+      },
+      "p",
+      {
+       "wait": 1
+      },
+      "s",
+      {
+       "wait": 2
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ]
+    },
+    {
+     "op": "merge",
+     "range": "Sheet1!C1:C2",
+     "id": "merge"
+    },
+    {
+     "op": "save_as",
+     "name": "merge.xlsx",
+     "format": "xlsx"
+    }
+   ]
+  },
+  {
+   "steps": [
+    {
+     "op": "new_workbook"
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!A1",
+     "text": [
+      [
+       "locked 1"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B1",
+     "text": [
+      [
+       "unlocked 1"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!A2",
+     "text": [
+      [
+       "locked 2"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B2",
+     "text": [
+      [
+       "unlocked 2"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!A3",
+     "text": [
+      [
+       "locked 3"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B3",
+     "text": [
+      [
+       "unlocked 3"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!A4",
+     "text": [
+      [
+       "locked 4"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B4",
+     "text": [
+      [
+       "unlocked 4"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!A5",
+     "text": [
+      [
+       "locked 5"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B5",
+     "text": [
+      [
+       "unlocked 5"
+      ]
+     ]
+    },
+    {
+     "op": "format",
+     "range": "Sheet1!B1:B6",
+     "locked": false
+    },
+    {
+     "op": "press_keys",
+     "id": "protect",
+     "sheet": "Sheet1",
+     "select": "Sheet1!A1",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "r",
+      {
+       "wait": 1
+      },
+      "p",
+      {
+       "wait": 1
+      },
+      "s",
+      {
+       "wait": 2
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ]
+    },
+    {
+     "op": "add_hyperlink",
+     "range": "Sheet1!B6",
+     "address": "https://example.com/",
+     "id": "link_unlocked"
+    },
+    {
+     "op": "save_as",
+     "name": "link_unlocked.xlsx",
+     "format": "xlsx"
+    }
+   ]
+  },
+  {
+   "steps": [
+    {
+     "op": "new_workbook"
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!A1",
+     "text": [
+      [
+       "locked 1"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B1",
+     "text": [
+      [
+       "unlocked 1"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!A2",
+     "text": [
+      [
+       "locked 2"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B2",
+     "text": [
+      [
+       "unlocked 2"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!A3",
+     "text": [
+      [
+       "locked 3"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B3",
+     "text": [
+      [
+       "unlocked 3"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!A4",
+     "text": [
+      [
+       "locked 4"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B4",
+     "text": [
+      [
+       "unlocked 4"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!A5",
+     "text": [
+      [
+       "locked 5"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B5",
+     "text": [
+      [
+       "unlocked 5"
+      ]
+     ]
+    },
+    {
+     "op": "format",
+     "range": "Sheet1!B1:B6",
+     "locked": false
+    },
+    {
+     "op": "press_keys",
+     "id": "protect",
+     "sheet": "Sheet1",
+     "select": "Sheet1!A1",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "r",
+      {
+       "wait": 1
+      },
+      "p",
+      {
+       "wait": 1
+      },
+      "s",
+      {
+       "wait": 2
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ]
+    },
+    {
+     "op": "add_note",
+     "range": "Sheet1!B6",
+     "text": "a note",
+     "id": "note_unlocked"
+    },
+    {
+     "op": "save_as",
+     "name": "note_unlocked.xlsx",
+     "format": "xlsx"
+    }
+   ]
+  },
+  {
+   "steps": [
+    {
+     "op": "new_workbook"
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!A1",
+     "text": [
+      [
+       "locked 1"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B1",
+     "text": [
+      [
+       "unlocked 1"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!A2",
+     "text": [
+      [
+       "locked 2"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B2",
+     "text": [
+      [
+       "unlocked 2"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!A3",
+     "text": [
+      [
+       "locked 3"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B3",
+     "text": [
+      [
+       "unlocked 3"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!A4",
+     "text": [
+      [
+       "locked 4"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B4",
+     "text": [
+      [
+       "unlocked 4"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!A5",
+     "text": [
+      [
+       "locked 5"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B5",
+     "text": [
+      [
+       "unlocked 5"
+      ]
+     ]
+    },
+    {
+     "op": "format",
+     "range": "Sheet1!B1:B6",
+     "locked": false
+    },
+    {
+     "op": "press_keys",
+     "id": "protect",
+     "sheet": "Sheet1",
+     "select": "Sheet1!A1",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "r",
+      {
+       "wait": 1
+      },
+      "p",
+      {
+       "wait": 1
+      },
+      "s",
+      {
+       "wait": 2
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ]
+    },
+    {
+     "op": "add_threaded_comment",
+     "range": "Sheet1!B6",
+     "text": "a comment",
+     "id": "comment_unlocked"
+    },
+    {
+     "op": "save_as",
+     "name": "comment_unlocked.xlsx",
+     "format": "xlsx"
+    }
+   ]
+  },
+  {
+   "steps": [
+    {
+     "op": "new_workbook"
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!A1",
+     "text": [
+      [
+       "locked 1"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B1",
+     "text": [
+      [
+       "unlocked 1"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!A2",
+     "text": [
+      [
+       "locked 2"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B2",
+     "text": [
+      [
+       "unlocked 2"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!A3",
+     "text": [
+      [
+       "locked 3"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B3",
+     "text": [
+      [
+       "unlocked 3"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!A4",
+     "text": [
+      [
+       "locked 4"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B4",
+     "text": [
+      [
+       "unlocked 4"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!A5",
+     "text": [
+      [
+       "locked 5"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B5",
+     "text": [
+      [
+       "unlocked 5"
+      ]
+     ]
+    },
+    {
+     "op": "format",
+     "range": "Sheet1!B1:B6",
+     "locked": false
+    },
+    {
+     "op": "press_keys",
+     "id": "protect",
+     "sheet": "Sheet1",
+     "select": "Sheet1!A1",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "r",
+      {
+       "wait": 1
+      },
+      "p",
+      {
+       "wait": 1
+      },
+      "s",
+      {
+       "wait": 2
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ]
+    },
+    {
+     "op": "add_table",
+     "range": "Sheet1!A1:B5",
+     "has_headers": true,
+     "name": "T",
+     "style": "",
+     "id": "table"
+    },
+    {
+     "op": "save_as",
+     "name": "table.xlsx",
+     "format": "xlsx"
+    }
+   ]
+  },
+  {
+   "steps": [
+    {
+     "op": "new_workbook"
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!A1",
+     "text": [
+      [
+       "locked 1"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B1",
+     "text": [
+      [
+       "unlocked 1"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!A2",
+     "text": [
+      [
+       "locked 2"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B2",
+     "text": [
+      [
+       "unlocked 2"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!A3",
+     "text": [
+      [
+       "locked 3"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B3",
+     "text": [
+      [
+       "unlocked 3"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!A4",
+     "text": [
+      [
+       "locked 4"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B4",
+     "text": [
+      [
+       "unlocked 4"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!A5",
+     "text": [
+      [
+       "locked 5"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B5",
+     "text": [
+      [
+       "unlocked 5"
+      ]
+     ]
+    },
+    {
+     "op": "format",
+     "range": "Sheet1!B1:B6",
+     "locked": false
+    },
+    {
+     "op": "press_keys",
+     "id": "protect",
+     "sheet": "Sheet1",
+     "select": "Sheet1!A1",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "r",
+      {
+       "wait": 1
+      },
+      "p",
+      {
+       "wait": 1
+      },
+      "s",
+      {
+       "wait": 2
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ]
+    },
+    {
+     "op": "add_conditional_format",
+     "range": "Sheet1!B1:B5",
+     "type": "blanks",
+     "format": {
+      "interior": {
+       "color": 65535
+      }
+     },
+     "id": "conditional_format"
+    },
+    {
+     "op": "save_as",
+     "name": "conditional_format.xlsx",
+     "format": "xlsx"
+    }
+   ]
+  },
+  {
+   "steps": [
+    {
+     "op": "new_workbook"
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!A1",
+     "text": [
+      [
+       "locked 1"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B1",
+     "text": [
+      [
+       "unlocked 1"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!A2",
+     "text": [
+      [
+       "locked 2"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B2",
+     "text": [
+      [
+       "unlocked 2"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!A3",
+     "text": [
+      [
+       "locked 3"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B3",
+     "text": [
+      [
+       "unlocked 3"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!A4",
+     "text": [
+      [
+       "locked 4"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B4",
+     "text": [
+      [
+       "unlocked 4"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!A5",
+     "text": [
+      [
+       "locked 5"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B5",
+     "text": [
+      [
+       "unlocked 5"
+      ]
+     ]
+    },
+    {
+     "op": "format",
+     "range": "Sheet1!B1:B6",
+     "locked": false
+    },
+    {
+     "op": "press_keys",
+     "id": "protect",
+     "sheet": "Sheet1",
+     "select": "Sheet1!A1",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "r",
+      {
+       "wait": 1
+      },
+      "p",
+      {
+       "wait": 1
+      },
+      "s",
+      {
+       "wait": 2
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ]
+    },
+    {
+     "op": "add_data_validation",
+     "range": "Sheet1!B1:B5",
+     "type": "whole",
+     "operator": "greater",
+     "formula1": "0",
+     "id": "validation"
+    },
+    {
+     "op": "save_as",
+     "name": "validation.xlsx",
+     "format": "xlsx"
+    }
+   ]
+  },
+  {
+   "steps": [
+    {
+     "op": "new_workbook"
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!A1",
+     "text": [
+      [
+       "locked 1"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B1",
+     "text": [
+      [
+       "unlocked 1"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!A2",
+     "text": [
+      [
+       "locked 2"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B2",
+     "text": [
+      [
+       "unlocked 2"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!A3",
+     "text": [
+      [
+       "locked 3"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B3",
+     "text": [
+      [
+       "unlocked 3"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!A4",
+     "text": [
+      [
+       "locked 4"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B4",
+     "text": [
+      [
+       "unlocked 4"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!A5",
+     "text": [
+      [
+       "locked 5"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B5",
+     "text": [
+      [
+       "unlocked 5"
+      ]
+     ]
+    },
+    {
+     "op": "format",
+     "range": "Sheet1!B1:B6",
+     "locked": false
+    },
+    {
+     "op": "press_keys",
+     "id": "protect",
+     "sheet": "Sheet1",
+     "select": "Sheet1!A1",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "r",
+      {
+       "wait": 1
+      },
+      "p",
+      {
+       "wait": 1
+      },
+      "s",
+      {
+       "wait": 2
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ]
+    },
+    {
+     "op": "tab_color",
+     "sheet": "Sheet1",
+     "color": 255,
+     "id": "tab_color"
+    },
+    {
+     "op": "save_as",
+     "name": "tab_color.xlsx",
+     "format": "xlsx"
+    }
+   ]
+  },
+  {
+   "steps": [
+    {
+     "op": "new_workbook"
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!A1",
+     "text": [
+      [
+       "locked 1"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B1",
+     "text": [
+      [
+       "unlocked 1"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!A2",
+     "text": [
+      [
+       "locked 2"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B2",
+     "text": [
+      [
+       "unlocked 2"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!A3",
+     "text": [
+      [
+       "locked 3"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B3",
+     "text": [
+      [
+       "unlocked 3"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!A4",
+     "text": [
+      [
+       "locked 4"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B4",
+     "text": [
+      [
+       "unlocked 4"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!A5",
+     "text": [
+      [
+       "locked 5"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "Sheet1!B5",
+     "text": [
+      [
+       "unlocked 5"
+      ]
+     ]
+    },
+    {
+     "op": "format",
+     "range": "Sheet1!B1:B6",
+     "locked": false
+    },
+    {
+     "op": "press_keys",
+     "id": "protect",
+     "sheet": "Sheet1",
+     "select": "Sheet1!A1",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "r",
+      {
+       "wait": 1
+      },
+      "p",
+      {
+       "wait": 1
+      },
+      "s",
+      {
+       "wait": 2
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ]
+    },
+    {
+     "op": "rename_sheet",
+     "sheet": "Sheet1",
+     "name": "Renamed",
+     "id": "rename"
+    },
+    {
+     "op": "save_as",
+     "name": "rename.xlsx",
+     "format": "xlsx"
+    }
+   ]
+  }
+ ]
+}

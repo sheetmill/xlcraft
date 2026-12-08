@@ -1,0 +1,27 @@
+# capture/protected_edits.py job xlcraft-20261207-220100-protected-edits (manifest_sha256 33eb19685916bb141814504f03a89ef8af9be2175ef6ab60d10e2202e06e12de); Excel 16.0.20527.20196
+edit	outcome	protected_after	message
+value_locked	refused	yes	The cell or chart you're trying to change is on a protected sheet. To make a change, unprotect the sheet. You might be requested to enter a password.
+value_unlocked	made	yes	
+bold_locked	refused	yes	
+bold_unlocked	refused	yes	
+clear_locked	error	-	The cell or chart you're trying to change is on a protected sheet. To make a change, unprotect the sheet. You might be requested to enter a password.
+clear_unlocked	made	yes	
+copy_to_unlocked	made	yes	
+copy_to_locked	refused	yes	The cell or chart you're trying to change is on a protected sheet. To make a change, unprotect the sheet. You might be requested to enter a password.
+insert_row	refused	yes	Insert method of Range class failed
+delete_row	refused	yes	Delete method of Range class failed
+insert_column	refused	yes	Insert method of Range class failed
+delete_column	refused	yes	Delete method of Range class failed
+insert_cells	refused	yes	Insert method of Range class failed
+column_width	error	-	Unable to set the ColumnWidth property of the Range class
+row_height	error	-	Unable to set the RowHeight property of the Range class
+hide_row	error	-	Unable to set the Hidden property of the Range class
+merge	error	-	
+link_unlocked	refused	yes	
+note_unlocked	error	-	The cell or chart you're trying to change is on a protected sheet. To make a change, unprotect the sheet. You might be requested to enter a password.
+comment_unlocked	made	yes	
+table	refused	yes	Table features aren't available because the sheet is protected.
+conditional_format	refused	yes	
+validation	refused	yes	
+tab_color	made	yes	
+rename	made	yes	
