@@ -139,11 +139,13 @@ def states(path: Path) -> dict[str, list[str]]:
             folder, file = posixpath.split(part)
             rels = f"{folder}/_rels/{file}.rels"
             sheet_rels = _targets(z.read(rels).decode()) if rels in names else {}
-            tables = [
-                z.read(posixpath.normpath(posixpath.join(folder, t))).decode()
+            found = [  # a target absolute (from the package's root) or relative
+                t.lstrip("/")
+                if t.startswith("/")
+                else posixpath.normpath(posixpath.join(folder, t))
                 for t in sheet_rels.values()
-                if "/tables/" in posixpath.normpath(posixpath.join(folder, t))
             ]
+            tables = [z.read(t).decode() for t in found if "/tables/" in t]
             parts[name] = (z.read(part).decode(), tables)
     with xlio.open(path) as wb:
         for name, (xml, tables) in parts.items():
