@@ -1,0 +1,771 @@
+{
+ "schema": 1,
+ "job_id": "xlcraft-20261207-231924-autofilter-record",
+ "package": "xlcraft",
+ "purpose": "xlcraft autofilter: what Excel writes for a filter and its criteria",
+ "requires": {
+  "edition": "Microsoft 365"
+ },
+ "workbooks": [
+  {
+   "steps": [
+    {
+     "op": "new_workbook"
+    },
+    {
+     "op": "rename_sheet",
+     "sheet": "Sheet1",
+     "name": "keys_on"
+    },
+    {
+     "op": "add_sheet",
+     "name": "om_on",
+     "after": "keys_on"
+    },
+    {
+     "op": "add_sheet",
+     "name": "om_gt",
+     "after": "om_on"
+    },
+    {
+     "op": "add_sheet",
+     "name": "om_between",
+     "after": "om_gt"
+    },
+    {
+     "op": "add_sheet",
+     "name": "om_or",
+     "after": "om_between"
+    },
+    {
+     "op": "add_sheet",
+     "name": "om_values",
+     "after": "om_or"
+    },
+    {
+     "op": "add_sheet",
+     "name": "om_top2",
+     "after": "om_values"
+    },
+    {
+     "op": "add_sheet",
+     "name": "om_top_percent",
+     "after": "om_top2"
+    },
+    {
+     "op": "add_sheet",
+     "name": "om_above_average",
+     "after": "om_top_percent"
+    },
+    {
+     "op": "add_sheet",
+     "name": "om_begins",
+     "after": "om_above_average"
+    },
+    {
+     "op": "add_sheet",
+     "name": "om_two_fields",
+     "after": "om_begins"
+    },
+    {
+     "op": "add_sheet",
+     "name": "om_remove",
+     "after": "om_two_fields"
+    },
+    {
+     "op": "add_sheet",
+     "name": "keys_off",
+     "after": "om_remove"
+    },
+    {
+     "op": "write",
+     "range": "keys_on!A1:C7",
+     "values": [
+      [
+       "Name",
+       "Qty",
+       "Grade"
+      ],
+      [
+       "b",
+       5,
+       "Low"
+      ],
+      [
+       "a",
+       12,
+       "High"
+      ],
+      [
+       "c",
+       1,
+       "Medium"
+      ],
+      [
+       "d",
+       8,
+       "Low"
+      ],
+      [
+       "e",
+       3,
+       "High"
+      ],
+      [
+       "f",
+       20,
+       "Medium"
+      ]
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "keys_on__0",
+     "sheet": "keys_on",
+     "select": "keys_on!A1",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "shift",
+        "l"
+       ]
+      },
+      {
+       "wait": 2
+      }
+     ]
+    },
+    {
+     "op": "write",
+     "range": "om_on!A1:C7",
+     "values": [
+      [
+       "Name",
+       "Qty",
+       "Grade"
+      ],
+      [
+       "b",
+       5,
+       "Low"
+      ],
+      [
+       "a",
+       12,
+       "High"
+      ],
+      [
+       "c",
+       1,
+       "Medium"
+      ],
+      [
+       "d",
+       8,
+       "Low"
+      ],
+      [
+       "e",
+       3,
+       "High"
+      ],
+      [
+       "f",
+       20,
+       "Medium"
+      ]
+     ]
+    },
+    {
+     "op": "autofilter",
+     "id": "om_on__0",
+     "range": "om_on!A1:C7"
+    },
+    {
+     "op": "write",
+     "range": "om_gt!A1:C7",
+     "values": [
+      [
+       "Name",
+       "Qty",
+       "Grade"
+      ],
+      [
+       "b",
+       5,
+       "Low"
+      ],
+      [
+       "a",
+       12,
+       "High"
+      ],
+      [
+       "c",
+       1,
+       "Medium"
+      ],
+      [
+       "d",
+       8,
+       "Low"
+      ],
+      [
+       "e",
+       3,
+       "High"
+      ],
+      [
+       "f",
+       20,
+       "Medium"
+      ]
+     ]
+    },
+    {
+     "op": "autofilter",
+     "id": "om_gt__0",
+     "range": "om_gt!A1:C7",
+     "field": 2,
+     "operator": "and",
+     "criteria1": ">5"
+    },
+    {
+     "op": "write",
+     "range": "om_between!A1:C7",
+     "values": [
+      [
+       "Name",
+       "Qty",
+       "Grade"
+      ],
+      [
+       "b",
+       5,
+       "Low"
+      ],
+      [
+       "a",
+       12,
+       "High"
+      ],
+      [
+       "c",
+       1,
+       "Medium"
+      ],
+      [
+       "d",
+       8,
+       "Low"
+      ],
+      [
+       "e",
+       3,
+       "High"
+      ],
+      [
+       "f",
+       20,
+       "Medium"
+      ]
+     ]
+    },
+    {
+     "op": "autofilter",
+     "id": "om_between__0",
+     "range": "om_between!A1:C7",
+     "field": 2,
+     "operator": "and",
+     "criteria1": ">2",
+     "criteria2": "<10"
+    },
+    {
+     "op": "write",
+     "range": "om_or!A1:C7",
+     "values": [
+      [
+       "Name",
+       "Qty",
+       "Grade"
+      ],
+      [
+       "b",
+       5,
+       "Low"
+      ],
+      [
+       "a",
+       12,
+       "High"
+      ],
+      [
+       "c",
+       1,
+       "Medium"
+      ],
+      [
+       "d",
+       8,
+       "Low"
+      ],
+      [
+       "e",
+       3,
+       "High"
+      ],
+      [
+       "f",
+       20,
+       "Medium"
+      ]
+     ]
+    },
+    {
+     "op": "autofilter",
+     "id": "om_or__0",
+     "range": "om_or!A1:C7",
+     "field": 2,
+     "operator": "or",
+     "criteria1": "=1",
+     "criteria2": "=20"
+    },
+    {
+     "op": "write",
+     "range": "om_values!A1:C7",
+     "values": [
+      [
+       "Name",
+       "Qty",
+       "Grade"
+      ],
+      [
+       "b",
+       5,
+       "Low"
+      ],
+      [
+       "a",
+       12,
+       "High"
+      ],
+      [
+       "c",
+       1,
+       "Medium"
+      ],
+      [
+       "d",
+       8,
+       "Low"
+      ],
+      [
+       "e",
+       3,
+       "High"
+      ],
+      [
+       "f",
+       20,
+       "Medium"
+      ]
+     ]
+    },
+    {
+     "op": "autofilter",
+     "id": "om_values__0",
+     "range": "om_values!A1:C7",
+     "field": 3,
+     "operator": "values",
+     "values": [
+      "Low",
+      "High"
+     ]
+    },
+    {
+     "op": "write",
+     "range": "om_top2!A1:C7",
+     "values": [
+      [
+       "Name",
+       "Qty",
+       "Grade"
+      ],
+      [
+       "b",
+       5,
+       "Low"
+      ],
+      [
+       "a",
+       12,
+       "High"
+      ],
+      [
+       "c",
+       1,
+       "Medium"
+      ],
+      [
+       "d",
+       8,
+       "Low"
+      ],
+      [
+       "e",
+       3,
+       "High"
+      ],
+      [
+       "f",
+       20,
+       "Medium"
+      ]
+     ]
+    },
+    {
+     "op": "autofilter",
+     "id": "om_top2__0",
+     "range": "om_top2!A1:C7",
+     "field": 2,
+     "operator": "top10_items",
+     "criteria1": 2
+    },
+    {
+     "op": "write",
+     "range": "om_top_percent!A1:C7",
+     "values": [
+      [
+       "Name",
+       "Qty",
+       "Grade"
+      ],
+      [
+       "b",
+       5,
+       "Low"
+      ],
+      [
+       "a",
+       12,
+       "High"
+      ],
+      [
+       "c",
+       1,
+       "Medium"
+      ],
+      [
+       "d",
+       8,
+       "Low"
+      ],
+      [
+       "e",
+       3,
+       "High"
+      ],
+      [
+       "f",
+       20,
+       "Medium"
+      ]
+     ]
+    },
+    {
+     "op": "autofilter",
+     "id": "om_top_percent__0",
+     "range": "om_top_percent!A1:C7",
+     "field": 2,
+     "operator": "top10_percent",
+     "criteria1": 50
+    },
+    {
+     "op": "write",
+     "range": "om_above_average!A1:C7",
+     "values": [
+      [
+       "Name",
+       "Qty",
+       "Grade"
+      ],
+      [
+       "b",
+       5,
+       "Low"
+      ],
+      [
+       "a",
+       12,
+       "High"
+      ],
+      [
+       "c",
+       1,
+       "Medium"
+      ],
+      [
+       "d",
+       8,
+       "Low"
+      ],
+      [
+       "e",
+       3,
+       "High"
+      ],
+      [
+       "f",
+       20,
+       "Medium"
+      ]
+     ]
+    },
+    {
+     "op": "autofilter",
+     "id": "om_above_average__0",
+     "range": "om_above_average!A1:C7",
+     "field": 2,
+     "operator": "dynamic",
+     "dynamic": "above_average"
+    },
+    {
+     "op": "write",
+     "range": "om_begins!A1:C7",
+     "values": [
+      [
+       "Name",
+       "Qty",
+       "Grade"
+      ],
+      [
+       "b",
+       5,
+       "Low"
+      ],
+      [
+       "a",
+       12,
+       "High"
+      ],
+      [
+       "c",
+       1,
+       "Medium"
+      ],
+      [
+       "d",
+       8,
+       "Low"
+      ],
+      [
+       "e",
+       3,
+       "High"
+      ],
+      [
+       "f",
+       20,
+       "Medium"
+      ]
+     ]
+    },
+    {
+     "op": "autofilter",
+     "id": "om_begins__0",
+     "range": "om_begins!A1:C7",
+     "field": 1,
+     "operator": "and",
+     "criteria1": "=a*"
+    },
+    {
+     "op": "write",
+     "range": "om_two_fields!A1:C7",
+     "values": [
+      [
+       "Name",
+       "Qty",
+       "Grade"
+      ],
+      [
+       "b",
+       5,
+       "Low"
+      ],
+      [
+       "a",
+       12,
+       "High"
+      ],
+      [
+       "c",
+       1,
+       "Medium"
+      ],
+      [
+       "d",
+       8,
+       "Low"
+      ],
+      [
+       "e",
+       3,
+       "High"
+      ],
+      [
+       "f",
+       20,
+       "Medium"
+      ]
+     ]
+    },
+    {
+     "op": "autofilter",
+     "id": "om_two_fields__0",
+     "range": "om_two_fields!A1:C7",
+     "field": 2,
+     "operator": "and",
+     "criteria1": ">2"
+    },
+    {
+     "op": "autofilter",
+     "id": "om_two_fields__1",
+     "range": "om_two_fields!A1:C7",
+     "field": 3,
+     "operator": "values",
+     "values": [
+      "Low"
+     ]
+    },
+    {
+     "op": "write",
+     "range": "om_remove!A1:C7",
+     "values": [
+      [
+       "Name",
+       "Qty",
+       "Grade"
+      ],
+      [
+       "b",
+       5,
+       "Low"
+      ],
+      [
+       "a",
+       12,
+       "High"
+      ],
+      [
+       "c",
+       1,
+       "Medium"
+      ],
+      [
+       "d",
+       8,
+       "Low"
+      ],
+      [
+       "e",
+       3,
+       "High"
+      ],
+      [
+       "f",
+       20,
+       "Medium"
+      ]
+     ]
+    },
+    {
+     "op": "autofilter",
+     "id": "om_remove__0",
+     "range": "om_remove!A1:C7",
+     "field": 2,
+     "operator": "and",
+     "criteria1": ">5"
+    },
+    {
+     "op": "autofilter",
+     "id": "om_remove__1",
+     "range": "om_remove!A1:C7",
+     "remove": true
+    },
+    {
+     "op": "write",
+     "range": "keys_off!A1:C7",
+     "values": [
+      [
+       "Name",
+       "Qty",
+       "Grade"
+      ],
+      [
+       "b",
+       5,
+       "Low"
+      ],
+      [
+       "a",
+       12,
+       "High"
+      ],
+      [
+       "c",
+       1,
+       "Medium"
+      ],
+      [
+       "d",
+       8,
+       "Low"
+      ],
+      [
+       "e",
+       3,
+       "High"
+      ],
+      [
+       "f",
+       20,
+       "Medium"
+      ]
+     ]
+    },
+    {
+     "op": "autofilter",
+     "id": "keys_off__0",
+     "range": "keys_off!A1:C7",
+     "field": 2,
+     "operator": "and",
+     "criteria1": ">5"
+    },
+    {
+     "op": "press_keys",
+     "id": "keys_off__1",
+     "sheet": "keys_off",
+     "select": "keys_off!A1",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "shift",
+        "l"
+       ]
+      },
+      {
+       "wait": 2
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "autofilter_record.xlsx",
+     "format": "xlsx"
+    }
+   ]
+  }
+ ]
+}
