@@ -1,0 +1,61 @@
+# capture/table_sort.py job xlcraft-20261208-150929-table-sort (manifest_sha256 36e7c46d4ee8e9a08c6fbb3dcf6e793ff413520e664ce91c511b2c12769436f7); Excel 16.0.20527.20196
+whole	status	ok
+whole	table	<table xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr xr3" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xmlns:xr3="http://schemas.microsoft.com/office/spreadsheetml/2016/revision3" id="1" xr:uid="{00000000-000C-0000-FFFF-FFFF00000000}" name="T_whole" displayName="T_whole" ref="A1:C7"><autoFilter ref="A1:C7" xr:uid="{00000000-0009-0000-0100-000001000000}"/><tableColumns count="3"><tableColumn id="1" xr3:uid="{00000000-0010-0000-0000-000001000000}" name="Name"/><tableColumn id="2" xr3:uid="{00000000-0010-0000-0000-000002000000}" name="Qty"/><tableColumn id="3" xr3:uid="{00000000-0010-0000-0000-000003000000}" name="Grade"/></tableColumns><tableStyleInfo showFirstColumn="0" showLastColumn="0" showRowStripes="1" showColumnStripes="0"/></table>
+whole	sheet sortState	<sortState ref="A2:C7" xmlns:xlrd2="http://schemas.microsoft.com/office/spreadsheetml/2017/richdata2"><sortCondition ref="B1"/></sortState>
+whole	row1	Name	Qty	Grade
+whole	row2	b	10.0	Y
+whole	row3	f	15.0	w
+whole	row4	d	20.0	y
+whole	row5	a	30.0	x
+whole	row6	e	40.0	z
+whole	row7	c	50.0	x
+data	status	ok
+data	table	<table xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr xr3" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xmlns:xr3="http://schemas.microsoft.com/office/spreadsheetml/2016/revision3" id="2" xr:uid="{00000000-000C-0000-FFFF-FFFF01000000}" name="T_data" displayName="T_data" ref="A1:C7"><autoFilter ref="A1:C7" xr:uid="{00000000-0009-0000-0100-000002000000}"/><tableColumns count="3"><tableColumn id="1" xr3:uid="{00000000-0010-0000-0100-000001000000}" name="Name"/><tableColumn id="2" xr3:uid="{00000000-0010-0000-0100-000002000000}" name="Qty"/><tableColumn id="3" xr3:uid="{00000000-0010-0000-0100-000003000000}" name="Grade"/></tableColumns><tableStyleInfo showFirstColumn="0" showLastColumn="0" showRowStripes="1" showColumnStripes="0"/></table>
+data	sheet sortState	<sortState ref="A2:C7" xmlns:xlrd2="http://schemas.microsoft.com/office/spreadsheetml/2017/richdata2"><sortCondition descending="1" ref="B2"/></sortState>
+data	row1	Name	Qty	Grade
+data	row2	c	50.0	x
+data	row3	e	40.0	z
+data	row4	a	30.0	x
+data	row5	d	20.0	y
+data	row6	f	15.0	w
+data	row7	b	10.0	Y
+columns	status	ok
+columns	table	<table xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr xr3" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xmlns:xr3="http://schemas.microsoft.com/office/spreadsheetml/2016/revision3" id="3" xr:uid="{00000000-000C-0000-FFFF-FFFF02000000}" name="T_columns" displayName="T_columns" ref="A1:C7"><autoFilter ref="A1:C7" xr:uid="{00000000-0009-0000-0100-000003000000}"/><tableColumns count="3"><tableColumn id="1" xr3:uid="{00000000-0010-0000-0200-000001000000}" name="Name"/><tableColumn id="2" xr3:uid="{00000000-0010-0000-0200-000002000000}" name="Qty"/><tableColumn id="3" xr3:uid="{00000000-0010-0000-0200-000003000000}" name="Grade"/></tableColumns><tableStyleInfo showFirstColumn="0" showLastColumn="0" showRowStripes="1" showColumnStripes="0"/></table>
+columns	sheet sortState	<sortState ref="A2:B7" xmlns:xlrd2="http://schemas.microsoft.com/office/spreadsheetml/2017/richdata2"><sortCondition ref="B2"/></sortState>
+columns	row1	Name	Qty	Grade
+columns	row2	b	10.0	x
+columns	row3	f	15.0	Y
+columns	row4	d	20.0	x
+columns	row5	a	30.0	y
+columns	row6	e	40.0	z
+columns	row7	c	50.0	w
+two_keys	status	ok
+two_keys	table	<table xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr xr3" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xmlns:xr3="http://schemas.microsoft.com/office/spreadsheetml/2016/revision3" id="4" xr:uid="{00000000-000C-0000-FFFF-FFFF03000000}" name="T_two_keys" displayName="T_two_keys" ref="A1:C7"><autoFilter ref="A1:C7" xr:uid="{00000000-0009-0000-0100-000004000000}"/><tableColumns count="3"><tableColumn id="1" xr3:uid="{00000000-0010-0000-0300-000001000000}" name="Name"/><tableColumn id="2" xr3:uid="{00000000-0010-0000-0300-000002000000}" name="Qty"/><tableColumn id="3" xr3:uid="{00000000-0010-0000-0300-000003000000}" name="Grade"/></tableColumns><tableStyleInfo showFirstColumn="0" showLastColumn="0" showRowStripes="1" showColumnStripes="0"/></table>
+two_keys	sheet sortState	<sortState ref="A2:C7" xmlns:xlrd2="http://schemas.microsoft.com/office/spreadsheetml/2017/richdata2"><sortCondition ref="C1"/><sortCondition descending="1" ref="B1"/></sortState>
+two_keys	row1	Name	Qty	Grade
+two_keys	row2	f	15.0	w
+two_keys	row3	c	50.0	x
+two_keys	row4	a	30.0	x
+two_keys	row5	d	20.0	y
+two_keys	row6	b	10.0	Y
+two_keys	row7	e	40.0	z
+keys_az	status	ok
+keys_az	table	<table xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr xr3" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xmlns:xr3="http://schemas.microsoft.com/office/spreadsheetml/2016/revision3" id="5" xr:uid="{00000000-000C-0000-FFFF-FFFF04000000}" name="T_keys_az" displayName="T_keys_az" ref="A1:C7"><autoFilter ref="A1:C7" xr:uid="{00000000-0009-0000-0100-000005000000}"/><sortState ref="A2:C7" xmlns:xlrd2="http://schemas.microsoft.com/office/spreadsheetml/2017/richdata2"><sortCondition ref="B3:B7"/></sortState><tableColumns count="3"><tableColumn id="1" xr3:uid="{00000000-0010-0000-0400-000001000000}" name="Name"/><tableColumn id="2" xr3:uid="{00000000-0010-0000-0400-000002000000}" name="Qty"/><tableColumn id="3" xr3:uid="{00000000-0010-0000-0400-000003000000}" name="Grade"/></tableColumns><tableStyleInfo showFirstColumn="0" showLastColumn="0" showRowStripes="1" showColumnStripes="0"/></table>
+keys_az	sheet sortState	absent
+keys_az	row1	Name	Qty	Grade
+keys_az	row2	b	10.0	Y
+keys_az	row3	f	15.0	w
+keys_az	row4	d	20.0	y
+keys_az	row5	a	30.0	x
+keys_az	row6	e	40.0	z
+keys_az	row7	c	50.0	x
+button	status	ok
+button	table	<table xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr xr3" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xmlns:xr3="http://schemas.microsoft.com/office/spreadsheetml/2016/revision3" id="6" xr:uid="{00000000-000C-0000-FFFF-FFFF05000000}" name="T_button" displayName="T_button" ref="A1:C7"><autoFilter ref="A1:C7" xr:uid="{00000000-0009-0000-0100-000006000000}"/><sortState ref="A2:C7" xmlns:xlrd2="http://schemas.microsoft.com/office/spreadsheetml/2017/richdata2"><sortCondition ref="B1:B7"/></sortState><tableColumns count="3"><tableColumn id="1" xr3:uid="{00000000-0010-0000-0500-000001000000}" name="Name"/><tableColumn id="2" xr3:uid="{00000000-0010-0000-0500-000002000000}" name="Qty"/><tableColumn id="3" xr3:uid="{00000000-0010-0000-0500-000003000000}" name="Grade"/></tableColumns><tableStyleInfo showFirstColumn="0" showLastColumn="0" showRowStripes="1" showColumnStripes="0"/></table>
+button	sheet sortState	absent
+button	row1	Name	Qty	Grade
+button	row2	b	10.0	Y
+button	row3	f	15.0	w
+button	row4	d	20.0	y
+button	row5	a	30.0	x
+button	row6	e	40.0	z
+button	row7	c	50.0	x

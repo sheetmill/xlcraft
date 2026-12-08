@@ -1,0 +1,133 @@
+{
+ "schema": 1,
+ "job_id": "xlcraft-20261208-150929-table-sort",
+ "package": "xlcraft",
+ "purpose": "xlcraft sort: what Excel writes sorting inside a table",
+ "requires": {
+  "edition": "Microsoft 365"
+ },
+ "workbooks": [
+  {
+   "file": "table_sort.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "sort",
+     "id": "whole",
+     "range": "whole!A1:C7",
+     "keys": [
+      {
+       "key": "B1",
+       "order": "ascending"
+      }
+     ],
+     "header": "yes"
+    },
+    {
+     "op": "sort",
+     "id": "data",
+     "range": "data!A2:C7",
+     "keys": [
+      {
+       "key": "B2",
+       "order": "descending"
+      }
+     ],
+     "header": "no"
+    },
+    {
+     "op": "sort",
+     "id": "columns",
+     "range": "columns!A2:B7",
+     "keys": [
+      {
+       "key": "B2",
+       "order": "ascending"
+      }
+     ],
+     "header": "no"
+    },
+    {
+     "op": "sort",
+     "id": "two_keys",
+     "range": "two_keys!A1:C7",
+     "keys": [
+      {
+       "key": "C1",
+       "order": "ascending"
+      },
+      {
+       "key": "B1",
+       "order": "descending"
+      }
+     ],
+     "header": "yes"
+    },
+    {
+     "op": "press_keys",
+     "id": "keys_az",
+     "sheet": "keys_az",
+     "select": "keys_az!B3",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "a",
+      {
+       "wait": 1
+      },
+      "s",
+      {
+       "wait": 1
+      },
+      "a",
+      {
+       "wait": 1
+      },
+      {
+       "wait": 1
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "button",
+     "sheet": "button",
+     "select": "button!B1",
+     "keys": [
+      {
+       "chord": [
+        "alt",
+        "down"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "s",
+      {
+       "wait": 1
+      },
+      {
+       "wait": 1
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "table_sort.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  }
+ ]
+}
