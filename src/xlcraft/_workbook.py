@@ -319,7 +319,9 @@ class Workbook:
         if self._closing is None:
             self._closing = contextlib.ExitStack()
         self._package = self._closing.enter_context(
-            xlio.edit.open(io.BytesIO(data), limits=_io_limits(self._limits))
+            xlio.edit.open(
+                io.BytesIO(data), limits=_io_limits(self._limits), platform=self._platform
+            )
         )
         self._units = None
         self._tables = None
@@ -1362,7 +1364,9 @@ def open(  # noqa: A001 - the module's verb, as xlio.open
         xlio.PackageError: The file is refused (not a workbook, encrypted, past the limits).
     """
     closing = contextlib.ExitStack()
-    package = closing.enter_context(xlio.edit.open(source, limits=_io_limits(limits)))
+    package = closing.enter_context(
+        xlio.edit.open(source, limits=_io_limits(limits), platform=platform)
+    )
     return Workbook(
         package,
         source,
@@ -1399,7 +1403,7 @@ def new(
         raise ValueError(f"platform must be 'windows' or 'mac': {platform!r}")
     closing = contextlib.ExitStack()
     package = closing.enter_context(
-        xlio.edit.open(io.BytesIO(blank_workbook(name, author)), limits=None)
+        xlio.edit.open(io.BytesIO(blank_workbook(name, author)), limits=None, platform=name)
     )
     return Workbook(
         package,

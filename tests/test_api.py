@@ -40,11 +40,6 @@ def test_refusals_are_edit_errors():
     assert issubclass(xlcraft.EditNoticeWarning, UserWarning)
 
 
-def test_unbuilt_calls_say_so():
-    with xlcraft.new() as book, pytest.raises(NotImplementedError):
-        book["Sheet1"].apply_style("A1", "Good")
-
-
 def test_close_never_saves_and_the_with_block_closes():
     with xlcraft.Workbook() as workbook:
         assert workbook.notices == ()

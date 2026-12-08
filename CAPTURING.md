@@ -116,7 +116,10 @@ The job manifests in `windows/*.job.json` are the jobs as they ran; a script's j
 new one, under a new `job_id`, from the script as it now is. Copies of sibling packages' captures
 are their files copied unchanged: xlio's `tests/captures/sparkline_add.tsv` and `table_dxf.tsv`
 (as `sparkline_add_mac.tsv` and `table_dxf_mac.tsv`) and its `windows/sparkline_add.*` and
-`windows/table_dxf.*`; xlrecalc's `structure_controls.tsv`, `structure_controls_base.xlsx` and
+`windows/table_dxf.*`; its `cell_styles.tsv` (as `cell_styles_mac.tsv`), `windows/cell_styles.*` and
+`tests/files/excel/style_base.xlsx` (as `style_base.xlsx`, the base both were made on: Home > Cell
+Styles by keys, both platforms, which `tests/test_apply_style.py` checks `apply_style` against);
+xlrecalc's `structure_controls.tsv`, `structure_controls_base.xlsx` and
 the same under `windows/` with the job.
 
 ## Captures

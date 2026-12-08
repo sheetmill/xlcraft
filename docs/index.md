@@ -7,8 +7,7 @@ does not concern stays as it was, and formula results are recomputed. It is pure
 [xlrecalc](https://github.com/sheetmill/xlrecalc) (formulas and recalculation) and
 [xlformat](https://github.com/sheetmill/xlformat) (formatted values, widths and heights).
 
-**Status: alpha.** The API below is built, except named cell styles (`apply_style`),
-which raise `NotImplementedError`. {doc}`keeping` states what an edit keeps of the file.
+**Status: alpha.** The API below is built. {doc}`keeping` states what an edit keeps of the file.
 
 ```python
 import xlcraft

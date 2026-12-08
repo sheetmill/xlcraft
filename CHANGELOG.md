@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- `Sheet.apply_style(range, name)` applies a named cell style as Home > Cell Styles applies it:
+  the workbook's own styles and Excel's built-in ones (added as Excel adds them, on the
+  workbook's platform), checked against Excel's records on both platforms.
+
+### Fixed
+- `platform="mac"` now reaches the file-level writers: a built-in style added, a note's font and
+  a new sheet's row descent were written as Excel for Windows writes them.
+
 ### Changed
 - The README, the package summary and the module's docstring describe what an edit keeps as
   "keeping what each edit does not concern" (was "losing nothing").

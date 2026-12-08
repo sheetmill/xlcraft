@@ -10,7 +10,7 @@ import xml.etree.ElementTree as ET
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass, field
 from os import PathLike
-from typing import TYPE_CHECKING, Any, Literal, NoReturn
+from typing import TYPE_CHECKING, Any, Literal
 
 import xlformat
 import xlio
@@ -203,10 +203,6 @@ _FORMULA_TEXT = re.compile(
     r"<(?:\w+:)?(f|formula|formula1|formula2|definedName)\b[^>]*>(.*?)</(?:\w+:)?\1>", re.S
 )
 _LITERAL = re.compile(r'"(?:[^"]|"")*"')
-
-
-def _unbuilt() -> NoReturn:
-    raise NotImplementedError("not implemented yet")
 
 
 @dataclass(frozen=True, slots=True)
@@ -1129,8 +1125,60 @@ class Sheet:
             self._note_row_fits(builtins_range(r1, r2 + 1))
 
     def apply_style(self, range: str, name: str) -> None:
-        """Apply a named cell style (Excel's Cell Styles) to the range."""
-        _unbuilt()
+        """Apply a named cell style to each cell of the range, as Home > Cell Styles applies it.
+
+        Route: the Cell Styles gallery (captures ``cell_styles``, both platforms, xlio's, copied
+        here); the object model's ``Range.Style`` applies the same. Each cell takes the parts the
+        style includes (its font, fill, border, number format, alignment or protection, as the
+        style defines them) and keeps its own for the rest. A built-in style the workbook lacks
+        is added as Excel adds it, its font in the theme's fonts for the workbook's platform.
+        A style that changes a row's font refits the row, as :meth:`format` does.
+
+        Args:
+            range: The cells.
+            name: The style's name as the gallery shows it, compared as Excel compares style
+                names, case aside: the workbook's own, or one of Excel's built-in styles
+                (``"Good"``, ``"Heading 1"``, ``"20% - Accent1"``, ``"Currency [0]"``, ...).
+
+        Raises:
+            KeyError: Neither the workbook nor Excel has a style of that name: nothing is
+                changed.
+            UnsupportedError: ``format.whole_lines``: a whole column or row, as for
+                :meth:`format`.
+        """
+        r1, c1, r2, c2 = area(range)
+        if (r1, r2) == (1, MAX_ROW) or (c1, c2) == (1, MAX_COLUMN):
+            raise UnsupportedError(
+                "format.whole_lines",
+                "formats of whole columns or rows are not written yet",
+                sheet=self._name,
+                cells=(range,),
+            )
+        styles = self._workbook._pkg.styles
+        cells = self._cell_info()
+        made: dict[int, int] = {}
+        for row in builtins_range(r1, r2 + 1):
+            for column in builtins_range(c1, c2 + 1):
+                base, _ = cells.get((row, column), (0, False))
+                if base not in made:
+                    made[base] = styles.style_format(base, name)  # KeyError before any change
+        self._workbook._number_formats = None  # the style may bring its own number format
+        new_code = {b: self._workbook._number_format_of(b) != self._workbook._number_format_of(i)
+                    for b, i in made.items()}  # fmt: skip
+        sheet = self._xlio()
+        for row in builtins_range(r1, r2 + 1):
+            for column in builtins_range(c1, c2 + 1):
+                existed = (row, column) in cells
+                base, has_formula = cells.get((row, column), (0, False))
+                index = made[base]
+                self._workbook._edited()
+                sheet.set_style(row, column, index)
+                cells[(row, column)] = (index, has_formula)
+                self._styled[(row, column)] = index
+                if existed and new_code[base]:
+                    self.widen_cells.add((row, column))
+        self.fit_rows.update(builtins_range(r1, r2 + 1))
+        self._note_row_fits(builtins_range(r1, r2 + 1))
 
     # Layout ----------------------------------------------------------------------------------
 

@@ -12,7 +12,7 @@ Python 3.11 or later. Documentation: https://xlcraft.readthedocs.io
 **Status: alpha.** Values, formulas, formats, sizes, merges, sheets and
 names; rows, columns and cells inserted, deleted, copied and moved; notes, hyperlinks, tables,
 conditional formats, data validation, pictures and sparklines; data frames; and the reads all
-work. Named cell styles (`apply_style`) raise `NotImplementedError`. An edit that would have to
+work, named cell styles included. An edit that would have to
 change a part xlcraft does not rewrite yet is refused (`UnsupportedError`) before anything
 changes.
 
