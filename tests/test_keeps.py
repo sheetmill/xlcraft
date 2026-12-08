@@ -53,7 +53,8 @@ def _part(path: Path, name: str) -> str:
 
 
 def _without_values(xml: str) -> str:
-    """A sheet without its formulas' cached values, which recalculation may write."""
+    """A sheet without its formulas' cached values and their types, which recalculation writes."""
+    xml = re.sub(r'(<c\b[^>]*?)\s+t="[^"]*"([^>]*>\s*<f\b)', r"\1\2", xml)
     return re.sub(r"(</f>|<f [^>]*/>|<f/>)\s*(<v>[^<]*</v>|<v\s*/>)", r"\1", xml)
 
 
