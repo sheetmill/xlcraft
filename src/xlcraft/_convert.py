@@ -28,7 +28,8 @@ __all__ = ["DATE_FORMATS", "change", "file_value"]
 
 # The number format Excel gives a date or time entered into a General cell: m/d/yyyy (14) for a
 # date, h:mm (20) for a time without seconds, h:mm:ss (21) with them, m/d/yyyy h:mm (22) for a
-# date and time (capture entry, Excel for Mac; the Windows result is not captured here).
+# date and time (captures entry, Excel for Mac, and windows/typing_keys and typing_script, Excel for
+# Windows: the same on both).
 DATE_FORMATS = {"date": 14, "time": 20, "time_seconds": 21, "datetime": 22}
 _EPOCH_1900 = dt.datetime(1899, 12, 30)
 _EPOCH_1904 = dt.datetime(1904, 1, 1)

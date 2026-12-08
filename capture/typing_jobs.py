@@ -2,6 +2,7 @@
 
     uv run python -m capture.typing_jobs cases                  # list the inputs, touching nothing
     uv run python -m capture.typing_jobs jobs DIR --route paste # write a job directory under DIR
+    uv run python -m capture.typing_jobs record RESULTS --route keys  # windows/typing_keys.tsv
 
 Routes: ``keys`` types each input into its cell by keystrokes, in edit mode (a line break by
 Alt+Enter, a tab pasted while editing); ``script`` sets it through the object model, as
@@ -118,7 +119,9 @@ def read(result_dir: Path) -> list[str]:
     result = json.loads((result_dir / "result.json").read_text(encoding="utf-8"))
     steps = {s.get("id"): s for s in result["workbooks"][0]["steps"]}
     copy = next((result_dir / "artifacts").glob("*.xlsx"))
-    lines = ["# " + json.dumps(result["header"], sort_keys=True)]
+    build = result["environment"]["excel"]["build"]
+    lines = [f"# capture/typing_jobs.py job {result['job_id']} (manifest_sha256 "
+             f"{result['manifest_sha256']}); Excel {build}"]  # fmt: skip
     lines.append("key\ttarget\tinput\t" + "\t".join(FIELDS))
     with xlio.open(copy) as book:
         styles = book.styles
@@ -175,7 +178,7 @@ def compare(paths: list[Path]) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("action", choices=["cases", "jobs", "read", "compare"])
+    parser.add_argument("action", choices=["cases", "jobs", "record", "compare"])
     parser.add_argument("dir", nargs="*", type=Path)
     parser.add_argument("--route", choices=ROUTES)
     parser.add_argument("--only", help="comma-separated input keys (a rerun of some inputs)")
@@ -185,9 +188,9 @@ def main() -> None:
             print(item.key, item.target, item.ref, json.dumps(item.text), sep="\t")
         print(f"{len(inputs())} inputs")
         return
-    if args.action == "read":
+    if args.action == "record":
         if len(args.dir) != 1 or args.route is None:
-            parser.error("read needs one result DIR and --route")
+            parser.error("record needs one result DIR and --route")
         out = ROOT / "tests" / "captures" / "windows" / f"typing_{args.route}.tsv"
         out.write_text("\n".join(read(args.dir[0])) + "\n", encoding="utf-8")
         print(out.relative_to(ROOT))

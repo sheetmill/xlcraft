@@ -27,6 +27,21 @@ def test_entry_formula_and_value_agree():
         assert [methods["formula"][f] for f in fields] == [methods["value"][f] for f in fields]
 
 
+@pytest.mark.parametrize("route", ["keys", "script"])
+def test_windows_typing_gives_a_date_the_formats_set_gives_one(route):
+    # A date, a time, a time with seconds and a date and time typed into a General cell take
+    # Excel's built-in formats 14, 20, 21 and 22 on Windows as on the Mac (DATE_FORMATS).
+    from xlcraft._convert import DATE_FORMATS
+
+    rows = {row["input"]: row for row in _rows(f"windows/typing_{route}.tsv")
+            if row["target"] == "general"}  # fmt: skip
+    codes = {14: "m/d/yyyy", 20: "h:mm", 21: "h:mm:ss", 22: "m/d/yyyy h:mm"}
+    typed = {"date": "1/2/2026", "time": "13:45", "time_seconds": "1:45:30",
+             "datetime": "1/2/2026 13:45"}  # fmt: skip
+    for kind, text in typed.items():
+        assert rows[text]["number_format"] == codes[DATE_FORMATS[kind]], kind
+
+
 def test_refit_rows_follow_scripted_edits_and_columns_do_not():
     all_rows = _rows("refit.tsv")
     rows = {row["key"]: row for row in all_rows if row["axis"] == "row"}
