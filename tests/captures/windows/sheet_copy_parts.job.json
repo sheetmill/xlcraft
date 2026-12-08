@@ -1,0 +1,63 @@
+{
+ "schema": 1,
+ "job_id": "xlcraft-20261208-121628-sheet-copy-parts",
+ "package": "xlcraft",
+ "purpose": "xlcraft sheet copies: what Excel writes copying a sheet holding a table, notes, a threaded comment and drawings",
+ "requires": {
+  "edition": "Microsoft 365"
+ },
+ "workbooks": [
+  {
+   "file": "once.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "copy_sheet",
+     "id": "once__1",
+     "sheet": "Data",
+     "after": "Other"
+    },
+    {
+     "op": "save_as",
+     "name": "once.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "twice.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "copy_sheet",
+     "id": "twice__1",
+     "sheet": "Data",
+     "after": "Other"
+    },
+    {
+     "op": "copy_sheet",
+     "id": "twice__2",
+     "sheet": "Data",
+     "after": "Other"
+    },
+    {
+     "op": "save_as",
+     "name": "twice.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  }
+ ]
+}
