@@ -1,0 +1,80 @@
+{
+ "schema": 1,
+ "job_id": "xlcraft-20261208-122844-table-copy-repeat",
+ "package": "xlcraft",
+ "purpose": "xlcraft copies: a block holding a table pasted onto several of its sizes",
+ "requires": {
+  "edition": "Microsoft 365"
+ },
+ "workbooks": [
+  {
+   "file": "two_down.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "copy_range",
+     "id": "two_down",
+     "range": "Data!A1:B3",
+     "destination": "Data!D1:E6"
+    },
+    {
+     "op": "save_as",
+     "name": "two_down.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "two_across.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "copy_range",
+     "id": "two_across",
+     "range": "Data!A1:B3",
+     "destination": "Data!D1:G3"
+    },
+    {
+     "op": "save_as",
+     "name": "two_across.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "four.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "copy_range",
+     "id": "four",
+     "range": "Data!A1:B3",
+     "destination": "Data!D1:G6"
+    },
+    {
+     "op": "save_as",
+     "name": "four.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  }
+ ]
+}

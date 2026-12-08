@@ -1,0 +1,76 @@
+# capture/table_copy_repeat.py job xlcraft-20261208-122844-table-copy-repeat (manifest_sha256 fcd2ed73b8b40710006b23bb0e23b14f404c566b0dc7e8fd6460730160b57bef); Excel 16.0.20527.20196
+two_down	status	refused
+two_down	table	Data	1	Sales	A1:B3
+two_down	table	Data	2	Sales3	D1:E3
+two_down	cell	1,1	'Item'
+two_down	cell	2,1	'Qty'
+two_down	cell	4,1	'Item'
+two_down	cell	5,1	'Qty'
+two_down	cell	1,2	'i1'
+two_down	cell	2,2	1.0
+two_down	cell	4,2	'i1'
+two_down	cell	5,2	1.0
+two_down	cell	1,3	'i2'
+two_down	cell	2,3	2.0
+two_down	cell	4,3	'i2'
+two_down	cell	5,3	2.0
+two_down	cell	4,4	'Item'
+two_down	cell	5,4	'Qty'
+two_down	cell	4,5	'i1'
+two_down	cell	5,5	1.0
+two_down	cell	4,6	'i2'
+two_down	cell	5,6	2.0
+two_across	status	refused
+two_across	table	Data	1	Sales	A1:B3
+two_across	table	Data	2	Sales3	D1:E3
+two_across	cell	1,1	'Item'
+two_across	cell	2,1	'Qty'
+two_across	cell	4,1	'Item'
+two_across	cell	5,1	'Qty'
+two_across	cell	6,1	'Item'
+two_across	cell	7,1	'Qty'
+two_across	cell	1,2	'i1'
+two_across	cell	2,2	1.0
+two_across	cell	4,2	'i1'
+two_across	cell	5,2	1.0
+two_across	cell	6,2	'i1'
+two_across	cell	7,2	1.0
+two_across	cell	1,3	'i2'
+two_across	cell	2,3	2.0
+two_across	cell	4,3	'i2'
+two_across	cell	5,3	2.0
+two_across	cell	6,3	'i2'
+two_across	cell	7,3	2.0
+four	status	refused
+four	table	Data	1	Sales	A1:B3
+four	table	Data	2	Sales3	D1:E3
+four	cell	1,1	'Item'
+four	cell	2,1	'Qty'
+four	cell	4,1	'Item'
+four	cell	5,1	'Qty'
+four	cell	6,1	'Item'
+four	cell	7,1	'Qty'
+four	cell	1,2	'i1'
+four	cell	2,2	1.0
+four	cell	4,2	'i1'
+four	cell	5,2	1.0
+four	cell	6,2	'i1'
+four	cell	7,2	1.0
+four	cell	1,3	'i2'
+four	cell	2,3	2.0
+four	cell	4,3	'i2'
+four	cell	5,3	2.0
+four	cell	6,3	'i2'
+four	cell	7,3	2.0
+four	cell	4,4	'Item'
+four	cell	5,4	'Qty'
+four	cell	6,4	'Item'
+four	cell	7,4	'Qty'
+four	cell	4,5	'i1'
+four	cell	5,5	1.0
+four	cell	6,5	'i1'
+four	cell	7,5	1.0
+four	cell	4,6	'i2'
+four	cell	5,6	2.0
+four	cell	6,6	'i2'
+four	cell	7,6	2.0

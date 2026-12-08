@@ -1,0 +1,4 @@
+# capture/table_copy_repeat.py mac; Excel for Mac 16.115 (16.115.26110837), AppleScript's copy range with a destination
+two_down	status	error 1 233:383: execution error: Microsoft Excel got an error: Parameter error. (-50)
+two_across	status	error 1 235:389: execution error: Microsoft Excel got an error: Parameter error. (-50)
+four	status	error 1 229:371: execution error: Microsoft Excel got an error: Parameter error. (-50)
