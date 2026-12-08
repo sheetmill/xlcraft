@@ -1,0 +1,43 @@
+# capture/hide_then_size.py job xlcraft-20261208-011225-hide-then-size (manifest_sha256 5adbc2f8453876d1193bc960e08ae34f7505eac0fbd2420168def195084a5b09); Excel 16.0.20527.20196
+om_row	status	ok
+om_row	sheetFormatPr	<sheetFormatPr defaultRowHeight="15" x14ac:dyDescent="0.25"/>
+om_row	row	<row r="1" spans="1:5" x14ac:dyDescent="0.25">
+om_row	row	<row r="2" spans="1:5" x14ac:dyDescent="0.25">
+om_row	row	<row r="3" spans="1:5" x14ac:dyDescent="0.25">
+om_row	row	<row r="4" spans="1:5" x14ac:dyDescent="0.25">
+om_row	row	<row r="5" spans="1:5" ht="30" customHeight="1" x14ac:dyDescent="0.25">
+om_row	row	<row r="6" spans="1:5" x14ac:dyDescent="0.25">
+om_row	row	<row r="7" spans="1:5" x14ac:dyDescent="0.25">
+om_row	row	<row r="8" spans="1:5" x14ac:dyDescent="0.25">
+om_col	status	ok
+om_col	sheetFormatPr	<sheetFormatPr defaultRowHeight="15" x14ac:dyDescent="0.25"/>
+om_col	col	<col min="3" max="3" width="20.7109375" customWidth="1"/>
+om_col	row	<row r="1" spans="1:5" x14ac:dyDescent="0.25">
+om_col	row	<row r="2" spans="1:5" x14ac:dyDescent="0.25">
+om_col	row	<row r="3" spans="1:5" x14ac:dyDescent="0.25">
+om_col	row	<row r="4" spans="1:5" x14ac:dyDescent="0.25">
+om_col	row	<row r="5" spans="1:5" x14ac:dyDescent="0.25">
+om_col	row	<row r="6" spans="1:5" x14ac:dyDescent="0.25">
+om_col	row	<row r="7" spans="1:5" x14ac:dyDescent="0.25">
+om_col	row	<row r="8" spans="1:5" x14ac:dyDescent="0.25">
+keys_row	status	ok
+keys_row	sheetFormatPr	<sheetFormatPr defaultRowHeight="15" x14ac:dyDescent="0.25"/>
+keys_row	row	<row r="1" spans="1:5" x14ac:dyDescent="0.25">
+keys_row	row	<row r="2" spans="1:5" x14ac:dyDescent="0.25">
+keys_row	row	<row r="3" spans="1:5" x14ac:dyDescent="0.25">
+keys_row	row	<row r="4" spans="1:5" ht="30" customHeight="1" x14ac:dyDescent="0.25">
+keys_row	row	<row r="5" spans="1:5" ht="30" customHeight="1" x14ac:dyDescent="0.25">
+keys_row	row	<row r="6" spans="1:5" ht="30" customHeight="1" x14ac:dyDescent="0.25">
+keys_row	row	<row r="7" spans="1:5" x14ac:dyDescent="0.25">
+keys_row	row	<row r="8" spans="1:5" x14ac:dyDescent="0.25">
+keys_col	status	ok
+keys_col	sheetFormatPr	<sheetFormatPr defaultRowHeight="15" x14ac:dyDescent="0.25"/>
+keys_col	col	<col min="2" max="4" width="20.7109375" customWidth="1"/>
+keys_col	row	<row r="1" spans="1:5" x14ac:dyDescent="0.25">
+keys_col	row	<row r="2" spans="1:5" x14ac:dyDescent="0.25">
+keys_col	row	<row r="3" spans="1:5" x14ac:dyDescent="0.25">
+keys_col	row	<row r="4" spans="1:5" x14ac:dyDescent="0.25">
+keys_col	row	<row r="5" spans="1:5" x14ac:dyDescent="0.25">
+keys_col	row	<row r="6" spans="1:5" x14ac:dyDescent="0.25">
+keys_col	row	<row r="7" spans="1:5" x14ac:dyDescent="0.25">
+keys_col	row	<row r="8" spans="1:5" x14ac:dyDescent="0.25">

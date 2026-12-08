@@ -263,6 +263,7 @@ class Sheet:
         self.fit_rows: set[int] = set()
         # merges made here (xlio has no undo for them)
         self._merged: set[tuple[int, int, int, int]] = set()
+        self._hidden_spans: set[tuple[int, int]] = set()  # columns hidden by this session
         self.entered: dict[tuple[int, int], str] = {}
         """The formulas entered as typed (``"=A1:A3"``), which the formula engine reads as typed."""
         # When Excel fits a row it lays its wrapped cells out at their columns' widths then, and
@@ -1379,8 +1380,18 @@ class Sheet:
             change = xlio.edit.ColumnChange(width=0.0, custom_width=True, best_fit=False)
         else:
             file_width = self._workbook._layout_units().file_width(width)
-            change = xlio.edit.ColumnChange(width=file_width, custom_width=True, best_fit=False)
+            # a hidden column given a width is shown, as Excel shows it (capture hide_then_size)
+            change = xlio.edit.ColumnChange(
+                width=file_width, custom_width=True, best_fit=False, hidden=False
+            )
         self._note_widths(first, last, change.width or 0.0)
+        if width:  # xlio keeps a pending change per span: a span hidden here gets this one too
+            for lo, hi in [s for s in self._hidden_spans if s[0] <= last and s[1] >= first]:
+                if first <= lo and hi <= last:
+                    self._xlio().set_columns(lo, hi, change)
+                else:
+                    self._workbook._rebase()
+                self._hidden_spans.discard((lo, hi))
         self._xlio().set_columns(first, last, change)
         self._workbook._edited()
 
@@ -1645,7 +1656,9 @@ class Sheet:
         Route: the object model's ``EntireColumn.Hidden``; Format > Column > Hide is not
         captured apart.
         """
-        self._xlio().set_columns(*column_span(columns), xlio.edit.ColumnChange(hidden=True))
+        span = column_span(columns)
+        self._xlio().set_columns(*span, xlio.edit.ColumnChange(hidden=True))
+        self._hidden_spans.add(span)
         self._workbook._edited()
 
     def show_columns(self, columns: Line | tuple[Line, Line]) -> None:

@@ -1,0 +1,407 @@
+{
+ "schema": 1,
+ "job_id": "xlcraft-20261208-011225-hide-then-size",
+ "package": "xlcraft",
+ "purpose": "xlcraft sizes: a hidden row or column given a height or width",
+ "requires": {
+  "edition": "Microsoft 365"
+ },
+ "workbooks": [
+  {
+   "steps": [
+    {
+     "op": "new_workbook"
+    },
+    {
+     "op": "rename_sheet",
+     "sheet": "Sheet1",
+     "name": "om_row"
+    },
+    {
+     "op": "add_sheet",
+     "name": "om_col",
+     "after": "om_row"
+    },
+    {
+     "op": "add_sheet",
+     "name": "keys_row",
+     "after": "om_col"
+    },
+    {
+     "op": "add_sheet",
+     "name": "keys_col",
+     "after": "keys_row"
+    },
+    {
+     "op": "write",
+     "range": "om_row!A1:E8",
+     "values": [
+      [
+       "A1",
+       "B1",
+       "C1",
+       "D1",
+       "E1"
+      ],
+      [
+       "A2",
+       "B2",
+       "C2",
+       "D2",
+       "E2"
+      ],
+      [
+       "A3",
+       "B3",
+       "C3",
+       "D3",
+       "E3"
+      ],
+      [
+       "A4",
+       "B4",
+       "C4",
+       "D4",
+       "E4"
+      ],
+      [
+       "A5",
+       "B5",
+       "C5",
+       "D5",
+       "E5"
+      ],
+      [
+       "A6",
+       "B6",
+       "C6",
+       "D6",
+       "E6"
+      ],
+      [
+       "A7",
+       "B7",
+       "C7",
+       "D7",
+       "E7"
+      ],
+      [
+       "A8",
+       "B8",
+       "C8",
+       "D8",
+       "E8"
+      ]
+     ]
+    },
+    {
+     "op": "hide",
+     "rows": "om_row!5:5",
+     "hidden": true
+    },
+    {
+     "op": "set_size",
+     "id": "om_row",
+     "rows": "om_row!5:5",
+     "height": 30
+    },
+    {
+     "op": "write",
+     "range": "om_col!A1:E8",
+     "values": [
+      [
+       "A1",
+       "B1",
+       "C1",
+       "D1",
+       "E1"
+      ],
+      [
+       "A2",
+       "B2",
+       "C2",
+       "D2",
+       "E2"
+      ],
+      [
+       "A3",
+       "B3",
+       "C3",
+       "D3",
+       "E3"
+      ],
+      [
+       "A4",
+       "B4",
+       "C4",
+       "D4",
+       "E4"
+      ],
+      [
+       "A5",
+       "B5",
+       "C5",
+       "D5",
+       "E5"
+      ],
+      [
+       "A6",
+       "B6",
+       "C6",
+       "D6",
+       "E6"
+      ],
+      [
+       "A7",
+       "B7",
+       "C7",
+       "D7",
+       "E7"
+      ],
+      [
+       "A8",
+       "B8",
+       "C8",
+       "D8",
+       "E8"
+      ]
+     ]
+    },
+    {
+     "op": "hide",
+     "columns": "om_col!C:C",
+     "hidden": true
+    },
+    {
+     "op": "set_size",
+     "id": "om_col",
+     "columns": "om_col!C:C",
+     "width": 20
+    },
+    {
+     "op": "write",
+     "range": "keys_row!A1:E8",
+     "values": [
+      [
+       "A1",
+       "B1",
+       "C1",
+       "D1",
+       "E1"
+      ],
+      [
+       "A2",
+       "B2",
+       "C2",
+       "D2",
+       "E2"
+      ],
+      [
+       "A3",
+       "B3",
+       "C3",
+       "D3",
+       "E3"
+      ],
+      [
+       "A4",
+       "B4",
+       "C4",
+       "D4",
+       "E4"
+      ],
+      [
+       "A5",
+       "B5",
+       "C5",
+       "D5",
+       "E5"
+      ],
+      [
+       "A6",
+       "B6",
+       "C6",
+       "D6",
+       "E6"
+      ],
+      [
+       "A7",
+       "B7",
+       "C7",
+       "D7",
+       "E7"
+      ],
+      [
+       "A8",
+       "B8",
+       "C8",
+       "D8",
+       "E8"
+      ]
+     ]
+    },
+    {
+     "op": "hide",
+     "rows": "keys_row!5:5",
+     "hidden": true
+    },
+    {
+     "op": "press_keys",
+     "id": "keys_row",
+     "sheet": "keys_row",
+     "select": "A4:A6",
+     "keys": [
+      {
+       "chord": [
+        "shift",
+        "space"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "h",
+      {
+       "wait": 1
+      },
+      "o",
+      {
+       "wait": 1
+      },
+      "h",
+      {
+       "wait": 2
+      },
+      "30",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ]
+    },
+    {
+     "op": "write",
+     "range": "keys_col!A1:E8",
+     "values": [
+      [
+       "A1",
+       "B1",
+       "C1",
+       "D1",
+       "E1"
+      ],
+      [
+       "A2",
+       "B2",
+       "C2",
+       "D2",
+       "E2"
+      ],
+      [
+       "A3",
+       "B3",
+       "C3",
+       "D3",
+       "E3"
+      ],
+      [
+       "A4",
+       "B4",
+       "C4",
+       "D4",
+       "E4"
+      ],
+      [
+       "A5",
+       "B5",
+       "C5",
+       "D5",
+       "E5"
+      ],
+      [
+       "A6",
+       "B6",
+       "C6",
+       "D6",
+       "E6"
+      ],
+      [
+       "A7",
+       "B7",
+       "C7",
+       "D7",
+       "E7"
+      ],
+      [
+       "A8",
+       "B8",
+       "C8",
+       "D8",
+       "E8"
+      ]
+     ]
+    },
+    {
+     "op": "hide",
+     "columns": "keys_col!C:C",
+     "hidden": true
+    },
+    {
+     "op": "press_keys",
+     "id": "keys_col",
+     "sheet": "keys_col",
+     "select": "B1:D1",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "space"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "h",
+      {
+       "wait": 1
+      },
+      "o",
+      {
+       "wait": 1
+      },
+      "w",
+      {
+       "wait": 2
+      },
+      "20",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "hide_then_size.xlsx",
+     "format": "xlsx"
+    }
+   ]
+  }
+ ]
+}

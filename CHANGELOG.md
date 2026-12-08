@@ -20,6 +20,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   clearing the formats of formatted lines.
 
 ### Fixed
+- A width given to columns that span a column hidden in the same session shows it, as Excel
+  shows a hidden line given a size (capture `hide_then_size`, both platforms).
 - `clear` on whole columns or rows raised `ValueError`.
 - `platform="mac"` now reaches the file-level writers: a built-in style added, a note's font and
   a new sheet's row descent were written as Excel for Windows writes them.

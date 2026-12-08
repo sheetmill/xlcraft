@@ -1,0 +1,20 @@
+# capture/hide_then_size.py mac; Excel for Mac 16.115 (16.115.26110837), AppleScript; 0 steps failed
+om_row	sheetFormatPr	<sheetFormatPr baseColWidth="10" defaultRowHeight="16" x14ac:dyDescent="0.2"/>
+om_row	row	<row r="1" spans="1:5" x14ac:dyDescent="0.2">
+om_row	row	<row r="2" spans="1:5" x14ac:dyDescent="0.2">
+om_row	row	<row r="3" spans="1:5" x14ac:dyDescent="0.2">
+om_row	row	<row r="4" spans="1:5" x14ac:dyDescent="0.2">
+om_row	row	<row r="5" spans="1:5" ht="30" customHeight="1" x14ac:dyDescent="0.2">
+om_row	row	<row r="6" spans="1:5" x14ac:dyDescent="0.2">
+om_row	row	<row r="7" spans="1:5" x14ac:dyDescent="0.2">
+om_row	row	<row r="8" spans="1:5" x14ac:dyDescent="0.2">
+om_col	sheetFormatPr	<sheetFormatPr baseColWidth="10" defaultRowHeight="16" x14ac:dyDescent="0.2"/>
+om_col	col	<col min="3" max="3" width="20.83203125" customWidth="1"/>
+om_col	row	<row r="1" spans="1:5" x14ac:dyDescent="0.2">
+om_col	row	<row r="2" spans="1:5" x14ac:dyDescent="0.2">
+om_col	row	<row r="3" spans="1:5" x14ac:dyDescent="0.2">
+om_col	row	<row r="4" spans="1:5" x14ac:dyDescent="0.2">
+om_col	row	<row r="5" spans="1:5" x14ac:dyDescent="0.2">
+om_col	row	<row r="6" spans="1:5" x14ac:dyDescent="0.2">
+om_col	row	<row r="7" spans="1:5" x14ac:dyDescent="0.2">
+om_col	row	<row r="8" spans="1:5" x14ac:dyDescent="0.2">
