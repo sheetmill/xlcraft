@@ -1,0 +1,758 @@
+{
+ "schema": 1,
+ "job_id": "xlcraft-20261207-232047-page-setup",
+ "package": "xlcraft",
+ "purpose": "xlcraft page setup: what Excel writes for page setup, print area and titles",
+ "requires": {
+  "edition": "Microsoft 365"
+ },
+ "workbooks": [
+  {
+   "steps": [
+    {
+     "op": "new_workbook"
+    },
+    {
+     "op": "rename_sheet",
+     "sheet": "Sheet1",
+     "name": "om_landscape"
+    },
+    {
+     "op": "add_sheet",
+     "name": "keys_landscape",
+     "after": "om_landscape"
+    },
+    {
+     "op": "add_sheet",
+     "name": "om_a4",
+     "after": "keys_landscape"
+    },
+    {
+     "op": "add_sheet",
+     "name": "om_zoom",
+     "after": "om_a4"
+    },
+    {
+     "op": "add_sheet",
+     "name": "om_fit_wide",
+     "after": "om_zoom"
+    },
+    {
+     "op": "add_sheet",
+     "name": "om_margins",
+     "after": "om_fit_wide"
+    },
+    {
+     "op": "add_sheet",
+     "name": "om_center_grid",
+     "after": "om_margins"
+    },
+    {
+     "op": "add_sheet",
+     "name": "om_headers",
+     "after": "om_center_grid"
+    },
+    {
+     "op": "add_sheet",
+     "name": "om_print_area",
+     "after": "om_headers"
+    },
+    {
+     "op": "add_sheet",
+     "name": "keys_print_area",
+     "after": "om_print_area"
+    },
+    {
+     "op": "add_sheet",
+     "name": "om_titles",
+     "after": "keys_print_area"
+    },
+    {
+     "op": "add_sheet",
+     "name": "om_first_page",
+     "after": "om_titles"
+    },
+    {
+     "op": "add_sheet",
+     "name": "om_bw_draft_order",
+     "after": "om_first_page"
+    },
+    {
+     "op": "write",
+     "range": "om_landscape!A1:C7",
+     "values": [
+      [
+       "A1",
+       "B1",
+       "C1"
+      ],
+      [
+       "A2",
+       "B2",
+       "C2"
+      ],
+      [
+       "A3",
+       "B3",
+       "C3"
+      ],
+      [
+       "A4",
+       "B4",
+       "C4"
+      ],
+      [
+       "A5",
+       "B5",
+       "C5"
+      ],
+      [
+       "A6",
+       "B6",
+       "C6"
+      ],
+      [
+       "A7",
+       "B7",
+       "C7"
+      ]
+     ]
+    },
+    {
+     "op": "page_setup",
+     "id": "om_landscape",
+     "sheet": "om_landscape",
+     "orientation": "landscape"
+    },
+    {
+     "op": "write",
+     "range": "keys_landscape!A1:C7",
+     "values": [
+      [
+       "A1",
+       "B1",
+       "C1"
+      ],
+      [
+       "A2",
+       "B2",
+       "C2"
+      ],
+      [
+       "A3",
+       "B3",
+       "C3"
+      ],
+      [
+       "A4",
+       "B4",
+       "C4"
+      ],
+      [
+       "A5",
+       "B5",
+       "C5"
+      ],
+      [
+       "A6",
+       "B6",
+       "C6"
+      ],
+      [
+       "A7",
+       "B7",
+       "C7"
+      ]
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "keys_landscape",
+     "sheet": "keys_landscape",
+     "select": "keys_landscape!A1",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "p",
+      {
+       "wait": 1
+      },
+      "o",
+      {
+       "wait": 1
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ]
+    },
+    {
+     "op": "write",
+     "range": "om_a4!A1:C7",
+     "values": [
+      [
+       "A1",
+       "B1",
+       "C1"
+      ],
+      [
+       "A2",
+       "B2",
+       "C2"
+      ],
+      [
+       "A3",
+       "B3",
+       "C3"
+      ],
+      [
+       "A4",
+       "B4",
+       "C4"
+      ],
+      [
+       "A5",
+       "B5",
+       "C5"
+      ],
+      [
+       "A6",
+       "B6",
+       "C6"
+      ],
+      [
+       "A7",
+       "B7",
+       "C7"
+      ]
+     ]
+    },
+    {
+     "op": "page_setup",
+     "id": "om_a4",
+     "sheet": "om_a4",
+     "paper_size": 9
+    },
+    {
+     "op": "write",
+     "range": "om_zoom!A1:C7",
+     "values": [
+      [
+       "A1",
+       "B1",
+       "C1"
+      ],
+      [
+       "A2",
+       "B2",
+       "C2"
+      ],
+      [
+       "A3",
+       "B3",
+       "C3"
+      ],
+      [
+       "A4",
+       "B4",
+       "C4"
+      ],
+      [
+       "A5",
+       "B5",
+       "C5"
+      ],
+      [
+       "A6",
+       "B6",
+       "C6"
+      ],
+      [
+       "A7",
+       "B7",
+       "C7"
+      ]
+     ]
+    },
+    {
+     "op": "page_setup",
+     "id": "om_zoom",
+     "sheet": "om_zoom",
+     "zoom": 75
+    },
+    {
+     "op": "write",
+     "range": "om_fit_wide!A1:C7",
+     "values": [
+      [
+       "A1",
+       "B1",
+       "C1"
+      ],
+      [
+       "A2",
+       "B2",
+       "C2"
+      ],
+      [
+       "A3",
+       "B3",
+       "C3"
+      ],
+      [
+       "A4",
+       "B4",
+       "C4"
+      ],
+      [
+       "A5",
+       "B5",
+       "C5"
+      ],
+      [
+       "A6",
+       "B6",
+       "C6"
+      ],
+      [
+       "A7",
+       "B7",
+       "C7"
+      ]
+     ]
+    },
+    {
+     "op": "page_setup",
+     "id": "om_fit_wide",
+     "sheet": "om_fit_wide",
+     "fit_to_pages_wide": 1,
+     "fit_to_pages_tall": false
+    },
+    {
+     "op": "write",
+     "range": "om_margins!A1:C7",
+     "values": [
+      [
+       "A1",
+       "B1",
+       "C1"
+      ],
+      [
+       "A2",
+       "B2",
+       "C2"
+      ],
+      [
+       "A3",
+       "B3",
+       "C3"
+      ],
+      [
+       "A4",
+       "B4",
+       "C4"
+      ],
+      [
+       "A5",
+       "B5",
+       "C5"
+      ],
+      [
+       "A6",
+       "B6",
+       "C6"
+      ],
+      [
+       "A7",
+       "B7",
+       "C7"
+      ]
+     ]
+    },
+    {
+     "op": "page_setup",
+     "id": "om_margins",
+     "sheet": "om_margins",
+     "left_margin": 36,
+     "right_margin": 36,
+     "top_margin": 72,
+     "bottom_margin": 72,
+     "header_margin": 18,
+     "footer_margin": 18
+    },
+    {
+     "op": "write",
+     "range": "om_center_grid!A1:C7",
+     "values": [
+      [
+       "A1",
+       "B1",
+       "C1"
+      ],
+      [
+       "A2",
+       "B2",
+       "C2"
+      ],
+      [
+       "A3",
+       "B3",
+       "C3"
+      ],
+      [
+       "A4",
+       "B4",
+       "C4"
+      ],
+      [
+       "A5",
+       "B5",
+       "C5"
+      ],
+      [
+       "A6",
+       "B6",
+       "C6"
+      ],
+      [
+       "A7",
+       "B7",
+       "C7"
+      ]
+     ]
+    },
+    {
+     "op": "page_setup",
+     "id": "om_center_grid",
+     "sheet": "om_center_grid",
+     "center_horizontally": true,
+     "center_vertically": true,
+     "print_gridlines": true,
+     "print_headings": true
+    },
+    {
+     "op": "write",
+     "range": "om_headers!A1:C7",
+     "values": [
+      [
+       "A1",
+       "B1",
+       "C1"
+      ],
+      [
+       "A2",
+       "B2",
+       "C2"
+      ],
+      [
+       "A3",
+       "B3",
+       "C3"
+      ],
+      [
+       "A4",
+       "B4",
+       "C4"
+      ],
+      [
+       "A5",
+       "B5",
+       "C5"
+      ],
+      [
+       "A6",
+       "B6",
+       "C6"
+      ],
+      [
+       "A7",
+       "B7",
+       "C7"
+      ]
+     ]
+    },
+    {
+     "op": "page_setup",
+     "id": "om_headers",
+     "sheet": "om_headers",
+     "center_header": "&P of &N",
+     "left_footer": "&D",
+     "right_footer": "&A"
+    },
+    {
+     "op": "write",
+     "range": "om_print_area!A1:C7",
+     "values": [
+      [
+       "A1",
+       "B1",
+       "C1"
+      ],
+      [
+       "A2",
+       "B2",
+       "C2"
+      ],
+      [
+       "A3",
+       "B3",
+       "C3"
+      ],
+      [
+       "A4",
+       "B4",
+       "C4"
+      ],
+      [
+       "A5",
+       "B5",
+       "C5"
+      ],
+      [
+       "A6",
+       "B6",
+       "C6"
+      ],
+      [
+       "A7",
+       "B7",
+       "C7"
+      ]
+     ]
+    },
+    {
+     "op": "page_setup",
+     "id": "om_print_area",
+     "sheet": "om_print_area",
+     "print_area": "$A$1:$C$7"
+    },
+    {
+     "op": "write",
+     "range": "keys_print_area!A1:C7",
+     "values": [
+      [
+       "A1",
+       "B1",
+       "C1"
+      ],
+      [
+       "A2",
+       "B2",
+       "C2"
+      ],
+      [
+       "A3",
+       "B3",
+       "C3"
+      ],
+      [
+       "A4",
+       "B4",
+       "C4"
+      ],
+      [
+       "A5",
+       "B5",
+       "C5"
+      ],
+      [
+       "A6",
+       "B6",
+       "C6"
+      ],
+      [
+       "A7",
+       "B7",
+       "C7"
+      ]
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "keys_print_area",
+     "sheet": "keys_print_area",
+     "select": "keys_print_area!A1:C7",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "p",
+      {
+       "wait": 1
+      },
+      "r",
+      {
+       "wait": 1
+      },
+      "s",
+      {
+       "wait": 2
+      }
+     ]
+    },
+    {
+     "op": "write",
+     "range": "om_titles!A1:C7",
+     "values": [
+      [
+       "A1",
+       "B1",
+       "C1"
+      ],
+      [
+       "A2",
+       "B2",
+       "C2"
+      ],
+      [
+       "A3",
+       "B3",
+       "C3"
+      ],
+      [
+       "A4",
+       "B4",
+       "C4"
+      ],
+      [
+       "A5",
+       "B5",
+       "C5"
+      ],
+      [
+       "A6",
+       "B6",
+       "C6"
+      ],
+      [
+       "A7",
+       "B7",
+       "C7"
+      ]
+     ]
+    },
+    {
+     "op": "page_setup",
+     "id": "om_titles",
+     "sheet": "om_titles",
+     "print_title_rows": "$1:$1",
+     "print_title_columns": "$A:$A"
+    },
+    {
+     "op": "write",
+     "range": "om_first_page!A1:C7",
+     "values": [
+      [
+       "A1",
+       "B1",
+       "C1"
+      ],
+      [
+       "A2",
+       "B2",
+       "C2"
+      ],
+      [
+       "A3",
+       "B3",
+       "C3"
+      ],
+      [
+       "A4",
+       "B4",
+       "C4"
+      ],
+      [
+       "A5",
+       "B5",
+       "C5"
+      ],
+      [
+       "A6",
+       "B6",
+       "C6"
+      ],
+      [
+       "A7",
+       "B7",
+       "C7"
+      ]
+     ]
+    },
+    {
+     "op": "page_setup",
+     "id": "om_first_page",
+     "sheet": "om_first_page",
+     "first_page_number": 3
+    },
+    {
+     "op": "write",
+     "range": "om_bw_draft_order!A1:C7",
+     "values": [
+      [
+       "A1",
+       "B1",
+       "C1"
+      ],
+      [
+       "A2",
+       "B2",
+       "C2"
+      ],
+      [
+       "A3",
+       "B3",
+       "C3"
+      ],
+      [
+       "A4",
+       "B4",
+       "C4"
+      ],
+      [
+       "A5",
+       "B5",
+       "C5"
+      ],
+      [
+       "A6",
+       "B6",
+       "C6"
+      ],
+      [
+       "A7",
+       "B7",
+       "C7"
+      ]
+     ]
+    },
+    {
+     "op": "page_setup",
+     "id": "om_bw_draft_order",
+     "sheet": "om_bw_draft_order",
+     "black_and_white": true,
+     "draft": true,
+     "order": "over_then_down"
+    },
+    {
+     "op": "save_as",
+     "name": "page_setup.xlsx",
+     "format": "xlsx"
+    }
+   ]
+  }
+ ]
+}

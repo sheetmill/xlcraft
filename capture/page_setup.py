@@ -132,7 +132,8 @@ def record(results: Path) -> Path:
 
     result = json.loads((results / "result.json").read_text(encoding="utf-8"))
     build = result["environment"]["excel"]["build"]
-    printer = json.dumps(result["environment"].get("printer", {}), sort_keys=True)
+    found = result["environment"].get("printer", {})  # its name identifies a machine: left out
+    printer = json.dumps({k: v for k, v in found.items() if k != "name"}, sort_keys=True)
     lines = [f"# capture/page_setup.py job {result['job_id']} (manifest_sha256 "
              f"{result['manifest_sha256']}); Excel {build}; printer {printer}"]  # fmt: skip
     steps = {s.get("id"): s for s in result["workbooks"][0]["steps"] if s.get("id")}

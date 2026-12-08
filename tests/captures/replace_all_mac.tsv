@@ -1,0 +1,82 @@
+# capture/replace_all.py mac; Excel for Mac 16.115 (16.115.26110837), AppleScript's replace; 0 steps failed
+case	cell	type	formula	value	quote_prefix
+om_low	A1	s	-	Lo	0
+om_low	A2	s	-	Lo	0
+om_low	A3	s	-	Loer	0
+om_low	A4	s	-	x Lo y	0
+om_low	A5	str	"Lo"&amp;"!"	Lo!	0
+om_low	A6	n	-	12	0
+om_low	A7	n	A6*2	24	0
+om_low	A8	s	-	5x	0
+om_low	A9	s	-	zz=1	0
+om_low	A10	s	-	Lo	1
+om_match_case	A1	s	-	Lo	0
+om_match_case	A2	s	-	low	0
+om_match_case	A3	s	-	Loer	0
+om_match_case	A4	s	-	x Lo y	0
+om_match_case	A5	str	"Lo"&amp;"!"	Lo!	0
+om_match_case	A6	n	-	12	0
+om_match_case	A7	n	A6*2	24	0
+om_match_case	A8	s	-	5x	0
+om_match_case	A9	s	-	zz=1	0
+om_match_case	A10	s	-	Lo	1
+om_whole	A1	s	-	Lo	0
+om_whole	A2	s	-	Lo	0
+om_whole	A3	s	-	Lower	0
+om_whole	A4	s	-	x Low y	0
+om_whole	A5	str	"Low"&amp;"!"	Low!	0
+om_whole	A6	n	-	12	0
+om_whole	A7	n	A6*2	24	0
+om_whole	A8	s	-	5x	0
+om_whole	A9	s	-	zz=1	0
+om_whole	A10	s	-	Lo	1
+om_to_number	A1	s	-	Low	0
+om_to_number	A2	s	-	low	0
+om_to_number	A3	s	-	Lower	0
+om_to_number	A4	s	-	 Low y	0
+om_to_number	A5	str	"Low"&amp;"!"	Low!	0
+om_to_number	A6	n	-	12	0
+om_to_number	A7	n	A6*2	24	0
+om_to_number	A8	n	-	5	0
+om_to_number	A9	s	-	zz=1	0
+om_to_number	A10	s	-	Low	1
+om_to_formula	A1	s	-	Low	0
+om_to_formula	A2	s	-	low	0
+om_to_formula	A3	s	-	Lower	0
+om_to_formula	A4	s	-	x Low y	0
+om_to_formula	A5	str	"Low"&amp;"!"	Low!	0
+om_to_formula	A6	n	-	12	0
+om_to_formula	A7	n	A6*2	24	0
+om_to_formula	A8	s	-	5x	0
+om_to_formula	A9	n	1	1	0
+om_to_formula	A10	s	-	Low	1
+om_reference	A1	s	-	Low	0
+om_reference	A2	s	-	low	0
+om_reference	A3	s	-	Lower	0
+om_reference	A4	s	-	x Low y	0
+om_reference	A5	str	"Low"&amp;"!"	Low!	0
+om_reference	A6	n	-	12	0
+om_reference	A7	e	A1*2	#VALUE!	0
+om_reference	A8	s	-	5x	0
+om_reference	A9	s	-	zz=1	0
+om_reference	A10	s	-	Low	1
+om_wildcard	A1	s	-	X	0
+om_wildcard	A2	s	-	X	0
+om_wildcard	A3	s	-	Xer	0
+om_wildcard	A4	s	-	x X y	0
+om_wildcard	A5	str	"X"&amp;"!"	X!	0
+om_wildcard	A6	n	-	12	0
+om_wildcard	A7	n	A6*2	24	0
+om_wildcard	A8	s	-	5x	0
+om_wildcard	A9	s	-	zz=1	0
+om_wildcard	A10	s	-	X	1
+om_digit	A1	s	-	Low	0
+om_digit	A2	s	-	low	0
+om_digit	A3	s	-	Lower	0
+om_digit	A4	s	-	x Low y	0
+om_digit	A5	str	"Low"&amp;"!"	Low!	0
+om_digit	A6	n	-	13	0
+om_digit	A7	n	A6*3	39	0
+om_digit	A8	s	-	5x	0
+om_digit	A9	s	-	zz=1	0
+om_digit	A10	s	-	Low	1

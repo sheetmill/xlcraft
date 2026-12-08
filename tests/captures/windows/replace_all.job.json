@@ -1,0 +1,996 @@
+{
+ "schema": 1,
+ "job_id": "xlcraft-20261207-232005-replace-all",
+ "package": "xlcraft",
+ "purpose": "xlcraft replace all: what Excel's Replace All makes of each cell",
+ "requires": {
+  "edition": "Microsoft 365"
+ },
+ "workbooks": [
+  {
+   "steps": [
+    {
+     "op": "new_workbook"
+    },
+    {
+     "op": "rename_sheet",
+     "sheet": "Sheet1",
+     "name": "keys_low"
+    },
+    {
+     "op": "add_sheet",
+     "name": "om_low",
+     "after": "keys_low"
+    },
+    {
+     "op": "add_sheet",
+     "name": "om_match_case",
+     "after": "om_low"
+    },
+    {
+     "op": "add_sheet",
+     "name": "om_whole",
+     "after": "om_match_case"
+    },
+    {
+     "op": "add_sheet",
+     "name": "om_to_number",
+     "after": "om_whole"
+    },
+    {
+     "op": "add_sheet",
+     "name": "om_to_formula",
+     "after": "om_to_number"
+    },
+    {
+     "op": "add_sheet",
+     "name": "om_reference",
+     "after": "om_to_formula"
+    },
+    {
+     "op": "add_sheet",
+     "name": "om_wildcard",
+     "after": "om_reference"
+    },
+    {
+     "op": "add_sheet",
+     "name": "om_digit",
+     "after": "om_wildcard"
+    },
+    {
+     "op": "set_text",
+     "range": "keys_low!A1",
+     "text": [
+      [
+       "Low"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "keys_low!A2",
+     "text": [
+      [
+       "low"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "keys_low!A3",
+     "text": [
+      [
+       "Lower"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "keys_low!A4",
+     "text": [
+      [
+       "x Low y"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "keys_low!A5",
+     "text": [
+      [
+       "=\"Low\"&\"!\""
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "keys_low!A6",
+     "text": [
+      [
+       "12"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "keys_low!A7",
+     "text": [
+      [
+       "=A6*2"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "keys_low!A8",
+     "text": [
+      [
+       "5x"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "keys_low!A9",
+     "text": [
+      [
+       "zz=1"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "keys_low!A10",
+     "text": [
+      [
+       "'Low"
+      ]
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "keys_low",
+     "sheet": "keys_low",
+     "select": "keys_low!A1",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "h"
+       ]
+      },
+      {
+       "wait": 2
+      },
+      "Low",
+      {
+       "key": "tab"
+      },
+      {
+       "wait": 1
+      },
+      "Lo",
+      {
+       "chord": [
+        "alt",
+        "a"
+       ]
+      },
+      {
+       "wait": 3
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 1
+      }
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "om_low!A1",
+     "text": [
+      [
+       "Low"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "om_low!A2",
+     "text": [
+      [
+       "low"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "om_low!A3",
+     "text": [
+      [
+       "Lower"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "om_low!A4",
+     "text": [
+      [
+       "x Low y"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "om_low!A5",
+     "text": [
+      [
+       "=\"Low\"&\"!\""
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "om_low!A6",
+     "text": [
+      [
+       "12"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "om_low!A7",
+     "text": [
+      [
+       "=A6*2"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "om_low!A8",
+     "text": [
+      [
+       "5x"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "om_low!A9",
+     "text": [
+      [
+       "zz=1"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "om_low!A10",
+     "text": [
+      [
+       "'Low"
+      ]
+     ]
+    },
+    {
+     "op": "replace",
+     "id": "om_low",
+     "range": "om_low!A1:A10",
+     "what": "Low",
+     "replacement": "Lo",
+     "look_at": "part",
+     "match_case": false
+    },
+    {
+     "op": "set_text",
+     "range": "om_match_case!A1",
+     "text": [
+      [
+       "Low"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "om_match_case!A2",
+     "text": [
+      [
+       "low"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "om_match_case!A3",
+     "text": [
+      [
+       "Lower"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "om_match_case!A4",
+     "text": [
+      [
+       "x Low y"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "om_match_case!A5",
+     "text": [
+      [
+       "=\"Low\"&\"!\""
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "om_match_case!A6",
+     "text": [
+      [
+       "12"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "om_match_case!A7",
+     "text": [
+      [
+       "=A6*2"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "om_match_case!A8",
+     "text": [
+      [
+       "5x"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "om_match_case!A9",
+     "text": [
+      [
+       "zz=1"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "om_match_case!A10",
+     "text": [
+      [
+       "'Low"
+      ]
+     ]
+    },
+    {
+     "op": "replace",
+     "id": "om_match_case",
+     "range": "om_match_case!A1:A10",
+     "what": "Low",
+     "replacement": "Lo",
+     "look_at": "part",
+     "match_case": true
+    },
+    {
+     "op": "set_text",
+     "range": "om_whole!A1",
+     "text": [
+      [
+       "Low"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "om_whole!A2",
+     "text": [
+      [
+       "low"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "om_whole!A3",
+     "text": [
+      [
+       "Lower"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "om_whole!A4",
+     "text": [
+      [
+       "x Low y"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "om_whole!A5",
+     "text": [
+      [
+       "=\"Low\"&\"!\""
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "om_whole!A6",
+     "text": [
+      [
+       "12"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "om_whole!A7",
+     "text": [
+      [
+       "=A6*2"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "om_whole!A8",
+     "text": [
+      [
+       "5x"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "om_whole!A9",
+     "text": [
+      [
+       "zz=1"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "om_whole!A10",
+     "text": [
+      [
+       "'Low"
+      ]
+     ]
+    },
+    {
+     "op": "replace",
+     "id": "om_whole",
+     "range": "om_whole!A1:A10",
+     "what": "Low",
+     "replacement": "Lo",
+     "look_at": "whole",
+     "match_case": false
+    },
+    {
+     "op": "set_text",
+     "range": "om_to_number!A1",
+     "text": [
+      [
+       "Low"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "om_to_number!A2",
+     "text": [
+      [
+       "low"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "om_to_number!A3",
+     "text": [
+      [
+       "Lower"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "om_to_number!A4",
+     "text": [
+      [
+       "x Low y"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "om_to_number!A5",
+     "text": [
+      [
+       "=\"Low\"&\"!\""
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "om_to_number!A6",
+     "text": [
+      [
+       "12"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "om_to_number!A7",
+     "text": [
+      [
+       "=A6*2"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "om_to_number!A8",
+     "text": [
+      [
+       "5x"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "om_to_number!A9",
+     "text": [
+      [
+       "zz=1"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "om_to_number!A10",
+     "text": [
+      [
+       "'Low"
+      ]
+     ]
+    },
+    {
+     "op": "replace",
+     "id": "om_to_number",
+     "range": "om_to_number!A1:A10",
+     "what": "x",
+     "replacement": "",
+     "look_at": "part",
+     "match_case": false
+    },
+    {
+     "op": "set_text",
+     "range": "om_to_formula!A1",
+     "text": [
+      [
+       "Low"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "om_to_formula!A2",
+     "text": [
+      [
+       "low"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "om_to_formula!A3",
+     "text": [
+      [
+       "Lower"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "om_to_formula!A4",
+     "text": [
+      [
+       "x Low y"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "om_to_formula!A5",
+     "text": [
+      [
+       "=\"Low\"&\"!\""
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "om_to_formula!A6",
+     "text": [
+      [
+       "12"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "om_to_formula!A7",
+     "text": [
+      [
+       "=A6*2"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "om_to_formula!A8",
+     "text": [
+      [
+       "5x"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "om_to_formula!A9",
+     "text": [
+      [
+       "zz=1"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "om_to_formula!A10",
+     "text": [
+      [
+       "'Low"
+      ]
+     ]
+    },
+    {
+     "op": "replace",
+     "id": "om_to_formula",
+     "range": "om_to_formula!A1:A10",
+     "what": "zz",
+     "replacement": "",
+     "look_at": "part",
+     "match_case": false
+    },
+    {
+     "op": "set_text",
+     "range": "om_reference!A1",
+     "text": [
+      [
+       "Low"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "om_reference!A2",
+     "text": [
+      [
+       "low"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "om_reference!A3",
+     "text": [
+      [
+       "Lower"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "om_reference!A4",
+     "text": [
+      [
+       "x Low y"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "om_reference!A5",
+     "text": [
+      [
+       "=\"Low\"&\"!\""
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "om_reference!A6",
+     "text": [
+      [
+       "12"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "om_reference!A7",
+     "text": [
+      [
+       "=A6*2"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "om_reference!A8",
+     "text": [
+      [
+       "5x"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "om_reference!A9",
+     "text": [
+      [
+       "zz=1"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "om_reference!A10",
+     "text": [
+      [
+       "'Low"
+      ]
+     ]
+    },
+    {
+     "op": "replace",
+     "id": "om_reference",
+     "range": "om_reference!A1:A10",
+     "what": "A6",
+     "replacement": "A1",
+     "look_at": "part",
+     "match_case": false
+    },
+    {
+     "op": "set_text",
+     "range": "om_wildcard!A1",
+     "text": [
+      [
+       "Low"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "om_wildcard!A2",
+     "text": [
+      [
+       "low"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "om_wildcard!A3",
+     "text": [
+      [
+       "Lower"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "om_wildcard!A4",
+     "text": [
+      [
+       "x Low y"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "om_wildcard!A5",
+     "text": [
+      [
+       "=\"Low\"&\"!\""
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "om_wildcard!A6",
+     "text": [
+      [
+       "12"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "om_wildcard!A7",
+     "text": [
+      [
+       "=A6*2"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "om_wildcard!A8",
+     "text": [
+      [
+       "5x"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "om_wildcard!A9",
+     "text": [
+      [
+       "zz=1"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "om_wildcard!A10",
+     "text": [
+      [
+       "'Low"
+      ]
+     ]
+    },
+    {
+     "op": "replace",
+     "id": "om_wildcard",
+     "range": "om_wildcard!A1:A10",
+     "what": "L*w",
+     "replacement": "X",
+     "look_at": "part",
+     "match_case": false
+    },
+    {
+     "op": "set_text",
+     "range": "om_digit!A1",
+     "text": [
+      [
+       "Low"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "om_digit!A2",
+     "text": [
+      [
+       "low"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "om_digit!A3",
+     "text": [
+      [
+       "Lower"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "om_digit!A4",
+     "text": [
+      [
+       "x Low y"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "om_digit!A5",
+     "text": [
+      [
+       "=\"Low\"&\"!\""
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "om_digit!A6",
+     "text": [
+      [
+       "12"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "om_digit!A7",
+     "text": [
+      [
+       "=A6*2"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "om_digit!A8",
+     "text": [
+      [
+       "5x"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "om_digit!A9",
+     "text": [
+      [
+       "zz=1"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "om_digit!A10",
+     "text": [
+      [
+       "'Low"
+      ]
+     ]
+    },
+    {
+     "op": "replace",
+     "id": "om_digit",
+     "range": "om_digit!A1:A10",
+     "what": "2",
+     "replacement": "3",
+     "look_at": "part",
+     "match_case": false
+    },
+    {
+     "op": "save_as",
+     "name": "replace_all.xlsx",
+     "format": "xlsx"
+    }
+   ]
+  }
+ ]
+}

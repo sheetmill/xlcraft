@@ -1,0 +1,105 @@
+# capture/page_setup.py job xlcraft-20261207-232047-page-setup (manifest_sha256 460ca8212ea2ab716eab79a012c461f34bcb3428ceaf2abebc867e17f2f7b29c); Excel 16.0.20527.20196; printer {"orientation": "portrait", "paper": "A4", "paper_mm": [215.9, 279.4]}
+om_landscape	status	ok
+om_landscape	sheetPr	-
+om_landscape	printOptions	-
+om_landscape	pageMargins	<pageMargins left="0.7" right="0.7" top="0.75" bottom="0.75" header="0.3" footer="0.3"/>
+om_landscape	pageSetup	<pageSetup paperSize="9" orientation="landscape" r:id="rId1"/>
+om_landscape	headerFooter	-
+om_landscape	name	-
+om_landscape	relationships	printerSettings
+keys_landscape	status	ok
+keys_landscape	sheetPr	-
+keys_landscape	printOptions	-
+keys_landscape	pageMargins	<pageMargins left="0.7" right="0.7" top="0.75" bottom="0.75" header="0.3" footer="0.3"/>
+keys_landscape	pageSetup	<pageSetup paperSize="9" orientation="landscape" r:id="rId1"/>
+keys_landscape	headerFooter	-
+keys_landscape	name	-
+keys_landscape	relationships	printerSettings
+om_a4	status	ok
+om_a4	sheetPr	-
+om_a4	printOptions	-
+om_a4	pageMargins	<pageMargins left="0.7" right="0.7" top="0.75" bottom="0.75" header="0.3" footer="0.3"/>
+om_a4	pageSetup	<pageSetup paperSize="9" orientation="portrait" r:id="rId1"/>
+om_a4	headerFooter	-
+om_a4	name	-
+om_a4	relationships	printerSettings
+om_zoom	status	ok
+om_zoom	sheetPr	-
+om_zoom	printOptions	-
+om_zoom	pageMargins	<pageMargins left="0.7" right="0.7" top="0.75" bottom="0.75" header="0.3" footer="0.3"/>
+om_zoom	pageSetup	<pageSetup paperSize="9" scale="75" orientation="portrait" r:id="rId1"/>
+om_zoom	headerFooter	-
+om_zoom	name	-
+om_zoom	relationships	printerSettings
+om_fit_wide	status	ok
+om_fit_wide	sheetPr	<sheetPr><pageSetUpPr fitToPage="1"/>
+om_fit_wide	printOptions	-
+om_fit_wide	pageMargins	<pageMargins left="0.7" right="0.7" top="0.75" bottom="0.75" header="0.3" footer="0.3"/>
+om_fit_wide	pageSetup	<pageSetup paperSize="9" fitToHeight="0" orientation="portrait" r:id="rId1"/>
+om_fit_wide	headerFooter	-
+om_fit_wide	name	-
+om_fit_wide	relationships	printerSettings
+om_margins	status	ok
+om_margins	sheetPr	-
+om_margins	printOptions	-
+om_margins	pageMargins	<pageMargins left="0.5" right="0.5" top="1" bottom="1" header="0.25" footer="0.25"/>
+om_margins	pageSetup	<pageSetup paperSize="9" orientation="portrait" r:id="rId1"/>
+om_margins	headerFooter	-
+om_margins	name	-
+om_margins	relationships	printerSettings
+om_center_grid	status	ok
+om_center_grid	sheetPr	-
+om_center_grid	printOptions	<printOptions horizontalCentered="1" verticalCentered="1" headings="1" gridLines="1"/>
+om_center_grid	pageMargins	<pageMargins left="0.7" right="0.7" top="0.75" bottom="0.75" header="0.3" footer="0.3"/>
+om_center_grid	pageSetup	<pageSetup paperSize="9" orientation="portrait" r:id="rId1"/>
+om_center_grid	headerFooter	-
+om_center_grid	name	-
+om_center_grid	relationships	printerSettings
+om_headers	status	ok
+om_headers	sheetPr	-
+om_headers	printOptions	-
+om_headers	pageMargins	<pageMargins left="0.7" right="0.7" top="0.75" bottom="0.75" header="0.3" footer="0.3"/>
+om_headers	pageSetup	<pageSetup paperSize="9" orientation="portrait" r:id="rId1"/>
+om_headers	headerFooter	<headerFooter><oddHeader>&amp;C&amp;P of &amp;N</oddHeader><oddFooter>&amp;L&amp;D&amp;R&amp;A</oddFooter></headerFooter>
+om_headers	name	-
+om_headers	relationships	printerSettings
+om_print_area	status	ok
+om_print_area	sheetPr	-
+om_print_area	printOptions	-
+om_print_area	pageMargins	<pageMargins left="0.7" right="0.7" top="0.75" bottom="0.75" header="0.3" footer="0.3"/>
+om_print_area	pageSetup	<pageSetup paperSize="9" orientation="portrait" r:id="rId1"/>
+om_print_area	headerFooter	-
+om_print_area	name	<definedName name="_xlnm.Print_Area" localSheetId="8">om_print_area!$A$1:$C$7</definedName>
+om_print_area	relationships	printerSettings
+keys_print_area	status	ok
+keys_print_area	sheetPr	-
+keys_print_area	printOptions	-
+keys_print_area	pageMargins	<pageMargins left="0.7" right="0.7" top="0.75" bottom="0.75" header="0.3" footer="0.3"/>
+keys_print_area	pageSetup	<pageSetup paperSize="9" orientation="portrait" r:id="rId1"/>
+keys_print_area	headerFooter	-
+keys_print_area	name	<definedName name="_xlnm.Print_Area" localSheetId="9">keys_print_area!$A$1:$C$7</definedName>
+keys_print_area	relationships	printerSettings
+om_titles	status	ok
+om_titles	sheetPr	-
+om_titles	printOptions	-
+om_titles	pageMargins	<pageMargins left="0.7" right="0.7" top="0.75" bottom="0.75" header="0.3" footer="0.3"/>
+om_titles	pageSetup	<pageSetup paperSize="9" orientation="portrait" r:id="rId1"/>
+om_titles	headerFooter	-
+om_titles	name	<definedName name="_xlnm.Print_Titles" localSheetId="10">om_titles!$A:$A,om_titles!$1:$1</definedName>
+om_titles	relationships	printerSettings
+om_first_page	status	ok
+om_first_page	sheetPr	-
+om_first_page	printOptions	-
+om_first_page	pageMargins	<pageMargins left="0.7" right="0.7" top="0.75" bottom="0.75" header="0.3" footer="0.3"/>
+om_first_page	pageSetup	<pageSetup paperSize="9" firstPageNumber="3" orientation="portrait" useFirstPageNumber="1" r:id="rId1"/>
+om_first_page	headerFooter	-
+om_first_page	name	-
+om_first_page	relationships	printerSettings
+om_bw_draft_order	status	ok
+om_bw_draft_order	sheetPr	-
+om_bw_draft_order	printOptions	-
+om_bw_draft_order	pageMargins	<pageMargins left="0.7" right="0.7" top="0.75" bottom="0.75" header="0.3" footer="0.3"/>
+om_bw_draft_order	pageSetup	<pageSetup paperSize="9" pageOrder="overThenDown" orientation="portrait" blackAndWhite="1" draft="1" r:id="rId1"/>
+om_bw_draft_order	headerFooter	-
+om_bw_draft_order	name	-
+om_bw_draft_order	relationships	printerSettings
