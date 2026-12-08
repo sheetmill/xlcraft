@@ -21,7 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   notes, threaded comments and one-row links moving with them; conditional formats,
   validations and links over rows the sort parts staying; the sheet's `sortState` written.
   Refused: `sort.merged`, `sort.array` (`RefusedError`, as Excel refuses), `sort.color_key`,
-  `sort.table_partial`, `sort.pivot_table` (`UnsupportedError`). Needs xlrecalc's
+  `sort.table`, `sort.table_partial`, `sort.pivot_table` (`UnsupportedError`). Needs xlrecalc's
   `Edit.sort` and `sort_key`, and xlio's `set_sort_state`.
 - `copy_range` copies a table the block holds whole, as Excel pastes it: a new table named as
   Excel names the copy (capture `table_copy_names`, both platforms: `Sales` to `Sales3`), formulas

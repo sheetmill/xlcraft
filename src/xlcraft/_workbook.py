@@ -615,6 +615,9 @@ class Workbook:
                 continue
             t1, u1, t2, u2 = area(found[1].decode())
             if t1 <= box[2] and box[0] <= t2 and u1 <= box[3] and box[1] <= u2:
+                within = t1 <= box[0] and box[2] <= t2 and u1 <= box[1] and box[3] <= u2
+                if code == "sort.table_partial" and within:
+                    code = "sort.table"  # a sort inside a table: the table's own sort state
                 raise UnsupportedError(
                     code, f"the sorted cells meet a {kind} ({found[1].decode()}), which xlcraft "
                     "does not sort yet: nothing was changed", sheet=sheet,

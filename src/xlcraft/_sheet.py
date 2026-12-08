@@ -4082,9 +4082,10 @@ class Sheet:
             ValueError: Not a range, no keys, or a key outside the range.
             RefusedError: ``sort.merged`` (the range holds part of a merge), ``sort.array``
                 (part of an array formula), as Excel refuses them; ``protection.locked``.
-            UnsupportedError: ``sort.color_key`` (a key by color or icon), ``sort.table_partial``
-                (a range in or across a table, whose own sort state Excel writes),
-                ``sort.pivot_table`` (a range meeting a pivot table): nothing is changed.
+            UnsupportedError: ``sort.color_key`` (a key by color or icon), ``sort.table``
+                (a range inside a table, whose own sort state Excel writes),
+                ``sort.table_partial`` (a range partly inside a table), ``sort.pivot_table`` (a
+                range meeting a pivot table): nothing is changed.
         """
         named, cells = split_sheet(range)
         if named is not None and named.casefold() != self._name.casefold():
