@@ -1,0 +1,879 @@
+{
+ "schema": 1,
+ "job_id": "xlcraft-20261208-122107-outline-settings",
+ "package": "xlcraft",
+ "purpose": "xlcraft outline settings: where summaries go, set before or after lines are grouped and collapsed",
+ "requires": {
+  "edition": "Microsoft 365"
+ },
+ "workbooks": [
+  {
+   "steps": [
+    {
+     "op": "new_workbook"
+    },
+    {
+     "op": "rename_sheet",
+     "sheet": "Sheet1",
+     "name": "setting_only"
+    },
+    {
+     "op": "add_sheet",
+     "name": "expanded_rows",
+     "after": "setting_only"
+    },
+    {
+     "op": "add_sheet",
+     "name": "collapsed_rows",
+     "after": "expanded_rows"
+    },
+    {
+     "op": "add_sheet",
+     "name": "collapse_after",
+     "after": "collapsed_rows"
+    },
+    {
+     "op": "add_sheet",
+     "name": "back_below",
+     "after": "collapse_after"
+    },
+    {
+     "op": "add_sheet",
+     "name": "nested_inner",
+     "after": "back_below"
+    },
+    {
+     "op": "add_sheet",
+     "name": "collapsed_columns",
+     "after": "nested_inner"
+    },
+    {
+     "op": "add_sheet",
+     "name": "show_after",
+     "after": "collapsed_columns"
+    },
+    {
+     "op": "write",
+     "range": "setting_only!A1:A10",
+     "values": [
+      [
+       "row 1"
+      ],
+      [
+       "row 2"
+      ],
+      [
+       "row 3"
+      ],
+      [
+       "row 4"
+      ],
+      [
+       "row 5"
+      ],
+      [
+       "row 6"
+      ],
+      [
+       "row 7"
+      ],
+      [
+       "row 8"
+      ],
+      [
+       "row 9"
+      ],
+      [
+       "row 10"
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "setting_only!B1:F1",
+     "values": [
+      [
+       "col B",
+       "col C",
+       "col D",
+       "col E",
+       "col F"
+      ]
+     ]
+    },
+    {
+     "op": "outline_settings",
+     "id": "setting_only__0",
+     "sheet": "setting_only",
+     "summary_row": "above"
+    },
+    {
+     "op": "write",
+     "range": "expanded_rows!A1:A10",
+     "values": [
+      [
+       "row 1"
+      ],
+      [
+       "row 2"
+      ],
+      [
+       "row 3"
+      ],
+      [
+       "row 4"
+      ],
+      [
+       "row 5"
+      ],
+      [
+       "row 6"
+      ],
+      [
+       "row 7"
+      ],
+      [
+       "row 8"
+      ],
+      [
+       "row 9"
+      ],
+      [
+       "row 10"
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "expanded_rows!B1:F1",
+     "values": [
+      [
+       "col B",
+       "col C",
+       "col D",
+       "col E",
+       "col F"
+      ]
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "expanded_rows__0",
+     "sheet": "expanded_rows",
+     "select": "expanded_rows!A3:A5",
+     "keys": [
+      {
+       "chord": [
+        "shift",
+        "space"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "shift",
+        "alt",
+        "right"
+       ]
+      },
+      {
+       "wait": 1
+      }
+     ]
+    },
+    {
+     "op": "outline_settings",
+     "id": "expanded_rows__1",
+     "sheet": "expanded_rows",
+     "summary_row": "above"
+    },
+    {
+     "op": "write",
+     "range": "collapsed_rows!A1:A10",
+     "values": [
+      [
+       "row 1"
+      ],
+      [
+       "row 2"
+      ],
+      [
+       "row 3"
+      ],
+      [
+       "row 4"
+      ],
+      [
+       "row 5"
+      ],
+      [
+       "row 6"
+      ],
+      [
+       "row 7"
+      ],
+      [
+       "row 8"
+      ],
+      [
+       "row 9"
+      ],
+      [
+       "row 10"
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "collapsed_rows!B1:F1",
+     "values": [
+      [
+       "col B",
+       "col C",
+       "col D",
+       "col E",
+       "col F"
+      ]
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "collapsed_rows__0",
+     "sheet": "collapsed_rows",
+     "select": "collapsed_rows!A3:A5",
+     "keys": [
+      {
+       "chord": [
+        "shift",
+        "space"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "shift",
+        "alt",
+        "right"
+       ]
+      },
+      {
+       "wait": 1
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "collapsed_rows__1",
+     "sheet": "collapsed_rows",
+     "select": "collapsed_rows!A3",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "a",
+      {
+       "wait": 1
+      },
+      "h",
+      {
+       "wait": 2
+      }
+     ]
+    },
+    {
+     "op": "outline_settings",
+     "id": "collapsed_rows__2",
+     "sheet": "collapsed_rows",
+     "summary_row": "above"
+    },
+    {
+     "op": "write",
+     "range": "collapse_after!A1:A10",
+     "values": [
+      [
+       "row 1"
+      ],
+      [
+       "row 2"
+      ],
+      [
+       "row 3"
+      ],
+      [
+       "row 4"
+      ],
+      [
+       "row 5"
+      ],
+      [
+       "row 6"
+      ],
+      [
+       "row 7"
+      ],
+      [
+       "row 8"
+      ],
+      [
+       "row 9"
+      ],
+      [
+       "row 10"
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "collapse_after!B1:F1",
+     "values": [
+      [
+       "col B",
+       "col C",
+       "col D",
+       "col E",
+       "col F"
+      ]
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "collapse_after__0",
+     "sheet": "collapse_after",
+     "select": "collapse_after!A3:A5",
+     "keys": [
+      {
+       "chord": [
+        "shift",
+        "space"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "shift",
+        "alt",
+        "right"
+       ]
+      },
+      {
+       "wait": 1
+      }
+     ]
+    },
+    {
+     "op": "outline_settings",
+     "id": "collapse_after__1",
+     "sheet": "collapse_after",
+     "summary_row": "above"
+    },
+    {
+     "op": "press_keys",
+     "id": "collapse_after__2",
+     "sheet": "collapse_after",
+     "select": "collapse_after!A3",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "a",
+      {
+       "wait": 1
+      },
+      "h",
+      {
+       "wait": 2
+      }
+     ]
+    },
+    {
+     "op": "write",
+     "range": "back_below!A1:A10",
+     "values": [
+      [
+       "row 1"
+      ],
+      [
+       "row 2"
+      ],
+      [
+       "row 3"
+      ],
+      [
+       "row 4"
+      ],
+      [
+       "row 5"
+      ],
+      [
+       "row 6"
+      ],
+      [
+       "row 7"
+      ],
+      [
+       "row 8"
+      ],
+      [
+       "row 9"
+      ],
+      [
+       "row 10"
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "back_below!B1:F1",
+     "values": [
+      [
+       "col B",
+       "col C",
+       "col D",
+       "col E",
+       "col F"
+      ]
+     ]
+    },
+    {
+     "op": "outline_settings",
+     "id": "back_below__0",
+     "sheet": "back_below",
+     "summary_row": "above"
+    },
+    {
+     "op": "press_keys",
+     "id": "back_below__1",
+     "sheet": "back_below",
+     "select": "back_below!A3:A5",
+     "keys": [
+      {
+       "chord": [
+        "shift",
+        "space"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "shift",
+        "alt",
+        "right"
+       ]
+      },
+      {
+       "wait": 1
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "back_below__2",
+     "sheet": "back_below",
+     "select": "back_below!A3",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "a",
+      {
+       "wait": 1
+      },
+      "h",
+      {
+       "wait": 2
+      }
+     ]
+    },
+    {
+     "op": "outline_settings",
+     "id": "back_below__3",
+     "sheet": "back_below",
+     "summary_row": "below"
+    },
+    {
+     "op": "write",
+     "range": "nested_inner!A1:A10",
+     "values": [
+      [
+       "row 1"
+      ],
+      [
+       "row 2"
+      ],
+      [
+       "row 3"
+      ],
+      [
+       "row 4"
+      ],
+      [
+       "row 5"
+      ],
+      [
+       "row 6"
+      ],
+      [
+       "row 7"
+      ],
+      [
+       "row 8"
+      ],
+      [
+       "row 9"
+      ],
+      [
+       "row 10"
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "nested_inner!B1:F1",
+     "values": [
+      [
+       "col B",
+       "col C",
+       "col D",
+       "col E",
+       "col F"
+      ]
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "nested_inner__0",
+     "sheet": "nested_inner",
+     "select": "nested_inner!A3:A7",
+     "keys": [
+      {
+       "chord": [
+        "shift",
+        "space"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "shift",
+        "alt",
+        "right"
+       ]
+      },
+      {
+       "wait": 1
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "nested_inner__1",
+     "sheet": "nested_inner",
+     "select": "nested_inner!A4:A5",
+     "keys": [
+      {
+       "chord": [
+        "shift",
+        "space"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "shift",
+        "alt",
+        "right"
+       ]
+      },
+      {
+       "wait": 1
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "nested_inner__2",
+     "sheet": "nested_inner",
+     "select": "nested_inner!A4",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "a",
+      {
+       "wait": 1
+      },
+      "h",
+      {
+       "wait": 2
+      }
+     ]
+    },
+    {
+     "op": "outline_settings",
+     "id": "nested_inner__3",
+     "sheet": "nested_inner",
+     "summary_row": "above"
+    },
+    {
+     "op": "write",
+     "range": "collapsed_columns!A1:A10",
+     "values": [
+      [
+       "row 1"
+      ],
+      [
+       "row 2"
+      ],
+      [
+       "row 3"
+      ],
+      [
+       "row 4"
+      ],
+      [
+       "row 5"
+      ],
+      [
+       "row 6"
+      ],
+      [
+       "row 7"
+      ],
+      [
+       "row 8"
+      ],
+      [
+       "row 9"
+      ],
+      [
+       "row 10"
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "collapsed_columns!B1:F1",
+     "values": [
+      [
+       "col B",
+       "col C",
+       "col D",
+       "col E",
+       "col F"
+      ]
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "collapsed_columns__0",
+     "sheet": "collapsed_columns",
+     "select": "collapsed_columns!C1:D1",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "space"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "shift",
+        "alt",
+        "right"
+       ]
+      },
+      {
+       "wait": 1
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "collapsed_columns__1",
+     "sheet": "collapsed_columns",
+     "select": "collapsed_columns!C1",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "a",
+      {
+       "wait": 1
+      },
+      "h",
+      {
+       "wait": 2
+      }
+     ]
+    },
+    {
+     "op": "outline_settings",
+     "id": "collapsed_columns__2",
+     "sheet": "collapsed_columns",
+     "summary_column": "left"
+    },
+    {
+     "op": "write",
+     "range": "show_after!A1:A10",
+     "values": [
+      [
+       "row 1"
+      ],
+      [
+       "row 2"
+      ],
+      [
+       "row 3"
+      ],
+      [
+       "row 4"
+      ],
+      [
+       "row 5"
+      ],
+      [
+       "row 6"
+      ],
+      [
+       "row 7"
+      ],
+      [
+       "row 8"
+      ],
+      [
+       "row 9"
+      ],
+      [
+       "row 10"
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "show_after!B1:F1",
+     "values": [
+      [
+       "col B",
+       "col C",
+       "col D",
+       "col E",
+       "col F"
+      ]
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "show_after__0",
+     "sheet": "show_after",
+     "select": "show_after!A3:A5",
+     "keys": [
+      {
+       "chord": [
+        "shift",
+        "space"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "shift",
+        "alt",
+        "right"
+       ]
+      },
+      {
+       "wait": 1
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "show_after__1",
+     "sheet": "show_after",
+     "select": "show_after!A3",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "a",
+      {
+       "wait": 1
+      },
+      "h",
+      {
+       "wait": 2
+      }
+     ]
+    },
+    {
+     "op": "outline_settings",
+     "id": "show_after__2",
+     "sheet": "show_after",
+     "summary_row": "above"
+    },
+    {
+     "op": "press_keys",
+     "id": "show_after__3",
+     "sheet": "show_after",
+     "select": "show_after!A2",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "a",
+      {
+       "wait": 1
+      },
+      "j",
+      {
+       "wait": 2
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "outline_settings.xlsx",
+     "format": "xlsx"
+    }
+   ]
+  }
+ ]
+}
