@@ -12,8 +12,8 @@ selected from their cells (Shift+Space, Ctrl+Space): Data > Group (Shift+Alt+Rig
 ``<sheetPr>``, its ``<sheetFormatPr>``, its ``<col>`` elements and its rows' elements, as saved.
 
 The Mac twin selects the lines through AppleScript and groups and ungroups them by the Mac's keys
-(Command+Shift+K, Command+Shift+J); Hide Detail and Show Detail go through AppleScript's ``show
-detail`` of the summary line's cell (the object model's ``Range.ShowDetail``).
+(Command+Shift+K, Command+Shift+J), and hides and shows detail through the Data menu's Group and
+Outline items, with the same cells selected as on Windows.
 """
 
 from __future__ import annotations
@@ -160,9 +160,13 @@ def mac() -> None:
         tell(f"activate object {ws(name)}")
         for cells, keys in commands:
             if keys in (HIDE, SHOW):
-                show = "true" if keys == SHOW else "false"
-                summary = "A6" if cells.startswith("A") else "E1"  # the line after the group
-                tell(f'set show detail of range "{summary}" of {ws(name)} to {show}')
+                item = "Show Detail" if keys == SHOW else "Hide Detail"
+                tell(f'select range "{cells}" of {ws(name)}', "activate")
+                r = osascript('tell application "System Events" to tell process "Microsoft Excel" '
+                              f'to click menu item "{item}" of menu 1 of menu item "Group and '
+                              'Outline" of menu "Data" of menu bar 1')  # fmt: skip
+                log["steps"].append(f"menu {item}: {r.returncode} {r.stderr.strip()[:160]}")
+                osascript("delay 1")
                 continue
             tell(f'select range "{_mac_lines(cells, keys)}" of {ws(name)}', "activate")
             osascript("delay 0.5")
@@ -183,7 +187,7 @@ def mac_record(build: Path) -> Path:
     log = json.loads((build / "outline_mac.json").read_text(encoding="utf-8"))
     failed = [s for s in log["steps"] if ": 0 " not in s]
     lines = [f"# capture/outline.py mac; Excel for Mac {log['excel']}, Command+Shift+K and J, "
-             f"AppleScript's show detail; {len(failed)} steps failed"]  # fmt: skip
+             f"the Data menu; {len(failed)} steps failed"]  # fmt: skip
     for name, found in outline(build / "outline_mac.xlsx").items():
         lines += [f"{name}\t{line}" for line in found]
     target = ROOT / "tests" / "captures" / "outline_mac.tsv"
