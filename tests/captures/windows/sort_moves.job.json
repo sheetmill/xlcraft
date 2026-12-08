@@ -1,0 +1,52 @@
+{
+ "schema": 1,
+ "job_id": "xlcraft-20261208-111833-sort-moves",
+ "package": "xlcraft",
+ "purpose": "xlcraft sort: what moves with the rows (notes, links, formats, validations)",
+ "requires": {
+  "edition": "Microsoft 365"
+ },
+ "workbooks": [
+  {
+   "file": "sort_moves.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "sort",
+     "id": "whole",
+     "range": "whole!A1:D6",
+     "keys": [
+      {
+       "key": "B1",
+       "order": "ascending"
+      }
+     ],
+     "header": "yes"
+    },
+    {
+     "op": "sort",
+     "id": "part",
+     "range": "part!B1:D6",
+     "keys": [
+      {
+       "key": "B1",
+       "order": "ascending"
+      }
+     ],
+     "header": "yes"
+    },
+    {
+     "op": "save_as",
+     "name": "sort_moves.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  }
+ ]
+}

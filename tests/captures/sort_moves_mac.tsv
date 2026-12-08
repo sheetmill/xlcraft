@@ -1,0 +1,21 @@
+# capture/sort_moves.py mac; Excel for Mac 16.115 (16.115.26110837), AppleScript's sort; 0 steps failed
+whole	status	ok
+whole	row2	b	10.0 [FFFFFF00]	c3	20.0 =B2*2
+whole	row3	d	20.0	c5	40.0 =B3*2
+whole	row4	a	30.0	c2	60.0 =B4*2
+whole	row5	e	40.0	c6	80.0 =B5*2
+whole	row6	c	50.0	c4	100.0 =B6*2
+whole	notes	B2
+whole	links	A6
+whole	conditional	C2:"c2",C2:C6:"c4"
+whole	validation	C5:list,D2:D6:whole
+part	status	ok
+part	row2	a	10.0 [FFFFFF00]	c3	20.0 =B2*2
+part	row3	b	20.0	c5	40.0 =B3*2
+part	row4	c	30.0	c2	60.0 =B4*2
+part	row5	d	40.0	c6	80.0 =B5*2
+part	row6	e	50.0	c4	100.0 =B6*2
+part	notes	B2
+part	links	A4
+part	conditional	C2:"c2",C2:C6:"c4"
+part	validation	C5:list,D2:D6:whole
