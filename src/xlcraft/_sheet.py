@@ -250,6 +250,24 @@ _FORMULA_TEXT = re.compile(
 _LITERAL = re.compile(r'"(?:[^"]|"")*"')
 
 
+def _frozen(freeze_panes: Any) -> tuple[int, int] | None:
+    """``to_excel``'s ``freeze_panes``: the rows and columns to freeze, or ``None``."""
+    if freeze_panes is None:
+        return None
+    if not (
+        isinstance(freeze_panes, tuple)
+        and len(freeze_panes) == 2
+        and all(isinstance(n, int) and not isinstance(n, bool) for n in freeze_panes)
+    ):
+        raise ValueError(
+            "freeze_panes must be of form (row, column) where row and column are integers"
+        )  # pandas' message
+    rows, columns = freeze_panes
+    if rows < 0 or columns < 0:
+        raise ValueError(f"freeze_panes counts from 0: {freeze_panes}")
+    return None if rows == columns == 0 else (rows, columns)
+
+
 def _runs(first: int, last: int, have: Mapping[int, object]) -> list[tuple[int, int, bool]]:
     """Columns ``first`` to ``last`` in runs alike in whether ``have`` holds them."""
     runs: list[tuple[int, int, bool]] = []
@@ -2096,6 +2114,34 @@ class Sheet:
             self.set(address(row, column), text)  # stays text; the cell keeps its mark
         else:
             self._enter(row, column, text, "typed")
+    def freeze_panes(self, cell: str) -> None:
+        """Freeze the rows above ``cell`` and the columns left of it, as View > Freeze Panes does.
+
+        ``"B2"`` freezes row 1 and column A, ``"A2"`` row 1 (Freeze Top Row on a sheet scrolled
+        to the top), ``"B1"`` column A (Freeze First Column). Route: Freeze Panes with ``cell``
+        selected on the sheet scrolled to A1 (capture ``freeze_panes``, both platforms). Excel's
+        command freezes what is visible above and left of the selection, so on a sheet scrolled
+        down it freezes from the window's top row; the argument says which rows and columns,
+        whatever the saved scroll position, and the view is scrolled to A1, as Excel's result
+        from the top. A frozen or split pane the sheet has is replaced.
+
+        Raises:
+            ValueError: ``cell`` is A1, where Excel freezes the middle of its window (a size
+                xlcraft has no window for), or not one cell.
+        """
+        row, column = cell_position(cell)
+        if (row, column) == (1, 1):
+            raise ValueError(
+                "freezing at A1 freezes the middle of Excel's window: give the first cell "
+                'below and right of the frozen part ("B2" freezes row 1 and column A)'
+            )
+        self._xlio().freeze(row - 1, column - 1)
+        self._workbook._edited()
+
+    def unfreeze_panes(self) -> None:
+        """Remove the sheet's frozen or split panes, as View > Unfreeze Panes does."""
+        self._xlio().unfreeze()
+        self._workbook._edited()
 
     def set_tab_color(self, color: Color | None) -> None:
         """Set the tab's color (``"#RRGGBB"`` or a :class:`ThemeColor`); ``None`` removes it.
@@ -3307,6 +3353,7 @@ class Sheet:
         inf_rep: str = "inf",
         index_label: str | None = None,
         columns: Sequence[Any] | None = None,
+        freeze_panes: tuple[int, int] | None = None,
     ) -> None:
         """Write a data frame's cells from ``top_left``, as ``DataFrame.to_excel`` lays them out.
 
@@ -3318,7 +3365,10 @@ class Sheet:
         the format ``YYYY-MM-DD``, a date and time ``YYYY-MM-DD HH:MM:SS``, a duration is its
         days under the format ``0``, and a time or any other value is its text. ``index_label``
         heads the index in place of its name; ``columns`` picks the columns written, in its
-        order. Cells the frame does not cover are left as they are.
+        order. Cells the frame does not cover are left as they are. ``freeze_panes``, as
+        ``to_excel`` takes it, is the last row and column frozen, counted from 1 and from A1
+        whatever ``top_left`` (``(1, 1)``: row 1 and column A): :meth:`freeze_panes` at the cell
+        after them; ``(0, 0)`` freezes nothing, as pandas' writers do.
 
         A text is always a text, one starting with ``=`` included, as :meth:`set` stores it.
         pandas' own writers store such a text as a formula, so a frame's data can turn into
@@ -3337,6 +3387,7 @@ class Sheet:
             UnsupportedError: ``frame.multi_index``: several levels of columns or index, which
                 pandas writes with merged cells: nothing is written.
         """
+        frozen = _frozen(freeze_panes)
         top, left = cell_position(top_left)
         height, width, rows = frame_cells(
             frame, index=index, header=header, na_rep=na_rep, inf_rep=inf_rep,
@@ -3349,7 +3400,8 @@ class Sheet:
         for r, line in enumerate(block):
             for c, (value, number_format) in enumerate(line):
                 self._write(top + r, left + c, value, number_format)
-        self._settle_headers()
+        if frozen is not None:
+            self._xlio().freeze(*frozen)
 
     def __repr__(self) -> str:
         return f"<xlcraft.Sheet {self._name!r}>"

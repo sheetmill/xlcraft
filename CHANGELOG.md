@@ -27,6 +27,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   borders on whole lines, the whole sheet over formatted rows, `apply_style` on whole lines and
   clearing the formats of formatted lines.
 
+- `Sheet.freeze_panes(cell)` and `Sheet.unfreeze_panes()`, as View > Freeze Panes freezes on a
+  sheet scrolled to the top (capture `freeze_panes`, both platforms); `"A1"` raises, as Excel
+  then freezes the middle of its window. `write_dataframe(freeze_panes=(row, column))`, as
+  pandas' `to_excel` takes it. Needs xlio's `Sheet.freeze` (its next release).
+
 ### Fixed
 - **Every edit of rows, columns, cells, sheets and tables works on files that name their elements with a prefix**
   (`<x:row>`), as some other programs write them; Excel opens them as any other. In 0.1.0 `delete_rows`, `insert_rows`,

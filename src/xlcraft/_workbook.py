@@ -27,17 +27,8 @@ from xlcraft._errors import EditNoticeWarning, Notice, RefusedError, Unsupported
 from xlcraft._frames import frame_cells, new_sheet_name
 from xlcraft._layout import Layout, sheet_format
 from xlcraft._refs import MAX_COLUMN, MAX_ROW, PlatformName, address, cell_position
-from xlcraft._sheet import Sheet
-from xlcraft._structure import (
-    _PIVOT_CACHE,
-    Box,
-    Lines,
-    Paste,
-    Plan,
-    edit_sheet,
-    plain,
-    shape_block,
-)
+from xlcraft._sheet import Sheet, _frozen
+from xlcraft._structure import _PIVOT_CACHE, Box, Lines, Paste, Plan, _mentions, shape_block
 from xlcraft._styles import SheetState, file_spelling
 
 __all__ = ["Recalculate", "SaveReport", "Workbook", "new", "open"]
@@ -1230,13 +1221,14 @@ class Workbook:
         inf_rep: str = "inf",
         index_label: str | None = None,
         columns: Sequence[Any] | None = None,
+        freeze_panes: tuple[int, int] | None = None,
     ) -> None:
         """Write a data frame to a sheet, keeping the rest of the workbook as it was.
 
         The cells are laid out as ``DataFrame.to_excel`` lays them out through
         ``ExcelWriter(mode="a", if_sheet_exists=...)`` (see :meth:`Sheet.write_dataframe`),
         from ``startrow`` and ``startcol`` (counted from 0, as pandas counts them); ``index``,
-        ``header``, ``na_rep``, ``inf_rep``, ``index_label`` and ``columns`` are
+        ``header``, ``na_rep``, ``inf_rep``, ``index_label``, ``columns`` and ``freeze_panes`` are
         :meth:`Sheet.write_dataframe`'s, as ``to_excel`` takes them. A sheet of
         that name that does not exist is added after the last sheet, as pandas adds it, without
         becoming the active sheet. When one exists (in any case):
@@ -1267,6 +1259,7 @@ class Workbook:
             "index_label": index_label, "columns": columns,
         }  # fmt: skip
         height, width, _ = frame_cells(frame, **options)  # checked first
+        _frozen(freeze_panes)  # checked first
         if startrow + height > MAX_ROW or startcol + width > MAX_COLUMN:
             raise ValueError("the frame reaches past the sheet's last cell")
         names = list(self._pkg.sheet_names)
@@ -1282,7 +1275,9 @@ class Workbook:
             sheet = self[existing]
             if if_sheet_exists == "replace":
                 sheet.clear(f"A1:{address(MAX_ROW, MAX_COLUMN)}", "all")
-        sheet.write_dataframe(frame, address(startrow + 1, startcol + 1), **options)
+        sheet.write_dataframe(
+            frame, address(startrow + 1, startcol + 1), freeze_panes=freeze_panes, **options
+        )
 
     # Values, notices, saving -----------------------------------------------------------------
 
