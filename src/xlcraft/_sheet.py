@@ -19,7 +19,7 @@ import xlio.edit
 import xlrecalc
 from xlrecalc import structure
 
-from xlcraft import _filter, dv, filters
+from xlcraft import _filter, _pivots, dv, filters
 from xlcraft._convert import change, file_value
 from xlcraft._errors import Notice, RefusedError, UnsupportedError
 from xlcraft._frames import frame_cells
@@ -3196,6 +3196,94 @@ class Sheet:
                 if rule.stop_if_true:
                     stopped.add(r)
         return {r: (v[0], v[1]) for r, v in found.items()}
+
+    # Pivot tables ------------------------------------------------------------------------------
+
+    def _pivot_plans(self, only: str | None = None) -> list[_pivots.Refresh]:
+        """The refreshes of this sheet's pivot tables (or the one named), each checked."""
+        engine, data = self._workbook._engine_snapshot()
+        with xlio.open(io.BytesIO(data)) as book:
+            tables = list(book.sheet(self._name).pivot_tables)
+            parts: dict[str, int] = {}
+            for sheet in book:
+                for t in sheet.pivot_tables:
+                    parts[t.cache.part] = parts.get(t.cache.part, 0) + 1
+        if only is not None:
+            tables = [t for t in tables if t.name.casefold() == only.casefold()]
+            if not tables:
+                raise KeyError(f"the sheet {self._name!r} has no pivot table {only!r}")
+        plans = []
+        for table in tables:
+            _pivots.check(self._name, table, parts.get(table.cache.part, 1))
+            source_sheet, ref = _pivots.source_box(table)
+            source = self._workbook[source_sheet]
+            values = engine.values(source._ref(ref))
+            formats, _ = source._formats(data, ref)
+            r1, c1, _, _ = area(ref)
+            platform = self._workbook.platform
+            codes = {}
+            for r in builtins_range(len(values)):
+                for c in builtins_range(len(values[0]) if values else 0):
+                    fmt = formats.get((r1 + r, c1 + c)) or formats[None]
+                    code = fmt.number_format or xlformat.builtin_format(
+                        fmt.number_format_id, platform=platform
+                    )
+                    codes[r, c] = (code, fmt.number_format_id)
+            now = self._workbook._now
+            plans.append(
+                _pivots.plan(
+                    self._name, table, values, codes, date1904=self._workbook.date1904,
+                    author=self._workbook._author, now=now,
+                )
+            )  # fmt: skip
+        return plans
+
+    def _refresh(self, plan: _pivots.Refresh) -> str:
+        ref = self._xlio().refresh_pivot(plan.name, plan.refresh)
+        if plan.unverified:
+            self._workbook._notice(
+                Notice(
+                    "pivot.unverified",
+                    "approximated",
+                    f"pivot table {plan.name!r}: a count total over records holding an error, "
+                    "with column fields, rests on one case of Excel's",
+                    sheet=self._name,
+                    cells=plan.unverified,
+                )
+            )
+        self._workbook._edited()
+        return str(ref)
+
+    def refresh_pivot(self, name: str) -> str:
+        """Refresh the pivot table ``name`` from its source, as PivotTable Analyze > Refresh.
+
+        Route: Refresh (Alt+F5), the object model's ``PivotTable.RefreshTable`` (xlio's
+        captures ``pivot_refresh`` and ``pivot_spill``, both platforms). The table reads its
+        source range as it is now: items no record holds stay as missing, new ones are added
+        after, lines and values computed as Excel computes them (``xlrecalc.pivot``), the cache
+        and the cells written as Excel writes a refresh. A table that would grow over a cell
+        holding a value is not drawn, as in Excel: its top-left cell shows ``#SPILL!``. Who
+        refreshed it is the workbook's ``author=`` (left out without one); when, its ``now=``.
+        A value whose rule rests on one case of Excel's is written and reported (notice
+        ``pivot.unverified``).
+
+        Returns:
+            The table's range now (``"A3:F8"``; one cell when left as ``#SPILL!``).
+
+        Raises:
+            KeyError: The sheet has no pivot table of that name (case aside).
+            UnsupportedError: The table is outside the refresh xlcraft makes: ``pivot.source``
+                (not a range of the workbook, or its headers changed), ``pivot.layout`` (outline
+                or tabular), ``pivot.page_fields`` (report filters), ``pivot.function`` (not sum
+                or count, or Show Values As), ``pivot.grouped`` (a grouped or calculated field),
+                ``pivot.sorted`` (a sorted field), ``pivot.hidden_items`` (items filtered out),
+                ``pivot.shape`` (column fields with two row or value fields, or a cache shared
+                with another table). Nothing is changed.
+            RefusedError: ``protection.sheet``: the sheet is protected (Excel refuses it).
+        """
+        self._guard("sheet")
+        (plan,) = self._pivot_plans(name)
+        return self._refresh(plan)
 
     def set_tab_color(self, color: Color | None) -> None:
         """Set the tab's color (``"#RRGGBB"`` or a :class:`ThemeColor`); ``None`` removes it.

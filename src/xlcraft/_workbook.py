@@ -1274,6 +1274,23 @@ class Workbook:
                 sheet._put_replaced(row, column, text, prefixed)
         return sum(len(changes) for _, changes in plans)
 
+    def refresh_pivots(self) -> dict[tuple[str, str], str]:
+        """Refresh every pivot table, as Data > Refresh All refreshes them.
+
+        Each table as :meth:`Sheet.refresh_pivot` refreshes it; every table is checked before
+        any is written, so a refusal changes nothing. External data is not refreshed.
+
+        Returns:
+            Each table's range now, by (sheet, table name).
+        """
+        plans = []
+        for sheet in self.sheets:
+            found = sheet._pivot_plans()
+            if found:
+                sheet._guard("sheet")
+            plans += [(sheet, p) for p in found]
+        return {(sheet.name, p.name): sheet._refresh(p) for sheet, p in plans}
+
     def write_dataframe(
         self,
         frame: Any,
@@ -1736,7 +1753,9 @@ def open(  # noqa: A001 - the module's verb, as xlio.open
             (:class:`filters.DateDynamic`); ``None`` (the default) reads the system's clock
             each time, as Excel does. It is also the time the file records: when the workbook
             was created (:func:`new`) and saved (``dcterms:modified``), and when a comment or
-            reply was written. Give one for output that does not change from run to run.
+            reply was written, and when a pivot table was refreshed. Give one for values that do
+            not change from run to run; the ids Excel makes anew (a new workbook's GUIDs, revision
+            and thread ids) stay random, as Excel's are.
 
     Raises:
         xlio.PackageError: The file is refused (not a workbook, encrypted, past the limits).
