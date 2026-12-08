@@ -1,0 +1,265 @@
+{
+ "schema": 1,
+ "job_id": "xlcraft-20261208-010213-outline-levels",
+ "package": "xlcraft",
+ "purpose": "xlcraft outline: levels shown as the level buttons show them",
+ "requires": {
+  "edition": "Microsoft 365"
+ },
+ "workbooks": [
+  {
+   "steps": [
+    {
+     "op": "new_workbook"
+    },
+    {
+     "op": "rename_sheet",
+     "sheet": "Sheet1",
+     "name": "rows_1"
+    },
+    {
+     "op": "add_sheet",
+     "name": "rows_2",
+     "after": "rows_1"
+    },
+    {
+     "op": "add_sheet",
+     "name": "rows_1_then_3",
+     "after": "rows_2"
+    },
+    {
+     "op": "add_sheet",
+     "name": "columns_1",
+     "after": "rows_1_then_3"
+    },
+    {
+     "op": "write",
+     "range": "rows_1!A1:A10",
+     "values": [
+      [
+       "row 1"
+      ],
+      [
+       "row 2"
+      ],
+      [
+       "row 3"
+      ],
+      [
+       "row 4"
+      ],
+      [
+       "row 5"
+      ],
+      [
+       "row 6"
+      ],
+      [
+       "row 7"
+      ],
+      [
+       "row 8"
+      ],
+      [
+       "row 9"
+      ],
+      [
+       "row 10"
+      ]
+     ]
+    },
+    {
+     "op": "group",
+     "rows": "rows_1!2:9"
+    },
+    {
+     "op": "group",
+     "rows": "rows_1!3:5"
+    },
+    {
+     "op": "group",
+     "columns": "rows_1!C:E"
+    },
+    {
+     "op": "show_levels",
+     "id": "rows_1__0",
+     "sheet": "rows_1",
+     "row_levels": 1
+    },
+    {
+     "op": "write",
+     "range": "rows_2!A1:A10",
+     "values": [
+      [
+       "row 1"
+      ],
+      [
+       "row 2"
+      ],
+      [
+       "row 3"
+      ],
+      [
+       "row 4"
+      ],
+      [
+       "row 5"
+      ],
+      [
+       "row 6"
+      ],
+      [
+       "row 7"
+      ],
+      [
+       "row 8"
+      ],
+      [
+       "row 9"
+      ],
+      [
+       "row 10"
+      ]
+     ]
+    },
+    {
+     "op": "group",
+     "rows": "rows_2!2:9"
+    },
+    {
+     "op": "group",
+     "rows": "rows_2!3:5"
+    },
+    {
+     "op": "group",
+     "columns": "rows_2!C:E"
+    },
+    {
+     "op": "show_levels",
+     "id": "rows_2__0",
+     "sheet": "rows_2",
+     "row_levels": 2
+    },
+    {
+     "op": "write",
+     "range": "rows_1_then_3!A1:A10",
+     "values": [
+      [
+       "row 1"
+      ],
+      [
+       "row 2"
+      ],
+      [
+       "row 3"
+      ],
+      [
+       "row 4"
+      ],
+      [
+       "row 5"
+      ],
+      [
+       "row 6"
+      ],
+      [
+       "row 7"
+      ],
+      [
+       "row 8"
+      ],
+      [
+       "row 9"
+      ],
+      [
+       "row 10"
+      ]
+     ]
+    },
+    {
+     "op": "group",
+     "rows": "rows_1_then_3!2:9"
+    },
+    {
+     "op": "group",
+     "rows": "rows_1_then_3!3:5"
+    },
+    {
+     "op": "group",
+     "columns": "rows_1_then_3!C:E"
+    },
+    {
+     "op": "show_levels",
+     "id": "rows_1_then_3__0",
+     "sheet": "rows_1_then_3",
+     "row_levels": 1
+    },
+    {
+     "op": "show_levels",
+     "id": "rows_1_then_3__1",
+     "sheet": "rows_1_then_3",
+     "row_levels": 3
+    },
+    {
+     "op": "write",
+     "range": "columns_1!A1:A10",
+     "values": [
+      [
+       "row 1"
+      ],
+      [
+       "row 2"
+      ],
+      [
+       "row 3"
+      ],
+      [
+       "row 4"
+      ],
+      [
+       "row 5"
+      ],
+      [
+       "row 6"
+      ],
+      [
+       "row 7"
+      ],
+      [
+       "row 8"
+      ],
+      [
+       "row 9"
+      ],
+      [
+       "row 10"
+      ]
+     ]
+    },
+    {
+     "op": "group",
+     "rows": "columns_1!2:9"
+    },
+    {
+     "op": "group",
+     "rows": "columns_1!3:5"
+    },
+    {
+     "op": "group",
+     "columns": "columns_1!C:E"
+    },
+    {
+     "op": "show_levels",
+     "id": "columns_1__0",
+     "sheet": "columns_1",
+     "column_levels": 1
+    },
+    {
+     "op": "save_as",
+     "name": "outline_levels.xlsx",
+     "format": "xlsx"
+    }
+   ]
+  }
+ ]
+}

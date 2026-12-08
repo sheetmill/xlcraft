@@ -1,0 +1,58 @@
+# capture/outline.py levels job xlcraft-20261208-010213-outline-levels (manifest_sha256 5abf35818abfa4d9431d38dea5801ccd8d724b296cebab9df62a0fb8555eae24); Excel 16.0.20527.20196
+rows_1	status	ok
+rows_1	sheetPr	-
+rows_1	sheetFormatPr	<sheetFormatPr defaultRowHeight="15" outlineLevelRow="2" outlineLevelCol="1" x14ac:dyDescent="0.25"/>
+rows_1	col	<col min="3" max="5" width="9.140625" outlineLevel="1"/>
+rows_1	row	<row r="1" spans="1:1" x14ac:dyDescent="0.25">
+rows_1	row	<row r="2" spans="1:1" hidden="1" outlineLevel="1" x14ac:dyDescent="0.25">
+rows_1	row	<row r="3" spans="1:1" hidden="1" outlineLevel="2" x14ac:dyDescent="0.25">
+rows_1	row	<row r="4" spans="1:1" hidden="1" outlineLevel="2" x14ac:dyDescent="0.25">
+rows_1	row	<row r="5" spans="1:1" hidden="1" outlineLevel="2" x14ac:dyDescent="0.25">
+rows_1	row	<row r="6" spans="1:1" hidden="1" outlineLevel="1" x14ac:dyDescent="0.25">
+rows_1	row	<row r="7" spans="1:1" hidden="1" outlineLevel="1" x14ac:dyDescent="0.25">
+rows_1	row	<row r="8" spans="1:1" hidden="1" outlineLevel="1" x14ac:dyDescent="0.25">
+rows_1	row	<row r="9" spans="1:1" hidden="1" outlineLevel="1" x14ac:dyDescent="0.25">
+rows_1	row	<row r="10" spans="1:1" collapsed="1" x14ac:dyDescent="0.25">
+rows_2	status	ok
+rows_2	sheetPr	-
+rows_2	sheetFormatPr	<sheetFormatPr defaultRowHeight="15" outlineLevelRow="2" outlineLevelCol="1" x14ac:dyDescent="0.25"/>
+rows_2	col	<col min="3" max="5" width="9.140625" outlineLevel="1"/>
+rows_2	row	<row r="1" spans="1:1" x14ac:dyDescent="0.25">
+rows_2	row	<row r="2" spans="1:1" outlineLevel="1" x14ac:dyDescent="0.25">
+rows_2	row	<row r="3" spans="1:1" hidden="1" outlineLevel="2" x14ac:dyDescent="0.25">
+rows_2	row	<row r="4" spans="1:1" hidden="1" outlineLevel="2" x14ac:dyDescent="0.25">
+rows_2	row	<row r="5" spans="1:1" hidden="1" outlineLevel="2" x14ac:dyDescent="0.25">
+rows_2	row	<row r="6" spans="1:1" outlineLevel="1" collapsed="1" x14ac:dyDescent="0.25">
+rows_2	row	<row r="7" spans="1:1" outlineLevel="1" x14ac:dyDescent="0.25">
+rows_2	row	<row r="8" spans="1:1" outlineLevel="1" x14ac:dyDescent="0.25">
+rows_2	row	<row r="9" spans="1:1" outlineLevel="1" x14ac:dyDescent="0.25">
+rows_2	row	<row r="10" spans="1:1" x14ac:dyDescent="0.25">
+rows_1_then_3	status	ok
+rows_1_then_3	sheetPr	-
+rows_1_then_3	sheetFormatPr	<sheetFormatPr defaultRowHeight="15" outlineLevelRow="2" outlineLevelCol="1" x14ac:dyDescent="0.25"/>
+rows_1_then_3	col	<col min="3" max="5" width="9.140625" outlineLevel="1"/>
+rows_1_then_3	row	<row r="1" spans="1:1" x14ac:dyDescent="0.25">
+rows_1_then_3	row	<row r="2" spans="1:1" outlineLevel="1" x14ac:dyDescent="0.25">
+rows_1_then_3	row	<row r="3" spans="1:1" outlineLevel="2" x14ac:dyDescent="0.25">
+rows_1_then_3	row	<row r="4" spans="1:1" outlineLevel="2" x14ac:dyDescent="0.25">
+rows_1_then_3	row	<row r="5" spans="1:1" outlineLevel="2" x14ac:dyDescent="0.25">
+rows_1_then_3	row	<row r="6" spans="1:1" outlineLevel="1" x14ac:dyDescent="0.25">
+rows_1_then_3	row	<row r="7" spans="1:1" outlineLevel="1" x14ac:dyDescent="0.25">
+rows_1_then_3	row	<row r="8" spans="1:1" outlineLevel="1" x14ac:dyDescent="0.25">
+rows_1_then_3	row	<row r="9" spans="1:1" outlineLevel="1" x14ac:dyDescent="0.25">
+rows_1_then_3	row	<row r="10" spans="1:1" x14ac:dyDescent="0.25">
+columns_1	status	ok
+columns_1	sheetPr	-
+columns_1	sheetFormatPr	<sheetFormatPr defaultRowHeight="15" outlineLevelRow="2" outlineLevelCol="1" x14ac:dyDescent="0.25"/>
+columns_1	col	<col min="3" max="5" width="0" hidden="1" customWidth="1" outlineLevel="1"/>
+columns_1	col	<col min="6" max="6" width="9.140625" collapsed="1"/>
+columns_1	row	<row r="1" spans="1:1" x14ac:dyDescent="0.25">
+columns_1	row	<row r="2" spans="1:1" outlineLevel="1" x14ac:dyDescent="0.25">
+columns_1	row	<row r="3" spans="1:1" outlineLevel="2" x14ac:dyDescent="0.25">
+columns_1	row	<row r="4" spans="1:1" outlineLevel="2" x14ac:dyDescent="0.25">
+columns_1	row	<row r="5" spans="1:1" outlineLevel="2" x14ac:dyDescent="0.25">
+columns_1	row	<row r="6" spans="1:1" outlineLevel="1" x14ac:dyDescent="0.25">
+columns_1	row	<row r="7" spans="1:1" outlineLevel="1" x14ac:dyDescent="0.25">
+columns_1	row	<row r="8" spans="1:1" outlineLevel="1" x14ac:dyDescent="0.25">
+columns_1	row	<row r="9" spans="1:1" outlineLevel="1" x14ac:dyDescent="0.25">
+columns_1	row	<row r="10" spans="1:1" x14ac:dyDescent="0.25">

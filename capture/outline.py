@@ -2,6 +2,8 @@
 
     uv run python -m capture.outline job OUT_DIR      # the Windows job's folder
     uv run python -m capture.outline record RESULTS   # windows/outline.tsv
+    uv run python -m capture.outline levels-job OUT_DIR       # Windows: the level buttons
+    uv run python -m capture.outline levels-record RESULTS    # windows/outline_levels.tsv
     uv run python -m capture.outline mac              # Excel for Mac: drives it
     uv run python -m capture.outline mac-record BUILD # outline_mac.tsv
 
@@ -14,6 +16,10 @@ selected from their cells (Shift+Space, Ctrl+Space): Data > Group (Shift+Alt+Rig
 The Mac twin selects the lines through AppleScript and groups and ungroups them by the Mac's keys
 (Command+Shift+K, Command+Shift+J), and hides and shows detail through the Data menu's Group and
 Outline items, with the same cells selected as on Windows.
+
+The levels job groups rows 2 to 9 and 3 to 5 and columns C to E through the object model (the
+job format's ``group``) and then shows outline levels as the level buttons do
+(``Outline.ShowLevels``, the job format's ``show_levels``), one case per sheet.
 """
 
 from __future__ import annotations
@@ -121,6 +127,64 @@ def _mac_lines(cells: str, keys: list[Any]) -> str:
     return f"{first.rstrip('0123456789')}:{last.rstrip('0123456789')}"
 
 
+# case -> show_levels steps, each (row_levels, column_levels), after the levels job's groups
+LEVELS: dict[str, list[tuple[int | None, int | None]]] = {
+    "rows_1": [(1, None)],
+    "rows_2": [(2, None)],
+    "rows_1_then_3": [(1, None), (3, None)],
+    "columns_1": [(None, 1)],
+}
+
+
+def levels_job(stamp: str) -> dict[str, Any]:
+    steps: list[dict[str, Any]] = [{"op": "new_workbook"}]
+    names = list(LEVELS)
+    steps.append({"op": "rename_sheet", "sheet": "Sheet1", "name": names[0]})
+    for before, name in itertools.pairwise(names):
+        steps.append({"op": "add_sheet", "name": name, "after": before})
+    for name, shows in LEVELS.items():
+        steps.append({"op": "write", "range": f"{name}!A1:A10",
+                      "values": [[f"row {r}"] for r in range(1, 11)]})  # fmt: skip
+        steps.append({"op": "group", "rows": f"{name}!2:9"})
+        steps.append({"op": "group", "rows": f"{name}!3:5"})
+        steps.append({"op": "group", "columns": f"{name}!C:E"})
+        for n, (rows, columns) in enumerate(shows):
+            step: dict[str, Any] = {"op": "show_levels", "id": f"{name}__{n}", "sheet": name}
+            if rows is not None:
+                step["row_levels"] = rows
+            if columns is not None:
+                step["column_levels"] = columns
+            steps.append(step)
+    steps.append({"op": "save_as", "name": "outline_levels.xlsx", "format": "xlsx"})
+    return {
+        "schema": 1,
+        "job_id": f"xlcraft-{stamp}-outline-levels",
+        "package": "xlcraft",
+        "purpose": "xlcraft outline: levels shown as the level buttons show them",
+        "requires": {"edition": "Microsoft 365"},
+        "workbooks": [{"steps": steps}],
+    }
+
+
+def levels_record(results: Path) -> Path:
+    from capture.excel import ROOT
+
+    result = json.loads((results / "result.json").read_text(encoding="utf-8"))
+    build = result["environment"]["excel"]["build"]
+    lines = [f"# capture/outline.py levels job {result['job_id']} (manifest_sha256 "
+             f"{result['manifest_sha256']}); Excel {build}"]  # fmt: skip
+    steps = {s.get("id"): s for s in result["workbooks"][0]["steps"] if s.get("id")}
+    for name, found in outline(results / "artifacts" / "outline_levels.xlsx").items():
+        status = sorted(
+            {str(s.get("status")) for k, s in steps.items() if k.startswith(name + "__")}
+        )
+        lines.append(f"{name}\tstatus\t{','.join(status) or 'absent'}")
+        lines += [f"{name}\t{line}" for line in found]
+    target = ROOT / "tests" / "captures" / "windows" / "outline_levels.tsv"
+    target.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return target
+
+
 def mac() -> None:
     """Run every case in Excel for Mac and save the workbook into ``capture/build``."""
     import shutil
@@ -197,7 +261,9 @@ def mac_record(build: Path) -> Path:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("action", choices=["job", "record", "mac", "mac-record"])
+    parser.add_argument(
+        "action", choices=["job", "record", "levels-job", "levels-record", "mac", "mac-record"]
+    )
     parser.add_argument("path", nargs="?", default="")
     args = parser.parse_args()
     if args.action == "job":
@@ -205,6 +271,13 @@ def main() -> None:
 
         stamp = dt.datetime.now().strftime("%Y%m%d-%H%M%S")
         print(write_job(Path(args.path), job(stamp), []))
+    elif args.action == "levels-job":
+        from capture.accept import write_job
+
+        stamp = dt.datetime.now().strftime("%Y%m%d-%H%M%S")
+        print(write_job(Path(args.path), levels_job(stamp), []))
+    elif args.action == "levels-record":
+        print(levels_record(Path(args.path)))
     elif args.action == "mac":
         mac()
     elif args.action == "mac-record":
