@@ -2795,6 +2795,36 @@ class Sheet:
         )
         self._workbook._edited()
 
+    def add_reply(self, ref: str, text: str, *, author: str | None = None) -> None:
+        """Reply to the threaded comment on a cell, after its last reply, as Excel's Reply does.
+
+        As Excel writes a reply (xlio's capture ``reply_add``, Windows; the object model's
+        ``CommentThreaded.AddReply`` writes the same): a threaded comment in the cell's thread,
+        its author listed once among the workbook's persons as :meth:`add_comment` lists one,
+        and a ``Reply:`` line in the placeholder note Excel keeps for older versions. Its time
+        is the clock at the save.
+
+        Args:
+            ref: The cell holding the thread.
+            text: The reply's text.
+            author: Its author; ``None`` takes the workbook's ``author=``.
+
+        Raises:
+            ValueError: Not one cell, no author, or the cell has no threaded comment: nothing
+                is changed.
+        """
+        row, column = cell_position(ref)
+        if not isinstance(text, str):
+            raise TypeError(f"a reply's text is a str: {text!r}")
+        name = self._workbook._author if author is None else author
+        if not name:
+            raise ValueError("a reply needs an author: give author= here or on open")
+        _, threads = self._notes_and_threads()
+        if (row, column) not in threads:
+            raise ValueError(f"{ref!r} has no threaded comment to reply to")
+        self._xlio().add_reply(row, column, text, author=name)
+        self._workbook._edited()
+
     def delete_comment(self, ref: str) -> None:
         """Remove a cell's threaded comment, with its replies, as Delete Comment does.
 

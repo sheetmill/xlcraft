@@ -32,6 +32,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   then freezes the middle of its window. `write_dataframe(freeze_panes=(row, column))`, as
   pandas' `to_excel` takes it. Needs xlio's `Sheet.freeze` (its next release).
 
+- `Sheet.add_reply(ref, text, *, author=None)`: a reply at the end of a cell's thread, as
+  Excel's Reply writes it (xlio's capture `reply_add`). Needs xlio's `Sheet.add_reply`.
+
 ### Fixed
 - **Every edit of rows, columns, cells, sheets and tables works on files that name their elements with a prefix**
   (`<x:row>`), as some other programs write them; Excel opens them as any other. In 0.1.0 `delete_rows`, `insert_rows`,
