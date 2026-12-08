@@ -59,8 +59,11 @@ def test_lines_move_with_their_sizes(tmp_path, case, platform):
 
 
 def _without_empty_rows(records: list[str]) -> list[str]:
-    """Without a ``<row>`` holding nothing of its own and no cell, which xlio's ``reset_rows``
-    leaves where the row was self-closed (requested of xlio: it drops one written open)."""
+    """Without a ``<row>`` holding nothing of its own and no cell.
+
+    Waiting on xlio: its ``reset_rows`` leaves such a row where it was self-closed (it drops
+    one written open), which Excel does not write. Remove this filter when xlio's fix lands.
+    """
     out = []
     for k, record in enumerate(records):
         following = records[k + 1] if k + 1 < len(records) else "row"

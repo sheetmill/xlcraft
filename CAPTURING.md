@@ -781,11 +781,6 @@ total row and its first two levels of outer row labels in bold (`PivotStyleLight
 
 What xlcraft writes differently from Excel, each with its evidence:
 
-- **A row left empty by a move of whole rows keeps a bare `<row>`.** Excel drops a row it
-  leaves with nothing of its own (`windows/line_sizes.tsv`, `row_height`: no row 3); xlio's
-  `reset_rows` keeps one that was self-closed, `<row r="3" x14ac:dyDescent="0.25"/>`, which
-  reads as no row at all. `tests/test_line_sizes.py` leaves such a row out of the comparison.
-
 - **A cell-color filter names its color twice.** Excel's own record for a cell-color filter
   holds the color as the fill's foreground with a white background (`windows/autofilter_match.tsv`,
   `o_cellcolor`); Excel reading such a record back reads the background, white, as No Fill

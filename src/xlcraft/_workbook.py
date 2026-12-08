@@ -715,7 +715,8 @@ class Workbook:
             self._copy_sizes(layout, box, tiles, to_sheet, whole_rows)
         if moved_lines:
             # the lines go back to the defaults first, then the destination takes the source's
-            # (xlio's set_rows does not join an earlier reset_rows in one save)
+            # (xlio's set_rows does not join an earlier reset_rows in one save yet: drop this
+            # rebase when it does, as set_columns joins reset_columns)
             _reset_lines(self._pkg.sheet(sheet), moved_lines, box, to, whole_rows)
             self._rebase()
             _set_lines(self._pkg.sheet(sheet), moved_lines, box, to, whole_rows)
