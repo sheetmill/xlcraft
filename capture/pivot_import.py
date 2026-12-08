@@ -5,11 +5,15 @@
 Nothing is driven here. xlio's captures ``pivot_refresh`` and ``pivot_spill`` (Excel for Windows by
 a job, Excel for Mac by AppleScript) keep each case's workbook before the refresh, Excel's
 workbook after it (Windows), and both platforms' recordings: the pivot cache definition, its
-records, the pivot table part and each cell of sheet ``Pivot``. ``extract`` copies them byte for
-byte from an xlio checkout (its ``tests/files/pivot_refresh``, ``tests/files/pivot_spill``,
-``tests/captures/pivot_*.tsv`` and ``tests/captures/windows/pivot_*.tsv``) into
-``tests/captures/xlio/``. :func:`records` is xlio's record step (``capture/pivot_refresh.py``,
-``records``), so a workbook xlcraft refreshes is read the way Excel's were.
+records, the pivot table part and each cell of sheet ``Pivot``. Its capture ``pivot_widths``
+records the columns Excel fits refreshing ``pivot_refresh``'s ``basic`` table with a long text
+above it or a narrower source (:data:`WIDTHS_LONG`, :data:`WIDTHS_NARROW`). ``extract`` copies
+them byte for byte from an xlio checkout (its ``tests/files/pivot_refresh``,
+``tests/files/pivot_spill``, ``tests/captures/pivot_*.tsv`` and
+``tests/captures/windows/pivot_*.tsv``) into ``tests/captures/xlio/``. :func:`records` and
+:func:`widths_records` are xlio's record steps (``capture/pivot_refresh.py`` and
+``capture/pivot_widths.py``, ``records``), so a workbook xlcraft refreshes is read the way
+Excel's were.
 """
 
 from __future__ import annotations
@@ -25,9 +29,43 @@ TARGET = Path(__file__).resolve().parents[1] / "tests" / "captures" / "xlio"
 _REFRESHED_BY = re.compile(rb'(\brefreshedBy=")[^"]*(")')
 
 
+# xlio's capture pivot_widths (capture/pivot_widths.py): a long text put above the table, and the
+# refresh's source narrowed to one product (``basic``'s rows with every Product Apple)
+WIDTHS_LONG = "a text far wider than any of the pivot table's own cells"
+WIDTHS_NARROW = [
+    ["Region", "Product", "Amount", "Units"],
+    *[[region, "Apple", amount, units] for region, amount, units in (
+        ("East", 10, 1), ("East", 20, 2), ("West", 30, 3), ("West", 40, 4), ("North", 50, 5),
+        ("North", 60, 6), ("East", 70, 7), ("West", 80, 8))],
+]  # fmt: skip
+
+
+def widths_records(data: bytes) -> list[list[str]]:
+    """Sheet ``Pivot``'s columns and the pivot table's location (xlio's ``pivot_widths``)."""
+    with zipfile.ZipFile(io.BytesIO(data)) as z:
+        book = z.read("xl/workbook.xml").decode()
+        rels = z.read("xl/_rels/workbook.xml.rels").decode()
+        rid = re.search(r'<sheet name="Pivot"[^>]*r:id="([^"]+)"', book)
+        assert rid is not None
+        target = re.search(rf'<Relationship\b[^>]*Id="{rid[1]}"[^>]*>', rels)
+        assert target is not None
+        name = re.search(r'Target="([^"]+)"', target[0])
+        assert name is not None
+        sheet = z.read("xl/" + name[1].removeprefix("/xl/")).decode()
+        tables = [n for n in z.namelist() if re.fullmatch(r"xl/pivotTables/pivotTable\d+\.xml", n)]
+        location = re.search(r"<location\b[^>]*>", z.read(tables[0]).decode()) if tables else None
+    out = [["location", "", location[0] if location else "none"]]
+    out += [["col", m[1], m[0]] for m in re.finditer(r'<col min="(\d+)"[^>]*/>', sheet)]
+    return out
+
+
 def extract(xlio: Path) -> list[Path]:
     """Copy xlio's pivot refresh files and recordings into ``tests/captures/xlio``."""
     made = []
+    (TARGET / "windows").mkdir(parents=True, exist_ok=True)
+    for sub in ("", "windows"):
+        source = xlio / "tests" / "captures" / sub / "pivot_widths.tsv"
+        made.append(Path(shutil.copyfile(source, TARGET / sub / "pivot_widths.tsv")))
     for suite in ("pivot_refresh", "pivot_spill"):
         files = TARGET / "files" / suite
         files.mkdir(parents=True, exist_ok=True)
