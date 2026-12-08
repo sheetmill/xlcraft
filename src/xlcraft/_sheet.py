@@ -3469,19 +3469,7 @@ class Sheet:
         for table in tables:
             _pivots.check(self._name, table, parts.get(table.cache.part, 1))
             source_sheet, ref = _pivots.source_box(table)
-            source = self._workbook[source_sheet]
-            values = engine.values(source._ref(ref))
-            formats, _ = source._formats(data, ref)
-            r1, c1, _, _ = area(ref)
-            platform = self._workbook.platform
-            codes = {}
-            for r in builtins_range(len(values)):
-                for c in builtins_range(len(values[0]) if values else 0):
-                    fmt = formats.get((r1 + r, c1 + c)) or formats[None]
-                    code = fmt.number_format or xlformat.builtin_format(
-                        fmt.number_format_id, platform=platform
-                    )
-                    codes[r, c] = (code, fmt.number_format_id)
+            values, codes = self._workbook[source_sheet]._pivot_source(ref, engine, data)
             now = self._workbook._now
             made = _pivots.plan(
                 self._name, table, values, codes, date1904=self._workbook.date1904,
@@ -3493,6 +3481,150 @@ class Sheet:
             autofit = head is not None and re.search(rb'\suseAutoFormatting="(?:1|true)"', head[0])
             plans.append(dataclasses.replace(made, autofit=autofit is not None))
         return plans
+
+    def _pivot_source(
+        self, ref: str, engine: Any, data: bytes
+    ) -> tuple[list[list[Any]], dict[tuple[int, int], tuple[str, int]]]:
+        """A pivot's source range on this sheet: its values, and each cell's number format."""
+        values = engine.values(self._ref(ref))
+        formats, _ = self._formats(data, ref)
+        r1, c1, _, _ = area(ref)
+        platform = self._workbook.platform
+        codes = {}
+        for r in builtins_range(len(values)):
+            for c in builtins_range(len(values[0]) if values else 0):
+                fmt = formats.get((r1 + r, c1 + c)) or formats[None]
+                code = fmt.number_format or xlformat.builtin_format(
+                    fmt.number_format_id, platform=platform
+                )
+                codes[r, c] = (code, fmt.number_format_id)
+        return [list(row) for row in values], codes
+
+    def add_pivot_table(
+        self,
+        source: str,
+        cell: str,
+        *,
+        rows: Sequence[str],
+        columns: Sequence[str] = (),
+        values: Sequence[tuple[str, str]],
+        pages: Sequence[str] = (),
+        form: Literal["compact", "outline", "tabular"] = "compact",
+        name: str | None = None,
+    ) -> str:
+        """Make a pivot table of a range at ``cell`` on this sheet, as Insert > PivotTable does.
+
+        As the dialog makes it with the fields placed (the object model's ``PivotCaches.Create``
+        and ``CreatePivotTable``; xlio's captures ``pivot_create``, ``pivot_build``,
+        ``pivot_refresh``): its own cache, the table in the default style
+        (``PivotStyleLight16``), items in the order Excel builds them (on the workbook's
+        platform), values computed by ``xlrecalc.pivot``, data fields named as Excel names them
+        (``Sum of Amount``), and its columns fitted to the table's own cells (xlio's capture
+        ``pivot_widths``), unless a value sits below the table, which turns fitting off.
+
+        Args:
+            source: The range with its header row, sheet-qualified (``"Data!A1:D9"``); the
+                header texts are the fields' names.
+            cell: The table's top-left cell on this sheet (``"A3"``).
+            rows: The row fields, outermost first.
+            columns: The column fields, outermost first.
+            values: The data fields, each ``(field, function)``: ``"sum"``, ``"count"``,
+                ``"average"``, ``"max"`` or ``"min"``.
+            pages: Report filters (the Filters area): refused for now.
+            form: The Report Layout: ``"compact"``; ``"outline"`` and ``"tabular"`` refused
+                for now.
+            name: The table's name; ``None`` for the first ``PivotTableN`` the workbook does
+                not hold.
+
+        Returns:
+            The table's name, as :meth:`refresh_pivot` takes it.
+
+        Raises:
+            KeyError: No sheet of the source's name.
+            ValueError: A source not sheet-qualified or without records, a field its header
+                lacks, a function not one of the five, or a name this sheet's pivot tables
+                hold.
+            RefusedError: ``pivot.destination``: the table would cover a value, a table,
+                another pivot table or merged cells (capture ``pivot_destination``: Excel
+                refuses over a pivot table and builds none over the others; where a person
+                would be asked whether to replace the cells, xlcraft refuses rather than
+                change them unasked); ``protection.sheet``.
+            UnsupportedError: ``pivot.page_fields`` (pages), ``pivot.layout`` (a form other
+                than compact), ``pivot.shape`` (no row field, or two data fields with two
+                column fields): nothing is changed.
+        """
+        self._guard("sheet")
+        if form not in ("compact", "outline", "tabular"):
+            raise ValueError(f"form must be compact, outline or tabular: {form!r}")
+        functions = ("sum", "count", "average", "max", "min")
+        for field_name, function in values:
+            if function not in functions:
+                raise ValueError(f"{field_name!r}: a function is one of {', '.join(functions)}")
+        if pages:
+            raise UnsupportedError(
+                "pivot.page_fields", "report filters are not written yet: nothing was changed",
+                sheet=self._name,
+            )  # fmt: skip
+        if form != "compact":
+            raise UnsupportedError(
+                "pivot.layout", f"the {form} form is not written yet: nothing was changed",
+                sheet=self._name,
+            )  # fmt: skip
+        if not rows or (len(columns) >= 2 and len(values) >= 2):
+            raise UnsupportedError(
+                "pivot.shape", "a pivot table without a row field, or with two column fields "
+                "and two data fields, is not written yet: nothing was changed", sheet=self._name,
+            )  # fmt: skip
+        source_sheet, ref = split_sheet(source)
+        if source_sheet is None:
+            raise ValueError(f"the source names its sheet: {source!r}")
+        held = self._workbook[source_sheet]
+        self._workbook._rebase()  # pending cells and merges in, where xlio looks for them
+        engine, data = self._workbook._engine_snapshot()
+        table, codes = held._pivot_source(ref, engine, data)
+        if len(table) < 2:
+            raise ValueError(f"the source has no records under its header: {source!r}")
+        header = [str(h) for h in table[0]]
+        for field_name in (*rows, *columns, *(f for f, _ in values)):
+            if field_name not in header:
+                raise ValueError(f"the source's header has no field {field_name!r}")
+        refresh = _pivots.build(
+            table, codes, rows=rows, columns=columns, values=values,
+            date1904=self._workbook.date1904, author=self._workbook._author,
+            now=self._workbook._now, platform=_platform_name(self._workbook.platform),
+        )  # fmt: skip
+        row, column = cell_position(cell)
+        qualified = f"'{held.name.replace(chr(39), chr(39) * 2)}'!{ref}"
+        try:
+            made = self._xlio().add_pivot_table(
+                qualified, refresh, row=row, column=column, rows=rows, columns=columns,
+                values=[(f, fn) for f, fn in values],  # type: ignore[misc]
+                name=name,
+            )  # fmt: skip
+        except ValueError as e:
+            if str(e).startswith("a pivot table at "):
+                raise RefusedError(
+                    "pivot.destination", f"Excel makes no such table here: {e}",
+                    sheet=self._name, cells=(cell,),
+                ) from e  # fmt: skip
+            raise
+        self._workbook._edited()
+        self._fit_new_pivot(made)
+        return made
+
+    def _fit_new_pivot(self, name: str) -> None:
+        """Excel's fit of a table it builds, when the table fits its columns."""
+        data = self._workbook._rebase()
+        part = None
+        with xlio.open(io.BytesIO(data)) as book:
+            for t in book.sheet(self._name).pivot_tables:
+                if t.name == name:
+                    part = t.part
+        if part is None:
+            return
+        head = re.search(rb"<(?:\w+:)?pivotTableDefinition\b[^>]*>", self._read_part(data, part))
+        if head is not None and re.search(rb'\suseAutoFormatting="(?:1|true)"', head[0]):
+            self._fit_pivot(name)
 
     @staticmethod
     def _read_part(data: bytes, part: str) -> bytes:

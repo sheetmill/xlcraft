@@ -8,6 +8,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- `Sheet.add_pivot_table(source, cell, *, rows, columns=(), values, pages=(), form="compact",
+  name=None)`, as Insert > PivotTable makes one with its fields placed: its own cache, the
+  default style, items in Excel's build order, values computed by `xlrecalc.pivot` (sum,
+  count, average, max, min), columns fitted as Excel fits a built table (xlio's capture
+  `pivot_widths`, `build_above`). Refused: `pivot.destination` over a value, a table, a merge
+  or another pivot table (capture `pivot_destination`; where a person would be asked to
+  replace cells, refused rather than changed unasked), `pivot.page_fields`, `pivot.layout`,
+  `pivot.shape`. Returns the table's name. Refreshes now take average, max and min too.
 - `refresh_pivot` and `refresh_pivots` fit the columns a pivot table covers when its "Autofit
   column widths on update" is on, as Excel does on every refresh (xlio's capture `pivot_widths`,
   both platforms): the table's own cells measured through xlformat (in the default style's

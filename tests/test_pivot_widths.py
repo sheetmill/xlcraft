@@ -63,3 +63,81 @@ def test_a_refreshed_pivot_s_columns_are_fitted(tmp_path, case, platform, every)
     for index, xml in ours_cols.items():
         if index > last:
             assert xml == before[index], index  # a column the table leaves keeps its width
+
+
+# xlio's capture/pivot_refresh.py BASIC: the source pivot_widths' build_above builds from
+BASIC = [
+    ["Region", "Product", "Amount", "Units"],
+    ["East", "Apple", 10, 1], ["East", "Banana", 20, 2], ["West", "Apple", 30, 3],
+    ["West", "Cherry", 40, 4], ["North", "Banana", 50, 5], ["North", "Cherry", 60, 6],
+    ["East", "Cherry", 70, 7], ["West", "Banana", 80, 8],
+]  # fmt: skip
+
+
+def test_a_built_pivot_s_columns_are_fitted(tmp_path):
+    """``build_above`` (Windows): built at A3 under a long text in B1, which is not measured."""
+    from openpyxl import Workbook
+
+    path = tmp_path / "base.xlsx"
+    wb = Workbook()  # Calibri 11, as xlio's XlsxWriter base
+    data = wb.active
+    data.title = "Data"
+    for row in BASIC:
+        data.append(row)
+    wb.create_sheet("Pivot")["B1"] = WIDTHS_LONG
+    wb.save(path)
+    with xlcraft.open(path) as book:
+        made = book["Pivot"].add_pivot_table(
+            "Data!A1:D9", "A3", rows=["Region"], columns=["Product"], values=[("Amount", "sum")],
+            name="PT",
+        )  # fmt: skip
+        assert made == "PT"
+        book.save(tmp_path / "out.xlsx")
+    ours = widths_records((tmp_path / "out.xlsx").read_bytes())
+    assert ours == _excel("windows", "build_above")
+
+
+def test_a_pivot_destination_in_use_is_refused(tmp_path):
+    """Capture ``pivot_destination``: over a value, a table, a merge or a pivot table."""
+    base = CAPTURES / "files" / "pivot_refresh" / "basic.before.xlsx"
+    for prepare, cell in (
+        (lambda s: s.set("I5", "in the way"), "H3"),
+        (lambda s: s.merge_cells("I5:J5"), "H3"),
+        (lambda s: None, "B5"),  # over PT
+    ):
+        path = tmp_path / "b.xlsx"
+        shutil.copyfile(base, path)
+        with xlcraft.open(path) as book:
+            prepare(book["Pivot"])
+            with pytest.raises(xlcraft.RefusedError) as caught:
+                book["Pivot"].add_pivot_table(
+                    "Data!A1:D9", cell, rows=["Region"], columns=["Product"],
+                    values=[("Amount", "sum")],
+                )  # fmt: skip
+            assert caught.value.code == "pivot.destination", cell
+
+
+def test_add_pivot_table_refusals_and_functions(tmp_path):
+    base = CAPTURES / "files" / "pivot_refresh" / "basic.before.xlsx"
+    path = tmp_path / "b.xlsx"
+    shutil.copyfile(base, path)
+    common = {"rows": ["Region"], "columns": ["Product"], "values": [("Amount", "sum")]}
+    with xlcraft.open(path) as book:
+        sheet = book["Pivot"]
+        for extra, code in (
+            ({"pages": ["Units"]}, "pivot.page_fields"),
+            ({"form": "tabular"}, "pivot.layout"),
+            ({"rows": []}, "pivot.shape"),
+        ):
+            with pytest.raises(xlcraft.UnsupportedError) as caught:
+                sheet.add_pivot_table("Data!A1:D9", "H3", **{**common, **extra})  # type: ignore[arg-type]
+            assert caught.value.code == code
+        with pytest.raises(ValueError, match="no field"):
+            sheet.add_pivot_table("Data!A1:D9", "H3", **{**common, "rows": ["Nope"]})
+        name = sheet.add_pivot_table(
+            "Data!A1:D9", "H3", rows=["Region"], values=[("Amount", "average")]
+        )
+        assert sheet.value("H3") == "Row Labels"
+        assert sheet.value("I3") == "Average of Amount"
+        assert book["Pivot"].refresh_pivot(name).startswith("H3")
+        book.save(tmp_path / "out.xlsx")

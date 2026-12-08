@@ -153,7 +153,7 @@ def _edited(tmp_path: Path, pattern: str, replacement: str) -> Path:
             '<pivotTableDefinition outline="1" compact="0"',
             "pivot.layout",
         ),
-        (r"<dataField\b", '<dataField subtotal="average"', "pivot.function"),
+        (r"<dataField\b", '<dataField showDataAs="percentOfTotal"', "pivot.function"),
         (r"<pivotField\b", '<pivotField sortType="ascending"', "pivot.sorted"),
         (r'<item x="0"/>', '<item x="0" h="1"/>', "pivot.hidden_items"),
     ],

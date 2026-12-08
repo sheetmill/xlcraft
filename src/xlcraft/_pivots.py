@@ -53,7 +53,11 @@ def check(sheet: str, table: xlio.PivotTable, shared: int) -> None:
     if table.page_fields:
         raise _refuse("pivot.page_fields", sheet, name, "report filters")
     for d in table.data_fields:
-        if d.function not in ("sum", "count") or d.show_data_as != "normal":
+        # sum, count, average, max and min, as xlrecalc.pivot computes them (xlio's capture
+        # pivot_functions); Show Values As not
+        if d.function not in ("sum", "count", "average", "max", "min") or (
+            d.show_data_as != "normal"
+        ):
             raise _refuse("pivot.function", sheet, name, f"a value by {d.function}")
     rows = [i for i in table.row_fields if i >= 0]
     columns = [i for i in table.column_fields if i >= 0]
@@ -93,6 +97,54 @@ def _cache(value: Any) -> Any:
     if isinstance(value, xlrecalc.ErrorValue):
         return xlio.ErrorCode(value.text)
     return value
+
+
+def build(
+    source_values: Sequence[Sequence[Any]],
+    codes: Mapping[tuple[int, int], tuple[str, int]],
+    *,
+    rows: Sequence[str],
+    columns: Sequence[str],
+    values: Sequence[tuple[str, str]],
+    date1904: bool,
+    author: str,
+    now: dt.datetime | None,
+    platform: object,
+) -> xlio.edit.PivotRefresh:
+    """A new table's computation over its source's values (header row first), as Excel builds it.
+
+    Its items in the build's order (``xlrecalc.pivot.compute(order="build")``: sorted on the
+    platform), the fields named by the source's header texts.
+    """
+    names = [str(h) for h in source_values[0]]
+    source: dict[str, list[Any]] = {n: [] for n in names}
+    ids: dict[str, set[int]] = {n: set() for n in names}
+    for r, row in enumerate(source_values[1:], start=1):
+        for c, n in enumerate(names):
+            code, fmt_id = codes.get((r, c), ("General", 0))
+            source[n].append(_value(row[c], code, date1904))
+            ids[n].add(fmt_id)
+    result = pivot.compute(
+        source, rows=list(rows), columns=list(columns), values=list(values),
+        date1904=date1904, order="build", platform=platform,  # type: ignore[arg-type]
+    )  # fmt: skip
+    return xlio.edit.PivotRefresh(
+        source={n: [_cache(v) for v in column] for n, column in source.items()},
+        items={
+            n: [
+                xlio.PivotItem("data", it.shared, _cache(it.value), missing=it.missing)
+                for it in its
+            ]
+            for n, its in result.items.items()
+        },
+        shared_items={n: [_cache(v) for v in vs] for n, vs in result.shared_items.items()},
+        row_lines=[(line.members, line.kind) for line in result.row_lines],
+        column_lines=[(line.members, line.kind) for line in result.column_lines],
+        values={k: _cache(v) for k, v in result.values.items()},
+        refreshed_by=author or None,
+        number_formats={n: (next(iter(s)) if len(s) == 1 else 0) for n, s in ids.items()},
+        refreshed=now,
+    )
 
 
 def plan(
