@@ -1,0 +1,3 @@
+# capture/pivot_no_author.py mac; Excel for Mac 16.115 (16.115.26110837), AppleScript's open workbook, refresh table and save workbook as
+open	open ok,save ok	refreshedBy absent	refreshedDate present
+refresh	open ok,refresh ok,save ok	refreshedBy present	refreshedDate present

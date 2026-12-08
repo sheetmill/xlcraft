@@ -1,0 +1,52 @@
+{
+ "schema": 1,
+ "job_id": "xlcraft-20261208-104403-pivot-no-author",
+ "package": "xlcraft",
+ "purpose": "xlcraft pivot refresh: a cache without refreshedBy opened and refreshed",
+ "requires": {
+  "edition": "Microsoft 365"
+ },
+ "workbooks": [
+  {
+   "file": "open.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "id": "open__open"
+    },
+    {
+     "op": "save_as",
+     "name": "open.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "refresh.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "id": "refresh__open"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "refresh__refresh",
+     "pivot": "PT"
+    },
+    {
+     "op": "save_as",
+     "name": "refresh.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  }
+ ]
+}
