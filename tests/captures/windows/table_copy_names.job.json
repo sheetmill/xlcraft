@@ -1,0 +1,207 @@
+{
+ "schema": 1,
+ "job_id": "xlcraft-20261208-112036-table-copy-names",
+ "package": "xlcraft",
+ "purpose": "xlcraft copies: the name Excel gives a table copied with its cells",
+ "requires": {
+  "edition": "Microsoft 365"
+ },
+ "workbooks": [
+  {
+   "file": "one.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "copy_range",
+     "id": "one__1",
+     "range": "Data!A1:B3",
+     "destination": "Data!D1"
+    },
+    {
+     "op": "save_as",
+     "name": "one.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "one_twice.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "copy_range",
+     "id": "one_twice__1",
+     "range": "Data!A1:B3",
+     "destination": "Data!D1"
+    },
+    {
+     "op": "copy_range",
+     "id": "one_twice__2",
+     "range": "Data!A1:B3",
+     "destination": "Data!G1"
+    },
+    {
+     "op": "save_as",
+     "name": "one_twice.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "two_tables.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "copy_range",
+     "id": "two_tables__1",
+     "range": "Data!A1:B3",
+     "destination": "Data!D1"
+    },
+    {
+     "op": "save_as",
+     "name": "two_tables.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "three_tables.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "copy_range",
+     "id": "three_tables__1",
+     "range": "Data!A1:B3",
+     "destination": "Data!D1"
+    },
+    {
+     "op": "save_as",
+     "name": "three_tables.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "digit_end.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "copy_range",
+     "id": "digit_end__1",
+     "range": "Data!A1:B3",
+     "destination": "Data!D1"
+    },
+    {
+     "op": "save_as",
+     "name": "digit_end.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "taken.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "copy_range",
+     "id": "taken__1",
+     "range": "Data!A1:B3",
+     "destination": "Data!D1"
+    },
+    {
+     "op": "save_as",
+     "name": "taken.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "other_sheet.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "copy_range",
+     "id": "other_sheet__1",
+     "range": "Data!A1:B3",
+     "destination": "Two!B2"
+    },
+    {
+     "op": "save_as",
+     "name": "other_sheet.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "copy_of_copy.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "copy_range",
+     "id": "copy_of_copy__1",
+     "range": "Data!A1:B3",
+     "destination": "Data!D1"
+    },
+    {
+     "op": "copy_range",
+     "id": "copy_of_copy__2",
+     "range": "Data!D1:E3",
+     "destination": "Data!G1"
+    },
+    {
+     "op": "save_as",
+     "name": "copy_of_copy.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,29 @@
+# capture/table_copy_names.py job xlcraft-20261208-112036-table-copy-names (manifest_sha256 f7f8e895cd7e4f1a86ff4ee9b8b8c63f81a30c8196e84197ee2dcab7d9e57a88); Excel 16.0.20527.20196
+one	status	ok
+one	table	Data	1	Sales	A1:B3
+one	table	Data	2	Sales3	D1:E3
+one_twice	status	ok,ok
+one_twice	table	Data	1	Sales	A1:B3
+one_twice	table	Data	2	Sales3	D1:E3
+one_twice	table	Data	3	Sales4	G1:H3
+two_tables	status	ok
+two_tables	table	Data	1	Sales	A1:B3
+two_tables	table	Data	3	Sales4	D1:E3
+two_tables	table	Two	2	Cost	A1:B3
+three_tables	status	ok
+three_tables	table	Data	1	Sales	A1:B3
+three_tables	table	Data	4	Sales5	D1:E3
+three_tables	table	Two	2	Cost	A1:B3
+three_tables	table	Two	3	Rate	D1:E3
+digit_end	status	absent
+taken	status	ok
+taken	table	Data	1	Sales	A1:B3
+taken	table	Data	3	Sales4	D1:E3
+taken	table	Two	2	Sales2	A1:B3
+other_sheet	status	ok
+other_sheet	table	Data	1	Sales	A1:B3
+other_sheet	table	Two	2	Sales3	B2:C4
+copy_of_copy	status	ok,ok
+copy_of_copy	table	Data	1	Sales	A1:B3
+copy_of_copy	table	Data	2	Sales3	D1:E3
+copy_of_copy	table	Data	3	Sales34	G1:H3

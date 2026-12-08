@@ -1,0 +1,29 @@
+# capture/table_copy_names.py mac; Excel for Mac 16.115 (16.115.26110837), AppleScript's copy range with a destination
+one	status	ok
+one	table	Data	1	Sales	A1:B3
+one	table	Data	2	Sales3	D1:E3
+one_twice	status	ok
+one_twice	table	Data	1	Sales	A1:B3
+one_twice	table	Data	2	Sales3	D1:E3
+one_twice	table	Data	3	Sales4	G1:H3
+two_tables	status	ok
+two_tables	table	Data	1	Sales	A1:B3
+two_tables	table	Data	3	Sales4	D1:E3
+two_tables	table	Two	2	Cost	A1:B3
+three_tables	status	ok
+three_tables	table	Data	1	Sales	A1:B3
+three_tables	table	Data	4	Sales5	D1:E3
+three_tables	table	Two	2	Cost	A1:B3
+three_tables	table	Two	3	Rate	D1:E3
+digit_end	status	error 1 72:233: execution error: Microsoft Excel got an error: Parameter error. (-50)
+taken	status	ok
+taken	table	Data	1	Sales	A1:B3
+taken	table	Data	3	Sales4	D1:E3
+taken	table	Two	2	Sales2	A1:B3
+other_sheet	status	ok
+other_sheet	table	Data	1	Sales	A1:B3
+other_sheet	table	Two	2	Sales3	B2:C4
+copy_of_copy	status	ok
+copy_of_copy	table	Data	1	Sales	A1:B3
+copy_of_copy	table	Data	2	Sales3	D1:E3
+copy_of_copy	table	Data	3	Sales34	G1:H3
