@@ -1,0 +1,43 @@
+# capture/ui_only.py mac; Excel for Mac 16.115 (16.115.26110837), AppleScript's protect worksheet
+step	made	result	error
+open.protect	yes		
+open.value	yes		
+open.value_read	yes	open	
+open.bold	yes		
+open.bold_read	yes	true	
+open.insert_row	yes		
+open.insert_row_read	yes	row 5	
+open.delete_column	yes		
+open.delete_column_read	yes		
+open.protected	yes	true	
+locked.protect_pw	yes		
+locked.plain_value	yes		
+locked.plain_value_read	yes	start	
+locked.ui_no_pw	asked		dialog: Unprotect Sheet, Book2
+locked.after_no_pw	yes		
+locked.after_no_pw_read	yes	start	
+locked.ui_wrong_pw	yes		
+locked.after_wrong_pw	yes		
+locked.after_wrong_pw_read	yes	start	
+locked.ui_pw	yes		
+locked.value	yes		
+locked.value_read	yes	locked	
+locked.bold	yes		
+locked.bold_read	yes	true	
+locked.insert_row	yes		
+locked.insert_row_read	yes	row 5	
+locked.delete_column	yes		
+locked.delete_column_read	yes		
+locked.protected	yes	true	
+save	yes		
+close	yes		
+reopen	yes		
+reopen_open.value	yes		
+reopen_open.value_read	yes	open	
+reopen_open.protected	yes	true	
+reopen_locked.value	yes		
+reopen_locked.value_read	yes	locked	
+reopen_locked.protected	yes	true	
+close	yes		
+saved.Open	-	<sheetProtection sheet="1" objects="1" scenarios="1"/>	
+saved.Locked	-	<sheetProtection algorithmName="SHA-512" hashValue="(88 chars)" saltValue="(24 chars)" spinCount="100000" sheet="1" objects="1" scenarios="1"/>	

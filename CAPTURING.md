@@ -141,6 +141,8 @@ Both were made with Excel for Mac 16.115 (build 16.115.26110837), en-US.
 
 Made with Excel for Windows 16.0.20527.20196 (Microsoft 365), en-US, code page 1252.
 
+`ui_only_mac.tsv` (`capture/ui_only.py mac`, Excel for Mac 16.115, AppleScript's `protect worksheet`): protection for the user interface only, the object model's `Protect UserInterfaceOnly:=True`. While it holds, a script changes a protected sheet's locked cells, their fonts, inserts rows and deletes columns; it is not saved (the sheet's `<sheetProtection>` is as for plain protection) and after the workbook is opened again the same edits are refused. On a sheet protected with a password, asking for it without the password opens Excel's Unprotect Sheet dialog, and with a wrong password nothing changes and the edits stay refused. AppleScript reports no error for an edit a protected sheet refuses: each edit is read back. The Windows twin waits for the job format's protection step.
+
 `trailing_breaks_mac.tsv` (`capture/trailing_breaks.py mac`, Excel for Mac 16.115, by
 Command+V) and its Windows job (`xlcraft-20261206-123104-trailing-breaks`, same build as above)
 paste text ending in no, one and two line breaks (LF, CR LF, CR) above a block filled
