@@ -8,39 +8,39 @@ om_on	autoFilter	<autoFilter ref="A1:C7" xr:uid="{4782347D-DD7B-47A4-AD35-0E6537
 om_on	name	<definedName name="_xlnm._FilterDatabase" localSheetId="1" hidden="1">om_on!$A$1:$C$7</definedName>
 om_on	hidden	-
 om_gt	status	ok
-om_gt	autoFilter	<autoFilter ref="A1:C7" xr:uid="{968996EB-3248-450F-A098-18EF2B577A6B}"><filterColumn colId="1"><customFilters><customFilter operator="greaterThan" val="5"/>
+om_gt	autoFilter	<autoFilter ref="A1:C7" xr:uid="{968996EB-3248-450F-A098-18EF2B577A6B}"><filterColumn colId="1"><customFilters><customFilter operator="greaterThan" val="5"/></customFilters></filterColumn></autoFilter>
 om_gt	name	<definedName name="_xlnm._FilterDatabase" localSheetId="2" hidden="1">om_gt!$A$1:$C$7</definedName>
 om_gt	hidden	2,4,6
 om_between	status	ok
-om_between	autoFilter	<autoFilter ref="A1:C7" xr:uid="{ED7EDD6A-4BA2-4C26-B337-0CA7243BFD13}"><filterColumn colId="1"><customFilters and="1"><customFilter operator="greaterThan" val="2"/>
+om_between	autoFilter	<autoFilter ref="A1:C7" xr:uid="{ED7EDD6A-4BA2-4C26-B337-0CA7243BFD13}"><filterColumn colId="1"><customFilters and="1"><customFilter operator="greaterThan" val="2"/><customFilter operator="lessThan" val="10"/></customFilters></filterColumn></autoFilter>
 om_between	name	<definedName name="_xlnm._FilterDatabase" localSheetId="3" hidden="1">om_between!$A$1:$C$7</definedName>
 om_between	hidden	3,4,7
 om_or	status	ok
-om_or	autoFilter	<autoFilter ref="A1:C7" xr:uid="{934FE520-0803-4920-8AF9-B52CF687C031}"><filterColumn colId="1"><filters><filter val="1"/>
+om_or	autoFilter	<autoFilter ref="A1:C7" xr:uid="{934FE520-0803-4920-8AF9-B52CF687C031}"><filterColumn colId="1"><filters><filter val="1"/><filter val="20"/></filters></filterColumn></autoFilter>
 om_or	name	<definedName name="_xlnm._FilterDatabase" localSheetId="4" hidden="1">om_or!$A$1:$C$7</definedName>
 om_or	hidden	2,3,5,6
 om_values	status	ok
-om_values	autoFilter	<autoFilter ref="A1:C7" xr:uid="{398EC255-C100-4D16-838F-1E9D65E7C096}"><filterColumn colId="2"><filters><filter val="High"/>
+om_values	autoFilter	<autoFilter ref="A1:C7" xr:uid="{398EC255-C100-4D16-838F-1E9D65E7C096}"><filterColumn colId="2"><filters><filter val="High"/><filter val="Low"/></filters></filterColumn></autoFilter>
 om_values	name	<definedName name="_xlnm._FilterDatabase" localSheetId="5" hidden="1">om_values!$A$1:$C$7</definedName>
 om_values	hidden	4,7
 om_top2	status	ok
-om_top2	autoFilter	<autoFilter ref="A1:C7" xr:uid="{876EE561-F330-463B-99E8-EB0226BF34DB}"><filterColumn colId="1"><top10 val="2" filterVal="12"/>
+om_top2	autoFilter	<autoFilter ref="A1:C7" xr:uid="{876EE561-F330-463B-99E8-EB0226BF34DB}"><filterColumn colId="1"><top10 val="2" filterVal="12"/></filterColumn></autoFilter>
 om_top2	name	<definedName name="_xlnm._FilterDatabase" localSheetId="6" hidden="1">om_top2!$A$1:$C$7</definedName>
 om_top2	hidden	2,4,5,6
 om_top_percent	status	ok
-om_top_percent	autoFilter	<autoFilter ref="A1:C7" xr:uid="{B2ADAA2C-857B-41A1-8736-3725E4504FEC}"><filterColumn colId="1"><top10 percent="1" val="50" filterVal="8"/>
+om_top_percent	autoFilter	<autoFilter ref="A1:C7" xr:uid="{B2ADAA2C-857B-41A1-8736-3725E4504FEC}"><filterColumn colId="1"><top10 percent="1" val="50" filterVal="8"/></filterColumn></autoFilter>
 om_top_percent	name	<definedName name="_xlnm._FilterDatabase" localSheetId="7" hidden="1">om_top_percent!$A$1:$C$7</definedName>
 om_top_percent	hidden	2,4,6
 om_above_average	status	ok
-om_above_average	autoFilter	<autoFilter ref="A1:C7" xr:uid="{AEFA0745-CD2D-4A4E-90CA-499FBDE9C70A}"><filterColumn colId="1"><dynamicFilter type="aboveAverage" val="8.1666666666666661"/>
+om_above_average	autoFilter	<autoFilter ref="A1:C7" xr:uid="{AEFA0745-CD2D-4A4E-90CA-499FBDE9C70A}"><filterColumn colId="1"><dynamicFilter type="aboveAverage" val="8.1666666666666661"/></filterColumn></autoFilter>
 om_above_average	name	<definedName name="_xlnm._FilterDatabase" localSheetId="8" hidden="1">om_above_average!$A$1:$C$7</definedName>
 om_above_average	hidden	2,4,5,6
 om_begins	status	ok
-om_begins	autoFilter	<autoFilter ref="A1:C7" xr:uid="{7E6AA1E0-2910-422F-8255-A46F730E41F6}"><filterColumn colId="0"><customFilters><customFilter val="a*"/>
+om_begins	autoFilter	<autoFilter ref="A1:C7" xr:uid="{7E6AA1E0-2910-422F-8255-A46F730E41F6}"><filterColumn colId="0"><customFilters><customFilter val="a*"/></customFilters></filterColumn></autoFilter>
 om_begins	name	<definedName name="_xlnm._FilterDatabase" localSheetId="9" hidden="1">om_begins!$A$1:$C$7</definedName>
 om_begins	hidden	2,4,5,6,7
 om_two_fields	status	ok
-om_two_fields	autoFilter	<autoFilter ref="A1:C7" xr:uid="{8E207E08-9B7C-4C89-9384-92274BFCB97E}"><filterColumn colId="1"><customFilters><customFilter operator="greaterThan" val="2"/>
+om_two_fields	autoFilter	<autoFilter ref="A1:C7" xr:uid="{8E207E08-9B7C-4C89-9384-92274BFCB97E}"><filterColumn colId="1"><customFilters><customFilter operator="greaterThan" val="2"/></customFilters></filterColumn><filterColumn colId="2"><filters><filter val="Low"/></filters></filterColumn></autoFilter>
 om_two_fields	name	<definedName name="_xlnm._FilterDatabase" localSheetId="10" hidden="1">om_two_fields!$A$1:$C$7</definedName>
 om_two_fields	hidden	3,4,6,7
 om_remove	status	ok

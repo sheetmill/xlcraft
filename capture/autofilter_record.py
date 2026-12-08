@@ -86,7 +86,7 @@ def filters(path: Path) -> dict[str, list[str]]:
     sheets = re.findall(r'<sheet name="([^"]+)" sheetId="\d+"[^>]*?r:id="([^"]+)"', book)
     for index, (name, rid) in enumerate(sheets):
         xml = parts["xl/" + rels[rid].removeprefix("/xl/")]
-        found = re.search(r"<autoFilter\b.*?(?:/>|</autoFilter>)", xml, re.S)
+        found = re.search(r"<autoFilter\b[^>]*/>|<autoFilter\b.*?</autoFilter>", xml, re.S)
         element = re.sub(r">\s+<", "><", found.group(0)) if found else "-"
         lines = [f"autoFilter\t{element}"]
         own = [n for n in names if f'localSheetId="{index}"' in n]
