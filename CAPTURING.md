@@ -93,6 +93,7 @@ under `tests/captures/`.
 | `windows/page_setup.tsv`, `page_setup_mac.tsv` | `page_setup record RESULTS`, `mac-record BUILD` |
 | `windows/outline.tsv`, `outline_mac.tsv` | `outline record RESULTS`, `mac-record BUILD` |
 | `windows/outline_levels.tsv` | `outline levels-record RESULTS` |
+| `windows/hide_then_size.tsv`, `hide_then_size_mac.tsv` | `hide_then_size record RESULTS`, `mac-record BUILD` |
 | `windows/line_sizes.tsv`, `line_sizes_mac.tsv` | `line_sizes record RESULTS`, `mac-record BUILD` |
 | `windows/protected_edits.tsv`, `protected_edits_mac.tsv` | `protected_edits record RESULTS`, `mac-record BUILD` |
 | `clear_mac.tsv`, `clear_mac_base.xlsx` | `clear_accept record EXCEL BASE` (the Mac run's cleared and base workbooks) |
