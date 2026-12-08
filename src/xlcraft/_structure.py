@@ -276,6 +276,13 @@ class Plan:
                 )
         return out
 
+    def pivot_parts(self, sheet: str) -> list[str]:
+        return [
+            target
+            for _, kind, target, external in self.rels(self.sheets[sheet])
+            if not external and _kind(kind) == "pivotTable"
+        ]
+
     def pivots(self, sheet: str) -> list[bytes]:
         """The sheet's pivot tables, one of a single cell (``A3``) as a range of one (``A3:A3``)."""
         return [
@@ -358,6 +365,7 @@ class Plan:
         edited: str | None,
         deleted: str | None = None,
         made_lines: bool = False,
+        notes_moved: bool = False,
         platform: object = None,
     ) -> None:
         """Make the edit on every part it changes, in xlrecalc's documented order.
@@ -367,8 +375,9 @@ class Plan:
         workbook part.
         """
         sizes = None
-        if edited is not None and made_lines:
+        if edited is not None and (made_lines or notes_moved):
             sizes = self._sizes(edited, platform)
+        if edited is not None and made_lines and sizes is not None:
             self._move_objects(edited, made, sizes)
         for name, part in self.sheets.items():
             if name == deleted:
@@ -390,7 +399,8 @@ class Plan:
             if name == deleted:
                 continue
             here = name == edited
-            self._move_notes(name, made, notes=here and made_lines, sizes=sizes if here else None)
+            moved = here and (made_lines or notes_moved)
+            self._move_notes(name, made, notes=moved, sizes=sizes if here else None)
         for part in self.names:
             if _CHART.fullmatch(part):
                 change_part = structure.edit_chart

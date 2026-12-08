@@ -27,7 +27,7 @@ from xlcraft._blank import blank_workbook
 from xlcraft._errors import EditNoticeWarning, Notice, RefusedError, UnsupportedError
 from xlcraft._frames import frame_cells, new_sheet_name
 from xlcraft._layout import Layout, LineSizes, sheet_format
-from xlcraft._refs import MAX_COLUMN, MAX_ROW, PlatformName, address, cell_position
+from xlcraft._refs import MAX_COLUMN, MAX_ROW, PlatformName, address, area, cell_position
 from xlcraft._sheet import Sheet, _frozen
 from xlcraft._structure import _PIVOT_CACHE, Box, Lines, Paste, Plan, _mentions, shape_block
 from xlcraft._styles import SheetState, file_spelling
@@ -582,35 +582,59 @@ class Workbook:
         )
         if deleted is not None or (lines is not None and lines.count < 0):
 
-            def place(name: str, at: tuple[int, int]) -> tuple[str, tuple[int, int]] | None:
-                if name == deleted:
-                    return None
-                to = lines.cell(*at) if lines is not None and name == sheet else at
-                return None if to is None else (name, to)
-
-            self._note_lost(data, buffer.getvalue(), before, after, place, deleted or sheet or "")
-
-    def _note_lost(
+    def _sort(
         self,
-        data: bytes,
-        edited: bytes,
-        before: _lost.Formulas,
-        after: _lost.Formulas,
-        place: _lost.Place,
         sheet: str,
+        box: tuple[int, int, int, int],
+        order: Sequence[int],
         *,
-        deleting: bool = True,
+        by_columns: bool,
+        state: xlio.SortState,
     ) -> None:
-        """Report what the edit of ``sheet`` left reading cells that are gone."""
-        counts, cells = _lost.found(data, edited, before, after, place, deleting=deleting)
-        if any(counts.values()):
-            self._notice(_lost.notice(sheet, counts, cells))
+        """Rearrange the lines of ``box`` (``order[i]`` lands at line ``i``) as Data > Sort does.
 
-    def _check_table_names(self, sheet: str, table: str) -> None:
-        """Refuse where a part that names the table's columns cannot follow them yet."""
-        Plan(self._pkg, self._rebase()).check_naming(table, f"renaming a column of {sheet!r}'s")
+        Excel's refusals and what xlcraft does not sort yet come before any change; then every
+        part xlrecalc's sort edit changes, the sheet's sort state, and xlcraft's own records.
+        """
+        data = self._rebase()
+        plan = Plan(self._pkg, data)
+        edit = structure.Edit.sort(sheet, box, order, by_columns=by_columns)
+        tables = plan.tables(sheet)
+        reason = structure.refusal(
+            edit, self._pkg.read(plan.sheets[sheet]), [d for _, d in tables], plan.pivots(sheet)
+        )
+        if reason is not None:
+            raise RefusedError(reason.code, f"Excel makes no such edit: {reason}", sheet=sheet)
+        for target, kind, code in (
+            *((t, "table", "sort.table_partial") for t, _ in tables),
+            *((p, "pivot table", "sort.pivot_table") for p in plan.pivot_parts(sheet)),
+        ):
+            found = re.search(rb'<(?:\w+:)?(?:table|location)\b[^>]*?\sref="([^"]+)"',
+                              self._pkg.read(target))  # fmt: skip
+            if found is None:
+                continue
+            t1, u1, t2, u2 = area(found[1].decode())
+            if t1 <= box[2] and box[0] <= t2 and u1 <= box[3] and box[1] <= u2:
+                raise UnsupportedError(
+                    code, f"the sorted cells meet a {kind} ({found[1].decode()}), which xlcraft "
+                    "does not sort yet: nothing was changed", sheet=sheet,
+                )  # fmt: skip
+        made, cells, moved = plan.made(edit, sheet)
+        plan.apply(made, cells, moved, edited=sheet, notes_moved=True, platform=self._platform)
+        self._pkg.sheet(sheet).set_sort_state(state)
+        if self._pkg.exists("xl/calcChain.xml"):
+            self._pkg.remove("xl/calcChain.xml")  # its cells have moved
+        buffer = io.BytesIO()
+        self._pkg.save_to(buffer)
+        after = self._formula_cells(self._reopen(buffer.getvalue()))
+        self[sheet]._after_sort(box, order, by_columns)
+        for name, cells_of in after.items():
+            # values moved: any formula may read them
+            self[name].edited.update(cells_of)
+        self._number_formats = None
+        self._edited()
 
-    def _table_edit(self, edit: Any, sheet: str, table: str, *, column: bool = False) -> None:
+    def _table_edit(self, edit: Any, sheet: str, table: str) -> None:
         """Convert or rename a table, or rename one of its columns, on every part it changes.
 
         Excel's refusals and the parts xlcraft does not rewrite for a table (a pivot cache, a

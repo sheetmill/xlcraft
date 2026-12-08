@@ -52,7 +52,9 @@ from xlcraft._refs import (
     split_sheet,
 )
 from xlcraft._rules import conditional, validation
-from xlcraft._structure import Lines, plain
+from xlcraft._sort import SortKey, key_line
+from xlcraft._sort import order as sort_order
+from xlcraft._structure import Lines
 from xlcraft._styles import (
     Alignment,
     Border,
@@ -3971,31 +3973,123 @@ class Sheet:
         target_sheet._free_spills(target)
         self._workbook._paste(kind, self._name, box, target_sheet._name, target)
 
-    def _refuse_filled(
+    def sort_range(
         self,
-        box: tuple[int, int, int, int],
-        target: tuple[int, int, int, int],
+        range: str,
+        keys: Sequence[str | int | SortKey],
         *,
-        moved_here: bool,
+        header: bool = False,
+        case_sensitive: bool = False,
+        by_columns: bool = False,
     ) -> None:
-        """Refuse cells of ``box`` moved onto this sheet's filled cells, the block's own aside."""
-        r1, c1, r2, c2 = target
-        _, data = self._workbook._engine_snapshot()
-        with xlio.open(io.BytesIO(data)) as book:
-            filled = [
-                (c.row, c.column)
-                for c in book.sheet(self._name).cells(f"{address(r1, c1)}:{address(r2, c2)}")
-                if (c.value is not None or c.formula is not None)
-                and not (moved_here and box[0] <= c.row <= box[2] and box[1] <= c.column <= box[3])
-            ]
-        if filled:
-            raise RefusedError(
-                "move.replaces_cells",
-                f"the move would replace {len(filled)} filled cell(s), {address(*filled[0])} "
-                "first; pass replace=True to move anyway, as Excel does when asked",
-                sheet=self._name,
-                cells=tuple(address(*at) for at in filled[:1000]),
+        """Sort the range's rows (or columns) by keys, as Data > Sort sorts them.
+
+        As the object model's ``Worksheet.Sort`` with these keys makes it, and the Sort dialog
+        with the same choices (captures ``sort_order``, xlrecalc's, ``sort_moves``, ``sort_more``
+        and ``sort_state``, both platforms). Values order as Excel's sort orders them on the
+        workbook's platform: numbers, then text (case aside unless ``case_sensitive``), then
+        FALSE and TRUE, then errors, which all tie; blanks last whichever way; tied rows keep
+        their order. Each cell goes with its row: its formula re-anchored as a copy re-anchors
+        it (a relative row follows the row, an absolute one stays), its format, note, threaded
+        comment and a link over cells of its row alone; formulas outside the range, references
+        into it, conditional formats, validations and a link over rows the sort parts stay. The
+        sheet records the sort (``sortState``), as Excel does.
+
+        Args:
+            range: The cells sorted (``"A1:D20"``), the header row included with ``header``.
+            keys: The keys, first first: a column letter or number (``"B"``, ``2``), or a
+                :class:`SortKey` (descending, a custom list); with ``by_columns``, row numbers.
+                Columns of the sheet inside the range, never a header's text.
+            header: The range's first row (first column with ``by_columns``) is a header,
+                which stays where it is. An argument here: Excel's dialog guesses it.
+            case_sensitive: Data > Sort's "Case sensitive": lowercase before uppercase among
+                texts otherwise equal.
+            by_columns: Sort the range's columns left to right by key rows, instead of its rows.
+
+        Raises:
+            ValueError: Not a range, no keys, or a key outside the range.
+            RefusedError: ``sort.merged`` (the range holds part of a merge), ``sort.array``
+                (part of an array formula), as Excel refuses them; ``protection.locked``.
+            UnsupportedError: ``sort.color_key`` (a key by color or icon), ``sort.table_partial``
+                (a range in or across a table, whose own sort state Excel writes),
+                ``sort.pivot_table`` (a range meeting a pivot table): nothing is changed.
+        """
+        named, cells = split_sheet(range)
+        if named is not None and named.casefold() != self._name.casefold():
+            raise ValueError(f"{range!r} is not on the sheet {self._name!r}")
+        r1, c1, r2, c2 = area(cells)
+        given = [k if isinstance(k, SortKey) else SortKey(k) for k in keys]
+        if not given:
+            raise ValueError("give at least one key")
+        lines = [key_line(k, by_columns) for k in given]
+        low, high = (r1, r2) if by_columns else (c1, c2)
+        for k, line in zip(given, lines, strict=True):
+            if not low <= line <= high:
+                raise ValueError(f"the key {k.column!r} is outside {range!r}")
+        for k in given:
+            if k.by != "values":
+                raise UnsupportedError(
+                    "sort.color_key",
+                    f"a key by {k.by.replace('_', ' ')} is not written yet: nothing was changed",
+                    sheet=self._name, cells=(range,),
+                )  # fmt: skip
+        self._guard_cells(range_of=cells)
+        first = (c1 if by_columns else r1) + (1 if header else 0)
+        last = c2 if by_columns else r2
+        box = (r1, first, r2, c2) if by_columns else (first, c1, r2, c2)
+        count = last - first + 1
+        if count < 1:
+            raise ValueError(f"{range!r} has no line to sort below its header")
+
+        def value(index: int, key: SortKey) -> CellValue:
+            line = key_line(key, by_columns)
+            row, column = (line, first + index) if by_columns else (first + index, line)
+            return self.value(address(row, column))
+
+        platform = "mac" if str(self._workbook.platform).lower().endswith("mac") else "windows"
+        order = sort_order(count, given, value, case_sensitive=case_sensitive, platform=platform)
+        conditions = []
+        for k, line in zip(given, lines, strict=True):
+            at = address(line, first) if by_columns else address(first, line)
+            custom = ",".join(k.custom_list) if k.custom_list is not None else None
+            conditions.append(
+                xlio.SortCondition(ref=at, descending=k.descending, custom_list=custom)
             )
+        state = xlio.SortState(
+            ref=address(box[0], box[1]) + ":" + address(box[2], box[3]),
+            conditions=tuple(conditions),
+            column_sort=by_columns,
+            case_sensitive=case_sensitive,
+        )
+        self._workbook._sort(self._name, box, order, by_columns=by_columns, state=state)
+
+    def _after_sort(
+        self, box: tuple[int, int, int, int], order: Sequence[int], by_columns: bool
+    ) -> None:
+        """Move this sheet's own records with the sorted lines.
+
+        A formula typed in the range is the file's from now on (its references re-anchored).
+        """
+        self._cells = None
+        self._formulas = None
+        first = box[1] if by_columns else box[0]
+        landed = {first + old: first + new for new, old in enumerate(order)}
+
+        def inside(at: tuple[int, int]) -> bool:
+            return box[0] <= at[0] <= box[2] and box[1] <= at[1] <= box[3]
+
+        def place(at: tuple[int, int]) -> tuple[int, int]:
+            if not inside(at):
+                return at
+            return (at[0], landed[at[1]]) if by_columns else (landed[at[0]], at[1])
+
+        self.edited = {place(at) for at in self.edited}
+        self.widen_cells = {place(at) for at in self.widen_cells}
+        self.entered = {at: text for at, text in self.entered.items() if not inside(at)}
+        self._styled = {place(at): style for at, style in self._styled.items()}
+        rows = builtins_range(box[0], box[2] + 1)
+        self.fit_rows.update(rows)
+        self._note_row_fits(rows)
 
     def _after_paste(
         self,

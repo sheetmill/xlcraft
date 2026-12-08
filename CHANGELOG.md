@@ -8,6 +8,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- `Sheet.sort_range(range, keys, *, header=False, case_sensitive=False, by_columns=False)` and
+  `xlcraft.SortKey(column, *, descending=False, by="values", custom_list=None)`, as Data > Sort
+  sorts (xlrecalc's capture `sort_order`, and `sort_moves`, `sort_more`, `sort_state`, all both
+  platforms, end to end): values in Excel's order on the workbook's platform, errors tied,
+  blanks last either way, ties kept in order; formulas re-anchored with their rows; formats,
+  notes, threaded comments and one-row links moving with them; conditional formats,
+  validations and links over rows the sort parts staying; the sheet's `sortState` written.
+  Refused: `sort.merged`, `sort.array` (`RefusedError`, as Excel refuses), `sort.color_key`,
+  `sort.table_partial`, `sort.pivot_table` (`UnsupportedError`). Needs xlrecalc's
+  `Edit.sort` and `sort_key`, and xlio's `set_sort_state`.
 - `copy_range` copies a table the block holds whole, as Excel pastes it: a new table named as
   Excel names the copy (capture `table_copy_names`, both platforms: `Sales` to `Sales3`), formulas
   copied with it naming the copy. A block holding a table pasted onto several of its sizes is

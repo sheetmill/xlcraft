@@ -95,6 +95,8 @@ format as it is. `Sheet.cell_format` returns the cell's whole format as a read-o
 
 .. autoclass:: xlcraft.HeaderFooter
    :members:
+
+.. autoclass:: xlcraft.SortKey
 ```
 
 A cell's whole format, as `Sheet.cell_format` and `CellView.format` read it: every part resolved
