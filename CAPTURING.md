@@ -88,6 +88,7 @@ under `tests/captures/`.
 | `windows/whole_lines.tsv`, `whole_lines_mac.tsv` | `whole_lines record RESULTS`, `mac-record BUILD` |
 | `windows/freeze_panes.tsv`, `freeze_panes_mac.tsv` | `freeze_panes record RESULTS`, `mac-record BUILD` |
 | `ui_only_mac.tsv` | `ui_only mac-record BUILD` |
+| `windows/line_sizes.tsv`, `line_sizes_mac.tsv` | `line_sizes record RESULTS`, `mac-record BUILD` |
 | `windows/protected_edits.tsv`, `protected_edits_mac.tsv` | `protected_edits record RESULTS`, `mac-record BUILD` |
 | `clear_mac.tsv`, `clear_mac_base.xlsx` | `clear_accept record EXCEL BASE` (the Mac run's cleared and base workbooks) |
 | `windows/table_columns_left.tsv` | `table_columns_left extract SOURCE` (xlrecalc's `tests/captures/windows/structure_table_commands.tsv`) |
