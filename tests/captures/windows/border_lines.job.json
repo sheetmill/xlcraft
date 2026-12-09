@@ -1,0 +1,352 @@
+{
+ "schema": 1,
+ "job_id": "xlcraft-20261208-171208-border-lines",
+ "package": "xlcraft",
+ "purpose": "xlcraft whole-line borders: what Excel writes giving whole columns and rows a cell style with medium or double borders",
+ "requires": {
+  "edition": "Microsoft 365"
+ },
+ "workbooks": [
+  {
+   "steps": [
+    {
+     "op": "new_workbook"
+    },
+    {
+     "op": "rename_sheet",
+     "sheet": "Sheet1",
+     "name": "col_heading3"
+    },
+    {
+     "op": "add_sheet",
+     "name": "row_heading3",
+     "after": "col_heading3"
+    },
+    {
+     "op": "add_sheet",
+     "name": "col_total",
+     "after": "row_heading3"
+    },
+    {
+     "op": "add_sheet",
+     "name": "row_total",
+     "after": "col_total"
+    },
+    {
+     "op": "add_sheet",
+     "name": "rows_total",
+     "after": "row_total"
+    },
+    {
+     "op": "add_sheet",
+     "name": "col_check",
+     "after": "rows_total"
+    },
+    {
+     "op": "add_sheet",
+     "name": "row_check",
+     "after": "col_check"
+    },
+    {
+     "op": "set_text",
+     "range": "col_heading3!B2",
+     "text": [
+      [
+       "x"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "col_heading3!B4",
+     "text": [
+      [
+       "12.5"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "col_heading3!C3",
+     "text": [
+      [
+       "y"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "col_heading3!D6",
+     "text": [
+      [
+       "7"
+      ]
+     ]
+    },
+    {
+     "op": "style",
+     "id": "col_heading3",
+     "range": "col_heading3!B:B",
+     "name": "Heading 3"
+    },
+    {
+     "op": "set_text",
+     "range": "row_heading3!B2",
+     "text": [
+      [
+       "x"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "row_heading3!B4",
+     "text": [
+      [
+       "12.5"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "row_heading3!C3",
+     "text": [
+      [
+       "y"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "row_heading3!D6",
+     "text": [
+      [
+       "7"
+      ]
+     ]
+    },
+    {
+     "op": "style",
+     "id": "row_heading3",
+     "range": "row_heading3!3:3",
+     "name": "Heading 3"
+    },
+    {
+     "op": "set_text",
+     "range": "col_total!B2",
+     "text": [
+      [
+       "x"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "col_total!B4",
+     "text": [
+      [
+       "12.5"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "col_total!C3",
+     "text": [
+      [
+       "y"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "col_total!D6",
+     "text": [
+      [
+       "7"
+      ]
+     ]
+    },
+    {
+     "op": "style",
+     "id": "col_total",
+     "range": "col_total!B:B",
+     "name": "Total"
+    },
+    {
+     "op": "set_text",
+     "range": "row_total!B2",
+     "text": [
+      [
+       "x"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "row_total!B4",
+     "text": [
+      [
+       "12.5"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "row_total!C3",
+     "text": [
+      [
+       "y"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "row_total!D6",
+     "text": [
+      [
+       "7"
+      ]
+     ]
+    },
+    {
+     "op": "style",
+     "id": "row_total",
+     "range": "row_total!3:3",
+     "name": "Total"
+    },
+    {
+     "op": "set_text",
+     "range": "rows_total!B2",
+     "text": [
+      [
+       "x"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "rows_total!B4",
+     "text": [
+      [
+       "12.5"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "rows_total!C3",
+     "text": [
+      [
+       "y"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "rows_total!D6",
+     "text": [
+      [
+       "7"
+      ]
+     ]
+    },
+    {
+     "op": "style",
+     "id": "rows_total",
+     "range": "rows_total!3:4",
+     "name": "Total"
+    },
+    {
+     "op": "set_text",
+     "range": "col_check!B2",
+     "text": [
+      [
+       "x"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "col_check!B4",
+     "text": [
+      [
+       "12.5"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "col_check!C3",
+     "text": [
+      [
+       "y"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "col_check!D6",
+     "text": [
+      [
+       "7"
+      ]
+     ]
+    },
+    {
+     "op": "style",
+     "id": "col_check",
+     "range": "col_check!B:B",
+     "name": "Check Cell"
+    },
+    {
+     "op": "set_text",
+     "range": "row_check!B2",
+     "text": [
+      [
+       "x"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "row_check!B4",
+     "text": [
+      [
+       "12.5"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "row_check!C3",
+     "text": [
+      [
+       "y"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "row_check!D6",
+     "text": [
+      [
+       "7"
+      ]
+     ]
+    },
+    {
+     "op": "style",
+     "id": "row_check",
+     "range": "row_check!3:3",
+     "name": "Check Cell"
+    },
+    {
+     "op": "save_as",
+     "name": "border_lines.xlsx",
+     "format": "xlsx"
+    }
+   ]
+  }
+ ]
+}
