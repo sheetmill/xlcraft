@@ -3798,12 +3798,10 @@ class Sheet:
                 (a value shown relative to a column field with subtotals beside two values,
                 which xlrecalc does not compute),
                 ``pivot.grouped`` (a field grouped by hand, or a calculated field),
-                ``pivot.shape`` (Σ Values twice, before a column field but first of two, on
-                the rows before a
-                row field but between two, beside column fields, report filters or subtotal
-                lines by function there, or beside two column fields in tabular form; a table
-                without values with fields, or elsewhere than the location Insert > PivotTable
-                gives an empty one),
+                ``pivot.shape`` (Σ Values twice; on the rows without row fields, or beside
+                subtotal lines by function; no row fields beside column fields and two or more
+                values; a table without values with fields, or elsewhere than the location
+                Insert > PivotTable gives an empty one),
                 ``pivot.shared_cache`` (a cache shared with another table, which Refresh would
                 redo too), ``pivot.formats`` (formats of the table's own that xlio does not lay
                 out: conditional formats, format records of shapes not captured, a format

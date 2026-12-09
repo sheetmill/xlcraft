@@ -32,13 +32,9 @@ CASES = [
     for suite in SUITES
     for path in sorted((CAPTURES / "files" / suite).glob("*.xlsx"))
 ]
-# xlio's tests/test_pivot_refresh.py _OPTIONS_REFUSED: the values field's places xlio does not
-# lay out yet (pivot.shape)
-LAYOUTS = {
-    "cv_cols_first_inner", "cv_cols_mid_inner", "cv_rows_first_inner",
-    "cv_rows_inner", "v_rows_mid_inner", "v_rows_last_outer", "v_rows_mid_outer",
-    "v_rows_first_inner",
-}  # fmt: skip
+# xlio's tests/test_pivot_refresh.py _OPTIONS_REFUSED: the values field on the rows beside
+# subtotals by function, which xlio does not lay out yet (pivot.shape)
+LAYOUTS = {"v_rows_mid_inner", "v_rows_last_outer", "v_rows_mid_outer", "v_rows_first_inner"}
 # xlio's tests/test_pivot_chain.py _COMPUTE_REFUSES: a value shown relative to a column field with
 # subtotals beside two data fields, which xlrecalc's compute refuses (pivot.function)
 COMPUTED = {

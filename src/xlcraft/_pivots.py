@@ -73,8 +73,6 @@ def check(sheet: str, table: xlio.PivotTable, shared: int, cache: bytes = b"") -
         raise _refuse("pivot.page_fields", sheet, name, "report filters alone")
     if table.page_fields and table.location.columns_per_page > 1:
         raise _refuse("pivot.page_fields", sheet, name, "report filters across columns")
-    if table.page_fields and -2 in table.row_fields:
-        raise _refuse("pivot.shape", sheet, name, "its values on the rows beside report filters")
     if not table.data_fields and (axis or not _dialog(table)):
         # an empty table only at the location Insert > PivotTable gives (capture pivot_shapes)
         raise _refuse("pivot.shape", sheet, name, "no values, outside the dialog's empty table")
@@ -86,21 +84,13 @@ def check(sheet: str, table: xlio.PivotTable, shared: int, cache: bytes = b"") -
     columns = [i for i in table.column_fields if i >= 0]
     if not [i for i in table.row_fields if i >= 0] and columns and len(table.data_fields) > 1:
         raise _refuse("pivot.shape", sheet, name, "no row fields and values beside columns")
-    # the layouts xlio writes (captures pivot_combos, pivot_layouts, pivot_options)
+    # Σ Values anywhere among the row or column fields, once (xlio's captures pivot_combos,
+    # pivot_layouts, pivot_options, pivot_values_first, pivot_values_rows); on the rows, only
+    # beside a row field (and, checked in plan, not beside subtotal lines by function)
     if table.row_fields.count(-2) > 1 or table.column_fields.count(-2) > 1:
         raise _refuse("pivot.shape", sheet, name, "its values field twice")
-    # the values field first of two column fields (xlio's capture pivot_values_first)
-    first = len(table.column_fields) == 2 and table.column_fields[0] == -2
-    if -2 in table.column_fields[:-1] and not first:
-        raise _refuse("pivot.shape", sheet, name, "its values before a column field")
-    if tabular and len(columns) > 1 and len(table.data_fields) > 1:
-        raise _refuse("pivot.shape", sheet, name, "tabular form with values beside two columns")
-    if -2 in table.row_fields:
-        middle = table.row_fields.index(-2) < len(table.row_fields) - 1
-        if middle and (len(table.row_fields) != 3 or table.row_fields[1] != -2 or tabular):
-            raise _refuse("pivot.shape", sheet, name, "its values before a row field")
-        if len(columns) > 1 or (columns and tabular):
-            raise _refuse("pivot.shape", sheet, name, "its values on the rows beside columns")
+    if -2 in table.row_fields and not [i for i in table.row_fields if i >= 0]:
+        raise _refuse("pivot.shape", sheet, name, "its values on the rows without row fields")
     if shared > 1:
         raise _refuse("pivot.shared_cache", sheet, name, "a cache shared with another pivot table")
     for f in table.cache.fields:

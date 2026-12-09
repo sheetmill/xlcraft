@@ -32,9 +32,13 @@ _BASES = {
     "pivot_totals": "*.xlsx", "pivot_fields": "*.xlsx", "pivot_filters": "*.xlsx",
     "pivot_layouts": "*.xlsx", "pivot_page_formats": "*.xlsx", "pivot_values_first": "*.xlsx",
     "pivot_combos": "*.before.xlsx", "pivot_functions": "*.before.xlsx",
+    "pivot_values_rows": "*.xlsx", "pivot_col_formats": "*.xlsx",
 }  # fmt: skip
+# the suites refreshed as they are, no source copied over Data (as pivot_options)
+_AS_THEY_ARE = {"pivot_values_rows", "pivot_col_formats"}
 # the suites whose record step resolves each cell's format too (xlio's capture/pivot_formats.py)
-_FORMATS = {"pivot_shapes", "pivot_layouts", "pivot_page_formats", "pivot_values_first"}
+_FORMATS = {"pivot_shapes", "pivot_layouts", "pivot_page_formats", "pivot_values_first",
+            *_AS_THEY_ARE}  # fmt: skip
 CASES = [
     (suite, path.name.split(".")[0])
     for suite, pattern in _BASES.items()
@@ -71,7 +75,8 @@ def test_pages_shapes_and_groups_refresh_as_excel_s(tmp_path, suite, case, platf
         assert table.cache.source is not None
         ref = str(table.cache.source.ref)
     with xlcraft.open(base, platform=platform, author="user", on_notice="ignore") as book:
-        book["Next"].copy_range(ref, f"Data!{ref.split(':')[0]}")
+        if suite not in _AS_THEY_ARE:
+            book["Next"].copy_range(ref, f"Data!{ref.split(':')[0]}")
         if case in REFUSED:
             with pytest.raises(xlcraft.UnsupportedError) as caught:
                 book["Pivot"].refresh_pivot("PT")
