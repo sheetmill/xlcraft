@@ -7,10 +7,13 @@ a job, Excel for Mac by AppleScript) keep each case's workbook before the refres
 workbook after it (Windows), and both platforms' recordings: the pivot cache definition, its
 records, the pivot table part and each cell of sheet ``Pivot``. Its capture ``pivot_widths``
 records the columns Excel fits refreshing ``pivot_refresh``'s ``basic`` table with a long text
-above it or a narrower source (:data:`WIDTHS_LONG`, :data:`WIDTHS_NARROW`). ``extract`` copies
-them byte for byte from an xlio checkout (its ``tests/files/pivot_refresh``,
-``tests/files/pivot_spill``, ``tests/captures/pivot_*.tsv`` and
-``tests/captures/windows/pivot_*.tsv``) into ``tests/captures/xlio/``. :func:`records` and
+above it or a narrower source (:data:`WIDTHS_LONG`, :data:`WIDTHS_NARROW`); its capture
+``pivot_fit`` the columns Excel fits refreshing that table with longer labels (:data:`FIT_LONG`)
+after one change to its definition (:data:`FIT_CHANGES`: another style, headers off; its tabular
+case is left out), and building it on them (Windows). ``extract`` copies them byte for byte from
+an xlio checkout (its ``tests/files/pivot_refresh``, ``tests/files/pivot_spill``,
+``tests/captures/pivot_*.tsv`` and ``tests/captures/windows/pivot_*.tsv``) into
+``tests/captures/xlio/``. :func:`records` and
 :func:`widths_records` are xlio's record steps (``capture/pivot_refresh.py`` and
 ``capture/pivot_widths.py``, ``records``), so a workbook xlcraft refreshes is read the way
 Excel's were.
@@ -20,6 +23,7 @@ from __future__ import annotations
 
 import argparse
 import io
+import itertools
 import re
 import shutil
 import zipfile
@@ -38,6 +42,43 @@ WIDTHS_NARROW = [
         ("East", 10, 1), ("East", 20, 2), ("West", 30, 3), ("West", 40, 4), ("North", 50, 5),
         ("North", 60, 6), ("East", 70, 7), ("West", 80, 8))],
 ]  # fmt: skip
+
+
+# xlio's capture pivot_fit (capture/pivot_fit.py): pivot_refresh's BASIC_AFTER with longer labels,
+# and each refresh case's change to the table's pivotTableStyleInfo
+FIT_LONG = [
+    ["Region", "Product", "Amount", "Units"],
+    ["Eastern seaboard region", "Apple (Granny Smith)", 11, 1],
+    ["Eastern seaboard region", "Banana", 20, 2],
+    ["Western mountain region", "Apple (Granny Smith)", 30, 3],
+    ["Western mountain region", "Avocado", 40, 4],
+    ["South", "Banana", 50, 5],
+    ["South", "Cherry, sour", 60, 6],
+    ["Eastern seaboard region", "Cherry, sour", 70, 7],
+    ["Western mountain region", "Banana", 80, 8],
+]
+FIT_CHANGES: dict[str, dict[str, str]] = {
+    "long": {},
+    "medium9": {"name": "PivotStyleMedium9"},
+    "dark2": {"name": "PivotStyleDark2"},
+    "light1": {"name": "PivotStyleLight1"},
+    "headers_off": {"showRowHeaders": "0", "showColHeaders": "0"},
+}
+
+
+def fit_base(data: bytes, case: str) -> bytes:
+    """``data``, a package, its pivot table's style info changed as ``pivot_fit``'s ``case``."""
+    out = io.BytesIO()
+    with zipfile.ZipFile(io.BytesIO(data)) as src, zipfile.ZipFile(out, "w") as dst:
+        for info in src.infolist():
+            part = src.read(info)
+            if re.fullmatch(r"xl/pivotTables/pivotTable\d+\.xml", info.filename):
+                for attr, value in FIT_CHANGES[case].items():
+                    pattern = rb"(<pivotTableStyleInfo\b[^>]*?\s" + attr.encode() + rb')="[^"]*"'
+                    part, n = re.subn(pattern, rb'\1="' + value.encode() + b'"', part)
+                    assert n == 1
+            dst.writestr(info, part, compress_type=zipfile.ZIP_DEFLATED)
+    return out.getvalue()
 
 
 def widths_records(data: bytes) -> list[list[str]]:
@@ -63,9 +104,9 @@ def extract(xlio: Path) -> list[Path]:
     """Copy xlio's pivot refresh files and recordings into ``tests/captures/xlio``."""
     made = []
     (TARGET / "windows").mkdir(parents=True, exist_ok=True)
-    for sub in ("", "windows"):
-        source = xlio / "tests" / "captures" / sub / "pivot_widths.tsv"
-        made.append(Path(shutil.copyfile(source, TARGET / sub / "pivot_widths.tsv")))
+    for sub, suite in itertools.product(("", "windows"), ("pivot_widths", "pivot_fit")):
+        source = xlio / "tests" / "captures" / sub / f"{suite}.tsv"
+        made.append(Path(shutil.copyfile(source, TARGET / sub / f"{suite}.tsv")))
     for suite in ("pivot_refresh", "pivot_spill"):
         files = TARGET / "files" / suite
         files.mkdir(parents=True, exist_ok=True)
