@@ -51,10 +51,13 @@ def check(sheet: str, table: xlio.PivotTable, shared: int) -> None:
     if source is None or source.type != "worksheet" or source.ref is None or not source.sheet:
         raise _refuse("pivot.source", sheet, name, "a source that is not a range of the workbook")
     axis = [i for i in (*table.row_fields, *table.column_fields) if i >= 0]
-    if any(not table.fields[i].compact and table.fields[i].outline for i in axis):
-        # compact and tabular are checked end to end (xlio's captures pivot_refresh and
-        # pivot_tabular, pivot_tabular_formats); outline not yet
-        raise _refuse("pivot.layout", sheet, name, "an outline layout")
+    placed = [table.fields[i] for i in axis]
+    tabular = not any(f.compact or f.outline for f in placed) if placed else not table.compact
+    compact = all(f.compact and f.outline for f in placed) and (bool(placed) or table.compact)
+    if not (compact or tabular):
+        # every field compact, or every one tabular, as xlio writes them (its captures
+        # pivot_refresh, pivot_tabular, pivot_layouts); outline or mixed forms not yet
+        raise _refuse("pivot.layout", sheet, name, "an outline or mixed layout")
     # report filters, one item or several chosen (xlio's captures pivot_pages, pivot_shapes)
     if table.page_fields and not table.data_fields:
         raise _refuse("pivot.page_fields", sheet, name, "report filters alone")
@@ -71,8 +74,8 @@ def check(sheet: str, table: xlio.PivotTable, shared: int) -> None:
         if d.function not in pivot.FILE_DATA_FUNCTIONS or d.show_data_as not in pivot.FILE_SHOW_AS:
             raise _refuse("pivot.function", sheet, name, f"a value by {d.function}")
     columns = [i for i in table.column_fields if i >= 0]
-    placed = [table.fields[i] for i in axis]
-    tabular = not any(f.compact or f.outline for f in placed) if placed else not table.compact
+    if not [i for i in table.row_fields if i >= 0] and columns and len(table.data_fields) > 1:
+        raise _refuse("pivot.shape", sheet, name, "no row fields and values beside columns")
     # the layouts xlio writes (captures pivot_combos, pivot_layouts, pivot_options)
     if table.row_fields.count(-2) > 1 or table.column_fields.count(-2) > 1:
         raise _refuse("pivot.shape", sheet, name, "its values field twice")

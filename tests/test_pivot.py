@@ -150,6 +150,12 @@ def _edited(tmp_path: Path, pattern: str, replacement: str) -> Path:
     [
         # outline form, which xlio does not write
         (r'<pivotField axis="axisRow"', '<pivotField axis="axisRow" compact="0"', "pivot.layout"),
+        # mixed forms: the row field compact, the column field tabular
+        (
+            r'<pivotField axis="axisCol"',
+            '<pivotField axis="axisCol" compact="0" outline="0"',
+            "pivot.layout",
+        ),
         # the values field twice on the columns
         (
             r'<field x="1"/></colFields>',
