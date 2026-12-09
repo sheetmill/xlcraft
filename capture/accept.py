@@ -126,7 +126,7 @@ def _cells(path: Path) -> dict[str, tuple[Any, ...]]:
             if f is not None:
                 fmt = (
                     f.number_format_id, f.number_format,
-                    None if f.font is None else (f.font.name, f.font.size, f.font.bold,
+                    None if f.font is None else (f.font.name, f.font.size, bool(f.font.bold),
                                                  f.font.color and f.font.color.rgb),
                     None if f.fill is None else repr(f.fill)[:120],
                     None if f.border is None else tuple(

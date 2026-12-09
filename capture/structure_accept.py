@@ -297,7 +297,8 @@ def records(path: Path, *, selection: bool = True) -> list[str]:
 
 def _format(f: Any) -> str:
     """A cell format by what it shows, not its index (Excel renumbers formats at its save)."""
-    font = None if f.font is None else (f.font.name, f.font.size, f.font.bold)
+    # bold as on or off: a reader may tell an absent flag (None) from an explicit off one
+    font = None if f.font is None else (f.font.name, f.font.size, bool(f.font.bold))
     align = None if f.alignment is None else (f.alignment.horizontal, f.alignment.wrap_text)
     return f"fmt={f.number_format_id},{f.number_format},{font},{repr(f.fill)[:60]},{align}"
 
