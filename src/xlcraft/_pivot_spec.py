@@ -119,8 +119,8 @@ class PivotField:
         repeat_labels: Its item labels repeated on every line.
         blank_line: A blank line after each item.
         form: ``"compact"``, ``"outline"`` or ``"tabular"``; ``None`` for the table's.
-        show_items_with_no_data: Items with no data shown (``pivot.shape`` where one has none:
-            its lines are not written yet).
+        show_items_with_no_data: Items with no data shown, with empty values (groups no record
+            falls in too).
         number_format: Its items' number format, a code or a built-in id: a field of numbers
             or dates only (Excel refuses one on a field holding text: ``pivot.number_format``).
         page_items: A report filter's item shown, or several; ``None`` shows all.

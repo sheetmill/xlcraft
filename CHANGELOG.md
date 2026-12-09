@@ -59,8 +59,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `grand_totals_for_columns` the row at the bottom. The file format names them the other way round.
 - A percentage Show Values As form takes `0.00%` where no number format is given, each of the nine
   (capture `pivot_show_as_formats`).
-- A refresh of a pivot table showing items with no data is refused (`pivot.shape`) when an item
-  has none: its lines were left out.
+- Items with no data shown ("Show items with no data") in a build and a refresh, each with its
+  line and empty values, as Excel shows them; a refresh left them out (xlrecalc's capture
+  `pivot_show_all`).
+- A refresh applies a table's label, value, Top 10 and date filters, as Excel's does (xlrecalc's
+  capture `pivot_filter`, both platforms); it ignored them, and wrote every item. `pivot.filter`
+  where no capture settles Excel's result, and for Show Details on a filtered table.
+- A refresh keeps the place of an item that is a date with a time; it took some for new items.
+- Fields grouped by ranges or months can be sorted descending, in a build and a refresh.
 - Pivot tables' columns are fitted by what Excel counts (capture `pivot_label_widths`, both
   platforms, eight Normal fonts), in a build and a refresh: the room beside labels by their depth,
   bold outer labels, each header's button (twice its room under merged labels), and in outline and

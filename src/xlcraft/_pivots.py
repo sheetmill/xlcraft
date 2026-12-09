@@ -11,6 +11,7 @@ from __future__ import annotations
 import dataclasses
 import datetime as dt
 import re
+import xml.etree.ElementTree as ET
 from collections.abc import Collection, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
@@ -114,7 +115,9 @@ def _value(value: Any, code: str, date1904: bool) -> Any:
         return value
     if isinstance(value, float) and xlformat.NumberFormat.parse(code).is_date:
         base = dt.datetime(1904, 1, 1) if date1904 else dt.datetime(1899, 12, 30)
-        return base + dt.timedelta(days=value)
+        # to the millisecond: a serial's last digits are noise (15:30 is 46365.64583333334), and an
+        # item a microsecond off its cache's would be another
+        return base + dt.timedelta(milliseconds=round(value * 86_400_000))
     return value
 
 
@@ -242,8 +245,6 @@ def grouped_fields(
     for f in (f for given in out.values() for f in given if f.name in groups):
         if groups[f.name].by == "discrete":
             continue
-        if f.sort == "descending":
-            raise _ungrouped(f"{f.name!r}, grouped, in descending order is not written yet")
         if f.number_format is not None:
             raise _ungrouped(f"a number format on {f.name!r}, grouped, is not captured")
     return out, groups
@@ -318,28 +319,6 @@ def _build_groups(
     return out
 
 
-def _no_data(
-    result: pivot.PivotResult, axes: Sequence[tuple[Sequence[str | None], Sequence[pivot.Line]]],
-    shown: Collection[str],
-) -> str | None:  # fmt: skip
-    """A field of ``shown`` ("Show items with no data") with an item that has none, or ``None``.
-
-    Its line is one Excel shows and ``compute`` does not give. ``axes``: each axis's fields
-    (``None`` for Σ Values) and lines.
-    """
-    for fields, lines in axes:
-        for k, name in enumerate(fields):
-            if name is None or name not in shown:
-                continue
-            made = {line.members[: k + 1] for line in lines
-                    if line.kind == "item" and len(line.members) > k}  # fmt: skip
-            over = {m[:k] for m in made}
-            every = sum(not it.hidden for it in result.items[name])
-            if len(made) != len(over) * every:
-                return name
-    return None
-
-
 def _named(it: pivot.Item, keys: Collection[Any]) -> bool:
     """Whether ``keys`` (identities) name an item, by its value or the name it shows."""
     return pivot.identity(it.value) in keys or (
@@ -386,7 +365,6 @@ def build(
     place: Mapping[str, Any] | None = None,
     calculated_fields: Mapping[str, str] | None = None,
     groups: Mapping[str, Group] | None = None,
-    no_data: Collection[str] = (),
     date1904: bool,
     author: str,
     now: dt.datetime | None,
@@ -399,7 +377,7 @@ def build(
     filtered out, by value; ``chosen``: each report filter's items shown (one or several), by
     value; both found among the build's items, then computed again with them. ``groups``: each
     field holding groups (:func:`grouped_fields`), made over the build's items as Excel groups a
-    table just built. ``no_data``: the fields showing items with no data.
+    table just built.
     """
     groups = dict(groups or {})
     names = [str(h) for h in source_values[0]]
@@ -467,17 +445,6 @@ def build(
         raise UnsupportedError(
             "pivot.grouped" if groups else "pivot.function", f"{exc}: nothing was changed"
         ) from exc
-    axes: dict[str, list[str | None]] = {"rows": [*rows], "columns": [*columns]}
-    if len(values) > 1:  # Σ Values among them
-        along = axes[(place or {}).get("values_axis", "columns")]
-        position = (place or {}).get("values_position")
-        along.insert(len(along) if position is None else position, None)
-    empty = _no_data(
-        result, ((axes["rows"], result.row_lines), (axes["columns"], result.column_lines)), no_data
-    )
-    if empty is not None:
-        raise UnsupportedError("pivot.shape", f"items of {empty!r} with no data, shown, are not "
-                               "written yet: nothing was changed")  # fmt: skip
     return xlio.edit.PivotRefresh(
         source={n: [_cache(v) for v in column] for n, column in source.items()},
         items={
@@ -574,6 +541,7 @@ def field_spec(
     return pivot.Field(
         subtotals=_subtotals(f.subtotals), subtotal_top=(f.subtotals_at or subtotals_at) == "top",
         form=f.form or form, sort=sort, sort_by=sort_by,  # type: ignore[arg-type]
+        show_items_with_no_data=f.show_items_with_no_data,
     )  # fmt: skip
 
 
@@ -694,6 +662,10 @@ def plan(
         for i in (*axis, *bases)
     }
     sorts = _sorts(part, names)
+    try:
+        filters = _filters(part, names, {names[i] for i in axis}, table.cache, date1904)
+    except ValueError as exc:
+        raise _refuse("pivot.filter", sheet, table.name, str(exc)) from exc
     place: dict[str, Any] = {}  # where Σ Values is: None for last, as xlio's chain gives it
     for on, along in (("rows", table.row_fields), ("columns", table.column_fields)):
         if -2 in along:
@@ -701,26 +673,15 @@ def plan(
             place = {"values_axis": on, "values_position": None if at == len(along) - 1 else at}
     try:
         result = _compute(
-            table, source, names, items, axis, bases, sorts, place, date1904, platform
+            table, source, names, items, axis, bases, sorts, place, date1904, platform, filters, now
         )
     except xlrecalc.UnsupportedError as exc:  # a value xlrecalc does not compute (pivot_options)
-        raise _refuse("pivot.function", sheet, table.name, str(exc)) from exc
+        code = "pivot.filter" if filters else "pivot.function"
+        raise _refuse(code, sheet, table.name, str(exc)) from exc
     if -2 in table.row_fields and any(line.function for line in result.row_lines):
         # subtotal lines by function beside the values on the rows: not laid out by xlio yet
         raise _refuse("pivot.shape", sheet, table.name, "its values on the rows beside subtotals "
                       "by function")  # fmt: skip
-    empty = _no_data(
-        result,
-        tuple(
-            ([names[i] if i >= 0 else None for i in along], lines)
-            for along, lines in (
-                (table.row_fields, result.row_lines), (table.column_fields, result.column_lines)
-            )
-        ),
-        {names[i] for i in axis if table.fields[i].show_all},
-    )  # fmt: skip
-    if empty is not None:
-        raise _refuse("pivot.shape", sheet, table.name, f"items of {empty!r} with no data, shown")
     refresh = xlio.edit.PivotRefresh(
         source={n: [_cache(v) for v in column] for n, column in source.items()},
         items={
@@ -787,6 +748,9 @@ def _rebuilt(
     if any(f.group is not None or f.formula is not None for f in table.cache.fields):
         raise _refuse("pivot.source", sheet, name, "grouped or calculated fields over a source "
                       "whose headers changed")  # fmt: skip
+    if _FILTERS.search(part):
+        raise _refuse("pivot.source", sheet, name, "field filters over a source whose headers "
+                      "changed")  # fmt: skip
     if _sorts(part, names) or re.search(rb"<(?:\w+:)?calculatedItems\b", part):
         raise _refuse("pivot.source", sheet, name, "sorts by value or calculated items over a "
                       "source whose headers changed")  # fmt: skip
@@ -813,10 +777,17 @@ def _compute(
     table: xlio.PivotTable, source: Mapping[str, Sequence[Any]], names: Sequence[str],
     items: Mapping[str, Sequence[pivot.Item]], axis: Sequence[int], bases: Sequence[int],
     sorts: Mapping[str, tuple[int, dict[str, int]]], place: Mapping[str, Any], date1904: bool,
-    platform: object,
+    platform: object, filters: Mapping[str, list[pivot.Filter]], now: dt.datetime | None,
 ) -> pivot.PivotResult:  # fmt: skip
     """``compute`` over the source, the table's settings mapped by xlrecalc's ``FILE_*``."""
     cache = table.cache
+    fields = {
+        names[i]: _field(table.fields[i], sorts.get(names[i]), _grouping(cache, i)) for i in axis
+    }
+    for name, given in filters.items():
+        fields[name] = dataclasses.replace(fields.get(name, pivot.Field()), filters=tuple(given))
+    # value filters apply in the order of the fields, the file's order of filters
+    fields = {n: fields[n] for n in (*filters, *(n for n in fields if n not in filters))}
     return pivot.compute(
         source,
         rows=[names[i] for i in table.row_fields if i >= 0],
@@ -828,10 +799,8 @@ def _compute(
         },
         date1904=date1904,
         platform=platform,  # type: ignore[arg-type]
-        fields={
-            names[i]: _field(table.fields[i], sorts.get(names[i]), _grouping(cache, i))
-            for i in axis
-        },
+        fields=fields,
+        now=now,
         pages={names[p.field]: p.item for p in table.page_fields},
         calculated_fields={f.name: f.formula for f in cache.fields if f.formula is not None},
         # the file's names, the other way round from Excel's (capture pivot_grand_totals)
@@ -941,7 +910,7 @@ def _field(
     return pivot.Field(
         subtotals=subtotals, subtotal_top=pf.subtotal_top, form=form, sort=pf.sort_type,
         sort_by=sort[0] if sort else None, sort_at=(sort[1] or None) if sort else None,
-        grouping=grouping,
+        grouping=grouping, show_items_with_no_data=bool(pf.show_all),
     )  # fmt: skip
 
 
@@ -956,6 +925,66 @@ def _data_field(names: Sequence[str], d: xlio.DataField) -> pivot.DataField:
         item = {_PREVIOUS: "previous", _NEXT: "next"}.get(d.base_item, d.base_item)
     base = names[d.base_field] if shown != "no_calculation" and d.base_field >= 0 else None
     return pivot.DataField(names[d.field], pivot.FILE_DATA_FUNCTIONS[d.function], shown, base, item)
+
+
+_FILTERS = re.compile(rb"<(?:\w+:)?filters\b.*?</(?:\w+:)?filters>", re.S)
+_TOP = {"count", "percent", "sum"}  # the Top 10 filters, as the file names them
+
+
+def _filters(
+    part: bytes, names: Sequence[str], axes: Collection[str], cache: xlio.PivotCache,
+    date1904: bool,
+) -> dict[str, list[pivot.Filter]]:  # fmt: skip
+    """Each field's label, value and date filters, in the file's order (capture ``pivot_filter``).
+
+    Read from the table's part: xlio's reader leaves out the data field a value filter tests
+    (``iMeasureFld``). A ``dateBetween`` on a field on no axis, and no base of a grouping, is left
+    out: only a timeline's applies there.
+
+    Raises:
+        ValueError: A filter of a type xlrecalc does not name, or without its values.
+    """
+    block = _FILTERS.search(part)
+    if block is None:
+        return {}
+    bases = {names[f.group.base] for f in cache.fields if f.group and f.group.base is not None}
+    epoch = dt.datetime(1904, 1, 1) if date1904 else dt.datetime(1899, 12, 30)
+    # the prefixes its extensions use are declared on the part's root: the elements alone
+    text = re.sub(rb"<(?:\w+:)?extLst\b.*?</(?:\w+:)?extLst>", b"", block[0], flags=re.S)
+    root = ET.fromstring(re.sub(rb"(</?)\w+:", rb"\1", text))
+    out: dict[str, list[pivot.Filter]] = {}
+    for element in root.iter("filter"):
+        kind_of = element.get("type", "")
+        name = names[int(element.get("fld", "-1"))] if kind_of else ""
+        kind: Any = pivot.FILE_FILTER_KINDS.get(kind_of)
+        if kind is None:
+            raise ValueError(f"a filter of type {kind_of!r}")
+        if kind == "date_between" and name not in axes and name not in bases:
+            continue
+        given: list[Any] = [
+            v for a in ("stringValue1", "stringValue2") if (v := element.get(a)) is not None
+        ]
+        compared = [str(c.get("val")) for c in element.iter("customFilter")]
+        if kind_of in _TOP:
+            top = element.find(".//top10")
+            if top is None:
+                raise ValueError("a Top 10 filter without its count")
+            given = [float(top.get("val", "nan"))]
+            if top.get("top") in ("0", "false"):
+                kind = kind.replace("_top_", "_bottom_")
+        elif kind.startswith("value_"):
+            given = [float(v) for v in given or compared]
+        elif kind.startswith("date_"):
+            given = [epoch + dt.timedelta(days=int(float(v))) for v in compared]
+        elif not given:
+            raise ValueError("a label filter without its text")
+        measure = element.get("iMeasureFld")
+        out.setdefault(name, []).append(pivot.Filter(
+            kind, given[0] if given else None,
+            given[1] if len(given) > 1 and "between" in kind else None,
+            int(measure) if measure is not None else None,
+        ))  # fmt: skip
+    return out
 
 
 _SCOPE = re.compile(rb"<autoSortScope>.*?</autoSortScope>", re.S)
@@ -1100,3 +1129,8 @@ def fit_of(table: xlio.PivotTable, merged: bool) -> Fit:
                 if line.type == "data" and depth < len(columns) - 1 and columns[depth] >= 0:
                     rooms[top + 1 + depth, beside + k] = (0, False)
     return Fit(first, buttons, rooms, bold, header)
+
+
+def filtered(part: bytes) -> bool:
+    """Whether a table's part holds field filters (label, value or date)."""
+    return _FILTERS.search(part) is not None

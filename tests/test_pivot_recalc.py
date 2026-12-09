@@ -1,6 +1,6 @@
-"""Pivot tables with calculated fields and with items grouped by hand, refreshed through xlcraft
-against Excel's refreshes (xlrecalc's captures ``pivot_calc`` and ``pivot_discrete``, both
-platforms).
+"""Pivot tables with calculated fields, items grouped by hand, items with no data shown and field
+filters, refreshed through xlcraft against Excel's refreshes (xlrecalc's captures ``pivot_calc``,
+``pivot_discrete``, ``pivot_show_all`` and ``pivot_filter``, both platforms).
 
 Each case's workbook (``tests/captures/xlrecalc/files/<suite>/``: a table Excel built with
 calculated fields written into it, or a copy Excel grouped by hand, changed in file form with the
@@ -12,6 +12,7 @@ xlio writing what it gives. Every cell of sheet ``Pivot`` is compared with Excel
 
 from __future__ import annotations
 
+import datetime as dt
 import shutil
 from pathlib import Path
 
@@ -23,12 +24,25 @@ import xlcraft
 CAPTURES = Path(__file__).parent / "captures" / "xlrecalc"
 CASES = [
     (suite, path.stem)
-    for suite in ("pivot_calc", "pivot_discrete")
+    for suite in ("pivot_calc", "pivot_discrete", "pivot_show_all", "pivot_filter")
     for path in sorted((CAPTURES / "files" / suite).glob("*.xlsx"))
 ]
 # a column added to the source, a header renamed: Excel rebuilds the cache's fields, which xlio's
 # writer does not (pivot.source)
-REFUSED = {"h_addcol": "pivot.source", "h_rename": "pivot.source"}
+REFUSED = {
+    "h_addcol": "pivot.source",
+    "h_rename": "pivot.source",
+    # filters no capture settles (xlrecalc's test_pivot_filter.py, REFUSED)
+    "neg2_toppct50": "pivot.filter",
+    "r_label_new": "pivot.filter",
+    "r_hidden_new": "pivot.filter",
+}
+# the Mac's order of symbols in a label comparison is not known
+MAC_REFUSED = {"sym_gt_hash", "sym_lt_under", "sym_gt_plus", "sym_lt_dash"}
+# Excel opens none of these: a Top 10 sum below 0
+UNOPENED = {"neg_botsum_m30", "neg_botsum_m100", "neg_topsum_m10"}
+# the day the recordings' relative dates count from
+DAY = dt.datetime(2026, 12, 9, 12)
 
 
 def _recorded(platform: str, suite: str, case: str) -> list[str]:
@@ -46,15 +60,18 @@ def _recorded(platform: str, suite: str, case: str) -> list[str]:
 def test_calculated_fields_and_groups_by_hand_refresh_as_excel_s(tmp_path, suite, case, platform):
     base = tmp_path / "base.xlsx"
     shutil.copyfile(CAPTURES / "files" / suite / f"{case}.xlsx", base)
-    recorded = case.removeprefix("g_")
-    with xlcraft.open(base, platform=platform, author="user", on_notice="ignore") as book:
-        if case.startswith("g_"):  # a grouped copy: the changed records copied over Data
+    copied = suite == "pivot_discrete" and case.startswith("g_")
+    recorded = case.removeprefix("g_") if copied else case
+    if case in UNOPENED:
+        pytest.skip("Excel does not open it")
+    with xlcraft.open(base, platform=platform, author="user", on_notice="ignore", now=DAY) as book:
+        if copied:  # a grouped copy: the changed records copied over Data
             assert recorded in GROUPED
             book["Next"].copy_range("A1:D13", "Data!A1")
-        if case in REFUSED:
+        if case in REFUSED or (case in MAC_REFUSED and platform == "mac"):
             with pytest.raises(xlcraft.UnsupportedError) as caught:
                 book["Pivot"].refresh_pivot("PT")
-            assert caught.value.code == REFUSED[case]
+            assert caught.value.code == REFUSED.get(case, "pivot.filter")
             return
         book["Pivot"].refresh_pivot("PT")
         book.save(tmp_path / "out.xlsx", recalculate="off")

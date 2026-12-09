@@ -3688,8 +3688,7 @@ class Sheet:
                 the dates or numbers it takes, a grouped field sorted descending or given a
                 number format, a field it adds whose name the source holds);
                 ``pivot.layout``: outline form with column fields; ``pivot.function``: a value
-                xlrecalc does not compute; ``pivot.shape``: "Show
-                items with no data" on a field with an item that has none. Nothing is changed.
+                xlrecalc does not compute. Nothing is changed.
         """
         self._guard("sheet")
         specs = {
@@ -3754,7 +3753,6 @@ class Sheet:
             grand_totals_for_columns=grand_totals_for_columns,
             place={"values_axis": values_axis, "values_position": values_position},
             calculated_fields=calculated_fields, groups=groups,
-            no_data=[f.name for f in placed if f.show_items_with_no_data],
             date1904=self._workbook.date1904, author=self._workbook._author,
             now=self._workbook._now, platform=_platform_name(self._workbook.platform),
         )  # fmt: skip
@@ -3977,6 +3975,7 @@ class Sheet:
             ValueError: ``cell`` is not one of a pivot table's value or total cells.
             RefusedError: ``pivot.drill_disabled``: the table's Enable show details is off
                 (``enableDrill="0"``); Excel refuses too.
+            UnsupportedError: ``pivot.filter``: the table has label, value or date filters.
         """
         from xlcraft import _drill
 
@@ -4025,6 +4024,12 @@ class Sheet:
             raise RefusedError(
                 "pivot.drill_disabled",
                 f"pivot table {table.name!r} has Enable show details turned off",
+                sheet=self._name, cells=(cell,),
+            )  # fmt: skip
+        if _pivots.filtered(self._read_part(data, table.part)):
+            raise UnsupportedError(
+                "pivot.filter", f"pivot table {table.name!r} has field filters, whose records "
+                "Show Details does not sort out yet: nothing was changed",
                 sheet=self._name, cells=(cell,),
             )  # fmt: skip
         return _drill.details(table, row, column, self._workbook.platform)

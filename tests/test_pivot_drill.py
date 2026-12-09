@@ -110,3 +110,13 @@ def test_a_cell_that_is_no_value_or_total_is_refused(tmp_path, cell):
         with pytest.raises(ValueError, match="not"):
             book["Pivot"].show_details(cell)
         assert [s.name for s in book.sheets] == ["Data", "Next", "Pivot"]
+
+
+def test_details_of_a_filtered_table_are_refused():
+    """The records a label, value or date filter leaves out are not told apart yet."""
+    path = CAPTURES / "xlrecalc" / "files" / "pivot_filter" / "l_begins.xlsx"
+    with xlcraft.open(path) as book:
+        with pytest.raises(xlcraft.UnsupportedError) as caught:
+            book["Pivot"].show_details("B4")
+        assert caught.value.code == "pivot.filter"
+        assert [s.name for s in book.sheets] == ["Data", "Pivot"]

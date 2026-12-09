@@ -207,10 +207,8 @@ def test_groups_that_say_nothing_are_errors(tmp_path, field, group, why):
     ("field", "code"),
     [
         (PivotField("Item", group=PivotGroup("months")), "pivot.grouped"),  # texts by periods
-        (PivotField("Num", group=PivotGroup("range", step=10), sort="descending"), "pivot.grouped"),
+        (PivotField("Num", group=PivotGroup("range", step=10), sort="ascending"), "pivot.grouped"),
         (PivotField("Date", group=_YM, number_format="0.00"), "pivot.grouped"),
-        # items without data shown: groups no record falls in
-        (PivotField("Date", group=_YM, show_items_with_no_data=True), "pivot.shape"),
     ],
 )
 def test_groupings_not_written_yet_are_refused(tmp_path, field, code):
@@ -219,24 +217,30 @@ def test_groupings_not_written_yet_are_refused(tmp_path, field, code):
     assert caught.value.code == code
 
 
-def test_a_refresh_showing_items_with_no_data_is_refused(tmp_path):
-    """Excel shows a line for each such item; a refresh without them would lose the lines."""
-    import zipfile
+def _labels(tmp_path: Path, **given: Any) -> list[Any]:
+    path = tmp_path / "base.xlsx"
+    base(path)
+    with xlcraft.open(path, platform="windows") as book:
+        book["Pivot"].add_pivot_table(SOURCE, "A3", values=[("Amount", "sum")], name="PT", **given)
+        built = [r[0] for r in book["Pivot"].values("A4:A40") if r[0] is not None]
+        book["Pivot"].refresh_pivot("PT")
+        assert [r[0] for r in book["Pivot"].values("A4:A40") if r[0] is not None] == built
+    return built
 
-    _built(tmp_path, "windows", rows=["Region", "Item"])
-    with (
-        zipfile.ZipFile(tmp_path / "out.xlsx") as z,
-        zipfile.ZipFile(tmp_path / "shown.xlsx", "w") as made,
-    ):
-        for info in z.infolist():
-            body = z.read(info)
-            if info.filename.startswith("xl/pivotTables/pivotTable"):
-                body = body.replace(b'axis="axisRow" showAll="0"', b'axis="axisRow"')
-            made.writestr(info, body)
-    with xlcraft.open(tmp_path / "shown.xlsx", platform="windows") as book:
-        with pytest.raises(xlcraft.UnsupportedError) as caught:
-            book["Pivot"].refresh_pivot("PT")
-        assert caught.value.code == "pivot.shape"
+
+def test_items_with_no_data_shown_in_a_build_and_a_refresh(tmp_path):
+    """Every item under each outer one, and the groups no record falls in."""
+    item = PivotField("Item", show_items_with_no_data=True)
+    labels = _labels(tmp_path, rows=["Region", item])
+    assert len(labels) == 2 + 2 * 8 + 1  # seven texts and "(blank)" under each region
+    assert labels.count("(blank)") == 2
+    months = PivotField("Date", group=PivotGroup("months"), show_items_with_no_data=True)
+    assert _labels(tmp_path, rows=[months])[9] == "Sep"  # no record's month
+
+
+def test_a_grouped_field_sorted_descending(tmp_path):
+    months = PivotField("Date", group=PivotGroup("months"), sort="descending")
+    assert _labels(tmp_path, rows=[months])[:3] == ["Dec", "Nov", "Aug"]
 
 
 def test_values_on_the_rows_beside_items_shown_without_data(tmp_path):
