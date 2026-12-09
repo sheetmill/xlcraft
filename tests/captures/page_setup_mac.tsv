@@ -1,11 +1,10 @@
-# capture/page_setup.py mac; Excel for Mac 16.115 (16.115.26110837), AppleScript's page setup object; 3 steps failed
-failed	'set orientation of page setup object of worksheet "om_landscape" of active workbook to lan': 1 33:132: execution error: Microsoft Excel got an error: Can’t set orientation of page setup object of worksheet "om_landscape" of active workbook to landscape. (
-failed	'set paper size of page setup object of worksheet "om_a4" of active workbook to paper a4': 1 39:49: syntax error: A property can’t go after this identifier. (-2740)
-failed	'set fit to pages tall of page setup object of worksheet "om_fit_wide" of active workbook t': 1 33:133: execution error: Microsoft Excel got an error: Can’t set fit to pages tall of page setup object of worksheet "om_fit_wide" of active workbook to false. 
+# capture/page_setup.py mac; Excel for Mac 16.115 (16.115.26110837), AppleScript's page setup object; 0 steps failed, 2 skipped
+skipped	om_a4: paper_size = 9, no form in the dictionary
+skipped	om_fit_wide: fit_to_pages_tall = False, no form in the dictionary
 om_landscape	sheetPr	-
 om_landscape	printOptions	-
 om_landscape	pageMargins	<pageMargins left="0.7" right="0.7" top="0.75" bottom="0.75" header="0.3" footer="0.3"/>
-om_landscape	pageSetup	-
+om_landscape	pageSetup	<pageSetup orientation="landscape" horizontalDpi="0" verticalDpi="0"/>
 om_landscape	headerFooter	-
 om_landscape	name	-
 om_landscape	relationships	-
@@ -23,7 +22,7 @@ om_zoom	pageSetup	<pageSetup scale="75" orientation="portrait" horizontalDpi="0"
 om_zoom	headerFooter	-
 om_zoom	name	-
 om_zoom	relationships	-
-om_fit_wide	sheetPr	-
+om_fit_wide	sheetPr	<sheetPr><pageSetUpPr fitToPage="1"/>
 om_fit_wide	printOptions	-
 om_fit_wide	pageMargins	<pageMargins left="0.7" right="0.7" top="0.75" bottom="0.75" header="0.3" footer="0.3"/>
 om_fit_wide	pageSetup	<pageSetup orientation="portrait" horizontalDpi="0" verticalDpi="0"/>
@@ -79,3 +78,10 @@ om_bw_draft_order	pageSetup	<pageSetup pageOrder="overThenDown" orientation="por
 om_bw_draft_order	headerFooter	-
 om_bw_draft_order	name	-
 om_bw_draft_order	relationships	-
+mac_fit_2x3	sheetPr	<sheetPr><pageSetUpPr fitToPage="1"/>
+mac_fit_2x3	printOptions	-
+mac_fit_2x3	pageMargins	<pageMargins left="0.7" right="0.7" top="0.75" bottom="0.75" header="0.3" footer="0.3"/>
+mac_fit_2x3	pageSetup	<pageSetup fitToWidth="2" fitToHeight="3" orientation="portrait" horizontalDpi="0" verticalDpi="0"/>
+mac_fit_2x3	headerFooter	-
+mac_fit_2x3	name	-
+mac_fit_2x3	relationships	-
