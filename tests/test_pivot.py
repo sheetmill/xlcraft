@@ -193,8 +193,8 @@ def test_a_source_in_another_workbook_is_refused(tmp_path: Path) -> None:
         assert raised.value.code == "pivot.source"
 
 
-def test_a_cache_shared_by_two_tables_is_refused(tmp_path: Path) -> None:
-    """A second table on the same cache: Refresh would redo both (``pivot.shared_cache``)."""
+def test_tables_sharing_a_cache_are_refreshed_together(tmp_path: Path) -> None:
+    """Refreshing one table refreshes the other on its cache, as Excel refreshes a cache."""
     out = tmp_path / "shared.xlsx"
     kind = b"application/vnd.openxmlformats-officedocument.spreadsheetml.pivotTable+xml"
     override = b'<Override PartName="/xl/pivotTables/pivotTable2.xml" ContentType="' + kind
@@ -213,12 +213,11 @@ def test_a_cache_shared_by_two_tables_is_refused(tmp_path: Path) -> None:
                 dst.writestr(twin, copy.replace(b'ref="A3:E8"', b'ref="J3:N8"'))
             dst.writestr(info, body)
     with xlcraft.open(out) as book:
-        for name in ("PT", "PT2"):
-            with pytest.raises(xlcraft.UnsupportedError) as raised:
-                book["Pivot"].refresh_pivot(name)
-            assert raised.value.code == "pivot.shared_cache"
-        with pytest.raises(xlcraft.UnsupportedError):
-            book.refresh_pivots()
+        book["Data"].set("C2", 1000)
+        assert book["Pivot"].refresh_pivot("PT2").startswith("J3")
+        one, two = (book["Pivot"].values(r) for r in ("B5:E8", "K5:N8"))
+        assert one == two
+        assert 1000.0 in one[0]
 
 
 def test_refusals_by_name_and_protection() -> None:
@@ -315,27 +314,3 @@ def test_formats_xlio_does_not_lay_out_are_refused_before_any_change(
     assert _normal(records((tmp_path / "out.xlsx").read_bytes())) == _normal(
         records(base.read_bytes())
     )
-
-
-@pytest.mark.parametrize(("kind", "tab"), [("slicer", "3"), ("timeline", "3"), ("slicer", "1")])
-def test_a_table_a_slicer_or_timeline_drives_is_refused(tmp_path: Path, kind: str, tab: str):
-    """Its filter is the slicer's or timeline's (``pivot.slicer``); a cache naming the table on
-    another sheet (``tabId`` 1, Data) leaves it alone."""
-    out = tmp_path / "driven.xlsx"
-    folder = "slicerCaches" if kind == "slicer" else "timelineCaches"
-    part = (b'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<cache '
-            b'xmlns="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main" name="C">'
-            b'<pivotTables><pivotTable tabId="' + tab.encode() + b'" name="PT"/></pivotTables>'
-            b"</cache>")  # fmt: skip
-    with zipfile.ZipFile(REFRESH / "basic.before.xlsx") as src, zipfile.ZipFile(out, "w") as dst:
-        for info in src.infolist():
-            dst.writestr(info, src.read(info))
-        dst.writestr(f"xl/{folder}/{kind}Cache1.xml", part)
-    with xlcraft.open(out) as book:
-        if tab != "3":
-            book["Pivot"].refresh_pivot("PT")
-            return
-        with pytest.raises(xlcraft.UnsupportedError) as raised:
-            book["Pivot"].refresh_pivot("PT")
-        assert raised.value.code == "pivot.slicer"
-        assert kind in str(raised.value)

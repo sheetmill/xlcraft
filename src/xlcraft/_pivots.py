@@ -39,6 +39,8 @@ class Refresh:
     unverified: tuple[str, ...]
     autofit: bool = False  # "Autofit column widths on update" (useAutoFormatting)
     formats: bool = False  # formats or conditional formats of the table's own
+    # what else of the table xlio may refuse by its details, and the code that says so
+    beyond: str | None = None
 
 
 def _refuse(code: str, sheet: str, table: str, what: str) -> UnsupportedError:
@@ -50,7 +52,7 @@ def _refuse(code: str, sheet: str, table: str, what: str) -> UnsupportedError:
 _EXTERNAL = re.compile(rb"<(?:\w+:)?worksheetSource\b[^>]*\s[\w.-]+:id=")
 
 
-def check(sheet: str, table: xlio.PivotTable, shared: int, cache: bytes = b"") -> None:
+def check(sheet: str, table: xlio.PivotTable, cache: bytes = b"") -> None:
     """Refuse a pivot table outside the refresh xlio writes, by kind (``pivot.*``).
 
     ``cache``: the cache definition's part, whose source names another workbook by a
@@ -94,8 +96,6 @@ def check(sheet: str, table: xlio.PivotTable, shared: int, cache: bytes = b"") -
         raise _refuse("pivot.shape", sheet, name, "its values field twice")
     if -2 in table.row_fields and not [i for i in table.row_fields if i >= 0]:
         raise _refuse("pivot.shape", sheet, name, "its values on the rows without row fields")
-    if shared > 1:
-        raise _refuse("pivot.shared_cache", sheet, name, "a cache shared with another pivot table")
 
 
 def _dialog(table: xlio.PivotTable) -> bool:
@@ -607,13 +607,17 @@ def plan(
     custom_formats: Mapping[int, str] | None = None,
     platform: object = None,
     part: bytes = b"",
+    slicers: Sequence[xlio.SlicerCache] = (),
+    timelines: Sequence[xlio.TimelineCache] = (),
 ) -> Refresh:
     """The refresh of ``table`` over its source's values now (header row first).
 
     ``codes`` gives each source cell its number format's code and id, by (row, column) offset
     from the source's top-left; ``custom_formats`` the workbook's number format codes by id;
     ``part`` the table's part, whose fields' ``autoSortScope`` say which data field (and which
-    items of the other axis) sort them by value.
+    items of the other axis) sort them by value; ``slicers`` and ``timelines`` the caches that
+    filter the table, whose choices count, not the table's copies of them (xlio's captures
+    ``pivot_slicers`` and ``pivot_slicer_states``).
     Each axis field's layout (compact or tabular), subtotals and their place are the table's
     (xlio's captures ``pivot_tabular`` and ``pivot_tabular_formats``).
     """
@@ -630,6 +634,9 @@ def plan(
         # Excel rebuilds the cache's fields (xlio's capture pivot_source_change): each matched
         # by name whatever the case, a field no column names leaving the table, a new column a
         # field on no axis; computed over the fields so rebuilt
+        if slicers or timelines:
+            raise _refuse("pivot.source", sheet, table.name, "slicers or timelines over a source "
+                          "whose headers changed")  # fmt: skip
         table, names = _rebuilt(sheet, table, stored, now_names, part)
         stored = now_names
     source: dict[str, list[Any]] = {n: [] for n in stored}
@@ -645,16 +652,29 @@ def plan(
                       f"field of dates {gone!r}")  # fmt: skip
     pages = [p.field for p in table.page_fields]
     axis = [i for i in (*table.row_fields, *table.column_fields, *pages) if i >= 0]
-    # a source field grouped but placed nowhere: compute groups it all the same (pivot_group)
+    chosen = _chosen(table, slicers, source)
+    # a source field grouped but placed nowhere: compute groups it all the same (pivot_group); one
+    # a slicer or timeline filters counts on no axis too
     bases = [
         k
         for k, f in enumerate(table.cache.fields)
-        if f.database_field and f.group is not None and k not in axis
+        if k not in axis
+        and (
+            (f.database_field and f.group is not None)
+            or f.name in chosen
+            or any(f.name == t.source_name for t in timelines)
+        )
     ]
+    paged = {p.field for p in table.page_fields if p.item is not None}  # one item: Excel's choice
     items = {
         names[i]: [
             pivot.Item(
-                _engine(x.value), x.missing, x.index or 0, x.hidden, x.show_details, x.caption
+                _engine(x.value),
+                x.missing,
+                x.index or 0,
+                x.hidden if names[i] not in chosen or i in paged else x.index in chosen[names[i]],
+                x.show_details,
+                x.caption,
             )
             for x in table.fields[i].items
             if x.type == "data"
@@ -666,6 +686,14 @@ def plan(
         filters = _filters(part, names, {names[i] for i in axis}, table.cache, date1904)
     except ValueError as exc:
         raise _refuse("pivot.filter", sheet, table.name, str(exc)) from exc
+    for t in timelines:  # its selection is the filter
+        rest = [f for f in filters.pop(t.source_name, []) if f.kind != "date_between"]
+        if t.selection is not None:
+            rest.append(pivot.Filter("date_between", *t.selection))
+        if rest:
+            filters[t.source_name] = rest
+    calculated = "pivot.calculated" if table.calculated_items else None
+    beyond = calculated or ("pivot.slicer" if slicers or timelines else None)
     place: dict[str, Any] = {}  # where Σ Values is: None for last, as xlio's chain gives it
     for on, along in (("rows", table.row_fields), ("columns", table.column_fields)):
         if -2 in along:
@@ -676,7 +704,7 @@ def plan(
             table, source, names, items, axis, bases, sorts, place, date1904, platform, filters, now
         )
     except xlrecalc.UnsupportedError as exc:  # a value xlrecalc does not compute (pivot_options)
-        code = "pivot.filter" if filters else "pivot.function"
+        code = calculated or ("pivot.filter" if filters else "pivot.function")
         raise _refuse(code, sheet, table.name, str(exc)) from exc
     if -2 in table.row_fields and any(line.function for line in result.row_lines):
         # subtotal lines by function beside the values on the rows: not laid out by xlio yet
@@ -724,7 +752,29 @@ def plan(
         },
     )
     unverified = tuple(f"line {r + 1}, column {c + 1}" for r, c, _ in sorted(result.unverified))
-    return Refresh(sheet, table.name, refresh, unverified)
+    return Refresh(sheet, table.name, refresh, unverified, beyond=beyond)
+
+
+def _chosen(
+    table: xlio.PivotTable, slicers: Sequence[xlio.SlicerCache], source: Mapping[str, Sequence[Any]]
+) -> dict[str, set[int | None]]:
+    """Each field a slicer filters: its shared items the slicer leaves out, by index.
+
+    None where all are chosen, or where every one chosen has left the source (the slicer then
+    shows all).
+    """
+    out: dict[str, set[int | None]] = {}
+    names = [f.name for f in table.cache.fields]
+    for c in slicers:
+        k = names.index(c.source_name)
+        shared = table.cache.fields[k].items
+        held = {pivot.identity(v) for v in source.get(c.source_name, ())}
+        held |= {pivot.identity(i.name) for i in table.calculated_items if i.field == k}
+        left: set[int | None] = {i.index for i in c.items
+                if i.selected and pivot.identity(_engine(shared[i.index])) in held}  # fmt: skip
+        every = all(i.selected for i in c.items) or not left
+        out[c.source_name] = set() if every else {*range(len(shared))} - left
+    return out
 
 
 def _rebuilt(
@@ -803,6 +853,9 @@ def _compute(
         now=now,
         pages={names[p.field]: p.item for p in table.page_fields},
         calculated_fields={f.name: f.formula for f in cache.fields if f.formula is not None},
+        calculated_items=[
+            pivot.CalculatedItem(names[c.field], c.name, c.formula) for c in table.calculated_items
+        ],
         # the file's names, the other way round from Excel's (capture pivot_grand_totals)
         grand_totals_for_rows=table.column_grand_totals,
         grand_totals_for_columns=table.row_grand_totals,
@@ -927,7 +980,8 @@ def _data_field(names: Sequence[str], d: xlio.DataField) -> pivot.DataField:
     return pivot.DataField(names[d.field], pivot.FILE_DATA_FUNCTIONS[d.function], shown, base, item)
 
 
-_FILTERS = re.compile(rb"<(?:\w+:)?filters\b.*?</(?:\w+:)?filters>", re.S)
+# to the last closing tag: an equals filter holds a ``filters`` of its own, as Excel saves it
+_FILTERS = re.compile(rb"<(?:\w+:)?filters\b.*</(?:\w+:)?filters>", re.S)
 _TOP = {"count", "percent", "sum"}  # the Top 10 filters, as the file names them
 
 
@@ -953,7 +1007,7 @@ def _filters(
     text = re.sub(rb"<(?:\w+:)?extLst\b.*?</(?:\w+:)?extLst>", b"", block[0], flags=re.S)
     root = ET.fromstring(re.sub(rb"(</?)\w+:", rb"\1", text))
     out: dict[str, list[pivot.Filter]] = {}
-    for element in root.iter("filter"):
+    for element in root.findall("filter"):
         kind_of = element.get("type", "")
         name = names[int(element.get("fld", "-1"))] if kind_of else ""
         kind: Any = pivot.FILE_FILTER_KINDS.get(kind_of)

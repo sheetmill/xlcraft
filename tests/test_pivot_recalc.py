@@ -106,3 +106,25 @@ def test_a_grouped_date_leaving_its_field_is_refused():
                                                                database_field=False)))  # fmt: skip
     assert _grouped_date_gone(cache, {"Day": [day(2024, 1, 1), day(2024, 1, 3)]}) is None
     assert _grouped_date_gone(cache, {"Day": [day(2024, 1, 2)]}) == "Day"
+
+
+def test_an_equals_filter_as_excel_saves_it(tmp_path):
+    """Excel writes the text as a ``filters`` of its own, inside the table's: read all the same."""
+    import zipfile
+
+    source = CAPTURES / "files" / "pivot_filter" / "l_eq_apple.xlsx"
+    shown = {}
+    for form in ("custom", "filters"):
+        path = tmp_path / f"{form}.xlsx"
+        with zipfile.ZipFile(source) as z, zipfile.ZipFile(path, "w") as made:
+            for info in z.infolist():
+                body = z.read(info)
+                if form == "filters" and info.filename == "xl/pivotTables/pivotTable1.xml":
+                    old = b'<customFilters><customFilter val="apple"/></customFilters>'
+                    assert old in body
+                    body = body.replace(old, b'<filters><filter val="apple"/></filters>')
+                made.writestr(info, body)
+        with xlcraft.open(path, platform="windows") as book:
+            book["Pivot"].refresh_pivot("PT")
+            shown[form] = book["Pivot"].values("A3:B8")
+    assert shown["custom"] == shown["filters"]

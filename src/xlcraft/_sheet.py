@@ -362,37 +362,6 @@ def _plain_number(value: object) -> bool:
     return isinstance(value, int | float) and not isinstance(value, bool)
 
 
-def _driven_by(data: bytes, sheet: str, table: str) -> str | None:
-    """``slicer`` or ``timeline`` where a slicer or timeline cache drives the pivot table.
-
-    Named by its name and its sheet's id, as xlio's writer finds it; else ``None``.
-    """
-    with zipfile.ZipFile(io.BytesIO(data)) as z:
-        book = z.read("xl/workbook.xml")
-        found = re.search(
-            rb'<(?:\w+:)?sheet\b(?=[^>]*\sname="' + re.escape(_xml_attr(sheet)) +
-            rb'")[^>]*\ssheetId="(\d+)"', book,
-        )  # fmt: skip
-        if found is None:
-            return None
-        for part in z.namelist():
-            kind = ("slicer" if part.startswith("xl/slicerCaches/") else
-                    "timeline" if part.startswith("xl/timelineCaches/") else None)  # fmt: skip
-            if kind is None or not part.endswith(".xml"):
-                continue
-            for m in re.finditer(rb"<(?:\w+:)?pivotTable\b[^>]*>", z.read(part)):
-                name = re.search(rb'\sname="([^"]*)"', m[0])
-                tab = re.search(rb'\stabId="(\d+)"', m[0])
-                if (
-                    name
-                    and tab
-                    and tab[1] == found[1]
-                    and name[1].decode().casefold() == _xml_attr(table).decode().casefold()
-                ):
-                    return kind
-    return None
-
-
 def _xml_attr(text: str) -> bytes:
     """``text`` as an attribute's value is written in a part."""
     return (
@@ -3532,47 +3501,52 @@ class Sheet:
 
     # Pivot tables ------------------------------------------------------------------------------
 
-    def _pivot_plans(self, only: str | None = None) -> list[_pivots.Refresh]:
-        """The refreshes of this sheet's pivot tables (or the one named), each checked."""
+    def _pivot_plans(self, only: str | None = None) -> list[tuple[Sheet, _pivots.Refresh]]:
+        """The refreshes of this sheet's pivot tables, each checked.
+
+        With ``only``, that of the table named and of every other table on its cache, which Excel
+        refreshes with it.
+        """
         engine, data = self._workbook._engine_snapshot()
         with xlio.open(io.BytesIO(data)) as book:
-            tables = list(book.sheet(self._name).pivot_tables)
+            found = [(sheet.name, t) for sheet in book for t in sheet.pivot_tables]
             custom = dict(book.styles.number_formats)
-            parts: dict[str, int] = {}
-            for sheet in book:
-                for t in sheet.pivot_tables:
-                    parts[t.cache.part] = parts.get(t.cache.part, 0) + 1
+            slicers, timelines = book.slicer_caches, book.timeline_caches
+        mine = [t for name, t in found if name == self._name]
+        tables = [(self._name, t) for t in mine]
         if only is not None:
-            tables = [t for t in tables if t.name.casefold() == only.casefold()]
-            if not tables:
+            named = [t for t in mine if t.name.casefold() == only.casefold()]
+            if not named:
                 raise KeyError(f"the sheet {self._name!r} has no pivot table {only!r}")
+            tables = [(n, t) for n, t in found if t.cache.part == named[0].cache.part]
         plans = []
-        for table in tables:
+        for name, table in tables:
+            sheet = self._workbook[name]
             part = self._read_part(data, table.part)
-            _pivots.check(
-                self._name, table, parts.get(table.cache.part, 1),
-                self._read_part(data, table.cache.part),
-            )  # fmt: skip
-            driven = _driven_by(data, self._name, table.name)
-            if driven is not None:  # its filter is the slicer's or timeline's (as xlio refuses)
-                raise UnsupportedError(
-                    "pivot.slicer", f"pivot table {table.name!r} is driven by a {driven}, "
-                    "outside the refresh xlcraft makes", sheet=self._name,
-                )  # fmt: skip
+            _pivots.check(name, table, self._read_part(data, table.cache.part))
             source_sheet, ref = _pivots.source_box(table)
             values, codes = self._workbook[source_sheet]._pivot_source(ref, engine, data)
+            key = (name.casefold(), table.name.casefold())
+
+            def drives(cache: Any, key: tuple[str, str] = key) -> bool:
+                return any((s.casefold(), t.casefold()) == key for s, t in cache.tables)
+
             now = self._workbook._now
             made = _pivots.plan(
-                self._name, table, values, codes, date1904=self._workbook.date1904,
+                name, table, values, codes, date1904=self._workbook.date1904,
                 author=self._workbook._author, now=now, custom_formats=custom,
                 platform=self._workbook.platform, part=part,
+                slicers=[c for c in slicers if drives(c)],
+                timelines=[c for c in timelines if drives(c)],
             )  # fmt: skip
             head = re.search(
                 rb"<(?:\w+:)?pivotTableDefinition\b[^>]*>", self._read_part(data, table.part)
             )
             autofit = head is not None and re.search(rb'\suseAutoFormatting="(?:1|true)"', head[0])
             formats = _PIVOT_FORMATS.search(part) is not None
-            plans.append(dataclasses.replace(made, autofit=autofit is not None, formats=formats))
+            plans.append(
+                (sheet, dataclasses.replace(made, autofit=autofit is not None, formats=formats))
+            )
         return plans
 
     def _pivot_source(
@@ -3808,10 +3782,6 @@ class Sheet:
         with zipfile.ZipFile(io.BytesIO(data)) as z:
             return z.read(part.lstrip("/"))
 
-    def _refresh(self, plan: _pivots.Refresh) -> str:
-        refs = self._workbook._refresh_pivots([(self, plan)])
-        return refs[self._name, plan.name]
-
     def _refreshed(self, plan: _pivots.Refresh, ref: str) -> str:
         """What follows a table's refresh: its columns fitted, its approximations noticed."""
         if plan.autofit and ":" in str(ref):
@@ -3975,7 +3945,8 @@ class Sheet:
             ValueError: ``cell`` is not one of a pivot table's value or total cells.
             RefusedError: ``pivot.drill_disabled``: the table's Enable show details is off
                 (``enableDrill="0"``); Excel refuses too.
-            UnsupportedError: ``pivot.filter``: the table has label, value or date filters.
+            UnsupportedError: ``pivot.filter``: the table has label, value or date filters (a
+                timeline's too); ``pivot.calculated``: it has calculated items.
         """
         from xlcraft import _drill
 
@@ -4030,6 +4001,12 @@ class Sheet:
             raise UnsupportedError(
                 "pivot.filter", f"pivot table {table.name!r} has field filters, whose records "
                 "Show Details does not sort out yet: nothing was changed",
+                sheet=self._name, cells=(cell,),
+            )  # fmt: skip
+        if table.calculated_items:
+            raise UnsupportedError(
+                "pivot.calculated", f"pivot table {table.name!r} has calculated items, whose "
+                "cells have no records of their own: nothing was changed",
                 sheet=self._name, cells=(cell,),
             )  # fmt: skip
         return _drill.details(table, row, column, self._workbook.platform)
@@ -4129,6 +4106,8 @@ class Sheet:
         and the cells written as Excel writes a refresh. A table that would grow over a cell
         holding a value is not drawn, as in Excel: its top-left cell shows ``#SPILL!``. Who
         refreshed it is the workbook's ``author=`` (left out without one); when, its ``now=``.
+        Its own filters, its slicers' and its timelines' apply anew. Every other table on its
+        cache is refreshed too, whatever its sheet, as Excel refreshes a cache.
         A value whose rule rests on one case of Excel's is written and reported (notice
         ``pivot.unverified``).
 
@@ -4152,15 +4131,22 @@ class Sheet:
                 subtotal lines by function; no row fields beside column fields and two or more
                 values; a table without values with fields, or elsewhere than the location
                 Insert > PivotTable gives an empty one),
-                ``pivot.shared_cache`` (a cache shared with another table, which Refresh would
-                redo too), ``pivot.formats`` (formats of the table's own that xlio does not lay
-                out: conditional formats, format records of shapes not captured, a format
-                setting such as a gradient fill). Nothing is changed.
+                ``pivot.slicer`` (a slicer on a grouped field, or beside a label, value or other
+                date filter), ``pivot.calculated`` (a calculated item xlrecalc does not compute,
+                beside what Excel refuses, or with a formula not in the form Excel saves:
+                ``East+West`` for ``Region[East]+Region[West]``), ``pivot.filter`` (a filter no
+                capture settles), ``pivot.formats`` (formats of the table's own
+                that xlio does not lay out: conditional formats, format records of shapes not
+                captured, a format setting such as a gradient fill). Nothing is changed.
             RefusedError: ``protection.sheet``: the sheet is protected (Excel refuses it).
         """
         self._guard("sheet")
-        (plan,) = self._pivot_plans(name)
-        return self._refresh(plan)
+        plans = self._pivot_plans(name)
+        for sheet, _ in plans:
+            sheet._guard("sheet")
+        refs = self._workbook._refresh_pivots(plans)
+        return next(ref for (sheet, table), ref in refs.items()
+                    if sheet == self._name and table.casefold() == name.casefold())  # fmt: skip
 
     def set_tab_color(self, color: Color | None) -> None:
         """Set the tab's color (``"#RRGGBB"`` or a :class:`ThemeColor`); ``None`` removes it.

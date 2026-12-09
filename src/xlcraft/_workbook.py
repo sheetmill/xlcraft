@@ -1385,7 +1385,7 @@ class Workbook:
             found = sheet._pivot_plans()
             if found:
                 sheet._guard("sheet")
-            plans += [(sheet, p) for p in found]
+            plans += found
         return self._refresh_pivots(plans)
 
     def _refresh_pivots(
@@ -1403,13 +1403,14 @@ class Workbook:
         try:
             refs = self._pkg.book.refresh_pivots(given)
         except ValueError as exc:
+            beyond = [(sheet, p) for sheet, p in plans if p.beyond is not None]
             formatted = [(sheet, p) for sheet, p in plans if p.formats]
-            if not formatted:
+            if not (beyond or formatted):
                 raise  # a rule of xlio's writer xlcraft does not mirror yet
-            sheet, plan = formatted[0]
+            sheet, plan = (beyond or formatted)[0]
             raise UnsupportedError(
-                "pivot.formats",
-                f"pivot table {plan.name!r} has formats outside the refresh xlcraft makes ({exc})",
+                plan.beyond or "pivot.formats",
+                f"pivot table {plan.name!r} is outside the refresh xlcraft makes ({exc})",
                 sheet=sheet.name,
             ) from exc
         self._edited()
