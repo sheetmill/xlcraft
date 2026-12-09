@@ -6,7 +6,8 @@
 Excel is driven only by the job. One workbook per case, each xlio's ``pivot_refresh`` ``basic``
 workbook (``tests/captures/xlio/files/pivot_refresh/basic.before.xlsx``: the source ``Data!A1:D9``,
 Region, Product, Amount, Units). The job builds a new pivot table ``New`` at ``Pivot!H3``
-(the job format's ``pivot_table``: the sum of Amount, Units placed as :data:`CASES` says), then
+(the job format's ``pivot_table``: the sum of Amount, Units placed as :data:`CASES` says, or
+Region, a text field, on the rows or the columns), then
 sets a field's number format through the object model (``pivot_settings``: ``PivotField.
 NumberFormat``) and saves a copy, operations listed at
 https://github.com/sheetmill/sheetmill/blob/3b92c772590905bd98f84481257353b149fd211a/docs/capture-jobs.md.
@@ -36,6 +37,8 @@ CASES: dict[str, tuple[str, str]] = {
     "page": ("filters", "Units"),
     "none": ("", "Units"),
     "data_source": ("", "Amount"),
+    "text_row": ("", "Region"),  # Region, a text field, on the rows
+    "text_column": ("columns", "Region"),  # Units on the rows, Region on the columns
 }
 
 
@@ -48,11 +51,12 @@ def job(root: Path, stamp: str) -> Path:
         shutil.copyfile(BASE, out / "files" / f"{case}.xlsx")
         build: dict[str, Any] = {
             "op": "pivot_table", "source": "Data!A1:D9", "destination": "Pivot!H3",
-            "name": "New", "rows": ["Units"] if place == "rows" else ["Region"],
+            "name": "New",
+            "rows": ["Units"] if place == "rows" or case == "text_column" else ["Region"],
             "values": [{"field": "Amount", "function": "sum"}],
         }  # fmt: skip
         if place == "columns":
-            build["columns"] = ["Units"]
+            build["columns"] = ["Region" if case == "text_column" else "Units"]
         if place == "filters":
             build["filters"] = ["Units"]
         steps: list[dict[str, Any]] = [
