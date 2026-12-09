@@ -8,6 +8,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- `refresh_pivot` and `refresh_pivots` refresh a table whose source renamed a header or gained a
+  column, the cache's fields rebuilt as Excel rebuilds them (xlio's capture
+  `pivot_source_change`, both platforms, 13 cases: matched by name whatever the case, a field
+  gone leaving the table, a new column a field on no axis, a repeated header numbered).
 - `refresh_pivot` and `refresh_pivots` refuse a table a slicer or timeline drives
   (`pivot.slicer`), as xlio's writer does.
 - `add_pivot_table` takes every setting Excel's build gives (xlio's capture

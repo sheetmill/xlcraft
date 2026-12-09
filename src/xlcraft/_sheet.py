@@ -4034,7 +4034,10 @@ class Sheet:
         Raises:
             KeyError: The sheet has no pivot table of that name (case aside).
             UnsupportedError: The table is outside the refresh xlcraft makes: ``pivot.source``
-                (not a range of the workbook, or its headers changed), ``pivot.layout`` (the
+                (not a range of the workbook; or headers changed beside
+                grouped or calculated fields, sorts by value, a value shown as another value, a
+                field leaving beside the values field or a value field beside others),
+                ``pivot.layout`` (the
                 outline layout), ``pivot.page_fields`` (report filters alone, or across
                 columns), ``pivot.function``
                 (a value shown relative to a column field with subtotals beside two values,

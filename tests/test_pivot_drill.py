@@ -45,8 +45,9 @@ def _plain(lines: list[str]) -> list[str]:
     return out
 
 
-# cases whose source's header is renamed before the refresh: their widths shaped the rule
-RENAMED = {"o_num_short", "o_num_long", "c_num_long", "h_units_long"}
+# cases whose source renames a header of a grouped table before the refresh (refused until
+# xlcraft rebuilds a grouped cache's fields): their widths shaped the rule
+RENAMED = {"o_num_short", "o_num_long", "c_num_long"}
 
 
 def _drilled(tmp_path: Path, case: str, platform: str) -> list[str]:

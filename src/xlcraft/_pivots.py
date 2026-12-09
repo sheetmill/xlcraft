@@ -381,8 +381,18 @@ def plan(
     names = [f.name for f in table.cache.fields]
     stored = [f.name for f in table.cache.fields if f.database_field]  # a grouping's are not
     header = list(source_values[0]) if source_values else []
-    if [str(h).casefold() for h in header] != [n.casefold() for n in stored]:
-        raise _refuse("pivot.source", sheet, table.name, "a source whose headers changed")
+    try:
+        now_names = list(xlio.cache_field_names([str(h) for h in header]))
+    except ValueError as exc:  # a column without a header: Excel makes no table of it
+        raise _refuse(
+            "pivot.source", sheet, table.name, "a source column without a header"
+        ) from exc
+    if now_names != stored:
+        # Excel rebuilds the cache's fields (xlio's capture pivot_source_change): each matched
+        # by name whatever the case, a field no column names leaving the table, a new column a
+        # field on no axis; computed over the fields so rebuilt
+        table, names = _rebuilt(sheet, table, stored, now_names, part)
+        stored = now_names
     source: dict[str, list[Any]] = {n: [] for n in stored}
     ids: dict[str, set[int]] = {n: set() for n in stored}
     for r, row in enumerate(source_values[1:], start=1):
@@ -471,6 +481,49 @@ def plan(
     )
     unverified = tuple(f"line {r + 1}, column {c + 1}" for r, c, _ in sorted(result.unverified))
     return Refresh(sheet, table.name, refresh, unverified)
+
+
+def _rebuilt(
+    sheet: str, table: xlio.PivotTable, stored: Sequence[str], now: Sequence[str], part: bytes
+) -> tuple[xlio.PivotTable, list[str]]:
+    """``table`` as Excel's refresh rebuilds it over a source whose fields are ``now``.
+
+    Its fields' names now (a field gone keeps its old one), and the fields gone off its axes and
+    values. Refused (``pivot.source``) where xlio does not rebuild it.
+    """
+    name = table.name
+    by_name = {n.casefold(): n for n in now}
+    names = [
+        by_name.get(f.name.casefold(), f.name) if f.database_field else f.name
+        for f in table.cache.fields
+    ]
+    gone = {
+        k for k, f in enumerate(table.cache.fields)
+        if f.database_field and f.name.casefold() not in by_name
+    }  # fmt: skip
+    if any(f.group is not None or f.formula is not None for f in table.cache.fields):
+        raise _refuse("pivot.source", sheet, name, "grouped or calculated fields over a source "
+                      "whose headers changed")  # fmt: skip
+    if _sorts(part, names) or re.search(rb"<(?:\w+:)?calculatedItems\b", part):
+        raise _refuse("pivot.source", sheet, name, "sorts by value or calculated items over a "
+                      "source whose headers changed")  # fmt: skip
+    for along in (table.row_fields, table.column_fields):
+        if -2 in along and any(k in gone for k in along):
+            raise _refuse("pivot.source", sheet, name, "a field leaving an axis beside the "
+                          "values field")  # fmt: skip
+    if any(d.field in gone for d in table.data_fields) and len(table.data_fields) > 1:
+        raise _refuse("pivot.source", sheet, name, "a data field leaving beside others")
+    if any(d.show_data_as != "normal" for d in table.data_fields):
+        raise _refuse("pivot.source", sheet, name, "a value shown as another value over a "
+                      "source whose headers changed")  # fmt: skip
+    view = dataclasses.replace(
+        table,
+        row_fields=tuple(k for k in table.row_fields if k not in gone),
+        column_fields=tuple(k for k in table.column_fields if k not in gone),
+        page_fields=tuple(p for p in table.page_fields if p.field not in gone),
+        data_fields=tuple(d for d in table.data_fields if d.field not in gone),
+    )
+    return view, names
 
 
 def _compute(
