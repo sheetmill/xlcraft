@@ -1,0 +1,607 @@
+{
+ "schema": 1,
+ "job_id": "xlcraft-20261209-133217-pivot-show-as-formats",
+ "package": "xlcraft",
+ "purpose": "xlcraft pivot tables: the number format each Show Values As form gives",
+ "requires": {
+  "edition": "Microsoft 365"
+ },
+ "workbooks": [
+  {
+   "file": "pivot_show_as_formats.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:D9",
+     "destination": "Pivot!A3",
+     "name": "plain_general",
+     "rows": [
+      "Region"
+     ],
+     "columns": [
+      "Product"
+     ],
+     "values": [
+      {
+       "field": "Units",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:D9",
+     "destination": "Pivot!A15",
+     "name": "plain_source",
+     "rows": [
+      "Region"
+     ],
+     "columns": [
+      "Product"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:D9",
+     "destination": "Pivot!A27",
+     "name": "percent_of_total",
+     "rows": [
+      "Region"
+     ],
+     "columns": [
+      "Product"
+     ],
+     "values": [
+      {
+       "field": "Units",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_settings",
+     "id": "percent_of_total",
+     "pivot": "percent_of_total",
+     "settings": [
+      {
+       "data_field": "Sum of Units",
+       "calculation": "percent_of_total"
+      }
+     ]
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:D9",
+     "destination": "Pivot!A39",
+     "name": "percent_of_row",
+     "rows": [
+      "Region"
+     ],
+     "columns": [
+      "Product"
+     ],
+     "values": [
+      {
+       "field": "Units",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_settings",
+     "id": "percent_of_row",
+     "pivot": "percent_of_row",
+     "settings": [
+      {
+       "data_field": "Sum of Units",
+       "calculation": "percent_of_row"
+      }
+     ]
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:D9",
+     "destination": "Pivot!A51",
+     "name": "percent_of_column",
+     "rows": [
+      "Region"
+     ],
+     "columns": [
+      "Product"
+     ],
+     "values": [
+      {
+       "field": "Units",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_settings",
+     "id": "percent_of_column",
+     "pivot": "percent_of_column",
+     "settings": [
+      {
+       "data_field": "Sum of Units",
+       "calculation": "percent_of_column"
+      }
+     ]
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:D9",
+     "destination": "Pivot!A63",
+     "name": "percent_of",
+     "rows": [
+      "Region"
+     ],
+     "columns": [
+      "Product"
+     ],
+     "values": [
+      {
+       "field": "Units",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_settings",
+     "id": "percent_of",
+     "pivot": "percent_of",
+     "settings": [
+      {
+       "data_field": "Sum of Units",
+       "calculation": "percent_of",
+       "base_field": "Region",
+       "base_item": "(previous)"
+      }
+     ]
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:D9",
+     "destination": "Pivot!A75",
+     "name": "percent_difference_from",
+     "rows": [
+      "Region"
+     ],
+     "columns": [
+      "Product"
+     ],
+     "values": [
+      {
+       "field": "Units",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_settings",
+     "id": "percent_difference_from",
+     "pivot": "percent_difference_from",
+     "settings": [
+      {
+       "data_field": "Sum of Units",
+       "calculation": "percent_difference_from",
+       "base_field": "Region",
+       "base_item": "(previous)"
+      }
+     ]
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:D9",
+     "destination": "Pivot!A87",
+     "name": "percent_of_parent_row",
+     "rows": [
+      "Region"
+     ],
+     "columns": [
+      "Product"
+     ],
+     "values": [
+      {
+       "field": "Units",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_settings",
+     "id": "percent_of_parent_row",
+     "pivot": "percent_of_parent_row",
+     "settings": [
+      {
+       "data_field": "Sum of Units",
+       "calculation": "percent_of_parent_row"
+      }
+     ]
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:D9",
+     "destination": "Pivot!A99",
+     "name": "percent_of_parent_column",
+     "rows": [
+      "Region"
+     ],
+     "columns": [
+      "Product"
+     ],
+     "values": [
+      {
+       "field": "Units",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_settings",
+     "id": "percent_of_parent_column",
+     "pivot": "percent_of_parent_column",
+     "settings": [
+      {
+       "data_field": "Sum of Units",
+       "calculation": "percent_of_parent_column"
+      }
+     ]
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:D9",
+     "destination": "Pivot!A111",
+     "name": "percent_of_parent",
+     "rows": [
+      "Region"
+     ],
+     "columns": [
+      "Product"
+     ],
+     "values": [
+      {
+       "field": "Units",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_settings",
+     "id": "percent_of_parent",
+     "pivot": "percent_of_parent",
+     "settings": [
+      {
+       "data_field": "Sum of Units",
+       "calculation": "percent_of_parent",
+       "base_field": "Region"
+      }
+     ]
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:D9",
+     "destination": "Pivot!A123",
+     "name": "percent_running_total",
+     "rows": [
+      "Region"
+     ],
+     "columns": [
+      "Product"
+     ],
+     "values": [
+      {
+       "field": "Units",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_settings",
+     "id": "percent_running_total",
+     "pivot": "percent_running_total",
+     "settings": [
+      {
+       "data_field": "Sum of Units",
+       "calculation": "percent_running_total",
+       "base_field": "Region"
+      }
+     ]
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:D9",
+     "destination": "Pivot!A135",
+     "name": "difference_from",
+     "rows": [
+      "Region"
+     ],
+     "columns": [
+      "Product"
+     ],
+     "values": [
+      {
+       "field": "Units",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_settings",
+     "id": "difference_from",
+     "pivot": "difference_from",
+     "settings": [
+      {
+       "data_field": "Sum of Units",
+       "calculation": "difference_from",
+       "base_field": "Region",
+       "base_item": "(previous)"
+      }
+     ]
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:D9",
+     "destination": "Pivot!A147",
+     "name": "running_total",
+     "rows": [
+      "Region"
+     ],
+     "columns": [
+      "Product"
+     ],
+     "values": [
+      {
+       "field": "Units",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_settings",
+     "id": "running_total",
+     "pivot": "running_total",
+     "settings": [
+      {
+       "data_field": "Sum of Units",
+       "calculation": "running_total",
+       "base_field": "Region"
+      }
+     ]
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:D9",
+     "destination": "Pivot!A159",
+     "name": "rank_ascending",
+     "rows": [
+      "Region"
+     ],
+     "columns": [
+      "Product"
+     ],
+     "values": [
+      {
+       "field": "Units",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_settings",
+     "id": "rank_ascending",
+     "pivot": "rank_ascending",
+     "settings": [
+      {
+       "data_field": "Sum of Units",
+       "calculation": "rank_ascending",
+       "base_field": "Region"
+      }
+     ]
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:D9",
+     "destination": "Pivot!A171",
+     "name": "rank_descending",
+     "rows": [
+      "Region"
+     ],
+     "columns": [
+      "Product"
+     ],
+     "values": [
+      {
+       "field": "Units",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_settings",
+     "id": "rank_descending",
+     "pivot": "rank_descending",
+     "settings": [
+      {
+       "data_field": "Sum of Units",
+       "calculation": "rank_descending",
+       "base_field": "Region"
+      }
+     ]
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:D9",
+     "destination": "Pivot!A183",
+     "name": "index",
+     "rows": [
+      "Region"
+     ],
+     "columns": [
+      "Product"
+     ],
+     "values": [
+      {
+       "field": "Units",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_settings",
+     "id": "index",
+     "pivot": "index",
+     "settings": [
+      {
+       "data_field": "Sum of Units",
+       "calculation": "index"
+      }
+     ]
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:D9",
+     "destination": "Pivot!A195",
+     "name": "source_percent_of_row",
+     "rows": [
+      "Region"
+     ],
+     "columns": [
+      "Product"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_settings",
+     "id": "source_percent_of_row",
+     "pivot": "source_percent_of_row",
+     "settings": [
+      {
+       "data_field": "Sum of Amount",
+       "calculation": "percent_of_row"
+      }
+     ]
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:D9",
+     "destination": "Pivot!A207",
+     "name": "source_difference_from",
+     "rows": [
+      "Region"
+     ],
+     "columns": [
+      "Product"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_settings",
+     "id": "source_difference_from",
+     "pivot": "source_difference_from",
+     "settings": [
+      {
+       "data_field": "Sum of Amount",
+       "calculation": "difference_from",
+       "base_field": "Region",
+       "base_item": "(previous)"
+      }
+     ]
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:D9",
+     "destination": "Pivot!A219",
+     "name": "format_first",
+     "rows": [
+      "Region"
+     ],
+     "columns": [
+      "Product"
+     ],
+     "values": [
+      {
+       "field": "Units",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_settings",
+     "id": "format_first",
+     "pivot": "format_first",
+     "settings": [
+      {
+       "data_field": "Sum of Units",
+       "number_format": "0.000"
+      },
+      {
+       "data_field": "Sum of Units",
+       "calculation": "percent_of_row"
+      }
+     ]
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:D9",
+     "destination": "Pivot!A231",
+     "name": "format_after",
+     "rows": [
+      "Region"
+     ],
+     "columns": [
+      "Product"
+     ],
+     "values": [
+      {
+       "field": "Units",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_settings",
+     "id": "format_after",
+     "pivot": "format_after",
+     "settings": [
+      {
+       "data_field": "Sum of Units",
+       "calculation": "percent_of_row"
+      },
+      {
+       "data_field": "Sum of Units",
+       "number_format": "0.000"
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "pivot_show_as_formats.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  }
+ ]
+}
