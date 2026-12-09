@@ -1,0 +1,120 @@
+"""The Mac VM's capture helper: VBA macros for what Excel for Mac's AppleScript cannot set.
+
+A helper for the Mac captures, not a capture: nothing here runs on its own. ``CaptureHelper.xlsm``
+(its macros ``SetPaperSize(sheet, size)`` and ``FitAutomatic(sheet)``) sits in a folder of
+Excel's container on the capture Mac, set up with the machine. :func:`open_helper` finds it there
+and checks it against its
+SHA-256, opens it without waiting and clicks "Enable Macros" in the prompt that open raises (the
+prompt names no file: it is accepted only while this open is pending, and the workbooks a capture
+makes hold no macros); :func:`run_macro` calls one of its macros on the active workbook's sheet;
+:func:`close_helper` closes it unsaved. The workbook under test stays ``.xlsx``.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import subprocess
+import time
+from pathlib import Path
+
+CONTAINER = Path.home() / "Library/Containers/com.microsoft.Excel/Data"
+NAME = "CaptureHelper.xlsm"  # in a folder of the container, checked by its SHA-256
+HELPER_SHA256 = "cae379492269f0b0ad53ec181499a665ed5d3bf17cae7f47c1cc5709a4bd876d"
+_TELL = 'tell application "Microsoft Excel"\n'
+# every window's static texts, text areas and buttons (a prompt's text holds line breaks)
+_WINDOWS = """
+tell application "System Events" to tell process "Microsoft Excel"
+  set out to {}
+  repeat with w in windows
+    set t to ""
+    repeat with e in (static texts of w)
+      try
+        set t to t & (value of e as text) & " | "
+      end try
+    end repeat
+    repeat with e in (text areas of w)
+      try
+        set t to t & "text area: " & (value of e as text) & " | "
+      end try
+    end repeat
+    set b to {}
+    repeat with e in (buttons of w)
+      try
+        set end of b to (name of e as text)
+      end try
+    end repeat
+    set AppleScript's text item delimiters to ","
+    set end of out to (name of w as text) & " || " & t & " || " & (b as text)
+  end repeat
+  set AppleScript's text item delimiters to linefeed
+  return out as text
+end tell
+"""
+# the prompt's window has no name: click the button in whichever window holds it
+_CLICK = """
+tell application "System Events" to tell process "Microsoft Excel"
+  repeat with w in windows
+    if exists (button "Enable Macros" of w) then
+      click button "Enable Macros" of w
+      return "clicked"
+    end if
+  end repeat
+  return "no prompt"
+end tell
+"""
+
+
+def _run(script: str) -> str:
+    r = subprocess.run(["osascript", "-e", script], capture_output=True, text=True, timeout=60,
+                       check=False)  # fmt: skip
+    return (r.stdout + r.stderr).strip()
+
+
+def open_helper(log: dict[str, object]) -> bool:
+    """Open the checked helper with its macros enabled; ``False`` (and why, in ``log``) if not."""
+    found = sorted(CONTAINER.glob(f"*/{NAME}"))
+    if len(found) != 1:
+        log["helper"] = f"{len(found)} files named {NAME} in Excel's container, not one"
+        return False
+    helper = found[0]
+    digest = hashlib.sha256(helper.read_bytes()).hexdigest()
+    if digest != HELPER_SHA256:
+        log["helper"] = f"{NAME} is not the recorded helper (sha256 {digest})"
+        return False
+    opener = subprocess.Popen(  # returns once the prompt is answered
+        ["osascript", "-e", f'{_TELL}open workbook workbook file name "{helper}"\nend tell'],
+        stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+    )  # fmt: skip
+    for _ in range(40):
+        time.sleep(0.5)
+        text = _run(_WINDOWS)
+        if "Enable Macros" not in text:
+            continue
+        if "This workbook contains macros" in text:
+            log["helper"] = _run(_CLICK)
+            try:
+                opener.communicate(timeout=60)
+            except subprocess.TimeoutExpired:
+                opener.kill()
+                log["helper"] = "the helper's open did not return within 60 s"
+                return False
+            return True
+        _run('tell application "System Events" to key code 53')  # not the macro prompt
+        log["helper"] = "declined a window that was not the macro prompt"
+        break
+    else:
+        log["helper"] = "no macro prompt"
+    opener.kill()
+    return False
+
+
+def run_macro(macro: str, *args: object) -> str:
+    """``run VB macro`` of the helper's ``macro`` with ``args`` (texts quoted), its output."""
+    given = " ".join(
+        f'arg{i} "{a}"' if isinstance(a, str) else f"arg{i} {a}" for i, a in enumerate(args, 1)
+    )
+    return _run(f'{_TELL}run VB macro "{NAME}!{macro}" {given}\nend tell')
+
+
+def close_helper() -> str:
+    return _run(f'{_TELL}close workbook "{NAME}" saving no\nend tell')

@@ -17,8 +17,10 @@ The Mac twin sets the object model's cases through AppleScript's ``page setup ob
 sheet, each property by its name in Excel's scripting dictionary (margins in points; orientation
 is ``page orientation``; fitting is ``zoom`` set to ``false``, then ``fit to pages wide`` and
 ``tall`` as integers). The dictionary has no paper size and no form for "automatic" pages tall:
-those steps are skipped and listed. One case is the Mac's own (``MAC_CASES``: two pages wide by
-three tall); the keys' cases are Windows' only.
+those are set by macros, the capture helper's ``SetPaperSize`` and ``FitAutomatic`` (one page
+wide, automatic tall; ``capture/mac_helper.py``), the workbook under test staying ``.xlsx``.
+One case is the Mac's own (``MAC_CASES``: two pages wide by three tall); the keys' cases are
+Windows' only.
 """
 
 from __future__ import annotations
@@ -31,6 +33,8 @@ import re
 import zipfile
 from pathlib import Path
 from typing import Any
+
+from capture import mac_helper
 
 # case -> the page_setup step's fields, or {"keys": [...], "select": cells}
 CASES: dict[str, dict[str, Any]] = {
@@ -193,7 +197,7 @@ def mac() -> None:
     BUILD.mkdir(parents=True, exist_ok=True)
     path = CONTAINER / "page_setup_mac.xlsx"
     path.unlink(missing_ok=True)
-    log: dict[str, Any] = {"excel": excel_version(), "steps": [], "skipped": []}
+    log: dict[str, Any] = {"excel": excel_version(), "steps": [], "macros": []}
 
     def tell(*lines: str) -> None:
         r = osascript('tell application "Microsoft Excel"\n' + "\n".join(lines) + "\nend tell")
@@ -204,7 +208,14 @@ def mac() -> None:
 
     cases = {n: case for n, case in CASES.items() if "keys" not in case} | MAC_CASES
     names = list(cases)
-    tell("activate", "set display alerts to false", "make new workbook", "delay 1")
+    tell("activate", "make new workbook", "delay 1")
+    book = osascript('tell application "Microsoft Excel" to get name of active workbook').stdout
+    book = book.strip()
+    # the capture helper's macros, for what AppleScript cannot set (paper, automatic tall); it is
+    # opened before alerts are turned off, so that its macro prompt shows and is answered
+    if not mac_helper.open_helper(log):
+        raise SystemExit(f"the capture helper did not open: {log['helper']}")
+    tell(f'activate object workbook "{book}"', "set display alerts to false")
     tell(f'set name of worksheet 1 of active workbook to "{names[0]}"')
     for before, name in itertools.pairwise(names):
         tell(f'make new worksheet at after {ws(before)} with properties {{name:"{name}"}}')
@@ -215,11 +226,19 @@ def mac() -> None:
         if any(key.startswith("fit_to_pages") for key in cases[name]):
             tell(f"set zoom of page setup object of {ws(name)} to false")  # fit to pages
         for key, value in cases[name].items():
-            if key == "paper_size" or (value is False and key.startswith("fit_to_pages")):
-                log["skipped"].append(f"{name}: {key} = {value!r}, no form in the dictionary")
+            if key == "paper_size":
+                out = mac_helper.run_macro("SetPaperSize", name, value)
+                log["macros"].append(f"{name}: SetPaperSize {value} -> {out}")
+                continue
+            if value is False and key == "fit_to_pages_tall":
+                assert cases[name].get("fit_to_pages_wide") == 1  # the macro sets one wide
+                out = mac_helper.run_macro("FitAutomatic", name)
+                log["macros"].append(f"{name}: FitAutomatic -> {out}")
                 continue
             tell(f"set {_MAC_PROPS[key]} of page setup object of {ws(name)} to "
                  f"{_mac_value(value)}")  # fmt: skip
+    log["macros"].append(f"close helper -> {mac_helper.close_helper()}")
+    tell(f'activate object workbook "{book}"')
     tell(f"activate object {ws(names[0])}")
     tell(f'save workbook as active workbook filename "{path}" file format workbook normal '
          "file format")  # fmt: skip
@@ -235,10 +254,14 @@ def mac_record(build: Path) -> Path:
     log = json.loads((build / "page_setup_mac.json").read_text(encoding="utf-8"))
     failed = [s for s in log["steps"] if ": 0 " not in s]
     skipped = log.get("skipped", [])
+    macros = log.get("macros", [])
+    helper = ", and the capture helper's macros" if macros else ""
     lines = [f"# capture/page_setup.py mac; Excel for Mac {log['excel']}, AppleScript's page "
-             f"setup object; {len(failed)} steps failed, {len(skipped)} skipped"]  # fmt: skip
+             f"setup object{helper}; {len(failed)} steps failed, "
+             f"{len(skipped)} skipped"]  # fmt: skip
     lines += [f"failed\t{s}" for s in failed]
     lines += [f"skipped\t{s}" for s in skipped]
+    lines += [f"macro\t{s}" for s in macros]
     for name, found in setups(build / "page_setup_mac.xlsx").items():
         lines += [f"{name}\t{line}" for line in found]
     target = ROOT / "tests" / "captures" / "page_setup_mac.tsv"
