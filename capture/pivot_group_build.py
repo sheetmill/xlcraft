@@ -17,7 +17,8 @@ https://github.com/sheetmill/sheetmill/blob/3b92c772590905bd98f84481257353b149fd
 The tables before any grouping are kept, without names and paths, as
 ``tests/captures/windows/pivot_group_build/<build>.xlsx``; on the Mac each is opened and grouped
 through AppleScript's ``group``. Recorded per case: the saved copy's cache definition and table
-part, its records and sheet ``Pivot``'s cells (``capture.pivot_import.records``).
+part, its records and sheet ``Pivot``'s cells (``capture.pivot_import.records``), and the
+sheet's columns' widths (fitted to the table by Excel).
 """
 
 from __future__ import annotations
@@ -173,12 +174,18 @@ def job(root: Path, stamp: str) -> Path:
 
 
 def _case_lines(case: str, saved: Path) -> list[str]:
-    """The saved copy's pivot parts and ``Pivot``'s cells, the clock's and Excel's ids apart."""
+    """The saved copy's pivot parts, and ``Pivot``'s cells and columns' widths."""
+    import xlio
+
     from capture.pivot_import import records
 
     if not saved.exists():
         return [f"{case}\tabsent"]
-    return [f"{case}\t" + "\t".join(row) for row in records(saved.read_bytes())]
+    lines = [f"{case}\t" + "\t".join(row) for row in records(saved.read_bytes())]
+    with xlio.open(saved) as book:
+        for span in book["Pivot"].columns:
+            lines.append(f"{case}\tcol\t{span.min}\t{span.max}\t{span.raw_width}")
+    return lines
 
 
 def record(results: Path) -> Path:
