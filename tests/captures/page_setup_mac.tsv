@@ -1,6 +1,7 @@
-# capture/page_setup.py mac; Excel for Mac 16.115 (16.115.26110837), AppleScript's page setup object; 0 steps failed, 2 skipped
-skipped	om_a4: paper_size = 9, no form in the dictionary
-skipped	om_fit_wide: fit_to_pages_tall = False, no form in the dictionary
+# capture/page_setup.py mac; Excel for Mac 16.115 (16.115.26110837), AppleScript's page setup object, and the capture helper's macros; 0 steps failed, 0 skipped
+macro	om_a4: SetPaperSize 9 -> 9
+macro	om_fit_wide: FitAutomatic -> true
+macro	close helper -> 
 om_landscape	sheetPr	-
 om_landscape	printOptions	-
 om_landscape	pageMargins	<pageMargins left="0.7" right="0.7" top="0.75" bottom="0.75" header="0.3" footer="0.3"/>
@@ -11,7 +12,7 @@ om_landscape	relationships	-
 om_a4	sheetPr	-
 om_a4	printOptions	-
 om_a4	pageMargins	<pageMargins left="0.7" right="0.7" top="0.75" bottom="0.75" header="0.3" footer="0.3"/>
-om_a4	pageSetup	-
+om_a4	pageSetup	<pageSetup paperSize="9" orientation="portrait" horizontalDpi="0" verticalDpi="0"/>
 om_a4	headerFooter	-
 om_a4	name	-
 om_a4	relationships	-
@@ -25,7 +26,7 @@ om_zoom	relationships	-
 om_fit_wide	sheetPr	<sheetPr><pageSetUpPr fitToPage="1"/>
 om_fit_wide	printOptions	-
 om_fit_wide	pageMargins	<pageMargins left="0.7" right="0.7" top="0.75" bottom="0.75" header="0.3" footer="0.3"/>
-om_fit_wide	pageSetup	<pageSetup orientation="portrait" horizontalDpi="0" verticalDpi="0"/>
+om_fit_wide	pageSetup	<pageSetup fitToHeight="0" orientation="portrait" horizontalDpi="0" verticalDpi="0"/>
 om_fit_wide	headerFooter	-
 om_fit_wide	name	-
 om_fit_wide	relationships	-
