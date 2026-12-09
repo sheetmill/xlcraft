@@ -26,7 +26,13 @@ through xlcraft (:data:`CASES`, :func:`base`), sheet ``Pivot`` made the active o
   value (``C4``);
 - ``basic`` with Region and Product sorted descending, refreshed first (``order``): the grand
   total (``E8``), whose records' order tells the row items' order (West, North, East), the
-  items of every axis field sorted, and the cache's order apart.
+  items of every axis field sorted, and the cache's order apart;
+- ``basic`` whose cache gives Amount the format ``#,##0.00`` and Units ``0.00`` (``numFmtId`` 4
+  and 2, the source's cells so formatted: ``cache_formats``): the grand total;
+- for the columns' widths, the source changed and the table refreshed first (:data:`EDITS`):
+  ``dates``' first quarter of 2024 with dates of eight characters (``d_short``), with one date
+  of nine (``d_one_long``), with eight-character dates and long numbers (``d_num_long``), and
+  ``basic`` with a long region (``b_long``) or long amounts (``b_num_long``).
 
 Windows: the job format's ``drill_down`` (``Range.ShowDetail = True``; runner 0.1.99), then an
 ``.xlsx`` copy saved. Mac: AppleScript's ``show detail`` of the range set true, then the copy
@@ -72,7 +78,24 @@ CASES: dict[str, tuple[str, str | None, tuple[str, ...], bool]] = {
     "page": ("page", None, ("B4",), False),
     "calculated": ("calc", None, ("C4",), True),
     "order": ("basic", "descending", ("E8",), True),
+    "cache_formats": ("basic", "cache_formats", ("E8",), False),
+    "d_short": ("dates", "d_short", ("B8",), True),
+    "d_one_long": ("dates", "d_one_long", ("B8",), True),
+    "d_num_long": ("dates", "d_num_long", ("B8",), True),
+    "b_long": ("basic", "b_long", ("E5",), True),
+    "b_num_long": ("basic", "b_num_long", ("E5",), True),
 }
+_D = dt.datetime
+# the source's cells each width case sets before its refresh
+EDITS: dict[str, dict[str, Any]] = {
+    "d_short": {"A4": _D(2024, 2, 9), "A7": _D(2024, 3, 9)},
+    "d_one_long": {"A3": _D(2024, 4, 6), "A7": _D(2024, 4, 9)},
+    "d_num_long": {"A4": _D(2024, 2, 9), "A7": _D(2024, 3, 9), "B3": 123456.789,
+                   "B4": 234567.891, "B7": 345678.912},
+    "b_long": {"A2": "Eastern seaboard region", "A3": "Eastern seaboard region",
+               "A8": "Eastern seaboard region"},
+    "b_num_long": {"C2": 1234567.891, "C3": 2345678.912, "C8": 3456789.123},
+}  # fmt: skip
 
 
 def _parts(data: bytes, change: Any) -> bytes:
@@ -131,6 +154,17 @@ def base(path: Path, case: str) -> None:
             return body
 
         data = _parts(data, down)
+    elif change == "cache_formats":
+
+        def formatted(part: str, body: bytes) -> bytes:
+            if re.fullmatch(r"xl/pivotCache/pivotCacheDefinition\d+\.xml", part):
+                for name, fmt in ((b"Amount", b"4"), (b"Units", b"2")):
+                    body, n = re.subn(rb'(<cacheField name="' + name + rb'" numFmtId=")0"',
+                                      rb'\g<1>' + fmt + b'"', body)  # fmt: skip
+                    assert n == 1
+            return body
+
+        data = _parts(data, formatted)
     elif change == "table_style":
 
         def style(part: str, body: bytes) -> bytes:
@@ -142,11 +176,20 @@ def base(path: Path, case: str) -> None:
 
         data = _parts(data, style)
     path.write_bytes(data)
-    if change in ("formats", "stale", "named"):
+    if change in ("formats", "stale", "named", "cache_formats", *EDITS):
         import xlcraft
 
         with xlcraft.open(path) as book:
-            if change == "formats":
+            if change in EDITS:
+                for ref, value in EDITS[change].items():
+                    book["Data"].set(ref, value)
+            elif change == "cache_formats":  # the source's cells as the cache's formats say
+                for row in range(2, 10):
+                    for column, code in (("C", "#,##0.00"), ("D", "0.00")):
+                        ref = f"{column}{row}"
+                        value = book["Data"].values(ref)[0][0]
+                        book["Data"].set(ref, value, number_format=code)
+            elif change == "formats":
                 for row in range(2, 10):
                     for column, code in (("C", "$#,##0.00"), ("D", "0.0")):
                         ref = f"{column}{row}"
