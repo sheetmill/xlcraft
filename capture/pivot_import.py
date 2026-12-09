@@ -48,7 +48,8 @@ grouped by hand), and the recordings of both platforms' refreshes; with them xli
 refreshes through ``compute``:
 :data:`AREAS_BUILT` as ``options`` does (grand totals and subtotals changed, fields sorted by
 their items and other field settings, items filtered out, outline and other layouts with
-formats, formats on page fields, the values field before a column field), :data:`AREAS_COPIED`
+formats, formats on page fields, the values field before a column field, the values field anywhere
+among the row or column fields, formats on tables with two column fields), :data:`AREAS_COPIED`
 as ``pages`` does (row, column and data field combinations; data functions). :func:`records` and
 :func:`widths_records` are xlio's record steps (``capture/pivot_refresh.py`` and
 ``capture/pivot_widths.py``, ``records``), so a workbook xlcraft refreshes is read the way
@@ -255,7 +256,8 @@ def copied(xlio: Path, suite: str) -> list[Path]:
 
 
 AREAS_BUILT = ("pivot_totals", "pivot_fields", "pivot_filters", "pivot_layouts",
-               "pivot_page_formats", "pivot_values_first")  # fmt: skip
+               "pivot_page_formats", "pivot_values_first", "pivot_values_rows",
+               "pivot_col_formats")  # fmt: skip
 AREAS_COPIED = ("pivot_combos", "pivot_functions")
 
 
