@@ -1,0 +1,47 @@
+# capture/sort_color.py mac; Excel for Mac 16.115 (16.115.26110837), the capture helper's macros and AppleScript's sort fields; steps failed: none
+macro	cell_top macro	1
+macro	cell_bottom macro	1
+macro	font_top macro	1
+macro	icon_top macro	1
+macro	color_then_value macro	1
+book	dxfs	<dxfs count="4"><dxf><fill><patternFill patternType="solid"><fgColor rgb="FFFF0000"/><bgColor indexed="65"/></patternFill></fill></dxf><dxf><font><b val="0"/><i val="0"/><strike val="0"/><condense val="0"/><extend val="0"/><outline val="0"/><shadow val="0"/><u val="none"/><vertAlign val="baseline"/><sz val="11"/><color rgb="FFFF0000"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font></dxf><dxf><fill><patternFill patternType="solid"><fgColor rgb="FFFF0000"/><bgColor indexed="65"/></patternFill></fill></dxf><dxf><fill><patternFill patternType="solid"><fgColor rgb="FFFF0000"/><bgColor indexed="65"/></patternFill></fill></dxf></dxfs>
+cell_top	sortState	<sortState ref="A2:C7" xmlns:xlrd2="http://schemas.microsoft.com/office/spreadsheetml/2017/richdata2"><sortCondition sortBy="cellColor" ref="B1" dxfId="3"/></sortState>
+cell_top	row1	Name	Score	Note
+cell_top	row2	b	60.0	y
+cell_top	row3	d	50.0	x
+cell_top	row4	a	10.0	x
+cell_top	row5	c	30.0	z
+cell_top	row6	e	20.0	y
+cell_top	row7	f	40.0	z
+cell_bottom	sortState	<sortState ref="A2:C7" xmlns:xlrd2="http://schemas.microsoft.com/office/spreadsheetml/2017/richdata2"><sortCondition descending="1" sortBy="cellColor" ref="B1" dxfId="2"/></sortState>
+cell_bottom	row1	Name	Score	Note
+cell_bottom	row2	a	10.0	x
+cell_bottom	row3	c	30.0	z
+cell_bottom	row4	e	20.0	y
+cell_bottom	row5	f	40.0	z
+cell_bottom	row6	b	60.0	y
+cell_bottom	row7	d	50.0	x
+font_top	sortState	<sortState ref="A2:C7" xmlns:xlrd2="http://schemas.microsoft.com/office/spreadsheetml/2017/richdata2"><sortCondition sortBy="fontColor" ref="C1" dxfId="1"/></sortState>
+font_top	row1	Name	Score	Note
+font_top	row2	d	50.0	x
+font_top	row3	e	20.0	y
+font_top	row4	a	10.0	x
+font_top	row5	b	60.0	y
+font_top	row6	c	30.0	z
+font_top	row7	f	40.0	z
+icon_top	sortState	<sortState ref="A2:C7" xmlns:xlrd2="http://schemas.microsoft.com/office/spreadsheetml/2017/richdata2"><sortCondition sortBy="icon" ref="B1" iconSet="3Arrows" iconId="0"/></sortState>
+icon_top	row1	Name	Score	Note
+icon_top	row2	a	10.0	x
+icon_top	row3	e	20.0	y
+icon_top	row4	b	60.0	y
+icon_top	row5	c	30.0	z
+icon_top	row6	d	50.0	x
+icon_top	row7	f	40.0	z
+color_then_value	sortState	<sortState ref="A2:C7" xmlns:xlrd2="http://schemas.microsoft.com/office/spreadsheetml/2017/richdata2"><sortCondition sortBy="cellColor" ref="B1" dxfId="0"/><sortCondition descending="1" ref="A1"/></sortState>
+color_then_value	row1	Name	Score	Note
+color_then_value	row2	d	50.0	x
+color_then_value	row3	b	60.0	y
+color_then_value	row4	f	40.0	z
+color_then_value	row5	e	20.0	y
+color_then_value	row6	c	30.0	z
+color_then_value	row7	a	10.0	x

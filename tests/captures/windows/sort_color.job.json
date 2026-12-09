@@ -1,0 +1,105 @@
+{
+ "schema": 1,
+ "job_id": "xlcraft-20261208-185805-sort-color",
+ "package": "xlcraft",
+ "purpose": "xlcraft sort by color and icon: what Excel writes sorting by a cell's color, its font's color or its icon",
+ "requires": {
+  "edition": "Microsoft 365"
+ },
+ "workbooks": [
+  {
+   "file": "sort_color.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "sort",
+     "id": "cell_top",
+     "range": "cell_top!A1:C7",
+     "keys": [
+      {
+       "key": "B1",
+       "order": "ascending",
+       "sort_on": "cell_color",
+       "color": 255
+      }
+     ],
+     "header": "yes"
+    },
+    {
+     "op": "sort",
+     "id": "cell_bottom",
+     "range": "cell_bottom!A1:C7",
+     "keys": [
+      {
+       "key": "B1",
+       "order": "descending",
+       "sort_on": "cell_color",
+       "color": 255
+      }
+     ],
+     "header": "yes"
+    },
+    {
+     "op": "sort",
+     "id": "font_top",
+     "range": "font_top!A1:C7",
+     "keys": [
+      {
+       "key": "C1",
+       "order": "ascending",
+       "sort_on": "font_color",
+       "color": 255
+      }
+     ],
+     "header": "yes"
+    },
+    {
+     "op": "sort",
+     "id": "icon_top",
+     "range": "icon_top!A1:C7",
+     "keys": [
+      {
+       "key": "B1",
+       "order": "ascending",
+       "sort_on": "icon",
+       "icon": {
+        "set": "3Arrows",
+        "index": 1
+       }
+      }
+     ],
+     "header": "yes"
+    },
+    {
+     "op": "sort",
+     "id": "color_then_value",
+     "range": "color_then_value!A1:C7",
+     "keys": [
+      {
+       "key": "B1",
+       "order": "ascending",
+       "sort_on": "cell_color",
+       "color": 255
+      },
+      {
+       "key": "A1",
+       "order": "descending"
+      }
+     ],
+     "header": "yes"
+    },
+    {
+     "op": "save_as",
+     "name": "sort_color.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  }
+ ]
+}
