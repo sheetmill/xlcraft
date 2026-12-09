@@ -53,49 +53,57 @@ CASES: dict[str, dict[str, Any]] = {
 }
 
 
-def job(stamp: str) -> dict[str, Any]:
+PURPOSE = "xlcraft whole-line styles: what Excel writes giving whole columns and rows a cell style"
+
+
+def job(
+    stamp: str,
+    cases: dict[str, dict[str, Any]] = CASES,
+    suite: str = "style_lines",
+    purpose: str = PURPOSE,
+) -> dict[str, Any]:
+    """The Windows job of ``cases`` (each module's own suite: ``capture/border_lines.py``)."""
     steps: list[dict[str, Any]] = [{"op": "new_workbook"}]
-    names = list(CASES)
+    names = list(cases)
     steps.append({"op": "rename_sheet", "sheet": "Sheet1", "name": names[0]})
     for before, name in itertools.pairwise(names):
         steps.append({"op": "add_sheet", "name": name, "after": before})
-    for name, case in CASES.items():
+    for name, case in cases.items():
         steps += [{"op": "set_text", "range": f"{name}!{ref}", "text": [[text]]}
                   for ref, text in SETUP_CELLS.items()]  # fmt: skip
         steps += [{"op": "format", **f, "range": f"{name}!{f['range']}"}
                   for f in case.get("before", [])]  # fmt: skip
         lines, style = case["style"]
         steps.append({"op": "style", "id": name, "range": f"{name}!{lines}", "name": style})
-    steps.append({"op": "save_as", "name": "style_lines.xlsx", "format": "xlsx"})
+    steps.append({"op": "save_as", "name": f"{suite}.xlsx", "format": "xlsx"})
     return {
         "schema": 1,
-        "job_id": f"xlcraft-{stamp}-style-lines",
+        "job_id": f"xlcraft-{stamp}-{suite.replace('_', '-')}",
         "package": "xlcraft",
-        "purpose": "xlcraft whole-line styles: what Excel writes giving whole columns and rows a "
-        "cell style",
+        "purpose": purpose,
         "requires": {"edition": "Microsoft 365"},
         "workbooks": [{"steps": steps}],
     }
 
 
-def record(results: Path) -> Path:
+def record(results: Path, suite: str = "style_lines") -> Path:
     from capture.excel import ROOT
 
     result = json.loads((results / "result.json").read_text(encoding="utf-8"))
     build = result["environment"]["excel"]["build"]
-    lines = [f"# capture/style_lines.py job {result['job_id']} (manifest_sha256 "
+    lines = [f"# capture/{suite}.py job {result['job_id']} (manifest_sha256 "
              f"{result['manifest_sha256']}); Excel {build}"]  # fmt: skip
     steps = {s.get("id"): s for s in result["workbooks"][0]["steps"] if s.get("id")}
-    for name, rows in sheets(results / "artifacts" / "style_lines.xlsx").items():
+    for name, rows in sheets(results / "artifacts" / f"{suite}.xlsx").items():
         status = steps.get(name, {}).get("status", "absent")
         lines.append(f"{name}\tstatus\t{status}")
         lines += [f"{name}\t{row}" for row in rows]
-    target = ROOT / "tests" / "captures" / "windows" / "style_lines.tsv"
+    target = ROOT / "tests" / "captures" / "windows" / f"{suite}.tsv"
     target.write_text("\n".join(lines) + "\n", encoding="utf-8")
     return target
 
 
-def mac() -> None:
+def mac(cases: dict[str, dict[str, Any]] = CASES, suite: str = "style_lines") -> None:
     """Run every case in Excel for Mac and save the workbook into ``capture/build``."""
     import shutil
 
@@ -104,7 +112,7 @@ def mac() -> None:
 
     CONTAINER.mkdir(parents=True, exist_ok=True)
     BUILD.mkdir(parents=True, exist_ok=True)
-    path = CONTAINER / "style_lines_mac.xlsx"
+    path = CONTAINER / f"{suite}_mac.xlsx"
     path.unlink(missing_ok=True)
     log: dict[str, Any] = {"excel": excel_version(), "steps": []}
 
@@ -115,12 +123,12 @@ def mac() -> None:
     def ws(name: str) -> str:
         return f'worksheet "{name}" of active workbook'
 
-    names = list(CASES)
+    names = list(cases)
     tell("activate", "make new workbook", "delay 1")
     tell(f'set name of worksheet 1 of active workbook to "{names[0]}"')
     for before, name in itertools.pairwise(names):
         tell(f'make new worksheet at after {ws(before)} with properties {{name:"{name}"}}')
-    for name, case in CASES.items():
+    for name, case in cases.items():
         for ref, text in SETUP_CELLS.items():
             value = text if re.fullmatch(r"[\d.]+", text) else f'"{text}"'
             tell(f'set value of range "{ref}" of {ws(name)} to {value}')
@@ -136,20 +144,20 @@ def mac() -> None:
          "file format", "set display alerts to true")  # fmt: skip
     tell("close active workbook saving no")
     shutil.copy(path, BUILD / path.name)
-    (BUILD / "style_lines_mac.json").write_text(json.dumps(log, indent=1) + "\n")
+    (BUILD / f"{suite}_mac.json").write_text(json.dumps(log, indent=1) + "\n")
     print("\n".join(s for s in log["steps"] if ": 0 " not in s) or "every step ok")
 
 
-def mac_record(build: Path) -> Path:
+def mac_record(build: Path, suite: str = "style_lines") -> Path:
     from capture.excel import ROOT
 
-    log = json.loads((build / "style_lines_mac.json").read_text(encoding="utf-8"))
+    log = json.loads((build / f"{suite}_mac.json").read_text(encoding="utf-8"))
     failed = [s for s in log["steps"] if ": 0 " not in s]
-    lines = [f"# capture/style_lines.py mac; Excel for Mac {log['excel']}, AppleScript; "
+    lines = [f"# capture/{suite}.py mac; Excel for Mac {log['excel']}, AppleScript; "
              f"{len(failed)} steps failed"]  # fmt: skip
-    for name, rows in sheets(build / "style_lines_mac.xlsx").items():
+    for name, rows in sheets(build / f"{suite}_mac.xlsx").items():
         lines += [f"{name}\t{row}" for row in rows]
-    target = ROOT / "tests" / "captures" / "style_lines_mac.tsv"
+    target = ROOT / "tests" / "captures" / f"{suite}_mac.tsv"
     target.write_text("\n".join(lines) + "\n", encoding="utf-8")
     return target
 
