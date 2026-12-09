@@ -75,7 +75,9 @@ def open_helper(log: dict[str, object]) -> bool:
     found = [
         path
         for path in sorted(CONTAINER.glob(f"*/{NAME}"))
-        if hashlib.sha256(path.read_bytes()).hexdigest() == HELPER_SHA256
+        # inside the container itself (its Desktop is a link out of it, which Excel cannot open)
+        if path.resolve().is_relative_to(CONTAINER.resolve())
+        and hashlib.sha256(path.read_bytes()).hexdigest() == HELPER_SHA256
     ]
     if not found:
         log["helper"] = f"no {NAME} with the recorded SHA-256 in Excel's container"
