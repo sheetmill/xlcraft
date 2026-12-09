@@ -3,11 +3,11 @@
 A helper for the Mac captures, not a capture: nothing here runs on its own. ``CaptureHelper.xlsm``
 (its macros ``SetPaperSize(sheet, size)`` and ``FitAutomatic(sheet)``) sits in a folder of
 Excel's container on the capture Mac, set up with the machine. :func:`open_helper` finds it there
-and checks it against its
-SHA-256, opens it without waiting and clicks "Enable Macros" in the prompt that open raises (the
-prompt names no file: it is accepted only while this open is pending, and the workbooks a capture
-makes hold no macros); :func:`run_macro` calls one of its macros on the active workbook's sheet;
-:func:`close_helper` closes it unsaved. The workbook under test stays ``.xlsx``.
+by its SHA-256, opens it without waiting and clicks "Enable Macros" in the prompt that open
+raises (the prompt names no file: it is accepted only while this open is pending, and the
+workbooks a capture makes hold no macros); :func:`run_macro` calls one of its macros on the
+active workbook's sheet; :func:`close_helper` closes it unsaved. The workbook under test stays
+``.xlsx``.
 """
 
 from __future__ import annotations
@@ -72,15 +72,15 @@ def _run(script: str) -> str:
 
 def open_helper(log: dict[str, object]) -> bool:
     """Open the checked helper with its macros enabled; ``False`` (and why, in ``log``) if not."""
-    found = sorted(CONTAINER.glob(f"*/{NAME}"))
+    found = [
+        path
+        for path in sorted(CONTAINER.glob(f"*/{NAME}"))
+        if hashlib.sha256(path.read_bytes()).hexdigest() == HELPER_SHA256
+    ]
     if len(found) != 1:
-        log["helper"] = f"{len(found)} files named {NAME} in Excel's container, not one"
+        log["helper"] = f"{len(found)} files {NAME} with the recorded SHA-256 in Excel's container"
         return False
     helper = found[0]
-    digest = hashlib.sha256(helper.read_bytes()).hexdigest()
-    if digest != HELPER_SHA256:
-        log["helper"] = f"{NAME} is not the recorded helper (sha256 {digest})"
-        return False
     opener = subprocess.Popen(  # returns once the prompt is answered
         ["osascript", "-e", f'{_TELL}open workbook workbook file name "{helper}"\nend tell'],
         stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
