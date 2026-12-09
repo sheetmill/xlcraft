@@ -18,19 +18,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `pivot.shape`. Returns the table's name. Refreshes now take average, max and min too.
 - `refresh_pivot` and `refresh_pivots` refresh tables whose values are shown as another value
   (Show Values As, every form), whose fields are sorted by a data field's values, or whose outer
-  fields have one subtotal function at the top of their groups, with Σ Values on the rows or
-  the columns at its place, and several row fields beside a column field (xlio's capture
-  `pivot_options`, both platforms: its 62 cases xlio writes, end to end); xlrecalc's
-  `FILE_SHOW_AS`, `FILE_SUBTOTALS` and `FILE_DATA_FUNCTIONS` name the file's forms. Still
-  refused: subtotals by two functions or more, below a group or on the innermost field
-  (`pivot.function`), two column fields beside two values (`pivot.shape`), a field sorted by its
-  own items (`pivot.sorted`).
+  fields have subtotals by function (on lines of their own, below the group, the innermost
+  field's too), by any of Excel's eleven functions, with Σ Values on the rows or the columns at
+  its place, and two column fields beside two values (xlio's capture `pivot_options`, both
+  platforms: its 121 cases xlio writes and xlrecalc computes, end to end); xlrecalc's
+  `FILE_SHOW_AS`, `FILE_SUBTOTALS` and `FILE_DATA_FUNCTIONS` name the file's forms, xlio's
+  `PivotLine` and `ALL_ITEMS` the lines. Still refused: the values field's places xlio does not
+  lay out yet (`pivot.shape`), a value shown relative to a column field with subtotals beside
+  two values (`pivot.function`), a field sorted by its own items (`pivot.sorted`).
 - `refresh_pivot` and `refresh_pivots` refresh tables in tabular form, and label a subtotal of
   a field of dates or numbers with its item as the field's number format shows it (`31-Dec-23
   Total`, through xlformat: xlio's `PivotRefresh.item_texts`); a cache field names a custom
   number format whose code is a built-in one's by the built-in's id, as Excel does (xlio's
-  captures `pivot_tabular` and `pivot_tabular_formats`, both platforms, end to end). A date item
-  no record holds any more is kept as missing, where Excel drops it (xlrecalc's `compute`).
+  captures `pivot_tabular` and `pivot_tabular_formats`, both platforms, end to end).
 - `refresh_pivot` and `refresh_pivots` fit the columns a pivot table covers when its "Autofit
   column widths on update" is on, as Excel does on every refresh (xlio's capture `pivot_widths`,
   both platforms; `pivot_fit`, other styles and headers off): the table's own cells measured

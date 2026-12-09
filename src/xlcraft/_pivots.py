@@ -60,34 +60,37 @@ def check(sheet: str, table: xlio.PivotTable, shared: int, part: bytes = b"") ->
     if table.page_fields:
         raise _refuse("pivot.page_fields", sheet, name, "report filters")
     for d in table.data_fields:
-        # sum, count, average, max and min, as xlio writes them (capture pivot_functions), shown
-        # as they are or as another value (capture pivot_options)
-        if d.function not in ("sum", "count", "average", "max", "min") or (
-            d.show_data_as not in pivot.FILE_SHOW_AS
-        ):
+        # Excel's eleven functions, as xlio writes them (captures pivot_functions,
+        # pivot_options), shown as they are or as another value (capture pivot_options)
+        if d.function not in pivot.FILE_DATA_FUNCTIONS or d.show_data_as not in pivot.FILE_SHOW_AS:
             raise _refuse("pivot.function", sheet, name, f"a value by {d.function}")
-    rows = [i for i in table.row_fields if i >= 0]
     columns = [i for i in table.column_fields if i >= 0]
-    if len(columns) > 1 and len(table.data_fields) > 1:
-        raise _refuse("pivot.shape", sheet, name, "two column fields beside two values")
+    placed = [table.fields[i] for i in axis]
+    tabular = not any(f.compact or f.outline for f in placed) if placed else not table.compact
+    with_functions = {k for k, f in enumerate(table.fields) if set(f.subtotals) - {"default"}}
+    # the layouts xlio writes (captures pivot_combos, pivot_layouts, pivot_options)
     if table.row_fields.count(-2) > 1 or table.column_fields.count(-2) > 1:
         raise _refuse("pivot.shape", sheet, name, "its values field twice")
     if -2 in table.column_fields[:-1]:
         raise _refuse("pivot.shape", sheet, name, "its values before a column field")
+    if tabular and columns and len(table.data_fields) > 1:
+        raise _refuse("pivot.shape", sheet, name, "tabular form with values beside columns")
+    if -2 in table.row_fields:
+        middle = table.row_fields.index(-2) < len(table.row_fields) - 1
+        if middle and (len(table.row_fields) != 3 or table.row_fields[1] != -2 or tabular):
+            raise _refuse("pivot.shape", sheet, name, "its values before a row field")
+        if len(columns) > 1 or (columns and tabular):
+            raise _refuse("pivot.shape", sheet, name, "its values on the rows beside columns")
     if shared > 1:
         raise _refuse("pivot.shared_cache", sheet, name, "a cache shared with another pivot table")
     for f in table.cache.fields:
         if f.grouped or f.formula is not None:
             raise _refuse("pivot.grouped", sheet, name, f"a grouped or calculated field {f.name!r}")
-    innermost = {line[-1] for line in (rows, columns) if line}
     sorted_by_value = _sorts(part, [f.name for f in table.cache.fields])
     for k, pf in enumerate(table.fields):
-        functions = set(pf.subtotals) - {"default"}
-        # one function at the top of an outer field's groups, as xlio writes it (capture
-        # pivot_options); two or more, below the group, or the innermost field's not yet
-        below = not pf.outline or not pf.subtotal_top
-        if len(functions) > 1 or (functions and (k in innermost or below)):
-            raise _refuse("pivot.function", sheet, name, f"subtotals by function on {pf.name!r}")
+        if k in with_functions and tabular:  # in compact form: capture pivot_options
+            raise _refuse("pivot.function", sheet, name, f"subtotals by function on {pf.name!r} "
+                          "in tabular form")  # fmt: skip
         if pf.sort_type != "manual" and pf.name not in sorted_by_value:
             # by a data field's values: capture pivot_options; by the items themselves not yet
             raise _refuse("pivot.sorted", sheet, name, f"a field sorted by its items {pf.name!r}")
@@ -172,8 +175,8 @@ def build(
             for n, its in result.items.items()
         },
         shared_items={n: [_cache(v) for v in vs] for n, vs in result.shared_items.items()},
-        row_lines=[(line.members, line.kind) for line in result.row_lines],
-        column_lines=[(line.members, line.kind) for line in result.column_lines],
+        row_lines=_file_lines(result.row_lines),
+        column_lines=_file_lines(result.column_lines),
         values={k: _cache(v) for k, v in result.values.items()},
         refreshed_by=author or None,
         number_formats={n: (next(iter(s)) if len(s) == 1 else 0) for n, s in ids.items()},
@@ -224,22 +227,19 @@ def plan(
         for i in axis
     }
     sorts = _sorts(part, names)
-    values_axis: Any = "rows" if -2 in table.row_fields else "columns"
-    along = table.row_fields if values_axis == "rows" else table.column_fields
-    result = pivot.compute(
-        source,
-        rows=[names[i] for i in table.row_fields if i >= 0],
-        columns=[names[i] for i in table.column_fields if i >= 0],
-        values=[_data_field(names, d) for d in table.data_fields],
-        items=items,
-        shared_items={names[i]: [_engine(v) for v in table.cache.fields[i].items] for i in axis},
-        date1904=date1904,
-        fields={names[i]: _field(table.fields[i], sorts.get(names[i])) for i in axis},
-        values_axis=values_axis,
-        values_position=list(along).index(-2) if -2 in along else None,
-        row_grand_totals=table.row_grand_totals,
-        column_grand_totals=table.column_grand_totals,
-    )
+    place: dict[str, Any] = {}  # where Σ Values is: None for last, as xlio's chain gives it
+    for on, along in (("rows", table.row_fields), ("columns", table.column_fields)):
+        if -2 in along:
+            at = list(along).index(-2)
+            place = {"values_axis": on, "values_position": None if at == len(along) - 1 else at}
+    try:
+        result = _compute(table, source, names, items, axis, sorts, place, date1904)
+    except xlrecalc.UnsupportedError as exc:  # a value xlrecalc does not compute (pivot_options)
+        raise _refuse("pivot.function", sheet, table.name, str(exc)) from exc
+    if -2 in table.row_fields and any(line.function for line in result.row_lines):
+        # subtotal lines by function beside the values on the rows: not laid out by xlio yet
+        raise _refuse("pivot.shape", sheet, table.name, "its values on the rows beside subtotals "
+                      "by function")  # fmt: skip
     refresh = xlio.edit.PivotRefresh(
         source={n: [_cache(v) for v in column] for n, column in source.items()},
         items={
@@ -257,8 +257,8 @@ def plan(
             for n, its in result.items.items()
         },
         shared_items={n: [_cache(v) for v in vs] for n, vs in result.shared_items.items()},
-        row_lines=[(line.members, line.kind) for line in result.row_lines],
-        column_lines=[(line.members, line.kind) for line in result.column_lines],
+        row_lines=_file_lines(result.row_lines),
+        column_lines=_file_lines(result.column_lines),
         values={k: _cache(v) for k, v in result.values.items()},
         refreshed_by=author or None,  # left out without an author (capture pivot_no_author)
         number_formats={n: (next(iter(s)) if len(s) == 1 else 0) for n, s in ids.items()},
@@ -271,12 +271,52 @@ def plan(
                 date1904,
                 platform,
             )
-            for i in table.row_fields
+            for i in (*table.row_fields, *table.column_fields)
             if i >= 0
         },
     )
     unverified = tuple(f"line {r + 1}, column {c + 1}" for r, c, _ in sorted(result.unverified))
     return Refresh(sheet, table.name, refresh, unverified)
+
+
+def _compute(
+    table: xlio.PivotTable, source: Mapping[str, Sequence[Any]], names: Sequence[str],
+    items: Mapping[str, Sequence[pivot.Item]], axis: Sequence[int],
+    sorts: Mapping[str, tuple[int, dict[str, int]]], place: Mapping[str, Any], date1904: bool,
+) -> pivot.PivotResult:  # fmt: skip
+    """``compute`` over the source, the table's settings mapped by xlrecalc's ``FILE_*``."""
+    return pivot.compute(
+        source,
+        rows=[names[i] for i in table.row_fields if i >= 0],
+        columns=[names[i] for i in table.column_fields if i >= 0],
+        values=[_data_field(names, d) for d in table.data_fields],
+        items=items,
+        shared_items={names[i]: [_engine(v) for v in table.cache.fields[i].items] for i in axis},
+        date1904=date1904,
+        fields={names[i]: _field(table.fields[i], sorts.get(names[i])) for i in axis},
+        row_grand_totals=table.row_grand_totals,
+        column_grand_totals=table.column_grand_totals,
+        **place,
+    )
+
+
+_FILE_SUBTOTALS = {ours: file for file, ours in pivot.FILE_SUBTOTALS.items()}
+
+
+def _file_lines(lines: Sequence[pivot.Line]) -> list[xlio.PivotLine]:
+    """``compute``'s lines as the file's (``rowItems``, ``colItems``).
+
+    An item a ``data`` line, a subtotal its function's type or ``default``, ``compute``'s
+    ``ALL_ITEMS`` the file's (``xlio.ALL_ITEMS``).
+    """
+    out = []
+    for line in lines:
+        kind: Any = {"item": "data", "grand": "grand"}.get(line.kind)
+        if kind is None:
+            kind = _FILE_SUBTOTALS[line.function] if line.function else "default"
+        members = tuple(xlio.ALL_ITEMS if m == pivot.ALL_ITEMS else m for m in line.members)
+        out.append(xlio.PivotLine(kind, 0, members))
+    return out
 
 
 def _field(pf: xlio.PivotField, sort: tuple[int, dict[str, int]] | None) -> pivot.Field:

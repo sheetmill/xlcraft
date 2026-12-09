@@ -8,8 +8,9 @@ and values field mapped by xlrecalc's ``FILE_SHOW_AS``, ``FILE_SUBTOTALS`` and
 its format resolved, are compared with Excel's, normalized as xlio's own test normalizes them
 (the cache's id, revision ids, the cache extension the Mac's save drops, what Excel's save
 writes anew in a hand-changed definition). The cases xlio does not write yet are refused before
-any change: subtotals by two functions or more, below a group or on the innermost field
-(``pivot.function``), and two column fields beside two data fields (``pivot.shape``).
+any change: the values field's places xlio does not lay out yet (``pivot.shape``), and a value
+shown relative to a column field with subtotals beside two data fields, which xlrecalc does not
+compute (``pivot.function``).
 """
 
 from __future__ import annotations
@@ -26,11 +27,19 @@ import xlcraft
 CAPTURES = Path(__file__).parent / "captures" / "xlio"
 FILES = CAPTURES / "files" / "pivot_options"
 CASES = sorted(path.stem for path in FILES.glob("*.xlsx"))
-# xlio's tests/test_pivot_refresh.py _OPTIONS_REFUSED: subtotals by function xlio does not write
-BY_FUNCTION = {
-    "sub_three", "sub_all", "sub_inner", "sub_inner_two", "sub_and_show", "b_sub_sum",
-    "b_sub_run_region", "b_sub_of_region_0", "b_sub_parent_row", "c1_sub_inner",
-    "c1_sub_inner_two",
+# xlio's tests/test_pivot_refresh.py _OPTIONS_REFUSED: the values field's places xlio does not
+# lay out yet (pivot.shape)
+LAYOUTS = {
+    "v_cols_first_inner", "cv_cols_first_inner", "cv_cols_mid_inner", "cv_rows_first_inner",
+    "cv_rows_inner", "v_rows_mid_inner", "v_rows_last_outer", "v_rows_mid_outer",
+    "v_rows_first_inner",
+}  # fmt: skip
+# xlio's tests/test_pivot_chain.py _COMPUTE_REFUSES: a value shown relative to a column field with
+# subtotals beside two data fields, which xlrecalc's compute refuses (pivot.function)
+COMPUTED = {
+    "cc_diff_region_prev", "cc_run_region", "cc_of_region_0", "cc_diff_region_0",
+    "cc_pdiff_region_next", "cc_rank_region", "cc_parent_region", "cc_run_pct_region",
+    "cc_count_run_region",
 }  # fmt: skip
 
 
@@ -44,10 +53,10 @@ def _rows(platform: str, case: str) -> list[list[str]]:
 
 
 def _field(m: re.Match[str]) -> str:
-    attrs = re.findall(r'\s(\w+="[^"]*")', m[1])
+    attrs = re.findall(r'\s([\w:]+="[^"]*")', m[2])
     if any(re.match(r"\w+Subtotal=\"1\"", a) for a in attrs):
         attrs = [a for a in attrs if a != 'defaultSubtotal="0"']
-    return "<pivotField " + " ".join(sorted(attrs)) + m[2]
+    return f"<{m[1]} " + " ".join(sorted(attrs)) + m[3]
 
 
 def _plain(rows: list[list[str]]) -> list[str]:
@@ -61,7 +70,8 @@ def _plain(rows: list[list[str]]) -> list[str]:
                   r"[^>]*>.*?</ext>)", r"\2\1", text)  # fmt: skip
     text = text.replace(' dataOnRows="1"', "")
     text = re.sub(r"<formats\b.*?</formats>", "", text)
-    text = re.sub(r"<pivotField((?:\s\w+=\"[^\"]*\")*)\s*(/?>)", _field, text)
+    text = re.sub(r"<(pivotField|dataField|pivotTableDefinition)((?:\s[\w:]+=\"[^\"]*\")*)\s*(/?>)",
+                  _field, text)  # fmt: skip
     return text.replace("&gt;", ">").split("\n")
 
 
@@ -70,14 +80,9 @@ def _plain(rows: list[list[str]]) -> list[str]:
 def test_options_refresh_as_excel_s(tmp_path, case, platform):
     base = tmp_path / "base.xlsx"
     shutil.copyfile(FILES / f"{case}.xlsx", base)
-    refused = (
-        "pivot.function"
-        if case in BY_FUNCTION
-        else "pivot.shape"
-        if case.startswith("cc")
-        else None
-    )  # the cc base: two column fields beside two values
-    with xlcraft.open(base, platform=platform, author="user") as book:
+    refused = "pivot.shape" if case in LAYOUTS else "pivot.function" if case in COMPUTED else None
+    # values resting on one case are noticed (pivot.unverified): Excel's are the check here
+    with xlcraft.open(base, platform=platform, author="user", on_notice="ignore") as book:
         if refused is not None:
             with pytest.raises(xlcraft.UnsupportedError) as caught:
                 book["Pivot"].refresh_pivot("PT")

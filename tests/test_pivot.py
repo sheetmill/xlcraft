@@ -148,12 +148,6 @@ def _edited(tmp_path: Path, pattern: str, replacement: str) -> Path:
 @pytest.mark.parametrize(
     ("pattern", "replacement", "code"),
     [
-        (
-            r'<pivotField axis="axisRow"',
-            '<pivotField axis="axisRow" sumSubtotal="1"',
-            "pivot.function",
-        ),  # subtotals by function: xlio does not write them yet
-        (r"<dataField\b", '<dataField subtotal="product"', "pivot.function"),
         (r"<pivotField\b", '<pivotField sortType="ascending"', "pivot.sorted"),
         (r'<item x="0"/>', '<item x="0" h="1"/>', "pivot.hidden_items"),
     ],

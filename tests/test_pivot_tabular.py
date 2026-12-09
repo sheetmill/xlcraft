@@ -29,9 +29,6 @@ CASES = [
     for suite in SUITES
     for path in sorted((CAPTURES / "files" / suite).glob("*.xlsx"))
 ]
-# a date item no record holds any more: Excel drops it from the cache and the field, where
-# xlrecalc's compute keeps it as missing (as it keeps a text item): xlrecalc's to settle
-WAITS = {("pivot_tabular_formats", "date_builtin")}
 
 
 def _rows(platform: str, suite: str, case: str) -> list[list[str]]:
@@ -72,7 +69,4 @@ def test_tabular_tables_refresh_as_excel_s(tmp_path, suite, case, platform):
         book.save(tmp_path / "out.xlsx")
     ours = _normal(records((tmp_path / "out.xlsx").read_bytes()))
     excel = _normal(_rows(platform, suite, case))
-    if (suite, case) in WAITS:
-        assert ours != excel  # remove from WAITS when compute drops the item
-        return
     assert ours == excel
