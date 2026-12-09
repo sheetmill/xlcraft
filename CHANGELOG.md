@@ -70,6 +70,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `pivot_calc_items`, both platforms). Refreshing a table refreshes every table on its cache, as
   Excel does. `pivot.slicer` and `pivot.calculated` where Excel refuses or no capture settles it;
   `pivot.shared_cache` is gone. Show Details refuses a table with calculated items.
+- `Workbook.slicers` and `Workbook.timelines`: read-only views (`SlicerView`, `TimelineView`) of
+  each slicer's and timeline's name, sheet, field, pivot tables and choice.
 - A refresh keeps the place of an item that is a date with a time; it took some for new items.
 - Fields grouped by ranges or months can be sorted descending, in a build and a refresh.
 - Pivot tables' columns are fitted by what Excel counts (capture `pivot_label_widths`, both

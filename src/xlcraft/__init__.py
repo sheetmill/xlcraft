@@ -32,6 +32,7 @@ from xlcraft._read import (
     ResolvedSide,
 )
 from xlcraft._sheet import CellView, Sheet
+from xlcraft._slicers import SlicerView, TimelineView
 from xlcraft._sort import SortKey
 from xlcraft._styles import Alignment, Border, Fill, Font, Protection, Side, ThemeColor
 from xlcraft._workbook import SaveReport, Workbook, new, open  # noqa: A004 - as xlio.open
@@ -67,8 +68,10 @@ __all__ = [
     "SaveReport",
     "Sheet",
     "Side",
+    "SlicerView",
     "SortKey",
     "ThemeColor",
+    "TimelineView",
     "UnsupportedError",
     "Workbook",
     "__version__",

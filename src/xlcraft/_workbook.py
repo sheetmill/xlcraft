@@ -22,13 +22,14 @@ import xlio.edit
 import xlrecalc
 from xlrecalc import structure
 
-from xlcraft import _pivots
+from xlcraft import _pivots, _slicers
 from xlcraft._blank import blank_workbook
 from xlcraft._errors import EditNoticeWarning, Notice, RefusedError, UnsupportedError
 from xlcraft._frames import frame_cells, new_sheet_name
 from xlcraft._layout import Layout, LineSizes, sheet_format
 from xlcraft._refs import MAX_COLUMN, MAX_ROW, PlatformName, address, area, cell_position
 from xlcraft._sheet import Sheet, _frozen
+from xlcraft._slicers import SlicerView, TimelineView
 from xlcraft._structure import _PIVOT_CACHE, Box, Lines, Paste, Plan, _mentions, shape_block
 from xlcraft._styles import SheetState, file_spelling
 
@@ -1370,6 +1371,20 @@ class Workbook:
             for row, column, text, prefixed in changes:
                 sheet._put_replaced(row, column, text, prefixed)
         return sum(len(changes) for _, changes in plans)
+
+    @property
+    def slicers(self) -> tuple[SlicerView, ...]:
+        """The workbook's slicers, sheet by sheet, read-only (:class:`SlicerView`).
+
+        A slicer goes by its own name here (``Region``), not its cache's (``Slicer_Region``);
+        slicers that share a cache share its choice and its pivot tables.
+        """
+        return _slicers.slicers(self._engine_snapshot()[1])
+
+    @property
+    def timelines(self) -> tuple[TimelineView, ...]:
+        """The workbook's timelines, sheet by sheet, read-only (:class:`TimelineView`)."""
+        return _slicers.timelines(self._engine_snapshot()[1])
 
     def refresh_pivots(self) -> dict[tuple[str, str], str]:
         """Refresh every pivot table, as Data > Refresh All refreshes them.
