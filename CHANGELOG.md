@@ -18,9 +18,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `pivot.shape`. Returns the table's name. Refreshes now take average, max and min too.
 - `refresh_pivot` and `refresh_pivots` fit the columns a pivot table covers when its "Autofit
   column widths on update" is on, as Excel does on every refresh (xlio's capture `pivot_widths`,
-  both platforms): the table's own cells measured through xlformat (in the default style's
-  compact layout, the header and grand total rows bold, the label cells with their drop-down
-  button), a column the table leaves keeping its width.
+  both platforms; `pivot_fit`, other styles and headers off): the table's own cells measured
+  through xlformat (in the compact layout of any style, the header rows bold unless the table's
+  headers are off, the grand total row bold, the label cells with their drop-down button), a
+  column the table leaves keeping its width.
 - `sort_range` sorts a table's whole body as a person sorts a table (capture `table_sort`,
   Windows' filter button and Data > Sort A to Z; one behavior on both platforms): the table's
   own `sortState`, each key its column from the header down, none on the sheet. Part of a

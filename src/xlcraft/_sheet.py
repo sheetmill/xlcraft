@@ -3652,11 +3652,14 @@ class Sheet:
         With "Autofit column widths on update" on, Excel fits every column of the table to the
         displayed text of the table's cells only (a value above or below it in the same column
         does not count), writing the width as fitted and set; a column the table leaves keeps
-        its width (xlio's capture ``pivot_widths``, both platforms). In the compact layout of
-        the default style (``PivotStyleLight16``) the header rows and the grand total row are
-        measured bold, as the style draws them, and the ``Row Labels`` and ``Column Labels``
-        cells with their drop-down button (16 pixels on Windows, 15 points on the Mac): the
-        capture's widths, every column on both platforms, rest on that.
+        its width (xlio's capture ``pivot_widths``, both platforms). In the compact layout of a
+        named style the header rows and the grand total row are measured bold, and the ``Row
+        Labels`` and ``Column Labels`` cells with their drop-down button (16 pixels on Windows,
+        15 points on the Mac): the captures' widths, every column on both platforms, rest on
+        that. Other styles fit as ``PivotStyleLight16`` does (``Medium9``, ``Dark2``,
+        ``Light1``); with the table's headers off the header rows are measured unbolded, the
+        grand total row and buttons as before (xlio's capture ``pivot_fit``, both platforms,
+        which turns row and column headers off together: the column headers' flag is taken).
         """
         data = self._workbook._rebase()
         self._workbook._edited()  # the table's cells as the refresh wrote them
@@ -3665,11 +3668,10 @@ class Sheet:
         with xlio.open(io.BytesIO(data)) as book:
             table = next(t for t in book.sheet(self._name).pivot_tables if t.name == name)
         r1, c1, r2, c2 = area(table.location.ref)
-        styled = (
-            table.compact and table.style is not None and (table.style.name == "PivotStyleLight16")
-        )
+        styled = table.compact and table.style is not None and table.style.name is not None
+        headers = styled and table.style is not None and table.style.show_column_headers
         header_last = r1 + table.location.first_data_row - 1
-        bold_rows = set(builtins_range(r1, header_last + 1)) if styled else set()
+        bold_rows = set(builtins_range(r1, header_last + 1)) if headers else set()
         if styled and table.column_grand_totals:
             bold_rows.add(r2)
         buttons = set()

@@ -13,7 +13,14 @@ import shutil
 from pathlib import Path
 
 import pytest
-from capture.pivot_import import WIDTHS_LONG, WIDTHS_NARROW, widths_records
+from capture.pivot_import import (
+    FIT_CHANGES,
+    FIT_LONG,
+    WIDTHS_LONG,
+    WIDTHS_NARROW,
+    fit_base,
+    widths_records,
+)
 
 import xlcraft
 
@@ -63,6 +70,51 @@ def test_a_refreshed_pivot_s_columns_are_fitted(tmp_path, case, platform, every)
     for index, xml in ours_cols.items():
         if index > last:
             assert xml == before[index], index  # a column the table leaves keeps its width
+
+
+def _fit_excel(platform: str, case: str) -> set[tuple[str, ...]]:
+    path = CAPTURES / ("windows" if platform == "windows" else "") / "pivot_fit.tsv"
+    return {
+        tuple(line.split("\t")[1:])
+        for line in path.read_text(encoding="utf-8").splitlines()
+        if line.startswith(case + "\t") and line.split("\t")[1] != "style"
+    }
+
+
+@pytest.mark.parametrize("platform", ["windows", "mac"])
+@pytest.mark.parametrize("case", list(FIT_CHANGES))
+def test_other_styles_and_headers_off_fit_as_excel(tmp_path, case, platform):
+    """xlio's capture ``pivot_fit``: longer labels refreshed into a table of another style."""
+    path = tmp_path / "base.xlsx"
+    path.write_bytes(fit_base(BASE.read_bytes(), case))
+    with xlcraft.open(path, platform=platform) as book:
+        book["Next"].set_values("A1", FIT_LONG)
+        book["Next"].copy_range("A1:D9", "Data!A1")
+        book["Pivot"].refresh_pivot("PT")
+        book.save(tmp_path / "out.xlsx")
+    ours = {tuple(r) for r in widths_records((tmp_path / "out.xlsx").read_bytes())}
+    assert ours == _fit_excel(platform, case)
+
+
+def test_a_pivot_built_on_long_labels_fits_as_excel(tmp_path):
+    """``pivot_fit``'s ``build`` (Windows): built at A3 on the longer labels."""
+    from openpyxl import Workbook
+
+    path = tmp_path / "base.xlsx"
+    wb = Workbook()  # Calibri 11, as xlio's XlsxWriter base
+    wb.active.title = "Data"
+    for row in FIT_LONG:
+        wb.active.append(row)
+    wb.create_sheet("Pivot")
+    wb.save(path)
+    with xlcraft.open(path) as book:
+        book["Pivot"].add_pivot_table(
+            "Data!A1:D9", "A3", rows=["Region"], columns=["Product"], values=[("Amount", "sum")],
+            name="PT",
+        )  # fmt: skip
+        book.save(tmp_path / "out.xlsx")
+    ours = {tuple(r) for r in widths_records((tmp_path / "out.xlsx").read_bytes())}
+    assert ours == _fit_excel("windows", "build")
 
 
 # xlio's capture/pivot_refresh.py BASIC: the source pivot_widths' build_above builds from
