@@ -14,7 +14,11 @@ Alt P R S with A1:C7 selected). Recorded per sheet: ``<sheetPr>``, ``<printOptio
 relationships' kinds (a printer settings part).
 
 The Mac twin sets the object model's cases through AppleScript's ``page setup object`` of the
-sheet, each property as the job sets it (margins in points); the keys' cases are Windows' only.
+sheet, each property by its name in Excel's scripting dictionary (margins in points; orientation
+is ``page orientation``; fitting is ``zoom`` set to ``false``, then ``fit to pages wide`` and
+``tall`` as integers). The dictionary has no paper size and no form for "automatic" pages tall:
+those steps are skipped and listed. One case is the Mac's own (``MAC_CASES``: two pages wide by
+three tall); the keys' cases are Windows' only.
 """
 
 from __future__ import annotations
@@ -145,9 +149,15 @@ def record(results: Path) -> Path:
     return target
 
 
-# The job's names as AppleScript's page setup properties, and their values' spelling there.
+# The Mac's own cases, beside the object model's (no Windows twin: a fit set on both axes).
+MAC_CASES: dict[str, dict[str, Any]] = {
+    "mac_fit_2x3": {"fit_to_pages_wide": 2, "fit_to_pages_tall": 3},
+}
+
+# The job's names as AppleScript's page setup properties (Excel's dictionary, Excel.sdef), and
+# their values' spelling there.
 _MAC_PROPS = {
-    "orientation": "orientation", "paper_size": "paper size", "zoom": "zoom",
+    "orientation": "page orientation", "paper_size": "paper size", "zoom": "zoom",
     "fit_to_pages_wide": "fit to pages wide", "fit_to_pages_tall": "fit to pages tall",
     "left_margin": "left margin", "right_margin": "right margin", "top_margin": "top margin",
     "bottom_margin": "bottom margin", "header_margin": "header margin",
@@ -183,7 +193,7 @@ def mac() -> None:
     BUILD.mkdir(parents=True, exist_ok=True)
     path = CONTAINER / "page_setup_mac.xlsx"
     path.unlink(missing_ok=True)
-    log: dict[str, Any] = {"excel": excel_version(), "steps": []}
+    log: dict[str, Any] = {"excel": excel_version(), "steps": [], "skipped": []}
 
     def tell(*lines: str) -> None:
         r = osascript('tell application "Microsoft Excel"\n' + "\n".join(lines) + "\nend tell")
@@ -192,7 +202,8 @@ def mac() -> None:
     def ws(name: str) -> str:
         return f'worksheet "{name}" of active workbook'
 
-    names = [n for n, case in CASES.items() if "keys" not in case]
+    cases = {n: case for n, case in CASES.items() if "keys" not in case} | MAC_CASES
+    names = list(cases)
     tell("activate", "set display alerts to false", "make new workbook", "delay 1")
     tell(f'set name of worksheet 1 of active workbook to "{names[0]}"')
     for before, name in itertools.pairwise(names):
@@ -201,7 +212,12 @@ def mac() -> None:
         for r in range(1, 8):
             for c in "ABC":
                 tell(f'set value of range "{c}{r}" of {ws(name)} to "{c}{r}"')
-        for key, value in CASES[name].items():
+        if any(key.startswith("fit_to_pages") for key in cases[name]):
+            tell(f"set zoom of page setup object of {ws(name)} to false")  # fit to pages
+        for key, value in cases[name].items():
+            if key == "paper_size" or (value is False and key.startswith("fit_to_pages")):
+                log["skipped"].append(f"{name}: {key} = {value!r}, no form in the dictionary")
+                continue
             tell(f"set {_MAC_PROPS[key]} of page setup object of {ws(name)} to "
                  f"{_mac_value(value)}")  # fmt: skip
     tell(f"activate object {ws(names[0])}")
@@ -218,9 +234,11 @@ def mac_record(build: Path) -> Path:
 
     log = json.loads((build / "page_setup_mac.json").read_text(encoding="utf-8"))
     failed = [s for s in log["steps"] if ": 0 " not in s]
+    skipped = log.get("skipped", [])
     lines = [f"# capture/page_setup.py mac; Excel for Mac {log['excel']}, AppleScript's page "
-             f"setup object; {len(failed)} steps failed"]  # fmt: skip
+             f"setup object; {len(failed)} steps failed, {len(skipped)} skipped"]  # fmt: skip
     lines += [f"failed\t{s}" for s in failed]
+    lines += [f"skipped\t{s}" for s in skipped]
     for name, found in setups(build / "page_setup_mac.xlsx").items():
         lines += [f"{name}\t{line}" for line in found]
     target = ROOT / "tests" / "captures" / "page_setup_mac.tsv"
