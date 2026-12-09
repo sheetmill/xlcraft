@@ -8,6 +8,7 @@ its number format shows as a date as a ``datetime``), ``xlrecalc.pivot.compute``
 
 from __future__ import annotations
 
+import dataclasses
 import datetime as dt
 import re
 from collections.abc import Mapping, Sequence
@@ -57,8 +58,16 @@ def check(sheet: str, table: xlio.PivotTable, shared: int, part: bytes = b"") ->
         # compact and tabular are checked end to end (xlio's captures pivot_refresh and
         # pivot_tabular, pivot_tabular_formats); outline not yet
         raise _refuse("pivot.layout", sheet, name, "an outline layout")
-    if table.page_fields:
-        raise _refuse("pivot.page_fields", sheet, name, "report filters")
+    # report filters, one item or several chosen (xlio's captures pivot_pages, pivot_shapes)
+    if table.page_fields and not table.data_fields:
+        raise _refuse("pivot.page_fields", sheet, name, "report filters alone")
+    if table.page_fields and table.location.columns_per_page > 1:
+        raise _refuse("pivot.page_fields", sheet, name, "report filters across columns")
+    if table.page_fields and -2 in table.row_fields:
+        raise _refuse("pivot.shape", sheet, name, "its values on the rows beside report filters")
+    if not table.data_fields and (axis or not _dialog(table)):
+        # an empty table only at the location Insert > PivotTable gives (capture pivot_shapes)
+        raise _refuse("pivot.shape", sheet, name, "no values, outside the dialog's empty table")
     for d in table.data_fields:
         # Excel's eleven functions, as xlio writes them (captures pivot_functions,
         # pivot_options), shown as they are or as another value (capture pivot_options)
@@ -83,15 +92,29 @@ def check(sheet: str, table: xlio.PivotTable, shared: int, part: bytes = b"") ->
     if shared > 1:
         raise _refuse("pivot.shared_cache", sheet, name, "a cache shared with another pivot table")
     for f in table.cache.fields:
-        if f.grouped or f.formula is not None:
-            raise _refuse("pivot.grouped", sheet, name, f"a grouped or calculated field {f.name!r}")
+        # grouped by ranges of dates or numbers (xlio's capture pivot_group); not by hand
+        if f.formula is not None or (f.group is not None and f.group.discrete):
+            raise _refuse("pivot.grouped", sheet, name, f"a field grouped by hand or calculated "
+                          f"{f.name!r}")  # fmt: skip
     sorted_by_value = _sorts(part, [f.name for f in table.cache.fields])
     for pf in table.fields:
         if pf.sort_type != "manual" and pf.name not in sorted_by_value:
             # by a data field's values: capture pivot_options; by the items themselves not yet
             raise _refuse("pivot.sorted", sheet, name, f"a field sorted by its items {pf.name!r}")
-        if any(i.hidden for i in pf.items):
+        if any(i.hidden for i in pf.items) and pf.axis != "axisPage":
+            # items chosen on a report filter: capture pivot_shapes; field filters not yet
             raise _refuse("pivot.hidden_items", sheet, name, f"items filtered out of {pf.name!r}")
+
+
+def _dialog(table: xlio.PivotTable) -> bool:
+    """Whether the table's location is the one Insert > PivotTable gives an empty table.
+
+    18 rows of 3 columns, its first header and data rows 1 (xlio's writer keeps it).
+    """
+    at = table.location
+    r1, c1, r2, c2 = area(at.ref)
+    return (r2 - r1, c2 - c1, at.first_header_row, at.first_data_row,
+            at.first_data_column) == (17, 2, 1, 1, 0)  # fmt: skip
 
 
 def _value(value: Any, code: str, date1904: bool) -> Any:
@@ -203,24 +226,32 @@ def plan(
     (xlio's captures ``pivot_tabular`` and ``pivot_tabular_formats``).
     """
     names = [f.name for f in table.cache.fields]
+    stored = [f.name for f in table.cache.fields if f.database_field]  # a grouping's are not
     header = list(source_values[0]) if source_values else []
-    if [str(h).casefold() for h in header] != [n.casefold() for n in names]:
+    if [str(h).casefold() for h in header] != [n.casefold() for n in stored]:
         raise _refuse("pivot.source", sheet, table.name, "a source whose headers changed")
-    source: dict[str, list[Any]] = {n: [] for n in names}
-    ids: dict[str, set[int]] = {n: set() for n in names}
+    source: dict[str, list[Any]] = {n: [] for n in stored}
+    ids: dict[str, set[int]] = {n: set() for n in stored}
     for r, row in enumerate(source_values[1:], start=1):
-        for c, n in enumerate(names):
+        for c, n in enumerate(stored):
             code, fmt_id = codes.get((r, c), ("General", 0))
             source[n].append(_value(row[c], code, date1904))
             ids[n].add(_builtin_id(code, fmt_id, platform))
-    axis = [i for i in (*table.row_fields, *table.column_fields) if i >= 0]
+    pages = [p.field for p in table.page_fields]
+    axis = [i for i in (*table.row_fields, *table.column_fields, *pages) if i >= 0]
+    # a source field grouped but placed nowhere: compute groups it all the same (pivot_group)
+    bases = [
+        k
+        for k, f in enumerate(table.cache.fields)
+        if f.database_field and f.group is not None and k not in axis
+    ]
     items = {
         names[i]: [
             pivot.Item(_engine(x.value), x.missing, x.index or 0, x.hidden, x.show_details)
             for x in table.fields[i].items
             if x.type == "data"
         ]
-        for i in axis
+        for i in (*axis, *bases)
     }
     sorts = _sorts(part, names)
     place: dict[str, Any] = {}  # where Σ Values is: None for last, as xlio's chain gives it
@@ -229,7 +260,9 @@ def plan(
             at = list(along).index(-2)
             place = {"values_axis": on, "values_position": None if at == len(along) - 1 else at}
     try:
-        result = _compute(table, source, names, items, axis, sorts, place, date1904)
+        result = _compute(
+            table, source, names, items, axis, bases, sorts, place, date1904, platform
+        )
     except xlrecalc.UnsupportedError as exc:  # a value xlrecalc does not compute (pivot_options)
         raise _refuse("pivot.function", sheet, table.name, str(exc)) from exc
     if -2 in table.row_fields and any(line.function for line in result.row_lines):
@@ -252,7 +285,12 @@ def plan(
             ]
             for n, its in result.items.items()
         },
-        shared_items={n: [_cache(v) for v in vs] for n, vs in result.shared_items.items()},
+        shared_items={
+            n: [_cache(v) for v in vs]
+            for n, vs in result.shared_items.items()
+            if table.cache.fields[names.index(n)].database_field  # a grouping's are its groups
+        },
+        groups=_groups(table, names, result),
         row_lines=_file_lines(result.row_lines),
         column_lines=_file_lines(result.column_lines),
         values={k: _cache(v) for k, v in result.values.items()},
@@ -277,19 +315,28 @@ def plan(
 
 def _compute(
     table: xlio.PivotTable, source: Mapping[str, Sequence[Any]], names: Sequence[str],
-    items: Mapping[str, Sequence[pivot.Item]], axis: Sequence[int],
+    items: Mapping[str, Sequence[pivot.Item]], axis: Sequence[int], bases: Sequence[int],
     sorts: Mapping[str, tuple[int, dict[str, int]]], place: Mapping[str, Any], date1904: bool,
+    platform: object,
 ) -> pivot.PivotResult:  # fmt: skip
     """``compute`` over the source, the table's settings mapped by xlrecalc's ``FILE_*``."""
+    cache = table.cache
     return pivot.compute(
         source,
         rows=[names[i] for i in table.row_fields if i >= 0],
         columns=[names[i] for i in table.column_fields if i >= 0],
         values=[_data_field(names, d) for d in table.data_fields],
         items=items,
-        shared_items={names[i]: [_engine(v) for v in table.cache.fields[i].items] for i in axis},
+        shared_items={
+            names[i]: [_engine(v) for v in _shared(cache.fields[i])] for i in (*axis, *bases)
+        },
         date1904=date1904,
-        fields={names[i]: _field(table.fields[i], sorts.get(names[i])) for i in axis},
+        platform=platform,  # type: ignore[arg-type]
+        fields={
+            names[i]: _field(table.fields[i], sorts.get(names[i]), _grouping(cache, i))
+            for i in axis
+        },
+        pages={names[p.field]: p.item for p in table.page_fields},
         row_grand_totals=table.row_grand_totals,
         column_grand_totals=table.column_grand_totals,
         **place,
@@ -315,7 +362,47 @@ def _file_lines(lines: Sequence[pivot.Line]) -> list[xlio.PivotLine]:
     return out
 
 
-def _field(pf: xlio.PivotField, sort: tuple[int, dict[str, int]] | None) -> pivot.Field:
+def _grouping(cache: xlio.PivotCache, k: int) -> pivot.Grouping | None:
+    """A field's grouping by ranges as ``compute`` takes it.
+
+    Its base field by name, the step, its bounds unless automatic.
+    """
+    group = cache.fields[k].group
+    if group is None or group.range is None:
+        return None
+    r = group.range
+    base = cache.fields[k if group.base is None else group.base].name
+    start = None if r.auto_start else r.start
+    return pivot.Grouping(base, r.group_by, start, None if r.auto_end else r.end, r.interval)
+
+
+def _shared(f: xlio.CacheField) -> Sequence[Any]:
+    """A field's shared items as ``compute`` takes them.
+
+    A field a grouping adds, its groups' texts; a source column, its values (grouped too).
+    """
+    if f.group is not None and f.group.range is not None and not f.database_field:
+        return f.group.items
+    return f.items
+
+
+def _groups(
+    table: xlio.PivotTable, names: Sequence[str], result: pivot.PivotResult
+) -> dict[str, xlio.FieldGroup]:
+    """Each grouping as the refresh gives it: its groups' texts and its bounds now."""
+    out = {}
+    for name, found in result.groups.items():
+        group = table.cache.fields[names.index(name)].group
+        assert group is not None
+        assert group.range is not None
+        bounds = dataclasses.replace(group.range, start=found.start, end=found.end)
+        out[name] = dataclasses.replace(group, items=found.items, range=bounds)
+    return out
+
+
+def _field(
+    pf: xlio.PivotField, sort: tuple[int, dict[str, int]] | None, grouping: Any = None
+) -> pivot.Field:
     """An axis field's layout, subtotals and order as ``compute`` takes them."""
     form: Any = "tabular" if not pf.outline else "compact" if pf.compact else "outline"
     functions = [f for f in pf.subtotals if f != "default"]
@@ -325,6 +412,7 @@ def _field(pf: xlio.PivotField, sort: tuple[int, dict[str, int]] | None) -> pivo
     return pivot.Field(
         subtotals=subtotals, subtotal_top=pf.subtotal_top, form=form, sort=pf.sort_type,
         sort_by=sort[0] if sort else None, sort_at=(sort[1] or None) if sort else None,
+        grouping=grouping,
     )  # fmt: skip
 
 

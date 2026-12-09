@@ -16,6 +16,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   or another pivot table (capture `pivot_destination`; where a person would be asked to
   replace cells, refused rather than changed unasked), `pivot.page_fields`, `pivot.layout`,
   `pivot.shape`. Returns the table's name. Refreshes now take average, max and min too.
+- `refresh_pivot` and `refresh_pivots` refresh tables with report filters (one item chosen,
+  all, or several; a chosen item that leaves the data), tables without row or column fields,
+  Σ Values on the rows under two compact row fields (xlio's captures `pivot_pages` and
+  `pivot_shapes`, both platforms), and fields grouped by ranges of dates (years, quarters,
+  months, days, a step of days) or numbers, automatic or fixed bounds (xlio's captures
+  `pivot_group`, both platforms, and `pivot_autogroup`, Windows): the groups and their bounds
+  computed by `xlrecalc.pivot` with the platform's texts. Still refused: report filters alone
+  (`pivot.page_fields`), a field grouped by hand or calculated (`pivot.grouped`).
 - `refresh_pivot` and `refresh_pivots` refresh tables whose values are shown as another value
   (Show Values As, every form), whose fields are sorted by a data field's values, or whose outer
   fields have subtotals by function (on lines of their own, below the group, the innermost

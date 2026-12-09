@@ -3770,14 +3770,18 @@ class Sheet:
             KeyError: The sheet has no pivot table of that name (case aside).
             UnsupportedError: The table is outside the refresh xlcraft makes: ``pivot.source``
                 (not a range of the workbook, or its headers changed), ``pivot.layout`` (the
-                outline layout), ``pivot.page_fields`` (report filters), ``pivot.function``
+                outline layout), ``pivot.page_fields`` (report filters alone, or across
+                columns), ``pivot.function``
                 (a value shown relative to a column field with subtotals beside two values,
                 which xlrecalc does not compute),
-                ``pivot.grouped`` (a grouped or calculated field), ``pivot.sorted`` (a field
-                sorted by its own items), ``pivot.hidden_items`` (items filtered out),
+                ``pivot.grouped`` (a field grouped by hand, or a calculated field),
+                ``pivot.sorted`` (a field sorted by its own items), ``pivot.hidden_items``
+                (items filtered out of a row or column field),
                 ``pivot.shape`` (Σ Values twice, before a column field, on the rows before a
-                row field but between two, beside column fields or subtotal lines by
-                function there, or beside two column fields in tabular form),
+                row field but between two, beside column fields, report filters or subtotal
+                lines by function there, or beside two column fields in tabular form; a table
+                without values with fields, or elsewhere than the location Insert > PivotTable
+                gives an empty one),
                 ``pivot.shared_cache`` (a cache shared with another table, which Refresh would
                 redo too). Nothing is changed.
             RefusedError: ``protection.sheet``: the sheet is protected (Excel refuses it).
