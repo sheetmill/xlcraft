@@ -44,11 +44,21 @@ def _refuse(code: str, sheet: str, table: str, what: str) -> UnsupportedError:
     )
 
 
-def check(sheet: str, table: xlio.PivotTable, shared: int) -> None:
-    """Refuse a pivot table outside the refresh xlio writes, by kind (``pivot.*``)."""
+_EXTERNAL = re.compile(rb"<(?:\w+:)?worksheetSource\b[^>]*\s[\w.-]+:id=")
+
+
+def check(sheet: str, table: xlio.PivotTable, shared: int, cache: bytes = b"") -> None:
+    """Refuse a pivot table outside the refresh xlio writes, by kind (``pivot.*``).
+
+    ``cache``: the cache definition's part, whose source names another workbook by a
+    relationship (``r:id``), which xlio's reader does not give.
+    """
     name = table.name
     source = table.cache.source
-    if source is None or source.type != "worksheet" or source.ref is None or not source.sheet:
+    if (
+        source is None or source.type != "worksheet" or source.ref is None or not source.sheet
+        or _EXTERNAL.search(cache)
+    ):  # fmt: skip
         raise _refuse("pivot.source", sheet, name, "a source that is not a range of the workbook")
     axis = [i for i in (*table.row_fields, *table.column_fields) if i >= 0]
     placed = [table.fields[i] for i in axis]

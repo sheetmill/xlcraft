@@ -3505,7 +3505,10 @@ class Sheet:
         plans = []
         for table in tables:
             part = self._read_part(data, table.part)
-            _pivots.check(self._name, table, parts.get(table.cache.part, 1))
+            _pivots.check(
+                self._name, table, parts.get(table.cache.part, 1),
+                self._read_part(data, table.cache.part),
+            )  # fmt: skip
             source_sheet, ref = _pivots.source_box(table)
             values, codes = self._workbook[source_sheet]._pivot_source(ref, engine, data)
             now = self._workbook._now

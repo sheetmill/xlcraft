@@ -175,6 +175,24 @@ def test_tables_outside_the_subset_are_refused(
             book.refresh_pivots()
 
 
+def test_a_source_in_another_workbook_is_refused(tmp_path: Path) -> None:
+    """A range of another workbook, named by a relationship: the sheet of the same name here is
+    not its source (``pivot.source``)."""
+    out = tmp_path / "external.xlsx"
+    with zipfile.ZipFile(REFRESH / "basic.before.xlsx") as src, zipfile.ZipFile(out, "w") as dst:
+        for info in src.infolist():
+            body = src.read(info)
+            if info.filename.startswith("xl/pivotCache/pivotCacheDefinition"):
+                new = body.replace(b'sheet="Data"/>', b'sheet="Data" r:id="rId9"/>')
+                assert new != body
+                body = new
+            dst.writestr(info, body)
+    with xlcraft.open(out) as book:
+        with pytest.raises(xlcraft.UnsupportedError) as raised:
+            book["Pivot"].refresh_pivot("PT")
+        assert raised.value.code == "pivot.source"
+
+
 def test_a_cache_shared_by_two_tables_is_refused(tmp_path: Path) -> None:
     """A second table on the same cache: Refresh would redo both (``pivot.shared_cache``)."""
     out = tmp_path / "shared.xlsx"
