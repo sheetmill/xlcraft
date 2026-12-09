@@ -149,10 +149,10 @@ def _edited(tmp_path: Path, pattern: str, replacement: str) -> Path:
     ("pattern", "replacement", "code"),
     [
         (
-            r"<pivotTableDefinition\b",
-            '<pivotTableDefinition outline="1" compact="0"',
-            "pivot.layout",
-        ),
+            r'<pivotField axis="axisRow"',
+            '<pivotField axis="axisRow" sumSubtotal="1"',
+            "pivot.function",
+        ),  # subtotals by function: xlio does not write them yet
         (r"<dataField\b", '<dataField showDataAs="percentOfTotal"', "pivot.function"),
         (r"<pivotField\b", '<pivotField sortType="ascending"', "pivot.sorted"),
         (r'<item x="0"/>', '<item x="0" h="1"/>', "pivot.hidden_items"),
@@ -238,3 +238,12 @@ def test_without_an_author_the_refresh_names_no_one(tmp_path: Path) -> None:
     assert head is not None
     assert "refreshedBy=" not in head[0]
     assert "refreshedDate=" in head[0]
+
+
+def test_an_outline_layout_is_refused(tmp_path: Path) -> None:
+    """Compact and tabular are checked end to end; outline is not yet (``pivot.layout``)."""
+    edited = _edited(tmp_path, r'<pivotField axis="axisRow"',
+                     '<pivotField axis="axisRow" compact="0"')  # fmt: skip
+    with xlcraft.open(edited) as book, pytest.raises(xlcraft.UnsupportedError) as raised:
+        book["Pivot"].refresh_pivot("PT")
+    assert raised.value.code == "pivot.layout"

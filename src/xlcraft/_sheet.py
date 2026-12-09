@@ -3493,6 +3493,7 @@ class Sheet:
         engine, data = self._workbook._engine_snapshot()
         with xlio.open(io.BytesIO(data)) as book:
             tables = list(book.sheet(self._name).pivot_tables)
+            custom = dict(book.styles.number_formats)
             parts: dict[str, int] = {}
             for sheet in book:
                 for t in sheet.pivot_tables:
@@ -3509,7 +3510,8 @@ class Sheet:
             now = self._workbook._now
             made = _pivots.plan(
                 self._name, table, values, codes, date1904=self._workbook.date1904,
-                author=self._workbook._author, now=now,
+                author=self._workbook._author, now=now, custom_formats=custom,
+                platform=self._workbook.platform,
             )  # fmt: skip
             head = re.search(
                 rb"<(?:\w+:)?pivotTableDefinition\b[^>]*>", self._read_part(data, table.part)
@@ -3766,9 +3768,10 @@ class Sheet:
         Raises:
             KeyError: The sheet has no pivot table of that name (case aside).
             UnsupportedError: The table is outside the refresh xlcraft makes: ``pivot.source``
-                (not a range of the workbook, or its headers changed), ``pivot.layout`` (outline
-                or tabular), ``pivot.page_fields`` (report filters), ``pivot.function`` (not sum
-                or count, or Show Values As), ``pivot.grouped`` (a grouped or calculated field),
+                (not a range of the workbook, or its headers changed), ``pivot.layout`` (the
+                outline layout), ``pivot.page_fields`` (report filters), ``pivot.function``
+                (not sum, count, average, max or min, Show Values As, or subtotals by
+                function), ``pivot.grouped`` (a grouped or calculated field),
                 ``pivot.sorted`` (a sorted field), ``pivot.hidden_items`` (items filtered out),
                 ``pivot.shape`` (column fields with two row or value fields),
                 ``pivot.shared_cache`` (a cache shared with another table, which Refresh would

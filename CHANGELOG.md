@@ -16,6 +16,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   or another pivot table (capture `pivot_destination`; where a person would be asked to
   replace cells, refused rather than changed unasked), `pivot.page_fields`, `pivot.layout`,
   `pivot.shape`. Returns the table's name. Refreshes now take average, max and min too.
+- `refresh_pivot` and `refresh_pivots` refresh tables in tabular form, and label a subtotal of
+  a field of dates or numbers with its item as the field's number format shows it (`31-Dec-23
+  Total`, through xlformat: xlio's `PivotRefresh.item_texts`); a cache field names a custom
+  number format whose code is a built-in one's by the built-in's id, as Excel does (xlio's
+  captures `pivot_tabular` and `pivot_tabular_formats`, both platforms, end to end). A date item
+  no record holds any more is kept as missing, where Excel drops it (xlrecalc's `compute`).
 - `refresh_pivot` and `refresh_pivots` fit the columns a pivot table covers when its "Autofit
   column widths on update" is on, as Excel does on every refresh (xlio's capture `pivot_widths`,
   both platforms; `pivot_fit`, other styles and headers off): the table's own cells measured

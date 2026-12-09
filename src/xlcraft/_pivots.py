@@ -48,8 +48,11 @@ def check(sheet: str, table: xlio.PivotTable, shared: int) -> None:
     source = table.cache.source
     if source is None or source.type != "worksheet" or source.ref is None or not source.sheet:
         raise _refuse("pivot.source", sheet, name, "a source that is not a range of the workbook")
-    if not table.compact or table.outline:
-        raise _refuse("pivot.layout", sheet, name, "an outline or tabular layout")
+    axis = [i for i in (*table.row_fields, *table.column_fields) if i >= 0]
+    if any(not table.fields[i].compact and table.fields[i].outline for i in axis):
+        # compact and tabular are checked end to end (xlio's captures pivot_refresh and
+        # pivot_tabular, pivot_tabular_formats); outline not yet
+        raise _refuse("pivot.layout", sheet, name, "an outline layout")
     if table.page_fields:
         raise _refuse("pivot.page_fields", sheet, name, "report filters")
     for d in table.data_fields:
@@ -69,6 +72,8 @@ def check(sheet: str, table: xlio.PivotTable, shared: int) -> None:
         if f.grouped or f.formula is not None:
             raise _refuse("pivot.grouped", sheet, name, f"a grouped or calculated field {f.name!r}")
     for pf in table.fields:
+        if set(pf.subtotals) - {"default"}:
+            raise _refuse("pivot.function", sheet, name, f"subtotals by function on {pf.name!r}")
         if pf.sort_type != "manual":
             raise _refuse("pivot.sorted", sheet, name, f"a sorted field {pf.name!r}")
         if any(i.hidden for i in pf.items):
@@ -83,6 +88,20 @@ def _value(value: Any, code: str, date1904: bool) -> Any:
         base = dt.datetime(1904, 1, 1) if date1904 else dt.datetime(1899, 12, 30)
         return base + dt.timedelta(days=value)
     return value
+
+
+def _builtin_id(code: str, fmt_id: int, platform: object) -> int:
+    """A source cell's number format id as a cache field names it.
+
+    A custom format whose code is a built-in one's goes by that built-in id, as Excel writes it
+    (xlio's capture ``pivot_tabular_formats``: ``d-mmm-yy`` as 15, ``0.00`` as 2).
+    """
+    if fmt_id < 164:
+        return fmt_id
+    for builtin in range(1, 50):
+        if xlformat.builtin_format(builtin, platform=platform) == code:  # type: ignore[arg-type]
+            return builtin
+    return fmt_id
 
 
 def _engine(value: Any) -> Any:
@@ -123,7 +142,7 @@ def build(
         for c, n in enumerate(names):
             code, fmt_id = codes.get((r, c), ("General", 0))
             source[n].append(_value(row[c], code, date1904))
-            ids[n].add(fmt_id)
+            ids[n].add(_builtin_id(code, fmt_id, platform))
     result = pivot.compute(
         source, rows=list(rows), columns=list(columns), values=list(values),
         date1904=date1904, order="build", platform=platform,  # type: ignore[arg-type]
@@ -156,11 +175,15 @@ def plan(
     date1904: bool,
     author: str,
     now: dt.datetime | None,
+    custom_formats: Mapping[int, str] | None = None,
+    platform: object = None,
 ) -> Refresh:
     """The refresh of ``table`` over its source's values now (header row first).
 
     ``codes`` gives each source cell its number format's code and id, by (row, column) offset
-    from the source's top-left.
+    from the source's top-left; ``custom_formats`` the workbook's number format codes by id.
+    Each axis field's layout (compact or tabular), subtotals and their place are the table's
+    (xlio's captures ``pivot_tabular`` and ``pivot_tabular_formats``).
     """
     names = [f.name for f in table.cache.fields]
     header = list(source_values[0]) if source_values else []
@@ -172,7 +195,7 @@ def plan(
         for c, n in enumerate(names):
             code, fmt_id = codes.get((r, c), ("General", 0))
             source[n].append(_value(row[c], code, date1904))
-            ids[n].add(fmt_id)
+            ids[n].add(_builtin_id(code, fmt_id, platform))
     axis = [i for i in (*table.row_fields, *table.column_fields) if i >= 0]
     items = {
         names[i]: [
@@ -190,6 +213,7 @@ def plan(
         items=items,
         shared_items={names[i]: [_engine(v) for v in table.cache.fields[i].items] for i in axis},
         date1904=date1904,
+        fields={names[i]: _field(table.fields[i]) for i in axis},
     )
     refresh = xlio.edit.PivotRefresh(
         source={n: [_cache(v) for v in column] for n, column in source.items()},
@@ -207,9 +231,58 @@ def plan(
         refreshed_by=author or None,  # left out without an author (capture pivot_no_author)
         number_formats={n: (next(iter(s)) if len(s) == 1 else 0) for n, s in ids.items()},
         refreshed=now,
+        item_texts={
+            names[i]: _texts(
+                table.fields[i],
+                result.items.get(names[i], ()),
+                custom_formats or {},
+                date1904,
+                platform,
+            )
+            for i in table.row_fields
+            if i >= 0
+        },
     )
     unverified = tuple(f"line {r + 1}, column {c + 1}" for r, c, _ in sorted(result.unverified))
     return Refresh(sheet, table.name, refresh, unverified)
+
+
+def _field(pf: xlio.PivotField) -> pivot.Field:
+    """An axis field's layout as ``compute`` takes it."""
+    form: Any = "compact" if pf.compact else "outline" if pf.outline else "tabular"
+    return pivot.Field(subtotals="default" in pf.subtotals, subtotal_top=pf.subtotal_top, form=form)
+
+
+def _texts(
+    pf: xlio.PivotField, items: Sequence[Any], custom: Mapping[int, str], date1904: bool,
+    platform: object,
+) -> list[str]:  # fmt: skip
+    """A row field's items as the pivot shows them, through xlformat.
+
+    Its number format, or ``m/d/yyyy`` for a date in a field without one (xlio's
+    ``PivotRefresh.item_texts``; capture ``pivot_tabular_formats``).
+    """
+    out = []
+    for it in items:
+        value = it.value
+        if isinstance(value, str | xlrecalc.ErrorValue):
+            out.append(value if isinstance(value, str) else value.text)
+            continue
+        if pf.number_format is None:
+            code = "m/d/yyyy" if isinstance(value, dt.datetime) else "General"
+        else:
+            code = (
+                custom.get(pf.number_format)
+                or xlformat.builtin_format(
+                    pf.number_format,
+                    platform=platform,  # type: ignore[arg-type]
+                )
+                or "General"
+            )
+        out.append(xlformat.format_value(
+            value, code, date1904=date1904, platform=platform  # type: ignore[arg-type]
+        ))  # fmt: skip
+    return out
 
 
 def source_box(table: xlio.PivotTable) -> tuple[str, str]:
