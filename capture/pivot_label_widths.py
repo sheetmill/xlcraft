@@ -309,6 +309,14 @@ def mac() -> None:
         )
         book = f'workbook "{src.name}"'
         for case in CASES:
+            across = f"{column(first(case))}1:{column(first(case) + 6)}1"
+            wide = (f'column width of (entire column of range "{across}" of worksheet "Pivot" of '
+                    f"{book})")  # fmt: skip
+            steps[f"{case} wide"] = tell(f"set {wide} to {WIDE}")
+            steps[f"{case} wide read"] = tell(f'if ({wide}) is not {WIDE} then error "not set"')
+            cell = f'value of range "{changed(case)}" of worksheet "Data" of {book}'
+            steps[f"{case} value"] = tell(f"set {cell} to 3")
+            steps[f"{case} value read"] = tell(f'if ({cell}) is not 3 then error "not set"')
             steps[case] = tell(
                 f'refresh table (pivot table "{case}" of worksheet "Pivot" of {book})'
             )
@@ -330,8 +338,8 @@ def mac() -> None:
 def mac_record(build: Path) -> Path:
     log = json.loads((build / f"{SUITE}_mac.json").read_text(encoding="utf-8"))
     lines = [
-        f"# capture/{SUITE}.py mac; Excel for Mac {log['excel']}, AppleScript's refresh table of "
-        f"every table of windows/{SUITE}/, then save workbook as",
+        f"# capture/{SUITE}.py mac; Excel for Mac {log['excel']}, each table's columns set "
+        f"wide, a value changed and the table refreshed (windows/{SUITE}/), AppleScript",
         "# font, copy, case, the table's column (plain: the number's own), width as stored",
     ]
     for font in FONTS:
