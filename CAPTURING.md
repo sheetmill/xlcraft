@@ -793,6 +793,10 @@ column out of the first test (`h_units_long`).
 
 What xlcraft writes differently from Excel, each with its evidence:
 
+- **A pivot table's inner row labels.** In compact form a column whose widest text is an inner
+  row field's label (indented under the outer field's) comes out narrower than Excel fits it: 7
+  pixels on Windows, 10 points on the Mac, for the dates of `pivot_group_build`'s `d_hand`. One
+  case shows it; the room Excel gives the indent is not captured by itself.
 - **A cell-color filter names its color twice.** Excel's own record for a cell-color filter
   holds the color as the fill's foreground with a white background (`windows/autofilter_match.tsv`,
   `o_cellcolor`); Excel reading such a record back reads the background, white, as No Fill

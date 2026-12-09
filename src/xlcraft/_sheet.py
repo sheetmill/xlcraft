@@ -3606,8 +3606,8 @@ class Sheet:
         subtotals_at: Literal["top", "bottom"] = "top",
         values_axis: Literal["columns", "rows"] = "columns",
         values_position: int | None = None,
-        row_grand_totals: bool = True,
-        column_grand_totals: bool = True,
+        grand_totals_for_rows: bool = True,
+        grand_totals_for_columns: bool = True,
         empty_text: str | None = None,
         show_empty: bool = True,
         error_text: str | None = None,
@@ -3626,6 +3626,20 @@ class Sheet:
         columns fitted to the table's own cells (xlio's capture ``pivot_widths``), unless a
         value sits below the table, which turns fitting off.
 
+        The grand totals' names follow Excel's UI and object model (capture
+        ``pivot_grand_totals``, both platforms). The file format, and libraries that follow it,
+        name the two the other way round: ``rowGrandTotals`` is the row at the bottom. The four
+        choices of PivotTable Design > Grand Totals:
+
+        ========================  =========================  ============================
+        Grand Totals              ``grand_totals_for_rows``  ``grand_totals_for_columns``
+        ========================  =========================  ============================
+        Off for Rows and Columns  ``False``                  ``False``
+        On for Rows and Columns   ``True``                   ``True``
+        On for Rows Only          ``True``                   ``False``
+        On for Columns Only       ``False``                  ``True``
+        ========================  =========================  ============================
+
         Args:
             source: The range with its header row, sheet-qualified (``"Data!A1:D9"``); the
                 header texts are the fields' names.
@@ -3639,10 +3653,12 @@ class Sheet:
             subtotals_at: Where each field's subtotals go where it gives no place.
             values_axis: Where Σ Values goes with two value fields or more.
             values_position: Its place among that axis's fields; ``None`` for last.
-            row_grand_totals: A grand total row at the bottom (the file's
-                ``rowGrandTotals``; Excel's Grand Totals menu calls it "for columns").
-            column_grand_totals: A grand total column at the right (``colGrandTotals``; "for
-                rows" in Excel's menu).
+            grand_totals_for_rows: The Grand Total column at the right, which totals each row
+                (Excel's "Show grand totals for rows", ``PivotTable.RowGrand``; the file's
+                ``colGrandTotals``), where there are column fields.
+            grand_totals_for_columns: The Grand Total row at the bottom, which totals each
+                column ("Show grand totals for columns", ``PivotTable.ColumnGrand``; the file's
+                ``rowGrandTotals``).
             empty_text: The text shown in empty cells; ``None`` for none.
             show_empty: "For empty cells show" on.
             error_text: The text shown for error values; ``None`` shows the errors.
@@ -3668,8 +3684,11 @@ class Sheet:
                 change them unasked); ``pivot.number_format``: a number format on a field
                 holding text (capture ``pivot_field_formats``: Excel refuses it);
                 ``protection.sheet``.
-            UnsupportedError: ``pivot.grouped``: a field grouped (not built yet): nothing is
-                changed.
+            UnsupportedError: ``pivot.grouped``: a grouping not written yet (values other than
+                the dates or numbers it takes, a grouped field sorted descending or given a
+                number format, a field it adds whose name the source holds);
+                ``pivot.function``: a value xlrecalc does not compute; ``pivot.shape``: "Show
+                items with no data" on a field with an item that has none. Nothing is changed.
         """
         self._guard("sheet")
         specs = {
@@ -3680,11 +3699,6 @@ class Sheet:
         for spec in (*specs["rows"], *specs["columns"]):
             if spec.page_items is not None:
                 raise ValueError(f"report filter items on {spec.name!r}, not a report filter")
-        if any(spec.group is not None for found in specs.values() for spec in found):
-            raise UnsupportedError(
-                "pivot.grouped", "grouping a field as the table is built is not written yet: "
-                "nothing was changed", sheet=self._name,
-            )  # fmt: skip
         source_sheet, ref = split_sheet(source)
         if source_sheet is None:
             raise ValueError(f"the source names its sheet: {source!r}")
@@ -3695,12 +3709,19 @@ class Sheet:
         if len(table) < 2:
             raise ValueError(f"the source has no records under its header: {source!r}")
         header = [str(h) for h in table[0]]
-        known = set(header) | set(calculated_fields or {})
+        specs, groups = _pivots.grouped_fields(specs, header)
+        added = [n for n in groups if n not in header]  # fields grouping adds to the cache
+        known = {*header, *added, *(calculated_fields or {})}
         placed = [spec for found in specs.values() for spec in found]
-        for field_name in (*(f.name for f in placed), *(v.field for v in wanted)):
+        for field_name in (
+            *(f.name for f in placed), *(v.field for v in wanted),
+            *(v.base_field for v in wanted if v.base_field is not None),
+        ):  # fmt: skip
             if field_name not in known:
                 raise ValueError(f"the source's header has no field {field_name!r}")
         for spec in placed:
+            if spec.name not in header:
+                continue
             column = header.index(spec.name)
             if spec.number_format is not None and any(
                 isinstance(r[column], str) for r in table[1:]
@@ -3718,14 +3739,16 @@ class Sheet:
             hidden={f.name: several(f.hidden_items) for f in placed if several(f.hidden_items)},
             chosen={f.name: several(f.page_items) for f in specs["pages"]
                     if f.page_items is not None},
-            row_grand_totals=row_grand_totals, column_grand_totals=column_grand_totals,
+            grand_totals_for_rows=grand_totals_for_rows,
+            grand_totals_for_columns=grand_totals_for_columns,
             place={"values_axis": values_axis, "values_position": values_position},
-            calculated_fields=calculated_fields,
+            calculated_fields=calculated_fields, groups=groups,
+            no_data=[f.name for f in placed if f.show_items_with_no_data],
             date1904=self._workbook.date1904, author=self._workbook._author,
             now=self._workbook._now, platform=_platform_name(self._workbook.platform),
         )  # fmt: skip
         styles = self._workbook._pkg.styles
-        names = [*header, *(calculated_fields or {})]
+        names = [*header, *added, *(calculated_fields or {})]
         row, column = cell_position(cell)
         qualified = f"'{held.name.replace(chr(39), chr(39) * 2)}'!{ref}"
         if style is None:
@@ -3740,7 +3763,8 @@ class Sheet:
                 fields={f.name: _pivots.xlio_field(f, form, subtotals_at, wanted, styles)
                         for f in placed},
                 form=form, values_axis=values_axis, values_position=values_position,
-                row_grand_totals=row_grand_totals, column_grand_totals=column_grand_totals,
+                row_grand_totals=grand_totals_for_columns,  # xlio's names are the file's
+                column_grand_totals=grand_totals_for_rows,
                 empty_text=empty_text, show_empty=show_empty, error_text=error_text,
                 merge_labels=merge_labels, style=style,
                 calculated_fields=calculated_fields, name=name,
@@ -3822,7 +3846,7 @@ class Sheet:
         headers = styled and table.style is not None and table.style.show_column_headers
         header_last = r1 + table.location.first_data_row - 1
         bold_rows = set(builtins_range(r1, header_last + 1)) if headers else set()
-        if styled and table.column_grand_totals:
+        if styled and table.row_grand_totals:  # the grand total row, by the file's name
             bold_rows.add(r2)
         buttons = set()
         if styled:
@@ -3831,7 +3855,10 @@ class Sheet:
             if table.column_fields:
                 buttons.add((r1 + table.location.first_header_row - 1,
                              c1 + table.location.first_data_column))  # fmt: skip
+        expanders = _pivots.expanders(table) if styled else set()
         layout = self._layout()
+        # an expand or collapse button's room beside its label (capture pivot_group_build)
+        button = 12.0 if self._workbook.platform == "mac" else 13 * 0.75
         views = self.cells(f"{address(r1, c1)}:{address(r2, c2)}")
         sheet = self._xlio()
         for c in builtins_range(c1, c2 + 1):
@@ -3849,6 +3876,8 @@ class Sheet:
                 )
                 if points is None:
                     continue
+                if (r1 + k, c) in expanders:
+                    points += button
                 widest = points if widest is None else max(widest, points)
             if widest is None:
                 continue

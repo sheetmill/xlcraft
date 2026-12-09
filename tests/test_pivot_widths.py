@@ -176,10 +176,6 @@ def test_add_pivot_table_refusals_and_functions(tmp_path):
     common = {"rows": ["Region"], "columns": ["Product"], "values": [("Amount", "sum")]}
     with xlcraft.open(path) as book:
         sheet = book["Pivot"]
-        grouped = xlcraft.PivotField("Amount", group=xlcraft.PivotGroup("range", step=10))
-        with pytest.raises(xlcraft.UnsupportedError) as caught:
-            sheet.add_pivot_table("Data!A1:D9", "H3", **{**common, "rows": [grouped]})  # type: ignore[arg-type]
-        assert caught.value.code == "pivot.grouped"
         with pytest.raises(xlcraft.RefusedError) as refused:  # capture pivot_field_formats
             sheet.add_pivot_table(
                 "Data!A1:D9", "H3", **{**common, "rows": [xlcraft.PivotField(  # type: ignore[arg-type]

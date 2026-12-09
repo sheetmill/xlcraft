@@ -11,7 +11,7 @@ from __future__ import annotations
 import dataclasses
 import datetime as dt
 import re
-from collections.abc import Mapping, Sequence
+from collections.abc import Collection, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
 
@@ -22,7 +22,7 @@ import xlrecalc
 from xlrecalc import pivot
 
 from xlcraft._errors import UnsupportedError
-from xlcraft._pivot_spec import PivotField, PivotSort, PivotValue, several
+from xlcraft._pivot_spec import PivotField, PivotGroup, PivotSort, PivotValue, several
 from xlcraft._refs import address, area
 
 __all__ = ["Refresh", "check", "plan"]
@@ -146,6 +146,226 @@ def _cache(value: Any) -> Any:
     return value
 
 
+# the periods of the Grouping dialog, finest first, as Excel adds a field for each
+_PERIODS = ("seconds", "minutes", "hours", "days", "months", "quarters", "years")
+
+
+def _ungrouped(what: str) -> UnsupportedError:
+    return UnsupportedError("pivot.grouped", f"{what}: nothing was changed")
+
+
+@dataclass(frozen=True, slots=True)
+class Group:
+    """A field's grouping in a build: the field holding the groups, and what they are of."""
+
+    base: str
+    by: str  # one of ``compute``'s: a period, "range" or "discrete"
+    spec: PivotGroup
+
+
+def _group_fields(f: PivotField, header: Sequence[str]) -> dict[str, Group]:
+    """The fields that hold ``f``'s groups, in the order Excel adds them to the cache.
+
+    Capture ``pivot_group_build``: a field per period (``Months (Date)``), finest first; by
+    hand a field named as a repeated header is (``Item2``); numbers grouped in place.
+    """
+    g = f.group
+    assert g is not None
+    by = several(g.by)
+    if not by or len(set(by)) != len(by):
+        raise ValueError(f"{f.name!r} grouped by {g.by!r}: a period named once each")
+    if by == ("discrete",):
+        if g.start is not None or g.end is not None or g.step is not None:
+            raise ValueError(f"{f.name!r} grouped by hand takes groups, not bounds or a step")
+        if not g.groups:
+            raise ValueError(f"{f.name!r} grouped by hand needs its groups")
+        added = [xlio.cache_field_names([*header, f.name])[-1]]
+    else:
+        unknown = [p for p in by if p not in _PERIODS and p != "range"]
+        if unknown or (len(by) > 1 and "range" in by):
+            raise ValueError(
+                f"{f.name!r} grouped by {g.by!r}: 'range', 'discrete' or one or more of {_PERIODS}"
+            )
+        if g.groups is not None:
+            raise ValueError(f"{f.name!r}: groups are for grouping by hand (by='discrete')")
+        if by == ("range",):
+            if g.step is None:
+                raise ValueError(f"{f.name!r} grouped by range needs its step")
+        elif g.step is not None and by != ("days",):
+            raise ValueError(f"{f.name!r}: a step is for a range or for days alone")
+        if g.step is not None and (g.step <= 0 or (by == ("days",) and g.step % 1)):
+            raise ValueError(f"{f.name!r} grouped in steps of {g.step!r}")
+        for bound in (g.start, g.end):
+            if bound is not None and isinstance(bound, dt.datetime) == (by == ("range",)):
+                raise ValueError(f"{f.name!r} grouped by {g.by!r} with the bound {bound!r}")
+        if by == ("range",):
+            return {f.name: Group(f.name, "range", g)}
+        added = [f"{p.capitalize()} ({f.name})" for p in _PERIODS if p in by]
+    if taken := {n.casefold() for n in header} & {n.casefold() for n in added}:
+        raise _ungrouped(f"grouping {f.name!r} adds a field the source names too ({min(taken)!r})")
+    kinds = [p for p in _PERIODS if p in by] or ["discrete"]
+    return {n: Group(f.name, k, g) for n, k in zip(added, kinds, strict=True)}
+
+
+def grouped_fields(
+    specs: Mapping[str, Sequence[PivotField]], header: Sequence[str]
+) -> tuple[dict[str, list[PivotField]], dict[str, Group]]:
+    """The fields placed once the groups are made, and the groupings by field.
+
+    As Excel's Group Selection leaves them (capture ``pivot_group_build``): the fields of a
+    date's periods in its place, coarsest first, the date itself off the axis (its settings go to
+    the finest); a field of groups made by hand just before its base. A field grouping adds goes
+    where ``specs`` names it, if it does.
+    """
+    groups: dict[str, Group] = {}
+    own: dict[str, dict[str, Group]] = {}
+    for f in (f for given in specs.values() for f in given if f.group is not None):
+        if f.name not in header:
+            raise ValueError(f"the source's header has no field {f.name!r}")
+        own[f.name] = _group_fields(f, header)
+        groups |= own[f.name]
+    named = {f.name for given in specs.values() for f in given}
+    out: dict[str, list[PivotField]] = {}
+    for where, given in specs.items():
+        out[where] = []
+        for f in given:
+            plain = dataclasses.replace(f, group=None)
+            added = [n for n in own.get(f.name, ()) if n != f.name and n not in named]
+            by_hand = any(g.by == "discrete" for g in own.get(f.name, {}).values())
+            if f.group is None or f.name in own[f.name] or by_hand:
+                out[where] += [*(PivotField(n) for n in added), plain]
+                continue
+            if added:  # the date's periods, its own settings on the finest
+                finest, *others = added
+                out[where] += [PivotField(n) for n in reversed(others)]
+                out[where].append(dataclasses.replace(plain, name=finest))
+    for f in (f for given in out.values() for f in given if f.name in groups):
+        if groups[f.name].by == "discrete":
+            continue
+        if f.sort == "descending":
+            raise _ungrouped(f"{f.name!r}, grouped, in descending order is not written yet")
+        if f.number_format is not None:
+            raise _ungrouped(f"a number format on {f.name!r}, grouped, is not captured")
+    return out, groups
+
+
+def _by_hand(
+    name: str, g: Group, shared: Sequence[Any], items: Sequence[pivot.Item]
+) -> tuple[pivot.Grouping, list[pivot.Item]]:
+    """Items grouped by hand: the grouping ``compute`` takes, and the group field's items.
+
+    Capture ``pivot_group_build``: the groups are the values left alone, in the cache's order,
+    then ``Group1``, ``Group2``... in the order they are made; each group's item goes where its
+    first item is in the base's order, one named otherwise with the name as its caption.
+    """
+    at = {pivot.identity(v): k for k, v in enumerate(shared)}
+    of: dict[int, int] = {}  # a shared item -> its group's number
+    given = list((g.spec.groups or {}).items())
+    for number, (label, members) in enumerate(given):
+        if isinstance(members, str) or len(members) < 2:
+            raise ValueError(f"group {label!r} of {g.base!r} needs two items or more")
+        for v in members:
+            k = at.get(pivot.identity(_engine(v)))
+            if k is None:
+                raise ValueError(f"{g.base!r} has no item {v!r} to group")
+            if k in of:
+                raise ValueError(f"{v!r} in two groups of {g.base!r}, or twice in one")
+            of[k] = number
+    alone = [k for k in range(len(shared)) if k not in of]
+    values = [*(shared[k] for k in alone), *(f"Group{n + 1}" for n in range(len(given)))]
+    place = {k: n for n, k in enumerate(alone)}
+    discrete = [len(alone) + of[k] if k in of else place[k] for k in range(len(shared))]
+    captions = {
+        len(alone) + n: label for n, (label, _) in enumerate(given) if label != f"Group{n + 1}"
+    }
+    labels = [captions.get(k, v) for k, v in enumerate(values)]
+    texts = [x.casefold() for x in labels if isinstance(x, str)]
+    if any(not label for label, _ in given) or len(set(texts)) != len(texts):
+        raise ValueError(f"the groups of {g.base!r} need names, each its own and no item's")
+    order = list(dict.fromkeys(discrete[it.shared] for it in items))
+    made = [pivot.Item(values[k], False, k, caption=captions.get(k)) for k in order]
+    return pivot.Grouping(g.base, "discrete", discrete=discrete, items=values), made
+
+
+def _range_grouping(g: Group) -> pivot.Grouping:
+    by: Any = g.by
+    start, end, step = (float(v) if isinstance(v, int) else v
+                        for v in (g.spec.start, g.spec.end, g.spec.step))  # fmt: skip
+    return pivot.Grouping(g.base, by, start, end, step)  # type: ignore[arg-type]
+
+
+def _build_groups(
+    groups: Mapping[str, Group], header: Sequence[str], result: pivot.PivotResult
+) -> dict[str, xlio.FieldGroup]:
+    """Each grouped field's groups as xlio writes them, in the order the cache holds them."""
+    out = {}
+    for name, g in groups.items():
+        found = result.groups[name]
+        items = tuple(_cache(v) for v in found.items)
+        base = list(header).index(g.base)
+        if g.by == "discrete":
+            out[name] = xlio.FieldGroup(base=base, discrete=tuple(found.discrete), items=items)
+            continue
+        by: Any = g.by
+        bounds = xlio.GroupRange(
+            by, found.start, found.end, 1.0 if g.spec.step is None else float(g.spec.step),
+            auto_start=g.spec.start is None, auto_end=g.spec.end is None,
+        )  # fmt: skip
+        out[name] = xlio.FieldGroup(base=base, range=bounds, items=items)
+    return out
+
+
+def _no_data_shown(
+    result: pivot.PivotResult,
+    axes: Sequence[tuple[Sequence[str], Sequence[pivot.Line]]],
+    shown: Collection[str],
+) -> None:
+    """Refuse "Show items with no data" where an item has none: its lines are not computed."""
+    for fields, lines in axes:
+        for k, name in enumerate(fields):
+            if name not in shown:
+                continue
+            made = {line.members[: k + 1] for line in lines
+                    if line.kind == "item" and len(line.members) > k}  # fmt: skip
+            over = {m[:k] for m in made}
+            every = sum(not it.hidden for it in result.items[name])
+            if len(made) != len(over) * every:
+                raise UnsupportedError(
+                    "pivot.shape", f"items of {name!r} with no data, shown, are not written yet: "
+                    "nothing was changed",
+                )  # fmt: skip
+
+
+def _named(it: pivot.Item, keys: Collection[Any]) -> bool:
+    """Whether ``keys`` (identities) name an item, by its value or the name it shows."""
+    return pivot.identity(it.value) in keys or (
+        it.caption is not None and pivot.identity(it.caption) in keys
+    )
+
+
+def _build_items(
+    source: Mapping[str, Sequence[Any]], placed: Sequence[str], settings: Mapping[str, Any],
+    groups: Mapping[str, Group], date1904: bool, platform: object,
+) -> tuple[dict[str, list[pivot.Item]], dict[str, Sequence[Any]]]:  # fmt: skip
+    """The items and shared items of each field placed or grouped, in a build's order."""
+    by_hand = {n for n, g in groups.items() if g.by == "discrete"}
+    wanted = [n for n in dict.fromkeys((*placed, *(g.base for g in groups.values())))
+              if n not in by_hand]  # fmt: skip
+    items: dict[str, list[pivot.Item]] = {}
+    shared: dict[str, Sequence[Any]] = {}
+    for n in wanted:
+        count = pivot.DataField(next(iter(source)), "count")
+        field = settings.get(n)
+        fields = {} if field is None else {n: dataclasses.replace(field, sort_by=None)}
+        found = pivot.compute(
+            source, rows=[n], columns=[], values=[count], fields=fields, order="build",
+            date1904=date1904, platform=platform,  # type: ignore[arg-type]
+        )  # fmt: skip
+        items[n] = list(found.items[n])
+        shared[n] = found.shared_items[n]
+    return items, shared
+
+
 def build(
     source_values: Sequence[Sequence[Any]],
     codes: Mapping[tuple[int, int], tuple[str, int]],
@@ -157,10 +377,12 @@ def build(
     fields: Mapping[str, pivot.Field] | None = None,
     hidden: Mapping[str, Sequence[Any]] | None = None,
     chosen: Mapping[str, Sequence[Any]] | None = None,
-    row_grand_totals: bool = True,
-    column_grand_totals: bool = True,
+    grand_totals_for_rows: bool = True,
+    grand_totals_for_columns: bool = True,
     place: Mapping[str, Any] | None = None,
     calculated_fields: Mapping[str, str] | None = None,
+    groups: Mapping[str, Group] | None = None,
+    no_data: Collection[str] = (),
     date1904: bool,
     author: str,
     now: dt.datetime | None,
@@ -171,8 +393,11 @@ def build(
     Its items in the build's order (``xlrecalc.pivot.compute(order="build")``: sorted on the
     platform), the fields named by the source's header texts. ``hidden``: each field's items
     filtered out, by value; ``chosen``: each report filter's items shown (one or several), by
-    value; both found among the build's items, then computed again with them.
+    value; both found among the build's items, then computed again with them. ``groups``: each
+    field holding groups (:func:`grouped_fields`), made over the build's items as Excel groups a
+    table just built. ``no_data``: the fields showing items with no data.
     """
+    groups = dict(groups or {})
     names = [str(h) for h in source_values[0]]
     source: dict[str, list[Any]] = {n: [] for n in names}
     ids: dict[str, set[int]] = {n: set() for n in names}
@@ -181,52 +406,84 @@ def build(
             code, fmt_id = codes.get((r, c), ("General", 0))
             source[n].append(_value(row[c], code, date1904))
             ids[n].add(_builtin_id(code, fmt_id, platform))
+    by_hand = {n: g for n, g in groups.items() if g.by == "discrete"}
+    settings = dict(fields or {})
+    for n, g in groups.items():
+        if n not in by_hand:
+            settings[n] = dataclasses.replace(settings[n], grouping=_range_grouping(g))
     given: dict[str, Any] = {
         "rows": list(rows), "columns": list(columns), "values": list(values),
-        "date1904": date1904, "order": "build", "platform": platform,
-        "fields": dict(fields or {}), "row_grand_totals": row_grand_totals,
-        "column_grand_totals": column_grand_totals, **(place or {}),
+        "date1904": date1904, "platform": platform, "fields": settings,
+        "grand_totals_for_rows": grand_totals_for_rows,
+        "grand_totals_for_columns": grand_totals_for_columns, **(place or {}),
     }  # fmt: skip
     if calculated_fields:
         given["calculated_fields"] = dict(calculated_fields)
     if pages:
         given["pages"] = dict.fromkeys(pages)
-    result = pivot.compute(source, **given)
-    out_of = {n: {pivot.identity(_engine(v)) for v in vs} for n, vs in (hidden or {}).items()}
-    shown = {n: {pivot.identity(_engine(v)) for v in vs} for n, vs in (chosen or {}).items()}
-    if out_of or shown:
-        items: dict[str, list[pivot.Item]] = {}
-        for n, found in result.items.items():
-            keep = shown.get(n)
-            items[n] = [
-                pivot.Item(it.value, it.missing, it.shared, hidden=(
-                    pivot.identity(it.value) in out_of.get(n, set())
-                    or (keep is not None and pivot.identity(it.value) not in keep)
-                ))
-                for it in found
-            ]  # fmt: skip
-        one = {
-            n: next(k for k, it in enumerate(items[n]) if not it.hidden)
-            for n, keep in shown.items()
-            if len(keep) == 1 and n in items and any(not it.hidden for it in items[n])
-        }
-        # computed again as a refresh of the build's items, in their order, some hidden
-        given |= {"items": items, "shared_items": dict(result.shared_items), "order": "refresh"}
-        if pages:
-            given["pages"] = {n: one.get(n) for n in pages}
-        result = pivot.compute(source, **given)
+    items: dict[str, list[pivot.Item]]
+    shared: dict[str, Sequence[Any]]
+    try:
+        if by_hand or groups:
+            items, shared = _build_items(source, (*rows, *columns, *pages), settings, groups,
+                                         date1904, platform)  # fmt: skip
+            for n, g in by_hand.items():
+                grouping, items[n] = _by_hand(n, g, shared[g.base], items[g.base])
+                settings[n] = dataclasses.replace(settings[n], grouping=grouping)
+                shared[n] = grouping.items
+            result = pivot.compute(source, items=items, shared_items=shared, order="refresh",
+                                   **given)  # fmt: skip
+        else:
+            result = pivot.compute(source, order="build", **given)
+            items, shared = {n: list(v) for n, v in result.items.items()}, {}
+            shared.update(result.shared_items)
+        out_of = {n: {pivot.identity(_engine(v)) for v in vs} for n, vs in (hidden or {}).items()}
+        shown = {n: {pivot.identity(_engine(v)) for v in vs} for n, vs in (chosen or {}).items()}
+        if out_of or shown:
+            for n in {**out_of, **shown}:
+                keep = shown.get(n)
+                items[n] = [
+                    dataclasses.replace(it, hidden=(
+                        _named(it, out_of.get(n, set()))
+                        or (keep is not None and not _named(it, keep))
+                    ))
+                    for it in items[n]
+                ]  # fmt: skip
+            one = {
+                n: next(k for k, it in enumerate(items[n]) if not it.hidden)
+                for n, keep in shown.items()
+                if len(keep) == 1 and any(not it.hidden for it in items[n])
+            }
+            # computed again as a refresh of the build's items, in their order, some hidden
+            if pages:
+                given["pages"] = {n: one.get(n) for n in pages}
+            result = pivot.compute(source, items=items, shared_items=shared, order="refresh",
+                                   **given)  # fmt: skip
+    except xlrecalc.UnsupportedError as exc:
+        raise UnsupportedError(
+            "pivot.grouped" if groups else "pivot.function", f"{exc}: nothing was changed"
+        ) from exc
+    _no_data_shown(result, ((rows, result.row_lines), (columns, result.column_lines)), no_data)
     return xlio.edit.PivotRefresh(
         source={n: [_cache(v) for v in column] for n, column in source.items()},
         items={
             n: [
                 xlio.PivotItem(
-                    "data", it.shared, _cache(it.value), missing=it.missing, hidden=it.hidden
+                    "data",
+                    it.shared,
+                    _cache(it.value),
+                    missing=it.missing,
+                    hidden=it.hidden,
+                    caption=it.caption,
                 )
                 for it in its
             ]
             for n, its in result.items.items()
         },
-        shared_items={n: [_cache(v) for v in vs] for n, vs in result.shared_items.items()},
+        shared_items={
+            n: [_cache(v) for v in vs] for n, vs in result.shared_items.items() if n in source
+        },  # a grouping's are its groups
+        groups=_build_groups(groups, names, result),
         row_lines=_file_lines(result.row_lines),
         column_lines=_file_lines(result.column_lines),
         values={k: _cache(v) for k, v in result.values.items()},
@@ -243,8 +500,8 @@ _WORDS = {"sum": "Sum", "count": "Count", "average": "Average", "max": "Max", "m
           "product": "Product", "count_numbers": "Count", "stdev": "StdDev", "stdevp": "StdDevp",
           "var": "Var", "varp": "Varp"}  # fmt: skip
 _PREVIOUS_NEXT = {"previous": 1048828, "next": 1048829}
-# a value shown as a percentage takes 0.00% where none is given, as setting Show Values As
-# through the object model gives it (xlio's capture pivot_build_options, show_total)
+# a value shown as a percentage takes 0.00% where none is given, over its source column's own,
+# in each of the nine forms that give one (capture pivot_show_as_formats)
 _PERCENT = 10
 
 
@@ -551,8 +808,9 @@ def _compute(
         },
         pages={names[p.field]: p.item for p in table.page_fields},
         calculated_fields={f.name: f.formula for f in cache.fields if f.formula is not None},
-        row_grand_totals=table.row_grand_totals,
-        column_grand_totals=table.column_grand_totals,
+        # the file's names, the other way round from Excel's (capture pivot_grand_totals)
+        grand_totals_for_rows=table.column_grand_totals,
+        grand_totals_for_columns=table.row_grand_totals,
         **place,
     )
 
@@ -740,3 +998,26 @@ def source_box(table: xlio.PivotTable) -> tuple[str, str]:
     assert src.ref
     r1, c1, r2, c2 = area(src.ref)
     return src.sheet, address(r1, c1) + ":" + address(r2, c2)
+
+
+def expanders(table: xlio.PivotTable) -> set[tuple[int, int]]:
+    """The cells of a compact table whose label has an expand or collapse button.
+
+    The labels of every field but the innermost of each axis, at the first line each is on.
+    """
+    at = table.location
+    r1, c1, _, _ = area(at.ref)
+    out = set()
+    rows = list(table.row_fields)
+    for k, line in enumerate(table.row_items):
+        depth = line.repeat + len(line.members) - 1
+        if line.type == "data" and 0 <= depth < len(rows) - 1 and rows[depth] >= 0:
+            out.add((r1 + at.first_data_row + k, c1))
+    columns = list(table.column_fields)
+    for k, line in enumerate(table.column_items):
+        if line.type != "data":
+            continue
+        for depth in range(line.repeat, line.repeat + len(line.members)):
+            if depth < len(columns) - 1 and columns[depth] >= 0:
+                out.add((r1 + at.first_header_row + depth, c1 + at.first_data_column + k))
+    return out

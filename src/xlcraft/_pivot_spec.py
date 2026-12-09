@@ -40,17 +40,29 @@ class PivotSort:
 
 @dataclass(frozen=True, slots=True)
 class PivotGroup:
-    """A field's items grouped, as PivotTable Analyze > Group makes them.
+    """A field's items grouped, as PivotTable Analyze > Group Selection makes them.
+
+    The fields Excel adds (capture ``pivot_group_build``, both platforms) take the grouped
+    field's place, unless ``rows``, ``columns`` or ``pages`` names them, to place or set one:
+
+    - Dates by periods: a field per period, ``Years (Date)``, ``Quarters (Date)``, ``Months
+      (Date)``, the coarsest outermost, the date itself on no axis. The :class:`PivotField`'s own
+      settings go to the finest of those it places.
+    - By hand: a field named as a repeated header is (``Item2``), just outside the field
+      itself, which stays. An item in no group is its own group there.
+    - Numbers in steps: no field added; the items are the steps.
 
     Args:
         by: ``"range"`` (numbers in steps of ``step``), a date period (``"seconds"``,
             ``"minutes"``, ``"hours"``, ``"days"``, ``"months"``, ``"quarters"``, ``"years"``) or
-            a tuple of periods (Excel adds a field for each), or ``"discrete"`` (items grouped by
-            hand, ``groups``).
-        start: The first group's start; ``None`` for the field's smallest value.
-        end: The last group's end; ``None`` for the field's largest value.
-        step: The step: a number for ``"range"``, a number of days for ``"days"``.
-        groups: With ``"discrete"``, each group's name and its items.
+            a tuple of periods, or ``"discrete"`` (items grouped by hand, ``groups``).
+        start: The first group's start; ``None`` for the field's smallest value, followed on
+            each refresh.
+        end: The last group's end; ``None`` for the field's largest value, likewise.
+        step: The step: a number for ``"range"``, a whole number of days for ``"days"`` alone.
+        groups: With ``"discrete"``, each group's name and its items (two or more), in the
+            order the groups are made. Excel numbers the groups ``Group1``, ``Group2``; another
+            name is kept as the group's caption, as typing over it keeps it.
     """
 
     by: str | tuple[str, ...]
@@ -74,8 +86,9 @@ class PivotValue:
         base_field: The base field, for the forms that take one.
         base_item: The base item: one of its values, or ``"previous"`` or ``"next"``.
         name: The value field's name; ``None`` for Excel's (``"Sum of Amount"``).
-        number_format: Its values' number format, a code or a built-in id; ``None`` for the
-            source column's.
+        number_format: Its values' number format, a code or a built-in id; ``None`` for what
+            Excel gives it (capture ``pivot_show_as_formats``): ``0.00%`` for a form that shows a
+            percentage, else the source column's.
     """
 
     field: str
@@ -104,7 +117,8 @@ class PivotField:
         repeat_labels: Its item labels repeated on every line.
         blank_line: A blank line after each item.
         form: ``"compact"``, ``"outline"`` or ``"tabular"``; ``None`` for the table's.
-        show_items_with_no_data: Items with no data shown.
+        show_items_with_no_data: Items with no data shown (``pivot.shape`` where one has none:
+            its lines are not written yet).
         number_format: Its items' number format, a code or a built-in id: a field of numbers
             or dates only (Excel refuses one on a field holding text: ``pivot.number_format``).
         page_items: A report filter's item shown, or several; ``None`` shows all.

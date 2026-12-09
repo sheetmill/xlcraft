@@ -43,10 +43,8 @@ def _value(**given: Any) -> dict[str, Any]:
 OPTIONS: dict[str, dict[str, Any]] = {
     "tabular": {**_NEST, "form": "tabular"},
     "outline": {**_NEST, "form": "outline"},
-    # the object model's RowGrand (Excel's "grand totals for rows") is the grand total column,
-    # the file's colGrandTotals: xlcraft's column_grand_totals; ColumnGrand the grand total row
-    "row_grand_off": {"column_grand_totals": False},
-    "column_grand_off": {"row_grand_totals": False},
+    "row_grand_off": {"grand_totals_for_rows": False},
+    "column_grand_off": {"grand_totals_for_columns": False},
     "empty_text": {"empty_text": "-"},
     "empty_off": {"show_empty": False},
     "error_text": {"error_text": "N/A"},

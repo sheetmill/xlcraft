@@ -39,14 +39,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   widened). Refused:
   `pivot.drill_disabled` when the table's show details is off; `ValueError` for a cell that is no
   value or total cell.
-- `Sheet.add_pivot_table(source, cell, *, rows, columns=(), values, pages=(), form="compact",
-  name=None)`, as Insert > PivotTable makes one with its fields placed: its own cache, the
-  default style, items in Excel's build order, values computed by `xlrecalc.pivot` (sum,
-  count, average, max, min), columns fitted as Excel fits a built table (xlio's capture
-  `pivot_widths`, `build_above`). Refused: `pivot.destination` over a value, a table, a merge
-  or another pivot table (capture `pivot_destination`; where a person would be asked to
-  replace cells, refused rather than changed unasked), `pivot.page_fields`, `pivot.layout`,
-  `pivot.shape`. Returns the table's name. Refreshes now take average, max and min too.
+- `Sheet.add_pivot_table(source, cell, *, rows=(), columns=(), values, pages=(), ...)`, as Insert >
+  PivotTable makes one with its fields placed and set: its own cache, items in Excel's build order,
+  values computed by `xlrecalc.pivot`, columns fitted as Excel fits a built table. `rows`,
+  `columns` and `pages` take names or `PivotField` (caption, subtotals, sort, hidden items, form,
+  repeated labels, blank lines, number format, report filter items, `group`), `values` `(field,
+  function)` or `PivotValue` (any of the eleven functions, Show Values As, a name, a number
+  format); the table's options are the report layout, where subtotals and Σ Values go, the grand
+  totals, texts for empty cells and errors, merged labels, the style and calculated fields
+  (captures `pivot_create`, `pivot_widths`, `pivot_build_options`). Refused: `pivot.destination`
+  over a value, a table, a merge or another pivot table (capture `pivot_destination`; where a
+  person would be asked to replace cells, refused rather than changed unasked),
+  `pivot.number_format`, `pivot.shape`, `pivot.grouped`, `pivot.function`. Returns the table's name.
+- `PivotField(group=PivotGroup(...))`: items grouped as Group Selection groups them (capture
+  `pivot_group_build`, both platforms): dates by one period or several, or by a number of days;
+  numbers in steps; items by hand (`by="discrete"`, `groups={"Name": [...]}`).
+- The grand totals' flags are named as Excel's UI and object model name them (capture
+  `pivot_grand_totals`): `grand_totals_for_rows` is the Grand Total column at the right,
+  `grand_totals_for_columns` the row at the bottom. The file format names them the other way round.
+- A percentage Show Values As form takes `0.00%` where no number format is given, each of the nine
+  (capture `pivot_show_as_formats`).
+- Pivot tables' columns leave room for the expand and collapse buttons beside outer labels, in a
+  build and a refresh (capture `pivot_group_build`).
 - `refresh_pivot` and `refresh_pivots` refresh tables with calculated fields (each cache
   field's formula evaluated by `xlrecalc.pivot` over each cell's sums) and with items grouped by
   hand, renamed items included (xlrecalc's captures `pivot_calc` and `pivot_discrete`, both
