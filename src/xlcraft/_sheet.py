@@ -3786,6 +3786,8 @@ class Sheet:
             RefusedError: ``pivot.drill_disabled``: the table's Enable show details is off
                 (``enableDrill="0"``); Excel refuses too.
         """
+        from xlcraft import _drill
+
         row, column = cell_position(cell)
         _, data = self._workbook._engine_snapshot()
         with xlio.open(io.BytesIO(data)) as book:
@@ -3801,7 +3803,17 @@ class Sheet:
                 column_name = address(1, c).rstrip("0123456789")
                 number_format: str | int = custom.get(code, code)  # a built-in one by its id
                 sheet.format(f"{column_name}2:{column_name}{last}", number_format=number_format)
-        sheet.add_table(f"A1:{address(last, width)}")
+        # a date column's data format: numFmtId 19 with the code of the built-in date (14), as
+        # both platforms write it (capture pivot_drill, month and quarter)
+        dxfs = {}
+        for c, code in enumerate(found.formats, start=1):
+            if code == _drill.DATE_FORMAT and found.rows:
+                text = xlformat.builtin_format(code, platform=self._workbook.platform)
+                dxf = xlio.DifferentialFormat(number_format_id=19, number_format=text)
+                dxfs[c] = self._workbook._pkg.styles.add_differential(dxf)
+        ref = f"A1:{address(last, width)}"
+        sheet._add_table(ref, data_dxfs=dxfs, insert_row=not found.rows)
+        sheet._xlio().set_selection([(1, 1, last, width)])  # the table selected, as Excel leaves it
         sheet._fit_details(width, last)
         return sheet.name
 
@@ -4996,6 +5008,24 @@ class Sheet:
                 a table, Excel makes it ``#SPILL!``). With ``totals``, a row below the range that is
                 not empty or a last column that is not all numbers (``table.totals``: not captured).
         """
+        return self._add_table(range, name=name, style=style, header=header, totals=totals)
+
+    def _add_table(
+        self,
+        range: str,
+        *,
+        name: str | None = None,
+        style: str | None = None,
+        header: bool = True,
+        totals: bool = False,
+        data_dxfs: Mapping[int, int] | None = None,
+        insert_row: bool = False,
+    ) -> str:
+        """:meth:`add_table`, with the marks Excel writes on some tables.
+
+        Each column's data format (``dataDxfId``) by its place, and ``insertRow`` (a table whose
+        only row is empty).
+        """
         self._guard("sheet", range)
         r1, c1, r2, c2 = area(range)
         if r2 <= r1:
@@ -5062,7 +5092,7 @@ class Sheet:
                 totals_row_label="Total" if totals and i == 1 else None,
                 totals_row_formula=None,
                 calculated_formula=None,
-                data_dxf_id=None,
+                data_dxf_id=(data_dxfs or {}).get(i),
                 header_row_dxf_id=None,
                 totals_row_dxf_id=None,
             )
@@ -5071,7 +5101,7 @@ class Sheet:
         made = self._xlio().add_table(
             r1, c1, last, c2, columns=columns, name=name,
             style=None if style is None else xlio.TableStyleInfo(style, False, False, True, False),
-            header=True, totals=totals,
+            header=True, totals=totals, insert_row=insert_row,
         )  # fmt: skip
         if totals:
             self.set(address(last, c1), "Total")

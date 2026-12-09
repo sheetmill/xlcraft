@@ -37,15 +37,12 @@ def _recorded_plain(platform: str, case: str) -> list[str]:
 
 
 def _plain(lines: list[str]) -> list[str]:
-    """Without revision ids, and without what xlio does not write yet (CAPTURING.md, "Known
-    deviations"): the new sheet's selection (the table's range), a table's ``insertRow`` over
-    its one empty row, a date column's data format (``dataDxfId``)."""
+    """Without revision ids, and without a table's ``insertRow`` (CAPTURING.md, "Known
+    deviations": xlio's ``add_table`` drops it yet)."""
     out = []
     for line in lines:
         line = re.sub(r'\s?xr3?:uid="\{[^}]*\}"', "", line)
-        line = re.sub(r'\s(?:insertRow|dataDxfId)="[^"]*"', "", line)
-        if "\tsheetView\t" in line:
-            line = line.replace("/>", ">")
+        line = line.replace(' insertRow="1"', "")
         out.append(line)
     return out
 
