@@ -8,6 +8,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- `add_pivot_table` takes every setting Excel's build gives (xlio's capture
+  `pivot_build_options`, 33 builds, each part and cell as Excel's): fields as a name or a
+  `PivotField` (caption, subtotals, their place, sort by its items or a `PivotSort` by a value
+  field, hidden items, repeated labels, blank lines, form, items with no data, number format, a
+  report filter's items), values as `(field, function)` or a `PivotValue` (eleven functions, Show
+  Values As, base field and item, name, number format; a percentage shown as `0.00%`), report
+  filters, the three forms, the values field's axis and place, grand totals, texts for empty
+  cells and errors, merged labels, a style (the workbook's default), calculated fields, and a
+  table with no row fields. Refused: `pivot.number_format` on a field holding text (capture
+  `pivot_field_formats`: Excel refuses it); `pivot.grouped` for a field grouped as it is built
+  (not written yet). `PivotGroup` names grouping, to come.
 - Rows refitted the way Excel fits them under styles of their own: a row with a style fits by
   that style's font in the Normal font's place (xlformat's `row_font`), its thick marks counted
   in its height and stored descent; a row without one fits by every styled column's font, beyond

@@ -176,14 +176,21 @@ def test_add_pivot_table_refusals_and_functions(tmp_path):
     common = {"rows": ["Region"], "columns": ["Product"], "values": [("Amount", "sum")]}
     with xlcraft.open(path) as book:
         sheet = book["Pivot"]
-        for extra, code in (
-            ({"pages": ["Units"]}, "pivot.page_fields"),
-            ({"form": "tabular"}, "pivot.layout"),
-            ({"rows": []}, "pivot.shape"),
-        ):
-            with pytest.raises(xlcraft.UnsupportedError) as caught:
-                sheet.add_pivot_table("Data!A1:D9", "H3", **{**common, **extra})  # type: ignore[arg-type]
-            assert caught.value.code == code
+        grouped = xlcraft.PivotField("Amount", group=xlcraft.PivotGroup("range", step=10))
+        with pytest.raises(xlcraft.UnsupportedError) as caught:
+            sheet.add_pivot_table("Data!A1:D9", "H3", **{**common, "rows": [grouped]})  # type: ignore[arg-type]
+        assert caught.value.code == "pivot.grouped"
+        with pytest.raises(xlcraft.RefusedError) as refused:  # capture pivot_field_formats
+            sheet.add_pivot_table(
+                "Data!A1:D9", "H3", **{**common, "rows": [xlcraft.PivotField(  # type: ignore[arg-type]
+                    "Region", number_format="0.00")]},
+            )  # fmt: skip
+        assert refused.value.code == "pivot.number_format"
+        with pytest.raises(ValueError, match="report filter"):
+            sheet.add_pivot_table(
+                "Data!A1:D9", "H3",
+                **{**common, "rows": [xlcraft.PivotField("Region", page_items="East")]},  # type: ignore[arg-type]
+            )  # fmt: skip
         with pytest.raises(ValueError, match="no field"):
             sheet.add_pivot_table("Data!A1:D9", "H3", **{**common, "rows": ["Nope"]})
         name = sheet.add_pivot_table(

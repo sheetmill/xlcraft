@@ -38,6 +38,7 @@ from xlcraft._layout import (
 )
 from xlcraft._page import HeaderFooter, Margins, header_footer_code
 from xlcraft._pictures import fitted, natural_size, print_mark, read_image
+from xlcraft._pivot_spec import PivotField, PivotValue, several
 from xlcraft._read import ResolvedFormat, resolved
 from xlcraft._refs import (
     MAX_COLUMN,
@@ -3553,34 +3554,58 @@ class Sheet:
         source: str,
         cell: str,
         *,
-        rows: Sequence[str],
-        columns: Sequence[str] = (),
-        values: Sequence[tuple[str, str]],
-        pages: Sequence[str] = (),
+        rows: Sequence[str | PivotField] = (),
+        columns: Sequence[str | PivotField] = (),
+        values: Sequence[tuple[str, str] | PivotValue],
+        pages: Sequence[str | PivotField] = (),
         form: Literal["compact", "outline", "tabular"] = "compact",
+        subtotals_at: Literal["top", "bottom"] = "top",
+        values_axis: Literal["columns", "rows"] = "columns",
+        values_position: int | None = None,
+        row_grand_totals: bool = True,
+        column_grand_totals: bool = True,
+        empty_text: str | None = None,
+        show_empty: bool = True,
+        error_text: str | None = None,
+        merge_labels: bool = False,
+        style: str | None = None,
+        calculated_fields: Mapping[str, str] | None = None,
         name: str | None = None,
     ) -> str:
         """Make a pivot table of a range at ``cell`` on this sheet, as Insert > PivotTable does.
 
-        As the dialog makes it with the fields placed (the object model's ``PivotCaches.Create``
-        and ``CreatePivotTable``; xlio's captures ``pivot_create``, ``pivot_build``,
-        ``pivot_refresh``): its own cache, the table in the default style
-        (``PivotStyleLight16``), items in the order Excel builds them (on the workbook's
-        platform), values computed by ``xlrecalc.pivot``, data fields named as Excel names them
-        (``Sum of Amount``), and its columns fitted to the table's own cells (xlio's capture
-        ``pivot_widths``), unless a value sits below the table, which turns fitting off.
+        As the dialog makes it with the fields placed and set (the object model's
+        ``PivotCaches.Create``, ``CreatePivotTable`` and the fields' and table's settings; xlio's
+        captures ``pivot_create``, ``pivot_build`` and ``pivot_build_options``): its own cache,
+        items in the order Excel builds them (on the workbook's platform), values computed by
+        ``xlrecalc.pivot``, value fields named as Excel names them (``Sum of Amount``), and its
+        columns fitted to the table's own cells (xlio's capture ``pivot_widths``), unless a
+        value sits below the table, which turns fitting off.
 
         Args:
             source: The range with its header row, sheet-qualified (``"Data!A1:D9"``); the
                 header texts are the fields' names.
-            cell: The table's top-left cell on this sheet (``"A3"``).
-            rows: The row fields, outermost first.
-            columns: The column fields, outermost first.
-            values: The data fields, each ``(field, function)``: ``"sum"``, ``"count"``,
-                ``"average"``, ``"max"`` or ``"min"``.
-            pages: Report filters (the Filters area): refused for now.
-            form: The Report Layout: ``"compact"``; ``"outline"`` and ``"tabular"`` refused
-                for now.
+            cell: The table's top-left cell on this sheet (``"A3"``), below its report filters.
+            rows: The row fields, outermost first: a name, or a :class:`PivotField` with its
+                settings.
+            columns: The column fields, outermost first, likewise.
+            values: The value fields: ``(field, function)`` or a :class:`PivotValue`.
+            pages: The report filters (the Filters area), top first, likewise.
+            form: The Report Layout, and each field's where it gives none.
+            subtotals_at: Where each field's subtotals go where it gives no place.
+            values_axis: Where Σ Values goes with two value fields or more.
+            values_position: Its place among that axis's fields; ``None`` for last.
+            row_grand_totals: A grand total row at the bottom (the file's
+                ``rowGrandTotals``; Excel's Grand Totals menu calls it "for columns").
+            column_grand_totals: A grand total column at the right (``colGrandTotals``; "for
+                rows" in Excel's menu).
+            empty_text: The text shown in empty cells; ``None`` for none.
+            show_empty: "For empty cells show" on.
+            error_text: The text shown for error values; ``None`` shows the errors.
+            merge_labels: Merge and center cells with labels.
+            style: The PivotTable style; ``None`` for the workbook's default.
+            calculated_fields: Calculated fields, each a formula by its name
+                (``{"Price": "Amount/Units"}``), to name among ``values``.
             name: The table's name; ``None`` for the first ``PivotTableN`` the workbook does
                 not hold.
 
@@ -3590,38 +3615,31 @@ class Sheet:
         Raises:
             KeyError: No sheet of the source's name.
             ValueError: A source not sheet-qualified or without records, a field its header
-                lacks, a function not one of the five, or a name this sheet's pivot tables
-                hold.
+                lacks, a function or a form xlrecalc does not name, a report filter's items on
+                another field, or a name this sheet's pivot tables hold.
             RefusedError: ``pivot.destination``: the table would cover a value, a table,
                 another pivot table or merged cells (capture ``pivot_destination``: Excel
                 refuses over a pivot table and builds none over the others; where a person
                 would be asked whether to replace the cells, xlcraft refuses rather than
-                change them unasked); ``protection.sheet``.
-            UnsupportedError: ``pivot.page_fields`` (pages), ``pivot.layout`` (a form other
-                than compact), ``pivot.shape`` (no row field, or two data fields with two
-                column fields): nothing is changed.
+                change them unasked); ``pivot.number_format``: a number format on a field
+                holding text (capture ``pivot_field_formats``: Excel refuses it);
+                ``protection.sheet``.
+            UnsupportedError: ``pivot.grouped``: a field grouped (not built yet): nothing is
+                changed.
         """
         self._guard("sheet")
-        if form not in ("compact", "outline", "tabular"):
-            raise ValueError(f"form must be compact, outline or tabular: {form!r}")
-        functions = ("sum", "count", "average", "max", "min")
-        for field_name, function in values:
-            if function not in functions:
-                raise ValueError(f"{field_name!r}: a function is one of {', '.join(functions)}")
-        if pages:
+        specs = {
+            where: [f if isinstance(f, PivotField) else PivotField(str(f)) for f in given]
+            for where, given in (("rows", rows), ("columns", columns), ("pages", pages))
+        }
+        wanted = [v if isinstance(v, PivotValue) else PivotValue(v[0], v[1]) for v in values]
+        for spec in (*specs["rows"], *specs["columns"]):
+            if spec.page_items is not None:
+                raise ValueError(f"report filter items on {spec.name!r}, not a report filter")
+        if any(spec.group is not None for found in specs.values() for spec in found):
             raise UnsupportedError(
-                "pivot.page_fields", "report filters are not written yet: nothing was changed",
-                sheet=self._name,
-            )  # fmt: skip
-        if form != "compact":
-            raise UnsupportedError(
-                "pivot.layout", f"the {form} form is not written yet: nothing was changed",
-                sheet=self._name,
-            )  # fmt: skip
-        if not rows or (len(columns) >= 2 and len(values) >= 2):
-            raise UnsupportedError(
-                "pivot.shape", "a pivot table without a row field, or with two column fields "
-                "and two data fields, is not written yet: nothing was changed", sheet=self._name,
+                "pivot.grouped", "grouping a field as the table is built is not written yet: "
+                "nothing was changed", sheet=self._name,
             )  # fmt: skip
         source_sheet, ref = split_sheet(source)
         if source_sheet is None:
@@ -3633,21 +3651,55 @@ class Sheet:
         if len(table) < 2:
             raise ValueError(f"the source has no records under its header: {source!r}")
         header = [str(h) for h in table[0]]
-        for field_name in (*rows, *columns, *(f for f, _ in values)):
-            if field_name not in header:
+        known = set(header) | set(calculated_fields or {})
+        placed = [spec for found in specs.values() for spec in found]
+        for field_name in (*(f.name for f in placed), *(v.field for v in wanted)):
+            if field_name not in known:
                 raise ValueError(f"the source's header has no field {field_name!r}")
+        for spec in placed:
+            column = header.index(spec.name)
+            if spec.number_format is not None and any(
+                isinstance(r[column], str) for r in table[1:]
+            ):
+                raise RefusedError(
+                    "pivot.number_format", f"Excel gives no number format to {spec.name!r}, a "
+                    "field holding text", sheet=self._name,
+                )  # fmt: skip
         refresh = _pivots.build(
-            table, codes, rows=rows, columns=columns, values=values,
+            table, codes,
+            rows=[f.name for f in specs["rows"]], columns=[f.name for f in specs["columns"]],
+            pages=[f.name for f in specs["pages"]],
+            values=[_pivots.value_spec(v) for v in wanted],
+            fields={f.name: _pivots.field_spec(f, form, subtotals_at, wanted) for f in placed},
+            hidden={f.name: several(f.hidden_items) for f in placed if several(f.hidden_items)},
+            chosen={f.name: several(f.page_items) for f in specs["pages"]
+                    if f.page_items is not None},
+            row_grand_totals=row_grand_totals, column_grand_totals=column_grand_totals,
+            place={"values_axis": values_axis, "values_position": values_position},
+            calculated_fields=calculated_fields,
             date1904=self._workbook.date1904, author=self._workbook._author,
             now=self._workbook._now, platform=_platform_name(self._workbook.platform),
         )  # fmt: skip
+        styles = self._workbook._pkg.styles
+        names = [*header, *(calculated_fields or {})]
         row, column = cell_position(cell)
         qualified = f"'{held.name.replace(chr(39), chr(39) * 2)}'!{ref}"
+        if style is None:
+            with xlio.open(io.BytesIO(data)) as book:
+                style = book.styles.table_styles.default_pivot_style or "PivotStyleLight16"
         try:
             made = self._xlio().add_pivot_table(
-                qualified, refresh, row=row, column=column, rows=rows, columns=columns,
-                values=[(f, fn) for f, fn in values],  # type: ignore[misc]
-                name=name,
+                qualified, refresh, row=row, column=column,
+                rows=[f.name for f in specs["rows"]], columns=[f.name for f in specs["columns"]],
+                pages=[f.name for f in specs["pages"]],
+                values=[_pivots.data_field(v, names, refresh, styles) for v in wanted],
+                fields={f.name: _pivots.xlio_field(f, form, subtotals_at, wanted, styles)
+                        for f in placed},
+                form=form, values_axis=values_axis, values_position=values_position,
+                row_grand_totals=row_grand_totals, column_grand_totals=column_grand_totals,
+                empty_text=empty_text, show_empty=show_empty, error_text=error_text,
+                merge_labels=merge_labels, style=style,
+                calculated_fields=calculated_fields, name=name,
             )  # fmt: skip
         except ValueError as e:
             if str(e).startswith("a pivot table at "):

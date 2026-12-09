@@ -97,6 +97,14 @@ format as it is. `Sheet.cell_format` returns the cell's whole format as a read-o
    :members:
 
 .. autoclass:: xlcraft.SortKey
+
+.. autoclass:: xlcraft.PivotField
+
+.. autoclass:: xlcraft.PivotValue
+
+.. autoclass:: xlcraft.PivotSort
+
+.. autoclass:: xlcraft.PivotGroup
 ```
 
 A cell's whole format, as `Sheet.cell_format` and `CellView.format` read it: every part resolved

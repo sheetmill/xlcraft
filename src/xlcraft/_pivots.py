@@ -22,6 +22,7 @@ import xlrecalc
 from xlrecalc import pivot
 
 from xlcraft._errors import UnsupportedError
+from xlcraft._pivot_spec import PivotField, PivotSort, PivotValue, several
 from xlcraft._refs import address, area
 
 __all__ = ["Refresh", "check", "plan"]
@@ -151,7 +152,15 @@ def build(
     *,
     rows: Sequence[str],
     columns: Sequence[str],
-    values: Sequence[tuple[str, str]],
+    pages: Sequence[str] = (),
+    values: Sequence[pivot.DataField],
+    fields: Mapping[str, pivot.Field] | None = None,
+    hidden: Mapping[str, Sequence[Any]] | None = None,
+    chosen: Mapping[str, Sequence[Any]] | None = None,
+    row_grand_totals: bool = True,
+    column_grand_totals: bool = True,
+    place: Mapping[str, Any] | None = None,
+    calculated_fields: Mapping[str, str] | None = None,
     date1904: bool,
     author: str,
     now: dt.datetime | None,
@@ -160,7 +169,9 @@ def build(
     """A new table's computation over its source's values (header row first), as Excel builds it.
 
     Its items in the build's order (``xlrecalc.pivot.compute(order="build")``: sorted on the
-    platform), the fields named by the source's header texts.
+    platform), the fields named by the source's header texts. ``hidden``: each field's items
+    filtered out, by value; ``chosen``: each report filter's items shown (one or several), by
+    value; both found among the build's items, then computed again with them.
     """
     names = [str(h) for h in source_values[0]]
     source: dict[str, list[Any]] = {n: [] for n in names}
@@ -170,15 +181,47 @@ def build(
             code, fmt_id = codes.get((r, c), ("General", 0))
             source[n].append(_value(row[c], code, date1904))
             ids[n].add(_builtin_id(code, fmt_id, platform))
-    result = pivot.compute(
-        source, rows=list(rows), columns=list(columns), values=list(values),
-        date1904=date1904, order="build", platform=platform,  # type: ignore[arg-type]
-    )  # fmt: skip
+    given: dict[str, Any] = {
+        "rows": list(rows), "columns": list(columns), "values": list(values),
+        "date1904": date1904, "order": "build", "platform": platform,
+        "fields": dict(fields or {}), "row_grand_totals": row_grand_totals,
+        "column_grand_totals": column_grand_totals, **(place or {}),
+    }  # fmt: skip
+    if calculated_fields:
+        given["calculated_fields"] = dict(calculated_fields)
+    if pages:
+        given["pages"] = dict.fromkeys(pages)
+    result = pivot.compute(source, **given)
+    out_of = {n: {pivot.identity(_engine(v)) for v in vs} for n, vs in (hidden or {}).items()}
+    shown = {n: {pivot.identity(_engine(v)) for v in vs} for n, vs in (chosen or {}).items()}
+    if out_of or shown:
+        items: dict[str, list[pivot.Item]] = {}
+        for n, found in result.items.items():
+            keep = shown.get(n)
+            items[n] = [
+                pivot.Item(it.value, it.missing, it.shared, hidden=(
+                    pivot.identity(it.value) in out_of.get(n, set())
+                    or (keep is not None and pivot.identity(it.value) not in keep)
+                ))
+                for it in found
+            ]  # fmt: skip
+        one = {
+            n: next(k for k, it in enumerate(items[n]) if not it.hidden)
+            for n, keep in shown.items()
+            if len(keep) == 1 and n in items and any(not it.hidden for it in items[n])
+        }
+        # computed again as a refresh of the build's items, in their order, some hidden
+        given |= {"items": items, "shared_items": dict(result.shared_items), "order": "refresh"}
+        if pages:
+            given["pages"] = {n: one.get(n) for n in pages}
+        result = pivot.compute(source, **given)
     return xlio.edit.PivotRefresh(
         source={n: [_cache(v) for v in column] for n, column in source.items()},
         items={
             n: [
-                xlio.PivotItem("data", it.shared, _cache(it.value), missing=it.missing)
+                xlio.PivotItem(
+                    "data", it.shared, _cache(it.value), missing=it.missing, hidden=it.hidden
+                )
                 for it in its
             ]
             for n, its in result.items.items()
@@ -191,6 +234,126 @@ def build(
         number_formats={n: (next(iter(s)) if len(s) == 1 else 0) for n, s in ids.items()},
         refreshed=now,
     )
+
+
+_FUNCTION_FILE: dict[str, Any] = {ours: file for file, ours in pivot.FILE_DATA_FUNCTIONS.items()}
+_SHOW_AS_FILE: dict[str, str] = {ours: file for file, ours in pivot.FILE_SHOW_AS.items()}
+# the words Excel names a value field by (``Sum of Amount``), by xlrecalc's function names
+_WORDS = {"sum": "Sum", "count": "Count", "average": "Average", "max": "Max", "min": "Min",
+          "product": "Product", "count_numbers": "Count", "stdev": "StdDev", "stdevp": "StdDevp",
+          "var": "Var", "varp": "Varp"}  # fmt: skip
+_PREVIOUS_NEXT = {"previous": 1048828, "next": 1048829}
+# a value shown as a percentage takes 0.00% where none is given, as setting Show Values As
+# through the object model gives it (xlio's capture pivot_build_options, show_total)
+_PERCENT = 10
+
+
+def _check_value(v: PivotValue) -> None:
+    if v.function not in _FUNCTION_FILE:
+        raise ValueError(f"no function {v.function!r}: one of {sorted(_FUNCTION_FILE)}")
+    if v.show_as not in _SHOW_AS_FILE:
+        raise ValueError(f"no Show Values As {v.show_as!r}: one of {sorted(_SHOW_AS_FILE)}")
+    if v.base_item is not None and v.base_item not in _PREVIOUS_NEXT:
+        raise UnsupportedError(
+            "pivot.function", "a base item named by its value is not written yet: nothing was "
+            "changed",
+        )  # fmt: skip
+
+
+def value_spec(v: PivotValue) -> pivot.DataField:
+    """A value field as ``compute`` takes it."""
+    _check_value(v)
+    function: Any = v.function
+    shown: Any = v.show_as
+    item: Any = v.base_item
+    return pivot.DataField(v.field, function, shown, v.base_field, item)
+
+
+def _value_index(by: str, wanted: Sequence[PivotValue]) -> int:
+    """The value field a :class:`PivotSort` names, by its name or the name Excel gives it."""
+    for k, v in enumerate(wanted):
+        if by in (v.name, f"{_WORDS.get(v.function, v.function)} of {v.field}"):
+            return k
+    raise ValueError(f"no value field {by!r} to sort by")
+
+
+def _subtotals(given: bool | str | Sequence[str]) -> Any:
+    if isinstance(given, bool):
+        return given
+    names = several(given)
+    for n in names:
+        if n not in _SUBTOTAL_FILE:
+            raise ValueError(f"no subtotal function {n!r}: one of {sorted(_SUBTOTAL_FILE)}")
+    return names
+
+
+def field_spec(
+    f: PivotField, form: str, subtotals_at: str, wanted: Sequence[PivotValue]
+) -> pivot.Field:
+    """A placed field's settings as ``compute`` takes them."""
+    sort: Any = "manual"
+    sort_by = None
+    if isinstance(f.sort, PivotSort):
+        sort, sort_by = (
+            ("descending" if f.sort.descending else "ascending"),
+            _value_index(f.sort.by, wanted),
+        )
+    elif f.sort is not None:
+        sort = f.sort
+    return pivot.Field(
+        subtotals=_subtotals(f.subtotals), subtotal_top=(f.subtotals_at or subtotals_at) == "top",
+        form=f.form or form, sort=sort, sort_by=sort_by,  # type: ignore[arg-type]
+    )  # fmt: skip
+
+
+def _format_id(code: str | int | None, styles: Any) -> int | None:
+    if code is None or isinstance(code, int):
+        return code
+    return int(styles.number_format_id(code))
+
+
+def data_field(
+    v: PivotValue, names: Sequence[str], refresh: xlio.edit.PivotRefresh, styles: Any
+) -> xlio.DataField:
+    """A value field as xlio's builder takes it (an unnamed one takes Excel's name)."""
+    _check_value(v)
+    return xlio.DataField(
+        name=v.name or "", field=list(names).index(v.field), function=_FUNCTION_FILE[v.function],
+        show_data_as=_SHOW_AS_FILE[v.show_as],
+        base_field=list(names).index(v.base_field) if v.base_field is not None else -1,
+        base_item=_PREVIOUS_NEXT.get(str(v.base_item), 1048832),
+        number_format=_format_id(v.number_format, styles)
+        if v.number_format is not None or not v.show_as.startswith("percent") else _PERCENT,
+    )  # fmt: skip
+
+
+def xlio_field(
+    f: PivotField, form: str, subtotals_at: str, wanted: Sequence[PivotValue], styles: Any
+) -> xlio.PivotField:
+    """A placed field's settings as xlio's builder takes them (``None``: derive it)."""
+    chosen = f.form
+    subtotals = _subtotals(f.subtotals)
+    files: tuple[Any, ...] = (
+        ("default",) if subtotals is True else () if subtotals is False
+        else tuple(_SUBTOTAL_FILE[n] for n in subtotals)
+    )  # fmt: skip
+    sort_type: Any = "manual"
+    scope = None
+    if isinstance(f.sort, PivotSort):
+        sort_type = "descending" if f.sort.descending else "ascending"
+        scope = xlio.PivotSortScope(_value_index(f.sort.by, wanted))
+    elif f.sort is not None:
+        sort_type = f.sort
+    return xlio.PivotField(
+        name=f.name, caption=f.caption, subtotals=files,
+        compact=None if chosen is None else chosen == "compact",
+        outline=None if chosen is None else chosen != "tabular",
+        subtotal_top=(f.subtotals_at or subtotals_at) == "top",
+        show_all=True if f.show_items_with_no_data else None,
+        number_format=_format_id(f.number_format, styles), sort_type=sort_type,
+        repeat_labels=f.repeat_labels, blank_line=f.blank_line, sort_by=scope,
+        multiple_items=True if isinstance(f.page_items, list | tuple) else None,
+    )  # fmt: skip
 
 
 def plan(
@@ -342,6 +505,7 @@ def _compute(
 
 
 _FILE_SUBTOTALS = {ours: file for file, ours in pivot.FILE_SUBTOTALS.items()}
+_SUBTOTAL_FILE = _FILE_SUBTOTALS
 
 
 def _file_lines(lines: Sequence[pivot.Line]) -> list[xlio.PivotLine]:

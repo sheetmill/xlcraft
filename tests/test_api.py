@@ -12,7 +12,8 @@ def test_public_names():
             "Fill", "Font", "HeaderFooter", "IndexedColor", "Margins", "Notice",
             "ResolvedAlignment", "ResolvedBorder",
             "ResolvedFill", "ResolvedFont", "ResolvedFormat", "ResolvedProtection", "ResolvedSide",
-            "Protection", "RefusedError", "SaveReport", "Sheet", "Side", "SortKey", "ThemeColor",
+            "PivotField", "PivotGroup", "PivotSort", "PivotValue", "Protection", "RefusedError",
+            "SaveReport", "Sheet", "Side", "SortKey", "ThemeColor",
             "UnsupportedError", "Workbook", "__version__", "cf", "dv", "filters", "new", "open",
         ]
     )  # fmt: skip
