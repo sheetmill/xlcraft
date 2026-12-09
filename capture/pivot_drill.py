@@ -1,0 +1,346 @@
+"""What Excel makes showing the records behind a pivot table's value: ``pivot_drill``.
+
+    uv run python -m capture.pivot_drill job OUT_DIR           # the Windows job's folder
+    uv run python -m capture.pivot_drill record RESULTS        # windows/pivot_drill.tsv
+    uv run python -m capture.pivot_drill mac                   # Excel for Mac: drives it
+    uv run python -m capture.pivot_drill mac-record BUILD      # pivot_drill_mac.tsv
+
+Excel is driven only by the job and the ``mac`` action. Show Details (a double click on a value
+or total cell; the object model's ``Range.ShowDetail``) makes a new sheet of the records behind
+the cell. Each case's workbook is a pivot table Excel built, or one changed in file form or
+through xlcraft (:data:`CASES`, :func:`base`), sheet ``Pivot`` made the active one:
+
+- ``basic``: xlio's ``pivot_refresh`` ``basic`` (``Data!A1:D9``: Region, Product, Amount, Units;
+  ``PT`` at ``Pivot!A3:E8``, rows Region, columns Product, the sum of Amount): a value with one
+  record (``B5``), a row's and a column's total (``E5``, ``C8``), the grand total (``E8``), an
+  empty value cell (``B6``), two drills in turn (``B5``, then ``E8``);
+- the same table with its source's Amount as ``$#,##0.00`` and Units as ``0.0`` (``formats``),
+  with a source value changed and the table not refreshed (``stale``), with drilling turned off
+  (``enableDrill="0"``, ``disabled``), with the workbook's default table style
+  ``TableStyleLight9`` (``table_style``), with sheets ``Sheet1`` and ``Sheet3`` already there
+  (``named``);
+- xlio's ``pivot_group`` ``dates_ymq`` (dates grouped by years, quarters and months): a month
+  (``B9``) and a quarter (``B8``);
+- xlio's ``pivot_pages`` ``page`` (a report filter, every item shown): a region (``B4``);
+- xlrecalc's ``pivot_calc`` ``w_r`` (calculated fields), refreshed first: a calculated field's
+  value (``C4``).
+
+Windows: the job format's ``drill_down`` (``Range.ShowDetail = True``; runner 0.1.99), then an
+``.xlsx`` copy saved. Mac: AppleScript's ``show detail`` of the range set true, then the copy
+saved. Recorded per case: each step's status; the copy's sheets in order and the active one; for
+each sheet the case's workbook lacked, its cells (value, type and number format), columns, sheet
+view and the table parts it relates, whole; the workbook's defined names.
+"""
+
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import io
+import json
+import re
+import shutil
+import zipfile
+from pathlib import Path
+from typing import Any
+
+ROOT = Path(__file__).resolve().parents[1]
+FILES = {
+    "basic": ROOT / "tests/captures/xlio/files/pivot_refresh/basic.before.xlsx",
+    "dates": ROOT / "tests/captures/xlio/files/pivot_group/dates_ymq.grouped.xlsx",
+    "page": ROOT / "tests/captures/xlio/files/pivot_pages/page.before.xlsx",
+    "calc": ROOT / "tests/captures/xlrecalc/files/pivot_calc/w_r.xlsx",
+}
+# case -> (base, the change made to it, the cells drilled in turn, refreshed first)
+CASES: dict[str, tuple[str, str | None, tuple[str, ...], bool]] = {
+    "value": ("basic", None, ("B5",), False),
+    "row_total": ("basic", None, ("E5",), False),
+    "column_total": ("basic", None, ("C8",), False),
+    "grand_total": ("basic", None, ("E8",), False),
+    "empty": ("basic", None, ("B6",), False),
+    "twice": ("basic", None, ("B5", "E8"), False),
+    "formats": ("basic", "formats", ("E8",), False),
+    "stale": ("basic", "stale", ("B5",), False),
+    "disabled": ("basic", "disabled", ("B5",), False),
+    "table_style": ("basic", "table_style", ("B5",), False),
+    "named": ("basic", "named", ("B5",), False),
+    "month": ("dates", None, ("B9",), False),
+    "quarter": ("dates", None, ("B8",), False),
+    "page": ("page", None, ("B4",), False),
+    "calculated": ("calc", None, ("C4",), True),
+}
+
+
+def _parts(data: bytes, change: Any) -> bytes:
+    """``data``, a package, each part ``change(name, body)`` gives anew."""
+    out = io.BytesIO()
+    with zipfile.ZipFile(io.BytesIO(data)) as src, zipfile.ZipFile(out, "w") as dst:
+        for info in src.infolist():
+            body = change(info.filename, src.read(info))
+            dst.writestr(info, body, compress_type=zipfile.ZIP_DEFLATED)
+    return out.getvalue()
+
+
+def _pivot_active(data: bytes) -> bytes:
+    """``data`` with sheet ``Pivot`` the active and only selected sheet, as a person drilling
+    leaves it."""
+    with zipfile.ZipFile(io.BytesIO(data)) as z:
+        sheets = _sheets(z)
+    index = [n for n, _ in sheets].index("Pivot")
+    parts = {part: name for name, part in sheets}
+
+    def change(part: str, body: bytes) -> bytes:
+        if part == "xl/workbook.xml":
+            body = re.sub(rb'\sactiveTab="\d+"', b"", body)
+            body, n = re.subn(rb"<workbookView\b", rb'\g<0> activeTab="%d"' % index, body)
+            assert n == 1
+        elif part in parts:
+            body = re.sub(rb'\stabSelected="[^"]*"', b"", body)
+            if parts[part] == "Pivot":
+                body, n = re.subn(rb"<sheetView\b", rb'\g<0> tabSelected="1"', body, count=1)
+                assert n == 1
+        return body
+
+    return _parts(data, change)
+
+
+def base(path: Path, case: str) -> None:
+    """Write ``case``'s workbook at ``path``."""
+    name, change, _, _ = CASES[case]
+    data = FILES[name].read_bytes()
+    if change == "disabled":
+
+        def off(part: str, body: bytes) -> bytes:
+            if re.fullmatch(r"xl/pivotTables/pivotTable\d+\.xml", part):
+                body, n = re.subn(rb"<pivotTableDefinition\b", b'\\g<0> enableDrill="0"', body)
+                assert n == 1
+            return body
+
+        data = _parts(data, off)
+    elif change == "table_style":
+
+        def style(part: str, body: bytes) -> bytes:
+            if part == "xl/styles.xml":
+                body, n = re.subn(rb'defaultTableStyle="[^"]*"',
+                                  b'defaultTableStyle="TableStyleLight9"', body)  # fmt: skip
+                assert n == 1
+            return body
+
+        data = _parts(data, style)
+    path.write_bytes(data)
+    if change in ("formats", "stale", "named"):
+        import xlcraft
+
+        with xlcraft.open(path) as book:
+            if change == "formats":
+                for row in range(2, 10):
+                    for column, code in (("C", "$#,##0.00"), ("D", "0.0")):
+                        ref = f"{column}{row}"
+                        value = book["Data"].values(ref)[0][0]
+                        book["Data"].set(ref, value, number_format=code)
+            elif change == "stale":
+                book["Data"].set("C2", 999)
+            else:
+                book.create_sheet("Sheet1", activate=False)
+                book.create_sheet("Sheet3", activate=False)
+            book.save(path, recalculate="off")
+    path.write_bytes(_pivot_active(path.read_bytes()))
+
+
+def job(root: Path, stamp: str) -> Path:
+    job_id = f"xlcraft-{stamp}-pivot-drill"
+    out = root / job_id
+    (out / "files").mkdir(parents=True)
+    workbooks = []
+    for case, (_, _, cells, refresh) in CASES.items():
+        base(out / "files" / f"{case}.xlsx", case)
+        steps: list[dict[str, Any]] = [{"op": "open"}]
+        if refresh:
+            steps.append({"op": "refresh_pivot", "pivot": "PT"})
+        steps += [
+            {"op": "drill_down", "id": f"{case}__{k + 1}", "range": f"Pivot!{cell}"}
+            for k, cell in enumerate(cells)
+        ]
+        steps += [
+            {"op": "save_as", "name": f"{case}.win.xlsx", "format": "xlsx"},
+            {"op": "close", "save": False},
+        ]
+        workbooks.append({"file": f"{case}.xlsx", "steps": steps})
+    manifest = {
+        "schema": 1,
+        "job_id": job_id,
+        "package": "xlcraft",
+        "purpose": "xlcraft pivot tables: Show Details, the sheet of records behind a value",
+        "requires": {"edition": "Microsoft 365"},
+        "workbooks": workbooks,
+    }
+    (out / "job.json").write_text(json.dumps(manifest, indent=1) + "\n", encoding="utf-8")
+    return out
+
+
+def _one_line(text: str) -> str:
+    return text.replace("\r", "\\r").replace("\n", "\\n").replace("\t", "\\t")
+
+
+def _sheets(z: zipfile.ZipFile) -> list[tuple[str, str]]:
+    """Each sheet's name and part, in the workbook's order."""
+    book = z.read("xl/workbook.xml").decode()
+    rels = z.read("xl/_rels/workbook.xml.rels").decode()
+    out = []
+    for m in re.finditer(r"<sheet\b[^>]*>", book):
+        name = re.search(r'\sname="([^"]*)"', m[0])
+        rid = re.search(r'\sr:id="([^"]*)"', m[0])
+        assert name is not None
+        assert rid is not None
+        rel = next(r for r in re.findall(r"<Relationship\b[^>]*>", rels) if f'Id="{rid[1]}"' in r)
+        target = re.search(r'Target="([^"]*)"', rel)
+        assert target is not None
+        out.append((name[1], "xl/" + target[1].lstrip("/").removeprefix("xl/")))
+    return out
+
+
+def records(data: bytes, before: list[str]) -> list[str]:
+    """The copy's sheets and the active one; each sheet ``before`` lacks, whole; the names."""
+    import xlio
+
+    out = []
+    with zipfile.ZipFile(io.BytesIO(data)) as z:
+        sheets = _sheets(z)
+        book = z.read("xl/workbook.xml").decode()
+        active = re.search(r'<workbookView\b[^>]*\sactiveTab="(\d+)"', book)
+        out.append("sheets\t" + "\t".join(n for n, _ in sheets))
+        out.append(f"active\t{sheets[int(active[1]) if active else 0][0]}")
+        names = re.search(r"<definedNames>.*?</definedNames>", book, re.S)
+        out.append(f"names\t{_one_line(names[0]) if names else ''}")
+        for name, part in sheets:
+            if name in before:
+                continue
+            xml = z.read(part).decode()
+            for tag in ("dimension", "sheetView", "sheetFormatPr"):
+                m = re.search(rf"<{tag}\b[^>]*>", xml)
+                out.append(f"sheet\t{name}\t{tag}\t{m[0] if m else ''}")
+            out += [f"sheet\t{name}\tcol\t{m}" for m in re.findall(r"<col\b[^>]*/>", xml)]
+            rels_name = part.replace("worksheets/", "worksheets/_rels/") + ".rels"
+            rels = z.read(rels_name).decode() if rels_name in z.namelist() else ""
+            for target in re.findall(r'Target="([^"]*tables/table\d+\.xml)"', rels):
+                table = "xl/" + re.sub(r"^(\.\./|/xl/)", "", target)
+                out.append(f"sheet\t{name}\ttable\t{_one_line(z.read(table).decode())}")
+    with xlio.open(io.BytesIO(data)) as read:
+        styles = read.styles
+        for name in [n for n, _ in sheets if n not in before]:
+            for c in read.sheet(name).cells():
+                xf = styles.cell_formats[c.style] if c.style < len(styles.cell_formats) else None
+                form = "" if xf is None else f"{xf.number_format_id}:{xf.number_format or ''}"
+                out.append(f"cell\t{name}\t{c.column},{c.row}\t{c.value!r}\t{c.type}\t{form}")
+    return out
+
+
+def _before(case: str) -> list[str]:
+    import xlio
+
+    path = ROOT / "capture" / "build" / f"pivot_drill_{case}.base.xlsx"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    base(path, case)
+    with xlio.open(path) as book:
+        return [s.name for s in book]
+
+
+def record(results: Path) -> Path:
+    result = json.loads((results / "result.json").read_text(encoding="utf-8"))
+    build = result["environment"]["excel"]["build"]
+    lines = [
+        f"# capture/pivot_drill.py job {result['job_id']} (manifest_sha256 "
+        f"{result['manifest_sha256']}); Excel {build}"
+    ]
+    steps = {s["id"]: s for w in result["workbooks"] for s in w["steps"] if s.get("id")}
+    for case, (_, _, cells, _) in CASES.items():
+        for k in range(len(cells)):
+            step = steps.get(f"{case}__{k + 1}", {})
+            error = step.get("error") or {}
+            why = str(error.get("description") or error.get("message") or "")[:160]
+            got = json.dumps(step.get("result"), sort_keys=True)
+            lines.append(f"{case}\tstep\t{k + 1}\t{step.get('status', 'absent')}\t{why}\t{got}")
+        saved = results / "artifacts" / f"{case}.win.xlsx"
+        found = records(saved.read_bytes(), _before(case)) if saved.exists() else ["absent"]
+        lines += [f"{case}\t{line}" for line in found]
+    target = ROOT / "tests" / "captures" / "windows" / "pivot_drill.tsv"
+    target.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return target
+
+
+def mac() -> None:
+    """Each case by AppleScript's ``show detail``; the copies and the log into ``capture/build``."""
+    from capture.excel import BUILD, CONTAINER, excel_version
+    from capture.keys_probe import osascript
+
+    CONTAINER.mkdir(parents=True, exist_ok=True)
+    BUILD.mkdir(parents=True, exist_ok=True)
+    log: dict[str, Any] = {"excel": excel_version(), "steps": {}}
+
+    def tell(*lines: str) -> str:
+        r = osascript('tell application "Microsoft Excel"\n' + "\n".join(lines) + "\nend tell")
+        return "ok" if r.returncode == 0 else f"error {' '.join(r.stderr.split())[:160]}"
+
+    tell("activate", "set display alerts to false")
+    for case, (_, _, cells, refresh) in CASES.items():
+        src = CONTAINER / f"drill_{case}.xlsx"
+        saved = CONTAINER / f"drill_{case}.mac.xlsx"
+        for p in (src, saved):
+            p.unlink(missing_ok=True)
+        base(src, case)
+        steps = log["steps"][case] = {}
+        steps["open"] = tell(
+            f'open workbook workbook file name "{src}" update links do not update links'
+        )
+        ws = f'worksheet "Pivot" of workbook "{src.name}"'
+        if refresh:
+            steps["refresh"] = tell(f'refresh table (pivot table "PT" of {ws})')
+        for k, cell in enumerate(cells):
+            steps[str(k + 1)] = tell(f'set show detail of range "{cell}" of {ws} to true')
+        steps["save"] = tell(
+            f'save workbook as workbook "{src.name}" filename "{saved}" '
+            "file format workbook normal file format"
+        )
+        steps["close"] = tell(f'close workbook "{saved.name}" saving no')
+        if saved.exists():
+            shutil.copyfile(saved, BUILD / f"pivot_drill_{case}.mac.xlsx")
+    tell("set display alerts to true")
+    (BUILD / "pivot_drill_mac.json").write_text(json.dumps(log, indent=1) + "\n")
+    print(json.dumps(log["steps"], indent=1))
+
+
+def mac_record(build: Path) -> Path:
+    log = json.loads((build / "pivot_drill_mac.json").read_text(encoding="utf-8"))
+    lines = [
+        f"# capture/pivot_drill.py mac; Excel for Mac {log['excel']}, AppleScript's show detail "
+        "of a range set true, then save workbook as"
+    ]
+    for case, (_, _, cells, _) in CASES.items():
+        steps = log["steps"].get(case, {})
+        for k in range(len(cells)):
+            lines.append(f"{case}\tstep\t{k + 1}\t{steps.get(str(k + 1), 'absent')}")
+        saved = build / f"pivot_drill_{case}.mac.xlsx"
+        found = records(saved.read_bytes(), _before(case)) if saved.exists() else ["absent"]
+        lines += [f"{case}\t{line}" for line in found]
+    target = ROOT / "tests" / "captures" / "pivot_drill_mac.tsv"
+    target.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return target
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("action", choices=["job", "record", "mac", "mac-record"])
+    parser.add_argument("path", nargs="?", default="")
+    args = parser.parse_args()
+    if args.action == "job":
+        print(job(Path(args.path), dt.datetime.now().strftime("%Y%m%d-%H%M%S")))
+    elif args.action == "record":
+        print(record(Path(args.path)))
+    elif args.action == "mac":
+        mac()
+    else:
+        print(mac_record(Path(args.path)))
+
+
+if __name__ == "__main__":
+    main()
