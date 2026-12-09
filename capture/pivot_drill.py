@@ -32,7 +32,9 @@ through xlcraft (:data:`CASES`, :func:`base`), sheet ``Pivot`` made the active o
 - for the columns' widths, the source changed and the table refreshed first (:data:`EDITS`):
   ``dates``' first quarter of 2024 with dates of eight characters (``d_short``), with one date
   of nine (``d_one_long``), with eight-character dates and long numbers (``d_num_long``), and
-  ``basic`` with a long region (``b_long``) or long amounts (``b_num_long``).
+  ``basic`` with a long region (``b_long``) or long amounts (``b_num_long``); ``d_one_long`` with
+  the Num column's header short (``o_num_short``) or long (``o_num_long``), or a long Num value
+  (``o_num_values``), and ``d_short`` with a long Num header (``c_num_long``).
 
 Windows: the job format's ``drill_down`` (``Range.ShowDetail = True``; runner 0.1.99), then an
 ``.xlsx`` copy saved. Mac: AppleScript's ``show detail`` of the range set true, then the copy
@@ -84,6 +86,10 @@ CASES: dict[str, tuple[str, str | None, tuple[str, ...], bool]] = {
     "d_num_long": ("dates", "d_num_long", ("B8",), True),
     "b_long": ("basic", "b_long", ("E5",), True),
     "b_num_long": ("basic", "b_num_long", ("E5",), True),
+    "o_num_short": ("dates", "o_num_short", ("B8",), True),
+    "o_num_long": ("dates", "o_num_long", ("B8",), True),
+    "o_num_values": ("dates", "o_num_values", ("B8",), True),
+    "c_num_long": ("dates", "c_num_long", ("B8",), True),
 }
 _D = dt.datetime
 # the source's cells each width case sets before its refresh
@@ -96,6 +102,13 @@ EDITS: dict[str, dict[str, Any]] = {
                "A8": "Eastern seaboard region"},
     "b_num_long": {"C2": 1234567.891, "C3": 2345678.912, "C8": 3456789.123},
 }  # fmt: skip
+_ONE_LONG = EDITS["d_one_long"]
+EDITS |= {
+    "o_num_short": {**_ONE_LONG, "B1": "N"},
+    "o_num_long": {**_ONE_LONG, "B1": "Number of units sold"},
+    "o_num_values": {**_ONE_LONG, "B4": 123456.789},
+    "c_num_long": {**EDITS["d_short"], "B1": "Number of units sold"},
+}
 
 
 def _parts(data: bytes, change: Any) -> bytes:
