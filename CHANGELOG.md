@@ -19,7 +19,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `refresh_pivot` and `refresh_pivots` refresh tables whose values are shown as another value
   (Show Values As, every form), whose fields are sorted by a data field's values, or whose outer
   fields have subtotals by function (on lines of their own, below the group, the innermost
-  field's too), by any of Excel's eleven functions, with Σ Values on the rows or the columns at
+  field's too; in tabular form too, xlio's capture `pivot_tabular_functions`), by any of
+  Excel's eleven functions, with Σ Values on the rows or the columns at
   its place, and two column fields beside two values (xlio's capture `pivot_options`, both
   platforms: its 121 cases xlio writes and xlrecalc computes, end to end); xlrecalc's
   `FILE_SHOW_AS`, `FILE_SUBTOTALS` and `FILE_DATA_FUNCTIONS` name the file's forms, xlio's

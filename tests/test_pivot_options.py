@@ -1,5 +1,6 @@
 """Pivot tables with values shown as, subtotals by function and sorts by value, refreshed through
-xlcraft against Excel's refreshes (xlio's capture ``pivot_options``, both platforms).
+xlcraft against Excel's refreshes (xlio's captures ``pivot_options`` and, in tabular form,
+``pivot_tabular_functions``, both platforms).
 
 Each case's base (``tests/captures/xlio/files/pivot_options/``, built by xlio's own module) is
 refreshed through ``refresh_pivot``: xlrecalc's ``compute`` with the table's data fields, fields
@@ -25,8 +26,12 @@ from capture.pivot_import import format_records, records
 import xlcraft
 
 CAPTURES = Path(__file__).parent / "captures" / "xlio"
-FILES = CAPTURES / "files" / "pivot_options"
-CASES = sorted(path.stem for path in FILES.glob("*.xlsx"))
+SUITES = ("pivot_options", "pivot_tabular_functions")
+CASES = [
+    (suite, path.stem)
+    for suite in SUITES
+    for path in sorted((CAPTURES / "files" / suite).glob("*.xlsx"))
+]
 # xlio's tests/test_pivot_refresh.py _OPTIONS_REFUSED: the values field's places xlio does not
 # lay out yet (pivot.shape)
 LAYOUTS = {
@@ -43,8 +48,8 @@ COMPUTED = {
 }  # fmt: skip
 
 
-def _rows(platform: str, case: str) -> list[list[str]]:
-    path = CAPTURES / ("windows" if platform == "windows" else "") / "pivot_options.tsv"
+def _rows(platform: str, suite: str, case: str) -> list[list[str]]:
+    path = CAPTURES / ("windows" if platform == "windows" else "") / f"{suite}.tsv"
     return [
         line.split("\t")[1:]
         for line in path.read_text(encoding="utf-8").splitlines()
@@ -76,10 +81,10 @@ def _plain(rows: list[list[str]]) -> list[str]:
 
 
 @pytest.mark.parametrize("platform", ["windows", "mac"])
-@pytest.mark.parametrize("case", CASES)
-def test_options_refresh_as_excel_s(tmp_path, case, platform):
+@pytest.mark.parametrize(("suite", "case"), CASES)
+def test_options_refresh_as_excel_s(tmp_path, suite, case, platform):
     base = tmp_path / "base.xlsx"
-    shutil.copyfile(FILES / f"{case}.xlsx", base)
+    shutil.copyfile(CAPTURES / "files" / suite / f"{case}.xlsx", base)
     refused = "pivot.shape" if case in LAYOUTS else "pivot.function" if case in COMPUTED else None
     # values resting on one case are noticed (pivot.unverified): Excel's are the check here
     with xlcraft.open(base, platform=platform, author="user", on_notice="ignore") as book:
@@ -92,4 +97,4 @@ def test_options_refresh_as_excel_s(tmp_path, case, platform):
         book.save(tmp_path / "out.xlsx")
     data = (tmp_path / "out.xlsx").read_bytes()
     ours = _plain(records(data) + format_records(data))
-    assert ours == _plain(_rows(platform, case))
+    assert ours == _plain(_rows(platform, suite, case))

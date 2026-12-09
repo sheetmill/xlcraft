@@ -3771,13 +3771,13 @@ class Sheet:
             UnsupportedError: The table is outside the refresh xlcraft makes: ``pivot.source``
                 (not a range of the workbook, or its headers changed), ``pivot.layout`` (the
                 outline layout), ``pivot.page_fields`` (report filters), ``pivot.function``
-                (subtotals by function in tabular form; a value shown relative to a column
-                field with subtotals beside two values, which xlrecalc does not compute),
+                (a value shown relative to a column field with subtotals beside two values,
+                which xlrecalc does not compute),
                 ``pivot.grouped`` (a grouped or calculated field), ``pivot.sorted`` (a field
                 sorted by its own items), ``pivot.hidden_items`` (items filtered out),
                 ``pivot.shape`` (Σ Values twice, before a column field, on the rows before a
                 row field but between two, beside column fields or subtotal lines by
-                function there, or beside column fields in tabular form),
+                function there, or beside two column fields in tabular form),
                 ``pivot.shared_cache`` (a cache shared with another table, which Refresh would
                 redo too). Nothing is changed.
             RefusedError: ``protection.sheet``: the sheet is protected (Excel refuses it).

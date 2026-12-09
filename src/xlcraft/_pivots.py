@@ -67,14 +67,13 @@ def check(sheet: str, table: xlio.PivotTable, shared: int, part: bytes = b"") ->
     columns = [i for i in table.column_fields if i >= 0]
     placed = [table.fields[i] for i in axis]
     tabular = not any(f.compact or f.outline for f in placed) if placed else not table.compact
-    with_functions = {k for k, f in enumerate(table.fields) if set(f.subtotals) - {"default"}}
     # the layouts xlio writes (captures pivot_combos, pivot_layouts, pivot_options)
     if table.row_fields.count(-2) > 1 or table.column_fields.count(-2) > 1:
         raise _refuse("pivot.shape", sheet, name, "its values field twice")
     if -2 in table.column_fields[:-1]:
         raise _refuse("pivot.shape", sheet, name, "its values before a column field")
-    if tabular and columns and len(table.data_fields) > 1:
-        raise _refuse("pivot.shape", sheet, name, "tabular form with values beside columns")
+    if tabular and len(columns) > 1 and len(table.data_fields) > 1:
+        raise _refuse("pivot.shape", sheet, name, "tabular form with values beside two columns")
     if -2 in table.row_fields:
         middle = table.row_fields.index(-2) < len(table.row_fields) - 1
         if middle and (len(table.row_fields) != 3 or table.row_fields[1] != -2 or tabular):
@@ -87,10 +86,7 @@ def check(sheet: str, table: xlio.PivotTable, shared: int, part: bytes = b"") ->
         if f.grouped or f.formula is not None:
             raise _refuse("pivot.grouped", sheet, name, f"a grouped or calculated field {f.name!r}")
     sorted_by_value = _sorts(part, [f.name for f in table.cache.fields])
-    for k, pf in enumerate(table.fields):
-        if k in with_functions and tabular:  # in compact form: capture pivot_options
-            raise _refuse("pivot.function", sheet, name, f"subtotals by function on {pf.name!r} "
-                          "in tabular form")  # fmt: skip
+    for pf in table.fields:
         if pf.sort_type != "manual" and pf.name not in sorted_by_value:
             # by a data field's values: capture pivot_options; by the items themselves not yet
             raise _refuse("pivot.sorted", sheet, name, f"a field sorted by its items {pf.name!r}")
