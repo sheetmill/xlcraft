@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "job_id": "xlcraft-20261208-171208-border-lines",
+ "job_id": "xlcraft-20261208-175232-border-lines",
  "package": "xlcraft",
  "purpose": "xlcraft whole-line borders: what Excel writes giving whole columns and rows a cell style with medium or double borders",
  "requires": {
@@ -24,8 +24,18 @@
     },
     {
      "op": "add_sheet",
-     "name": "col_total",
+     "name": "rows_heading3",
      "after": "row_heading3"
+    },
+    {
+     "op": "add_sheet",
+     "name": "row_heading3_over",
+     "after": "rows_heading3"
+    },
+    {
+     "op": "add_sheet",
+     "name": "col_total",
+     "after": "row_heading3_over"
     },
     {
      "op": "add_sheet",
@@ -129,6 +139,97 @@
      "op": "style",
      "id": "row_heading3",
      "range": "row_heading3!3:3",
+     "name": "Heading 3"
+    },
+    {
+     "op": "set_text",
+     "range": "rows_heading3!B2",
+     "text": [
+      [
+       "x"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "rows_heading3!B4",
+     "text": [
+      [
+       "12.5"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "rows_heading3!C3",
+     "text": [
+      [
+       "y"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "rows_heading3!D6",
+     "text": [
+      [
+       "7"
+      ]
+     ]
+    },
+    {
+     "op": "style",
+     "id": "rows_heading3",
+     "range": "rows_heading3!3:4",
+     "name": "Heading 3"
+    },
+    {
+     "op": "set_text",
+     "range": "row_heading3_over!B2",
+     "text": [
+      [
+       "x"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "row_heading3_over!B4",
+     "text": [
+      [
+       "12.5"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "row_heading3_over!C3",
+     "text": [
+      [
+       "y"
+      ]
+     ]
+    },
+    {
+     "op": "set_text",
+     "range": "row_heading3_over!D6",
+     "text": [
+      [
+       "7"
+      ]
+     ]
+    },
+    {
+     "op": "format",
+     "range": "row_heading3_over!3:3",
+     "interior": {
+      "color": 65535
+     }
+    },
+    {
+     "op": "style",
+     "id": "row_heading3_over",
+     "range": "row_heading3_over!3:3",
      "name": "Heading 3"
     },
     {
