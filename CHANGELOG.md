@@ -61,8 +61,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (capture `pivot_show_as_formats`).
 - A refresh of a pivot table showing items with no data is refused (`pivot.shape`) when an item
   has none: its lines were left out.
-- Pivot tables' columns leave room for the expand and collapse buttons beside outer labels, in a
-  build and a refresh (capture `pivot_group_build`).
+- Pivot tables' columns are fitted by what Excel counts (capture `pivot_label_widths`, both
+  platforms, eight Normal fonts), in a build and a refresh: the room beside labels by their depth,
+  bold outer labels, each header's button (twice its room under merged labels), and in outline and
+  tabular form only the innermost row field's column and those after it.
+- `add_pivot_table` in outline form beside column fields is refused (`pivot.layout`): its headers
+  came out as `Row Labels` and `Column Labels` instead of the fields' names.
 - `refresh_pivot` and `refresh_pivots` refresh tables with calculated fields (each cache
   field's formula evaluated by `xlrecalc.pivot` over each cell's sums) and with items grouped by
   hand, renamed items included (xlrecalc's captures `pivot_calc` and `pivot_discrete`, both

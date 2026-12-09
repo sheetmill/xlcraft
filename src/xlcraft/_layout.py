@@ -110,6 +110,25 @@ class _Column:
     hidden: bool
 
 
+# The room Excel leaves on the left of a pivot table's label, by the Normal font, in device units:
+# a label's at the outermost level and the next three, and a subtotal's at the second (its indent).
+# Capture pivot_label_widths; a font not in it takes Calibri 11's, by its size.
+_ROOMS: dict[str, dict[tuple[str, float], tuple[tuple[int, int, int, int], int]]] = {
+    "windows": {
+        ("Calibri", 11): ((13, 26, 39, 52), 10), ("Arial", 10): ((14, 31, 48, 66), 12),
+        ("Calibri", 14): ((18, 36, 54, 72), 12), ("Aptos Narrow", 11): ((13, 26, 39, 52), 10),
+        ("Aptos Narrow", 12): ((13, 26, 39, 52), 9), ("Arial", 12): ((16, 33, 50, 68), 13),
+        ("Times New Roman", 11): ((14, 31, 48, 66), 12), ("Verdana", 10): ((14, 34, 54, 75), 16),
+    },
+    "mac": {
+        ("Calibri", 11): ((12, 22, 33, 43), 7), ("Arial", 10): ((11, 23, 36, 48), 10),
+        ("Calibri", 14): ((14, 28, 43, 57), 9), ("Aptos Narrow", 11): ((12, 22, 33, 43), 7),
+        ("Aptos Narrow", 12): ((12, 22, 33, 43), 7), ("Arial", 12): ((13, 26, 40, 53), 10),
+        ("Times New Roman", 11): ((12, 25, 39, 52), 10), ("Verdana", 10): ((12, 29, 45, 61), 13),
+    },
+}  # fmt: skip
+
+
 class Layout:
     """A sheet's columns, rows, merges and defaults as the edited package holds them."""
 
@@ -189,6 +208,26 @@ class Layout:
     def device_unit(self) -> float:
         """A device unit in points: a pixel on Windows, a point on the Mac."""
         return 0.75 if _platform_name(self.platform) == "windows" else 1.0
+
+    def label_room(self, level: int, *, subtotal: bool = False) -> float:
+        """The points Excel leaves beside a pivot table's label ``level`` levels down.
+
+        With ``subtotal``, beside a subtotal at the bottom of its group: the indent alone.
+        """
+        known = _ROOMS[_platform_name(self.platform)]
+        size = float(self.normal.size)
+        found = known.get((self.normal.name, size))
+        scale = 1.0
+        if found is None:
+            found, scale = known["Calibri", 11], size / 11
+        levels, indent = found
+        if subtotal:
+            units = float(indent * level)
+        elif level < len(levels):
+            units = levels[level]
+        else:
+            units = levels[-1] + (levels[-1] - levels[0]) / 3 * (level - 3)
+        return math.floor(units * scale) * self.device_unit()
 
     def general_width(self, characters: int) -> float:
         """The points Excel widens a column to for a General number ``characters`` long.

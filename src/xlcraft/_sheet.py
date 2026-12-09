@@ -3687,7 +3687,8 @@ class Sheet:
             UnsupportedError: ``pivot.grouped``: a grouping not written yet (values other than
                 the dates or numbers it takes, a grouped field sorted descending or given a
                 number format, a field it adds whose name the source holds);
-                ``pivot.function``: a value xlrecalc does not compute; ``pivot.shape``: "Show
+                ``pivot.layout``: outline form with column fields; ``pivot.function``: a value
+                xlrecalc does not compute; ``pivot.shape``: "Show
                 items with no data" on a field with an item that has none. Nothing is changed.
         """
         self._guard("sheet")
@@ -3730,6 +3731,16 @@ class Sheet:
                     "pivot.number_format", f"Excel gives no number format to {spec.name!r}, a "
                     "field holding text", sheet=self._name,
                 )  # fmt: skip
+        forms = {where: {f.form or form for f in specs[where]} for where in ("rows", "columns")}
+        if "outline" in forms["columns"] or (
+            "outline" in forms["rows"] and forms["columns"] - {"compact"}
+        ):
+            # Excel heads the fields by their names there (capture pivot_label_widths,
+            # o1_columns); xlio's builder writes "Row Labels" and "Column Labels"
+            raise UnsupportedError(
+                "pivot.layout", "outline form with column fields is not written yet: nothing was "
+                "changed", sheet=self._name,
+            )  # fmt: skip
         refresh = _pivots.build(
             table, codes,
             rows=[f.name for f in specs["rows"]], columns=[f.name for f in specs["columns"]],
@@ -3792,7 +3803,7 @@ class Sheet:
             return
         head = re.search(rb"<(?:\w+:)?pivotTableDefinition\b[^>]*>", self._read_part(data, part))
         if head is not None and re.search(rb'\suseAutoFormatting="(?:1|true)"', head[0]):
-            self._fit_pivot(name)
+            self._fit_pivot(name, built=True)
 
     @staticmethod
     def _read_part(data: bytes, part: str) -> bytes:
@@ -3820,20 +3831,23 @@ class Sheet:
             )
         return str(ref)
 
-    def _fit_pivot(self, name: str) -> None:
+    def _fit_pivot(self, name: str, *, built: bool = False) -> None:
         """Fit the columns a pivot table covers to its own cells, as Excel does on a refresh.
 
-        With "Autofit column widths on update" on, Excel fits every column of the table to the
+        With "Autofit column widths on update" on, Excel fits the table's columns to the
         displayed text of the table's cells only (a value above or below it in the same column
         does not count), writing the width as fitted and set; a column the table leaves keeps
-        its width (xlio's capture ``pivot_widths``, both platforms). In the compact layout of a
-        named style the header rows and the grand total row are measured bold, and the ``Row
-        Labels`` and ``Column Labels`` cells with their drop-down button (16 pixels on Windows,
-        15 points on the Mac): the captures' widths, every column on both platforms, rest on
-        that. Other styles fit as ``PivotStyleLight16`` does (``Medium9``, ``Dark2``,
-        ``Light1``); with the table's headers off the header rows are measured unbolded, the
-        grand total row and buttons as before (xlio's capture ``pivot_fit``, both platforms,
-        which turns row and column headers off together: the column headers' flag is taken).
+        its width (xlio's capture ``pivot_widths``, both platforms). What counts is
+        ``_pivots.fit_of``'s (capture ``pivot_label_widths``, both platforms): in outline and
+        tabular form the outer row fields' columns are never fitted; headers count their
+        drop-down button, labels the room on their left. A named style's headers, grand total row
+        and first two levels of outer row labels are measured bold, every style as
+        ``PivotStyleLight16`` (``Medium9``, ``Dark2``, ``Light1`` fit so); with the table's headers
+        off the header rows are measured unbolded (xlio's capture ``pivot_fit``, which turns row
+        and column headers off together: the column headers' flag is taken).
+
+        ``built``: the table was just made in outline or tabular form: its outer row fields'
+        columns take the widths the compact table Excel builds first left them.
         """
         data = self._workbook._rebase()
         self._workbook._edited()  # the table's cells as the refresh wrote them
@@ -3842,50 +3856,103 @@ class Sheet:
         with xlio.open(io.BytesIO(data)) as book:
             table = next(t for t in book.sheet(self._name).pivot_tables if t.name == name)
         r1, c1, r2, c2 = area(table.location.ref)
-        styled = table.compact and table.style is not None and table.style.name is not None
+        head = re.search(
+            rb"<(?:\w+:)?pivotTableDefinition\b[^>]*>", self._read_part(data, table.part)
+        )
+        merged = head is not None and re.search(rb'\smergeItem="(?:1|true)"', head[0]) is not None
+        fit = _pivots.fit_of(table, merged)
+        styled = table.style is not None and bool(table.style.name)
         headers = styled and table.style is not None and table.style.show_column_headers
-        header_last = r1 + table.location.first_data_row - 1
-        bold_rows = set(builtins_range(r1, header_last + 1)) if headers else set()
+        body = r1 + table.location.first_data_row
+        bold_rows = set(builtins_range(r1, body)) if headers else set()
         if styled and table.row_grand_totals:  # the grand total row, by the file's name
             bold_rows.add(r2)
-        buttons = set()
-        if styled:
-            if table.row_fields:
-                buttons.add((header_last, c1))
-            if table.column_fields:
-                buttons.add((r1 + table.location.first_header_row - 1,
-                             c1 + table.location.first_data_column))  # fmt: skip
-        expanders = _pivots.expanders(table) if styled else set()
         layout = self._layout()
-        # an expand or collapse button's room beside its label (capture pivot_group_build)
-        button = 12.0 if self._workbook.platform == "mac" else 13 * 0.75
         views = self.cells(f"{address(r1, c1)}:{address(r2, c2)}")
-        sheet = self._xlio()
-        for c in builtins_range(c1, c2 + 1):
-            if layout.column_dialog_width(c) == 0:
-                continue
-            widest: float | None = None
-            for k, row in enumerate(views):
-                view = row[c - c1]
-                fmt = view._raw
-                if r1 + k in bold_rows and fmt.font is not None:
-                    fmt = dataclasses.replace(fmt, font=dataclasses.replace(fmt.font, bold=True))
-                points = layout.fit_width(
-                    [(_autofit_text(view, self._workbook), fmt, None)],
-                    drop_down=(r1 + k, c) in buttons,
+        button = 16 * 0.75 if _platform_name(self._workbook.platform) == "windows" else 15.0
+
+        def points(
+            row: int, c: int, *, bold: bool, buttons: int = 0, room: tuple[int, bool] | None = None
+        ) -> float | None:
+            view = views[row - r1][c - c1]
+            fmt = view._raw
+            if bold and fmt.font is not None:
+                fmt = dataclasses.replace(fmt, font=dataclasses.replace(fmt.font, bold=True))
+            found = layout.fit_width(
+                [(_autofit_text(view, self._workbook), fmt, None)], drop_down=buttons > 0
+            )
+            if found is None:
+                return None
+            found += button * max(buttons - 1, 0)
+            return found if room is None else found + layout.label_room(room[0], subtotal=room[1])
+
+        def widest(c: int) -> float | None:
+            return max(
+                (
+                    p
+                    for row in builtins_range(r1, r2 + 1)
+                    if (p := points(
+                        row, c, buttons=fit.buttons.get((row, c), 0), room=fit.rooms.get((row, c)),
+                        bold=row in bold_rows or (styled and (row, c) in fit.bold),
+                    )) is not None
+                ),
+                default=None,
+            )  # fmt: skip
+
+        wanted = {c: widest(c) for c in builtins_range(fit.first, c2 + 1)}
+        if fit.header is not None:
+            (row, c), every = fit.header
+            found = points(row, c, bold=row in bold_rows, buttons=fit.buttons[row, c])
+            for each in every:
+                wanted[each] = max(
+                    (p for p in (wanted[each], found) if p is not None), default=None
                 )
-                if points is None:
-                    continue
-                if (r1 + k, c) in expanders:
-                    points += button
-                widest = points if widest is None else max(widest, points)
-            if widest is None:
+        if built and fit.first > c1:
+            wanted |= self._compact_widths(table, fit.first, views, points, wanted)
+        sheet = self._xlio()
+        for c, found in sorted(wanted.items()):
+            if found is None or layout.column_dialog_width(c) == 0:
                 continue
-            width = min(layout.file_width_from_points(widest), layout.file_width(MAX_WIDTH))
+            width = min(layout.file_width_from_points(found), layout.file_width(MAX_WIDTH))
             self._note_widths(c, c, width, layout)
             sheet.set_columns(
                 c, c, xlio.edit.ColumnChange(width=width, best_fit=True, custom_width=True)
             )
+
+    def _compact_widths(
+        self, table: xlio.PivotTable, last: int, views: Any, points: Any,
+        wanted: Mapping[int, float | None],
+    ) -> dict[int, float | None]:  # fmt: skip
+        """The outer row fields' columns as the compact table Excel builds first fits them.
+
+        The first holds every label there, the next ones its values (capture
+        ``pivot_label_widths``), in the workbook's default style, whatever style is set after;
+        beside column fields those are not captured, and left alone.
+        """
+        r1, c1, _, _ = area(table.location.ref)
+        body = r1 + table.location.first_data_row
+        layout = self._layout()
+        title = "Row Labels"
+        normal = views[0][0]._raw
+        if normal.font is not None:
+            normal = dataclasses.replace(normal, font=dataclasses.replace(normal.font, bold=True))
+        found = [layout.fit_width([(title, normal, None)], drop_down=True)]
+        inner = len(table.row_fields) - 1
+        for k, line in enumerate(table.row_items):
+            if line.type == "grand":
+                found.append(points(body + k, c1, bold=True))
+            elif line.type == "data":
+                for depth in builtins_range(line.repeat, line.repeat + len(line.members)):
+                    c = min(c1 + depth, last)
+                    bold = depth < min(2, inner)
+                    found.append(points(body + k, c, bold=bold, room=(depth, False)))
+        out = {c1: max((p for p in found if p is not None), default=None)}
+        if not table.column_fields:
+            values = c1 + table.location.first_data_column
+            for k in builtins_range(1, last - c1):
+                if values + k - 1 in wanted:
+                    out[c1 + k] = wanted[values + k - 1]
+        return out
 
     def show_details(self, cell: str) -> str:
         """Make a new sheet of the records behind a pivot table's value or total cell.

@@ -34,6 +34,9 @@ GROUPS: dict[str, PivotGroup] = {
     "t_named": _hand(Zest=["Banana", "cherry"], Fruit=["Elder", "fig"]),
     "t_columns": _hand(Group1=["Banana", "cherry"]),
     "t_blank": _hand(Group1=["grape", None]),
+    "t_one_more": _hand(Group1=["Banana", "cherry"]),  # the second selection, of one item: none
+    "t_two_menu": _hand(Group1=["Banana", "cherry"]),
+    "t_all": _hand(Group1=["apple", "Banana", "cherry", "date", "Elder", "fig", "grape", None]),
     "n_hand": _hand(Group1=[2.5, 3, 7]),
     "d_hand": _hand(Group1=[D(2023, 11, 20), D(2023, 12, 1)]),
     "d_months": PivotGroup("months"),
@@ -83,7 +86,7 @@ def _placed(case: str) -> dict[str, Any]:
 
 
 @pytest.mark.parametrize("platform", ["windows", "mac"])
-@pytest.mark.parametrize("case", list(CASES))
+@pytest.mark.parametrize("case", list(GROUPS))
 def test_items_grouped_as_excel_groups_them(tmp_path, case, platform):
     excel = _recorded(platform, case)
     assert excel
@@ -95,18 +98,11 @@ def _widths(spans: list[tuple[int, int, str | None]], default: str) -> dict[int,
     return {c: w for first, last, w in spans for c in range(first, last + 1) if w and w != default}
 
 
-# the rows' inner labels longer than the header: Excel's column is 7 pixels (the Mac, 10 points)
-# wider than xlcraft's (CAPTURING.md, "Known deviations")
-WIDTHS_APART = {"d_hand"}
-
-
 @pytest.mark.parametrize("platform", ["windows", "mac"])
-@pytest.mark.parametrize("case", list(CASES))
-def test_the_columns_fitted_as_excel_fits_them(tmp_path, case, platform, request):
+@pytest.mark.parametrize("case", list(GROUPS))
+def test_the_columns_fitted_as_excel_fits_them(tmp_path, case, platform):
     import xlio
 
-    if case in WIDTHS_APART:
-        request.applymarker(pytest.mark.xfail(strict=True, reason="a known width deviation"))
     name = f"windows/{SUITE}.tsv" if platform == "windows" else f"{SUITE}_mac.tsv"
     rows = [
         line.split("\t") for line in (CAPTURES / name).read_text(encoding="utf-8").splitlines()
@@ -148,7 +144,7 @@ def test_a_field_grouping_adds_goes_where_it_is_named(tmp_path):
     assert _axes(table) == {"rows": ["Item"], "columns": [], "pages": ["Item2"]}
 
 
-@pytest.mark.parametrize("case", list(CASES))
+@pytest.mark.parametrize("case", list(GROUPS))
 def test_a_table_built_with_groups_refreshes_to_itself(tmp_path, case):
     built = _built(tmp_path, "windows", **_placed(case))
     with xlcraft.open(tmp_path / "out.xlsx", platform="windows", author="user") as book:
@@ -197,7 +193,6 @@ def test_a_value_shown_against_a_field_of_groups(tmp_path):
         ("Date", PivotGroup("months", groups={"A": ["x", "y"]}), "by hand"),
         ("Item", PivotGroup("discrete"), "needs its groups"),
         ("Item", _hand(A=["apple", "pear"]), "no item 'pear'"),
-        ("Item", _hand(A=["apple"]), "two items"),
         ("Item", _hand(A=["apple", "date"], B=["date", "fig"]), "two groups"),
         ("Item", _hand(fig=["apple", "date"]), "each its own"),
         ("Item", PivotGroup("discrete", step=2, groups={"A": ["apple", "fig"]}), "not bounds"),
@@ -255,3 +250,21 @@ def test_values_on_the_rows_beside_items_shown_without_data(tmp_path):
             values_axis="rows", values_position=0,
         )  # fmt: skip
         assert book["Pivot"].refresh_pivot("PivotTable1").startswith("A3")
+
+
+def test_one_item_makes_no_group(tmp_path):
+    """Excel leaves the table as it was (Windows, by both routes) or errs (the Mac's object
+    model): the capture's copies hold no group. Cells compared without the flag Excel gives a
+    value's format once a table changes (``applyNumberFormat``)."""
+
+    def plain(lines: list[str]) -> list[str]:
+        return [line.replace(' applyNumberFormat="1"', "") for line in lines]
+
+    for platform in ("windows", "mac"):
+        for case in ("t_one", "t_one_menu"):
+            assert not any("fieldGroup" in line for line in _recorded(platform, case))
+            assert plain(_built(tmp_path, platform, rows=["Item"])) == plain(
+                _recorded(platform, case)
+            )
+    with pytest.raises(ValueError, match="makes no group of one item"):
+        _built(tmp_path, "windows", rows=[PivotField("Item", group=_hand(A=["apple"]))])

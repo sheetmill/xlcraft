@@ -262,8 +262,11 @@ def _by_hand(
     of: dict[int, int] = {}  # a shared item -> its group's number
     given = list((g.spec.groups or {}).items())
     for number, (label, members) in enumerate(given):
-        if isinstance(members, str) or len(members) < 2:
-            raise ValueError(f"group {label!r} of {g.base!r} needs two items or more")
+        if isinstance(members, str) or len(members) < 2:  # capture pivot_group_build, t_one
+            raise ValueError(
+                f"group {label!r} of {g.base!r}: Excel makes no group of one item (a group takes a "
+                "list of two or more)"
+            )
         for v in members:
             k = at.get(pivot.identity(_engine(v)))
             if k is None:
@@ -1023,24 +1026,77 @@ def source_box(table: xlio.PivotTable) -> tuple[str, str]:
     return src.sheet, address(r1, c1) + ":" + address(r2, c2)
 
 
-def expanders(table: xlio.PivotTable) -> set[tuple[int, int]]:
-    """The cells of a compact table whose label has an expand or collapse button.
+@dataclass(frozen=True, slots=True)
+class Fit:
+    """What of a table Excel fits its columns to (capture ``pivot_label_widths``).
 
-    The labels of every field but the innermost of each axis, at the first line each is on.
+    Cells by (row, column). ``first``: the first column fitted, the innermost row field's;
+    ``buttons``: headers with a drop-down button, with the number of its widths to add;
+    ``rooms``: labels with room on their left, with its level and whether it is a subtotal's (its
+    indent alone); ``bold``: outer row labels a style draws in bold; ``header``: the header whose
+    width goes to every item's column, and those columns.
     """
+
+    first: int
+    buttons: dict[tuple[int, int], int]
+    rooms: dict[tuple[int, int], tuple[int, bool]]
+    bold: set[tuple[int, int]]
+    header: tuple[tuple[int, int], tuple[int, ...]] | None
+
+
+def _together(table: xlio.PivotTable, fields: Sequence[int]) -> int:
+    """Where the last of ``fields`` sharing one column of labels start (compact form)."""
+    start = 0
+    for k, i in enumerate(fields[:-1]):
+        if i >= 0 and not (table.fields[i].compact and table.fields[i].outline):
+            start = k + 1
+    return start
+
+
+def fit_of(table: xlio.PivotTable, merged: bool) -> Fit:
+    """What Excel fits ``table``'s columns to; ``merged``: labels merged and centered."""
     at = table.location
     r1, c1, _, _ = area(at.ref)
-    out = set()
-    rows = list(table.row_fields)
-    for k, line in enumerate(table.row_items):
-        depth = line.repeat + len(line.members) - 1
-        if line.type == "data" and 0 <= depth < len(rows) - 1 and rows[depth] >= 0:
-            out.add((r1 + at.first_data_row + k, c1))
-    columns = list(table.column_fields)
-    for k, line in enumerate(table.column_items):
-        if line.type != "data":
-            continue
-        for depth in range(line.repeat, line.repeat + len(line.members)):
-            if depth < len(columns) - 1 and columns[depth] >= 0:
-                out.add((r1 + at.first_header_row + depth, c1 + at.first_data_column + k))
-    return out
+    rows, columns = list(table.row_fields), list(table.column_fields)
+    body, beside = r1 + at.first_data_row, c1 + at.first_data_column
+    first = beside - 1 if rows else c1
+    buttons: dict[tuple[int, int], int] = {}
+    rooms: dict[tuple[int, int], tuple[int, bool]] = {}
+    bold = set()
+
+    def compact(i: int) -> bool:
+        f = table.fields[i] if i >= 0 else None
+        return table.compact if f is None else bool(f.compact and f.outline)
+
+    if rows:
+        buttons[body - 1, first] = 2 if merged and not compact(rows[-1]) else 1
+        start = _together(table, rows)
+        for k, line in enumerate(table.row_items):
+            depth = line.repeat + len(line.members) - 1
+            if line.type in ("grand", "blank") or depth < start or start == len(rows) - 1:
+                continue
+            rooms[body + k, first] = (depth - start, line.type != "data")
+            if depth < min(2, len(rows) - 1):
+                bold.add((body + k, first))
+    header = None
+    if columns:
+        top = r1 + at.first_header_row - 1
+        if compact(columns[0]):
+            buttons[top, beside] = 1
+        else:
+            for k in range(len(columns)):
+                buttons[top, beside + k] = 2 if merged else 1
+            if len(columns) == 1 and columns[0] >= 0:
+                header = (
+                    (top, beside),
+                    tuple(
+                        beside + k
+                        for k, line in enumerate(table.column_items)
+                        if line.type == "data"
+                    ),
+                )
+        for k, line in enumerate(table.column_items):
+            for depth in range(line.repeat, line.repeat + len(line.members)):
+                if line.type == "data" and depth < len(columns) - 1 and columns[depth] >= 0:
+                    rooms[top + 1 + depth, beside + k] = (0, False)
+    return Fit(first, buttons, rooms, bold, header)

@@ -42,12 +42,13 @@ class PivotSort:
 class PivotGroup:
     """A field's items grouped, as PivotTable Analyze > Group Selection makes them.
 
-    The fields Excel adds (capture ``pivot_group_build``, both platforms) take the grouped
-    field's place, unless ``rows``, ``columns`` or ``pages`` names them, to place or set one:
+    The fields grouping adds go where Excel puts them (capture ``pivot_group_build``, both
+    platforms): on the grouped field's axis, at its place among that axis's fields. Naming one in
+    ``rows``, ``columns`` or ``pages`` puts it there instead, as dragging it would, and sets it.
 
     - Dates by periods: a field per period, ``Years (Date)``, ``Quarters (Date)``, ``Months
-      (Date)``, the coarsest outermost, the date itself on no axis. The :class:`PivotField`'s own
-      settings go to the finest of those it places.
+      (Date)``, the coarsest outermost, the finest innermost, the date itself on no axis. The
+      :class:`PivotField`'s own settings go to the finest of those it places.
     - By hand: a field named as a repeated header is (``Item2``), just outside the field
       itself, which stays. An item in no group is its own group there.
     - Numbers in steps: no field added; the items are the steps.
@@ -60,9 +61,10 @@ class PivotGroup:
             each refresh.
         end: The last group's end; ``None`` for the field's largest value, likewise.
         step: The step: a number for ``"range"``, a whole number of days for ``"days"`` alone.
-        groups: With ``"discrete"``, each group's name and its items (two or more), in the
-            order the groups are made. Excel numbers the groups ``Group1``, ``Group2``; another
-            name is kept as the group's caption, as typing over it keeps it.
+        groups: With ``"discrete"``, each group's name and its items (two or more: Excel
+            makes no group of one), in the order the groups are made. Excel numbers the groups
+            ``Group1``, ``Group2``; another name is kept as the group's caption, as typing over
+            it keeps it.
     """
 
     by: str | tuple[str, ...]
