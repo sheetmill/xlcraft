@@ -44,10 +44,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `apply_style` on whole columns and rows, as Excel styles `EntireColumn` and `EntireRow`
   (capture `style_lines`, both platforms): the line's own format and every cell it holds; a
   styled column makes a cell where it crosses a formatted row, a styled row makes none; Normal on
-  a formatted column removes its `<col>`; a thick bottom border (Heading 1) marks the rows
-  `thickTop`/`thickBot` and the sheet's default row, each thick edge a pixel taller, as Excel
-  does. Refused (`format.whole_lines`): the whole sheet, and a style with a medium or double
-  border or a thick top one (not captured). Needs xlio's `ColumnChange.style`,
+  a formatted column removes its `<col>`; a style's borders mark the rows beside them
+  `thickTop`/`thickBot` as in cells, and a column's the sheet's default row (captures
+  `style_lines` and `border_lines`: Heading 1, Heading 3, Total, Check Cell), each mark a device
+  unit taller through xlformat, except where Excel for Mac fits a whole row marked by a medium
+  edge alone by its fonts. Refused (`format.whole_lines`): the whole sheet, and a style with a
+  medium or thick top border (not captured). Needs xlio's `ColumnChange.style`,
   `RowChange.style` and `thick_top`/`thick_bottom`.
 - `move_range` moves whole rows or columns with their own heights or widths, hiding, formats
   and outline levels, as Excel's cut and paste does (capture `line_sizes`, both platforms); only

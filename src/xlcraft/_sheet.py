@@ -391,6 +391,9 @@ class Sheet:
         # a number format), rows to refit (a typed line break, a font or alignment change)
         self.widen_cells: set[tuple[int, int]] = set()
         self.fit_rows: set[int] = set()
+        # rows of fit_rows fitted by their fonts alone, their marks kept but not counted: on the
+        # Mac, whole rows given a style whose only marking edge is medium (capture border_lines)
+        self._fit_unmarked: set[int] = set()
         # merges made here (xlio has no undo for them)
         self._merged: set[tuple[int, int, int, int]] = set()
         self._hidden_spans: set[tuple[int, int]] = set()  # columns hidden by this session
@@ -543,6 +546,7 @@ class Sheet:
             return
         if lines.rows:
             self.fit_rows = {n for r in self.fit_rows if (n := lines.line(r)) is not None}
+            self._fit_unmarked = {n for r in self._fit_unmarked if (n := lines.line(r)) is not None}
             self._row_fitted = {
                 n: t for r, t in self._row_fitted.items() if (n := lines.line(r)) is not None
             }
@@ -1571,11 +1575,11 @@ class Sheet:
                 f.custom_format and f.style and r1 <= r <= r2 for r, f in read.rows.items()
             )
 
-    def _raise_default_height(self, *, thick: bool = False) -> None:
+    def _raise_default_height(self, *, thick_top: bool = False, thick_bottom: bool = False) -> None:
         """The sheet's default row height for its columns' fonts, as Excel sets it (whole_lines).
 
-        ``thick``: a column has a thick bottom border, which marks the default row thick at its
-        top and bottom (capture ``style_lines``).
+        ``thick_top``, ``thick_bottom``: a column's borders mark the default row so (captures
+        ``style_lines`` and ``border_lines``).
         """
         layout = self._layout()
         with self._workbook._unshared(self._workbook._pkg.workbook) as book:
@@ -1587,14 +1591,15 @@ class Sheet:
             ]
         metrics = xlformat.row_metrics(
             layout.normal, cell_fonts=fonts, platform=layout.platform,
-            thick_top=thick, thick_bottom=thick,
+            thick_top=thick_top, thick_bottom=thick_bottom,
         )  # fmt: skip
         height = metrics.height
-        if height != layout.default_height or thick:
+        if height != layout.default_height or thick_top or thick_bottom:
             self._xlio().set_sheet_format(
                 xlio.edit.SheetFormat(
                     default_row_height=height, descent=metrics.file_descent,
-                    thick_top=True if thick else None, thick_bottom=True if thick else None,
+                    thick_top=True if thick_top else None,
+                    thick_bottom=True if thick_bottom else None,
                 )
             )  # fmt: skip
 
@@ -1618,9 +1623,9 @@ class Sheet:
             KeyError: Neither the workbook nor Excel has a style of that name: nothing is
                 changed.
             UnsupportedError: ``format.whole_lines``: the whole sheet, or a style with a
-                medium or double border, or a thick top one, on whole lines (not captured):
-                nothing is changed. A thick bottom border (Heading 1) marks the rows as Excel
-                does (capture ``style_lines``).
+                medium or thick top border on whole lines (not captured): nothing is changed.
+                Other borders mark the rows beside them as Excel does (captures
+                ``style_lines`` and ``border_lines``).
 
         Whole columns (``"B:D"``) and whole rows (``"3:5"``) take the style themselves, as
         Excel styles ``EntireColumn`` and ``EntireRow`` (capture ``style_lines``, both
@@ -1702,16 +1707,35 @@ class Sheet:
                     for side in [getattr(border, side_of)]
                 )
 
-            thick_bottom = edge("bottom", ("thick",))
-            uncaptured = edge("top", ("medium", "thick", "double")) or edge(
-                "bottom", ("medium", "double")
-            )
+            # the rows a style's edges mark, as in cells (xlformat's row_metrics): a thick or
+            # double edge both rows beside it, a medium bottom edge its own row (captures
+            # style_lines and border_lines, both platforms)
+            bottom_own = edge("bottom", ("thick", "double", "medium"))  # thickBot, own row
+            bottom_next = edge("bottom", ("thick", "double"))  # thickTop, the row below
+            top_both = edge("top", ("double",))  # thickTop own row, thickBot the row above
+            uncaptured = edge("top", ("medium", "thick"))
         if uncaptured:
             workbook._reopen(data)  # the style records just made go too
-            raise refuse(
-                "a style with a medium or double border, or a thick top one, on whole lines is "
-                "not captured"
-            )
+            raise refuse("a style with a medium or thick top border on whole lines is not captured")
+        marks: dict[int, tuple[bool, bool]] = {}  # row -> (thickTop, thickBot)
+
+        def mark(row: int, top: bool = False, bottom: bool = False) -> None:
+            if 1 <= row <= MAX_ROW and (top or bottom):
+                had = marks.get(row, (False, False))
+                marks[row] = (had[0] or top, had[1] or bottom)
+
+        # Excel for Mac fits whole rows given a style marked by a medium edge alone by their
+        # fonts, the mark not counted (capture border_lines, row_heading3: no height written,
+        # the row shown at the default height, also when reopened); Windows counts it
+        unmarked = (
+            not columns and bottom_own and not (bottom_next or top_both)
+            and _platform_name(workbook.platform) == "mac"
+        )  # fmt: skip
+        if not columns:
+            for row in builtins_range(r1, r2 + 1):
+                mark(row, top=top_both, bottom=bottom_own)
+                mark(row + 1, top=bottom_next)
+                mark(row - 1, bottom=top_both)
         sheet = self._xlio()
         if columns:
             layout = self._layout()
@@ -1737,9 +1761,11 @@ class Sheet:
                 ))  # fmt: skip
         else:
             for row, base in lines.items():
+                top, bottom = marks.pop(row, (False, False))
                 change = xlio.edit.RowChange(
-                    style=made[base], thick_bottom=True if thick_bottom else None
-                )
+                    style=made[base], thick_top=True if top else None,
+                    thick_bottom=True if bottom else None,
+                )  # fmt: skip
                 sheet.set_rows(row, row, change)
         workbook._edited()
         for at in inside:
@@ -1753,24 +1779,33 @@ class Sheet:
         self._cells = None
         workbook._number_formats = None
         if columns:
-            self._raise_default_height(thick=thick_bottom)
-            if thick_bottom:
+            # every row of a styled column has its own cell above and below: a column's edges
+            # mark every row, and the sheet's default row, as they mark a cell's (captures
+            # style_lines, col_heading; border_lines, col_*; both platforms)
+            top, bottom = top_both or bottom_next, bottom_own or top_both
+            self._raise_default_height(thick_top=top, thick_bottom=bottom)
+            if top or bottom:
                 layout = self._layout()
-                # a column's thick bottom border marks every row, and the sheet's default row,
-                # with a thick top and bottom (capture style_lines, col_heading, both platforms)
                 rows = set(layout.rows) | {r for r, _ in self._cell_info()}
+                change = xlio.edit.RowChange(
+                    thick_top=True if top else None, thick_bottom=True if bottom else None
+                )
                 for row in sorted(rows):
-                    sheet.set_rows(row, row, xlio.edit.RowChange(thick_top=True, thick_bottom=True))
+                    sheet.set_rows(row, row, change)
                 workbook._rebase()  # the marks in before a refit sets the rows' heights
         else:
             fit = set(builtins_range(r1, r2 + 1))
-            if thick_bottom and r2 < MAX_ROW:
-                # the rows marked with a thick bottom (above), the row below with a thick top,
-                # refitted (capture style_lines, row_heading, both platforms)
-                sheet.set_rows(r2 + 1, r2 + 1, xlio.edit.RowChange(thick_top=True))
-                fit.add(r2 + 1)
+            # the rows beside the styled ones that its edges mark, refitted (captures
+            # style_lines, row_heading; border_lines, row_* and rows_total; both platforms)
+            for row, (top, bottom) in sorted(marks.items()):
+                sheet.set_rows(row, row, xlio.edit.RowChange(
+                    thick_top=True if top else None, thick_bottom=True if bottom else None
+                ))  # fmt: skip
+                fit.add(row)
             workbook._rebase()  # the rows' changes in before a refit sets their heights
             self.fit_rows.update(fit)
+            if unmarked:
+                self._fit_unmarked.update(fit)
             self._note_row_fits(fit)
 
     # Layout ----------------------------------------------------------------------------------
@@ -2021,7 +2056,10 @@ class Sheet:
         top = info is not None and info.thick_top
         bottom = info is not None and info.thick_bottom
         # the row's thick marks add a device unit each (capture style_lines; xlformat)
-        height = layout.fit_height(cells, widths, thick_top=top, thick_bottom=bottom)
+        counted = row not in self._fit_unmarked
+        height = layout.fit_height(
+            cells, widths, thick_top=top and counted, thick_bottom=bottom and counted
+        )
         if always or abs(height - layout.current_height(row)) > 0.001:
             change = xlio.edit.RowChange(
                 height=height, custom_height=False, descent=layout.fit_descent(cells),
@@ -2076,6 +2114,7 @@ class Sheet:
                         self._xlio().set_rows(row, row, fit)
         self.widen_cells.clear()
         self.fit_rows.clear()
+        self._fit_unmarked.clear()
 
     def _typed_width(self, row: int, column: int, layout: Layout) -> float:
         """The points a typed number needs (0: none, or Excel rounds it to fit instead)."""
