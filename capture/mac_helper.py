@@ -77,10 +77,10 @@ def open_helper(log: dict[str, object]) -> bool:
         for path in sorted(CONTAINER.glob(f"*/{NAME}"))
         if hashlib.sha256(path.read_bytes()).hexdigest() == HELPER_SHA256
     ]
-    if len(found) != 1:
-        log["helper"] = f"{len(found)} files {NAME} with the recorded SHA-256 in Excel's container"
+    if not found:
+        log["helper"] = f"no {NAME} with the recorded SHA-256 in Excel's container"
         return False
-    helper = found[0]
+    helper = found[0]  # copies with that checksum are the same file
     opener = subprocess.Popen(  # returns once the prompt is answered
         ["osascript", "-e", f'{_TELL}open workbook workbook file name "{helper}"\nend tell'],
         stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
