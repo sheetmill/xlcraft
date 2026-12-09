@@ -357,6 +357,10 @@ class CellView:
     """xlio's record of the format, in the file's spellings (for this package's measuring)."""
 
 
+def _plain_number(value: object) -> bool:
+    return isinstance(value, int | float) and not isinstance(value, bool)
+
+
 def _inside(ref: str, row: int, column: int) -> bool:
     r1, c1, r2, c2 = area(ref)
     return r1 <= row <= r2 and c1 <= column <= c2
@@ -3833,26 +3837,31 @@ class Sheet:
         sheet = self._xlio()
         mac = self._workbook.platform == "mac"
 
-        def points(k: int, c: int, button: bool) -> float | None:
+        def points(k: int, c: int, button: bool, bold: bool = False) -> float | None:
             view = views[k][c - 1]
-            value = view.value
-            if k and isinstance(value, int | float) and not isinstance(value, bool):
-                code = view._raw.number_format or xlformat.builtin_format(
-                    view._raw.number_format_id, platform=self._workbook.platform
-                )
-                if not xlformat.NumberFormat.parse(code or "General").is_date:
-                    return None  # a General number shrinks to its column: not measured
+            fmt = view._raw
+            if bold and fmt.font is not None:  # the header row as the table style draws it
+                fmt = dataclasses.replace(fmt, font=dataclasses.replace(fmt.font, bold=True))
             return layout.fit_width(
-                [(_autofit_text(view, self._workbook), view._raw, None)], drop_down=button
+                [(_autofit_text(view, self._workbook), fmt, None)], drop_down=button
             )
+
+        def is_date(k: int, c: int) -> bool:
+            view = views[k][c - 1]
+            code = view._raw.number_format or xlformat.builtin_format(
+                view._raw.number_format_id, platform=self._workbook.platform
+            )
+            return xlformat.NumberFormat.parse(code or "General").is_date
 
         def stored(found: float) -> float:
             return min(layout.file_width_from_points(found), layout.file_width(MAX_WIDTH))
 
-        default = {
-            c: layout.file_width(layout.column_dialog_width(c))
-            for c in builtins_range(1, width + 1)
-        }
+        # the sheet's default width (a column past the table's: entering the values may have
+        # widened a date's column already)
+        default = dict.fromkeys(
+            builtins_range(1, width + 1),
+            layout.file_width(layout.column_dialog_width(width + 1)),
+        )
 
         def overflows(k: int, c: int) -> bool:
             """A text wider than its column by itself, a date wider with its padding (####)."""
@@ -3860,6 +3869,8 @@ class Sheet:
             if isinstance(view.value, str):
                 own = layout.text_points(view.value, view._raw)
                 return stored(own) > default[c]
+            if k == 0 or not is_date(k, c):
+                return False  # a General number shrinks to its column
             found = points(k, c, False)
             return found is not None and stored(found) > default[c]
 
@@ -3870,9 +3881,18 @@ class Sheet:
             if not (mac and k == 0 and c == width)
         )
         for c in builtins_range(1, width + 1):
-            measured = [points(0, c, True)]
+            # the fitted route's header is bold (xlformat's item 121); the header pass's is
+            # measured in its own font (capture pivot_drill)
+            measured = [points(0, c, True, bold=overflow)]
             if overflow:
-                measured += [points(k, c, False) for k in builtins_range(1, len(views))]
+                # a General number shows shrunk to the default column, under the floor below
+                measured += [
+                    points(k, c, False)
+                    for k in builtins_range(1, len(views))
+                    if not _plain_number(views[k][c - 1].value) or is_date(k, c)
+                ]
+                # never below the default width and a device unit (xlformat's item 121)
+                measured.append(layout.column_points(width + 1) + layout.device_unit())
             sizes = [f for f in measured if f is not None]
             if not sizes:
                 continue

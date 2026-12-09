@@ -172,6 +172,10 @@ class Layout:
             platform=self.platform,
         )
 
+    def device_unit(self) -> float:
+        """A device unit in points: a pixel on Windows, a point on the Mac."""
+        return 0.75 if _platform_name(self.platform) == "windows" else 1.0
+
     def general_width(self, characters: int) -> float:
         """The points Excel widens a column to for a General number ``characters`` long.
 
@@ -179,7 +183,7 @@ class Layout:
         (``2 * ceil(d / 4) + 3`` device units): captures ``layout_accept`` (Mac: 10 characters
         11.16 wide, ``1.23457E+11`` 12.16) and ``enter_accept`` (Windows: 12).
         """
-        unit = 0.75 if _platform_name(self.platform) == "windows" else 1.0
+        unit = self.device_unit()
         digit = round(self._metrics(1).digit_width / unit)
         return (characters * digit + 2 * math.ceil(digit / 4) + 3) * unit
 

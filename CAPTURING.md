@@ -789,16 +789,15 @@ What xlcraft writes differently from Excel, each with its evidence:
   same cells, formats, table and widths without them: xlio's edit API has no selection setter, and
   its table writer writes neither attribute.
 - **Show Details' column widths** (`windows/pivot_drill.tsv`, `pivot_drill_mac.tsv`, the width
-  cases): Excel fits a new sheet's table in one of two passes. When a text is wider than its column
-  by itself, or a date with its padding (it would show `####`), every column is fitted to its
-  header with its filter button and its values (General numbers left out, as they shrink to fit),
-  marked best fit; otherwise only a column whose header with its button is wider than it is
-  widened. Excel for Mac leaves a header in the last column out of the first test
-  (`h_units_long`). xlcraft makes both passes; two parts are apart: on Windows a column the header
-  pass widens comes out a pixel wider than Excel's (the best-fit pass's widths are xlformat's
-  exactly: Excel measures the header a pixel narrower there), and in the best-fit pass Excel gives
-  a narrow column a floor (Windows 9.29, Mac 11; a header of `N` gets it) that xlcraft does not
-  know yet. Both are xlformat's to measure.
+  cases; xlformat's items 120 and 121): Excel fits a new sheet's table in one of two passes. When
+  a text is wider than the sheet's default column by itself, or a date with its padding (it would
+  show `####`), every column takes AutoFit's width: its header bold with the filter button, its
+  values (a General number shows shrunk to the column), and never less than the default width and
+  a device unit, marked best fit; otherwise only a column whose header in its own font with the
+  button is wider than the default is widened to that. Excel for Mac leaves a header in the last
+  column out of the first test (`h_units_long`). xlcraft makes both, exactly on the Mac; on
+  Windows the header pass gives a pixel more than Excel, whose header pass there is a pixel under
+  the header's AutoFit width. Not explained.
 - **A cell-color filter names its color twice.** Excel's own record for a cell-color filter
   holds the color as the fill's foreground with a white background (`windows/autofilter_match.tsv`,
   `o_cellcolor`); Excel reading such a record back reads the background, white, as No Fill
