@@ -26,7 +26,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   descending=False)`: sorts by a cell's color, its font's color or its icon, one per key, as
   Data > Sort does (capture `sort_color`, both platforms): the cells with it on top
   (`descending=True`: on the bottom), each group in its order before; colors as a color
-  filter reads them (conditional formats included), icons from a percent or number icon set;
+  filter reads them (conditional formats included), icons from an icon set of percent thresholds;
   the sort state's `sortBy`, a dxf per color key, the icon's set and place. Refused
   (`sort.color_key`): a theme color, by columns, a table's body, other icon thresholds.
 - `sort_range` sorts a table's whole body as a person sorts a table (capture `table_sort`,

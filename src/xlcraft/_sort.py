@@ -163,8 +163,8 @@ def icons(values: Sequence[object], over: Sequence[object], icon_set: object) ->
     """The icon (from 0, the lowest values') an icon set shows for each of ``values``.
 
     ``over``: the values of every cell the conditional format covers, which its percent
-    thresholds are taken over. Numbers alone get an icon. Thresholds of types ``percent`` and
-    ``num`` only (capture ``sort_color``: percent).
+    thresholds are taken over. Numbers alone get an icon. Thresholds of type ``percent`` only
+    (capture ``sort_color``).
 
     Raises:
         ValueError: A threshold of another type, or custom icons.
@@ -176,10 +176,10 @@ def icons(values: Sequence[object], over: Sequence[object], icon_set: object) ->
     low, high = (min(numbers), max(numbers)) if numbers else (0.0, 0.0)
     limits: list[tuple[float, bool]] = []
     for cfvo in getattr(rule, "cfvos", ()):
-        if cfvo.type not in ("percent", "num"):
+        if cfvo.type != "percent":
             raise ValueError(f"an icon set threshold of type {cfvo.type}")
         given = float(cfvo.value or 0)
-        at = low + (high - low) * given / 100 if cfvo.type == "percent" else given
+        at = low + (high - low) * given / 100
         limits.append((at, cfvo.gte))
     count = len(limits)
     out: list[int | None] = []
