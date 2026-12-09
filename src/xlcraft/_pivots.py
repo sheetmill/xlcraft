@@ -36,6 +36,7 @@ class Refresh:
     refresh: xlio.edit.PivotRefresh
     unverified: tuple[str, ...]
     autofit: bool = False  # "Autofit column widths on update" (useAutoFormatting)
+    formats: bool = False  # formats or conditional formats of the table's own
 
 
 def _refuse(code: str, sheet: str, table: str, what: str) -> UnsupportedError:
@@ -390,7 +391,8 @@ def _groups(
         assert group is not None
         assert group.range is not None
         bounds = dataclasses.replace(group.range, start=found.start, end=found.end)
-        out[name] = dataclasses.replace(group, items=found.items, range=bounds)
+        items = tuple(_cache(v) for v in found.items)
+        out[name] = dataclasses.replace(group, items=items, range=bounds)
     return out
 
 

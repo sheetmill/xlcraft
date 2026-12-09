@@ -21,8 +21,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   captures `pivot_values_rows` and `pivot_col_formats`, both platforms, every case).
 - `refresh_pivot` and `refresh_pivots` refuse a table's own formats that xlio does not lay out
   (conditional formats, format records of shapes not captured, settings such as a gradient fill)
-  with `pivot.formats`, before any table is written: each refresh is tried first on a throwaway
-  copy of the package.
+  with `pivot.formats`, leaving every table as it was: `refresh_pivots` writes every table in one
+  call to xlio's `refresh_pivots`, which is all or nothing.
 - `refresh_pivot` and `refresh_pivots` refresh tables with fields sorted by their own items,
   items filtered out of a row or column field, Σ Values first of two column fields, grand totals
   and subtotals changed, other layouts with their formats, formats on page fields (xlio's

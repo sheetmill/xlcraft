@@ -22,7 +22,7 @@ import xlio.edit
 import xlrecalc
 from xlrecalc import structure
 
-from xlcraft import _held, _lost
+from xlcraft import _pivots
 from xlcraft._blank import blank_workbook
 from xlcraft._errors import EditNoticeWarning, Notice, RefusedError, UnsupportedError
 from xlcraft._frames import frame_cells, new_sheet_name
@@ -386,12 +386,6 @@ class Workbook:
         buffer = io.BytesIO()
         self._write_to(buffer)
         return self._reopen(buffer.getvalue())
-
-    def _trial(self, data: bytes) -> contextlib.AbstractContextManager[xlio.edit.Package]:
-        """A throwaway package of ``data``, to try an edit on before making it."""
-        return xlio.edit.open(
-            io.BytesIO(data), limits=_io_limits(self._limits), platform=self._platform
-        )
 
     def _reopen(self, data: bytes) -> bytes:
         """Edit the package ``data`` from now on (xlio reads the sheets' list on opening)."""
@@ -1392,7 +1386,37 @@ class Workbook:
             if found:
                 sheet._guard("sheet")
             plans += [(sheet, p) for p in found]
-        return {(sheet.name, p.name): sheet._refresh(p) for sheet, p in plans}
+        return self._refresh_pivots(plans)
+
+    def _refresh_pivots(
+        self, plans: list[tuple[Sheet, _pivots.Refresh]]
+    ) -> dict[tuple[str, str], str]:
+        """Write the planned refreshes in one call, which xlio makes all or nothing.
+
+        xlio refuses a table's formats it does not lay out (format records of shapes not
+        captured, conditional formats of the table's own, settings such as a gradient fill),
+        some while it lays the cells; its call leaves the package as it was: ``pivot.formats``.
+        """
+        if not plans:
+            return {}
+        given = {(sheet.name, p.name): p.refresh for sheet, p in plans}
+        try:
+            refs = self._pkg.book.refresh_pivots(given)
+        except ValueError as exc:
+            formatted = [(sheet, p) for sheet, p in plans if p.formats]
+            if not formatted:
+                raise  # a rule of xlio's writer xlcraft does not mirror yet
+            sheet, plan = formatted[0]
+            raise UnsupportedError(
+                "pivot.formats",
+                f"pivot table {plan.name!r} has formats outside the refresh xlcraft makes ({exc})",
+                sheet=sheet.name,
+            ) from exc
+        self._edited()
+        return {
+            (sheet.name, p.name): sheet._refreshed(p, refs[sheet.name, p.name])
+            for sheet, p in plans
+        }
 
     def write_dataframe(
         self,

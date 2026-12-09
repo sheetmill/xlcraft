@@ -3514,35 +3514,9 @@ class Sheet:
                 rb"<(?:\w+:)?pivotTableDefinition\b[^>]*>", self._read_part(data, table.part)
             )
             autofit = head is not None and re.search(rb'\suseAutoFormatting="(?:1|true)"', head[0])
-            plans.append(dataclasses.replace(made, autofit=autofit is not None))
-        self._try_pivots(data, plans, {t.name: t.part for t in tables})
+            formats = _PIVOT_FORMATS.search(part) is not None
+            plans.append(dataclasses.replace(made, autofit=autofit is not None, formats=formats))
         return plans
-
-    def _try_pivots(self, data: bytes, plans: list[_pivots.Refresh], parts: dict[str, str]) -> None:
-        """Each refresh tried first on a throwaway copy of the package.
-
-        So xlio's own refusals come before anything is written (``refresh_pivots`` plans every
-        table first).
-        xlio refuses a table's formats it does not lay out (format records of shapes not
-        captured, conditional formats of the table's own), some of them while writing cells:
-        ``pivot.formats``.
-        """
-        if not plans:
-            return
-        with self._workbook._trial(data) as trial:
-            for plan in plans:
-                try:
-                    trial.sheet(self._name).refresh_pivot(plan.name, plan.refresh)
-                except ValueError as exc:
-                    part = self._read_part(data, parts[plan.name])
-                    if not _PIVOT_FORMATS.search(part):
-                        raise
-                    raise UnsupportedError(
-                        "pivot.formats",
-                        f"pivot table {plan.name!r} has formats outside the refresh xlcraft "
-                        f"makes ({exc})",
-                        sheet=self._name,
-                    ) from exc
 
     def _pivot_source(
         self, ref: str, engine: Any, data: bytes
@@ -3694,7 +3668,11 @@ class Sheet:
             return z.read(part.lstrip("/"))
 
     def _refresh(self, plan: _pivots.Refresh) -> str:
-        ref = self._xlio().refresh_pivot(plan.name, plan.refresh)
+        refs = self._workbook._refresh_pivots([(self, plan)])
+        return refs[self._name, plan.name]
+
+    def _refreshed(self, plan: _pivots.Refresh, ref: str) -> str:
+        """What follows a table's refresh: its columns fitted, its approximations noticed."""
         if plan.autofit and ":" in str(ref):
             self._fit_pivot(plan.name)
         if plan.unverified:
@@ -3708,7 +3686,6 @@ class Sheet:
                     cells=plan.unverified,
                 )
             )
-        self._workbook._edited()
         return str(ref)
 
     def _fit_pivot(self, name: str) -> None:
