@@ -115,8 +115,9 @@ def test_refusals_come_before_any_change(tmp_path):
          "sort.table", {"range": "A1:B3"}),  # part of the table's body (the whole: table_sort)
         ("table partly", lambda s: s.add_table("A1:B3", name="Items"), xlcraft.UnsupportedError,
          "sort.table_partial", {}),
-        ("color", lambda s: None, xlcraft.UnsupportedError, "sort.color_key",
-         {"keys": [xlcraft.SortKey("B", by="cell_color")]}),
+        ("color in a table", lambda s: s.add_table("A1:B4", name="Items"),
+         xlcraft.UnsupportedError, "sort.color_key",
+         {"keys": [xlcraft.SortKey("B", by="cell_color", color="#FF0000")], "range": "A1:B4"}),
     ]  # fmt: skip
     for name, prepare, error, code, given in cases:
         with xlcraft.new() as book:

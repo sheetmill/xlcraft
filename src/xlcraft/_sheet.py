@@ -53,7 +53,7 @@ from xlcraft._refs import (
     split_sheet,
 )
 from xlcraft._rules import conditional, validation
-from xlcraft._sort import SortKey, key_line
+from xlcraft._sort import SortKey, icons, key_line
 from xlcraft._sort import order as sort_order
 from xlcraft._structure import Lines
 from xlcraft._styles import (
@@ -4287,7 +4287,8 @@ class Sheet:
         Args:
             range: The cells sorted (``"A1:D20"``), the header row included with ``header``.
             keys: The keys, first first: a column letter or number (``"B"``, ``2``), or a
-                :class:`SortKey` (descending, a custom list); with ``by_columns``, row numbers.
+                :class:`SortKey` (descending, a custom list, a color or icon); with
+                ``by_columns``, row numbers.
                 Columns of the sheet inside the range, never a header's text.
             header: The range's first row (first column with ``by_columns``) is a header,
                 which stays where it is. An argument here: Excel's dialog guesses it.
@@ -4299,7 +4300,9 @@ class Sheet:
             ValueError: Not a range, no keys, or a key outside the range.
             RefusedError: ``sort.merged`` (the range holds part of a merge), ``sort.array``
                 (part of an array formula), as Excel refuses them; ``protection.locked``.
-            UnsupportedError: ``sort.color_key`` (a key by color or icon), ``sort.table``
+            UnsupportedError: ``sort.color_key`` (a key by a theme color, a color or icon
+                key by columns or in a table's body, an icon set xlcraft does not evaluate:
+                not captured), ``sort.table``
                 (part of a table: Excel sorts a table's whole body, which ``sort_range`` sorts
                 as a person's sort of the table does, writing the table's own sort state:
                 capture ``table_sort``),
@@ -4318,13 +4321,16 @@ class Sheet:
         for k, line in zip(given, lines, strict=True):
             if not low <= line <= high:
                 raise ValueError(f"the key {k.column!r} is outside {range!r}")
+
+        def refuse(why: str) -> UnsupportedError:
+            return UnsupportedError("sort.color_key", f"{why}: nothing was changed",
+                                    sheet=self._name, cells=(range,))  # fmt: skip
+
         for k in given:
-            if k.by != "values":
-                raise UnsupportedError(
-                    "sort.color_key",
-                    f"a key by {k.by.replace('_', ' ')} is not written yet: nothing was changed",
-                    sheet=self._name, cells=(range,),
-                )  # fmt: skip
+            if k.by != "values" and by_columns:
+                raise refuse("a key by color or icon in a sort by columns is not captured")
+            if isinstance(k.color, ThemeColor):
+                raise refuse("a theme color as a sort key is not captured")
         self._guard_cells(range_of=cells)
         first = (c1 if by_columns else r1) + (1 if header else 0)
         last = c2 if by_columns else r2
@@ -4332,6 +4338,10 @@ class Sheet:
         count = last - first + 1
         if count < 1:
             raise ValueError(f"{range!r} has no line to sort below its header")
+        shows: dict[SortKey, list[bool]] = {}
+        for k, line in zip(given, lines, strict=True):
+            if k.by != "values" and k not in shows:
+                shows[k] = self._sort_marks(first, last, line, k, refuse)
 
         def value(index: int, key: SortKey) -> CellValue:
             line = key_line(key, by_columns)
@@ -4339,21 +4349,112 @@ class Sheet:
             return self.value(address(row, column))
 
         platform = "mac" if str(self._workbook.platform).lower().endswith("mac") else "windows"
-        order = sort_order(count, given, value, case_sensitive=case_sensitive, platform=platform)
+        order = sort_order(
+            count, given, value, case_sensitive=case_sensitive, platform=platform,
+            has=lambda index, key: shows[key][index],
+        )  # fmt: skip
+        data = self._workbook._rebase()  # the dxfs a color key adds go if the sort is refused
         conditions = []
         for k, line in zip(given, lines, strict=True):
             at = address(line, first) if by_columns else address(first, line)
             custom = ",".join(k.custom_list) if k.custom_list is not None else None
-            conditions.append(
-                xlio.SortCondition(ref=at, descending=k.descending, custom_list=custom)
-            )
+            condition = xlio.SortCondition(ref=at, descending=k.descending, custom_list=custom)
+            if k.by == "icon":
+                assert k.icon is not None
+                condition = dataclasses.replace(
+                    condition, sort_by="icon", icon_set=k.icon[0], icon_id=k.icon[1] - 1
+                )
+            elif k.by != "values":
+                condition = dataclasses.replace(
+                    condition, sort_by="cellColor" if k.by == "cell_color" else "fontColor",
+                    dxf_id=self._add_dxf(self._sort_dxf(k)),
+                )  # fmt: skip
+            conditions.append(condition)
         state = xlio.SortState(
             ref=address(box[0], box[1]) + ":" + address(box[2], box[3]),
             conditions=tuple(conditions),
             column_sort=by_columns,
             case_sensitive=case_sensitive,
         )
-        self._workbook._sort(self._name, box, order, by_columns=by_columns, state=state)
+        try:
+            self._workbook._sort(self._name, box, order, by_columns=by_columns, state=state)
+        except (UnsupportedError, RefusedError):
+            if any(k.by in ("cell_color", "font_color") for k in given):
+                self._workbook._reopen(data)
+            raise
+
+    def _sort_marks(
+        self, first: int, last: int, column: int, key: SortKey,
+        refuse: Callable[[str], UnsupportedError],
+    ) -> list[bool]:  # fmt: skip
+        """Whether each cell of ``column`` from ``first`` to ``last`` shows the key's color or icon.
+
+        Colors as a color filter reads them; icons as the column's icon set shows them
+        (capture ``sort_color``).
+        """
+        if key.by == "icon":
+            assert key.icon is not None
+            engine, data = self._workbook._engine_snapshot()
+            ref = address(first, column) + ":" + address(last, column)
+            values = [row[0] for row in engine.values(self._ref(ref))]
+            with xlio.open(io.BytesIO(data)) as book:
+                found = [
+                    (cf, rule)
+                    for cf in book.sheet(self._name).conditional_formats
+                    for rule in cf.rules
+                    if rule.type == "iconSet" and rule.icon_set is not None
+                    and any(b[1] <= column <= b[3] and b[0] <= last and first <= b[2]
+                            for b in (area(part) for part in cf.sqref.split()))
+                ]  # fmt: skip
+            if not found:
+                return [False] * len(values)
+            if len(found) > 1:
+                raise refuse("two icon sets over a sort key's column are not evaluated")
+            cf, rule = found[0]
+            assert rule.icon_set is not None
+            boxes = [area(part) for part in cf.sqref.split()]
+            over = [
+                v
+                for b in boxes
+                for row in engine.values(self._ref(address(b[0], b[1]) + ":" + address(b[2], b[3])))
+                for v in row
+            ]
+            try:
+                shown = icons(values, over, rule.icon_set)
+            except ValueError as exc:
+                raise refuse(f"{exc} is not evaluated") from exc
+            want = (key.icon[0], key.icon[1] - 1)
+            return [
+                rule.icon_set.icon_set == want[0] and icon == want[1]
+                and any(b[0] <= first + i <= b[2] and b[1] <= column <= b[3] for b in boxes)
+                for i, icon in enumerate(shown)
+            ]  # fmt: skip
+        try:
+            entries = self._filter_entries(first, last, column, True)
+        except UnsupportedError as exc:
+            raise refuse(f"a color key over colors xlcraft does not evaluate ({exc})") from exc
+        assert isinstance(key.color, str)
+        rgb = key.color.lstrip("#").upper()
+        return [(e.fill if key.by == "cell_color" else e.font) == rgb for e in entries]
+
+    def _sort_dxf(self, key: SortKey) -> xlio.DifferentialFormat:
+        """The format a color key refers to, as Excel writes it (capture ``sort_color``).
+
+        A cell color as a solid fill with the color in front of the default background; a font
+        color as the Normal style's font in that color.
+        """
+        assert isinstance(key.color, str)
+        color = xlio.Color(rgb="FF" + key.color.lstrip("#").upper())
+        if key.by == "cell_color":
+            fill = xlio.PatternFill("solid", foreground=color, background=xlio.Color(indexed=65))
+            return xlio.DifferentialFormat(fill=fill)
+        _, data = self._workbook._engine_snapshot()
+        with xlio.open(io.BytesIO(data)) as book:
+            styles = book.styles
+            normal = next((s for s in styles.cell_styles if s.builtin_id == 0), None)
+            xf = styles.cell_style_formats[normal.xf_id if normal is not None else 0]
+            font = xf.font or xlio.Font("Calibri", 11.0)
+        return xlio.DifferentialFormat(font=dataclasses.replace(font, color=color, source=None))
 
     def _after_sort(
         self, box: tuple[int, int, int, int], order: Sequence[int], by_columns: bool

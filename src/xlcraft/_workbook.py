@@ -651,6 +651,11 @@ class Workbook:
                 code, f"the sorted cells meet a {kind} ({found[1].decode()}), which xlcraft "
                 "does not sort yet: nothing was changed", sheet=sheet,
             )  # fmt: skip
+        if in_table is not None and any(c.sort_by != "value" for c in state.conditions):
+            raise UnsupportedError(
+                "sort.color_key", "a table sorted by color or icon is not captured: nothing was "
+                "changed", sheet=sheet,
+            )  # fmt: skip
         made, cells, moved = plan.made(edit, sheet)
         plan.apply(made, cells, moved, edited=sheet, notes_moved=True, platform=self._platform)
         if in_table is None:

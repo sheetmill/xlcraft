@@ -22,6 +22,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   through xlformat (in the compact layout of any style, the header rows bold unless the table's
   headers are off, the grand total row bold, the label cells with their drop-down button), a
   column the table leaves keeping its width.
+- `SortKey(column, *, by="cell_color" | "font_color" | "icon", color=..., icon=(set, index),
+  descending=False)`: sorts by a cell's color, its font's color or its icon, one per key, as
+  Data > Sort does (capture `sort_color`, both platforms): the cells with it on top
+  (`descending=True`: on the bottom), each group in its order before; colors as a color
+  filter reads them (conditional formats included), icons from a percent or number icon set;
+  the sort state's `sortBy`, a dxf per color key, the icon's set and place. Refused
+  (`sort.color_key`): a theme color, by columns, a table's body, other icon thresholds.
 - `sort_range` sorts a table's whole body as a person sorts a table (capture `table_sort`,
   Windows' filter button and Data > Sort A to Z; one behavior on both platforms): the table's
   own `sortState`, each key its column from the header down, none on the sheet. Part of a
@@ -33,7 +40,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   blanks last either way, ties kept in order; formulas re-anchored with their rows; formats,
   notes, threaded comments and one-row links moving with them; conditional formats,
   validations and links over rows the sort parts staying; the sheet's `sortState` written.
-  Refused: `sort.merged`, `sort.array` (`RefusedError`, as Excel refuses), `sort.color_key`,
+  Refused: `sort.merged`, `sort.array` (`RefusedError`, as Excel refuses),
   `sort.table`, `sort.table_partial`, `sort.pivot_table` (`UnsupportedError`). Needs xlrecalc's
   `Edit.sort` and `sort_key`, and xlio's `set_sort_state`.
 - `copy_range` copies a table the block holds whole, as Excel pastes it: a new table named as
