@@ -9,6 +9,7 @@
     uv run python -m capture.pivot_import pages XLIO     # pivot_pages' workbooks, copied
     uv run python -m capture.pivot_import group XLIO     # pivot_group's workbooks, copied
     uv run python -m capture.pivot_import areas XLIO     # AREAS_BUILT built, AREAS_COPIED copied
+    uv run python -m capture.pivot_import build-options XLIO  # pivot_build_options' builds, bases
 
 Nothing is driven here. xlio's captures ``pivot_refresh`` and ``pivot_spill`` (Excel for Windows by
 a job, Excel for Mac by AppleScript) keep each case's workbook before the refresh, Excel's
@@ -50,7 +51,12 @@ refreshes through ``compute``:
 their items and other field settings, items filtered out, outline and other layouts with
 formats, formats on page fields, the values field before a column field, the values field anywhere
 among the row or column fields, formats on tables with two column fields), :data:`AREAS_COPIED`
-as ``pages`` does (row, column and data field combinations; data functions). :func:`records` and
+as ``pages`` does (row, column and data field combinations; data functions).
+``build-options`` imports xlio's capture ``pivot_build_options`` (Excel for Windows building a
+pivot table with one setting each, 33 cases): Excel's builds (``<case>.before.xlsx``) byte for
+byte, each case's base (the workbook before the build, made by xlio's own ``bases`` in xlio's own
+environment, as ``options`` makes them: ``<case>.base.xlsx``), the recordings and the job.
+:func:`records` and
 :func:`widths_records` are xlio's record steps (``capture/pivot_refresh.py`` and
 ``capture/pivot_widths.py``, ``records``), so a workbook xlcraft refreshes is read the way
 Excel's were.
@@ -271,6 +277,29 @@ def areas(xlio: Path) -> list[Path]:
     return made
 
 
+_BUILD_OPTIONS = """
+import sys
+from pathlib import Path
+from capture import pivot_build_options
+for case, path in pivot_build_options.bases(Path(sys.argv[1])).items():
+    path.rename(Path(sys.argv[1]) / f"{case}.base.xlsx")
+"""
+
+
+def build_options(xlio: Path) -> list[Path]:
+    """Import xlio's capture ``pivot_build_options``: Excel's builds and their bases."""
+    suite = "pivot_build_options"
+    made = copied(xlio, suite)
+    target = TARGET / "files" / suite
+    with tempfile.TemporaryDirectory() as scratch:
+        subprocess.run(["uv", "run", "-q", "--locked", "python", "-c", _BUILD_OPTIONS, scratch],
+                       cwd=xlio, check=True)  # fmt: skip
+        for built in sorted(Path(scratch).glob("*.base.xlsx")):
+            (target / built.name).write_bytes(_unnamed(_steady(built.read_bytes())))
+            made.append(target / built.name)
+    return made
+
+
 def autogroup(xlio: Path) -> list[Path]:
     """Copy xlio's capture ``pivot_autogroup`` (Windows): the recording and job of Excel
     refreshing the grouping a ticked date field gets (its workbook is ``pivot_group``'s
@@ -391,6 +420,7 @@ def main() -> None:
             "pages",
             "group",
             "areas",
+            "build-options",
         ],
     )
     parser.add_argument("xlio", help="an xlio checkout (tabular: an archive of its main)")
@@ -404,6 +434,7 @@ def main() -> None:
         "pages": lambda xlio: copied(xlio, "pivot_pages"),
         "group": lambda xlio: copied(xlio, "pivot_group") + autogroup(xlio),
         "areas": areas,
+        "build-options": build_options,
     }[args.action]
     for path in run(Path(args.xlio)):
         print(path)
