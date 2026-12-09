@@ -19,7 +19,7 @@ an xlio checkout (its ``tests/files/pivot_refresh``, ``tests/files/pivot_spill``
 ``pivot_tabular_formats`` (tables in tabular form, the latter with dates and numbers on the
 rows): xlio builds their bases at test time, so it runs xlio's own ``_base`` for every case in
 xlio's own environment (``uv run --locked`` in XLIO, an archive of xlio's main), writes each base
-steadied and scrubbed as ``copies_import`` writes its bases, into
+steadied as ``copies_import`` writes its bases, without the document's names, into
 ``tests/captures/xlio/files/<suite>/<case>.xlsx`` with the range each case copies from ``Next``
 (``<case>.ref``), and copies both platforms' recordings and the Windows jobs byte for byte.
 :func:`records` and
@@ -146,10 +146,24 @@ for suite, refs in ((pivot_tabular, pivot_tabular._ref),
 """
 
 
+def _unnamed(data: bytes) -> bytes:
+    """``data``, a package, without the document's creator and last author; its caches keep
+    ``refreshedBy="user"``, the placeholder xlio's builder writes, which Excel's recordings hold
+    as the capture's machine did."""
+    out = io.BytesIO()
+    with zipfile.ZipFile(io.BytesIO(data)) as src, zipfile.ZipFile(out, "w") as dst:
+        for info in src.infolist():
+            body = src.read(info)
+            if info.filename == "docProps/core.xml":
+                body = re.sub(rb"<cp:lastModifiedBy>[^<]*</cp:lastModifiedBy>", b"", body)
+                body = re.sub(rb"<dc:creator>[^<]*</dc:creator>", b"", body)
+            dst.writestr(info, body, compress_type=zipfile.ZIP_DEFLATED)
+    return out.getvalue()
+
+
 def tabular(xlio: Path) -> list[Path]:
     """Build the tabular captures' bases in xlio's own tree and copy their recordings."""
     from capture.copies_import import steady
-    from capture.enter_accept import scrubbed
 
     made = []
     with tempfile.TemporaryDirectory() as scratch:
@@ -159,9 +173,7 @@ def tabular(xlio: Path) -> list[Path]:
             target = TARGET / "files" / suite
             target.mkdir(parents=True, exist_ok=True)
             for built in sorted((Path(scratch) / suite).glob("*.xlsx")):
-                steadied = built.with_suffix(".steady.xlsx")
-                steadied.write_bytes(steady(built.read_bytes()))
-                scrubbed(steadied, target / built.name)
+                (target / built.name).write_bytes(_unnamed(steady(built.read_bytes())))
                 ref = built.with_suffix(".ref")
                 made += [target / built.name, Path(shutil.copyfile(ref, target / ref.name))]
     for suite in TABULAR:
