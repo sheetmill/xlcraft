@@ -214,7 +214,7 @@ def mac() -> None:
     # the capture helper's macros, for what AppleScript cannot set (paper, automatic tall); it is
     # opened before alerts are turned off, so that its macro prompt shows and is answered
     if not mac_helper.open_helper(log):
-        raise SystemExit(f"the capture helper did not open: {log['helper']}")
+        raise SystemExit(f"the capture helper did not open: {json.dumps(log)}")
     tell(f'activate object workbook "{book}"', "set display alerts to false")
     tell(f'set name of worksheet 1 of active workbook to "{names[0]}"')
     for before, name in itertools.pairwise(names):

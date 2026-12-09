@@ -85,6 +85,7 @@ def open_helper(log: dict[str, object]) -> bool:
         ["osascript", "-e", f'{_TELL}open workbook workbook file name "{helper}"\nend tell'],
         stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
     )  # fmt: skip
+    text = ""
     for _ in range(40):
         time.sleep(0.5)
         text = _run(_WINDOWS)
@@ -105,6 +106,9 @@ def open_helper(log: dict[str, object]) -> bool:
     else:
         log["helper"] = "no macro prompt"
     opener.kill()
+    out, err = opener.communicate()
+    log["helper_detail"] = {"path": helper.parent.name, "open": (out + err).strip()[:400],
+                            "windows": text[:600]}  # fmt: skip
     return False
 
 
