@@ -8,6 +8,8 @@
     uv run python -m capture.table_sort mac-person-record BUILD  # table_sort_person_mac.tsv
     uv run python -m capture.table_sort mac-dialog        # Excel for Mac, Data > Sort...: drives it
     uv run python -m capture.table_sort mac-dialog-record BUILD  # table_sort_dialog_mac.tsv
+    uv run python -m capture.table_sort mac-listsort      # Excel for Mac, a table's sort: drives it
+    uv run python -m capture.table_sort mac-listsort-record BUILD  # table_sort_list_mac.tsv
 
 Excel is driven only by the job and the ``mac`` action. A workbook built with openpyxl, one sheet
 per case, each with the table ``T_<case>`` over A1:C7 (``Name``, ``Qty``, ``Grade``). Each case
@@ -17,7 +19,9 @@ data rows, over some of its columns, or by two keys; on Windows also by a person
 of the table, Data > Sort A to Z (Alt A S A), or the table's own filter button on the header
 (Alt+Down, then Sort Smallest to Largest); on the Mac, ``mac-person``, a person's sort from the Data
 menu (System Events) with B3 of ``keys_az``'s table selected; ``mac-dialog``, Data > Sort... from
-the same cell, the dialog's texts read and its defaults accepted with Return. Recorded per
+the same cell, the dialog's texts read and its defaults accepted with Return; ``mac-listsort``,
+the table's own sort object through AppleScript (a sort field keyed on the ``Qty`` column from
+its header down, ascending, applied), as the object model sorts a table. Recorded per
 case: the table's part whole (its ``autoFilter`` and ``sortState``), the sheet's own
 ``sortState``, and the rows after the sort.
 """
@@ -327,6 +331,60 @@ def mac_dialog() -> None:
     print(json.dumps(log["steps"], indent=1))
 
 
+def mac_listsort() -> None:
+    """The table's own sort object in Excel for Mac: a key on its Qty column, applied."""
+    import shutil
+
+    from capture.excel import BUILD, CONTAINER, excel_version
+    from capture.keys_probe import osascript
+
+    CONTAINER.mkdir(parents=True, exist_ok=True)
+    BUILD.mkdir(parents=True, exist_ok=True)
+    src, dst = CONTAINER / "table_sort.xlsx", CONTAINER / "table_sort.list.mac.xlsx"
+    src.unlink(missing_ok=True)
+    dst.unlink(missing_ok=True)
+    base(src)
+    log: dict[str, Any] = {"excel": excel_version(), "steps": {}}
+    book = f'workbook "{src.name}"'
+    sheet = f'worksheet "keys_az" of {book}'
+    table = f'list object "T_keys_az" of {sheet}'
+
+    def run(label: str, *lines: str) -> None:
+        r = osascript('tell application "Microsoft Excel"\n' + "\n".join(lines) + "\nend tell")
+        log["steps"][label] = f"{r.returncode} {(r.stdout + r.stderr).strip()[:600]}".strip()
+
+    run("open", "activate", "set display alerts to false",
+        f'open workbook workbook file name "{src}" update links do not update links')  # fmt: skip
+    run("clear", f"clear sortfieldset (sortfieldset of sort object of {table})")
+    run("add", f"add sortfield (sortfieldset of sort object of {table}) key "
+        f'(range "B1:B7" of {sheet}) sorton sort on cell value order sort ascending')  # fmt: skip
+    run("header", f"set sort header of sort object of {table} to header yes")
+    run("apply", f"apply sort (sort object of {table})")
+    run("save", f'save workbook as {book} filename "{dst}" file format workbook normal file '
+        "format", f'close workbook "{dst.name}" saving no',
+        "set display alerts to true")  # fmt: skip
+    if dst.exists():
+        shutil.copy(dst, BUILD / dst.name)
+    (BUILD / "table_sort_list_mac.json").write_text(json.dumps(log, indent=1) + "\n")
+    print(json.dumps(log["steps"], indent=1))
+
+
+def mac_listsort_record(build: Path) -> Path:
+    from capture.excel import ROOT
+
+    log = json.loads((build / "table_sort_list_mac.json").read_text(encoding="utf-8"))
+    failed = [k for k, v in log["steps"].items() if not v.startswith("0")]
+    lines = [f"# capture/table_sort.py mac-listsort; Excel for Mac {log['excel']}, the table's "
+             "sort object through AppleScript (key B1:B7 ascending, header yes, applied); steps "
+             f"failed: {', '.join(failed) or 'none'}"]  # fmt: skip
+    saved = build / "table_sort.list.mac.xlsx"
+    found = states(saved)["keys_az"] if saved.exists() else ["absent"]
+    lines += [f"keys_az\t{line}" for line in found]
+    target = ROOT / "tests" / "captures" / "table_sort_list_mac.tsv"
+    target.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return target
+
+
 def mac_dialog_record(build: Path) -> Path:
     from capture.excel import ROOT
 
@@ -364,7 +422,7 @@ def main() -> None:
     parser.add_argument(
         "action",
         choices=["job", "record", "mac", "mac-record", "mac-person", "mac-person-record",
-                 "mac-dialog", "mac-dialog-record"],
+                 "mac-dialog", "mac-dialog-record", "mac-listsort", "mac-listsort-record"],
     )  # fmt: skip
     parser.add_argument("path", nargs="?", default="")
     args = parser.parse_args()
@@ -377,6 +435,10 @@ def main() -> None:
         print(mac_record(Path(args.path)))
     elif args.action == "mac-person":
         mac_person()
+    elif args.action == "mac-listsort":
+        mac_listsort()
+    elif args.action == "mac-listsort-record":
+        print(mac_listsort_record(Path(args.path)))
     elif args.action == "mac-dialog":
         mac_dialog()
     elif args.action == "mac-dialog-record":
