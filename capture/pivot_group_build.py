@@ -10,9 +10,9 @@ Excel is driven only by the job and the ``mac`` action. The source (:func:`base`
 holds Item (seven texts and a blank), Date, Num, Region and Amount. On Windows each case of
 :data:`CASES` builds ``PT`` at ``Pivot!A3`` (the job format's ``pivot_table``: the sum of Amount
 by the fields of :data:`BUILDS`), then selects cells of the field's items (cells apart through Go
-To) and presses Alt+Shift+Right (PivotTable Analyze > Group Selection): several cells are grouped
-by hand at once, one date or number through the Grouping dialog, its choices made by keys; a
-group's cell typed over renames it (``write``); operations listed at
+To) and presses Alt+Shift+Right (Group Selection; the ``_menu`` cases, Data > Group): several
+cells are grouped by hand at once, one date or number through the Grouping dialog, its choices
+made by keys; a group's cell typed over renames it (``write``); operations listed at
 https://github.com/sheetmill/sheetmill/blob/3b92c772590905bd98f84481257353b149fd211a/docs/capture-jobs.md.
 The tables before any grouping are kept, without names and paths, as
 ``tests/captures/windows/pivot_group_build/<build>.xlsx``; on the Mac each is opened and grouped
@@ -79,6 +79,8 @@ def _key(name: str) -> dict[str, str]:
 
 
 _GROUP = {"chord": ["alt", "shift", "right"]}
+# the ribbon's Data > Group > Group, by its key tips
+_MENU = [{"key": "alt"}, {"wait": 1}, "A", {"wait": 1}, "G", {"wait": 1}, "G"]
 _BY = {"chord": ["alt", "b"]}  # the dialog's By list (dates: Months chosen) or its step
 _DOWN, _SPACE, _TAB, _ENTER = _key("down"), _key("space"), _key("tab"), _key("enter")
 _PERIODS = ("seconds", "minutes", "hours", "days", "months", "quarters", "years")
@@ -105,6 +107,13 @@ CASES: dict[str, tuple[str, list[Act], dict[str, str]]] = {
     "t_named": ("item", [("A5:A6", [], ""), ("A12,A14", [], "")], {"A6": "Zest", "A11": "Fruit"}),
     "t_columns": ("item_columns", [("C4:D4", [], "")], {}),
     "t_blank": ("item", [("A10:A11", [], "")], {}),
+    # one item alone (no group made), and after a group; every item; the ribbon's Data > Group
+    # (the ``_menu`` cases) on two items and on one
+    "t_one": ("item", [("A5", [], "")], {}),
+    "t_one_more": ("item", [("A5:A6", [], ""), ("A10", [], "")], {}),
+    "t_two_menu": ("item", [("A5:A6", [], "")], {}),
+    "t_one_menu": ("item", [("A5", [], "")], {}),
+    "t_all": ("item", [("A4:A11", [], "")], {}),
     "n_hand": ("num", [("A4:A6", [], "")], {}),
     "d_hand": ("date", [("A4:A5", [], "")], {}),
     # through the dialog: its choices as it opens, periods, a step of days, bounds typed
@@ -148,7 +157,10 @@ def job(root: Path, stamp: str) -> Path:
             steps.append({"op": "save_as", "name": f"{build}.built.xlsx", "format": "xlsx"})
         steps += [
             {"op": "press_keys", "id": f"{case}__{k + 1}", "sheet": "Pivot",
-             "select": cells.split(",")[0], "keys": [*_go_to(cells), _GROUP, {"wait": 1}, *keys]}
+             "select": cells.split(",")[0], "keys": [
+                 *_go_to(cells), *(_MENU if case.endswith("_menu") else [_GROUP]), {"wait": 1},
+                 *keys,
+             ]}
             for k, (cells, keys, _) in enumerate(acts)
         ]  # fmt: skip
         steps += [

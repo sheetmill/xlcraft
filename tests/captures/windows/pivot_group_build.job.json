@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "job_id": "xlcraft-20261209-134739-pivot-group-build",
+ "job_id": "xlcraft-20261209-141927-pivot-group-build",
  "package": "xlcraft",
  "purpose": "xlcraft pivot tables: items grouped as a table is built, by hand and by ranges",
  "requires": {
@@ -436,6 +436,290 @@
     {
      "op": "save_as",
      "name": "t_blank.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "t_one.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:E13",
+     "destination": "Pivot!A3",
+     "name": "PT",
+     "rows": [
+      "Item"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "t_one__1",
+     "sheet": "Pivot",
+     "select": "A5",
+     "keys": [
+      {
+       "chord": [
+        "alt",
+        "shift",
+        "right"
+       ]
+      },
+      {
+       "wait": 1
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "t_one.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "t_one_more.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:E13",
+     "destination": "Pivot!A3",
+     "name": "PT",
+     "rows": [
+      "Item"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "t_one_more__1",
+     "sheet": "Pivot",
+     "select": "A5:A6",
+     "keys": [
+      {
+       "chord": [
+        "alt",
+        "shift",
+        "right"
+       ]
+      },
+      {
+       "wait": 1
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "t_one_more__2",
+     "sheet": "Pivot",
+     "select": "A10",
+     "keys": [
+      {
+       "chord": [
+        "alt",
+        "shift",
+        "right"
+       ]
+      },
+      {
+       "wait": 1
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "t_one_more.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "t_two_menu.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:E13",
+     "destination": "Pivot!A3",
+     "name": "PT",
+     "rows": [
+      "Item"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "t_two_menu__1",
+     "sheet": "Pivot",
+     "select": "A5:A6",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "A",
+      {
+       "wait": 1
+      },
+      "G",
+      {
+       "wait": 1
+      },
+      "G",
+      {
+       "wait": 1
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "t_two_menu.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "t_one_menu.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:E13",
+     "destination": "Pivot!A3",
+     "name": "PT",
+     "rows": [
+      "Item"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "t_one_menu__1",
+     "sheet": "Pivot",
+     "select": "A5",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "A",
+      {
+       "wait": 1
+      },
+      "G",
+      {
+       "wait": 1
+      },
+      "G",
+      {
+       "wait": 1
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "t_one_menu.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "t_all.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:E13",
+     "destination": "Pivot!A3",
+     "name": "PT",
+     "rows": [
+      "Item"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "t_all__1",
+     "sheet": "Pivot",
+     "select": "A4:A11",
+     "keys": [
+      {
+       "chord": [
+        "alt",
+        "shift",
+        "right"
+       ]
+      },
+      {
+       "wait": 1
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "t_all.win.xlsx",
      "format": "xlsx"
     },
     {
