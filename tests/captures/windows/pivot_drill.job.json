@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "job_id": "xlcraft-20261209-100545-pivot-drill",
+ "job_id": "xlcraft-20261209-101023-pivot-drill",
  "package": "xlcraft",
  "purpose": "xlcraft pivot tables: Show Details, the sheet of records behind a value",
  "requires": {
@@ -516,6 +516,162 @@
     {
      "op": "save_as",
      "name": "b_num_long.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "o_num_short.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "PT"
+    },
+    {
+     "op": "drill_down",
+     "id": "o_num_short__1",
+     "range": "Pivot!B8"
+    },
+    {
+     "op": "save_as",
+     "name": "o_num_short.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "o_num_long.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "PT"
+    },
+    {
+     "op": "drill_down",
+     "id": "o_num_long__1",
+     "range": "Pivot!B8"
+    },
+    {
+     "op": "save_as",
+     "name": "o_num_long.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "o_num_values.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "PT"
+    },
+    {
+     "op": "drill_down",
+     "id": "o_num_values__1",
+     "range": "Pivot!B8"
+    },
+    {
+     "op": "save_as",
+     "name": "o_num_values.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "c_num_long.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "PT"
+    },
+    {
+     "op": "drill_down",
+     "id": "c_num_long__1",
+     "range": "Pivot!B8"
+    },
+    {
+     "op": "save_as",
+     "name": "c_num_long.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "b_long_row.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "PT"
+    },
+    {
+     "op": "drill_down",
+     "id": "b_long_row__1",
+     "range": "Pivot!E7"
+    },
+    {
+     "op": "save_as",
+     "name": "b_long_row.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "h_units_long.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "PT"
+    },
+    {
+     "op": "drill_down",
+     "id": "h_units_long__1",
+     "range": "Pivot!E5"
+    },
+    {
+     "op": "save_as",
+     "name": "h_units_long.win.xlsx",
      "format": "xlsx"
     },
     {
