@@ -271,3 +271,47 @@ def test_an_outline_layout_is_refused(tmp_path: Path) -> None:
     with xlcraft.open(edited) as book, pytest.raises(xlcraft.UnsupportedError) as raised:
         book["Pivot"].refresh_pivot("PT")
     assert raised.value.code == "pivot.layout"
+
+
+_GRANDCOL = XLIO / "files" / "pivot_shapes" / "grandcol_label.xlsx"  # a format record, a dxf
+_FORMAT_CHANGES = {
+    # a record xlio does not lay out (refused reading the table)
+    "action": ("xl/pivotTables/pivotTable1.xml", b'<format dxfId="0">',
+               b'<format action="blank" dxfId="0">'),
+    # conditional formats of the table's own
+    "conditional": ("xl/pivotTables/pivotTable1.xml", b"</formats>",
+                    b'</formats><conditionalFormats count="1"><conditionalFormat priority="1">'
+                    b'<pivotAreas count="1"><pivotArea type="data"/></pivotAreas>'
+                    b"</conditionalFormat></conditionalFormats>"),
+    # a gradient fill: refused by xlio while it writes the table's cells
+    "gradient": ("xl/styles.xml", b'<fill><patternFill patternType="solid"><bgColor '
+                 b'rgb="FFFF0000"/></patternFill></fill></dxf>',
+                 b'<fill><gradientFill degree="90"><stop position="0"><color rgb="FFFF0000"/>'
+                 b'</stop><stop position="1"><color rgb="FF0000FF"/></stop></gradientFill>'
+                 b"</fill></dxf>"),
+}  # fmt: skip
+
+
+@pytest.mark.parametrize("change", list(_FORMAT_CHANGES))
+def test_formats_xlio_does_not_lay_out_are_refused_before_any_change(
+    tmp_path: Path, change: str
+) -> None:
+    """``pivot.formats``, from refresh_pivot and refresh_pivots, the workbook left as it was."""
+    name, old, new = _FORMAT_CHANGES[change]
+    base = tmp_path / "base.xlsx"
+    with zipfile.ZipFile(_GRANDCOL) as src, zipfile.ZipFile(base, "w") as dst:
+        for info in src.infolist():
+            body = src.read(info)
+            if info.filename == name:
+                assert body.count(old) == 1
+                body = body.replace(old, new)
+            dst.writestr(info, body)
+    with xlcraft.open(base, author="user") as book:
+        for refresh in (lambda: book["Pivot"].refresh_pivot("PT"), book.refresh_pivots):
+            with pytest.raises(xlcraft.UnsupportedError) as raised:
+                refresh()
+            assert raised.value.code == "pivot.formats"
+        book.save(tmp_path / "out.xlsx", recalculate="off")
+    assert _normal(records((tmp_path / "out.xlsx").read_bytes())) == _normal(
+        records(base.read_bytes())
+    )

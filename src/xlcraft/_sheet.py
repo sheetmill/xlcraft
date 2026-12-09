@@ -357,15 +357,8 @@ class CellView:
     """xlio's record of the format, in the file's spellings (for this package's measuring)."""
 
 
-def _free_name(text: str, names: Sequence[str]) -> str:
-    """A table column's name from its header's text, given the other columns' names."""
-    used = {name.casefold() for name in names}
-    if text and text.casefold() not in used:
-        return text
-    n = 2 if text else 1
-    while f"{text or 'Column'}{n}".casefold() in used:
-        n += 1
-    return f"{text or 'Column'}{n}"
+# a pivot table's own formats or conditional formats (xlio's pivot format records)
+_PIVOT_FORMATS = re.compile(rb"<(?:\w+:)?(?:formats|conditionalFormats)\b")
 
 
 class Sheet:
@@ -3522,7 +3515,34 @@ class Sheet:
             )
             autofit = head is not None and re.search(rb'\suseAutoFormatting="(?:1|true)"', head[0])
             plans.append(dataclasses.replace(made, autofit=autofit is not None))
+        self._try_pivots(data, plans, {t.name: t.part for t in tables})
         return plans
+
+    def _try_pivots(self, data: bytes, plans: list[_pivots.Refresh], parts: dict[str, str]) -> None:
+        """Each refresh tried first on a throwaway copy of the package.
+
+        So xlio's own refusals come before anything is written (``refresh_pivots`` plans every
+        table first).
+        xlio refuses a table's formats it does not lay out (format records of shapes not
+        captured, conditional formats of the table's own), some of them while writing cells:
+        ``pivot.formats``.
+        """
+        if not plans:
+            return
+        with self._workbook._trial(data) as trial:
+            for plan in plans:
+                try:
+                    trial.sheet(self._name).refresh_pivot(plan.name, plan.refresh)
+                except ValueError as exc:
+                    part = self._read_part(data, parts[plan.name])
+                    if not _PIVOT_FORMATS.search(part):
+                        raise
+                    raise UnsupportedError(
+                        "pivot.formats",
+                        f"pivot table {plan.name!r} has formats outside the refresh xlcraft "
+                        f"makes ({exc})",
+                        sheet=self._name,
+                    ) from exc
 
     def _pivot_source(
         self, ref: str, engine: Any, data: bytes
@@ -3785,7 +3805,9 @@ class Sheet:
                 without values with fields, or elsewhere than the location Insert > PivotTable
                 gives an empty one),
                 ``pivot.shared_cache`` (a cache shared with another table, which Refresh would
-                redo too). Nothing is changed.
+                redo too), ``pivot.formats`` (formats of the table's own that xlio does not lay
+                out: conditional formats, format records of shapes not captured, a format
+                setting such as a gradient fill). Nothing is changed.
             RefusedError: ``protection.sheet``: the sheet is protected (Excel refuses it).
         """
         self._guard("sheet")

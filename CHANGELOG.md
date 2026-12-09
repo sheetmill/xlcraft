@@ -16,6 +16,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   or another pivot table (capture `pivot_destination`; where a person would be asked to
   replace cells, refused rather than changed unasked), `pivot.page_fields`, `pivot.layout`,
   `pivot.shape`. Returns the table's name. Refreshes now take average, max and min too.
+- `refresh_pivot` and `refresh_pivots` refuse a table's own formats that xlio does not lay out
+  (conditional formats, format records of shapes not captured, settings such as a gradient fill)
+  with `pivot.formats`, before any table is written: each refresh is tried first on a throwaway
+  copy of the package.
 - `refresh_pivot` and `refresh_pivots` refresh tables with fields sorted by their own items,
   items filtered out of a row or column field, Σ Values first of two column fields, grand totals
   and subtotals changed, other layouts with their formats, formats on page fields (xlio's
