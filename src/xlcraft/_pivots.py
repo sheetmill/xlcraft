@@ -315,25 +315,26 @@ def _build_groups(
     return out
 
 
-def _no_data_shown(
-    result: pivot.PivotResult,
-    axes: Sequence[tuple[Sequence[str], Sequence[pivot.Line]]],
+def _no_data(
+    result: pivot.PivotResult, axes: Sequence[tuple[Sequence[str | None], Sequence[pivot.Line]]],
     shown: Collection[str],
-) -> None:
-    """Refuse "Show items with no data" where an item has none: its lines are not computed."""
+) -> str | None:  # fmt: skip
+    """A field of ``shown`` ("Show items with no data") with an item that has none, or ``None``.
+
+    Its line is one Excel shows and ``compute`` does not give. ``axes``: each axis's fields
+    (``None`` for Σ Values) and lines.
+    """
     for fields, lines in axes:
         for k, name in enumerate(fields):
-            if name not in shown:
+            if name is None or name not in shown:
                 continue
             made = {line.members[: k + 1] for line in lines
                     if line.kind == "item" and len(line.members) > k}  # fmt: skip
             over = {m[:k] for m in made}
             every = sum(not it.hidden for it in result.items[name])
             if len(made) != len(over) * every:
-                raise UnsupportedError(
-                    "pivot.shape", f"items of {name!r} with no data, shown, are not written yet: "
-                    "nothing was changed",
-                )  # fmt: skip
+                return name
+    return None
 
 
 def _named(it: pivot.Item, keys: Collection[Any]) -> bool:
@@ -463,7 +464,17 @@ def build(
         raise UnsupportedError(
             "pivot.grouped" if groups else "pivot.function", f"{exc}: nothing was changed"
         ) from exc
-    _no_data_shown(result, ((rows, result.row_lines), (columns, result.column_lines)), no_data)
+    axes: dict[str, list[str | None]] = {"rows": [*rows], "columns": [*columns]}
+    if len(values) > 1:  # Σ Values among them
+        along = axes[(place or {}).get("values_axis", "columns")]
+        position = (place or {}).get("values_position")
+        along.insert(len(along) if position is None else position, None)
+    empty = _no_data(
+        result, ((axes["rows"], result.row_lines), (axes["columns"], result.column_lines)), no_data
+    )
+    if empty is not None:
+        raise UnsupportedError("pivot.shape", f"items of {empty!r} with no data, shown, are not "
+                               "written yet: nothing was changed")  # fmt: skip
     return xlio.edit.PivotRefresh(
         source={n: [_cache(v) for v in column] for n, column in source.items()},
         items={
@@ -695,6 +706,18 @@ def plan(
         # subtotal lines by function beside the values on the rows: not laid out by xlio yet
         raise _refuse("pivot.shape", sheet, table.name, "its values on the rows beside subtotals "
                       "by function")  # fmt: skip
+    empty = _no_data(
+        result,
+        tuple(
+            ([names[i] if i >= 0 else None for i in along], lines)
+            for along, lines in (
+                (table.row_fields, result.row_lines), (table.column_fields, result.column_lines)
+            )
+        ),
+        {names[i] for i in axis if table.fields[i].show_all},
+    )  # fmt: skip
+    if empty is not None:
+        raise _refuse("pivot.shape", sheet, table.name, f"items of {empty!r} with no data, shown")
     refresh = xlio.edit.PivotRefresh(
         source={n: [_cache(v) for v in column] for n, column in source.items()},
         items={

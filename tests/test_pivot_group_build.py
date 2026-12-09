@@ -222,3 +222,36 @@ def test_groupings_not_written_yet_are_refused(tmp_path, field, code):
     with pytest.raises(xlcraft.UnsupportedError) as caught:
         _built(tmp_path, "windows", rows=[field])
     assert caught.value.code == code
+
+
+def test_a_refresh_showing_items_with_no_data_is_refused(tmp_path):
+    """Excel shows a line for each such item; a refresh without them would lose the lines."""
+    import zipfile
+
+    _built(tmp_path, "windows", rows=["Region", "Item"])
+    with (
+        zipfile.ZipFile(tmp_path / "out.xlsx") as z,
+        zipfile.ZipFile(tmp_path / "shown.xlsx", "w") as made,
+    ):
+        for info in z.infolist():
+            body = z.read(info)
+            if info.filename.startswith("xl/pivotTables/pivotTable"):
+                body = body.replace(b'axis="axisRow" showAll="0"', b'axis="axisRow"')
+            made.writestr(info, body)
+    with xlcraft.open(tmp_path / "shown.xlsx", platform="windows") as book:
+        with pytest.raises(xlcraft.UnsupportedError) as caught:
+            book["Pivot"].refresh_pivot("PT")
+        assert caught.value.code == "pivot.shape"
+
+
+def test_values_on_the_rows_beside_items_shown_without_data(tmp_path):
+    """Σ Values among the fields is no field of items: every region has data here."""
+    region = PivotField("Region", show_items_with_no_data=True)
+    path = tmp_path / "base.xlsx"
+    base(path)
+    with xlcraft.open(path, platform="windows") as book:
+        book["Pivot"].add_pivot_table(
+            SOURCE, "A3", rows=[region], values=[("Amount", "sum"), ("Num", "sum")],
+            values_axis="rows", values_position=0,
+        )  # fmt: skip
+        assert book["Pivot"].refresh_pivot("PivotTable1").startswith("A3")

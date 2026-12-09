@@ -59,6 +59,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `grand_totals_for_columns` the row at the bottom. The file format names them the other way round.
 - A percentage Show Values As form takes `0.00%` where no number format is given, each of the nine
   (capture `pivot_show_as_formats`).
+- A refresh of a pivot table showing items with no data is refused (`pivot.shape`) when an item
+  has none: its lines were left out.
 - Pivot tables' columns leave room for the expand and collapse buttons beside outer labels, in a
   build and a refresh (capture `pivot_group_build`).
 - `refresh_pivot` and `refresh_pivots` refresh tables with calculated fields (each cache
