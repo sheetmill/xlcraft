@@ -1,0 +1,376 @@
+{
+ "schema": 1,
+ "job_id": "xlcraft-20261209-094622-pivot-drill",
+ "package": "xlcraft",
+ "purpose": "xlcraft pivot tables: Show Details, the sheet of records behind a value",
+ "requires": {
+  "edition": "Microsoft 365"
+ },
+ "workbooks": [
+  {
+   "file": "value.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "drill_down",
+     "id": "value__1",
+     "range": "Pivot!B5"
+    },
+    {
+     "op": "save_as",
+     "name": "value.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "row_total.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "drill_down",
+     "id": "row_total__1",
+     "range": "Pivot!E5"
+    },
+    {
+     "op": "save_as",
+     "name": "row_total.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "column_total.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "drill_down",
+     "id": "column_total__1",
+     "range": "Pivot!C8"
+    },
+    {
+     "op": "save_as",
+     "name": "column_total.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "grand_total.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "drill_down",
+     "id": "grand_total__1",
+     "range": "Pivot!E8"
+    },
+    {
+     "op": "save_as",
+     "name": "grand_total.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "empty.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "drill_down",
+     "id": "empty__1",
+     "range": "Pivot!B6"
+    },
+    {
+     "op": "save_as",
+     "name": "empty.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "twice.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "drill_down",
+     "id": "twice__1",
+     "range": "Pivot!B5"
+    },
+    {
+     "op": "drill_down",
+     "id": "twice__2",
+     "range": "Pivot!E8"
+    },
+    {
+     "op": "save_as",
+     "name": "twice.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "formats.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "drill_down",
+     "id": "formats__1",
+     "range": "Pivot!E8"
+    },
+    {
+     "op": "save_as",
+     "name": "formats.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "stale.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "drill_down",
+     "id": "stale__1",
+     "range": "Pivot!B5"
+    },
+    {
+     "op": "save_as",
+     "name": "stale.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "disabled.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "drill_down",
+     "id": "disabled__1",
+     "range": "Pivot!B5"
+    },
+    {
+     "op": "save_as",
+     "name": "disabled.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "table_style.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "drill_down",
+     "id": "table_style__1",
+     "range": "Pivot!B5"
+    },
+    {
+     "op": "save_as",
+     "name": "table_style.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "named.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "drill_down",
+     "id": "named__1",
+     "range": "Pivot!B5"
+    },
+    {
+     "op": "save_as",
+     "name": "named.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "month.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "drill_down",
+     "id": "month__1",
+     "range": "Pivot!B9"
+    },
+    {
+     "op": "save_as",
+     "name": "month.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "quarter.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "drill_down",
+     "id": "quarter__1",
+     "range": "Pivot!B8"
+    },
+    {
+     "op": "save_as",
+     "name": "quarter.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "page.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "drill_down",
+     "id": "page__1",
+     "range": "Pivot!B4"
+    },
+    {
+     "op": "save_as",
+     "name": "page.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "calculated.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "PT"
+    },
+    {
+     "op": "drill_down",
+     "id": "calculated__1",
+     "range": "Pivot!C4"
+    },
+    {
+     "op": "save_as",
+     "name": "calculated.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "order.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "PT"
+    },
+    {
+     "op": "drill_down",
+     "id": "order__1",
+     "range": "Pivot!E8"
+    },
+    {
+     "op": "save_as",
+     "name": "order.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  }
+ ]
+}

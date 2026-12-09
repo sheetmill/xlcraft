@@ -1,0 +1,480 @@
+# capture/pivot_drill.py job xlcraft-20261209-094622-pivot-drill (manifest_sha256 dfd3c3665053e42722a26d7e21d2d1a986bc328912f89c51e731003bed04c12e); Excel 16.0.20527.20196
+value	step	1	ok		{"sheet": "Sheet1", "table": {"name": "Table1", "range": "A1:D2", "style": "TableStyleMedium9"}, "used_range": "A1:D2"}
+value	sheets	Data	Next	Sheet1	Pivot
+value	active	Sheet1
+value	names	
+value	sheet	Sheet1	dimension	<dimension ref="A1:D2"/>
+value	sheet	Sheet1	sheetView	<sheetView tabSelected="1" workbookViewId="0">
+value	sheet	Sheet1	sheetFormatPr	<sheetFormatPr defaultRowHeight="15" x14ac:dyDescent="0.25"/>
+value	sheet	Sheet1	col	<col min="1" max="1" width="9.28515625" customWidth="1"/>
+value	sheet	Sheet1	col	<col min="2" max="2" width="10" customWidth="1"/>
+value	sheet	Sheet1	col	<col min="3" max="3" width="10.28515625" customWidth="1"/>
+value	sheet	Sheet1	table	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<table xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr xr3" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xmlns:xr3="http://schemas.microsoft.com/office/spreadsheetml/2016/revision3" id="1" xr:uid="{228A3A1B-F533-41F2-B0F4-DF33BF510E88}" name="Table1" displayName="Table1" ref="A1:D2" totalsRowShown="0"><autoFilter ref="A1:D2" xr:uid="{228A3A1B-F533-41F2-B0F4-DF33BF510E88}"/><tableColumns count="4"><tableColumn id="1" xr3:uid="{A8E9BB63-17C4-47F6-99FD-6924B1589CC9}" name="Region"/><tableColumn id="2" xr3:uid="{D9E2E9D4-FFF8-4D56-BB72-93FA878BD9E2}" name="Product"/><tableColumn id="3" xr3:uid="{5C091F10-B1C7-4CD4-B775-F7BCAFC7EBA1}" name="Amount"/><tableColumn id="4" xr3:uid="{3AFCCCC4-9A90-49DA-966B-172E8824905D}" name="Units"/></tableColumns><tableStyleInfo name="TableStyleMedium9" showFirstColumn="0" showLastColumn="0" showRowStripes="1" showColumnStripes="0"/></table>
+value	cell	Sheet1	1,1	'Region'	s	0:
+value	cell	Sheet1	2,1	'Product'	s	0:
+value	cell	Sheet1	3,1	'Amount'	s	0:
+value	cell	Sheet1	4,1	'Units'	s	0:
+value	cell	Sheet1	1,2	'East'	s	0:
+value	cell	Sheet1	2,2	'Apple'	s	0:
+value	cell	Sheet1	3,2	10.0	n	0:
+value	cell	Sheet1	4,2	1.0	n	0:
+row_total	step	1	ok		{"sheet": "Sheet1", "table": {"name": "Table1", "range": "A1:D4", "style": "TableStyleMedium9"}, "used_range": "A1:D4"}
+row_total	sheets	Data	Next	Sheet1	Pivot
+row_total	active	Sheet1
+row_total	names	
+row_total	sheet	Sheet1	dimension	<dimension ref="A1:D4"/>
+row_total	sheet	Sheet1	sheetView	<sheetView tabSelected="1" workbookViewId="0">
+row_total	sheet	Sheet1	sheetFormatPr	<sheetFormatPr defaultRowHeight="15" x14ac:dyDescent="0.25"/>
+row_total	sheet	Sheet1	col	<col min="1" max="1" width="9.28515625" customWidth="1"/>
+row_total	sheet	Sheet1	col	<col min="2" max="2" width="10" customWidth="1"/>
+row_total	sheet	Sheet1	col	<col min="3" max="3" width="10.28515625" customWidth="1"/>
+row_total	sheet	Sheet1	table	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<table xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr xr3" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xmlns:xr3="http://schemas.microsoft.com/office/spreadsheetml/2016/revision3" id="1" xr:uid="{56778AB7-D86C-44D2-85D9-171B1FCB291B}" name="Table1" displayName="Table1" ref="A1:D4" totalsRowShown="0"><autoFilter ref="A1:D4" xr:uid="{56778AB7-D86C-44D2-85D9-171B1FCB291B}"/><tableColumns count="4"><tableColumn id="1" xr3:uid="{2855DBF2-286C-4351-A11F-D847951FE801}" name="Region"/><tableColumn id="2" xr3:uid="{53605EDA-84AD-457E-A740-08D62F07B4B8}" name="Product"/><tableColumn id="3" xr3:uid="{9AA19E74-2AAC-4042-BC01-6CD0F425E853}" name="Amount"/><tableColumn id="4" xr3:uid="{FAB8BA87-BD7E-4C02-BFCB-D5B3BB9BE4CD}" name="Units"/></tableColumns><tableStyleInfo name="TableStyleMedium9" showFirstColumn="0" showLastColumn="0" showRowStripes="1" showColumnStripes="0"/></table>
+row_total	cell	Sheet1	1,1	'Region'	s	0:
+row_total	cell	Sheet1	2,1	'Product'	s	0:
+row_total	cell	Sheet1	3,1	'Amount'	s	0:
+row_total	cell	Sheet1	4,1	'Units'	s	0:
+row_total	cell	Sheet1	1,2	'East'	s	0:
+row_total	cell	Sheet1	2,2	'Apple'	s	0:
+row_total	cell	Sheet1	3,2	10.0	n	0:
+row_total	cell	Sheet1	4,2	1.0	n	0:
+row_total	cell	Sheet1	1,3	'East'	s	0:
+row_total	cell	Sheet1	2,3	'Banana'	s	0:
+row_total	cell	Sheet1	3,3	20.0	n	0:
+row_total	cell	Sheet1	4,3	2.0	n	0:
+row_total	cell	Sheet1	1,4	'East'	s	0:
+row_total	cell	Sheet1	2,4	'Cherry'	s	0:
+row_total	cell	Sheet1	3,4	70.0	n	0:
+row_total	cell	Sheet1	4,4	7.0	n	0:
+column_total	step	1	ok		{"sheet": "Sheet1", "table": {"name": "Table1", "range": "A1:D4", "style": "TableStyleMedium9"}, "used_range": "A1:D4"}
+column_total	sheets	Data	Next	Sheet1	Pivot
+column_total	active	Sheet1
+column_total	names	
+column_total	sheet	Sheet1	dimension	<dimension ref="A1:D4"/>
+column_total	sheet	Sheet1	sheetView	<sheetView tabSelected="1" workbookViewId="0">
+column_total	sheet	Sheet1	sheetFormatPr	<sheetFormatPr defaultRowHeight="15" x14ac:dyDescent="0.25"/>
+column_total	sheet	Sheet1	col	<col min="1" max="1" width="9.28515625" customWidth="1"/>
+column_total	sheet	Sheet1	col	<col min="2" max="2" width="10" customWidth="1"/>
+column_total	sheet	Sheet1	col	<col min="3" max="3" width="10.28515625" customWidth="1"/>
+column_total	sheet	Sheet1	table	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<table xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr xr3" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xmlns:xr3="http://schemas.microsoft.com/office/spreadsheetml/2016/revision3" id="1" xr:uid="{29DDD879-5A62-41D6-800E-2A54FFB26A8B}" name="Table1" displayName="Table1" ref="A1:D4" totalsRowShown="0"><autoFilter ref="A1:D4" xr:uid="{29DDD879-5A62-41D6-800E-2A54FFB26A8B}"/><tableColumns count="4"><tableColumn id="1" xr3:uid="{164576F6-A979-4DF6-A2A1-6DB22BFE8724}" name="Region"/><tableColumn id="2" xr3:uid="{A1E364F7-B3D0-4958-B904-357720EDA49F}" name="Product"/><tableColumn id="3" xr3:uid="{88739E85-D6AF-4489-A258-C40011AC5BD4}" name="Amount"/><tableColumn id="4" xr3:uid="{4B70F154-3D5E-41F7-B34D-4143DFB45B11}" name="Units"/></tableColumns><tableStyleInfo name="TableStyleMedium9" showFirstColumn="0" showLastColumn="0" showRowStripes="1" showColumnStripes="0"/></table>
+column_total	cell	Sheet1	1,1	'Region'	s	0:
+column_total	cell	Sheet1	2,1	'Product'	s	0:
+column_total	cell	Sheet1	3,1	'Amount'	s	0:
+column_total	cell	Sheet1	4,1	'Units'	s	0:
+column_total	cell	Sheet1	1,2	'East'	s	0:
+column_total	cell	Sheet1	2,2	'Banana'	s	0:
+column_total	cell	Sheet1	3,2	20.0	n	0:
+column_total	cell	Sheet1	4,2	2.0	n	0:
+column_total	cell	Sheet1	1,3	'North'	s	0:
+column_total	cell	Sheet1	2,3	'Banana'	s	0:
+column_total	cell	Sheet1	3,3	50.0	n	0:
+column_total	cell	Sheet1	4,3	5.0	n	0:
+column_total	cell	Sheet1	1,4	'West'	s	0:
+column_total	cell	Sheet1	2,4	'Banana'	s	0:
+column_total	cell	Sheet1	3,4	80.0	n	0:
+column_total	cell	Sheet1	4,4	8.0	n	0:
+grand_total	step	1	ok		{"sheet": "Sheet1", "table": {"name": "Table1", "range": "A1:D9", "style": "TableStyleMedium9"}, "used_range": "A1:D9"}
+grand_total	sheets	Data	Next	Sheet1	Pivot
+grand_total	active	Sheet1
+grand_total	names	
+grand_total	sheet	Sheet1	dimension	<dimension ref="A1:D9"/>
+grand_total	sheet	Sheet1	sheetView	<sheetView tabSelected="1" workbookViewId="0">
+grand_total	sheet	Sheet1	sheetFormatPr	<sheetFormatPr defaultRowHeight="15" x14ac:dyDescent="0.25"/>
+grand_total	sheet	Sheet1	col	<col min="1" max="1" width="9.28515625" customWidth="1"/>
+grand_total	sheet	Sheet1	col	<col min="2" max="2" width="10" customWidth="1"/>
+grand_total	sheet	Sheet1	col	<col min="3" max="3" width="10.28515625" customWidth="1"/>
+grand_total	sheet	Sheet1	table	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<table xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr xr3" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xmlns:xr3="http://schemas.microsoft.com/office/spreadsheetml/2016/revision3" id="1" xr:uid="{C0209BCB-9B1F-41D8-A1C2-37862C218BCB}" name="Table1" displayName="Table1" ref="A1:D9" totalsRowShown="0"><autoFilter ref="A1:D9" xr:uid="{C0209BCB-9B1F-41D8-A1C2-37862C218BCB}"/><tableColumns count="4"><tableColumn id="1" xr3:uid="{281093C0-59DA-4DAF-9E90-077ACD839D2B}" name="Region"/><tableColumn id="2" xr3:uid="{872BA32D-166A-48B9-8B1D-71A51752F14B}" name="Product"/><tableColumn id="3" xr3:uid="{017994A2-E383-421B-8611-E54441E0BC94}" name="Amount"/><tableColumn id="4" xr3:uid="{3A107212-13B3-48E7-9DC5-C8D35E308583}" name="Units"/></tableColumns><tableStyleInfo name="TableStyleMedium9" showFirstColumn="0" showLastColumn="0" showRowStripes="1" showColumnStripes="0"/></table>
+grand_total	cell	Sheet1	1,1	'Region'	s	0:
+grand_total	cell	Sheet1	2,1	'Product'	s	0:
+grand_total	cell	Sheet1	3,1	'Amount'	s	0:
+grand_total	cell	Sheet1	4,1	'Units'	s	0:
+grand_total	cell	Sheet1	1,2	'East'	s	0:
+grand_total	cell	Sheet1	2,2	'Apple'	s	0:
+grand_total	cell	Sheet1	3,2	10.0	n	0:
+grand_total	cell	Sheet1	4,2	1.0	n	0:
+grand_total	cell	Sheet1	1,3	'East'	s	0:
+grand_total	cell	Sheet1	2,3	'Banana'	s	0:
+grand_total	cell	Sheet1	3,3	20.0	n	0:
+grand_total	cell	Sheet1	4,3	2.0	n	0:
+grand_total	cell	Sheet1	1,4	'East'	s	0:
+grand_total	cell	Sheet1	2,4	'Cherry'	s	0:
+grand_total	cell	Sheet1	3,4	70.0	n	0:
+grand_total	cell	Sheet1	4,4	7.0	n	0:
+grand_total	cell	Sheet1	1,5	'North'	s	0:
+grand_total	cell	Sheet1	2,5	'Banana'	s	0:
+grand_total	cell	Sheet1	3,5	50.0	n	0:
+grand_total	cell	Sheet1	4,5	5.0	n	0:
+grand_total	cell	Sheet1	1,6	'North'	s	0:
+grand_total	cell	Sheet1	2,6	'Cherry'	s	0:
+grand_total	cell	Sheet1	3,6	60.0	n	0:
+grand_total	cell	Sheet1	4,6	6.0	n	0:
+grand_total	cell	Sheet1	1,7	'West'	s	0:
+grand_total	cell	Sheet1	2,7	'Apple'	s	0:
+grand_total	cell	Sheet1	3,7	30.0	n	0:
+grand_total	cell	Sheet1	4,7	3.0	n	0:
+grand_total	cell	Sheet1	1,8	'West'	s	0:
+grand_total	cell	Sheet1	2,8	'Banana'	s	0:
+grand_total	cell	Sheet1	3,8	80.0	n	0:
+grand_total	cell	Sheet1	4,8	8.0	n	0:
+grand_total	cell	Sheet1	1,9	'West'	s	0:
+grand_total	cell	Sheet1	2,9	'Cherry'	s	0:
+grand_total	cell	Sheet1	3,9	40.0	n	0:
+grand_total	cell	Sheet1	4,9	4.0	n	0:
+empty	step	1	ok		{"sheet": "Sheet1", "table": {"name": "Table1", "range": "A1:D2", "style": "TableStyleMedium9"}, "used_range": "A1:D1"}
+empty	sheets	Data	Next	Sheet1	Pivot
+empty	active	Sheet1
+empty	names	
+empty	sheet	Sheet1	dimension	<dimension ref="A1:D1"/>
+empty	sheet	Sheet1	sheetView	<sheetView tabSelected="1" workbookViewId="0">
+empty	sheet	Sheet1	sheetFormatPr	<sheetFormatPr defaultRowHeight="15" x14ac:dyDescent="0.25"/>
+empty	sheet	Sheet1	col	<col min="1" max="1" width="9.28515625" customWidth="1"/>
+empty	sheet	Sheet1	col	<col min="2" max="2" width="10" customWidth="1"/>
+empty	sheet	Sheet1	col	<col min="3" max="3" width="10.28515625" customWidth="1"/>
+empty	sheet	Sheet1	table	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<table xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr xr3" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xmlns:xr3="http://schemas.microsoft.com/office/spreadsheetml/2016/revision3" id="1" xr:uid="{3F178510-1D1D-429D-A247-539F835CAB5E}" name="Table1" displayName="Table1" ref="A1:D2" insertRow="1" totalsRowShown="0"><autoFilter ref="A1:D2" xr:uid="{3F178510-1D1D-429D-A247-539F835CAB5E}"/><tableColumns count="4"><tableColumn id="1" xr3:uid="{6BFC525A-8327-4F6A-AB20-6889FF66359B}" name="Region"/><tableColumn id="2" xr3:uid="{AA6BC461-2D81-470D-AD33-E5EAB1C9567F}" name="Product"/><tableColumn id="3" xr3:uid="{AB7AF228-3B13-4799-97D6-578998C33D9B}" name="Amount"/><tableColumn id="4" xr3:uid="{77801B69-8251-46F0-AD18-D38DD746309B}" name="Units"/></tableColumns><tableStyleInfo name="TableStyleMedium9" showFirstColumn="0" showLastColumn="0" showRowStripes="1" showColumnStripes="0"/></table>
+empty	cell	Sheet1	1,1	'Region'	s	0:
+empty	cell	Sheet1	2,1	'Product'	s	0:
+empty	cell	Sheet1	3,1	'Amount'	s	0:
+empty	cell	Sheet1	4,1	'Units'	s	0:
+twice	step	1	ok		{"sheet": "Sheet1", "table": {"name": "Table1", "range": "A1:D2", "style": "TableStyleMedium9"}, "used_range": "A1:D2"}
+twice	step	2	ok		{"sheet": "Sheet2", "table": {"name": "Table2", "range": "A1:D9", "style": "TableStyleMedium9"}, "used_range": "A1:D9"}
+twice	sheets	Data	Next	Sheet1	Sheet2	Pivot
+twice	active	Sheet2
+twice	names	
+twice	sheet	Sheet1	dimension	<dimension ref="A1:D2"/>
+twice	sheet	Sheet1	sheetView	<sheetView workbookViewId="0">
+twice	sheet	Sheet1	sheetFormatPr	<sheetFormatPr defaultRowHeight="15" x14ac:dyDescent="0.25"/>
+twice	sheet	Sheet1	col	<col min="1" max="1" width="9.28515625" customWidth="1"/>
+twice	sheet	Sheet1	col	<col min="2" max="2" width="10" customWidth="1"/>
+twice	sheet	Sheet1	col	<col min="3" max="3" width="10.28515625" customWidth="1"/>
+twice	sheet	Sheet1	table	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<table xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr xr3" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xmlns:xr3="http://schemas.microsoft.com/office/spreadsheetml/2016/revision3" id="1" xr:uid="{092A599D-2644-4757-81FE-C7C16149B970}" name="Table1" displayName="Table1" ref="A1:D2" totalsRowShown="0"><autoFilter ref="A1:D2" xr:uid="{092A599D-2644-4757-81FE-C7C16149B970}"/><tableColumns count="4"><tableColumn id="1" xr3:uid="{BFF278FA-9167-4A24-BAA7-136B32A7CEDA}" name="Region"/><tableColumn id="2" xr3:uid="{AE436EFE-0ECF-41DD-AF70-665DAD5FF143}" name="Product"/><tableColumn id="3" xr3:uid="{4368C5A8-44AC-4E46-A13B-60172871D7C3}" name="Amount"/><tableColumn id="4" xr3:uid="{828FC50B-9440-418E-B53F-1526AFE5578E}" name="Units"/></tableColumns><tableStyleInfo name="TableStyleMedium9" showFirstColumn="0" showLastColumn="0" showRowStripes="1" showColumnStripes="0"/></table>
+twice	sheet	Sheet2	dimension	<dimension ref="A1:D9"/>
+twice	sheet	Sheet2	sheetView	<sheetView tabSelected="1" workbookViewId="0">
+twice	sheet	Sheet2	sheetFormatPr	<sheetFormatPr defaultRowHeight="15" x14ac:dyDescent="0.25"/>
+twice	sheet	Sheet2	col	<col min="1" max="1" width="9.28515625" customWidth="1"/>
+twice	sheet	Sheet2	col	<col min="2" max="2" width="10" customWidth="1"/>
+twice	sheet	Sheet2	col	<col min="3" max="3" width="10.28515625" customWidth="1"/>
+twice	sheet	Sheet2	table	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<table xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr xr3" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xmlns:xr3="http://schemas.microsoft.com/office/spreadsheetml/2016/revision3" id="2" xr:uid="{1BE7395E-900D-4532-BB51-4D151412BD2C}" name="Table2" displayName="Table2" ref="A1:D9" totalsRowShown="0"><autoFilter ref="A1:D9" xr:uid="{1BE7395E-900D-4532-BB51-4D151412BD2C}"/><tableColumns count="4"><tableColumn id="1" xr3:uid="{9245AFC2-F200-42BF-B453-D93197F28A28}" name="Region"/><tableColumn id="2" xr3:uid="{F8A9F452-5EE1-44A9-8004-EFC505E90AAB}" name="Product"/><tableColumn id="3" xr3:uid="{05DAA8D9-F96B-4DD3-B0F6-4E20DBEB4514}" name="Amount"/><tableColumn id="4" xr3:uid="{CA45B0B0-1976-4628-B930-3E5C863DD14D}" name="Units"/></tableColumns><tableStyleInfo name="TableStyleMedium9" showFirstColumn="0" showLastColumn="0" showRowStripes="1" showColumnStripes="0"/></table>
+twice	cell	Sheet1	1,1	'Region'	s	0:
+twice	cell	Sheet1	2,1	'Product'	s	0:
+twice	cell	Sheet1	3,1	'Amount'	s	0:
+twice	cell	Sheet1	4,1	'Units'	s	0:
+twice	cell	Sheet1	1,2	'East'	s	0:
+twice	cell	Sheet1	2,2	'Apple'	s	0:
+twice	cell	Sheet1	3,2	10.0	n	0:
+twice	cell	Sheet1	4,2	1.0	n	0:
+twice	cell	Sheet2	1,1	'Region'	s	0:
+twice	cell	Sheet2	2,1	'Product'	s	0:
+twice	cell	Sheet2	3,1	'Amount'	s	0:
+twice	cell	Sheet2	4,1	'Units'	s	0:
+twice	cell	Sheet2	1,2	'East'	s	0:
+twice	cell	Sheet2	2,2	'Apple'	s	0:
+twice	cell	Sheet2	3,2	10.0	n	0:
+twice	cell	Sheet2	4,2	1.0	n	0:
+twice	cell	Sheet2	1,3	'East'	s	0:
+twice	cell	Sheet2	2,3	'Banana'	s	0:
+twice	cell	Sheet2	3,3	20.0	n	0:
+twice	cell	Sheet2	4,3	2.0	n	0:
+twice	cell	Sheet2	1,4	'East'	s	0:
+twice	cell	Sheet2	2,4	'Cherry'	s	0:
+twice	cell	Sheet2	3,4	70.0	n	0:
+twice	cell	Sheet2	4,4	7.0	n	0:
+twice	cell	Sheet2	1,5	'North'	s	0:
+twice	cell	Sheet2	2,5	'Banana'	s	0:
+twice	cell	Sheet2	3,5	50.0	n	0:
+twice	cell	Sheet2	4,5	5.0	n	0:
+twice	cell	Sheet2	1,6	'North'	s	0:
+twice	cell	Sheet2	2,6	'Cherry'	s	0:
+twice	cell	Sheet2	3,6	60.0	n	0:
+twice	cell	Sheet2	4,6	6.0	n	0:
+twice	cell	Sheet2	1,7	'West'	s	0:
+twice	cell	Sheet2	2,7	'Apple'	s	0:
+twice	cell	Sheet2	3,7	30.0	n	0:
+twice	cell	Sheet2	4,7	3.0	n	0:
+twice	cell	Sheet2	1,8	'West'	s	0:
+twice	cell	Sheet2	2,8	'Banana'	s	0:
+twice	cell	Sheet2	3,8	80.0	n	0:
+twice	cell	Sheet2	4,8	8.0	n	0:
+twice	cell	Sheet2	1,9	'West'	s	0:
+twice	cell	Sheet2	2,9	'Cherry'	s	0:
+twice	cell	Sheet2	3,9	40.0	n	0:
+twice	cell	Sheet2	4,9	4.0	n	0:
+formats	step	1	ok		{"sheet": "Sheet1", "table": {"name": "Table1", "range": "A1:D9", "style": "TableStyleMedium9"}, "used_range": "A1:D9"}
+formats	sheets	Data	Next	Sheet1	Pivot
+formats	active	Sheet1
+formats	names	
+formats	sheet	Sheet1	dimension	<dimension ref="A1:D9"/>
+formats	sheet	Sheet1	sheetView	<sheetView tabSelected="1" workbookViewId="0">
+formats	sheet	Sheet1	sheetFormatPr	<sheetFormatPr defaultRowHeight="15" x14ac:dyDescent="0.25"/>
+formats	sheet	Sheet1	col	<col min="1" max="1" width="9.28515625" customWidth="1"/>
+formats	sheet	Sheet1	col	<col min="2" max="2" width="10" customWidth="1"/>
+formats	sheet	Sheet1	col	<col min="3" max="3" width="10.28515625" customWidth="1"/>
+formats	sheet	Sheet1	table	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<table xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr xr3" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xmlns:xr3="http://schemas.microsoft.com/office/spreadsheetml/2016/revision3" id="1" xr:uid="{56088AC6-F1DF-4249-B157-0CF76C49030F}" name="Table1" displayName="Table1" ref="A1:D9" totalsRowShown="0"><autoFilter ref="A1:D9" xr:uid="{56088AC6-F1DF-4249-B157-0CF76C49030F}"/><tableColumns count="4"><tableColumn id="1" xr3:uid="{000ED906-C618-4F41-B4B6-2D18463231AA}" name="Region"/><tableColumn id="2" xr3:uid="{D1A55594-69BB-45C4-89DD-DD2B4A8AD350}" name="Product"/><tableColumn id="3" xr3:uid="{BB1C0DFA-5189-4341-A457-F2C1ACFBB83F}" name="Amount"/><tableColumn id="4" xr3:uid="{426C5955-B549-4FBB-B569-752AAD2A7577}" name="Units"/></tableColumns><tableStyleInfo name="TableStyleMedium9" showFirstColumn="0" showLastColumn="0" showRowStripes="1" showColumnStripes="0"/></table>
+formats	cell	Sheet1	1,1	'Region'	s	0:
+formats	cell	Sheet1	2,1	'Product'	s	0:
+formats	cell	Sheet1	3,1	'Amount'	s	0:
+formats	cell	Sheet1	4,1	'Units'	s	0:
+formats	cell	Sheet1	1,2	'East'	s	0:
+formats	cell	Sheet1	2,2	'Apple'	s	0:
+formats	cell	Sheet1	3,2	10.0	n	0:
+formats	cell	Sheet1	4,2	1.0	n	0:
+formats	cell	Sheet1	1,3	'East'	s	0:
+formats	cell	Sheet1	2,3	'Banana'	s	0:
+formats	cell	Sheet1	3,3	20.0	n	0:
+formats	cell	Sheet1	4,3	2.0	n	0:
+formats	cell	Sheet1	1,4	'East'	s	0:
+formats	cell	Sheet1	2,4	'Cherry'	s	0:
+formats	cell	Sheet1	3,4	70.0	n	0:
+formats	cell	Sheet1	4,4	7.0	n	0:
+formats	cell	Sheet1	1,5	'North'	s	0:
+formats	cell	Sheet1	2,5	'Banana'	s	0:
+formats	cell	Sheet1	3,5	50.0	n	0:
+formats	cell	Sheet1	4,5	5.0	n	0:
+formats	cell	Sheet1	1,6	'North'	s	0:
+formats	cell	Sheet1	2,6	'Cherry'	s	0:
+formats	cell	Sheet1	3,6	60.0	n	0:
+formats	cell	Sheet1	4,6	6.0	n	0:
+formats	cell	Sheet1	1,7	'West'	s	0:
+formats	cell	Sheet1	2,7	'Apple'	s	0:
+formats	cell	Sheet1	3,7	30.0	n	0:
+formats	cell	Sheet1	4,7	3.0	n	0:
+formats	cell	Sheet1	1,8	'West'	s	0:
+formats	cell	Sheet1	2,8	'Banana'	s	0:
+formats	cell	Sheet1	3,8	80.0	n	0:
+formats	cell	Sheet1	4,8	8.0	n	0:
+formats	cell	Sheet1	1,9	'West'	s	0:
+formats	cell	Sheet1	2,9	'Cherry'	s	0:
+formats	cell	Sheet1	3,9	40.0	n	0:
+formats	cell	Sheet1	4,9	4.0	n	0:
+stale	step	1	ok		{"sheet": "Sheet1", "table": {"name": "Table1", "range": "A1:D2", "style": "TableStyleMedium9"}, "used_range": "A1:D2"}
+stale	sheets	Data	Next	Sheet1	Pivot
+stale	active	Sheet1
+stale	names	
+stale	sheet	Sheet1	dimension	<dimension ref="A1:D2"/>
+stale	sheet	Sheet1	sheetView	<sheetView tabSelected="1" workbookViewId="0">
+stale	sheet	Sheet1	sheetFormatPr	<sheetFormatPr defaultRowHeight="15" x14ac:dyDescent="0.25"/>
+stale	sheet	Sheet1	col	<col min="1" max="1" width="9.28515625" customWidth="1"/>
+stale	sheet	Sheet1	col	<col min="2" max="2" width="10" customWidth="1"/>
+stale	sheet	Sheet1	col	<col min="3" max="3" width="10.28515625" customWidth="1"/>
+stale	sheet	Sheet1	table	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<table xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr xr3" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xmlns:xr3="http://schemas.microsoft.com/office/spreadsheetml/2016/revision3" id="1" xr:uid="{AE06CC55-C32B-4125-8BC9-B2EDF3066B6C}" name="Table1" displayName="Table1" ref="A1:D2" totalsRowShown="0"><autoFilter ref="A1:D2" xr:uid="{AE06CC55-C32B-4125-8BC9-B2EDF3066B6C}"/><tableColumns count="4"><tableColumn id="1" xr3:uid="{A2D11CDD-C8A7-4CF9-83BB-2C5EDA806C0C}" name="Region"/><tableColumn id="2" xr3:uid="{EEAF4247-5A34-4BD7-BA61-A7F7C3237D33}" name="Product"/><tableColumn id="3" xr3:uid="{913E5020-5EEE-40EB-B341-B76098CB0F48}" name="Amount"/><tableColumn id="4" xr3:uid="{DE83D8C6-4CFF-4901-91FF-2929952F6D2A}" name="Units"/></tableColumns><tableStyleInfo name="TableStyleMedium9" showFirstColumn="0" showLastColumn="0" showRowStripes="1" showColumnStripes="0"/></table>
+stale	cell	Sheet1	1,1	'Region'	s	0:
+stale	cell	Sheet1	2,1	'Product'	s	0:
+stale	cell	Sheet1	3,1	'Amount'	s	0:
+stale	cell	Sheet1	4,1	'Units'	s	0:
+stale	cell	Sheet1	1,2	'East'	s	0:
+stale	cell	Sheet1	2,2	'Apple'	s	0:
+stale	cell	Sheet1	3,2	10.0	n	0:
+stale	cell	Sheet1	4,2	1.0	n	0:
+disabled	step	1	refused	Unable to set the ShowDetail property of the Range class	null
+disabled	sheets	Data	Next	Pivot
+disabled	active	Pivot
+disabled	names	
+table_style	step	1	ok		{"sheet": "Sheet1", "table": {"name": "Table1", "range": "A1:D2", "style": "TableStyleLight9"}, "used_range": "A1:D2"}
+table_style	sheets	Data	Next	Sheet1	Pivot
+table_style	active	Sheet1
+table_style	names	
+table_style	sheet	Sheet1	dimension	<dimension ref="A1:D2"/>
+table_style	sheet	Sheet1	sheetView	<sheetView tabSelected="1" workbookViewId="0">
+table_style	sheet	Sheet1	sheetFormatPr	<sheetFormatPr defaultRowHeight="15" x14ac:dyDescent="0.25"/>
+table_style	sheet	Sheet1	col	<col min="1" max="1" width="9.28515625" customWidth="1"/>
+table_style	sheet	Sheet1	col	<col min="2" max="2" width="10" customWidth="1"/>
+table_style	sheet	Sheet1	col	<col min="3" max="3" width="10.28515625" customWidth="1"/>
+table_style	sheet	Sheet1	table	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<table xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr xr3" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xmlns:xr3="http://schemas.microsoft.com/office/spreadsheetml/2016/revision3" id="1" xr:uid="{593E6254-B8A1-490F-984B-07FE4C49AAA2}" name="Table1" displayName="Table1" ref="A1:D2" totalsRowShown="0"><autoFilter ref="A1:D2" xr:uid="{593E6254-B8A1-490F-984B-07FE4C49AAA2}"/><tableColumns count="4"><tableColumn id="1" xr3:uid="{10D1C04F-C650-4AB0-8479-D78A95DEDC79}" name="Region"/><tableColumn id="2" xr3:uid="{56DD4DA3-9CE8-49C1-B6AF-8A2089CA5C92}" name="Product"/><tableColumn id="3" xr3:uid="{EC6E3FFC-12F7-401E-ABBF-D3779775D6F0}" name="Amount"/><tableColumn id="4" xr3:uid="{F2BC64D8-73D7-487A-8CEE-888B05EED95F}" name="Units"/></tableColumns><tableStyleInfo name="TableStyleLight9" showFirstColumn="0" showLastColumn="0" showRowStripes="1" showColumnStripes="0"/></table>
+table_style	cell	Sheet1	1,1	'Region'	s	0:
+table_style	cell	Sheet1	2,1	'Product'	s	0:
+table_style	cell	Sheet1	3,1	'Amount'	s	0:
+table_style	cell	Sheet1	4,1	'Units'	s	0:
+table_style	cell	Sheet1	1,2	'East'	s	0:
+table_style	cell	Sheet1	2,2	'Apple'	s	0:
+table_style	cell	Sheet1	3,2	10.0	n	0:
+table_style	cell	Sheet1	4,2	1.0	n	0:
+named	step	1	ok		{"sheet": "Sheet2", "table": {"name": "Table1", "range": "A1:D2", "style": "TableStyleMedium9"}, "used_range": "A1:D2"}
+named	sheets	Data	Sheet3	Sheet1	Next	Sheet2	Pivot
+named	active	Sheet2
+named	names	
+named	sheet	Sheet2	dimension	<dimension ref="A1:D2"/>
+named	sheet	Sheet2	sheetView	<sheetView tabSelected="1" workbookViewId="0">
+named	sheet	Sheet2	sheetFormatPr	<sheetFormatPr defaultRowHeight="15" x14ac:dyDescent="0.25"/>
+named	sheet	Sheet2	col	<col min="1" max="1" width="9.28515625" customWidth="1"/>
+named	sheet	Sheet2	col	<col min="2" max="2" width="10" customWidth="1"/>
+named	sheet	Sheet2	col	<col min="3" max="3" width="10.28515625" customWidth="1"/>
+named	sheet	Sheet2	table	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<table xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr xr3" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xmlns:xr3="http://schemas.microsoft.com/office/spreadsheetml/2016/revision3" id="1" xr:uid="{F5954B57-80D1-46F4-BD84-635552BEF68F}" name="Table1" displayName="Table1" ref="A1:D2" totalsRowShown="0"><autoFilter ref="A1:D2" xr:uid="{F5954B57-80D1-46F4-BD84-635552BEF68F}"/><tableColumns count="4"><tableColumn id="1" xr3:uid="{7331D0B5-3180-44CE-8967-306EBC88BCCB}" name="Region"/><tableColumn id="2" xr3:uid="{73B0621A-E67B-4B2B-9F00-AF56C2A12500}" name="Product"/><tableColumn id="3" xr3:uid="{CEA684CC-9192-4EBC-A470-61D7D1EB85D3}" name="Amount"/><tableColumn id="4" xr3:uid="{DBD4E19D-2FC2-4EB4-9AF4-A92BECC49110}" name="Units"/></tableColumns><tableStyleInfo name="TableStyleMedium9" showFirstColumn="0" showLastColumn="0" showRowStripes="1" showColumnStripes="0"/></table>
+named	cell	Sheet2	1,1	'Region'	s	0:
+named	cell	Sheet2	2,1	'Product'	s	0:
+named	cell	Sheet2	3,1	'Amount'	s	0:
+named	cell	Sheet2	4,1	'Units'	s	0:
+named	cell	Sheet2	1,2	'East'	s	0:
+named	cell	Sheet2	2,2	'Apple'	s	0:
+named	cell	Sheet2	3,2	10.0	n	0:
+named	cell	Sheet2	4,2	1.0	n	0:
+month	step	1	ok		{"sheet": "Sheet1", "table": {"name": "Table1", "range": "A1:C2", "style": "TableStyleMedium9"}, "used_range": "A1:C2"}
+month	sheets	Data	Next	Sheet1	Pivot
+month	active	Sheet1
+month	names	
+month	sheet	Sheet1	dimension	<dimension ref="A1:C2"/>
+month	sheet	Sheet1	sheetView	<sheetView tabSelected="1" workbookViewId="0">
+month	sheet	Sheet1	sheetFormatPr	<sheetFormatPr defaultRowHeight="15" x14ac:dyDescent="0.25"/>
+month	sheet	Sheet1	col	<col min="3" max="3" width="10.28515625" customWidth="1"/>
+month	sheet	Sheet1	table	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<table xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr xr3" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xmlns:xr3="http://schemas.microsoft.com/office/spreadsheetml/2016/revision3" id="1" xr:uid="{9E1B9617-6470-4191-BC7D-629D637E31AE}" name="Table1" displayName="Table1" ref="A1:C2" totalsRowShown="0"><autoFilter ref="A1:C2" xr:uid="{9E1B9617-6470-4191-BC7D-629D637E31AE}"/><tableColumns count="3"><tableColumn id="1" xr3:uid="{251D7293-F6C6-4632-9041-2888155B4598}" name="Date" dataDxfId="0"/><tableColumn id="2" xr3:uid="{5E466B0A-0736-46D5-8CB5-46059C9C4780}" name="Num"/><tableColumn id="3" xr3:uid="{9D833F81-50B5-44C8-BE79-40D9B641C44F}" name="Amount"/></tableColumns><tableStyleInfo name="TableStyleMedium9" showFirstColumn="0" showLastColumn="0" showRowStripes="1" showColumnStripes="0"/></table>
+month	cell	Sheet1	1,1	'Date'	s	0:
+month	cell	Sheet1	2,1	'Num'	s	0:
+month	cell	Sheet1	3,1	'Amount'	s	0:
+month	cell	Sheet1	1,2	45296.0	n	14:
+month	cell	Sheet1	2,2	7.0	n	0:
+month	cell	Sheet1	3,2	20.0	n	0:
+quarter	step	1	ok		{"sheet": "Sheet1", "table": {"name": "Table1", "range": "A1:C4", "style": "TableStyleMedium9"}, "used_range": "A1:C4"}
+quarter	sheets	Data	Next	Sheet1	Pivot
+quarter	active	Sheet1
+quarter	names	
+quarter	sheet	Sheet1	dimension	<dimension ref="A1:C4"/>
+quarter	sheet	Sheet1	sheetView	<sheetView tabSelected="1" workbookViewId="0">
+quarter	sheet	Sheet1	sheetFormatPr	<sheetFormatPr defaultRowHeight="15" x14ac:dyDescent="0.25"/>
+quarter	sheet	Sheet1	col	<col min="1" max="1" width="9.7109375" bestFit="1" customWidth="1"/>
+quarter	sheet	Sheet1	col	<col min="2" max="2" width="9.28515625" bestFit="1" customWidth="1"/>
+quarter	sheet	Sheet1	col	<col min="3" max="3" width="10.42578125" bestFit="1" customWidth="1"/>
+quarter	sheet	Sheet1	table	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<table xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr xr3" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xmlns:xr3="http://schemas.microsoft.com/office/spreadsheetml/2016/revision3" id="1" xr:uid="{235968D1-149C-4812-9137-9B4D7DC2980B}" name="Table1" displayName="Table1" ref="A1:C4" totalsRowShown="0"><autoFilter ref="A1:C4" xr:uid="{235968D1-149C-4812-9137-9B4D7DC2980B}"/><tableColumns count="3"><tableColumn id="1" xr3:uid="{D3DBD7F4-C2C2-4125-B4E2-ACA31BE554A9}" name="Date" dataDxfId="0"/><tableColumn id="2" xr3:uid="{580D27DE-7000-42A3-A2CF-2D70728AFF80}" name="Num"/><tableColumn id="3" xr3:uid="{4781FE72-7382-47D7-81B2-CBE9E103B49A}" name="Amount"/></tableColumns><tableStyleInfo name="TableStyleMedium9" showFirstColumn="0" showLastColumn="0" showRowStripes="1" showColumnStripes="0"/></table>
+quarter	cell	Sheet1	1,1	'Date'	s	0:
+quarter	cell	Sheet1	2,1	'Num'	s	0:
+quarter	cell	Sheet1	3,1	'Amount'	s	0:
+quarter	cell	Sheet1	1,2	45296.0	n	14:
+quarter	cell	Sheet1	2,2	7.0	n	0:
+quarter	cell	Sheet1	3,2	20.0	n	0:
+quarter	cell	Sheet1	1,3	45351.0	n	14:
+quarter	cell	Sheet1	2,3	13.25	n	0:
+quarter	cell	Sheet1	3,3	30.0	n	0:
+quarter	cell	Sheet1	1,4	45382.0	n	14:
+quarter	cell	Sheet1	2,4	12.5	n	0:
+quarter	cell	Sheet1	3,4	60.0	n	0:
+page	step	1	ok		{"sheet": "Sheet1", "table": {"name": "Table1", "range": "A1:D4", "style": "TableStyleMedium9"}, "used_range": "A1:D4"}
+page	sheets	Data	Next	Sheet1	Pivot
+page	active	Sheet1
+page	names	
+page	sheet	Sheet1	dimension	<dimension ref="A1:D4"/>
+page	sheet	Sheet1	sheetView	<sheetView tabSelected="1" workbookViewId="0">
+page	sheet	Sheet1	sheetFormatPr	<sheetFormatPr defaultRowHeight="15" x14ac:dyDescent="0.25"/>
+page	sheet	Sheet1	col	<col min="1" max="1" width="9.28515625" customWidth="1"/>
+page	sheet	Sheet1	col	<col min="2" max="2" width="10" customWidth="1"/>
+page	sheet	Sheet1	col	<col min="3" max="3" width="10.42578125" customWidth="1"/>
+page	sheet	Sheet1	col	<col min="4" max="4" width="10.28515625" customWidth="1"/>
+page	sheet	Sheet1	table	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<table xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr xr3" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xmlns:xr3="http://schemas.microsoft.com/office/spreadsheetml/2016/revision3" id="1" xr:uid="{B79C392B-5C9D-42D1-85FD-01F29B558A67}" name="Table1" displayName="Table1" ref="A1:D4" totalsRowShown="0"><autoFilter ref="A1:D4" xr:uid="{B79C392B-5C9D-42D1-85FD-01F29B558A67}"/><tableColumns count="4"><tableColumn id="1" xr3:uid="{AE4281D4-533E-48AB-9918-31979BCF61B1}" name="Region"/><tableColumn id="2" xr3:uid="{C726F898-74B4-45E6-A738-2DC857174B0D}" name="Product"/><tableColumn id="3" xr3:uid="{A2F00F0D-9CD4-4D3A-8C79-47E146DAD8DD}" name="Channel"/><tableColumn id="4" xr3:uid="{D0B467EC-CFED-44E3-83C5-929943779CAD}" name="Amount"/></tableColumns><tableStyleInfo name="TableStyleMedium9" showFirstColumn="0" showLastColumn="0" showRowStripes="1" showColumnStripes="0"/></table>
+page	cell	Sheet1	1,1	'Region'	s	0:
+page	cell	Sheet1	2,1	'Product'	s	0:
+page	cell	Sheet1	3,1	'Channel'	s	0:
+page	cell	Sheet1	4,1	'Amount'	s	0:
+page	cell	Sheet1	1,2	'East'	s	0:
+page	cell	Sheet1	2,2	'Apple'	s	0:
+page	cell	Sheet1	3,2	'Web'	s	0:
+page	cell	Sheet1	4,2	10.0	n	0:
+page	cell	Sheet1	1,3	'East'	s	0:
+page	cell	Sheet1	2,3	'Banana'	s	0:
+page	cell	Sheet1	3,3	'Store'	s	0:
+page	cell	Sheet1	4,3	20.0	n	0:
+page	cell	Sheet1	1,4	'East'	s	0:
+page	cell	Sheet1	2,4	'Apple'	s	0:
+page	cell	Sheet1	3,4	'Store'	s	0:
+page	cell	Sheet1	4,4	5.0	n	0:
+calculated	step	1	ok		{"sheet": "Sheet1", "table": {"name": "Table1", "range": "A1:J5", "style": "TableStyleMedium9"}, "used_range": "A1:J5"}
+calculated	sheets	Data	Sheet1	Pivot
+calculated	active	Sheet1
+calculated	names	
+calculated	sheet	Sheet1	dimension	<dimension ref="A1:J5"/>
+calculated	sheet	Sheet1	sheetView	<sheetView tabSelected="1" workbookViewId="0">
+calculated	sheet	Sheet1	sheetFormatPr	<sheetFormatPr defaultRowHeight="15" x14ac:dyDescent="0.25"/>
+calculated	sheet	Sheet1	col	<col min="1" max="1" width="9.28515625" customWidth="1"/>
+calculated	sheet	Sheet1	col	<col min="6" max="6" width="11.85546875" customWidth="1"/>
+calculated	sheet	Sheet1	table	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<table xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr xr3" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xmlns:xr3="http://schemas.microsoft.com/office/spreadsheetml/2016/revision3" id="1" xr:uid="{F4BA95F1-599B-434D-9A36-624D4B1A5897}" name="Table1" displayName="Table1" ref="A1:J5" totalsRowShown="0"><autoFilter ref="A1:J5" xr:uid="{F4BA95F1-599B-434D-9A36-624D4B1A5897}"/><tableColumns count="10"><tableColumn id="1" xr3:uid="{B81A53A1-0D38-47FB-82F8-0116E7A04302}" name="Region"/><tableColumn id="2" xr3:uid="{6923173F-82E3-4B07-BD03-40CB784F3440}" name="Item"/><tableColumn id="3" xr3:uid="{FA069D70-E3BE-45EB-893E-132842E16472}" name="Price"/><tableColumn id="4" xr3:uid="{5371D10C-276D-471A-9ECD-E081D974C0F4}" name="Qty"/><tableColumn id="5" xr3:uid="{E2FC06B7-3921-4B68-B728-75F68FF33CD8}" name="Sales"/><tableColumn id="6" xr3:uid="{2E5FBDFB-22D7-430F-8D40-44BCE6621917}" name="Unit Price"/><tableColumn id="7" xr3:uid="{493D574F-00D0-4799-AC58-6FC540F75203}" name="QtyT"/><tableColumn id="8" xr3:uid="{8BB157C0-6FF0-4145-807E-F0AB55F28952}" name="QtyE"/><tableColumn id="9" xr3:uid="{5413D6E1-AAA3-498F-9C6D-DA01FFA42F2A}" name="Zero"/><tableColumn id="10" xr3:uid="{49F0A1FE-4A9C-4007-AE85-1BCD747B4053}" name="Flag"/></tableColumns><tableStyleInfo name="TableStyleMedium9" showFirstColumn="0" showLastColumn="0" showRowStripes="1" showColumnStripes="0"/></table>
+calculated	cell	Sheet1	1,1	'Region'	s	0:
+calculated	cell	Sheet1	2,1	'Item'	s	0:
+calculated	cell	Sheet1	3,1	'Price'	s	0:
+calculated	cell	Sheet1	4,1	'Qty'	s	0:
+calculated	cell	Sheet1	5,1	'Sales'	s	0:
+calculated	cell	Sheet1	6,1	'Unit Price'	s	0:
+calculated	cell	Sheet1	7,1	'QtyT'	s	0:
+calculated	cell	Sheet1	8,1	'QtyE'	s	0:
+calculated	cell	Sheet1	9,1	'Zero'	s	0:
+calculated	cell	Sheet1	10,1	'Flag'	s	0:
+calculated	cell	Sheet1	1,2	'East'	s	0:
+calculated	cell	Sheet1	2,2	'A'	s	0:
+calculated	cell	Sheet1	3,2	3.0	n	0:
+calculated	cell	Sheet1	4,2	4.0	n	0:
+calculated	cell	Sheet1	5,2	50.0	n	0:
+calculated	cell	Sheet1	6,2	2.5	n	0:
+calculated	cell	Sheet1	7,2	4.0	n	0:
+calculated	cell	Sheet1	8,2	4.0	n	0:
+calculated	cell	Sheet1	9,2	1.0	n	0:
+calculated	cell	Sheet1	10,2	True	b	0:
+calculated	cell	Sheet1	1,3	'East'	s	0:
+calculated	cell	Sheet1	2,3	'A'	s	0:
+calculated	cell	Sheet1	3,3	5.0	n	0:
+calculated	cell	Sheet1	4,3	12.0	n	0:
+calculated	cell	Sheet1	5,3	70.0	n	0:
+calculated	cell	Sheet1	6,3	1.5	n	0:
+calculated	cell	Sheet1	7,3	'x'	s	0:
+calculated	cell	Sheet1	8,3	12.0	n	0:
+calculated	cell	Sheet1	9,3	2.0	n	0:
+calculated	cell	Sheet1	10,3	False	b	0:
+calculated	cell	Sheet1	1,4	'East'	s	0:
+calculated	cell	Sheet1	2,4	'B'	s	0:
+calculated	cell	Sheet1	3,4	2.0	n	0:
+calculated	cell	Sheet1	4,4	7.0	n	0:
+calculated	cell	Sheet1	5,4	30.0	n	0:
+calculated	cell	Sheet1	6,4	4.0	n	0:
+calculated	cell	Sheet1	7,4	7.0	n	0:
+calculated	cell	Sheet1	8,4	7.0	n	0:
+calculated	cell	Sheet1	9,4	3.0	n	0:
+calculated	cell	Sheet1	10,4	True	b	0:
+calculated	cell	Sheet1	1,5	'East'	s	0:
+calculated	cell	Sheet1	2,5	'B'	s	0:
+calculated	cell	Sheet1	3,5	8.0	n	0:
+calculated	cell	Sheet1	4,5	1.0	n	0:
+calculated	cell	Sheet1	5,5	90.0	n	0:
+calculated	cell	Sheet1	6,5	3.0	n	0:
+calculated	cell	Sheet1	7,5	1.0	n	0:
+calculated	cell	Sheet1	8,5	1.0	n	0:
+calculated	cell	Sheet1	9,5	4.0	n	0:
+calculated	cell	Sheet1	10,5	False	b	0:
+order	step	1	ok		{"sheet": "Sheet1", "table": {"name": "Table1", "range": "A1:D9", "style": "TableStyleMedium9"}, "used_range": "A1:D9"}
+order	sheets	Data	Next	Sheet1	Pivot
+order	active	Sheet1
+order	names	
+order	sheet	Sheet1	dimension	<dimension ref="A1:D9"/>
+order	sheet	Sheet1	sheetView	<sheetView tabSelected="1" workbookViewId="0">
+order	sheet	Sheet1	sheetFormatPr	<sheetFormatPr defaultRowHeight="15" x14ac:dyDescent="0.25"/>
+order	sheet	Sheet1	col	<col min="1" max="1" width="9.28515625" customWidth="1"/>
+order	sheet	Sheet1	col	<col min="2" max="2" width="10" customWidth="1"/>
+order	sheet	Sheet1	col	<col min="3" max="3" width="10.28515625" customWidth="1"/>
+order	sheet	Sheet1	table	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<table xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr xr3" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xmlns:xr3="http://schemas.microsoft.com/office/spreadsheetml/2016/revision3" id="1" xr:uid="{460E707E-74D1-4399-BF82-A91C345BF890}" name="Table1" displayName="Table1" ref="A1:D9" totalsRowShown="0"><autoFilter ref="A1:D9" xr:uid="{460E707E-74D1-4399-BF82-A91C345BF890}"/><tableColumns count="4"><tableColumn id="1" xr3:uid="{1DDAB5DC-E186-45E3-B9D8-E8D18D5091C3}" name="Region"/><tableColumn id="2" xr3:uid="{6B0907B4-B5D7-46D5-ADB0-C0B5F68A59E9}" name="Product"/><tableColumn id="3" xr3:uid="{0AF615C3-2B8C-46F2-84F8-A3F284FBE615}" name="Amount"/><tableColumn id="4" xr3:uid="{CEF5C0CA-2CB4-4924-AE42-8A00CF5A48B4}" name="Units"/></tableColumns><tableStyleInfo name="TableStyleMedium9" showFirstColumn="0" showLastColumn="0" showRowStripes="1" showColumnStripes="0"/></table>
+order	cell	Sheet1	1,1	'Region'	s	0:
+order	cell	Sheet1	2,1	'Product'	s	0:
+order	cell	Sheet1	3,1	'Amount'	s	0:
+order	cell	Sheet1	4,1	'Units'	s	0:
+order	cell	Sheet1	1,2	'West'	s	0:
+order	cell	Sheet1	2,2	'Cherry'	s	0:
+order	cell	Sheet1	3,2	40.0	n	0:
+order	cell	Sheet1	4,2	4.0	n	0:
+order	cell	Sheet1	1,3	'West'	s	0:
+order	cell	Sheet1	2,3	'Banana'	s	0:
+order	cell	Sheet1	3,3	80.0	n	0:
+order	cell	Sheet1	4,3	8.0	n	0:
+order	cell	Sheet1	1,4	'West'	s	0:
+order	cell	Sheet1	2,4	'Apple'	s	0:
+order	cell	Sheet1	3,4	30.0	n	0:
+order	cell	Sheet1	4,4	3.0	n	0:
+order	cell	Sheet1	1,5	'North'	s	0:
+order	cell	Sheet1	2,5	'Cherry'	s	0:
+order	cell	Sheet1	3,5	60.0	n	0:
+order	cell	Sheet1	4,5	6.0	n	0:
+order	cell	Sheet1	1,6	'North'	s	0:
+order	cell	Sheet1	2,6	'Banana'	s	0:
+order	cell	Sheet1	3,6	50.0	n	0:
+order	cell	Sheet1	4,6	5.0	n	0:
+order	cell	Sheet1	1,7	'East'	s	0:
+order	cell	Sheet1	2,7	'Cherry'	s	0:
+order	cell	Sheet1	3,7	70.0	n	0:
+order	cell	Sheet1	4,7	7.0	n	0:
+order	cell	Sheet1	1,8	'East'	s	0:
+order	cell	Sheet1	2,8	'Banana'	s	0:
+order	cell	Sheet1	3,8	20.0	n	0:
+order	cell	Sheet1	4,8	2.0	n	0:
+order	cell	Sheet1	1,9	'East'	s	0:
+order	cell	Sheet1	2,9	'Apple'	s	0:
+order	cell	Sheet1	3,9	10.0	n	0:
+order	cell	Sheet1	4,9	1.0	n	0:
