@@ -13,10 +13,12 @@ fields written in file form (its ``case_file``). Its capture ``pivot_discrete``
 of its ``REFRESHES`` (17) opens one of Windows' grouped copies, changed in file form with the
 changed records written into ``Data`` (its ``refresh_file``), and refreshes it; four of its
 cases (``GROUPED``) were refreshed from Windows' grouped copies themselves (the templates
-``g_<case>``) after ``Next`` was copied over ``Data``. Both record every cell of sheet ``Pivot``
+``g_<case>``) after ``Next`` was copied over ``Data``. Its capture ``pivot_show_all``
+(``capture/pivot_show_all_probe.py``, 22 cases) refreshes tables with "Show items with no data"
+on and grouped fields sorted descending. Each records every cell of sheet ``Pivot``
 of the refreshed copy, among other rows.
 
-``build`` runs xlrecalc's own ``case_file`` and ``refresh_file`` for every case in xlrecalc's
+``build`` runs xlrecalc's own ``case_file`` or ``refresh_file`` for every case in xlrecalc's
 own environment (``uv run --locked`` in XLRECALC, an archive of xlrecalc's main), writes each
 workbook with its times fixed and without the document's names (``pivot_import``'s ``_steady``
 and ``_unnamed``) into ``tests/captures/xlrecalc/files/<suite>/<case>.xlsx``, copies the four
@@ -46,17 +48,18 @@ from pathlib import Path
 from capture.pivot_import import _steady, _unnamed
 
 TARGET = Path(__file__).resolve().parents[1] / "tests" / "captures" / "xlrecalc"
-SUITES = ("pivot_calc", "pivot_discrete")
+SUITES = ("pivot_calc", "pivot_discrete", "pivot_show_all")
 GROUPED = ("t_mid", "n_mid", "tc_cols", "t_rename")  # xlrecalc's pivot_discrete GROUPED
 _NS = {"m": "http://schemas.openxmlformats.org/spreadsheetml/2006/main"}
 _BUILD = """
 import sys
 from pathlib import Path
-from capture import pivot_calc_probe, pivot_discrete_probe
+from capture import pivot_calc_probe, pivot_discrete_probe, pivot_show_all_probe
 out = Path(sys.argv[1])
 for suite, cases, make in (
     ("pivot_calc", pivot_calc_probe.CASES, pivot_calc_probe.case_file),
     ("pivot_discrete", pivot_discrete_probe.REFRESHES, pivot_discrete_probe.refresh_file),
+    ("pivot_show_all", pivot_show_all_probe.CASES, pivot_show_all_probe.case_file),
 ):
     (out / suite).mkdir(parents=True, exist_ok=True)
     for case in cases:
