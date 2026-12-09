@@ -8,6 +8,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- `Sheet.show_details(cell)`, Show Details (`Range.ShowDetail`): a new sheet of the records behind
+  a pivot table's value or total cell, as Excel makes it (capture `pivot_drill`, both platforms):
+  named the first free `SheetN`, just before the table's sheet and made active; the cache's records
+  the cell's items name, under the report filters and without hidden items, every source column
+  (calculated fields left out), ordered by every axis field's items as the table shows them; a
+  table in the workbook's default style; dates as `m/d/yyyy`; columns widened to fit. Refused:
+  `pivot.drill_disabled` when the table's show details is off; `ValueError` for a cell that is no
+  value or total cell. Known deviations: the selection, `insertRow` and a date column's data
+  format, which xlio does not write yet, and Windows widths a pixel wider.
 - `Sheet.add_pivot_table(source, cell, *, rows, columns=(), values, pages=(), form="compact",
   name=None)`, as Insert > PivotTable makes one with its fields placed: its own cache, the
   default style, items in Excel's build order, values computed by `xlrecalc.pivot` (sum,

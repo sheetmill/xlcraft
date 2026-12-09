@@ -781,6 +781,18 @@ total row and its first two levels of outer row labels in bold (`PivotStyleLight
 
 What xlcraft writes differently from Excel, each with its evidence:
 
+- **Show Details' sheet lacks three marks xlio does not write yet** (`pivot_drill_mac.tsv`,
+  `windows/pivot_drill.tsv`): Excel selects the table's range on the new sheet
+  (`<selection sqref="A1:D2"/>`), writes `insertRow="1"` on a table whose one row is empty (case
+  `empty`), and gives a date column a data format of its own (`dataDxfId`, a format of `numFmtId`
+  19 with the platform's short date code; cases `month` and `quarter`). xlcraft's sheet has the
+  same cells, formats, table and widths without them: xlio's edit API has no selection setter, and
+  its table writer writes neither attribute.
+- **Show Details' column widths on Windows** (`windows/pivot_drill.tsv`): a widened column comes
+  out one pixel wider than Excel's (xlformat measures the header with its filter button a pixel
+  wider on Windows; the Mac's widths are Excel's exactly), and in case `quarter` Excel fitted every
+  column (`bestFit`), the Num column to 9.29 where its header and values fit the default width, a
+  rule not understood yet.
 - **A cell-color filter names its color twice.** Excel's own record for a cell-color filter
   holds the color as the fill's foreground with a white background (`windows/autofilter_match.tsv`,
   `o_cellcolor`); Excel reading such a record back reads the background, white, as No Fill

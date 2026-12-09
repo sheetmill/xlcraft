@@ -357,6 +357,11 @@ class CellView:
     """xlio's record of the format, in the file's spellings (for this package's measuring)."""
 
 
+def _inside(ref: str, row: int, column: int) -> bool:
+    r1, c1, r2, c2 = area(ref)
+    return r1 <= row <= r2 and c1 <= column <= c2
+
+
 # a pivot table's own formats or conditional formats (xlio's pivot format records)
 _PIVOT_FORMATS = re.compile(rb"<(?:\w+:)?(?:formats|conditionalFormats)\b")
 
@@ -3749,6 +3754,94 @@ class Sheet:
             sheet.set_columns(
                 c, c, xlio.edit.ColumnChange(width=width, best_fit=True, custom_width=True)
             )
+
+    def show_details(self, cell: str) -> str:
+        """Make a new sheet of the records behind a pivot table's value or total cell.
+
+        Route: Show Details (a double click on the cell), the object model's
+        ``Range.ShowDetail`` (capture ``pivot_drill``, both platforms). The sheet takes the
+        first ``SheetN`` no sheet has and goes just before the pivot table's sheet, which it
+        replaces as the active sheet. The records are the pivot cache's (as of the table's last
+        refresh, not the source's cells now): those the cell's row and column items name, under
+        the report filters' chosen items and without hidden items, every source column in the
+        cache's order (calculated fields left out), ordered by every row and then column field's
+        items as the table shows them. They become a table (the first ``TableN`` the workbook
+        does not hold, in its default table style); a cell with no records gives the headers
+        over one empty row. Each column keeps the cache's number format (a date without one
+        shows as ``m/d/yyyy``), and a column whose header (with its filter button) or values
+        are wider than it is widened to fit.
+
+        Returns:
+            The new sheet's name.
+
+        Raises:
+            ValueError: ``cell`` is not one of a pivot table's value or total cells.
+            RefusedError: ``pivot.drill_disabled``: the table's Enable show details is off
+                (``enableDrill="0"``); Excel refuses too.
+        """
+        row, column = cell_position(cell)
+        _, data = self._workbook._engine_snapshot()
+        with xlio.open(io.BytesIO(data)) as book:
+            tables = list(book.sheet(self._name).pivot_tables)
+            found = self._details(data, tables, cell, row, column)
+            custom = dict(book.styles.number_formats)
+        sheet = self._workbook.create_sheet(before=self._name)
+        width = len(found.names)
+        sheet.set_values("A1", [found.names, *found.rows] if found.rows else [found.names])
+        last = max(len(found.rows), 1) + 1
+        for c, code in enumerate(found.formats, start=1):
+            if code and found.rows:
+                column_name = address(1, c).rstrip("0123456789")
+                number_format: str | int = custom.get(code, code)  # a built-in one by its id
+                sheet.format(f"{column_name}2:{column_name}{last}", number_format=number_format)
+        sheet.add_table(f"A1:{address(last, width)}")
+        sheet._fit_details(width, last)
+        return sheet.name
+
+    def _details(
+        self, data: bytes, tables: list[xlio.PivotTable], cell: str, row: int, column: int
+    ) -> Any:
+        """The records behind ``cell`` (``_drill.details``), its table found and checked."""
+        from xlcraft import _drill
+
+        table = next((t for t in tables if _inside(t.location.ref, row, column)), None)
+        if table is None:
+            raise ValueError(f"{cell!r} is not in a pivot table on sheet {self._name!r}")
+        head = re.search(
+            rb"<(?:\w+:)?pivotTableDefinition\b[^>]*>", self._read_part(data, table.part)
+        )
+        if head is not None and re.search(rb'\senableDrill="(?:0|false)"', head[0]):
+            raise RefusedError(
+                "pivot.drill_disabled",
+                f"pivot table {table.name!r} has Enable show details turned off",
+                sheet=self._name, cells=(cell,),
+            )  # fmt: skip
+        return _drill.details(table, row, column, self._workbook.platform)
+
+    def _fit_details(self, width: int, last: int) -> None:
+        """Widen each column of a Show Details table to fit, never narrowing it.
+
+        Its header measured with its filter button, and its values (capture ``pivot_drill``).
+        """
+        layout = self._layout()
+        views = self.cells(f"A1:{address(last, width)}")
+        sheet = self._xlio()
+        for c in builtins_range(1, width + 1):
+            widest: float | None = None
+            for k, row in enumerate(views):
+                view = row[c - 1]
+                points = layout.fit_width(
+                    [(_autofit_text(view, self._workbook), view._raw, None)], drop_down=k == 0
+                )
+                if points is not None:
+                    widest = points if widest is None else max(widest, points)
+            if widest is None:
+                continue
+            fitted = min(layout.file_width_from_points(widest), layout.file_width(MAX_WIDTH))
+            if fitted <= layout.file_width(layout.column_dialog_width(c)):
+                continue
+            self._note_widths(c, c, fitted, layout)
+            sheet.set_columns(c, c, xlio.edit.ColumnChange(width=fitted, custom_width=True))
 
     def refresh_pivot(self, name: str) -> str:
         """Refresh the pivot table ``name`` from its source, as PivotTable Analyze > Refresh.
