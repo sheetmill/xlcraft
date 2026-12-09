@@ -1,8 +1,9 @@
-"""xlrecalc's pivot captures of calculated fields and groups by hand, copied for xlcraft's
-end-to-end checks: ``pivot_recalc_import``.
+"""xlrecalc's pivot captures of calculated fields, groups by hand and grand totals, copied for
+xlcraft's end-to-end checks: ``pivot_recalc_import``.
 
     git -C ../xlrecalc archive main | tar -x -C XLRECALC
     uv run python -m capture.pivot_recalc_import build XLRECALC   # tests/captures/xlrecalc/
+    uv run python -m capture.pivot_recalc_import grand-totals XLRECALC
 
 Nothing is driven here. xlrecalc's capture ``pivot_calc`` (``capture/pivot_calc_probe.py``)
 refreshes pivot tables with calculated fields (24 cases, Excel for Windows by a job, Excel for
@@ -23,6 +24,12 @@ grouped templates byte for byte into ``tests/captures/xlrecalc/files/pivot_discr
 platforms' recordings and the Windows jobs byte for byte. :func:`cells` is the record step's
 reading of sheet ``Pivot``'s cells (xlrecalc's ``capture/pivot_probe.py``, ``_value``), so a
 workbook xlcraft refreshes is read the way Excel's copies were.
+
+``grand-totals`` copies byte for byte xlrecalc's capture ``pivot_grand_totals``
+(``capture/pivot_grand_totals_probe.py``: the Grand Totals menu's choices and the PivotTable
+Options dialog's check boxes by key presses, ``RowGrand`` and ``ColumnGrand``; Windows, and the
+Mac's scripting dictionary): both recordings, the job, and the workbook every case opens
+(``pivot_calc_templates/rc.xlsx``).
 """
 
 from __future__ import annotations
@@ -81,6 +88,18 @@ def build(xlrecalc: Path) -> list[Path]:
     return made
 
 
+def grand_totals(xlrecalc: Path) -> list[Path]:
+    """Copy the capture ``pivot_grand_totals`` and its workbook."""
+    captures = xlrecalc / "tests" / "captures"
+    target = TARGET / "files" / "pivot_grand_totals"
+    target.mkdir(parents=True, exist_ok=True)
+    made = [Path(shutil.copyfile(captures / "pivot_calc_templates/rc.xlsx", target / "rc.xlsx"))]
+    suite = "pivot_grand_totals"
+    for name in (f"{suite}_mac.tsv", f"windows/{suite}.tsv", f"windows/{suite}.job.json"):
+        made.append(Path(shutil.copyfile(captures / name, TARGET / name)))
+    return made
+
+
 def _strings(z: zipfile.ZipFile) -> list[str]:
     if "xl/sharedStrings.xml" not in z.namelist():
         return []
@@ -132,10 +151,11 @@ def cells(data: bytes) -> list[str]:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("action", choices=["build"])
+    parser.add_argument("action", choices=["build", "grand-totals"])
     parser.add_argument("xlrecalc", help="an archive of xlrecalc's main")
     args = parser.parse_args()
-    for path in build(Path(args.xlrecalc)):
+    run = build if args.action == "build" else grand_totals
+    for path in run(Path(args.xlrecalc)):
         print(path)
 
 
