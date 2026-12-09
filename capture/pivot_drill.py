@@ -23,7 +23,10 @@ through xlcraft (:data:`CASES`, :func:`base`), sheet ``Pivot`` made the active o
   (``B9``) and a quarter (``B8``);
 - xlio's ``pivot_pages`` ``page`` (a report filter, every item shown): a region (``B4``);
 - xlrecalc's ``pivot_calc`` ``w_r`` (calculated fields), refreshed first: a calculated field's
-  value (``C4``).
+  value (``C4``);
+- ``basic`` with Region and Product sorted descending, refreshed first (``order``): the grand
+  total (``E8``), whose records' order tells the row items' order (West, North, East), the
+  items of every axis field sorted, and the cache's order apart.
 
 Windows: the job format's ``drill_down`` (``Range.ShowDetail = True``; runner 0.1.99), then an
 ``.xlsx`` copy saved. Mac: AppleScript's ``show detail`` of the range set true, then the copy
@@ -68,6 +71,7 @@ CASES: dict[str, tuple[str, str | None, tuple[str, ...], bool]] = {
     "quarter": ("dates", None, ("B8",), False),
     "page": ("page", None, ("B4",), False),
     "calculated": ("calc", None, ("C4",), True),
+    "order": ("basic", "descending", ("E8",), True),
 }
 
 
@@ -117,6 +121,16 @@ def base(path: Path, case: str) -> None:
             return body
 
         data = _parts(data, off)
+    elif change == "descending":
+
+        def down(part: str, body: bytes) -> bytes:
+            if re.fullmatch(r"xl/pivotTables/pivotTable\d+\.xml", part):
+                body, n = re.subn(rb'<pivotField axis="axis(Row|Col)"',
+                                  rb'\g<0> sortType="descending"', body)  # fmt: skip
+                assert n == 2
+            return body
+
+        data = _parts(data, down)
     elif change == "table_style":
 
         def style(part: str, body: bytes) -> bytes:
