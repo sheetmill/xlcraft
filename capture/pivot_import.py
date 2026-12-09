@@ -41,7 +41,9 @@ item shown) byte for byte: each case's workbook Excel for Windows built (``<case
 and refreshed (``<case>.after.xlsx``), both platforms' recordings and the Windows job. ``group``
 copies xlio's capture ``pivot_group`` the same way: each case's workbook Excel for Mac grouped
 (``<case>.grouped.xlsx``: dates by periods or days, numbers by a step, fixed bounds, three items
-grouped by hand), and the recordings of both platforms' refreshes. :func:`records` and
+grouped by hand), and the recordings of both platforms' refreshes; with them xlio's capture
+``pivot_autogroup`` (Windows: the grouping Excel gives a date field ticked in the field list,
+``auto.grouped.xlsx``, refreshed). :func:`records` and
 :func:`widths_records` are xlio's record steps (``capture/pivot_refresh.py`` and
 ``capture/pivot_widths.py``, ``records``), so a workbook xlcraft refreshes is read the way
 Excel's were.
@@ -246,6 +248,14 @@ def copied(xlio: Path, suite: str) -> list[Path]:
     return made
 
 
+def autogroup(xlio: Path) -> list[Path]:
+    """Copy xlio's capture ``pivot_autogroup`` (Windows): the recording and job of Excel
+    refreshing the grouping a ticked date field gets (its workbook is ``pivot_group``'s
+    ``auto.grouped.xlsx``)."""
+    names = ("windows/pivot_autogroup.tsv", "windows/pivot_autogroup.job.json")
+    return [Path(shutil.copyfile(xlio / "tests" / "captures" / n, TARGET / n)) for n in names]
+
+
 def _list(styles: str, name: str, tag: str) -> list[str]:
     m = re.search(rf"<{name}\b[^>]*?(?:/>|>(.*?)</{name}>)", styles, re.S)
     body = (m[1] or "") if m else ""
@@ -360,7 +370,7 @@ def main() -> None:
         "tabular-functions": lambda xlio: options(xlio, "pivot_tabular_functions"),
         "shapes": lambda xlio: options(xlio, "pivot_shapes"),
         "pages": lambda xlio: copied(xlio, "pivot_pages"),
-        "group": lambda xlio: copied(xlio, "pivot_group"),
+        "group": lambda xlio: copied(xlio, "pivot_group") + autogroup(xlio),
     }[args.action]
     for path in run(Path(args.xlio)):
         print(path)
