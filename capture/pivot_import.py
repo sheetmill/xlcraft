@@ -4,6 +4,7 @@
     git -C ../xlio archive main | tar -x -C XLIO
     uv run python -m capture.pivot_import tabular XLIO   # the tabular bases, built in XLIO
     uv run python -m capture.pivot_import options XLIO   # pivot_options' bases, built in XLIO
+    uv run python -m capture.pivot_import tabular-functions XLIO  # pivot_tabular_functions'
 
 Nothing is driven here. xlio's captures ``pivot_refresh`` and ``pivot_spill`` (Excel for Windows by
 a job, Excel for Mac by AppleScript) keep each case's workbook before the refresh, Excel's
@@ -28,7 +29,8 @@ function, items sorted by a data field's values, each a change to one of five ta
 built) the same way: each case's base as xlio's ``_base`` makes it, into
 ``tests/captures/xlio/files/pivot_options/<case>.xlsx``, and the recordings and Windows job;
 :func:`format_records` is that capture's second record step (``capture/pivot_formats.py``,
-``cells``). :func:`records` and
+``cells``). ``tabular-functions`` imports xlio's capture ``pivot_tabular_functions`` (subtotals by
+function in tabular form, over ``pivot_options``' tables) the same way. :func:`records` and
 :func:`widths_records` are xlio's record steps (``capture/pivot_refresh.py`` and
 ``capture/pivot_widths.py``, ``records``), so a workbook xlcraft refreshes is read the way
 Excel's were.
@@ -192,30 +194,30 @@ def _unnamed(data: bytes) -> bytes:
     return out.getvalue()
 
 
-_OPTIONS_BUILD = """
+_SUITE_BUILD = """
+import importlib
 import sys
 from pathlib import Path
-from capture import pivot_options
-folder = Path(sys.argv[1]) / "pivot_options"
+suite = importlib.import_module("capture." + sys.argv[2])
+folder = Path(sys.argv[1]) / sys.argv[2]
 folder.mkdir(parents=True, exist_ok=True)
-for case in pivot_options.CASES:
-    (folder / f"{case}.xlsx").write_bytes(pivot_options._base(case))
+for case in suite.CASES:
+    (folder / f"{case}.xlsx").write_bytes(suite._base(case))
 """
 
 
-def options(xlio: Path) -> list[Path]:
-    """Build pivot_options' bases in xlio's own tree and copy its recordings and job."""
+def options(xlio: Path, suite: str = "pivot_options") -> list[Path]:
+    """Build ``suite``'s bases in xlio's own tree and copy its recordings and job."""
     made = []
     with tempfile.TemporaryDirectory() as scratch:
-        subprocess.run(["uv", "run", "-q", "--locked", "python", "-c", _OPTIONS_BUILD, scratch],
-                       cwd=xlio, check=True)  # fmt: skip
-        target = TARGET / "files" / "pivot_options"
+        subprocess.run(["uv", "run", "-q", "--locked", "python", "-c", _SUITE_BUILD, scratch,
+                        suite], cwd=xlio, check=True)  # fmt: skip
+        target = TARGET / "files" / suite
         target.mkdir(parents=True, exist_ok=True)
-        for built in sorted((Path(scratch) / "pivot_options").glob("*.xlsx")):
+        for built in sorted((Path(scratch) / suite).glob("*.xlsx")):
             (target / built.name).write_bytes(_unnamed(_steady(built.read_bytes())))
             made.append(target / built.name)
-    for name in ("pivot_options.tsv", "windows/pivot_options.tsv",
-                 "windows/pivot_options.job.json"):  # fmt: skip
+    for name in (f"{suite}.tsv", f"windows/{suite}.tsv", f"windows/{suite}.job.json"):
         made.append(Path(shutil.copyfile(xlio / "tests" / "captures" / name, TARGET / name)))
     return made
 
@@ -321,10 +323,15 @@ def records(data: bytes) -> list[list[str]]:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("action", choices=["extract", "tabular", "options"])
+    parser.add_argument("action", choices=["extract", "tabular", "options", "tabular-functions"])
     parser.add_argument("xlio", help="an xlio checkout (tabular: an archive of its main)")
     args = parser.parse_args()
-    run = {"extract": extract, "tabular": tabular, "options": options}[args.action]
+    run = {
+        "extract": extract,
+        "tabular": tabular,
+        "options": options,
+        "tabular-functions": lambda xlio: options(xlio, "pivot_tabular_functions"),
+    }[args.action]
     for path in run(Path(args.xlio)):
         print(path)
 
