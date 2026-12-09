@@ -6,7 +6,7 @@ value	names
 value	sheet	Sheet1	dimension	<dimension ref="A1:D2"/>
 value	sheet	Sheet1	sheetView	<sheetView tabSelected="1" workbookViewId="0">
 value	sheet	Sheet1	sheetFormatPr	<sheetFormatPr baseColWidth="10" defaultRowHeight="15" x14ac:dyDescent="0.2"/>
-value	sheet	Sheet1	table	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<table xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr xr3" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xmlns:xr3="http://schemas.microsoft.com/office/spreadsheetml/2016/revision3" id="1" xr:uid="{5F1FC381-50A9-1D46-9638-4E51BED78C37}" name="Table1" displayName="Table1" ref="A1:D2" totalsRowShown="0"><autoFilter ref="A1:D2" xr:uid="{5F1FC381-50A9-1D46-9638-4E51BED78C37}"/><tableColumns count="4"><tableColumn id="1" xr3:uid="{29FEC0CA-54F0-EB48-A1E4-1117475F598B}" name="Region"/><tableColumn id="2" xr3:uid="{ADD7842B-36CC-D54B-A899-28B81041CC11}" name="Product"/><tableColumn id="3" xr3:uid="{2F2BCC2A-9571-3743-8A0E-432B7113C986}" name="Amount"/><tableColumn id="4" xr3:uid="{D550FAF9-DE81-C542-B080-E148890429E1}" name="Units"/></tableColumns><tableStyleInfo name="TableStyleMedium9" showFirstColumn="0" showLastColumn="0" showRowStripes="1" showColumnStripes="0"/></table>
+value	sheet	Sheet1	table	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<table xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr xr3" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xmlns:xr3="http://schemas.microsoft.com/office/spreadsheetml/2016/revision3" id="1" xr:uid="{2B7C1823-6ED1-5643-9291-4492F05C4D91}" name="Table1" displayName="Table1" ref="A1:D2" totalsRowShown="0"><autoFilter ref="A1:D2" xr:uid="{2B7C1823-6ED1-5643-9291-4492F05C4D91}"/><tableColumns count="4"><tableColumn id="1" xr3:uid="{3AF1550D-ACEA-054D-9485-CE8FD4136D0D}" name="Region"/><tableColumn id="2" xr3:uid="{9982A868-47F2-0243-9D9C-1781127C9750}" name="Product"/><tableColumn id="3" xr3:uid="{FF1B4C90-9897-0547-BA95-162DEDA428CD}" name="Amount"/><tableColumn id="4" xr3:uid="{2A27193F-D415-BC48-8924-879050915CE8}" name="Units"/></tableColumns><tableStyleInfo name="TableStyleMedium9" showFirstColumn="0" showLastColumn="0" showRowStripes="1" showColumnStripes="0"/></table>
 value	cell	Sheet1	1,1	'Region'	s	0:
 value	cell	Sheet1	2,1	'Product'	s	0:
 value	cell	Sheet1	3,1	'Amount'	s	0:
@@ -22,7 +22,7 @@ row_total	names
 row_total	sheet	Sheet1	dimension	<dimension ref="A1:D4"/>
 row_total	sheet	Sheet1	sheetView	<sheetView tabSelected="1" workbookViewId="0">
 row_total	sheet	Sheet1	sheetFormatPr	<sheetFormatPr baseColWidth="10" defaultRowHeight="15" x14ac:dyDescent="0.2"/>
-row_total	sheet	Sheet1	table	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<table xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr xr3" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xmlns:xr3="http://schemas.microsoft.com/office/spreadsheetml/2016/revision3" id="1" xr:uid="{346F844F-2542-4547-98E9-B34DC9020347}" name="Table1" displayName="Table1" ref="A1:D4" totalsRowShown="0"><autoFilter ref="A1:D4" xr:uid="{346F844F-2542-4547-98E9-B34DC9020347}"/><tableColumns count="4"><tableColumn id="1" xr3:uid="{A71227D2-921E-634D-97C1-2CFAA70ED141}" name="Region"/><tableColumn id="2" xr3:uid="{59EA6567-E8CD-D04A-AB1C-3EFF1404EE37}" name="Product"/><tableColumn id="3" xr3:uid="{B12DC991-74EC-F946-9B24-8E96B92575E7}" name="Amount"/><tableColumn id="4" xr3:uid="{B54283A4-8167-F24A-9284-29972D889981}" name="Units"/></tableColumns><tableStyleInfo name="TableStyleMedium9" showFirstColumn="0" showLastColumn="0" showRowStripes="1" showColumnStripes="0"/></table>
+row_total	sheet	Sheet1	table	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<table xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr xr3" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xmlns:xr3="http://schemas.microsoft.com/office/spreadsheetml/2016/revision3" id="1" xr:uid="{DE59606C-C96C-4941-82B6-CCE036366F94}" name="Table1" displayName="Table1" ref="A1:D4" totalsRowShown="0"><autoFilter ref="A1:D4" xr:uid="{DE59606C-C96C-4941-82B6-CCE036366F94}"/><tableColumns count="4"><tableColumn id="1" xr3:uid="{C8D51071-E362-7642-B90E-4B2DDBC03E9C}" name="Region"/><tableColumn id="2" xr3:uid="{F3E2910B-5B73-BC47-8A83-43B6E324D53A}" name="Product"/><tableColumn id="3" xr3:uid="{B755C144-DBA7-6642-84E4-5D5627597A30}" name="Amount"/><tableColumn id="4" xr3:uid="{4496E5E0-0DEC-5544-966B-438F22760BF8}" name="Units"/></tableColumns><tableStyleInfo name="TableStyleMedium9" showFirstColumn="0" showLastColumn="0" showRowStripes="1" showColumnStripes="0"/></table>
 row_total	cell	Sheet1	1,1	'Region'	s	0:
 row_total	cell	Sheet1	2,1	'Product'	s	0:
 row_total	cell	Sheet1	3,1	'Amount'	s	0:
@@ -46,7 +46,7 @@ column_total	names
 column_total	sheet	Sheet1	dimension	<dimension ref="A1:D4"/>
 column_total	sheet	Sheet1	sheetView	<sheetView tabSelected="1" workbookViewId="0">
 column_total	sheet	Sheet1	sheetFormatPr	<sheetFormatPr baseColWidth="10" defaultRowHeight="15" x14ac:dyDescent="0.2"/>
-column_total	sheet	Sheet1	table	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<table xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr xr3" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xmlns:xr3="http://schemas.microsoft.com/office/spreadsheetml/2016/revision3" id="1" xr:uid="{751F092F-E069-174C-B8F3-E40A335E82AF}" name="Table1" displayName="Table1" ref="A1:D4" totalsRowShown="0"><autoFilter ref="A1:D4" xr:uid="{751F092F-E069-174C-B8F3-E40A335E82AF}"/><tableColumns count="4"><tableColumn id="1" xr3:uid="{5FA25E23-127B-0C4B-AA17-1AE0C375EB24}" name="Region"/><tableColumn id="2" xr3:uid="{41E69AC0-F975-4642-B5DB-D3C7235CCF7B}" name="Product"/><tableColumn id="3" xr3:uid="{7619EE7D-E161-A445-9717-8CBF18882D04}" name="Amount"/><tableColumn id="4" xr3:uid="{49DB5E21-77EB-A047-8BA3-11EA22267F05}" name="Units"/></tableColumns><tableStyleInfo name="TableStyleMedium9" showFirstColumn="0" showLastColumn="0" showRowStripes="1" showColumnStripes="0"/></table>
+column_total	sheet	Sheet1	table	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<table xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr xr3" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xmlns:xr3="http://schemas.microsoft.com/office/spreadsheetml/2016/revision3" id="1" xr:uid="{1D01F990-5215-D04B-BA92-A5C00E8449DD}" name="Table1" displayName="Table1" ref="A1:D4" totalsRowShown="0"><autoFilter ref="A1:D4" xr:uid="{1D01F990-5215-D04B-BA92-A5C00E8449DD}"/><tableColumns count="4"><tableColumn id="1" xr3:uid="{AFDCF960-7801-B042-A371-EABDE48C0138}" name="Region"/><tableColumn id="2" xr3:uid="{31D7DA22-6061-5446-A810-5D4E470E22C4}" name="Product"/><tableColumn id="3" xr3:uid="{FBA1D276-6399-BD4B-906D-47E31C00801D}" name="Amount"/><tableColumn id="4" xr3:uid="{03190439-475F-434D-8ABE-7D5D4805ED16}" name="Units"/></tableColumns><tableStyleInfo name="TableStyleMedium9" showFirstColumn="0" showLastColumn="0" showRowStripes="1" showColumnStripes="0"/></table>
 column_total	cell	Sheet1	1,1	'Region'	s	0:
 column_total	cell	Sheet1	2,1	'Product'	s	0:
 column_total	cell	Sheet1	3,1	'Amount'	s	0:
@@ -70,7 +70,7 @@ grand_total	names
 grand_total	sheet	Sheet1	dimension	<dimension ref="A1:D9"/>
 grand_total	sheet	Sheet1	sheetView	<sheetView tabSelected="1" workbookViewId="0">
 grand_total	sheet	Sheet1	sheetFormatPr	<sheetFormatPr baseColWidth="10" defaultRowHeight="15" x14ac:dyDescent="0.2"/>
-grand_total	sheet	Sheet1	table	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<table xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr xr3" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xmlns:xr3="http://schemas.microsoft.com/office/spreadsheetml/2016/revision3" id="1" xr:uid="{4D621C5D-8402-984A-BC5D-D1D548DF9995}" name="Table1" displayName="Table1" ref="A1:D9" totalsRowShown="0"><autoFilter ref="A1:D9" xr:uid="{4D621C5D-8402-984A-BC5D-D1D548DF9995}"/><tableColumns count="4"><tableColumn id="1" xr3:uid="{AA9D46B2-6AFB-B742-85C6-7C27311504C9}" name="Region"/><tableColumn id="2" xr3:uid="{0A06AFD0-B0F3-AD4D-AC1A-BCF6D3B63967}" name="Product"/><tableColumn id="3" xr3:uid="{A5A4CF28-6420-CB4E-A494-BD8584DC1AAA}" name="Amount"/><tableColumn id="4" xr3:uid="{B3B1C2CD-5176-F640-97C2-9A7D1CA8BB0D}" name="Units"/></tableColumns><tableStyleInfo name="TableStyleMedium9" showFirstColumn="0" showLastColumn="0" showRowStripes="1" showColumnStripes="0"/></table>
+grand_total	sheet	Sheet1	table	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<table xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr xr3" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xmlns:xr3="http://schemas.microsoft.com/office/spreadsheetml/2016/revision3" id="1" xr:uid="{F2BF87E0-56DA-C145-80EB-DB8A9054BD10}" name="Table1" displayName="Table1" ref="A1:D9" totalsRowShown="0"><autoFilter ref="A1:D9" xr:uid="{F2BF87E0-56DA-C145-80EB-DB8A9054BD10}"/><tableColumns count="4"><tableColumn id="1" xr3:uid="{3B4B778C-91A0-4943-B30B-5F141928F941}" name="Region"/><tableColumn id="2" xr3:uid="{4E606821-A7B8-4145-96CF-8B51D54DE973}" name="Product"/><tableColumn id="3" xr3:uid="{2841AF16-1EE8-9140-8A13-A427B39645AE}" name="Amount"/><tableColumn id="4" xr3:uid="{D51C850E-1719-EE46-BF4D-921BAF68339A}" name="Units"/></tableColumns><tableStyleInfo name="TableStyleMedium9" showFirstColumn="0" showLastColumn="0" showRowStripes="1" showColumnStripes="0"/></table>
 grand_total	cell	Sheet1	1,1	'Region'	s	0:
 grand_total	cell	Sheet1	2,1	'Product'	s	0:
 grand_total	cell	Sheet1	3,1	'Amount'	s	0:
@@ -114,7 +114,7 @@ empty	names
 empty	sheet	Sheet1	dimension	<dimension ref="A1:D1"/>
 empty	sheet	Sheet1	sheetView	<sheetView tabSelected="1" workbookViewId="0">
 empty	sheet	Sheet1	sheetFormatPr	<sheetFormatPr baseColWidth="10" defaultRowHeight="15" x14ac:dyDescent="0.2"/>
-empty	sheet	Sheet1	table	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<table xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr xr3" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xmlns:xr3="http://schemas.microsoft.com/office/spreadsheetml/2016/revision3" id="1" xr:uid="{29E9B872-7CF1-F14C-AF0A-38F5F52844D2}" name="Table1" displayName="Table1" ref="A1:D2" insertRow="1" totalsRowShown="0"><autoFilter ref="A1:D2" xr:uid="{29E9B872-7CF1-F14C-AF0A-38F5F52844D2}"/><tableColumns count="4"><tableColumn id="1" xr3:uid="{08F73E8C-6E12-4D49-94E2-E3531A22D7B8}" name="Region"/><tableColumn id="2" xr3:uid="{DC7F1CB0-9AB9-0A45-8895-C3A4AE15F88B}" name="Product"/><tableColumn id="3" xr3:uid="{351E568F-8DE7-8A47-A9E5-968136C7EBD3}" name="Amount"/><tableColumn id="4" xr3:uid="{4B7E8E65-511F-6446-BE7F-BFFF0659261B}" name="Units"/></tableColumns><tableStyleInfo name="TableStyleMedium9" showFirstColumn="0" showLastColumn="0" showRowStripes="1" showColumnStripes="0"/></table>
+empty	sheet	Sheet1	table	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<table xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr xr3" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xmlns:xr3="http://schemas.microsoft.com/office/spreadsheetml/2016/revision3" id="1" xr:uid="{5F7079E8-0AD6-7845-8396-0E7BB5A7DEE0}" name="Table1" displayName="Table1" ref="A1:D2" insertRow="1" totalsRowShown="0"><autoFilter ref="A1:D2" xr:uid="{5F7079E8-0AD6-7845-8396-0E7BB5A7DEE0}"/><tableColumns count="4"><tableColumn id="1" xr3:uid="{A0D9BF15-B5F2-BB48-9777-49782A2EE510}" name="Region"/><tableColumn id="2" xr3:uid="{C7F08A7B-B7D4-2542-A3FD-D99454E376D4}" name="Product"/><tableColumn id="3" xr3:uid="{BF376A44-5861-C140-8A69-16E483E045F0}" name="Amount"/><tableColumn id="4" xr3:uid="{637B0B4A-4E9E-9546-B0AE-CB97ECD1C165}" name="Units"/></tableColumns><tableStyleInfo name="TableStyleMedium9" showFirstColumn="0" showLastColumn="0" showRowStripes="1" showColumnStripes="0"/></table>
 empty	cell	Sheet1	1,1	'Region'	s	0:
 empty	cell	Sheet1	2,1	'Product'	s	0:
 empty	cell	Sheet1	3,1	'Amount'	s	0:
@@ -127,11 +127,11 @@ twice	names
 twice	sheet	Sheet1	dimension	<dimension ref="A1:D2"/>
 twice	sheet	Sheet1	sheetView	<sheetView workbookViewId="0">
 twice	sheet	Sheet1	sheetFormatPr	<sheetFormatPr baseColWidth="10" defaultRowHeight="15" x14ac:dyDescent="0.2"/>
-twice	sheet	Sheet1	table	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<table xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr xr3" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xmlns:xr3="http://schemas.microsoft.com/office/spreadsheetml/2016/revision3" id="1" xr:uid="{4156489E-42ED-F642-9088-2047E39EB70C}" name="Table1" displayName="Table1" ref="A1:D2" totalsRowShown="0"><autoFilter ref="A1:D2" xr:uid="{4156489E-42ED-F642-9088-2047E39EB70C}"/><tableColumns count="4"><tableColumn id="1" xr3:uid="{894BF18F-3341-884A-8EA1-A4E53C4A94D2}" name="Region"/><tableColumn id="2" xr3:uid="{AB959B89-7DDC-D04F-A07D-1F9804391E07}" name="Product"/><tableColumn id="3" xr3:uid="{00AE106A-87CF-F045-AEE8-B39C346DA8A8}" name="Amount"/><tableColumn id="4" xr3:uid="{9C0E47EB-0596-9343-96D2-FBD77AD2812F}" name="Units"/></tableColumns><tableStyleInfo name="TableStyleMedium9" showFirstColumn="0" showLastColumn="0" showRowStripes="1" showColumnStripes="0"/></table>
+twice	sheet	Sheet1	table	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<table xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr xr3" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xmlns:xr3="http://schemas.microsoft.com/office/spreadsheetml/2016/revision3" id="1" xr:uid="{9DA39999-1CCF-114F-BDB7-CEF5315279C7}" name="Table1" displayName="Table1" ref="A1:D2" totalsRowShown="0"><autoFilter ref="A1:D2" xr:uid="{9DA39999-1CCF-114F-BDB7-CEF5315279C7}"/><tableColumns count="4"><tableColumn id="1" xr3:uid="{2F74DB74-6259-E54E-9B9F-A590BA6B363F}" name="Region"/><tableColumn id="2" xr3:uid="{0EBF7EDF-24EA-CC48-9BDE-80DA8C483393}" name="Product"/><tableColumn id="3" xr3:uid="{F5EFE50D-3F94-F241-97A5-F0A0E9753F8A}" name="Amount"/><tableColumn id="4" xr3:uid="{E35781CA-6103-F448-9278-C5360F9E7230}" name="Units"/></tableColumns><tableStyleInfo name="TableStyleMedium9" showFirstColumn="0" showLastColumn="0" showRowStripes="1" showColumnStripes="0"/></table>
 twice	sheet	Sheet2	dimension	<dimension ref="A1:D9"/>
 twice	sheet	Sheet2	sheetView	<sheetView tabSelected="1" workbookViewId="0">
 twice	sheet	Sheet2	sheetFormatPr	<sheetFormatPr baseColWidth="10" defaultRowHeight="15" x14ac:dyDescent="0.2"/>
-twice	sheet	Sheet2	table	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<table xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr xr3" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xmlns:xr3="http://schemas.microsoft.com/office/spreadsheetml/2016/revision3" id="2" xr:uid="{75940BD0-6673-5548-8753-405D164390E1}" name="Table2" displayName="Table2" ref="A1:D9" totalsRowShown="0"><autoFilter ref="A1:D9" xr:uid="{75940BD0-6673-5548-8753-405D164390E1}"/><tableColumns count="4"><tableColumn id="1" xr3:uid="{4062D116-29F6-764A-B4B5-46ABEC91C5EA}" name="Region"/><tableColumn id="2" xr3:uid="{8268F79E-5ACD-0740-8E01-2AB8B6C41980}" name="Product"/><tableColumn id="3" xr3:uid="{248DE4D6-A085-7046-8EC9-70577AA7BA96}" name="Amount"/><tableColumn id="4" xr3:uid="{813C8689-FFDA-5740-B636-DB20F0905E50}" name="Units"/></tableColumns><tableStyleInfo name="TableStyleMedium9" showFirstColumn="0" showLastColumn="0" showRowStripes="1" showColumnStripes="0"/></table>
+twice	sheet	Sheet2	table	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<table xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr xr3" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xmlns:xr3="http://schemas.microsoft.com/office/spreadsheetml/2016/revision3" id="2" xr:uid="{ED85381A-A9AB-1547-B683-CE7CCDB5EFEC}" name="Table2" displayName="Table2" ref="A1:D9" totalsRowShown="0"><autoFilter ref="A1:D9" xr:uid="{ED85381A-A9AB-1547-B683-CE7CCDB5EFEC}"/><tableColumns count="4"><tableColumn id="1" xr3:uid="{16DA1DAB-DD8E-AD4A-BD6A-63CDC9CC1EC8}" name="Region"/><tableColumn id="2" xr3:uid="{772BEF5F-4790-3041-9673-E2C41DC8D830}" name="Product"/><tableColumn id="3" xr3:uid="{308F8B03-5513-634F-95BF-C48587E01E8C}" name="Amount"/><tableColumn id="4" xr3:uid="{FF87CE17-0492-DE43-9D8F-0466F62F65F3}" name="Units"/></tableColumns><tableStyleInfo name="TableStyleMedium9" showFirstColumn="0" showLastColumn="0" showRowStripes="1" showColumnStripes="0"/></table>
 twice	cell	Sheet1	1,1	'Region'	s	0:
 twice	cell	Sheet1	2,1	'Product'	s	0:
 twice	cell	Sheet1	3,1	'Amount'	s	0:
@@ -183,7 +183,7 @@ formats	names
 formats	sheet	Sheet1	dimension	<dimension ref="A1:D9"/>
 formats	sheet	Sheet1	sheetView	<sheetView tabSelected="1" workbookViewId="0">
 formats	sheet	Sheet1	sheetFormatPr	<sheetFormatPr baseColWidth="10" defaultRowHeight="15" x14ac:dyDescent="0.2"/>
-formats	sheet	Sheet1	table	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<table xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr xr3" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xmlns:xr3="http://schemas.microsoft.com/office/spreadsheetml/2016/revision3" id="1" xr:uid="{60ABF43E-0557-9045-A9C9-F07B28F2688C}" name="Table1" displayName="Table1" ref="A1:D9" totalsRowShown="0"><autoFilter ref="A1:D9" xr:uid="{60ABF43E-0557-9045-A9C9-F07B28F2688C}"/><tableColumns count="4"><tableColumn id="1" xr3:uid="{3A3EADD7-B209-0F49-926E-F3E672D85AD5}" name="Region"/><tableColumn id="2" xr3:uid="{2B9876D8-0E9F-A04C-A7B2-961CDDE14814}" name="Product"/><tableColumn id="3" xr3:uid="{B72A301E-2F9D-6342-8170-BD1630DC3796}" name="Amount"/><tableColumn id="4" xr3:uid="{BA48B17D-3ACE-B545-BD74-CCDF5FD54DF7}" name="Units"/></tableColumns><tableStyleInfo name="TableStyleMedium9" showFirstColumn="0" showLastColumn="0" showRowStripes="1" showColumnStripes="0"/></table>
+formats	sheet	Sheet1	table	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<table xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr xr3" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xmlns:xr3="http://schemas.microsoft.com/office/spreadsheetml/2016/revision3" id="1" xr:uid="{CF86272B-00A9-8A4F-B2A8-2E5770AD4E25}" name="Table1" displayName="Table1" ref="A1:D9" totalsRowShown="0"><autoFilter ref="A1:D9" xr:uid="{CF86272B-00A9-8A4F-B2A8-2E5770AD4E25}"/><tableColumns count="4"><tableColumn id="1" xr3:uid="{E41DFD48-74E3-1E4B-8F7A-90A9760F2D7B}" name="Region"/><tableColumn id="2" xr3:uid="{D76D14D4-1BDA-7340-966A-32E630AD04EB}" name="Product"/><tableColumn id="3" xr3:uid="{84AB9C03-3954-5645-8FB1-F90811AEAD52}" name="Amount"/><tableColumn id="4" xr3:uid="{E4B8F463-B96E-C24C-A498-CA31DC5052F1}" name="Units"/></tableColumns><tableStyleInfo name="TableStyleMedium9" showFirstColumn="0" showLastColumn="0" showRowStripes="1" showColumnStripes="0"/></table>
 formats	cell	Sheet1	1,1	'Region'	s	0:
 formats	cell	Sheet1	2,1	'Product'	s	0:
 formats	cell	Sheet1	3,1	'Amount'	s	0:
@@ -227,7 +227,7 @@ stale	names
 stale	sheet	Sheet1	dimension	<dimension ref="A1:D2"/>
 stale	sheet	Sheet1	sheetView	<sheetView tabSelected="1" workbookViewId="0">
 stale	sheet	Sheet1	sheetFormatPr	<sheetFormatPr baseColWidth="10" defaultRowHeight="15" x14ac:dyDescent="0.2"/>
-stale	sheet	Sheet1	table	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<table xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr xr3" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xmlns:xr3="http://schemas.microsoft.com/office/spreadsheetml/2016/revision3" id="1" xr:uid="{1B12B7B1-2059-AA42-A05F-C2C16AAA362C}" name="Table1" displayName="Table1" ref="A1:D2" totalsRowShown="0"><autoFilter ref="A1:D2" xr:uid="{1B12B7B1-2059-AA42-A05F-C2C16AAA362C}"/><tableColumns count="4"><tableColumn id="1" xr3:uid="{E7C1C5FE-0BC6-5C4A-ACC2-A0B4C9B0FACB}" name="Region"/><tableColumn id="2" xr3:uid="{2145BE9F-97AF-3247-B481-A11B94EDA9BD}" name="Product"/><tableColumn id="3" xr3:uid="{BAC04007-1B0C-3C4C-9433-E9F04AD5A408}" name="Amount"/><tableColumn id="4" xr3:uid="{9F7867AE-1B55-C14F-A41F-308D0953B51B}" name="Units"/></tableColumns><tableStyleInfo name="TableStyleMedium9" showFirstColumn="0" showLastColumn="0" showRowStripes="1" showColumnStripes="0"/></table>
+stale	sheet	Sheet1	table	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<table xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr xr3" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xmlns:xr3="http://schemas.microsoft.com/office/spreadsheetml/2016/revision3" id="1" xr:uid="{3FE0D5FC-2634-7B4C-B2DE-6AF2864F1271}" name="Table1" displayName="Table1" ref="A1:D2" totalsRowShown="0"><autoFilter ref="A1:D2" xr:uid="{3FE0D5FC-2634-7B4C-B2DE-6AF2864F1271}"/><tableColumns count="4"><tableColumn id="1" xr3:uid="{C4FAD63A-1718-7944-A3C5-15649B27B16A}" name="Region"/><tableColumn id="2" xr3:uid="{81F3E5F1-A901-D24B-B353-A4D675F6F95A}" name="Product"/><tableColumn id="3" xr3:uid="{CB0E45F8-9B34-414A-8672-8CC275162C44}" name="Amount"/><tableColumn id="4" xr3:uid="{900AF450-88F4-314A-9C39-030482B69ED3}" name="Units"/></tableColumns><tableStyleInfo name="TableStyleMedium9" showFirstColumn="0" showLastColumn="0" showRowStripes="1" showColumnStripes="0"/></table>
 stale	cell	Sheet1	1,1	'Region'	s	0:
 stale	cell	Sheet1	2,1	'Product'	s	0:
 stale	cell	Sheet1	3,1	'Amount'	s	0:
@@ -247,7 +247,7 @@ table_style	names
 table_style	sheet	Sheet1	dimension	<dimension ref="A1:D2"/>
 table_style	sheet	Sheet1	sheetView	<sheetView tabSelected="1" workbookViewId="0">
 table_style	sheet	Sheet1	sheetFormatPr	<sheetFormatPr baseColWidth="10" defaultRowHeight="15" x14ac:dyDescent="0.2"/>
-table_style	sheet	Sheet1	table	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<table xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr xr3" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xmlns:xr3="http://schemas.microsoft.com/office/spreadsheetml/2016/revision3" id="1" xr:uid="{63B69AFD-A22B-884F-95C0-739B4F8D694D}" name="Table1" displayName="Table1" ref="A1:D2" totalsRowShown="0"><autoFilter ref="A1:D2" xr:uid="{63B69AFD-A22B-884F-95C0-739B4F8D694D}"/><tableColumns count="4"><tableColumn id="1" xr3:uid="{ED1C8FA0-4ED1-7543-BA8A-AF24401B530D}" name="Region"/><tableColumn id="2" xr3:uid="{145C025A-DA0F-AC4E-81B6-7C45EA53EFAC}" name="Product"/><tableColumn id="3" xr3:uid="{C2B8C9F8-B64E-0541-BD4A-0BAC3615925D}" name="Amount"/><tableColumn id="4" xr3:uid="{309F574D-6E63-8545-A742-BF6A7E25D45B}" name="Units"/></tableColumns><tableStyleInfo name="TableStyleLight9" showFirstColumn="0" showLastColumn="0" showRowStripes="1" showColumnStripes="0"/></table>
+table_style	sheet	Sheet1	table	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<table xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr xr3" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xmlns:xr3="http://schemas.microsoft.com/office/spreadsheetml/2016/revision3" id="1" xr:uid="{BF3442BA-D701-154A-8816-156F457E44CF}" name="Table1" displayName="Table1" ref="A1:D2" totalsRowShown="0"><autoFilter ref="A1:D2" xr:uid="{BF3442BA-D701-154A-8816-156F457E44CF}"/><tableColumns count="4"><tableColumn id="1" xr3:uid="{76C3BD35-6BE8-0046-8609-34FBE427428D}" name="Region"/><tableColumn id="2" xr3:uid="{6114837F-437A-A347-8370-86D00F76A791}" name="Product"/><tableColumn id="3" xr3:uid="{D65C9564-378E-8A4B-A1E7-28C76E0CC2D5}" name="Amount"/><tableColumn id="4" xr3:uid="{F7349CB0-85E6-EC40-8BD8-5BC936723DD7}" name="Units"/></tableColumns><tableStyleInfo name="TableStyleLight9" showFirstColumn="0" showLastColumn="0" showRowStripes="1" showColumnStripes="0"/></table>
 table_style	cell	Sheet1	1,1	'Region'	s	0:
 table_style	cell	Sheet1	2,1	'Product'	s	0:
 table_style	cell	Sheet1	3,1	'Amount'	s	0:
@@ -263,7 +263,7 @@ named	names
 named	sheet	Sheet2	dimension	<dimension ref="A1:D2"/>
 named	sheet	Sheet2	sheetView	<sheetView tabSelected="1" workbookViewId="0">
 named	sheet	Sheet2	sheetFormatPr	<sheetFormatPr baseColWidth="10" defaultRowHeight="15" x14ac:dyDescent="0.2"/>
-named	sheet	Sheet2	table	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<table xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr xr3" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xmlns:xr3="http://schemas.microsoft.com/office/spreadsheetml/2016/revision3" id="1" xr:uid="{1B5293AD-C2F5-964F-A488-7E84F95F0C81}" name="Table1" displayName="Table1" ref="A1:D2" totalsRowShown="0"><autoFilter ref="A1:D2" xr:uid="{1B5293AD-C2F5-964F-A488-7E84F95F0C81}"/><tableColumns count="4"><tableColumn id="1" xr3:uid="{808C2874-97D2-934E-A868-A2C2C78DB975}" name="Region"/><tableColumn id="2" xr3:uid="{AF6074B9-2F7F-ED4D-99AA-72A902B5BA43}" name="Product"/><tableColumn id="3" xr3:uid="{E775AD0F-F828-FE46-A7CA-10C75736818C}" name="Amount"/><tableColumn id="4" xr3:uid="{76F23783-A774-D745-A8AB-4665E2E8BF21}" name="Units"/></tableColumns><tableStyleInfo name="TableStyleMedium9" showFirstColumn="0" showLastColumn="0" showRowStripes="1" showColumnStripes="0"/></table>
+named	sheet	Sheet2	table	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<table xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr xr3" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xmlns:xr3="http://schemas.microsoft.com/office/spreadsheetml/2016/revision3" id="1" xr:uid="{2D451C2D-1B13-C140-B58F-98401AD159BE}" name="Table1" displayName="Table1" ref="A1:D2" totalsRowShown="0"><autoFilter ref="A1:D2" xr:uid="{2D451C2D-1B13-C140-B58F-98401AD159BE}"/><tableColumns count="4"><tableColumn id="1" xr3:uid="{D43CF8BB-3031-C54C-B039-1DB3A8044589}" name="Region"/><tableColumn id="2" xr3:uid="{F2C6C91B-44A1-B044-8634-3322D09250FB}" name="Product"/><tableColumn id="3" xr3:uid="{74AE2C28-0954-EB44-AB5B-D7511FB72079}" name="Amount"/><tableColumn id="4" xr3:uid="{55DC6968-1D68-614A-BB2A-0863F6F32878}" name="Units"/></tableColumns><tableStyleInfo name="TableStyleMedium9" showFirstColumn="0" showLastColumn="0" showRowStripes="1" showColumnStripes="0"/></table>
 named	cell	Sheet2	1,1	'Region'	s	0:
 named	cell	Sheet2	2,1	'Product'	s	0:
 named	cell	Sheet2	3,1	'Amount'	s	0:
@@ -279,7 +279,7 @@ month	names
 month	sheet	Sheet1	dimension	<dimension ref="A1:C2"/>
 month	sheet	Sheet1	sheetView	<sheetView tabSelected="1" workbookViewId="0">
 month	sheet	Sheet1	sheetFormatPr	<sheetFormatPr baseColWidth="10" defaultRowHeight="15" x14ac:dyDescent="0.2"/>
-month	sheet	Sheet1	table	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<table xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr xr3" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xmlns:xr3="http://schemas.microsoft.com/office/spreadsheetml/2016/revision3" id="1" xr:uid="{EFA7BEDA-E1B2-6D4F-8165-6595C7DC8EFC}" name="Table1" displayName="Table1" ref="A1:C2" totalsRowShown="0"><autoFilter ref="A1:C2" xr:uid="{EFA7BEDA-E1B2-6D4F-8165-6595C7DC8EFC}"/><tableColumns count="3"><tableColumn id="1" xr3:uid="{1DD2A3F1-118E-9246-B283-26BE5DEDC364}" name="Date" dataDxfId="0"/><tableColumn id="2" xr3:uid="{0EA844BB-D4B6-8E4B-B998-330BEEC1FAD0}" name="Num"/><tableColumn id="3" xr3:uid="{C0005247-3DF1-D04B-97D0-9AEBA336B0A0}" name="Amount"/></tableColumns><tableStyleInfo name="TableStyleMedium9" showFirstColumn="0" showLastColumn="0" showRowStripes="1" showColumnStripes="0"/></table>
+month	sheet	Sheet1	table	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<table xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr xr3" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xmlns:xr3="http://schemas.microsoft.com/office/spreadsheetml/2016/revision3" id="1" xr:uid="{C4BC63D1-5AE9-6B49-A115-75305E1DC63A}" name="Table1" displayName="Table1" ref="A1:C2" totalsRowShown="0"><autoFilter ref="A1:C2" xr:uid="{C4BC63D1-5AE9-6B49-A115-75305E1DC63A}"/><tableColumns count="3"><tableColumn id="1" xr3:uid="{7713284C-0554-144A-9E57-A54603501DC5}" name="Date" dataDxfId="0"/><tableColumn id="2" xr3:uid="{35A72D6C-6665-8A4D-80E3-38B6412771CA}" name="Num"/><tableColumn id="3" xr3:uid="{06D67F2C-D3A6-9F45-AB4C-FDD79D408658}" name="Amount"/></tableColumns><tableStyleInfo name="TableStyleMedium9" showFirstColumn="0" showLastColumn="0" showRowStripes="1" showColumnStripes="0"/></table>
 month	cell	Sheet1	1,1	'Date'	s	0:
 month	cell	Sheet1	2,1	'Num'	s	0:
 month	cell	Sheet1	3,1	'Amount'	s	0:
@@ -293,7 +293,7 @@ quarter	names
 quarter	sheet	Sheet1	dimension	<dimension ref="A1:C4"/>
 quarter	sheet	Sheet1	sheetView	<sheetView tabSelected="1" workbookViewId="0">
 quarter	sheet	Sheet1	sheetFormatPr	<sheetFormatPr baseColWidth="10" defaultRowHeight="15" x14ac:dyDescent="0.2"/>
-quarter	sheet	Sheet1	table	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<table xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr xr3" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xmlns:xr3="http://schemas.microsoft.com/office/spreadsheetml/2016/revision3" id="1" xr:uid="{4E879F3C-397F-A74C-A5DD-E63BB0D1D7E0}" name="Table1" displayName="Table1" ref="A1:C4" totalsRowShown="0"><autoFilter ref="A1:C4" xr:uid="{4E879F3C-397F-A74C-A5DD-E63BB0D1D7E0}"/><tableColumns count="3"><tableColumn id="1" xr3:uid="{5C16AF0A-165A-914D-8352-76C5FB732347}" name="Date" dataDxfId="0"/><tableColumn id="2" xr3:uid="{A94FED2C-8D43-D449-AC75-38D141437E23}" name="Num"/><tableColumn id="3" xr3:uid="{3DFE8BED-069D-A241-B828-4624B12F7B81}" name="Amount"/></tableColumns><tableStyleInfo name="TableStyleMedium9" showFirstColumn="0" showLastColumn="0" showRowStripes="1" showColumnStripes="0"/></table>
+quarter	sheet	Sheet1	table	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<table xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr xr3" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xmlns:xr3="http://schemas.microsoft.com/office/spreadsheetml/2016/revision3" id="1" xr:uid="{6D0C4D81-9509-DB49-AF3E-B07E25CEE8CC}" name="Table1" displayName="Table1" ref="A1:C4" totalsRowShown="0"><autoFilter ref="A1:C4" xr:uid="{6D0C4D81-9509-DB49-AF3E-B07E25CEE8CC}"/><tableColumns count="3"><tableColumn id="1" xr3:uid="{6B09032C-A272-F344-A9B8-F1B376754AA0}" name="Date" dataDxfId="0"/><tableColumn id="2" xr3:uid="{9E7711DD-2BC2-2B4A-A8BA-67132143381B}" name="Num"/><tableColumn id="3" xr3:uid="{95913F59-DCD2-814F-859E-3482153CC2A9}" name="Amount"/></tableColumns><tableStyleInfo name="TableStyleMedium9" showFirstColumn="0" showLastColumn="0" showRowStripes="1" showColumnStripes="0"/></table>
 quarter	cell	Sheet1	1,1	'Date'	s	0:
 quarter	cell	Sheet1	2,1	'Num'	s	0:
 quarter	cell	Sheet1	3,1	'Amount'	s	0:
@@ -313,7 +313,7 @@ page	names
 page	sheet	Sheet1	dimension	<dimension ref="A1:D4"/>
 page	sheet	Sheet1	sheetView	<sheetView tabSelected="1" workbookViewId="0">
 page	sheet	Sheet1	sheetFormatPr	<sheetFormatPr baseColWidth="10" defaultRowHeight="15" x14ac:dyDescent="0.2"/>
-page	sheet	Sheet1	table	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<table xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr xr3" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xmlns:xr3="http://schemas.microsoft.com/office/spreadsheetml/2016/revision3" id="1" xr:uid="{A341D38A-244B-6A4C-9E0F-A5D256AC0837}" name="Table1" displayName="Table1" ref="A1:D4" totalsRowShown="0"><autoFilter ref="A1:D4" xr:uid="{A341D38A-244B-6A4C-9E0F-A5D256AC0837}"/><tableColumns count="4"><tableColumn id="1" xr3:uid="{9360F524-DCCD-8749-A5C7-183ABA03C6D9}" name="Region"/><tableColumn id="2" xr3:uid="{790A487B-94A5-6F40-914E-85227090A4D3}" name="Product"/><tableColumn id="3" xr3:uid="{F949EFCD-1AD9-F746-9A28-805DA56674C2}" name="Channel"/><tableColumn id="4" xr3:uid="{57CD895B-69A0-6A4D-AAB2-E3BD4067F3DD}" name="Amount"/></tableColumns><tableStyleInfo name="TableStyleMedium9" showFirstColumn="0" showLastColumn="0" showRowStripes="1" showColumnStripes="0"/></table>
+page	sheet	Sheet1	table	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<table xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr xr3" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xmlns:xr3="http://schemas.microsoft.com/office/spreadsheetml/2016/revision3" id="1" xr:uid="{77E19F61-54A0-CD4C-9B5C-9A9FEBDADCD7}" name="Table1" displayName="Table1" ref="A1:D4" totalsRowShown="0"><autoFilter ref="A1:D4" xr:uid="{77E19F61-54A0-CD4C-9B5C-9A9FEBDADCD7}"/><tableColumns count="4"><tableColumn id="1" xr3:uid="{53DCDE56-991F-7C46-A46B-15C4BBB86205}" name="Region"/><tableColumn id="2" xr3:uid="{283C4FC2-0B11-0C42-8308-AD044FC6DAB8}" name="Product"/><tableColumn id="3" xr3:uid="{9EA4E421-02B8-1745-9711-242E2D1B4E44}" name="Channel"/><tableColumn id="4" xr3:uid="{401E77DC-4C0B-7745-A0A4-82B7998307EB}" name="Amount"/></tableColumns><tableStyleInfo name="TableStyleMedium9" showFirstColumn="0" showLastColumn="0" showRowStripes="1" showColumnStripes="0"/></table>
 page	cell	Sheet1	1,1	'Region'	s	0:
 page	cell	Sheet1	2,1	'Product'	s	0:
 page	cell	Sheet1	3,1	'Channel'	s	0:
@@ -338,7 +338,7 @@ calculated	sheet	Sheet1	dimension	<dimension ref="A1:J5"/>
 calculated	sheet	Sheet1	sheetView	<sheetView tabSelected="1" workbookViewId="0">
 calculated	sheet	Sheet1	sheetFormatPr	<sheetFormatPr baseColWidth="10" defaultRowHeight="15" x14ac:dyDescent="0.2"/>
 calculated	sheet	Sheet1	col	<col min="6" max="6" width="11.1640625" customWidth="1"/>
-calculated	sheet	Sheet1	table	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<table xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr xr3" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xmlns:xr3="http://schemas.microsoft.com/office/spreadsheetml/2016/revision3" id="1" xr:uid="{A1CB1E52-80D5-1B48-82F5-17678FDD23F3}" name="Table1" displayName="Table1" ref="A1:J5" totalsRowShown="0"><autoFilter ref="A1:J5" xr:uid="{A1CB1E52-80D5-1B48-82F5-17678FDD23F3}"/><tableColumns count="10"><tableColumn id="1" xr3:uid="{9749CE64-6DD7-254E-831B-09AF8BDCB701}" name="Region"/><tableColumn id="2" xr3:uid="{8AFAE107-BB1A-4340-BD47-677B36C104FD}" name="Item"/><tableColumn id="3" xr3:uid="{615328E8-8235-104E-82A2-C0FA074E825F}" name="Price"/><tableColumn id="4" xr3:uid="{9DEEEE86-2A88-3542-8B66-7B4A31ACB7E9}" name="Qty"/><tableColumn id="5" xr3:uid="{93954F67-8A88-DE43-9404-392433CF3948}" name="Sales"/><tableColumn id="6" xr3:uid="{47F7C3E5-6C95-274C-B534-D3DD1415B8B0}" name="Unit Price"/><tableColumn id="7" xr3:uid="{C0F94189-3EC7-9342-9289-79F1475238E3}" name="QtyT"/><tableColumn id="8" xr3:uid="{A1732627-5EC8-1C40-8A2E-3A73585CE2DC}" name="QtyE"/><tableColumn id="9" xr3:uid="{5488FA75-1A86-AD47-AE18-05BE8B1733A2}" name="Zero"/><tableColumn id="10" xr3:uid="{FACAA1A8-E726-C440-8565-8434D72B2E2B}" name="Flag"/></tableColumns><tableStyleInfo name="TableStyleMedium9" showFirstColumn="0" showLastColumn="0" showRowStripes="1" showColumnStripes="0"/></table>
+calculated	sheet	Sheet1	table	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<table xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr xr3" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xmlns:xr3="http://schemas.microsoft.com/office/spreadsheetml/2016/revision3" id="1" xr:uid="{B1AA9640-CB95-4448-BF71-067EEA8B0BE4}" name="Table1" displayName="Table1" ref="A1:J5" totalsRowShown="0"><autoFilter ref="A1:J5" xr:uid="{B1AA9640-CB95-4448-BF71-067EEA8B0BE4}"/><tableColumns count="10"><tableColumn id="1" xr3:uid="{A70CF13B-F88E-2540-9B6D-039B876F9973}" name="Region"/><tableColumn id="2" xr3:uid="{9893C9DC-FF93-024D-8205-C0047F91B60D}" name="Item"/><tableColumn id="3" xr3:uid="{5C213671-7122-F94C-941C-D8CB4536CCE5}" name="Price"/><tableColumn id="4" xr3:uid="{7A45D1D8-5C22-A14D-8A67-06C6DDC2CBCB}" name="Qty"/><tableColumn id="5" xr3:uid="{5BEE1D2C-3F9E-7642-B4FE-D3D275B26520}" name="Sales"/><tableColumn id="6" xr3:uid="{C6B252CC-5E09-9F46-BBBD-3881DEE65A0F}" name="Unit Price"/><tableColumn id="7" xr3:uid="{D02A820A-E26D-6640-811A-60A816F23A6E}" name="QtyT"/><tableColumn id="8" xr3:uid="{3AFEEE43-A318-614B-8CAF-64DBA1537B21}" name="QtyE"/><tableColumn id="9" xr3:uid="{D869C377-5C81-6244-B328-CD745BB24A92}" name="Zero"/><tableColumn id="10" xr3:uid="{1242E634-F63C-5843-A291-9E533EE969A4}" name="Flag"/></tableColumns><tableStyleInfo name="TableStyleMedium9" showFirstColumn="0" showLastColumn="0" showRowStripes="1" showColumnStripes="0"/></table>
 calculated	cell	Sheet1	1,1	'Region'	s	0:
 calculated	cell	Sheet1	2,1	'Item'	s	0:
 calculated	cell	Sheet1	3,1	'Price'	s	0:
@@ -396,7 +396,7 @@ order	names
 order	sheet	Sheet1	dimension	<dimension ref="A1:D9"/>
 order	sheet	Sheet1	sheetView	<sheetView tabSelected="1" workbookViewId="0">
 order	sheet	Sheet1	sheetFormatPr	<sheetFormatPr baseColWidth="10" defaultRowHeight="15" x14ac:dyDescent="0.2"/>
-order	sheet	Sheet1	table	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<table xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr xr3" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xmlns:xr3="http://schemas.microsoft.com/office/spreadsheetml/2016/revision3" id="1" xr:uid="{411C9035-B2AF-DA4E-9D11-880D04B2FE30}" name="Table1" displayName="Table1" ref="A1:D9" totalsRowShown="0"><autoFilter ref="A1:D9" xr:uid="{411C9035-B2AF-DA4E-9D11-880D04B2FE30}"/><tableColumns count="4"><tableColumn id="1" xr3:uid="{AB164597-D4E1-8C4B-BEF7-EF1F0394C17D}" name="Region"/><tableColumn id="2" xr3:uid="{6AFE9D9A-DBA4-BA46-9A20-FED120AF89C8}" name="Product"/><tableColumn id="3" xr3:uid="{8B78AFD5-3928-324B-953B-EEF776C645FE}" name="Amount"/><tableColumn id="4" xr3:uid="{6F8137CE-1A7E-784D-8672-13E372C769B9}" name="Units"/></tableColumns><tableStyleInfo name="TableStyleMedium9" showFirstColumn="0" showLastColumn="0" showRowStripes="1" showColumnStripes="0"/></table>
+order	sheet	Sheet1	table	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<table xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr xr3" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xmlns:xr3="http://schemas.microsoft.com/office/spreadsheetml/2016/revision3" id="1" xr:uid="{F267F391-CAE3-B542-B31D-E3E8254630D4}" name="Table1" displayName="Table1" ref="A1:D9" totalsRowShown="0"><autoFilter ref="A1:D9" xr:uid="{F267F391-CAE3-B542-B31D-E3E8254630D4}"/><tableColumns count="4"><tableColumn id="1" xr3:uid="{95AD1EFF-CCCF-CF40-9385-F99718EB23B2}" name="Region"/><tableColumn id="2" xr3:uid="{C8E9031A-FADE-1443-9007-F66A0504FF74}" name="Product"/><tableColumn id="3" xr3:uid="{7DED46FF-427C-B14A-BFAB-6B87A2C6CEBD}" name="Amount"/><tableColumn id="4" xr3:uid="{61E697FA-EEA1-FB4D-849B-CFEECB33DDAA}" name="Units"/></tableColumns><tableStyleInfo name="TableStyleMedium9" showFirstColumn="0" showLastColumn="0" showRowStripes="1" showColumnStripes="0"/></table>
 order	cell	Sheet1	1,1	'Region'	s	0:
 order	cell	Sheet1	2,1	'Product'	s	0:
 order	cell	Sheet1	3,1	'Amount'	s	0:
@@ -433,3 +433,145 @@ order	cell	Sheet1	1,9	'East'	s	0:
 order	cell	Sheet1	2,9	'Apple'	s	0:
 order	cell	Sheet1	3,9	10.0	n	0:
 order	cell	Sheet1	4,9	1.0	n	0:
+cache_formats	step	1	ok
+cache_formats	sheets	Data	Next	Sheet1	Pivot
+cache_formats	active	Sheet1
+cache_formats	names	
+cache_formats	sheet	Sheet1	dimension	<dimension ref="A1:D9"/>
+cache_formats	sheet	Sheet1	sheetView	<sheetView tabSelected="1" workbookViewId="0">
+cache_formats	sheet	Sheet1	sheetFormatPr	<sheetFormatPr baseColWidth="10" defaultRowHeight="15" x14ac:dyDescent="0.2"/>
+cache_formats	sheet	Sheet1	table	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<table xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr xr3" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xmlns:xr3="http://schemas.microsoft.com/office/spreadsheetml/2016/revision3" id="1" xr:uid="{8C5F5317-D8C1-BD40-A01B-4007AC7FABE6}" name="Table1" displayName="Table1" ref="A1:D9" totalsRowShown="0"><autoFilter ref="A1:D9" xr:uid="{8C5F5317-D8C1-BD40-A01B-4007AC7FABE6}"/><tableColumns count="4"><tableColumn id="1" xr3:uid="{ADBD0B55-00ED-BD44-B320-000497077CFD}" name="Region"/><tableColumn id="2" xr3:uid="{96573C01-7B92-844E-9864-ABB1877FAAB3}" name="Product"/><tableColumn id="3" xr3:uid="{3FFF21F7-21DE-AD4B-9D71-88F55E7811AB}" name="Amount"/><tableColumn id="4" xr3:uid="{656A61A9-E109-1540-8F43-1B5EF8480C6D}" name="Units"/></tableColumns><tableStyleInfo name="TableStyleMedium9" showFirstColumn="0" showLastColumn="0" showRowStripes="1" showColumnStripes="0"/></table>
+cache_formats	cell	Sheet1	1,1	'Region'	s	0:
+cache_formats	cell	Sheet1	2,1	'Product'	s	0:
+cache_formats	cell	Sheet1	3,1	'Amount'	s	0:
+cache_formats	cell	Sheet1	4,1	'Units'	s	0:
+cache_formats	cell	Sheet1	1,2	'East'	s	0:
+cache_formats	cell	Sheet1	2,2	'Apple'	s	0:
+cache_formats	cell	Sheet1	3,2	10.0	n	0:
+cache_formats	cell	Sheet1	4,2	1.0	n	0:
+cache_formats	cell	Sheet1	1,3	'East'	s	0:
+cache_formats	cell	Sheet1	2,3	'Banana'	s	0:
+cache_formats	cell	Sheet1	3,3	20.0	n	0:
+cache_formats	cell	Sheet1	4,3	2.0	n	0:
+cache_formats	cell	Sheet1	1,4	'East'	s	0:
+cache_formats	cell	Sheet1	2,4	'Cherry'	s	0:
+cache_formats	cell	Sheet1	3,4	70.0	n	0:
+cache_formats	cell	Sheet1	4,4	7.0	n	0:
+cache_formats	cell	Sheet1	1,5	'North'	s	0:
+cache_formats	cell	Sheet1	2,5	'Banana'	s	0:
+cache_formats	cell	Sheet1	3,5	50.0	n	0:
+cache_formats	cell	Sheet1	4,5	5.0	n	0:
+cache_formats	cell	Sheet1	1,6	'North'	s	0:
+cache_formats	cell	Sheet1	2,6	'Cherry'	s	0:
+cache_formats	cell	Sheet1	3,6	60.0	n	0:
+cache_formats	cell	Sheet1	4,6	6.0	n	0:
+cache_formats	cell	Sheet1	1,7	'West'	s	0:
+cache_formats	cell	Sheet1	2,7	'Apple'	s	0:
+cache_formats	cell	Sheet1	3,7	30.0	n	0:
+cache_formats	cell	Sheet1	4,7	3.0	n	0:
+cache_formats	cell	Sheet1	1,8	'West'	s	0:
+cache_formats	cell	Sheet1	2,8	'Banana'	s	0:
+cache_formats	cell	Sheet1	3,8	80.0	n	0:
+cache_formats	cell	Sheet1	4,8	8.0	n	0:
+cache_formats	cell	Sheet1	1,9	'West'	s	0:
+cache_formats	cell	Sheet1	2,9	'Cherry'	s	0:
+cache_formats	cell	Sheet1	3,9	40.0	n	0:
+cache_formats	cell	Sheet1	4,9	4.0	n	0:
+d_short	step	1	ok
+d_short	sheets	Data	Next	Sheet1	Pivot
+d_short	active	Sheet1
+d_short	names	
+d_short	sheet	Sheet1	dimension	<dimension ref="A1:C4"/>
+d_short	sheet	Sheet1	sheetView	<sheetView tabSelected="1" workbookViewId="0">
+d_short	sheet	Sheet1	sheetFormatPr	<sheetFormatPr baseColWidth="10" defaultRowHeight="15" x14ac:dyDescent="0.2"/>
+d_short	sheet	Sheet1	table	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<table xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr xr3" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xmlns:xr3="http://schemas.microsoft.com/office/spreadsheetml/2016/revision3" id="1" xr:uid="{2B0289E7-CAF7-C148-B665-82005FB86553}" name="Table1" displayName="Table1" ref="A1:C4" totalsRowShown="0"><autoFilter ref="A1:C4" xr:uid="{2B0289E7-CAF7-C148-B665-82005FB86553}"/><tableColumns count="3"><tableColumn id="1" xr3:uid="{44C90239-EC1B-4449-A4B3-8CB7D82BC054}" name="Date" dataDxfId="0"/><tableColumn id="2" xr3:uid="{A02968C8-DAAD-0F47-B9B4-25C6D520B4A3}" name="Num"/><tableColumn id="3" xr3:uid="{3800D753-ECB6-8B40-86B3-2170778B9E40}" name="Amount"/></tableColumns><tableStyleInfo name="TableStyleMedium9" showFirstColumn="0" showLastColumn="0" showRowStripes="1" showColumnStripes="0"/></table>
+d_short	cell	Sheet1	1,1	'Date'	s	0:
+d_short	cell	Sheet1	2,1	'Num'	s	0:
+d_short	cell	Sheet1	3,1	'Amount'	s	0:
+d_short	cell	Sheet1	1,2	45296.0	n	14:
+d_short	cell	Sheet1	2,2	7.0	n	0:
+d_short	cell	Sheet1	3,2	20.0	n	0:
+d_short	cell	Sheet1	1,3	45331.0	n	14:
+d_short	cell	Sheet1	2,3	13.25	n	0:
+d_short	cell	Sheet1	3,3	30.0	n	0:
+d_short	cell	Sheet1	1,4	45360.0	n	14:
+d_short	cell	Sheet1	2,4	12.5	n	0:
+d_short	cell	Sheet1	3,4	60.0	n	0:
+d_one_long	step	1	ok
+d_one_long	sheets	Data	Next	Sheet1	Pivot
+d_one_long	active	Sheet1
+d_one_long	names	
+d_one_long	sheet	Sheet1	dimension	<dimension ref="A1:C2"/>
+d_one_long	sheet	Sheet1	sheetView	<sheetView tabSelected="1" workbookViewId="0">
+d_one_long	sheet	Sheet1	sheetFormatPr	<sheetFormatPr baseColWidth="10" defaultRowHeight="15" x14ac:dyDescent="0.2"/>
+d_one_long	sheet	Sheet1	table	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<table xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr xr3" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xmlns:xr3="http://schemas.microsoft.com/office/spreadsheetml/2016/revision3" id="1" xr:uid="{B6C9EF33-E11E-C148-80FF-B1C43D6FD777}" name="Table1" displayName="Table1" ref="A1:C2" totalsRowShown="0"><autoFilter ref="A1:C2" xr:uid="{B6C9EF33-E11E-C148-80FF-B1C43D6FD777}"/><tableColumns count="3"><tableColumn id="1" xr3:uid="{2D62CDE5-6B6D-9E4E-9E77-B975E50A1631}" name="Date" dataDxfId="0"/><tableColumn id="2" xr3:uid="{1A978F9F-4E7C-854D-8377-4ED2638E6F4A}" name="Num"/><tableColumn id="3" xr3:uid="{D6DBD24D-07F0-C14D-8E61-2F17422AB0E7}" name="Amount"/></tableColumns><tableStyleInfo name="TableStyleMedium9" showFirstColumn="0" showLastColumn="0" showRowStripes="1" showColumnStripes="0"/></table>
+d_one_long	cell	Sheet1	1,1	'Date'	s	0:
+d_one_long	cell	Sheet1	2,1	'Num'	s	0:
+d_one_long	cell	Sheet1	3,1	'Amount'	s	0:
+d_one_long	cell	Sheet1	1,2	45351.0	n	14:
+d_one_long	cell	Sheet1	2,2	13.25	n	0:
+d_one_long	cell	Sheet1	3,2	30.0	n	0:
+d_num_long	step	1	ok
+d_num_long	sheets	Data	Next	Sheet1	Pivot
+d_num_long	active	Sheet1
+d_num_long	names	
+d_num_long	sheet	Sheet1	dimension	<dimension ref="A1:C4"/>
+d_num_long	sheet	Sheet1	sheetView	<sheetView tabSelected="1" workbookViewId="0">
+d_num_long	sheet	Sheet1	sheetFormatPr	<sheetFormatPr baseColWidth="10" defaultRowHeight="15" x14ac:dyDescent="0.2"/>
+d_num_long	sheet	Sheet1	table	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<table xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr xr3" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xmlns:xr3="http://schemas.microsoft.com/office/spreadsheetml/2016/revision3" id="1" xr:uid="{2168D8D0-CEDC-7442-97C1-2448EC8D6B73}" name="Table1" displayName="Table1" ref="A1:C4" totalsRowShown="0"><autoFilter ref="A1:C4" xr:uid="{2168D8D0-CEDC-7442-97C1-2448EC8D6B73}"/><tableColumns count="3"><tableColumn id="1" xr3:uid="{738BA317-B252-8B43-9D10-C74320E96415}" name="Date" dataDxfId="0"/><tableColumn id="2" xr3:uid="{FA0F3898-EEF5-CE47-9619-702645DFD2F9}" name="Num"/><tableColumn id="3" xr3:uid="{5D8AC0A0-1F5D-1247-A4E5-38EEC332C8B4}" name="Amount"/></tableColumns><tableStyleInfo name="TableStyleMedium9" showFirstColumn="0" showLastColumn="0" showRowStripes="1" showColumnStripes="0"/></table>
+d_num_long	cell	Sheet1	1,1	'Date'	s	0:
+d_num_long	cell	Sheet1	2,1	'Num'	s	0:
+d_num_long	cell	Sheet1	3,1	'Amount'	s	0:
+d_num_long	cell	Sheet1	1,2	45296.0	n	14:
+d_num_long	cell	Sheet1	2,2	123456.789	n	0:
+d_num_long	cell	Sheet1	3,2	20.0	n	0:
+d_num_long	cell	Sheet1	1,3	45331.0	n	14:
+d_num_long	cell	Sheet1	2,3	234567.891	n	0:
+d_num_long	cell	Sheet1	3,3	30.0	n	0:
+d_num_long	cell	Sheet1	1,4	45360.0	n	14:
+d_num_long	cell	Sheet1	2,4	345678.912	n	0:
+d_num_long	cell	Sheet1	3,4	60.0	n	0:
+b_long	step	1	ok
+b_long	sheets	Data	Next	Sheet1	Pivot
+b_long	active	Sheet1
+b_long	names	
+b_long	sheet	Sheet1	dimension	<dimension ref="A1:D3"/>
+b_long	sheet	Sheet1	sheetView	<sheetView tabSelected="1" workbookViewId="0">
+b_long	sheet	Sheet1	sheetFormatPr	<sheetFormatPr baseColWidth="10" defaultRowHeight="15" x14ac:dyDescent="0.2"/>
+b_long	sheet	Sheet1	table	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<table xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr xr3" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xmlns:xr3="http://schemas.microsoft.com/office/spreadsheetml/2016/revision3" id="1" xr:uid="{559BE29D-2FCE-1D4C-91C1-D29302682149}" name="Table1" displayName="Table1" ref="A1:D3" totalsRowShown="0"><autoFilter ref="A1:D3" xr:uid="{559BE29D-2FCE-1D4C-91C1-D29302682149}"/><tableColumns count="4"><tableColumn id="1" xr3:uid="{F1F53F19-01F0-684C-AD43-7424C5032380}" name="Region"/><tableColumn id="2" xr3:uid="{96B62C05-3C2B-2246-89B0-57FE251D7608}" name="Product"/><tableColumn id="3" xr3:uid="{306FEE06-E032-B448-8C4C-C975544893EC}" name="Amount"/><tableColumn id="4" xr3:uid="{28243968-A2FF-C643-A698-DBEF81B94530}" name="Units"/></tableColumns><tableStyleInfo name="TableStyleMedium9" showFirstColumn="0" showLastColumn="0" showRowStripes="1" showColumnStripes="0"/></table>
+b_long	cell	Sheet1	1,1	'Region'	s	0:
+b_long	cell	Sheet1	2,1	'Product'	s	0:
+b_long	cell	Sheet1	3,1	'Amount'	s	0:
+b_long	cell	Sheet1	4,1	'Units'	s	0:
+b_long	cell	Sheet1	1,2	'North'	s	0:
+b_long	cell	Sheet1	2,2	'Banana'	s	0:
+b_long	cell	Sheet1	3,2	50.0	n	0:
+b_long	cell	Sheet1	4,2	5.0	n	0:
+b_long	cell	Sheet1	1,3	'North'	s	0:
+b_long	cell	Sheet1	2,3	'Cherry'	s	0:
+b_long	cell	Sheet1	3,3	60.0	n	0:
+b_long	cell	Sheet1	4,3	6.0	n	0:
+b_num_long	step	1	ok
+b_num_long	sheets	Data	Next	Sheet1	Pivot
+b_num_long	active	Sheet1
+b_num_long	names	
+b_num_long	sheet	Sheet1	dimension	<dimension ref="A1:D4"/>
+b_num_long	sheet	Sheet1	sheetView	<sheetView tabSelected="1" workbookViewId="0">
+b_num_long	sheet	Sheet1	sheetFormatPr	<sheetFormatPr baseColWidth="10" defaultRowHeight="15" x14ac:dyDescent="0.2"/>
+b_num_long	sheet	Sheet1	table	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<table xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr xr3" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xmlns:xr3="http://schemas.microsoft.com/office/spreadsheetml/2016/revision3" id="1" xr:uid="{6EA83DBE-9AEE-294A-BB97-5E38985F1937}" name="Table1" displayName="Table1" ref="A1:D4" totalsRowShown="0"><autoFilter ref="A1:D4" xr:uid="{6EA83DBE-9AEE-294A-BB97-5E38985F1937}"/><tableColumns count="4"><tableColumn id="1" xr3:uid="{AB61D6FE-A9C6-184E-A352-195351F11EF6}" name="Region"/><tableColumn id="2" xr3:uid="{7627713D-400E-F945-93CF-03CCE0FE619F}" name="Product"/><tableColumn id="3" xr3:uid="{6206A9FA-F2CC-A849-9DE5-B211FA5A36FA}" name="Amount"/><tableColumn id="4" xr3:uid="{0C605F17-6230-274E-A2EF-867C27B168DF}" name="Units"/></tableColumns><tableStyleInfo name="TableStyleMedium9" showFirstColumn="0" showLastColumn="0" showRowStripes="1" showColumnStripes="0"/></table>
+b_num_long	cell	Sheet1	1,1	'Region'	s	0:
+b_num_long	cell	Sheet1	2,1	'Product'	s	0:
+b_num_long	cell	Sheet1	3,1	'Amount'	s	0:
+b_num_long	cell	Sheet1	4,1	'Units'	s	0:
+b_num_long	cell	Sheet1	1,2	'East'	s	0:
+b_num_long	cell	Sheet1	2,2	'Apple'	s	0:
+b_num_long	cell	Sheet1	3,2	1234567.891	n	0:
+b_num_long	cell	Sheet1	4,2	1.0	n	0:
+b_num_long	cell	Sheet1	1,3	'East'	s	0:
+b_num_long	cell	Sheet1	2,3	'Banana'	s	0:
+b_num_long	cell	Sheet1	3,3	2345678.912	n	0:
+b_num_long	cell	Sheet1	4,3	2.0	n	0:
+b_num_long	cell	Sheet1	1,4	'East'	s	0:
+b_num_long	cell	Sheet1	2,4	'Cherry'	s	0:
+b_num_long	cell	Sheet1	3,4	3456789.123	n	0:
+b_num_long	cell	Sheet1	4,4	7.0	n	0:
