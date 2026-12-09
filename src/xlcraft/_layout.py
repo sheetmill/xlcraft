@@ -231,12 +231,18 @@ class Layout:
             platform=self.platform,
         ).width
 
-    def fit_width(self, cells: Iterable[tuple[str, xlio.CellFormat, float | None]]) -> float | None:
+    def fit_width(
+        self,
+        cells: Iterable[tuple[str, xlio.CellFormat, float | None]],
+        *,
+        drop_down: bool = False,
+    ) -> float | None:
         """The points autofit gives a column holding ``cells``; ``None``: nothing to show.
 
         Each cell is its text, its format and, for a wrapped cell, the width in dialog units its
         lines are laid out at (``None`` measures each line of the text whole). A wrapped cell
         gives its widest line as xlformat's ``wrap_lines`` lays it out for AutoFit.
+        ``drop_down``: the cells draw a drop-down button, which xlformat adds to each line.
         """
         widest: float | None = None
         for text, fmt, wrap_width in cells:
@@ -247,8 +253,18 @@ class Layout:
             if wrap_width is not None and alignment is not None and alignment.wrap_text:
                 width = self.measure.wrapped(text, wrap_width, font, self.normal)
             else:
-                width = self.measure.autofit(text, font, self.normal)
-            if width is not None:
+                widths = [
+                    xlformat.autofit_width(
+                        line,
+                        font,
+                        normal_font=self.normal,
+                        platform=self.platform,
+                        drop_down=drop_down,
+                    )
+                    for line in text.split("\n")
+                    if line
+                ]
+            for width in widths:
                 widest = width if widest is None else max(widest, width)
         return widest
 
@@ -261,11 +277,15 @@ class Layout:
         self,
         cells: Iterable[tuple[int, str, xlio.CellFormat]],
         widths: Mapping[int, float] | None = None,
+        *,
+        thick_top: bool = False,
+        thick_bottom: bool = False,
     ) -> float:
         """The height autofit gives a row holding ``cells`` (column, text, format), in points.
 
         ``widths`` gives columns' widths in dialog units where they are not the current ones
-        (a row Excel fitted before its column's width changed).
+        (a row Excel fitted before its column's width changed). ``thick_top`` and
+        ``thick_bottom``: the row's marks in the file, a device unit each (xlformat).
         """
         row_cells = []
         for column, text, fmt in cells:
@@ -290,13 +310,13 @@ class Layout:
                     else None,
                 )
             )
-        return self.measure.height(row_cells, self.normal)
-
-    def drawn_row_height(self) -> float:
-        """The height of a row without one of its own, in points."""
-        if self.default_height is not None:
-            return self.default_height
-        return self.measure.row(self.normal)[0]
+        return xlformat.autofit_height(
+            row_cells,
+            normal_font=self.normal,
+            platform=self.platform,
+            thick_top=thick_top,
+            thick_bottom=thick_bottom,
+        )
 
 
 def sheet_format(layout: Layout) -> xlio.edit.SheetFormat:

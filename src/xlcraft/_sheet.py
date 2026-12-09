@@ -81,11 +81,6 @@ Dialect = Literal["excel-tab", "excel"]
 Entry = Literal["typed", "pasted"]
 
 
-def _pixel(platform: object) -> float:
-    """A screen pixel in points as Excel lays rows out: 0.75 on Windows, 1 on the Mac."""
-    return 1.0 if _platform_name(platform) == "mac" else 0.75  # type: ignore[arg-type]
-
-
 def _value(value: object) -> CellValue:
     """The formula engine's value as this package gives it (numbers stay ``float``)."""
     return value  # type: ignore[return-value]
@@ -1590,8 +1585,11 @@ class Sheet:
                 for span in book.sheet(self._name).columns
                 if span.style and (f := font_spec(formats[span.style].font)) is not None
             ]
-        metrics = xlformat.row_metrics(layout.normal, cell_fonts=fonts, platform=layout.platform)
-        height = metrics.height + (2 * _pixel(layout.platform) if thick else 0.0)
+        metrics = xlformat.row_metrics(
+            layout.normal, cell_fonts=fonts, platform=layout.platform,
+            thick_top=thick, thick_bottom=thick,
+        )  # fmt: skip
+        height = metrics.height
         if height != layout.default_height or thick:
             self._xlio().set_sheet_format(
                 xlio.edit.SheetFormat(
@@ -2019,12 +2017,11 @@ class Sheet:
                 cells.append((c, view.text, fmt))
                 continue
             cells.append((c, view.text, view._raw))
-        height = layout.fit_height(cells, widths)
         info = layout.rows.get(row)
         top = info is not None and info.thick_top
         bottom = info is not None and info.thick_bottom
-        # a thick top or bottom border adds a pixel each to the row (capture style_lines)
-        height += (int(top) + int(bottom)) * _pixel(layout.platform)
+        # the row's thick marks add a device unit each (capture style_lines; xlformat)
+        height = layout.fit_height(cells, widths, thick_top=top, thick_bottom=bottom)
         if always or abs(height - layout.current_height(row)) > 0.001:
             change = xlio.edit.RowChange(
                 height=height, custom_height=False, descent=layout.fit_descent(cells),
@@ -3682,8 +3679,6 @@ class Sheet:
             if table.column_fields:
                 buttons.add((r1 + table.location.first_header_row - 1,
                              c1 + table.location.first_data_column))  # fmt: skip
-        mac = _platform_name(self._workbook.platform) == "mac"
-        button = 15.0 if mac else 12.0  # points: 15 on the Mac, 16 pixels on Windows
         layout = self._layout()
         views = self.cells(f"{address(r1, c1)}:{address(r2, c2)}")
         sheet = self._xlio()
@@ -3696,11 +3691,12 @@ class Sheet:
                 fmt = view._raw
                 if r1 + k in bold_rows and fmt.font is not None:
                     fmt = dataclasses.replace(fmt, font=dataclasses.replace(fmt.font, bold=True))
-                points = layout.fit_width([(_autofit_text(view, self._workbook), fmt, None)])
+                points = layout.fit_width(
+                    [(_autofit_text(view, self._workbook), fmt, None)],
+                    drop_down=(r1 + k, c) in buttons,
+                )
                 if points is None:
                     continue
-                if (r1 + k, c) in buttons:
-                    points += button
                 widest = points if widest is None else max(widest, points)
             if widest is None:
                 continue
