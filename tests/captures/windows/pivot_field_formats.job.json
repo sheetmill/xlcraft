@@ -1,0 +1,321 @@
+{
+ "schema": 1,
+ "job_id": "xlcraft-20261209-113524-pivot-field-formats",
+ "package": "xlcraft",
+ "purpose": "xlcraft pivot tables: which fields take a number format of their own",
+ "requires": {
+  "edition": "Microsoft 365"
+ },
+ "workbooks": [
+  {
+   "file": "row.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:D9",
+     "destination": "Pivot!H3",
+     "name": "New",
+     "rows": [
+      "Units"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_settings",
+     "id": "row",
+     "pivot": "New",
+     "settings": [
+      {
+       "field": "Units",
+       "number_format": "0.00"
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "row.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "column.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:D9",
+     "destination": "Pivot!H3",
+     "name": "New",
+     "rows": [
+      "Region"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ],
+     "columns": [
+      "Units"
+     ]
+    },
+    {
+     "op": "pivot_settings",
+     "id": "column",
+     "pivot": "New",
+     "settings": [
+      {
+       "field": "Units",
+       "number_format": "0.00"
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "column.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "page.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:D9",
+     "destination": "Pivot!H3",
+     "name": "New",
+     "rows": [
+      "Region"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ],
+     "filters": [
+      "Units"
+     ]
+    },
+    {
+     "op": "pivot_settings",
+     "id": "page",
+     "pivot": "New",
+     "settings": [
+      {
+       "field": "Units",
+       "number_format": "0.00"
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "page.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "none.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:D9",
+     "destination": "Pivot!H3",
+     "name": "New",
+     "rows": [
+      "Region"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_settings",
+     "id": "none",
+     "pivot": "New",
+     "settings": [
+      {
+       "field": "Units",
+       "number_format": "0.00"
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "none.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "data_source.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:D9",
+     "destination": "Pivot!H3",
+     "name": "New",
+     "rows": [
+      "Region"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_settings",
+     "id": "data_source",
+     "pivot": "New",
+     "settings": [
+      {
+       "field": "Amount",
+       "number_format": "0.00"
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "data_source.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "text_row.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:D9",
+     "destination": "Pivot!H3",
+     "name": "New",
+     "rows": [
+      "Region"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_settings",
+     "id": "text_row",
+     "pivot": "New",
+     "settings": [
+      {
+       "field": "Region",
+       "number_format": "0.00"
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "text_row.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "text_column.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:D9",
+     "destination": "Pivot!H3",
+     "name": "New",
+     "rows": [
+      "Units"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ],
+     "columns": [
+      "Region"
+     ]
+    },
+    {
+     "op": "pivot_settings",
+     "id": "text_column",
+     "pivot": "New",
+     "settings": [
+      {
+       "field": "Region",
+       "number_format": "0.00"
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "text_column.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  }
+ ]
+}

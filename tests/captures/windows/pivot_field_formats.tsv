@@ -1,0 +1,50 @@
+# capture/pivot_field_formats.py job xlcraft-20261209-113524-pivot-field-formats (manifest_sha256 86a330a766c4ccd782c88881dada95ceb76ae5e672ae56e78fd4c022ba24e62b); Excel 16.0.20527.20196
+row	status	ok		{"pivot": "New", "range": "H3:I12", "settings": [{"field": "Units", "name": "Units", "number_format": "0.00"}]}
+row	cache	xl/pivotCache/pivotCacheDefinition1.xml	Region=0 Product=0 Amount=0 Units=0
+row	cache	xl/pivotCache/pivotCacheDefinition2.xml	Region=0 Product=0 Amount=0 Units=0
+row	pivotField	<pivotField showAll="0"/>
+row	pivotField	<pivotField showAll="0"/>
+row	pivotField	<pivotField dataField="1" showAll="0"/>
+row	pivotField	<pivotField axis="axisRow" numFmtId="2" showAll="0">
+column	status	ok		{"pivot": "New", "range": "H3:Q8", "settings": [{"field": "Units", "name": "Units", "number_format": "0.00"}]}
+column	cache	xl/pivotCache/pivotCacheDefinition1.xml	Region=0 Product=0 Amount=0 Units=0
+column	cache	xl/pivotCache/pivotCacheDefinition2.xml	Region=0 Product=0 Amount=0 Units=0
+column	pivotField	<pivotField axis="axisRow" showAll="0">
+column	pivotField	<pivotField showAll="0"/>
+column	pivotField	<pivotField dataField="1" showAll="0"/>
+column	pivotField	<pivotField axis="axisCol" numFmtId="2" showAll="0">
+page	status	ok		{"pivot": "New", "range": "H1:I7", "settings": [{"field": "Units", "name": "Units", "number_format": "0.00"}]}
+page	cache	xl/pivotCache/pivotCacheDefinition1.xml	Region=0 Product=0 Amount=0 Units=0
+page	cache	xl/pivotCache/pivotCacheDefinition2.xml	Region=0 Product=0 Amount=0 Units=0
+page	pivotField	<pivotField axis="axisRow" showAll="0">
+page	pivotField	<pivotField showAll="0"/>
+page	pivotField	<pivotField dataField="1" showAll="0"/>
+page	pivotField	<pivotField axis="axisPage" numFmtId="2" showAll="0">
+none	status	ok		{"pivot": "New", "range": "H3:I7", "settings": [{"field": "Units", "name": "Units", "number_format": "0.00"}]}
+none	cache	xl/pivotCache/pivotCacheDefinition1.xml	Region=0 Product=0 Amount=0 Units=0
+none	cache	xl/pivotCache/pivotCacheDefinition2.xml	Region=0 Product=0 Amount=0 Units=0
+none	pivotField	<pivotField axis="axisRow" showAll="0">
+none	pivotField	<pivotField showAll="0"/>
+none	pivotField	<pivotField dataField="1" showAll="0"/>
+none	pivotField	<pivotField numFmtId="2" showAll="0"/>
+data_source	status	ok		{"pivot": "New", "range": "H3:I7", "settings": [{"field": "Amount", "name": "Amount", "number_format": "0.00"}]}
+data_source	cache	xl/pivotCache/pivotCacheDefinition1.xml	Region=0 Product=0 Amount=0 Units=0
+data_source	cache	xl/pivotCache/pivotCacheDefinition2.xml	Region=0 Product=0 Amount=0 Units=0
+data_source	pivotField	<pivotField axis="axisRow" showAll="0">
+data_source	pivotField	<pivotField showAll="0"/>
+data_source	pivotField	<pivotField dataField="1" numFmtId="2" showAll="0"/>
+data_source	pivotField	<pivotField showAll="0"/>
+text_row	status	refused	Unable to set the NumberFormat property of the PivotField class	null
+text_row	cache	xl/pivotCache/pivotCacheDefinition1.xml	Region=0 Product=0 Amount=0 Units=0
+text_row	cache	xl/pivotCache/pivotCacheDefinition2.xml	Region=0 Product=0 Amount=0 Units=0
+text_row	pivotField	<pivotField axis="axisRow" showAll="0">
+text_row	pivotField	<pivotField showAll="0"/>
+text_row	pivotField	<pivotField dataField="1" showAll="0"/>
+text_row	pivotField	<pivotField showAll="0"/>
+text_column	status	refused	Unable to set the NumberFormat property of the PivotField class	null
+text_column	cache	xl/pivotCache/pivotCacheDefinition1.xml	Region=0 Product=0 Amount=0 Units=0
+text_column	cache	xl/pivotCache/pivotCacheDefinition2.xml	Region=0 Product=0 Amount=0 Units=0
+text_column	pivotField	<pivotField axis="axisCol" showAll="0">
+text_column	pivotField	<pivotField showAll="0"/>
+text_column	pivotField	<pivotField dataField="1" showAll="0"/>
+text_column	pivotField	<pivotField axis="axisRow" showAll="0">
