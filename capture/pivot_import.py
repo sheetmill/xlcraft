@@ -5,6 +5,9 @@
     uv run python -m capture.pivot_import tabular XLIO   # the tabular bases, built in XLIO
     uv run python -m capture.pivot_import options XLIO   # pivot_options' bases, built in XLIO
     uv run python -m capture.pivot_import tabular-functions XLIO  # pivot_tabular_functions'
+    uv run python -m capture.pivot_import shapes XLIO    # pivot_shapes' bases, built in XLIO
+    uv run python -m capture.pivot_import pages XLIO     # pivot_pages' workbooks, copied
+    uv run python -m capture.pivot_import group XLIO     # pivot_group's workbooks, copied
 
 Nothing is driven here. xlio's captures ``pivot_refresh`` and ``pivot_spill`` (Excel for Windows by
 a job, Excel for Mac by AppleScript) keep each case's workbook before the refresh, Excel's
@@ -30,7 +33,15 @@ built) the same way: each case's base as xlio's ``_base`` makes it, into
 ``tests/captures/xlio/files/pivot_options/<case>.xlsx``, and the recordings and Windows job;
 :func:`format_records` is that capture's second record step (``capture/pivot_formats.py``,
 ``cells``). ``tabular-functions`` imports xlio's capture ``pivot_tabular_functions`` (subtotals by
-function in tabular form, over ``pivot_options``' tables) the same way. :func:`records` and
+function in tabular form, over ``pivot_options``' tables) the same way, and ``shapes`` xlio's
+capture ``pivot_shapes`` (several items chosen on a page field, tables without row or column
+fields, format records on a grand column, the values on the rows under two compact row fields).
+``pages`` copies xlio's capture ``pivot_pages`` (tables with page fields, report filters, every
+item shown) byte for byte: each case's workbook Excel for Windows built (``<case>.before.xlsx``)
+and refreshed (``<case>.after.xlsx``), both platforms' recordings and the Windows job. ``group``
+copies xlio's capture ``pivot_group`` the same way: each case's workbook Excel for Mac grouped
+(``<case>.grouped.xlsx``: dates by periods or days, numbers by a step, fixed bounds, three items
+grouped by hand), and the recordings of both platforms' refreshes. :func:`records` and
 :func:`widths_records` are xlio's record steps (``capture/pivot_refresh.py`` and
 ``capture/pivot_widths.py``, ``records``), so a workbook xlcraft refreshes is read the way
 Excel's were.
@@ -222,6 +233,19 @@ def options(xlio: Path, suite: str = "pivot_options") -> list[Path]:
     return made
 
 
+def copied(xlio: Path, suite: str) -> list[Path]:
+    """Copy ``suite``'s workbooks, recordings and job from xlio's tree byte for byte."""
+    target = TARGET / "files" / suite
+    target.mkdir(parents=True, exist_ok=True)
+    made = [
+        Path(shutil.copyfile(path, target / path.name))
+        for path in sorted((xlio / "tests" / "files" / suite).glob("*.xlsx"))
+    ]
+    for name in (f"{suite}.tsv", f"windows/{suite}.tsv", f"windows/{suite}.job.json"):
+        made.append(Path(shutil.copyfile(xlio / "tests" / "captures" / name, TARGET / name)))
+    return made
+
+
 def _list(styles: str, name: str, tag: str) -> list[str]:
     m = re.search(rf"<{name}\b[^>]*?(?:/>|>(.*?)</{name}>)", styles, re.S)
     body = (m[1] or "") if m else ""
@@ -323,7 +347,10 @@ def records(data: bytes) -> list[list[str]]:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("action", choices=["extract", "tabular", "options", "tabular-functions"])
+    parser.add_argument(
+        "action",
+        choices=["extract", "tabular", "options", "tabular-functions", "shapes", "pages", "group"],
+    )
     parser.add_argument("xlio", help="an xlio checkout (tabular: an archive of its main)")
     args = parser.parse_args()
     run = {
@@ -331,6 +358,9 @@ def main() -> None:
         "tabular": tabular,
         "options": options,
         "tabular-functions": lambda xlio: options(xlio, "pivot_tabular_functions"),
+        "shapes": lambda xlio: options(xlio, "pivot_shapes"),
+        "pages": lambda xlio: copied(xlio, "pivot_pages"),
+        "group": lambda xlio: copied(xlio, "pivot_group"),
     }[args.action]
     for path in run(Path(args.xlio)):
         print(path)
