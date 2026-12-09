@@ -19,7 +19,7 @@ from pathlib import Path
 
 CONTAINER = Path.home() / "Library/Containers/com.microsoft.Excel/Data"
 NAME = "CaptureHelper.xlsm"  # in a folder of the container, checked by its SHA-256
-HELPER_SHA256 = "cae379492269f0b0ad53ec181499a665ed5d3bf17cae7f47c1cc5709a4bd876d"
+HELPER_SHA256 = "c0f1d7b031cf6a931e5d8f12d4c617c2213e36a6ce2d48d1734f86bb8a9c5817"
 _TELL = 'tell application "Microsoft Excel"\n'
 # every window's static texts, text areas and buttons (a prompt's text holds line breaks)
 _WINDOWS = """
