@@ -1,0 +1,1961 @@
+{
+ "schema": 1,
+ "job_id": "xlcraft-20261209-155539-pivot-set-filters",
+ "package": "xlcraft",
+ "purpose": "xlcraft pivot tables: label, value and date filters set on a table",
+ "requires": {
+  "edition": "Microsoft 365"
+ },
+ "workbooks": [
+  {
+   "file": "pivot_set_filters.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:E13",
+     "destination": "Pivot!A3",
+     "name": "l_does_not_equal",
+     "rows": [
+      "Item"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_filter",
+     "id": "l_does_not_equal__1",
+     "pivot": "l_does_not_equal",
+     "field": "Item",
+     "type": "caption_does_not_equal",
+     "value1": "a"
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:E13",
+     "destination": "Pivot!A27",
+     "name": "l_begins_with",
+     "rows": [
+      "Item"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_filter",
+     "id": "l_begins_with__1",
+     "pivot": "l_begins_with",
+     "field": "Item",
+     "type": "caption_begins_with",
+     "value1": "a"
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:E13",
+     "destination": "Pivot!A51",
+     "name": "l_does_not_begin_with",
+     "rows": [
+      "Item"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_filter",
+     "id": "l_does_not_begin_with__1",
+     "pivot": "l_does_not_begin_with",
+     "field": "Item",
+     "type": "caption_does_not_begin_with",
+     "value1": "a"
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:E13",
+     "destination": "Pivot!A75",
+     "name": "l_ends_with",
+     "rows": [
+      "Item"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_filter",
+     "id": "l_ends_with__1",
+     "pivot": "l_ends_with",
+     "field": "Item",
+     "type": "caption_ends_with",
+     "value1": "a"
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:E13",
+     "destination": "Pivot!A99",
+     "name": "l_does_not_end_with",
+     "rows": [
+      "Item"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_filter",
+     "id": "l_does_not_end_with__1",
+     "pivot": "l_does_not_end_with",
+     "field": "Item",
+     "type": "caption_does_not_end_with",
+     "value1": "a"
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:E13",
+     "destination": "Pivot!A123",
+     "name": "l_contains",
+     "rows": [
+      "Item"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_filter",
+     "id": "l_contains__1",
+     "pivot": "l_contains",
+     "field": "Item",
+     "type": "caption_contains",
+     "value1": "a"
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:E13",
+     "destination": "Pivot!A147",
+     "name": "l_does_not_contain",
+     "rows": [
+      "Item"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_filter",
+     "id": "l_does_not_contain__1",
+     "pivot": "l_does_not_contain",
+     "field": "Item",
+     "type": "caption_does_not_contain",
+     "value1": "a"
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:E13",
+     "destination": "Pivot!A171",
+     "name": "l_is_greater_than",
+     "rows": [
+      "Item"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_filter",
+     "id": "l_is_greater_than__1",
+     "pivot": "l_is_greater_than",
+     "field": "Item",
+     "type": "caption_is_greater_than",
+     "value1": "a"
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:E13",
+     "destination": "Pivot!A195",
+     "name": "l_is_greater_than_or_equal_to",
+     "rows": [
+      "Item"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_filter",
+     "id": "l_is_greater_than_or_equal_to__1",
+     "pivot": "l_is_greater_than_or_equal_to",
+     "field": "Item",
+     "type": "caption_is_greater_than_or_equal_to",
+     "value1": "a"
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:E13",
+     "destination": "Pivot!A219",
+     "name": "l_is_less_than",
+     "rows": [
+      "Item"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_filter",
+     "id": "l_is_less_than__1",
+     "pivot": "l_is_less_than",
+     "field": "Item",
+     "type": "caption_is_less_than",
+     "value1": "a"
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:E13",
+     "destination": "Pivot!A243",
+     "name": "l_is_less_than_or_equal_to",
+     "rows": [
+      "Item"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_filter",
+     "id": "l_is_less_than_or_equal_to__1",
+     "pivot": "l_is_less_than_or_equal_to",
+     "field": "Item",
+     "type": "caption_is_less_than_or_equal_to",
+     "value1": "a"
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:E13",
+     "destination": "Pivot!A267",
+     "name": "l_equals",
+     "rows": [
+      "Item"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_filter",
+     "id": "l_equals__1",
+     "pivot": "l_equals",
+     "field": "Item",
+     "type": "caption_equals",
+     "value1": "Apple"
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:E13",
+     "destination": "Pivot!A291",
+     "name": "l_is_between",
+     "rows": [
+      "Item"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_filter",
+     "id": "l_is_between__1",
+     "pivot": "l_is_between",
+     "field": "Item",
+     "type": "caption_is_between",
+     "value1": "b",
+     "value2": "d"
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:E13",
+     "destination": "Pivot!A315",
+     "name": "l_is_not_between",
+     "rows": [
+      "Item"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_filter",
+     "id": "l_is_not_between__1",
+     "pivot": "l_is_not_between",
+     "field": "Item",
+     "type": "caption_is_not_between",
+     "value1": "b",
+     "value2": "d"
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:E13",
+     "destination": "Pivot!A339",
+     "name": "l_wildcard",
+     "rows": [
+      "Item"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_filter",
+     "id": "l_wildcard__1",
+     "pivot": "l_wildcard",
+     "field": "Item",
+     "type": "caption_equals",
+     "value1": "?a*"
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:E13",
+     "destination": "Pivot!A363",
+     "name": "v_equals",
+     "rows": [
+      "Item"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_filter",
+     "id": "v_equals__1",
+     "pivot": "v_equals",
+     "field": "Item",
+     "type": "value_equals",
+     "value1": 64,
+     "data_field": "Sum of Amount"
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:E13",
+     "destination": "Pivot!A387",
+     "name": "v_does_not_equal",
+     "rows": [
+      "Item"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_filter",
+     "id": "v_does_not_equal__1",
+     "pivot": "v_does_not_equal",
+     "field": "Item",
+     "type": "value_does_not_equal",
+     "value1": 64,
+     "data_field": "Sum of Amount"
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:E13",
+     "destination": "Pivot!A411",
+     "name": "v_is_greater_than",
+     "rows": [
+      "Item"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_filter",
+     "id": "v_is_greater_than__1",
+     "pivot": "v_is_greater_than",
+     "field": "Item",
+     "type": "value_is_greater_than",
+     "value1": 64,
+     "data_field": "Sum of Amount"
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:E13",
+     "destination": "Pivot!A435",
+     "name": "v_is_greater_than_or_equal_to",
+     "rows": [
+      "Item"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_filter",
+     "id": "v_is_greater_than_or_equal_to__1",
+     "pivot": "v_is_greater_than_or_equal_to",
+     "field": "Item",
+     "type": "value_is_greater_than_or_equal_to",
+     "value1": 64,
+     "data_field": "Sum of Amount"
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:E13",
+     "destination": "Pivot!A459",
+     "name": "v_is_less_than",
+     "rows": [
+      "Item"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_filter",
+     "id": "v_is_less_than__1",
+     "pivot": "v_is_less_than",
+     "field": "Item",
+     "type": "value_is_less_than",
+     "value1": 64,
+     "data_field": "Sum of Amount"
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:E13",
+     "destination": "Pivot!A483",
+     "name": "v_is_less_than_or_equal_to",
+     "rows": [
+      "Item"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_filter",
+     "id": "v_is_less_than_or_equal_to__1",
+     "pivot": "v_is_less_than_or_equal_to",
+     "field": "Item",
+     "type": "value_is_less_than_or_equal_to",
+     "value1": 64,
+     "data_field": "Sum of Amount"
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:E13",
+     "destination": "Pivot!A507",
+     "name": "v_is_between",
+     "rows": [
+      "Item"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_filter",
+     "id": "v_is_between__1",
+     "pivot": "v_is_between",
+     "field": "Item",
+     "type": "value_is_between",
+     "value1": 16,
+     "value2": 513,
+     "data_field": "Sum of Amount"
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:E13",
+     "destination": "Pivot!A531",
+     "name": "v_is_not_between",
+     "rows": [
+      "Item"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_filter",
+     "id": "v_is_not_between__1",
+     "pivot": "v_is_not_between",
+     "field": "Item",
+     "type": "value_is_not_between",
+     "value1": 16,
+     "value2": 513,
+     "data_field": "Sum of Amount"
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:E13",
+     "destination": "Pivot!A555",
+     "name": "t_top_count",
+     "rows": [
+      "Item"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_filter",
+     "id": "t_top_count__1",
+     "pivot": "t_top_count",
+     "field": "Item",
+     "type": "top_count",
+     "value1": 3,
+     "data_field": "Sum of Amount"
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:E13",
+     "destination": "Pivot!A579",
+     "name": "t_bottom_count",
+     "rows": [
+      "Item"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_filter",
+     "id": "t_bottom_count__1",
+     "pivot": "t_bottom_count",
+     "field": "Item",
+     "type": "bottom_count",
+     "value1": 3,
+     "data_field": "Sum of Amount"
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:E13",
+     "destination": "Pivot!A603",
+     "name": "t_top_percent",
+     "rows": [
+      "Item"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_filter",
+     "id": "t_top_percent__1",
+     "pivot": "t_top_percent",
+     "field": "Item",
+     "type": "top_percent",
+     "value1": 50,
+     "data_field": "Sum of Amount"
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:E13",
+     "destination": "Pivot!A627",
+     "name": "t_bottom_percent",
+     "rows": [
+      "Item"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_filter",
+     "id": "t_bottom_percent__1",
+     "pivot": "t_bottom_percent",
+     "field": "Item",
+     "type": "bottom_percent",
+     "value1": 10,
+     "data_field": "Sum of Amount"
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:E13",
+     "destination": "Pivot!A651",
+     "name": "t_top_sum",
+     "rows": [
+      "Item"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_filter",
+     "id": "t_top_sum__1",
+     "pivot": "t_top_sum",
+     "field": "Item",
+     "type": "top_sum",
+     "value1": 2000,
+     "data_field": "Sum of Amount"
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:E13",
+     "destination": "Pivot!A675",
+     "name": "t_bottom_sum",
+     "rows": [
+      "Item"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_filter",
+     "id": "t_bottom_sum__1",
+     "pivot": "t_bottom_sum",
+     "field": "Item",
+     "type": "bottom_sum",
+     "value1": 100,
+     "data_field": "Sum of Amount"
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:E13",
+     "destination": "Pivot!A699",
+     "name": "d_specific_date",
+     "rows": [
+      "Date"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_filter",
+     "id": "d_specific_date__1",
+     "pivot": "d_specific_date",
+     "field": "Date",
+     "type": "specific_date",
+     "value1": "2024-01-05",
+     "whole_day": true
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:E13",
+     "destination": "Pivot!A723",
+     "name": "d_not_specific_date",
+     "rows": [
+      "Date"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_filter",
+     "id": "d_not_specific_date__1",
+     "pivot": "d_not_specific_date",
+     "field": "Date",
+     "type": "not_specific_date",
+     "value1": "2024-01-05",
+     "whole_day": true
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:E13",
+     "destination": "Pivot!A747",
+     "name": "d_before",
+     "rows": [
+      "Date"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_filter",
+     "id": "d_before__1",
+     "pivot": "d_before",
+     "field": "Date",
+     "type": "before",
+     "value1": "2024-01-05",
+     "whole_day": true
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:E13",
+     "destination": "Pivot!A771",
+     "name": "d_before_or_equal_to",
+     "rows": [
+      "Date"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_filter",
+     "id": "d_before_or_equal_to__1",
+     "pivot": "d_before_or_equal_to",
+     "field": "Date",
+     "type": "before_or_equal_to",
+     "value1": "2024-01-05",
+     "whole_day": true
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:E13",
+     "destination": "Pivot!A795",
+     "name": "d_after",
+     "rows": [
+      "Date"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_filter",
+     "id": "d_after__1",
+     "pivot": "d_after",
+     "field": "Date",
+     "type": "after",
+     "value1": "2024-01-05",
+     "whole_day": true
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:E13",
+     "destination": "Pivot!A819",
+     "name": "d_after_or_equal_to",
+     "rows": [
+      "Date"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_filter",
+     "id": "d_after_or_equal_to__1",
+     "pivot": "d_after_or_equal_to",
+     "field": "Date",
+     "type": "after_or_equal_to",
+     "value1": "2024-01-05",
+     "whole_day": true
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:E13",
+     "destination": "Pivot!A843",
+     "name": "d_between",
+     "rows": [
+      "Date"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_filter",
+     "id": "d_between__1",
+     "pivot": "d_between",
+     "field": "Date",
+     "type": "date_between",
+     "value1": "2024-01-05",
+     "value2": "2024-06-15",
+     "whole_day": true
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:E13",
+     "destination": "Pivot!A867",
+     "name": "d_not_between",
+     "rows": [
+      "Date"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_filter",
+     "id": "d_not_between__1",
+     "pivot": "d_not_between",
+     "field": "Date",
+     "type": "date_not_between",
+     "value1": "2024-01-05",
+     "value2": "2024-06-15",
+     "whole_day": true
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:E13",
+     "destination": "Pivot!A891",
+     "name": "r_date_tomorrow",
+     "rows": [
+      "Date"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_filter",
+     "id": "r_date_tomorrow__1",
+     "pivot": "r_date_tomorrow",
+     "field": "Date",
+     "type": "date_tomorrow"
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:E13",
+     "destination": "Pivot!A915",
+     "name": "r_date_today",
+     "rows": [
+      "Date"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_filter",
+     "id": "r_date_today__1",
+     "pivot": "r_date_today",
+     "field": "Date",
+     "type": "date_today"
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:E13",
+     "destination": "Pivot!A939",
+     "name": "r_date_yesterday",
+     "rows": [
+      "Date"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_filter",
+     "id": "r_date_yesterday__1",
+     "pivot": "r_date_yesterday",
+     "field": "Date",
+     "type": "date_yesterday"
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:E13",
+     "destination": "Pivot!A963",
+     "name": "r_date_next_week",
+     "rows": [
+      "Date"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_filter",
+     "id": "r_date_next_week__1",
+     "pivot": "r_date_next_week",
+     "field": "Date",
+     "type": "date_next_week"
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:E13",
+     "destination": "Pivot!A987",
+     "name": "r_date_this_week",
+     "rows": [
+      "Date"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_filter",
+     "id": "r_date_this_week__1",
+     "pivot": "r_date_this_week",
+     "field": "Date",
+     "type": "date_this_week"
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:E13",
+     "destination": "Pivot!A1011",
+     "name": "r_date_last_week",
+     "rows": [
+      "Date"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_filter",
+     "id": "r_date_last_week__1",
+     "pivot": "r_date_last_week",
+     "field": "Date",
+     "type": "date_last_week"
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:E13",
+     "destination": "Pivot!A1035",
+     "name": "r_date_next_month",
+     "rows": [
+      "Date"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_filter",
+     "id": "r_date_next_month__1",
+     "pivot": "r_date_next_month",
+     "field": "Date",
+     "type": "date_next_month"
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:E13",
+     "destination": "Pivot!A1059",
+     "name": "r_date_this_month",
+     "rows": [
+      "Date"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_filter",
+     "id": "r_date_this_month__1",
+     "pivot": "r_date_this_month",
+     "field": "Date",
+     "type": "date_this_month"
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:E13",
+     "destination": "Pivot!A1083",
+     "name": "r_date_last_month",
+     "rows": [
+      "Date"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_filter",
+     "id": "r_date_last_month__1",
+     "pivot": "r_date_last_month",
+     "field": "Date",
+     "type": "date_last_month"
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:E13",
+     "destination": "Pivot!A1107",
+     "name": "r_date_next_quarter",
+     "rows": [
+      "Date"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_filter",
+     "id": "r_date_next_quarter__1",
+     "pivot": "r_date_next_quarter",
+     "field": "Date",
+     "type": "date_next_quarter"
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:E13",
+     "destination": "Pivot!A1131",
+     "name": "r_date_this_quarter",
+     "rows": [
+      "Date"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_filter",
+     "id": "r_date_this_quarter__1",
+     "pivot": "r_date_this_quarter",
+     "field": "Date",
+     "type": "date_this_quarter"
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:E13",
+     "destination": "Pivot!A1155",
+     "name": "r_date_last_quarter",
+     "rows": [
+      "Date"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_filter",
+     "id": "r_date_last_quarter__1",
+     "pivot": "r_date_last_quarter",
+     "field": "Date",
+     "type": "date_last_quarter"
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:E13",
+     "destination": "Pivot!A1179",
+     "name": "r_date_next_year",
+     "rows": [
+      "Date"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_filter",
+     "id": "r_date_next_year__1",
+     "pivot": "r_date_next_year",
+     "field": "Date",
+     "type": "date_next_year"
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:E13",
+     "destination": "Pivot!A1203",
+     "name": "r_date_this_year",
+     "rows": [
+      "Date"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_filter",
+     "id": "r_date_this_year__1",
+     "pivot": "r_date_this_year",
+     "field": "Date",
+     "type": "date_this_year"
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:E13",
+     "destination": "Pivot!A1227",
+     "name": "r_date_last_year",
+     "rows": [
+      "Date"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_filter",
+     "id": "r_date_last_year__1",
+     "pivot": "r_date_last_year",
+     "field": "Date",
+     "type": "date_last_year"
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:E13",
+     "destination": "Pivot!A1251",
+     "name": "r_year_to_date",
+     "rows": [
+      "Date"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_filter",
+     "id": "r_year_to_date__1",
+     "pivot": "r_year_to_date",
+     "field": "Date",
+     "type": "year_to_date"
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:E13",
+     "destination": "Pivot!A1275",
+     "name": "p_quarter1",
+     "rows": [
+      "Date"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_filter",
+     "id": "p_quarter1__1",
+     "pivot": "p_quarter1",
+     "field": "Date",
+     "type": "all_dates_in_period_quarter1"
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:E13",
+     "destination": "Pivot!A1299",
+     "name": "p_quarter2",
+     "rows": [
+      "Date"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_filter",
+     "id": "p_quarter2__1",
+     "pivot": "p_quarter2",
+     "field": "Date",
+     "type": "all_dates_in_period_quarter2"
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:E13",
+     "destination": "Pivot!A1323",
+     "name": "p_quarter3",
+     "rows": [
+      "Date"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_filter",
+     "id": "p_quarter3__1",
+     "pivot": "p_quarter3",
+     "field": "Date",
+     "type": "all_dates_in_period_quarter3"
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:E13",
+     "destination": "Pivot!A1347",
+     "name": "p_quarter4",
+     "rows": [
+      "Date"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_filter",
+     "id": "p_quarter4__1",
+     "pivot": "p_quarter4",
+     "field": "Date",
+     "type": "all_dates_in_period_quarter4"
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:E13",
+     "destination": "Pivot!A1371",
+     "name": "p_january",
+     "rows": [
+      "Date"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_filter",
+     "id": "p_january__1",
+     "pivot": "p_january",
+     "field": "Date",
+     "type": "all_dates_in_period_january"
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:E13",
+     "destination": "Pivot!A1395",
+     "name": "p_february",
+     "rows": [
+      "Date"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_filter",
+     "id": "p_february__1",
+     "pivot": "p_february",
+     "field": "Date",
+     "type": "all_dates_in_period_february"
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:E13",
+     "destination": "Pivot!A1419",
+     "name": "p_march",
+     "rows": [
+      "Date"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_filter",
+     "id": "p_march__1",
+     "pivot": "p_march",
+     "field": "Date",
+     "type": "all_dates_in_period_march"
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:E13",
+     "destination": "Pivot!A1443",
+     "name": "p_april",
+     "rows": [
+      "Date"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_filter",
+     "id": "p_april__1",
+     "pivot": "p_april",
+     "field": "Date",
+     "type": "all_dates_in_period_april"
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:E13",
+     "destination": "Pivot!A1467",
+     "name": "p_may",
+     "rows": [
+      "Date"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_filter",
+     "id": "p_may__1",
+     "pivot": "p_may",
+     "field": "Date",
+     "type": "all_dates_in_period_may"
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:E13",
+     "destination": "Pivot!A1491",
+     "name": "p_june",
+     "rows": [
+      "Date"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_filter",
+     "id": "p_june__1",
+     "pivot": "p_june",
+     "field": "Date",
+     "type": "all_dates_in_period_june"
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:E13",
+     "destination": "Pivot!A1515",
+     "name": "p_july",
+     "rows": [
+      "Date"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_filter",
+     "id": "p_july__1",
+     "pivot": "p_july",
+     "field": "Date",
+     "type": "all_dates_in_period_july"
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:E13",
+     "destination": "Pivot!A1539",
+     "name": "p_august",
+     "rows": [
+      "Date"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_filter",
+     "id": "p_august__1",
+     "pivot": "p_august",
+     "field": "Date",
+     "type": "all_dates_in_period_august"
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:E13",
+     "destination": "Pivot!A1563",
+     "name": "p_september",
+     "rows": [
+      "Date"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_filter",
+     "id": "p_september__1",
+     "pivot": "p_september",
+     "field": "Date",
+     "type": "all_dates_in_period_september"
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:E13",
+     "destination": "Pivot!A1587",
+     "name": "p_october",
+     "rows": [
+      "Date"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_filter",
+     "id": "p_october__1",
+     "pivot": "p_october",
+     "field": "Date",
+     "type": "all_dates_in_period_october"
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:E13",
+     "destination": "Pivot!A1611",
+     "name": "p_november",
+     "rows": [
+      "Date"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_filter",
+     "id": "p_november__1",
+     "pivot": "p_november",
+     "field": "Date",
+     "type": "all_dates_in_period_november"
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:E13",
+     "destination": "Pivot!A1635",
+     "name": "p_december",
+     "rows": [
+      "Date"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_filter",
+     "id": "p_december__1",
+     "pivot": "p_december",
+     "field": "Date",
+     "type": "all_dates_in_period_december"
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:E13",
+     "destination": "Pivot!A1659",
+     "name": "inner_top",
+     "rows": [
+      "Region",
+      "Item"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_filter",
+     "id": "inner_top__1",
+     "pivot": "inner_top",
+     "field": "Item",
+     "type": "top_count",
+     "value1": 2,
+     "data_field": "Sum of Amount"
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:E13",
+     "destination": "Pivot!A1683",
+     "name": "two_fields",
+     "rows": [
+      "Region",
+      "Item"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_filter",
+     "id": "two_fields__1",
+     "pivot": "two_fields",
+     "field": "Region",
+     "type": "caption_equals",
+     "value1": "East"
+    },
+    {
+     "op": "pivot_filter",
+     "id": "two_fields__2",
+     "pivot": "two_fields",
+     "field": "Item",
+     "type": "top_count",
+     "value1": 2,
+     "data_field": "Sum of Amount"
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:E13",
+     "destination": "Pivot!A1707",
+     "name": "allowed",
+     "rows": [
+      "Item"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_filter",
+     "id": "allowed__1",
+     "pivot": "allowed",
+     "field": "Item",
+     "type": "caption_contains",
+     "value1": "e",
+     "allow_multiple": true
+    },
+    {
+     "op": "pivot_filter",
+     "id": "allowed__2",
+     "pivot": "allowed",
+     "field": "Item",
+     "type": "top_count",
+     "value1": 2,
+     "data_field": "Sum of Amount"
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:E13",
+     "destination": "Pivot!A1731",
+     "name": "cleared",
+     "rows": [
+      "Item"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_filter",
+     "id": "cleared__1",
+     "pivot": "cleared",
+     "field": "Item",
+     "type": "top_count",
+     "value1": 2,
+     "data_field": "Sum of Amount"
+    },
+    {
+     "op": "pivot_filter",
+     "id": "cleared__2",
+     "pivot": "cleared",
+     "field": "Item",
+     "clear": "value"
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:E13",
+     "destination": "Pivot!A1755",
+     "name": "cleared_all",
+     "rows": [
+      "Region",
+      "Item"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_filter",
+     "id": "cleared_all__1",
+     "pivot": "cleared_all",
+     "field": "Region",
+     "type": "caption_equals",
+     "value1": "East"
+    },
+    {
+     "op": "pivot_filter",
+     "id": "cleared_all__2",
+     "pivot": "cleared_all",
+     "field": "Item",
+     "type": "top_count",
+     "value1": 2,
+     "data_field": "Sum of Amount"
+    },
+    {
+     "op": "pivot_filter",
+     "id": "cleared_all__3",
+     "pivot": "cleared_all",
+     "field": "Item",
+     "clear": "all"
+    },
+    {
+     "op": "save_as",
+     "name": "pivot_set_filters.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "second_label.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:E13",
+     "destination": "Pivot!A3",
+     "name": "second_label",
+     "rows": [
+      "Item"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_filter",
+     "id": "second_label__1",
+     "pivot": "second_label",
+     "field": "Item",
+     "type": "caption_contains",
+     "value1": "e"
+    },
+    {
+     "op": "pivot_filter",
+     "id": "second_label__2",
+     "pivot": "second_label",
+     "field": "Item",
+     "type": "caption_begins_with",
+     "value1": "E"
+    },
+    {
+     "op": "save_as",
+     "name": "second_label.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "second_value.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:E13",
+     "destination": "Pivot!A3",
+     "name": "second_value",
+     "rows": [
+      "Item"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_filter",
+     "id": "second_value__1",
+     "pivot": "second_value",
+     "field": "Item",
+     "type": "caption_contains",
+     "value1": "e"
+    },
+    {
+     "op": "pivot_filter",
+     "id": "second_value__2",
+     "pivot": "second_value",
+     "field": "Item",
+     "type": "top_count",
+     "value1": 2,
+     "data_field": "Sum of Amount"
+    },
+    {
+     "op": "save_as",
+     "name": "second_value.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "negative_sum.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:E13",
+     "destination": "Pivot!A3",
+     "name": "negative_sum",
+     "rows": [
+      "Item"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_filter",
+     "id": "negative_sum__1",
+     "pivot": "negative_sum",
+     "field": "Item",
+     "type": "top_sum",
+     "value1": -5,
+     "data_field": "Sum of Amount"
+    },
+    {
+     "op": "save_as",
+     "name": "negative_sum.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "stale.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:E13",
+     "destination": "Pivot!A3",
+     "name": "stale",
+     "rows": [
+      "Item"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!E2",
+     "values": [
+      [
+       90000
+      ]
+     ]
+    },
+    {
+     "op": "pivot_filter",
+     "id": "stale__1",
+     "pivot": "stale",
+     "field": "Item",
+     "type": "top_count",
+     "value1": 2,
+     "data_field": "Sum of Amount"
+    },
+    {
+     "op": "save_as",
+     "name": "stale.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  }
+ ]
+}

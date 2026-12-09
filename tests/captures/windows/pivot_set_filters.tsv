@@ -1,0 +1,1137 @@
+# capture/pivot_set_filters.py job xlcraft-20261209-155539-pivot-set-filters (manifest_sha256 270875937d13434b9bbcf0830e5e12ecdb244feb2f07505fbaf7c8bab78f8e9c); Excel 16.0.20527.20196; relative dates count from 2026-12-09
+l_does_not_equal	step	1	ok	
+l_does_not_equal	filters	<filters count="1"><filter fld="0" type="captionNotEqual" evalOrder="-1" id="1" stringValue1="a"><autoFilter ref="A1"><filterColumn colId="0"><customFilters><customFilter operator="notEqual" val="a"/></customFilters></filterColumn></autoFilter></filter></filters>
+l_does_not_equal	table	applyNumberFormats="0" applyBorderFormats="0" applyFontFormats="0" applyPatternFormats="0" applyAlignmentFormats="0" applyWidthHeightFormats="1" dataCaption="Values" updatedVersion="8" minRefreshableVersion="3" useAutoFormatting="1" itemPrintTitles="1" createdVersion="6" indent="0" multipleFieldFilters="0"
+l_does_not_equal	field	Item	<pivotField axis="axisRow" showAll="0">
+l_does_not_equal	place	A3:B12
+l_does_not_equal	cell	1,1	'Row Labels'
+l_does_not_equal	cell	2,1	'Sum of Amount'
+l_does_not_equal	cell	1,2	'apple'
+l_does_not_equal	cell	2,2	258.0
+l_does_not_equal	cell	1,3	'Banana'
+l_does_not_equal	cell	2,3	4.0
+l_does_not_equal	cell	1,4	'cherry'
+l_does_not_equal	cell	2,4	513.0
+l_does_not_equal	cell	1,5	'date'
+l_does_not_equal	cell	2,5	2056.0
+l_does_not_equal	cell	1,6	'Elder'
+l_does_not_equal	cell	2,6	16.0
+l_does_not_equal	cell	1,7	'fig'
+l_does_not_equal	cell	2,7	1056.0
+l_does_not_equal	cell	1,8	'grape'
+l_does_not_equal	cell	2,8	128.0
+l_does_not_equal	cell	1,9	'(blank)'
+l_does_not_equal	cell	2,9	64.0
+l_does_not_equal	cell	1,10	'Grand Total'
+l_does_not_equal	cell	2,10	4095.0
+l_begins_with	step	1	ok	
+l_begins_with	filters	<filters count="1"><filter fld="0" type="captionBeginsWith" evalOrder="-1" id="1" stringValue1="a"><autoFilter ref="A1"><filterColumn colId="0"><customFilters><customFilter val="a*"/></customFilters></filterColumn></autoFilter></filter></filters>
+l_begins_with	table	applyNumberFormats="0" applyBorderFormats="0" applyFontFormats="0" applyPatternFormats="0" applyAlignmentFormats="0" applyWidthHeightFormats="1" dataCaption="Values" updatedVersion="8" minRefreshableVersion="3" useAutoFormatting="1" itemPrintTitles="1" createdVersion="6" indent="0" multipleFieldFilters="0"
+l_begins_with	field	Item	<pivotField axis="axisRow" showAll="0">
+l_begins_with	place	A27:B29
+l_begins_with	cell	1,1	'Row Labels'
+l_begins_with	cell	2,1	'Sum of Amount'
+l_begins_with	cell	1,2	'apple'
+l_begins_with	cell	2,2	258.0
+l_begins_with	cell	1,3	'Grand Total'
+l_begins_with	cell	2,3	258.0
+l_does_not_begin_with	step	1	ok	
+l_does_not_begin_with	filters	<filters count="1"><filter fld="0" type="captionNotBeginsWith" evalOrder="-1" id="1" stringValue1="a"><autoFilter ref="A1"><filterColumn colId="0"><customFilters><customFilter operator="notEqual" val="a*"/></customFilters></filterColumn></autoFilter></filter></filters>
+l_does_not_begin_with	table	applyNumberFormats="0" applyBorderFormats="0" applyFontFormats="0" applyPatternFormats="0" applyAlignmentFormats="0" applyWidthHeightFormats="1" dataCaption="Values" updatedVersion="8" minRefreshableVersion="3" useAutoFormatting="1" itemPrintTitles="1" createdVersion="6" indent="0" multipleFieldFilters="0"
+l_does_not_begin_with	field	Item	<pivotField axis="axisRow" showAll="0">
+l_does_not_begin_with	place	A51:B59
+l_does_not_begin_with	cell	1,1	'Row Labels'
+l_does_not_begin_with	cell	2,1	'Sum of Amount'
+l_does_not_begin_with	cell	1,2	'Banana'
+l_does_not_begin_with	cell	2,2	4.0
+l_does_not_begin_with	cell	1,3	'cherry'
+l_does_not_begin_with	cell	2,3	513.0
+l_does_not_begin_with	cell	1,4	'date'
+l_does_not_begin_with	cell	2,4	2056.0
+l_does_not_begin_with	cell	1,5	'Elder'
+l_does_not_begin_with	cell	2,5	16.0
+l_does_not_begin_with	cell	1,6	'fig'
+l_does_not_begin_with	cell	2,6	1056.0
+l_does_not_begin_with	cell	1,7	'grape'
+l_does_not_begin_with	cell	2,7	128.0
+l_does_not_begin_with	cell	1,8	'(blank)'
+l_does_not_begin_with	cell	2,8	64.0
+l_does_not_begin_with	cell	1,9	'Grand Total'
+l_does_not_begin_with	cell	2,9	3837.0
+l_ends_with	step	1	ok	
+l_ends_with	filters	<filters count="1"><filter fld="0" type="captionEndsWith" evalOrder="-1" id="1" stringValue1="a"><autoFilter ref="A1"><filterColumn colId="0"><customFilters><customFilter val="*a"/></customFilters></filterColumn></autoFilter></filter></filters>
+l_ends_with	table	applyNumberFormats="0" applyBorderFormats="0" applyFontFormats="0" applyPatternFormats="0" applyAlignmentFormats="0" applyWidthHeightFormats="1" dataCaption="Values" updatedVersion="8" minRefreshableVersion="3" useAutoFormatting="1" itemPrintTitles="1" createdVersion="6" indent="0" multipleFieldFilters="0"
+l_ends_with	field	Item	<pivotField axis="axisRow" showAll="0">
+l_ends_with	place	A75:B77
+l_ends_with	cell	1,1	'Row Labels'
+l_ends_with	cell	2,1	'Sum of Amount'
+l_ends_with	cell	1,2	'Banana'
+l_ends_with	cell	2,2	4.0
+l_ends_with	cell	1,3	'Grand Total'
+l_ends_with	cell	2,3	4.0
+l_does_not_end_with	step	1	ok	
+l_does_not_end_with	filters	<filters count="1"><filter fld="0" type="captionNotEndsWith" evalOrder="-1" id="1" stringValue1="a"><autoFilter ref="A1"><filterColumn colId="0"><customFilters><customFilter operator="notEqual" val="*a"/></customFilters></filterColumn></autoFilter></filter></filters>
+l_does_not_end_with	table	applyNumberFormats="0" applyBorderFormats="0" applyFontFormats="0" applyPatternFormats="0" applyAlignmentFormats="0" applyWidthHeightFormats="1" dataCaption="Values" updatedVersion="8" minRefreshableVersion="3" useAutoFormatting="1" itemPrintTitles="1" createdVersion="6" indent="0" multipleFieldFilters="0"
+l_does_not_end_with	field	Item	<pivotField axis="axisRow" showAll="0">
+l_does_not_end_with	place	A99:B107
+l_does_not_end_with	cell	1,1	'Row Labels'
+l_does_not_end_with	cell	2,1	'Sum of Amount'
+l_does_not_end_with	cell	1,2	'apple'
+l_does_not_end_with	cell	2,2	258.0
+l_does_not_end_with	cell	1,3	'cherry'
+l_does_not_end_with	cell	2,3	513.0
+l_does_not_end_with	cell	1,4	'date'
+l_does_not_end_with	cell	2,4	2056.0
+l_does_not_end_with	cell	1,5	'Elder'
+l_does_not_end_with	cell	2,5	16.0
+l_does_not_end_with	cell	1,6	'fig'
+l_does_not_end_with	cell	2,6	1056.0
+l_does_not_end_with	cell	1,7	'grape'
+l_does_not_end_with	cell	2,7	128.0
+l_does_not_end_with	cell	1,8	'(blank)'
+l_does_not_end_with	cell	2,8	64.0
+l_does_not_end_with	cell	1,9	'Grand Total'
+l_does_not_end_with	cell	2,9	4091.0
+l_contains	step	1	ok	
+l_contains	filters	<filters count="1"><filter fld="0" type="captionContains" evalOrder="-1" id="1" stringValue1="a"><autoFilter ref="A1"><filterColumn colId="0"><customFilters><customFilter val="*a*"/></customFilters></filterColumn></autoFilter></filter></filters>
+l_contains	table	applyNumberFormats="0" applyBorderFormats="0" applyFontFormats="0" applyPatternFormats="0" applyAlignmentFormats="0" applyWidthHeightFormats="1" dataCaption="Values" updatedVersion="8" minRefreshableVersion="3" useAutoFormatting="1" itemPrintTitles="1" createdVersion="6" indent="0" multipleFieldFilters="0"
+l_contains	field	Item	<pivotField axis="axisRow" showAll="0">
+l_contains	place	A123:B129
+l_contains	cell	1,1	'Row Labels'
+l_contains	cell	2,1	'Sum of Amount'
+l_contains	cell	1,2	'apple'
+l_contains	cell	2,2	258.0
+l_contains	cell	1,3	'Banana'
+l_contains	cell	2,3	4.0
+l_contains	cell	1,4	'date'
+l_contains	cell	2,4	2056.0
+l_contains	cell	1,5	'grape'
+l_contains	cell	2,5	128.0
+l_contains	cell	1,6	'(blank)'
+l_contains	cell	2,6	64.0
+l_contains	cell	1,7	'Grand Total'
+l_contains	cell	2,7	2510.0
+l_does_not_contain	step	1	ok	
+l_does_not_contain	filters	<filters count="1"><filter fld="0" type="captionNotContains" evalOrder="-1" id="1" stringValue1="a"><autoFilter ref="A1"><filterColumn colId="0"><customFilters><customFilter operator="notEqual" val="*a*"/></customFilters></filterColumn></autoFilter></filter></filters>
+l_does_not_contain	table	applyNumberFormats="0" applyBorderFormats="0" applyFontFormats="0" applyPatternFormats="0" applyAlignmentFormats="0" applyWidthHeightFormats="1" dataCaption="Values" updatedVersion="8" minRefreshableVersion="3" useAutoFormatting="1" itemPrintTitles="1" createdVersion="6" indent="0" multipleFieldFilters="0"
+l_does_not_contain	field	Item	<pivotField axis="axisRow" showAll="0">
+l_does_not_contain	place	A147:B151
+l_does_not_contain	cell	1,1	'Row Labels'
+l_does_not_contain	cell	2,1	'Sum of Amount'
+l_does_not_contain	cell	1,2	'cherry'
+l_does_not_contain	cell	2,2	513.0
+l_does_not_contain	cell	1,3	'Elder'
+l_does_not_contain	cell	2,3	16.0
+l_does_not_contain	cell	1,4	'fig'
+l_does_not_contain	cell	2,4	1056.0
+l_does_not_contain	cell	1,5	'Grand Total'
+l_does_not_contain	cell	2,5	1585.0
+l_is_greater_than	step	1	ok	
+l_is_greater_than	filters	<filters count="1"><filter fld="0" type="captionGreaterThan" evalOrder="-1" id="1" stringValue1="a"><autoFilter ref="A1"><filterColumn colId="0"><customFilters><customFilter operator="greaterThan" val="a"/></customFilters></filterColumn></autoFilter></filter></filters>
+l_is_greater_than	table	applyNumberFormats="0" applyBorderFormats="0" applyFontFormats="0" applyPatternFormats="0" applyAlignmentFormats="0" applyWidthHeightFormats="1" dataCaption="Values" updatedVersion="8" minRefreshableVersion="3" useAutoFormatting="1" itemPrintTitles="1" createdVersion="6" indent="0" multipleFieldFilters="0"
+l_is_greater_than	field	Item	<pivotField axis="axisRow" showAll="0">
+l_is_greater_than	place	A171:B179
+l_is_greater_than	cell	1,1	'Row Labels'
+l_is_greater_than	cell	2,1	'Sum of Amount'
+l_is_greater_than	cell	1,2	'apple'
+l_is_greater_than	cell	2,2	258.0
+l_is_greater_than	cell	1,3	'Banana'
+l_is_greater_than	cell	2,3	4.0
+l_is_greater_than	cell	1,4	'cherry'
+l_is_greater_than	cell	2,4	513.0
+l_is_greater_than	cell	1,5	'date'
+l_is_greater_than	cell	2,5	2056.0
+l_is_greater_than	cell	1,6	'Elder'
+l_is_greater_than	cell	2,6	16.0
+l_is_greater_than	cell	1,7	'fig'
+l_is_greater_than	cell	2,7	1056.0
+l_is_greater_than	cell	1,8	'grape'
+l_is_greater_than	cell	2,8	128.0
+l_is_greater_than	cell	1,9	'Grand Total'
+l_is_greater_than	cell	2,9	4031.0
+l_is_greater_than_or_equal_to	step	1	ok	
+l_is_greater_than_or_equal_to	filters	<filters count="1"><filter fld="0" type="captionGreaterThanOrEqual" evalOrder="-1" id="1" stringValue1="a"><autoFilter ref="A1"><filterColumn colId="0"><customFilters><customFilter operator="greaterThanOrEqual" val="a"/></customFilters></filterColumn></autoFilter></filter></filters>
+l_is_greater_than_or_equal_to	table	applyNumberFormats="0" applyBorderFormats="0" applyFontFormats="0" applyPatternFormats="0" applyAlignmentFormats="0" applyWidthHeightFormats="1" dataCaption="Values" updatedVersion="8" minRefreshableVersion="3" useAutoFormatting="1" itemPrintTitles="1" createdVersion="6" indent="0" multipleFieldFilters="0"
+l_is_greater_than_or_equal_to	field	Item	<pivotField axis="axisRow" showAll="0">
+l_is_greater_than_or_equal_to	place	A195:B203
+l_is_greater_than_or_equal_to	cell	1,1	'Row Labels'
+l_is_greater_than_or_equal_to	cell	2,1	'Sum of Amount'
+l_is_greater_than_or_equal_to	cell	1,2	'apple'
+l_is_greater_than_or_equal_to	cell	2,2	258.0
+l_is_greater_than_or_equal_to	cell	1,3	'Banana'
+l_is_greater_than_or_equal_to	cell	2,3	4.0
+l_is_greater_than_or_equal_to	cell	1,4	'cherry'
+l_is_greater_than_or_equal_to	cell	2,4	513.0
+l_is_greater_than_or_equal_to	cell	1,5	'date'
+l_is_greater_than_or_equal_to	cell	2,5	2056.0
+l_is_greater_than_or_equal_to	cell	1,6	'Elder'
+l_is_greater_than_or_equal_to	cell	2,6	16.0
+l_is_greater_than_or_equal_to	cell	1,7	'fig'
+l_is_greater_than_or_equal_to	cell	2,7	1056.0
+l_is_greater_than_or_equal_to	cell	1,8	'grape'
+l_is_greater_than_or_equal_to	cell	2,8	128.0
+l_is_greater_than_or_equal_to	cell	1,9	'Grand Total'
+l_is_greater_than_or_equal_to	cell	2,9	4031.0
+l_is_less_than	step	1	ok	
+l_is_less_than	filters	<filters count="1"><filter fld="0" type="captionLessThan" evalOrder="-1" id="1" stringValue1="a"><autoFilter ref="A1"><filterColumn colId="0"><customFilters><customFilter operator="lessThan" val="a"/></customFilters></filterColumn></autoFilter></filter></filters>
+l_is_less_than	table	applyNumberFormats="0" applyBorderFormats="0" applyFontFormats="0" applyPatternFormats="0" applyAlignmentFormats="0" applyWidthHeightFormats="1" dataCaption="Values" updatedVersion="8" minRefreshableVersion="3" useAutoFormatting="1" itemPrintTitles="1" createdVersion="6" indent="0" multipleFieldFilters="0"
+l_is_less_than	field	Item	<pivotField axis="axisRow" showAll="0">
+l_is_less_than	place	A219:B221
+l_is_less_than	cell	1,1	'Row Labels'
+l_is_less_than	cell	2,1	'Sum of Amount'
+l_is_less_than	cell	1,2	'(blank)'
+l_is_less_than	cell	2,2	64.0
+l_is_less_than	cell	1,3	'Grand Total'
+l_is_less_than	cell	2,3	64.0
+l_is_less_than_or_equal_to	step	1	ok	
+l_is_less_than_or_equal_to	filters	<filters count="1"><filter fld="0" type="captionLessThanOrEqual" evalOrder="-1" id="1" stringValue1="a"><autoFilter ref="A1"><filterColumn colId="0"><customFilters><customFilter operator="lessThanOrEqual" val="a"/></customFilters></filterColumn></autoFilter></filter></filters>
+l_is_less_than_or_equal_to	table	applyNumberFormats="0" applyBorderFormats="0" applyFontFormats="0" applyPatternFormats="0" applyAlignmentFormats="0" applyWidthHeightFormats="1" dataCaption="Values" updatedVersion="8" minRefreshableVersion="3" useAutoFormatting="1" itemPrintTitles="1" createdVersion="6" indent="0" multipleFieldFilters="0"
+l_is_less_than_or_equal_to	field	Item	<pivotField axis="axisRow" showAll="0">
+l_is_less_than_or_equal_to	place	A243:B245
+l_is_less_than_or_equal_to	cell	1,1	'Row Labels'
+l_is_less_than_or_equal_to	cell	2,1	'Sum of Amount'
+l_is_less_than_or_equal_to	cell	1,2	'(blank)'
+l_is_less_than_or_equal_to	cell	2,2	64.0
+l_is_less_than_or_equal_to	cell	1,3	'Grand Total'
+l_is_less_than_or_equal_to	cell	2,3	64.0
+l_equals	step	1	ok	
+l_equals	filters	<filters count="1"><filter fld="0" type="captionEqual" evalOrder="-1" id="1" stringValue1="Apple"><autoFilter ref="A1"><filterColumn colId="0"><filters><filter val="Apple"/></filters></filterColumn></autoFilter></filter></filters>
+l_equals	table	applyNumberFormats="0" applyBorderFormats="0" applyFontFormats="0" applyPatternFormats="0" applyAlignmentFormats="0" applyWidthHeightFormats="1" dataCaption="Values" updatedVersion="8" minRefreshableVersion="3" useAutoFormatting="1" itemPrintTitles="1" createdVersion="6" indent="0" multipleFieldFilters="0"
+l_equals	field	Item	<pivotField axis="axisRow" showAll="0">
+l_equals	place	A267:B269
+l_equals	cell	1,1	'Row Labels'
+l_equals	cell	2,1	'Sum of Amount'
+l_equals	cell	1,2	'apple'
+l_equals	cell	2,2	258.0
+l_equals	cell	1,3	'Grand Total'
+l_equals	cell	2,3	258.0
+l_is_between	step	1	ok	
+l_is_between	filters	<filters count="1"><filter fld="0" type="captionBetween" evalOrder="-1" id="1" stringValue1="b" stringValue2="d"><autoFilter ref="A1"><filterColumn colId="0"><customFilters and="1"><customFilter operator="greaterThanOrEqual" val="b"/><customFilter operator="lessThanOrEqual" val="d"/></customFilters></filterColumn></autoFilter></filter></filters>
+l_is_between	table	applyNumberFormats="0" applyBorderFormats="0" applyFontFormats="0" applyPatternFormats="0" applyAlignmentFormats="0" applyWidthHeightFormats="1" dataCaption="Values" updatedVersion="8" minRefreshableVersion="3" useAutoFormatting="1" itemPrintTitles="1" createdVersion="6" indent="0" multipleFieldFilters="0"
+l_is_between	field	Item	<pivotField axis="axisRow" showAll="0">
+l_is_between	place	A291:B294
+l_is_between	cell	1,1	'Row Labels'
+l_is_between	cell	2,1	'Sum of Amount'
+l_is_between	cell	1,2	'Banana'
+l_is_between	cell	2,2	4.0
+l_is_between	cell	1,3	'cherry'
+l_is_between	cell	2,3	513.0
+l_is_between	cell	1,4	'Grand Total'
+l_is_between	cell	2,4	517.0
+l_is_not_between	step	1	ok	
+l_is_not_between	filters	<filters count="1"><filter fld="0" type="captionNotBetween" evalOrder="-1" id="1" stringValue1="b" stringValue2="d"><autoFilter ref="A1"><filterColumn colId="0"><customFilters><customFilter operator="lessThan" val="b"/><customFilter operator="greaterThan" val="d"/></customFilters></filterColumn></autoFilter></filter></filters>
+l_is_not_between	table	applyNumberFormats="0" applyBorderFormats="0" applyFontFormats="0" applyPatternFormats="0" applyAlignmentFormats="0" applyWidthHeightFormats="1" dataCaption="Values" updatedVersion="8" minRefreshableVersion="3" useAutoFormatting="1" itemPrintTitles="1" createdVersion="6" indent="0" multipleFieldFilters="0"
+l_is_not_between	field	Item	<pivotField axis="axisRow" showAll="0">
+l_is_not_between	place	A315:B322
+l_is_not_between	cell	1,1	'Row Labels'
+l_is_not_between	cell	2,1	'Sum of Amount'
+l_is_not_between	cell	1,2	'apple'
+l_is_not_between	cell	2,2	258.0
+l_is_not_between	cell	1,3	'date'
+l_is_not_between	cell	2,3	2056.0
+l_is_not_between	cell	1,4	'Elder'
+l_is_not_between	cell	2,4	16.0
+l_is_not_between	cell	1,5	'fig'
+l_is_not_between	cell	2,5	1056.0
+l_is_not_between	cell	1,6	'grape'
+l_is_not_between	cell	2,6	128.0
+l_is_not_between	cell	1,7	'(blank)'
+l_is_not_between	cell	2,7	64.0
+l_is_not_between	cell	1,8	'Grand Total'
+l_is_not_between	cell	2,8	3578.0
+l_wildcard	step	1	ok	
+l_wildcard	filters	<filters count="1"><filter fld="0" type="captionEqual" evalOrder="-1" id="1" stringValue1="?a*"><autoFilter ref="A1"><filterColumn colId="0"><customFilters><customFilter val="?a*"/></customFilters></filterColumn></autoFilter></filter></filters>
+l_wildcard	table	applyNumberFormats="0" applyBorderFormats="0" applyFontFormats="0" applyPatternFormats="0" applyAlignmentFormats="0" applyWidthHeightFormats="1" dataCaption="Values" updatedVersion="8" minRefreshableVersion="3" useAutoFormatting="1" itemPrintTitles="1" createdVersion="6" indent="0" multipleFieldFilters="0"
+l_wildcard	field	Item	<pivotField axis="axisRow" showAll="0">
+l_wildcard	place	A339:B342
+l_wildcard	cell	1,1	'Row Labels'
+l_wildcard	cell	2,1	'Sum of Amount'
+l_wildcard	cell	1,2	'Banana'
+l_wildcard	cell	2,2	4.0
+l_wildcard	cell	1,3	'date'
+l_wildcard	cell	2,3	2056.0
+l_wildcard	cell	1,4	'Grand Total'
+l_wildcard	cell	2,4	2060.0
+v_equals	step	1	ok	
+v_equals	filters	<filters count="1"><filter fld="0" type="valueEqual" evalOrder="-1" id="1" iMeasureFld="0"><autoFilter ref="A1"><filterColumn colId="0"><customFilters><customFilter val="64"/></customFilters></filterColumn></autoFilter></filter></filters>
+v_equals	table	applyNumberFormats="0" applyBorderFormats="0" applyFontFormats="0" applyPatternFormats="0" applyAlignmentFormats="0" applyWidthHeightFormats="1" dataCaption="Values" updatedVersion="8" minRefreshableVersion="3" useAutoFormatting="1" itemPrintTitles="1" createdVersion="6" indent="0" multipleFieldFilters="0"
+v_equals	field	Item	<pivotField axis="axisRow" showAll="0" measureFilter="1">
+v_equals	place	A363:B365
+v_equals	cell	1,1	'Row Labels'
+v_equals	cell	2,1	'Sum of Amount'
+v_equals	cell	1,2	'(blank)'
+v_equals	cell	2,2	64.0
+v_equals	cell	1,3	'Grand Total'
+v_equals	cell	2,3	64.0
+v_does_not_equal	step	1	ok	
+v_does_not_equal	filters	<filters count="1"><filter fld="0" type="valueNotEqual" evalOrder="-1" id="1" iMeasureFld="0"><autoFilter ref="A1"><filterColumn colId="0"><customFilters><customFilter operator="notEqual" val="64"/></customFilters></filterColumn></autoFilter></filter></filters>
+v_does_not_equal	table	applyNumberFormats="0" applyBorderFormats="0" applyFontFormats="0" applyPatternFormats="0" applyAlignmentFormats="0" applyWidthHeightFormats="1" dataCaption="Values" updatedVersion="8" minRefreshableVersion="3" useAutoFormatting="1" itemPrintTitles="1" createdVersion="6" indent="0" multipleFieldFilters="0"
+v_does_not_equal	field	Item	<pivotField axis="axisRow" showAll="0" measureFilter="1">
+v_does_not_equal	place	A387:B395
+v_does_not_equal	cell	1,1	'Row Labels'
+v_does_not_equal	cell	2,1	'Sum of Amount'
+v_does_not_equal	cell	1,2	'apple'
+v_does_not_equal	cell	2,2	258.0
+v_does_not_equal	cell	1,3	'Banana'
+v_does_not_equal	cell	2,3	4.0
+v_does_not_equal	cell	1,4	'cherry'
+v_does_not_equal	cell	2,4	513.0
+v_does_not_equal	cell	1,5	'date'
+v_does_not_equal	cell	2,5	2056.0
+v_does_not_equal	cell	1,6	'Elder'
+v_does_not_equal	cell	2,6	16.0
+v_does_not_equal	cell	1,7	'fig'
+v_does_not_equal	cell	2,7	1056.0
+v_does_not_equal	cell	1,8	'grape'
+v_does_not_equal	cell	2,8	128.0
+v_does_not_equal	cell	1,9	'Grand Total'
+v_does_not_equal	cell	2,9	4031.0
+v_is_greater_than	step	1	ok	
+v_is_greater_than	filters	<filters count="1"><filter fld="0" type="valueGreaterThan" evalOrder="-1" id="1" iMeasureFld="0"><autoFilter ref="A1"><filterColumn colId="0"><customFilters><customFilter operator="greaterThan" val="64"/></customFilters></filterColumn></autoFilter></filter></filters>
+v_is_greater_than	table	applyNumberFormats="0" applyBorderFormats="0" applyFontFormats="0" applyPatternFormats="0" applyAlignmentFormats="0" applyWidthHeightFormats="1" dataCaption="Values" updatedVersion="8" minRefreshableVersion="3" useAutoFormatting="1" itemPrintTitles="1" createdVersion="6" indent="0" multipleFieldFilters="0"
+v_is_greater_than	field	Item	<pivotField axis="axisRow" showAll="0" measureFilter="1">
+v_is_greater_than	place	A411:B417
+v_is_greater_than	cell	1,1	'Row Labels'
+v_is_greater_than	cell	2,1	'Sum of Amount'
+v_is_greater_than	cell	1,2	'apple'
+v_is_greater_than	cell	2,2	258.0
+v_is_greater_than	cell	1,3	'cherry'
+v_is_greater_than	cell	2,3	513.0
+v_is_greater_than	cell	1,4	'date'
+v_is_greater_than	cell	2,4	2056.0
+v_is_greater_than	cell	1,5	'fig'
+v_is_greater_than	cell	2,5	1056.0
+v_is_greater_than	cell	1,6	'grape'
+v_is_greater_than	cell	2,6	128.0
+v_is_greater_than	cell	1,7	'Grand Total'
+v_is_greater_than	cell	2,7	4011.0
+v_is_greater_than_or_equal_to	step	1	ok	
+v_is_greater_than_or_equal_to	filters	<filters count="1"><filter fld="0" type="valueGreaterThanOrEqual" evalOrder="-1" id="1" iMeasureFld="0"><autoFilter ref="A1"><filterColumn colId="0"><customFilters><customFilter operator="greaterThanOrEqual" val="64"/></customFilters></filterColumn></autoFilter></filter></filters>
+v_is_greater_than_or_equal_to	table	applyNumberFormats="0" applyBorderFormats="0" applyFontFormats="0" applyPatternFormats="0" applyAlignmentFormats="0" applyWidthHeightFormats="1" dataCaption="Values" updatedVersion="8" minRefreshableVersion="3" useAutoFormatting="1" itemPrintTitles="1" createdVersion="6" indent="0" multipleFieldFilters="0"
+v_is_greater_than_or_equal_to	field	Item	<pivotField axis="axisRow" showAll="0" measureFilter="1">
+v_is_greater_than_or_equal_to	place	A435:B442
+v_is_greater_than_or_equal_to	cell	1,1	'Row Labels'
+v_is_greater_than_or_equal_to	cell	2,1	'Sum of Amount'
+v_is_greater_than_or_equal_to	cell	1,2	'apple'
+v_is_greater_than_or_equal_to	cell	2,2	258.0
+v_is_greater_than_or_equal_to	cell	1,3	'cherry'
+v_is_greater_than_or_equal_to	cell	2,3	513.0
+v_is_greater_than_or_equal_to	cell	1,4	'date'
+v_is_greater_than_or_equal_to	cell	2,4	2056.0
+v_is_greater_than_or_equal_to	cell	1,5	'fig'
+v_is_greater_than_or_equal_to	cell	2,5	1056.0
+v_is_greater_than_or_equal_to	cell	1,6	'grape'
+v_is_greater_than_or_equal_to	cell	2,6	128.0
+v_is_greater_than_or_equal_to	cell	1,7	'(blank)'
+v_is_greater_than_or_equal_to	cell	2,7	64.0
+v_is_greater_than_or_equal_to	cell	1,8	'Grand Total'
+v_is_greater_than_or_equal_to	cell	2,8	4075.0
+v_is_less_than	step	1	ok	
+v_is_less_than	filters	<filters count="1"><filter fld="0" type="valueLessThan" evalOrder="-1" id="1" iMeasureFld="0"><autoFilter ref="A1"><filterColumn colId="0"><customFilters><customFilter operator="lessThan" val="64"/></customFilters></filterColumn></autoFilter></filter></filters>
+v_is_less_than	table	applyNumberFormats="0" applyBorderFormats="0" applyFontFormats="0" applyPatternFormats="0" applyAlignmentFormats="0" applyWidthHeightFormats="1" dataCaption="Values" updatedVersion="8" minRefreshableVersion="3" useAutoFormatting="1" itemPrintTitles="1" createdVersion="6" indent="0" multipleFieldFilters="0"
+v_is_less_than	field	Item	<pivotField axis="axisRow" showAll="0" measureFilter="1">
+v_is_less_than	place	A459:B462
+v_is_less_than	cell	1,1	'Row Labels'
+v_is_less_than	cell	2,1	'Sum of Amount'
+v_is_less_than	cell	1,2	'Banana'
+v_is_less_than	cell	2,2	4.0
+v_is_less_than	cell	1,3	'Elder'
+v_is_less_than	cell	2,3	16.0
+v_is_less_than	cell	1,4	'Grand Total'
+v_is_less_than	cell	2,4	20.0
+v_is_less_than_or_equal_to	step	1	ok	
+v_is_less_than_or_equal_to	filters	<filters count="1"><filter fld="0" type="valueLessThanOrEqual" evalOrder="-1" id="1" iMeasureFld="0"><autoFilter ref="A1"><filterColumn colId="0"><customFilters><customFilter operator="lessThanOrEqual" val="64"/></customFilters></filterColumn></autoFilter></filter></filters>
+v_is_less_than_or_equal_to	table	applyNumberFormats="0" applyBorderFormats="0" applyFontFormats="0" applyPatternFormats="0" applyAlignmentFormats="0" applyWidthHeightFormats="1" dataCaption="Values" updatedVersion="8" minRefreshableVersion="3" useAutoFormatting="1" itemPrintTitles="1" createdVersion="6" indent="0" multipleFieldFilters="0"
+v_is_less_than_or_equal_to	field	Item	<pivotField axis="axisRow" showAll="0" measureFilter="1">
+v_is_less_than_or_equal_to	place	A483:B487
+v_is_less_than_or_equal_to	cell	1,1	'Row Labels'
+v_is_less_than_or_equal_to	cell	2,1	'Sum of Amount'
+v_is_less_than_or_equal_to	cell	1,2	'Banana'
+v_is_less_than_or_equal_to	cell	2,2	4.0
+v_is_less_than_or_equal_to	cell	1,3	'Elder'
+v_is_less_than_or_equal_to	cell	2,3	16.0
+v_is_less_than_or_equal_to	cell	1,4	'(blank)'
+v_is_less_than_or_equal_to	cell	2,4	64.0
+v_is_less_than_or_equal_to	cell	1,5	'Grand Total'
+v_is_less_than_or_equal_to	cell	2,5	84.0
+v_is_between	step	1	ok	
+v_is_between	filters	<filters count="1"><filter fld="0" type="valueBetween" evalOrder="-1" id="1" iMeasureFld="0"><autoFilter ref="A1"><filterColumn colId="0"><customFilters and="1"><customFilter operator="greaterThanOrEqual" val="16"/><customFilter operator="lessThanOrEqual" val="513"/></customFilters></filterColumn></autoFilter></filter></filters>
+v_is_between	table	applyNumberFormats="0" applyBorderFormats="0" applyFontFormats="0" applyPatternFormats="0" applyAlignmentFormats="0" applyWidthHeightFormats="1" dataCaption="Values" updatedVersion="8" minRefreshableVersion="3" useAutoFormatting="1" itemPrintTitles="1" createdVersion="6" indent="0" multipleFieldFilters="0"
+v_is_between	field	Item	<pivotField axis="axisRow" showAll="0" measureFilter="1">
+v_is_between	place	A507:B513
+v_is_between	cell	1,1	'Row Labels'
+v_is_between	cell	2,1	'Sum of Amount'
+v_is_between	cell	1,2	'apple'
+v_is_between	cell	2,2	258.0
+v_is_between	cell	1,3	'cherry'
+v_is_between	cell	2,3	513.0
+v_is_between	cell	1,4	'Elder'
+v_is_between	cell	2,4	16.0
+v_is_between	cell	1,5	'grape'
+v_is_between	cell	2,5	128.0
+v_is_between	cell	1,6	'(blank)'
+v_is_between	cell	2,6	64.0
+v_is_between	cell	1,7	'Grand Total'
+v_is_between	cell	2,7	979.0
+v_is_not_between	step	1	ok	
+v_is_not_between	filters	<filters count="1"><filter fld="0" type="valueNotBetween" evalOrder="-1" id="1" iMeasureFld="0"><autoFilter ref="A1"><filterColumn colId="0"><customFilters><customFilter operator="lessThan" val="16"/><customFilter operator="greaterThan" val="513"/></customFilters></filterColumn></autoFilter></filter></filters>
+v_is_not_between	table	applyNumberFormats="0" applyBorderFormats="0" applyFontFormats="0" applyPatternFormats="0" applyAlignmentFormats="0" applyWidthHeightFormats="1" dataCaption="Values" updatedVersion="8" minRefreshableVersion="3" useAutoFormatting="1" itemPrintTitles="1" createdVersion="6" indent="0" multipleFieldFilters="0"
+v_is_not_between	field	Item	<pivotField axis="axisRow" showAll="0" measureFilter="1">
+v_is_not_between	place	A531:B535
+v_is_not_between	cell	1,1	'Row Labels'
+v_is_not_between	cell	2,1	'Sum of Amount'
+v_is_not_between	cell	1,2	'Banana'
+v_is_not_between	cell	2,2	4.0
+v_is_not_between	cell	1,3	'date'
+v_is_not_between	cell	2,3	2056.0
+v_is_not_between	cell	1,4	'fig'
+v_is_not_between	cell	2,4	1056.0
+v_is_not_between	cell	1,5	'Grand Total'
+v_is_not_between	cell	2,5	3116.0
+t_top_count	step	1	ok	
+t_top_count	filters	<filters count="1"><filter fld="0" type="count" evalOrder="-1" id="1" iMeasureFld="0"><autoFilter ref="A1"><filterColumn colId="0"><top10 val="3" filterVal="3"/></filterColumn></autoFilter></filter></filters>
+t_top_count	table	applyNumberFormats="0" applyBorderFormats="0" applyFontFormats="0" applyPatternFormats="0" applyAlignmentFormats="0" applyWidthHeightFormats="1" dataCaption="Values" updatedVersion="8" minRefreshableVersion="3" useAutoFormatting="1" itemPrintTitles="1" createdVersion="6" indent="0" multipleFieldFilters="0"
+t_top_count	field	Item	<pivotField axis="axisRow" showAll="0" measureFilter="1">
+t_top_count	place	A555:B559
+t_top_count	cell	1,1	'Row Labels'
+t_top_count	cell	2,1	'Sum of Amount'
+t_top_count	cell	1,2	'cherry'
+t_top_count	cell	2,2	513.0
+t_top_count	cell	1,3	'date'
+t_top_count	cell	2,3	2056.0
+t_top_count	cell	1,4	'fig'
+t_top_count	cell	2,4	1056.0
+t_top_count	cell	1,5	'Grand Total'
+t_top_count	cell	2,5	3625.0
+t_bottom_count	step	1	ok	
+t_bottom_count	filters	<filters count="1"><filter fld="0" type="count" evalOrder="-1" id="1" iMeasureFld="0"><autoFilter ref="A1"><filterColumn colId="0"><top10 top="0" val="3" filterVal="3"/></filterColumn></autoFilter></filter></filters>
+t_bottom_count	table	applyNumberFormats="0" applyBorderFormats="0" applyFontFormats="0" applyPatternFormats="0" applyAlignmentFormats="0" applyWidthHeightFormats="1" dataCaption="Values" updatedVersion="8" minRefreshableVersion="3" useAutoFormatting="1" itemPrintTitles="1" createdVersion="6" indent="0" multipleFieldFilters="0"
+t_bottom_count	field	Item	<pivotField axis="axisRow" showAll="0" measureFilter="1">
+t_bottom_count	place	A579:B583
+t_bottom_count	cell	1,1	'Row Labels'
+t_bottom_count	cell	2,1	'Sum of Amount'
+t_bottom_count	cell	1,2	'Banana'
+t_bottom_count	cell	2,2	4.0
+t_bottom_count	cell	1,3	'Elder'
+t_bottom_count	cell	2,3	16.0
+t_bottom_count	cell	1,4	'(blank)'
+t_bottom_count	cell	2,4	64.0
+t_bottom_count	cell	1,5	'Grand Total'
+t_bottom_count	cell	2,5	84.0
+t_top_percent	step	1	ok	
+t_top_percent	filters	<filters count="1"><filter fld="0" type="percent" evalOrder="-1" id="1" iMeasureFld="0"><autoFilter ref="A1"><filterColumn colId="0"><top10 percent="1" val="50" filterVal="50"/></filterColumn></autoFilter></filter></filters>
+t_top_percent	table	applyNumberFormats="0" applyBorderFormats="0" applyFontFormats="0" applyPatternFormats="0" applyAlignmentFormats="0" applyWidthHeightFormats="1" dataCaption="Values" updatedVersion="8" minRefreshableVersion="3" useAutoFormatting="1" itemPrintTitles="1" createdVersion="6" indent="0" multipleFieldFilters="0"
+t_top_percent	field	Item	<pivotField axis="axisRow" showAll="0" measureFilter="1">
+t_top_percent	place	A603:B605
+t_top_percent	cell	1,1	'Row Labels'
+t_top_percent	cell	2,1	'Sum of Amount'
+t_top_percent	cell	1,2	'date'
+t_top_percent	cell	2,2	2056.0
+t_top_percent	cell	1,3	'Grand Total'
+t_top_percent	cell	2,3	2056.0
+t_bottom_percent	step	1	ok	
+t_bottom_percent	filters	<filters count="1"><filter fld="0" type="percent" evalOrder="-1" id="1" iMeasureFld="0"><autoFilter ref="A1"><filterColumn colId="0"><top10 top="0" percent="1" val="10" filterVal="10"/></filterColumn></autoFilter></filter></filters>
+t_bottom_percent	table	applyNumberFormats="0" applyBorderFormats="0" applyFontFormats="0" applyPatternFormats="0" applyAlignmentFormats="0" applyWidthHeightFormats="1" dataCaption="Values" updatedVersion="8" minRefreshableVersion="3" useAutoFormatting="1" itemPrintTitles="1" createdVersion="6" indent="0" multipleFieldFilters="0"
+t_bottom_percent	field	Item	<pivotField axis="axisRow" showAll="0" measureFilter="1">
+t_bottom_percent	place	A627:B633
+t_bottom_percent	cell	1,1	'Row Labels'
+t_bottom_percent	cell	2,1	'Sum of Amount'
+t_bottom_percent	cell	1,2	'apple'
+t_bottom_percent	cell	2,2	258.0
+t_bottom_percent	cell	1,3	'Banana'
+t_bottom_percent	cell	2,3	4.0
+t_bottom_percent	cell	1,4	'Elder'
+t_bottom_percent	cell	2,4	16.0
+t_bottom_percent	cell	1,5	'grape'
+t_bottom_percent	cell	2,5	128.0
+t_bottom_percent	cell	1,6	'(blank)'
+t_bottom_percent	cell	2,6	64.0
+t_bottom_percent	cell	1,7	'Grand Total'
+t_bottom_percent	cell	2,7	470.0
+t_top_sum	step	1	ok	
+t_top_sum	filters	<filters count="1"><filter fld="0" type="sum" evalOrder="-1" id="1" iMeasureFld="0"><autoFilter ref="A1"><filterColumn colId="0"><top10 val="2000" filterVal="2000"/></filterColumn></autoFilter></filter></filters>
+t_top_sum	table	applyNumberFormats="0" applyBorderFormats="0" applyFontFormats="0" applyPatternFormats="0" applyAlignmentFormats="0" applyWidthHeightFormats="1" dataCaption="Values" updatedVersion="8" minRefreshableVersion="3" useAutoFormatting="1" itemPrintTitles="1" createdVersion="6" indent="0" multipleFieldFilters="0"
+t_top_sum	field	Item	<pivotField axis="axisRow" showAll="0" measureFilter="1">
+t_top_sum	place	A651:B653
+t_top_sum	cell	1,1	'Row Labels'
+t_top_sum	cell	2,1	'Sum of Amount'
+t_top_sum	cell	1,2	'date'
+t_top_sum	cell	2,2	2056.0
+t_top_sum	cell	1,3	'Grand Total'
+t_top_sum	cell	2,3	2056.0
+t_bottom_sum	step	1	ok	
+t_bottom_sum	filters	<filters count="1"><filter fld="0" type="sum" evalOrder="-1" id="1" iMeasureFld="0"><autoFilter ref="A1"><filterColumn colId="0"><top10 top="0" val="100" filterVal="100"/></filterColumn></autoFilter></filter></filters>
+t_bottom_sum	table	applyNumberFormats="0" applyBorderFormats="0" applyFontFormats="0" applyPatternFormats="0" applyAlignmentFormats="0" applyWidthHeightFormats="1" dataCaption="Values" updatedVersion="8" minRefreshableVersion="3" useAutoFormatting="1" itemPrintTitles="1" createdVersion="6" indent="0" multipleFieldFilters="0"
+t_bottom_sum	field	Item	<pivotField axis="axisRow" showAll="0" measureFilter="1">
+t_bottom_sum	place	A675:B680
+t_bottom_sum	cell	1,1	'Row Labels'
+t_bottom_sum	cell	2,1	'Sum of Amount'
+t_bottom_sum	cell	1,2	'Banana'
+t_bottom_sum	cell	2,2	4.0
+t_bottom_sum	cell	1,3	'Elder'
+t_bottom_sum	cell	2,3	16.0
+t_bottom_sum	cell	1,4	'grape'
+t_bottom_sum	cell	2,4	128.0
+t_bottom_sum	cell	1,5	'(blank)'
+t_bottom_sum	cell	2,5	64.0
+t_bottom_sum	cell	1,6	'Grand Total'
+t_bottom_sum	cell	2,6	212.0
+d_specific_date	step	1	ok	
+d_specific_date	filters	<filters count="1"><filter fld="1" type="dateEqual" evalOrder="-1" id="1"><autoFilter ref="A1"><filterColumn colId="0"><customFilters><customFilter val="45296"/></customFilters></filterColumn></autoFilter><extLst><ext uri="{0605FD5F-26C8-4aeb-8148-2DB25E43C511}" xmlns:x15="http://schemas.microsoft.com/office/spreadsheetml/2010/11/main"><x15:pivotFilter useWholeDay="1"/></ext></extLst></filter></filters>
+d_specific_date	table	applyNumberFormats="0" applyBorderFormats="0" applyFontFormats="0" applyPatternFormats="0" applyAlignmentFormats="0" applyWidthHeightFormats="1" dataCaption="Values" updatedVersion="8" minRefreshableVersion="5" useAutoFormatting="1" itemPrintTitles="1" createdVersion="6" indent="0" multipleFieldFilters="0"
+d_specific_date	field	Date	<pivotField axis="axisRow" numFmtId="164" showAll="0">
+d_specific_date	place	A699:B701
+d_specific_date	cell	1,1	'Row Labels'
+d_specific_date	cell	2,1	'Sum of Amount'
+d_specific_date	cell	1,2	45296.0
+d_specific_date	cell	2,2	1026.0
+d_specific_date	cell	1,3	'Grand Total'
+d_specific_date	cell	2,3	1026.0
+d_not_specific_date	step	1	ok	
+d_not_specific_date	filters	<filters count="1"><filter fld="1" type="dateNotEqual" evalOrder="-1" id="1"><autoFilter ref="A1"><filterColumn colId="0"><customFilters><customFilter operator="notEqual" val="45296"/></customFilters></filterColumn></autoFilter><extLst><ext uri="{0605FD5F-26C8-4aeb-8148-2DB25E43C511}" xmlns:x15="http://schemas.microsoft.com/office/spreadsheetml/2010/11/main"><x15:pivotFilter useWholeDay="1"/></ext></extLst></filter></filters>
+d_not_specific_date	table	applyNumberFormats="0" applyBorderFormats="0" applyFontFormats="0" applyPatternFormats="0" applyAlignmentFormats="0" applyWidthHeightFormats="1" dataCaption="Values" updatedVersion="8" minRefreshableVersion="5" useAutoFormatting="1" itemPrintTitles="1" createdVersion="6" indent="0" multipleFieldFilters="0"
+d_not_specific_date	field	Date	<pivotField axis="axisRow" numFmtId="164" showAll="0">
+d_not_specific_date	place	A723:B734
+d_not_specific_date	cell	1,1	'Row Labels'
+d_not_specific_date	cell	2,1	'Sum of Amount'
+d_not_specific_date	cell	1,2	45250.0
+d_not_specific_date	cell	2,2	1.0
+d_not_specific_date	cell	1,3	45261.0
+d_not_specific_date	cell	2,3	2048.0
+d_not_specific_date	cell	1,4	45351.0
+d_not_specific_date	cell	2,4	4.0
+d_not_specific_date	cell	1,5	45382.0
+d_not_specific_date	cell	2,5	32.0
+d_not_specific_date	cell	1,6	45413.0
+d_not_specific_date	cell	2,6	8.0
+d_not_specific_date	cell	1,7	45458.0
+d_not_specific_date	cell	2,7	256.0
+d_not_specific_date	cell	1,8	45477.0
+d_not_specific_date	cell	2,8	512.0
+d_not_specific_date	cell	1,9	45524.0
+d_not_specific_date	cell	2,9	16.0
+d_not_specific_date	cell	1,10	45657.0
+d_not_specific_date	cell	2,10	64.0
+d_not_specific_date	cell	1,11	45702.0
+d_not_specific_date	cell	2,11	128.0
+d_not_specific_date	cell	1,12	'Grand Total'
+d_not_specific_date	cell	2,12	3069.0
+d_before	step	1	ok	
+d_before	filters	<filters count="1"><filter fld="1" type="dateOlderThan" evalOrder="-1" id="1"><autoFilter ref="A1"><filterColumn colId="0"><customFilters><customFilter operator="lessThan" val="45296"/></customFilters></filterColumn></autoFilter><extLst><ext uri="{0605FD5F-26C8-4aeb-8148-2DB25E43C511}" xmlns:x15="http://schemas.microsoft.com/office/spreadsheetml/2010/11/main"><x15:pivotFilter useWholeDay="1"/></ext></extLst></filter></filters>
+d_before	table	applyNumberFormats="0" applyBorderFormats="0" applyFontFormats="0" applyPatternFormats="0" applyAlignmentFormats="0" applyWidthHeightFormats="1" dataCaption="Values" updatedVersion="8" minRefreshableVersion="5" useAutoFormatting="1" itemPrintTitles="1" createdVersion="6" indent="0" multipleFieldFilters="0"
+d_before	field	Date	<pivotField axis="axisRow" numFmtId="164" showAll="0">
+d_before	place	A747:B750
+d_before	cell	1,1	'Row Labels'
+d_before	cell	2,1	'Sum of Amount'
+d_before	cell	1,2	45250.0
+d_before	cell	2,2	1.0
+d_before	cell	1,3	45261.0
+d_before	cell	2,3	2048.0
+d_before	cell	1,4	'Grand Total'
+d_before	cell	2,4	2049.0
+d_before_or_equal_to	step	1	ok	
+d_before_or_equal_to	filters	<filters count="1"><filter fld="1" type="dateOlderThanOrEqual" evalOrder="-1" id="1"><autoFilter ref="A1"><filterColumn colId="0"><customFilters><customFilter operator="lessThanOrEqual" val="45296"/></customFilters></filterColumn></autoFilter><extLst><ext uri="{0605FD5F-26C8-4aeb-8148-2DB25E43C511}" xmlns:x15="http://schemas.microsoft.com/office/spreadsheetml/2010/11/main"><x15:pivotFilter useWholeDay="1"/></ext></extLst></filter></filters>
+d_before_or_equal_to	table	applyNumberFormats="0" applyBorderFormats="0" applyFontFormats="0" applyPatternFormats="0" applyAlignmentFormats="0" applyWidthHeightFormats="1" dataCaption="Values" updatedVersion="8" minRefreshableVersion="5" useAutoFormatting="1" itemPrintTitles="1" createdVersion="6" indent="0" multipleFieldFilters="0"
+d_before_or_equal_to	field	Date	<pivotField axis="axisRow" numFmtId="164" showAll="0">
+d_before_or_equal_to	place	A771:B775
+d_before_or_equal_to	cell	1,1	'Row Labels'
+d_before_or_equal_to	cell	2,1	'Sum of Amount'
+d_before_or_equal_to	cell	1,2	45250.0
+d_before_or_equal_to	cell	2,2	1.0
+d_before_or_equal_to	cell	1,3	45261.0
+d_before_or_equal_to	cell	2,3	2048.0
+d_before_or_equal_to	cell	1,4	45296.0
+d_before_or_equal_to	cell	2,4	1026.0
+d_before_or_equal_to	cell	1,5	'Grand Total'
+d_before_or_equal_to	cell	2,5	3075.0
+d_after	step	1	ok	
+d_after	filters	<filters count="1"><filter fld="1" type="dateNewerThan" evalOrder="-1" id="1"><autoFilter ref="A1"><filterColumn colId="0"><customFilters><customFilter operator="greaterThan" val="45296"/></customFilters></filterColumn></autoFilter><extLst><ext uri="{0605FD5F-26C8-4aeb-8148-2DB25E43C511}" xmlns:x15="http://schemas.microsoft.com/office/spreadsheetml/2010/11/main"><x15:pivotFilter useWholeDay="1"/></ext></extLst></filter></filters>
+d_after	table	applyNumberFormats="0" applyBorderFormats="0" applyFontFormats="0" applyPatternFormats="0" applyAlignmentFormats="0" applyWidthHeightFormats="1" dataCaption="Values" updatedVersion="8" minRefreshableVersion="5" useAutoFormatting="1" itemPrintTitles="1" createdVersion="6" indent="0" multipleFieldFilters="0"
+d_after	field	Date	<pivotField axis="axisRow" numFmtId="164" showAll="0">
+d_after	place	A795:B804
+d_after	cell	1,1	'Row Labels'
+d_after	cell	2,1	'Sum of Amount'
+d_after	cell	1,2	45351.0
+d_after	cell	2,2	4.0
+d_after	cell	1,3	45382.0
+d_after	cell	2,3	32.0
+d_after	cell	1,4	45413.0
+d_after	cell	2,4	8.0
+d_after	cell	1,5	45458.0
+d_after	cell	2,5	256.0
+d_after	cell	1,6	45477.0
+d_after	cell	2,6	512.0
+d_after	cell	1,7	45524.0
+d_after	cell	2,7	16.0
+d_after	cell	1,8	45657.0
+d_after	cell	2,8	64.0
+d_after	cell	1,9	45702.0
+d_after	cell	2,9	128.0
+d_after	cell	1,10	'Grand Total'
+d_after	cell	2,10	1020.0
+d_after_or_equal_to	step	1	ok	
+d_after_or_equal_to	filters	<filters count="1"><filter fld="1" type="dateNewerThanOrEqual" evalOrder="-1" id="1"><autoFilter ref="A1"><filterColumn colId="0"><customFilters><customFilter operator="greaterThanOrEqual" val="45296"/></customFilters></filterColumn></autoFilter><extLst><ext uri="{0605FD5F-26C8-4aeb-8148-2DB25E43C511}" xmlns:x15="http://schemas.microsoft.com/office/spreadsheetml/2010/11/main"><x15:pivotFilter useWholeDay="1"/></ext></extLst></filter></filters>
+d_after_or_equal_to	table	applyNumberFormats="0" applyBorderFormats="0" applyFontFormats="0" applyPatternFormats="0" applyAlignmentFormats="0" applyWidthHeightFormats="1" dataCaption="Values" updatedVersion="8" minRefreshableVersion="5" useAutoFormatting="1" itemPrintTitles="1" createdVersion="6" indent="0" multipleFieldFilters="0"
+d_after_or_equal_to	field	Date	<pivotField axis="axisRow" numFmtId="164" showAll="0">
+d_after_or_equal_to	place	A819:B829
+d_after_or_equal_to	cell	1,1	'Row Labels'
+d_after_or_equal_to	cell	2,1	'Sum of Amount'
+d_after_or_equal_to	cell	1,2	45296.0
+d_after_or_equal_to	cell	2,2	1026.0
+d_after_or_equal_to	cell	1,3	45351.0
+d_after_or_equal_to	cell	2,3	4.0
+d_after_or_equal_to	cell	1,4	45382.0
+d_after_or_equal_to	cell	2,4	32.0
+d_after_or_equal_to	cell	1,5	45413.0
+d_after_or_equal_to	cell	2,5	8.0
+d_after_or_equal_to	cell	1,6	45458.0
+d_after_or_equal_to	cell	2,6	256.0
+d_after_or_equal_to	cell	1,7	45477.0
+d_after_or_equal_to	cell	2,7	512.0
+d_after_or_equal_to	cell	1,8	45524.0
+d_after_or_equal_to	cell	2,8	16.0
+d_after_or_equal_to	cell	1,9	45657.0
+d_after_or_equal_to	cell	2,9	64.0
+d_after_or_equal_to	cell	1,10	45702.0
+d_after_or_equal_to	cell	2,10	128.0
+d_after_or_equal_to	cell	1,11	'Grand Total'
+d_after_or_equal_to	cell	2,11	2046.0
+d_between	step	1	ok	
+d_between	filters	<filters count="1"><filter fld="1" type="dateBetween" evalOrder="-1" id="1"><autoFilter ref="A1"><filterColumn colId="0"><customFilters and="1"><customFilter operator="greaterThanOrEqual" val="45296"/><customFilter operator="lessThanOrEqual" val="45458"/></customFilters></filterColumn></autoFilter><extLst><ext uri="{0605FD5F-26C8-4aeb-8148-2DB25E43C511}" xmlns:x15="http://schemas.microsoft.com/office/spreadsheetml/2010/11/main"><x15:pivotFilter useWholeDay="1"/></ext></extLst></filter></filters>
+d_between	table	applyNumberFormats="0" applyBorderFormats="0" applyFontFormats="0" applyPatternFormats="0" applyAlignmentFormats="0" applyWidthHeightFormats="1" dataCaption="Values" updatedVersion="8" minRefreshableVersion="5" useAutoFormatting="1" itemPrintTitles="1" createdVersion="6" indent="0" multipleFieldFilters="0"
+d_between	field	Date	<pivotField axis="axisRow" numFmtId="164" showAll="0">
+d_between	place	A843:B849
+d_between	cell	1,1	'Row Labels'
+d_between	cell	2,1	'Sum of Amount'
+d_between	cell	1,2	45296.0
+d_between	cell	2,2	1026.0
+d_between	cell	1,3	45351.0
+d_between	cell	2,3	4.0
+d_between	cell	1,4	45382.0
+d_between	cell	2,4	32.0
+d_between	cell	1,5	45413.0
+d_between	cell	2,5	8.0
+d_between	cell	1,6	45458.0
+d_between	cell	2,6	256.0
+d_between	cell	1,7	'Grand Total'
+d_between	cell	2,7	1326.0
+d_not_between	step	1	ok	
+d_not_between	filters	<filters count="1"><filter fld="1" type="dateNotBetween" evalOrder="-1" id="1"><autoFilter ref="A1"><filterColumn colId="0"><customFilters><customFilter operator="lessThan" val="45296"/><customFilter operator="greaterThan" val="45458"/></customFilters></filterColumn></autoFilter><extLst><ext uri="{0605FD5F-26C8-4aeb-8148-2DB25E43C511}" xmlns:x15="http://schemas.microsoft.com/office/spreadsheetml/2010/11/main"><x15:pivotFilter useWholeDay="1"/></ext></extLst></filter></filters>
+d_not_between	table	applyNumberFormats="0" applyBorderFormats="0" applyFontFormats="0" applyPatternFormats="0" applyAlignmentFormats="0" applyWidthHeightFormats="1" dataCaption="Values" updatedVersion="8" minRefreshableVersion="5" useAutoFormatting="1" itemPrintTitles="1" createdVersion="6" indent="0" multipleFieldFilters="0"
+d_not_between	field	Date	<pivotField axis="axisRow" numFmtId="164" showAll="0">
+d_not_between	place	A867:B874
+d_not_between	cell	1,1	'Row Labels'
+d_not_between	cell	2,1	'Sum of Amount'
+d_not_between	cell	1,2	45250.0
+d_not_between	cell	2,2	1.0
+d_not_between	cell	1,3	45261.0
+d_not_between	cell	2,3	2048.0
+d_not_between	cell	1,4	45477.0
+d_not_between	cell	2,4	512.0
+d_not_between	cell	1,5	45524.0
+d_not_between	cell	2,5	16.0
+d_not_between	cell	1,6	45657.0
+d_not_between	cell	2,6	64.0
+d_not_between	cell	1,7	45702.0
+d_not_between	cell	2,7	128.0
+d_not_between	cell	1,8	'Grand Total'
+d_not_between	cell	2,8	2769.0
+r_date_tomorrow	step	1	ok	
+r_date_tomorrow	filters	<filters count="1"><filter fld="1" type="tomorrow" evalOrder="-1" id="1"><autoFilter ref="A1"><filterColumn colId="0"><dynamicFilter type="tomorrow" val="46366" maxVal="46367"/></filterColumn></autoFilter></filter></filters>
+r_date_tomorrow	table	applyNumberFormats="0" applyBorderFormats="0" applyFontFormats="0" applyPatternFormats="0" applyAlignmentFormats="0" applyWidthHeightFormats="1" dataCaption="Values" updatedVersion="8" minRefreshableVersion="3" useAutoFormatting="1" itemPrintTitles="1" createdVersion="6" indent="0" multipleFieldFilters="0"
+r_date_tomorrow	field	Date	<pivotField axis="axisRow" numFmtId="164" showAll="0">
+r_date_tomorrow	place	A891:B892
+r_date_tomorrow	cell	1,1	'Row Labels'
+r_date_tomorrow	cell	2,1	'Sum of Amount'
+r_date_tomorrow	cell	1,2	'Grand Total'
+r_date_tomorrow	cell	2,2	None
+r_date_today	step	1	ok	
+r_date_today	filters	<filters count="1"><filter fld="1" type="today" evalOrder="-1" id="1"><autoFilter ref="A1"><filterColumn colId="0"><dynamicFilter type="today" val="46365" maxVal="46366"/></filterColumn></autoFilter></filter></filters>
+r_date_today	table	applyNumberFormats="0" applyBorderFormats="0" applyFontFormats="0" applyPatternFormats="0" applyAlignmentFormats="0" applyWidthHeightFormats="1" dataCaption="Values" updatedVersion="8" minRefreshableVersion="3" useAutoFormatting="1" itemPrintTitles="1" createdVersion="6" indent="0" multipleFieldFilters="0"
+r_date_today	field	Date	<pivotField axis="axisRow" numFmtId="164" showAll="0">
+r_date_today	place	A915:B916
+r_date_today	cell	1,1	'Row Labels'
+r_date_today	cell	2,1	'Sum of Amount'
+r_date_today	cell	1,2	'Grand Total'
+r_date_today	cell	2,2	None
+r_date_yesterday	step	1	ok	
+r_date_yesterday	filters	<filters count="1"><filter fld="1" type="yesterday" evalOrder="-1" id="1"><autoFilter ref="A1"><filterColumn colId="0"><dynamicFilter type="yesterday" val="46364" maxVal="46365"/></filterColumn></autoFilter></filter></filters>
+r_date_yesterday	table	applyNumberFormats="0" applyBorderFormats="0" applyFontFormats="0" applyPatternFormats="0" applyAlignmentFormats="0" applyWidthHeightFormats="1" dataCaption="Values" updatedVersion="8" minRefreshableVersion="3" useAutoFormatting="1" itemPrintTitles="1" createdVersion="6" indent="0" multipleFieldFilters="0"
+r_date_yesterday	field	Date	<pivotField axis="axisRow" numFmtId="164" showAll="0">
+r_date_yesterday	place	A939:B940
+r_date_yesterday	cell	1,1	'Row Labels'
+r_date_yesterday	cell	2,1	'Sum of Amount'
+r_date_yesterday	cell	1,2	'Grand Total'
+r_date_yesterday	cell	2,2	None
+r_date_next_week	step	1	ok	
+r_date_next_week	filters	<filters count="1"><filter fld="1" type="nextWeek" evalOrder="-1" id="1"><autoFilter ref="A1"><filterColumn colId="0"><dynamicFilter type="nextWeek" val="46369" maxVal="46376"/></filterColumn></autoFilter></filter></filters>
+r_date_next_week	table	applyNumberFormats="0" applyBorderFormats="0" applyFontFormats="0" applyPatternFormats="0" applyAlignmentFormats="0" applyWidthHeightFormats="1" dataCaption="Values" updatedVersion="8" minRefreshableVersion="3" useAutoFormatting="1" itemPrintTitles="1" createdVersion="6" indent="0" multipleFieldFilters="0"
+r_date_next_week	field	Date	<pivotField axis="axisRow" numFmtId="164" showAll="0">
+r_date_next_week	place	A963:B964
+r_date_next_week	cell	1,1	'Row Labels'
+r_date_next_week	cell	2,1	'Sum of Amount'
+r_date_next_week	cell	1,2	'Grand Total'
+r_date_next_week	cell	2,2	None
+r_date_this_week	step	1	ok	
+r_date_this_week	filters	<filters count="1"><filter fld="1" type="thisWeek" evalOrder="-1" id="1"><autoFilter ref="A1"><filterColumn colId="0"><dynamicFilter type="thisWeek" val="46362" maxVal="46369"/></filterColumn></autoFilter></filter></filters>
+r_date_this_week	table	applyNumberFormats="0" applyBorderFormats="0" applyFontFormats="0" applyPatternFormats="0" applyAlignmentFormats="0" applyWidthHeightFormats="1" dataCaption="Values" updatedVersion="8" minRefreshableVersion="3" useAutoFormatting="1" itemPrintTitles="1" createdVersion="6" indent="0" multipleFieldFilters="0"
+r_date_this_week	field	Date	<pivotField axis="axisRow" numFmtId="164" showAll="0">
+r_date_this_week	place	A987:B988
+r_date_this_week	cell	1,1	'Row Labels'
+r_date_this_week	cell	2,1	'Sum of Amount'
+r_date_this_week	cell	1,2	'Grand Total'
+r_date_this_week	cell	2,2	None
+r_date_last_week	step	1	ok	
+r_date_last_week	filters	<filters count="1"><filter fld="1" type="lastWeek" evalOrder="-1" id="1"><autoFilter ref="A1"><filterColumn colId="0"><dynamicFilter type="lastWeek" val="46355" maxVal="46362"/></filterColumn></autoFilter></filter></filters>
+r_date_last_week	table	applyNumberFormats="0" applyBorderFormats="0" applyFontFormats="0" applyPatternFormats="0" applyAlignmentFormats="0" applyWidthHeightFormats="1" dataCaption="Values" updatedVersion="8" minRefreshableVersion="3" useAutoFormatting="1" itemPrintTitles="1" createdVersion="6" indent="0" multipleFieldFilters="0"
+r_date_last_week	field	Date	<pivotField axis="axisRow" numFmtId="164" showAll="0">
+r_date_last_week	place	A1011:B1012
+r_date_last_week	cell	1,1	'Row Labels'
+r_date_last_week	cell	2,1	'Sum of Amount'
+r_date_last_week	cell	1,2	'Grand Total'
+r_date_last_week	cell	2,2	None
+r_date_next_month	step	1	ok	
+r_date_next_month	filters	<filters count="1"><filter fld="1" type="nextMonth" evalOrder="-1" id="1"><autoFilter ref="A1"><filterColumn colId="0"><dynamicFilter type="nextMonth" val="46388" maxVal="46419"/></filterColumn></autoFilter></filter></filters>
+r_date_next_month	table	applyNumberFormats="0" applyBorderFormats="0" applyFontFormats="0" applyPatternFormats="0" applyAlignmentFormats="0" applyWidthHeightFormats="1" dataCaption="Values" updatedVersion="8" minRefreshableVersion="3" useAutoFormatting="1" itemPrintTitles="1" createdVersion="6" indent="0" multipleFieldFilters="0"
+r_date_next_month	field	Date	<pivotField axis="axisRow" numFmtId="164" showAll="0">
+r_date_next_month	place	A1035:B1036
+r_date_next_month	cell	1,1	'Row Labels'
+r_date_next_month	cell	2,1	'Sum of Amount'
+r_date_next_month	cell	1,2	'Grand Total'
+r_date_next_month	cell	2,2	None
+r_date_this_month	step	1	ok	
+r_date_this_month	filters	<filters count="1"><filter fld="1" type="thisMonth" evalOrder="-1" id="1"><autoFilter ref="A1"><filterColumn colId="0"><dynamicFilter type="thisMonth" val="46357" maxVal="46388"/></filterColumn></autoFilter></filter></filters>
+r_date_this_month	table	applyNumberFormats="0" applyBorderFormats="0" applyFontFormats="0" applyPatternFormats="0" applyAlignmentFormats="0" applyWidthHeightFormats="1" dataCaption="Values" updatedVersion="8" minRefreshableVersion="3" useAutoFormatting="1" itemPrintTitles="1" createdVersion="6" indent="0" multipleFieldFilters="0"
+r_date_this_month	field	Date	<pivotField axis="axisRow" numFmtId="164" showAll="0">
+r_date_this_month	place	A1059:B1060
+r_date_this_month	cell	1,1	'Row Labels'
+r_date_this_month	cell	2,1	'Sum of Amount'
+r_date_this_month	cell	1,2	'Grand Total'
+r_date_this_month	cell	2,2	None
+r_date_last_month	step	1	ok	
+r_date_last_month	filters	<filters count="1"><filter fld="1" type="lastMonth" evalOrder="-1" id="1"><autoFilter ref="A1"><filterColumn colId="0"><dynamicFilter type="lastMonth" val="46327" maxVal="46357"/></filterColumn></autoFilter></filter></filters>
+r_date_last_month	table	applyNumberFormats="0" applyBorderFormats="0" applyFontFormats="0" applyPatternFormats="0" applyAlignmentFormats="0" applyWidthHeightFormats="1" dataCaption="Values" updatedVersion="8" minRefreshableVersion="3" useAutoFormatting="1" itemPrintTitles="1" createdVersion="6" indent="0" multipleFieldFilters="0"
+r_date_last_month	field	Date	<pivotField axis="axisRow" numFmtId="164" showAll="0">
+r_date_last_month	place	A1083:B1084
+r_date_last_month	cell	1,1	'Row Labels'
+r_date_last_month	cell	2,1	'Sum of Amount'
+r_date_last_month	cell	1,2	'Grand Total'
+r_date_last_month	cell	2,2	None
+r_date_next_quarter	step	1	ok	
+r_date_next_quarter	filters	<filters count="1"><filter fld="1" type="nextQuarter" evalOrder="-1" id="1"><autoFilter ref="A1"><filterColumn colId="0"><dynamicFilter type="nextQuarter" val="46388" maxVal="46478"/></filterColumn></autoFilter></filter></filters>
+r_date_next_quarter	table	applyNumberFormats="0" applyBorderFormats="0" applyFontFormats="0" applyPatternFormats="0" applyAlignmentFormats="0" applyWidthHeightFormats="1" dataCaption="Values" updatedVersion="8" minRefreshableVersion="3" useAutoFormatting="1" itemPrintTitles="1" createdVersion="6" indent="0" multipleFieldFilters="0"
+r_date_next_quarter	field	Date	<pivotField axis="axisRow" numFmtId="164" showAll="0">
+r_date_next_quarter	place	A1107:B1108
+r_date_next_quarter	cell	1,1	'Row Labels'
+r_date_next_quarter	cell	2,1	'Sum of Amount'
+r_date_next_quarter	cell	1,2	'Grand Total'
+r_date_next_quarter	cell	2,2	None
+r_date_this_quarter	step	1	ok	
+r_date_this_quarter	filters	<filters count="1"><filter fld="1" type="thisQuarter" evalOrder="-1" id="1"><autoFilter ref="A1"><filterColumn colId="0"><dynamicFilter type="thisQuarter" val="46296" maxVal="46388"/></filterColumn></autoFilter></filter></filters>
+r_date_this_quarter	table	applyNumberFormats="0" applyBorderFormats="0" applyFontFormats="0" applyPatternFormats="0" applyAlignmentFormats="0" applyWidthHeightFormats="1" dataCaption="Values" updatedVersion="8" minRefreshableVersion="3" useAutoFormatting="1" itemPrintTitles="1" createdVersion="6" indent="0" multipleFieldFilters="0"
+r_date_this_quarter	field	Date	<pivotField axis="axisRow" numFmtId="164" showAll="0">
+r_date_this_quarter	place	A1131:B1132
+r_date_this_quarter	cell	1,1	'Row Labels'
+r_date_this_quarter	cell	2,1	'Sum of Amount'
+r_date_this_quarter	cell	1,2	'Grand Total'
+r_date_this_quarter	cell	2,2	None
+r_date_last_quarter	step	1	ok	
+r_date_last_quarter	filters	<filters count="1"><filter fld="1" type="lastQuarter" evalOrder="-1" id="1"><autoFilter ref="A1"><filterColumn colId="0"><dynamicFilter type="lastQuarter" val="46204" maxVal="46296"/></filterColumn></autoFilter></filter></filters>
+r_date_last_quarter	table	applyNumberFormats="0" applyBorderFormats="0" applyFontFormats="0" applyPatternFormats="0" applyAlignmentFormats="0" applyWidthHeightFormats="1" dataCaption="Values" updatedVersion="8" minRefreshableVersion="3" useAutoFormatting="1" itemPrintTitles="1" createdVersion="6" indent="0" multipleFieldFilters="0"
+r_date_last_quarter	field	Date	<pivotField axis="axisRow" numFmtId="164" showAll="0">
+r_date_last_quarter	place	A1155:B1156
+r_date_last_quarter	cell	1,1	'Row Labels'
+r_date_last_quarter	cell	2,1	'Sum of Amount'
+r_date_last_quarter	cell	1,2	'Grand Total'
+r_date_last_quarter	cell	2,2	None
+r_date_next_year	step	1	ok	
+r_date_next_year	filters	<filters count="1"><filter fld="1" type="nextYear" evalOrder="-1" id="1"><autoFilter ref="A1"><filterColumn colId="0"><dynamicFilter type="nextYear" val="46388" maxVal="46753"/></filterColumn></autoFilter></filter></filters>
+r_date_next_year	table	applyNumberFormats="0" applyBorderFormats="0" applyFontFormats="0" applyPatternFormats="0" applyAlignmentFormats="0" applyWidthHeightFormats="1" dataCaption="Values" updatedVersion="8" minRefreshableVersion="3" useAutoFormatting="1" itemPrintTitles="1" createdVersion="6" indent="0" multipleFieldFilters="0"
+r_date_next_year	field	Date	<pivotField axis="axisRow" numFmtId="164" showAll="0">
+r_date_next_year	place	A1179:B1180
+r_date_next_year	cell	1,1	'Row Labels'
+r_date_next_year	cell	2,1	'Sum of Amount'
+r_date_next_year	cell	1,2	'Grand Total'
+r_date_next_year	cell	2,2	None
+r_date_this_year	step	1	ok	
+r_date_this_year	filters	<filters count="1"><filter fld="1" type="thisYear" evalOrder="-1" id="1"><autoFilter ref="A1"><filterColumn colId="0"><dynamicFilter type="thisYear" val="46023" maxVal="46388"/></filterColumn></autoFilter></filter></filters>
+r_date_this_year	table	applyNumberFormats="0" applyBorderFormats="0" applyFontFormats="0" applyPatternFormats="0" applyAlignmentFormats="0" applyWidthHeightFormats="1" dataCaption="Values" updatedVersion="8" minRefreshableVersion="3" useAutoFormatting="1" itemPrintTitles="1" createdVersion="6" indent="0" multipleFieldFilters="0"
+r_date_this_year	field	Date	<pivotField axis="axisRow" numFmtId="164" showAll="0">
+r_date_this_year	place	A1203:B1204
+r_date_this_year	cell	1,1	'Row Labels'
+r_date_this_year	cell	2,1	'Sum of Amount'
+r_date_this_year	cell	1,2	'Grand Total'
+r_date_this_year	cell	2,2	None
+r_date_last_year	step	1	ok	
+r_date_last_year	filters	<filters count="1"><filter fld="1" type="lastYear" evalOrder="-1" id="1"><autoFilter ref="A1"><filterColumn colId="0"><dynamicFilter type="lastYear" val="45658" maxVal="46023"/></filterColumn></autoFilter></filter></filters>
+r_date_last_year	table	applyNumberFormats="0" applyBorderFormats="0" applyFontFormats="0" applyPatternFormats="0" applyAlignmentFormats="0" applyWidthHeightFormats="1" dataCaption="Values" updatedVersion="8" minRefreshableVersion="3" useAutoFormatting="1" itemPrintTitles="1" createdVersion="6" indent="0" multipleFieldFilters="0"
+r_date_last_year	field	Date	<pivotField axis="axisRow" numFmtId="164" showAll="0">
+r_date_last_year	place	A1227:B1229
+r_date_last_year	cell	1,1	'Row Labels'
+r_date_last_year	cell	2,1	'Sum of Amount'
+r_date_last_year	cell	1,2	45702.0
+r_date_last_year	cell	2,2	128.0
+r_date_last_year	cell	1,3	'Grand Total'
+r_date_last_year	cell	2,3	128.0
+r_year_to_date	step	1	ok	
+r_year_to_date	filters	<filters count="1"><filter fld="1" type="yearToDate" evalOrder="-1" id="1"><autoFilter ref="A1"><filterColumn colId="0"><dynamicFilter type="yearToDate" val="46023" maxVal="46366"/></filterColumn></autoFilter></filter></filters>
+r_year_to_date	table	applyNumberFormats="0" applyBorderFormats="0" applyFontFormats="0" applyPatternFormats="0" applyAlignmentFormats="0" applyWidthHeightFormats="1" dataCaption="Values" updatedVersion="8" minRefreshableVersion="3" useAutoFormatting="1" itemPrintTitles="1" createdVersion="6" indent="0" multipleFieldFilters="0"
+r_year_to_date	field	Date	<pivotField axis="axisRow" numFmtId="164" showAll="0">
+r_year_to_date	place	A1251:B1252
+r_year_to_date	cell	1,1	'Row Labels'
+r_year_to_date	cell	2,1	'Sum of Amount'
+r_year_to_date	cell	1,2	'Grand Total'
+r_year_to_date	cell	2,2	None
+p_quarter1	step	1	ok	
+p_quarter1	filters	<filters count="1"><filter fld="1" type="Q1" evalOrder="-1" id="1"><autoFilter ref="A1"><filterColumn colId="0"><dynamicFilter type="Q1"/></filterColumn></autoFilter></filter></filters>
+p_quarter1	table	applyNumberFormats="0" applyBorderFormats="0" applyFontFormats="0" applyPatternFormats="0" applyAlignmentFormats="0" applyWidthHeightFormats="1" dataCaption="Values" updatedVersion="8" minRefreshableVersion="3" useAutoFormatting="1" itemPrintTitles="1" createdVersion="6" indent="0" multipleFieldFilters="0"
+p_quarter1	field	Date	<pivotField axis="axisRow" numFmtId="164" showAll="0">
+p_quarter1	place	A1275:B1280
+p_quarter1	cell	1,1	'Row Labels'
+p_quarter1	cell	2,1	'Sum of Amount'
+p_quarter1	cell	1,2	45296.0
+p_quarter1	cell	2,2	1026.0
+p_quarter1	cell	1,3	45351.0
+p_quarter1	cell	2,3	4.0
+p_quarter1	cell	1,4	45382.0
+p_quarter1	cell	2,4	32.0
+p_quarter1	cell	1,5	45702.0
+p_quarter1	cell	2,5	128.0
+p_quarter1	cell	1,6	'Grand Total'
+p_quarter1	cell	2,6	1190.0
+p_quarter2	step	1	ok	
+p_quarter2	filters	<filters count="1"><filter fld="1" type="Q2" evalOrder="-1" id="1"><autoFilter ref="A1"><filterColumn colId="0"><dynamicFilter type="Q2"/></filterColumn></autoFilter></filter></filters>
+p_quarter2	table	applyNumberFormats="0" applyBorderFormats="0" applyFontFormats="0" applyPatternFormats="0" applyAlignmentFormats="0" applyWidthHeightFormats="1" dataCaption="Values" updatedVersion="8" minRefreshableVersion="3" useAutoFormatting="1" itemPrintTitles="1" createdVersion="6" indent="0" multipleFieldFilters="0"
+p_quarter2	field	Date	<pivotField axis="axisRow" numFmtId="164" showAll="0">
+p_quarter2	place	A1299:B1302
+p_quarter2	cell	1,1	'Row Labels'
+p_quarter2	cell	2,1	'Sum of Amount'
+p_quarter2	cell	1,2	45413.0
+p_quarter2	cell	2,2	8.0
+p_quarter2	cell	1,3	45458.0
+p_quarter2	cell	2,3	256.0
+p_quarter2	cell	1,4	'Grand Total'
+p_quarter2	cell	2,4	264.0
+p_quarter3	step	1	ok	
+p_quarter3	filters	<filters count="1"><filter fld="1" type="Q3" evalOrder="-1" id="1"><autoFilter ref="A1"><filterColumn colId="0"><dynamicFilter type="Q3"/></filterColumn></autoFilter></filter></filters>
+p_quarter3	table	applyNumberFormats="0" applyBorderFormats="0" applyFontFormats="0" applyPatternFormats="0" applyAlignmentFormats="0" applyWidthHeightFormats="1" dataCaption="Values" updatedVersion="8" minRefreshableVersion="3" useAutoFormatting="1" itemPrintTitles="1" createdVersion="6" indent="0" multipleFieldFilters="0"
+p_quarter3	field	Date	<pivotField axis="axisRow" numFmtId="164" showAll="0">
+p_quarter3	place	A1323:B1326
+p_quarter3	cell	1,1	'Row Labels'
+p_quarter3	cell	2,1	'Sum of Amount'
+p_quarter3	cell	1,2	45477.0
+p_quarter3	cell	2,2	512.0
+p_quarter3	cell	1,3	45524.0
+p_quarter3	cell	2,3	16.0
+p_quarter3	cell	1,4	'Grand Total'
+p_quarter3	cell	2,4	528.0
+p_quarter4	step	1	ok	
+p_quarter4	filters	<filters count="1"><filter fld="1" type="Q4" evalOrder="-1" id="1"><autoFilter ref="A1"><filterColumn colId="0"><dynamicFilter type="Q4"/></filterColumn></autoFilter></filter></filters>
+p_quarter4	table	applyNumberFormats="0" applyBorderFormats="0" applyFontFormats="0" applyPatternFormats="0" applyAlignmentFormats="0" applyWidthHeightFormats="1" dataCaption="Values" updatedVersion="8" minRefreshableVersion="3" useAutoFormatting="1" itemPrintTitles="1" createdVersion="6" indent="0" multipleFieldFilters="0"
+p_quarter4	field	Date	<pivotField axis="axisRow" numFmtId="164" showAll="0">
+p_quarter4	place	A1347:B1351
+p_quarter4	cell	1,1	'Row Labels'
+p_quarter4	cell	2,1	'Sum of Amount'
+p_quarter4	cell	1,2	45250.0
+p_quarter4	cell	2,2	1.0
+p_quarter4	cell	1,3	45261.0
+p_quarter4	cell	2,3	2048.0
+p_quarter4	cell	1,4	45657.0
+p_quarter4	cell	2,4	64.0
+p_quarter4	cell	1,5	'Grand Total'
+p_quarter4	cell	2,5	2113.0
+p_january	step	1	ok	
+p_january	filters	<filters count="1"><filter fld="1" type="M1" evalOrder="-1" id="1"><autoFilter ref="A1"><filterColumn colId="0"><dynamicFilter type="M1"/></filterColumn></autoFilter></filter></filters>
+p_january	table	applyNumberFormats="0" applyBorderFormats="0" applyFontFormats="0" applyPatternFormats="0" applyAlignmentFormats="0" applyWidthHeightFormats="1" dataCaption="Values" updatedVersion="8" minRefreshableVersion="3" useAutoFormatting="1" itemPrintTitles="1" createdVersion="6" indent="0" multipleFieldFilters="0"
+p_january	field	Date	<pivotField axis="axisRow" numFmtId="164" showAll="0">
+p_january	place	A1371:B1373
+p_january	cell	1,1	'Row Labels'
+p_january	cell	2,1	'Sum of Amount'
+p_january	cell	1,2	45296.0
+p_january	cell	2,2	1026.0
+p_january	cell	1,3	'Grand Total'
+p_january	cell	2,3	1026.0
+p_february	step	1	ok	
+p_february	filters	<filters count="1"><filter fld="1" type="M2" evalOrder="-1" id="1"><autoFilter ref="A1"><filterColumn colId="0"><dynamicFilter type="M2"/></filterColumn></autoFilter></filter></filters>
+p_february	table	applyNumberFormats="0" applyBorderFormats="0" applyFontFormats="0" applyPatternFormats="0" applyAlignmentFormats="0" applyWidthHeightFormats="1" dataCaption="Values" updatedVersion="8" minRefreshableVersion="3" useAutoFormatting="1" itemPrintTitles="1" createdVersion="6" indent="0" multipleFieldFilters="0"
+p_february	field	Date	<pivotField axis="axisRow" numFmtId="164" showAll="0">
+p_february	place	A1395:B1398
+p_february	cell	1,1	'Row Labels'
+p_february	cell	2,1	'Sum of Amount'
+p_february	cell	1,2	45351.0
+p_february	cell	2,2	4.0
+p_february	cell	1,3	45702.0
+p_february	cell	2,3	128.0
+p_february	cell	1,4	'Grand Total'
+p_february	cell	2,4	132.0
+p_march	step	1	ok	
+p_march	filters	<filters count="1"><filter fld="1" type="M3" evalOrder="-1" id="1"><autoFilter ref="A1"><filterColumn colId="0"><dynamicFilter type="M3"/></filterColumn></autoFilter></filter></filters>
+p_march	table	applyNumberFormats="0" applyBorderFormats="0" applyFontFormats="0" applyPatternFormats="0" applyAlignmentFormats="0" applyWidthHeightFormats="1" dataCaption="Values" updatedVersion="8" minRefreshableVersion="3" useAutoFormatting="1" itemPrintTitles="1" createdVersion="6" indent="0" multipleFieldFilters="0"
+p_march	field	Date	<pivotField axis="axisRow" numFmtId="164" showAll="0">
+p_march	place	A1419:B1421
+p_march	cell	1,1	'Row Labels'
+p_march	cell	2,1	'Sum of Amount'
+p_march	cell	1,2	45382.0
+p_march	cell	2,2	32.0
+p_march	cell	1,3	'Grand Total'
+p_march	cell	2,3	32.0
+p_april	step	1	ok	
+p_april	filters	<filters count="1"><filter fld="1" type="M4" evalOrder="-1" id="1"><autoFilter ref="A1"><filterColumn colId="0"><dynamicFilter type="M4"/></filterColumn></autoFilter></filter></filters>
+p_april	table	applyNumberFormats="0" applyBorderFormats="0" applyFontFormats="0" applyPatternFormats="0" applyAlignmentFormats="0" applyWidthHeightFormats="1" dataCaption="Values" updatedVersion="8" minRefreshableVersion="3" useAutoFormatting="1" itemPrintTitles="1" createdVersion="6" indent="0" multipleFieldFilters="0"
+p_april	field	Date	<pivotField axis="axisRow" numFmtId="164" showAll="0">
+p_april	place	A1443:B1444
+p_april	cell	1,1	'Row Labels'
+p_april	cell	2,1	'Sum of Amount'
+p_april	cell	1,2	'Grand Total'
+p_april	cell	2,2	None
+p_may	step	1	ok	
+p_may	filters	<filters count="1"><filter fld="1" type="M5" evalOrder="-1" id="1"><autoFilter ref="A1"><filterColumn colId="0"><dynamicFilter type="M5"/></filterColumn></autoFilter></filter></filters>
+p_may	table	applyNumberFormats="0" applyBorderFormats="0" applyFontFormats="0" applyPatternFormats="0" applyAlignmentFormats="0" applyWidthHeightFormats="1" dataCaption="Values" updatedVersion="8" minRefreshableVersion="3" useAutoFormatting="1" itemPrintTitles="1" createdVersion="6" indent="0" multipleFieldFilters="0"
+p_may	field	Date	<pivotField axis="axisRow" numFmtId="164" showAll="0">
+p_may	place	A1467:B1469
+p_may	cell	1,1	'Row Labels'
+p_may	cell	2,1	'Sum of Amount'
+p_may	cell	1,2	45413.0
+p_may	cell	2,2	8.0
+p_may	cell	1,3	'Grand Total'
+p_may	cell	2,3	8.0
+p_june	step	1	ok	
+p_june	filters	<filters count="1"><filter fld="1" type="M6" evalOrder="-1" id="1"><autoFilter ref="A1"><filterColumn colId="0"><dynamicFilter type="M6"/></filterColumn></autoFilter></filter></filters>
+p_june	table	applyNumberFormats="0" applyBorderFormats="0" applyFontFormats="0" applyPatternFormats="0" applyAlignmentFormats="0" applyWidthHeightFormats="1" dataCaption="Values" updatedVersion="8" minRefreshableVersion="3" useAutoFormatting="1" itemPrintTitles="1" createdVersion="6" indent="0" multipleFieldFilters="0"
+p_june	field	Date	<pivotField axis="axisRow" numFmtId="164" showAll="0">
+p_june	place	A1491:B1493
+p_june	cell	1,1	'Row Labels'
+p_june	cell	2,1	'Sum of Amount'
+p_june	cell	1,2	45458.0
+p_june	cell	2,2	256.0
+p_june	cell	1,3	'Grand Total'
+p_june	cell	2,3	256.0
+p_july	step	1	ok	
+p_july	filters	<filters count="1"><filter fld="1" type="M7" evalOrder="-1" id="1"><autoFilter ref="A1"><filterColumn colId="0"><dynamicFilter type="M7"/></filterColumn></autoFilter></filter></filters>
+p_july	table	applyNumberFormats="0" applyBorderFormats="0" applyFontFormats="0" applyPatternFormats="0" applyAlignmentFormats="0" applyWidthHeightFormats="1" dataCaption="Values" updatedVersion="8" minRefreshableVersion="3" useAutoFormatting="1" itemPrintTitles="1" createdVersion="6" indent="0" multipleFieldFilters="0"
+p_july	field	Date	<pivotField axis="axisRow" numFmtId="164" showAll="0">
+p_july	place	A1515:B1517
+p_july	cell	1,1	'Row Labels'
+p_july	cell	2,1	'Sum of Amount'
+p_july	cell	1,2	45477.0
+p_july	cell	2,2	512.0
+p_july	cell	1,3	'Grand Total'
+p_july	cell	2,3	512.0
+p_august	step	1	ok	
+p_august	filters	<filters count="1"><filter fld="1" type="M8" evalOrder="-1" id="1"><autoFilter ref="A1"><filterColumn colId="0"><dynamicFilter type="M8"/></filterColumn></autoFilter></filter></filters>
+p_august	table	applyNumberFormats="0" applyBorderFormats="0" applyFontFormats="0" applyPatternFormats="0" applyAlignmentFormats="0" applyWidthHeightFormats="1" dataCaption="Values" updatedVersion="8" minRefreshableVersion="3" useAutoFormatting="1" itemPrintTitles="1" createdVersion="6" indent="0" multipleFieldFilters="0"
+p_august	field	Date	<pivotField axis="axisRow" numFmtId="164" showAll="0">
+p_august	place	A1539:B1541
+p_august	cell	1,1	'Row Labels'
+p_august	cell	2,1	'Sum of Amount'
+p_august	cell	1,2	45524.0
+p_august	cell	2,2	16.0
+p_august	cell	1,3	'Grand Total'
+p_august	cell	2,3	16.0
+p_september	step	1	ok	
+p_september	filters	<filters count="1"><filter fld="1" type="M9" evalOrder="-1" id="1"><autoFilter ref="A1"><filterColumn colId="0"><dynamicFilter type="M9"/></filterColumn></autoFilter></filter></filters>
+p_september	table	applyNumberFormats="0" applyBorderFormats="0" applyFontFormats="0" applyPatternFormats="0" applyAlignmentFormats="0" applyWidthHeightFormats="1" dataCaption="Values" updatedVersion="8" minRefreshableVersion="3" useAutoFormatting="1" itemPrintTitles="1" createdVersion="6" indent="0" multipleFieldFilters="0"
+p_september	field	Date	<pivotField axis="axisRow" numFmtId="164" showAll="0">
+p_september	place	A1563:B1564
+p_september	cell	1,1	'Row Labels'
+p_september	cell	2,1	'Sum of Amount'
+p_september	cell	1,2	'Grand Total'
+p_september	cell	2,2	None
+p_october	step	1	ok	
+p_october	filters	<filters count="1"><filter fld="1" type="M10" evalOrder="-1" id="1"><autoFilter ref="A1"><filterColumn colId="0"><dynamicFilter type="M10"/></filterColumn></autoFilter></filter></filters>
+p_october	table	applyNumberFormats="0" applyBorderFormats="0" applyFontFormats="0" applyPatternFormats="0" applyAlignmentFormats="0" applyWidthHeightFormats="1" dataCaption="Values" updatedVersion="8" minRefreshableVersion="3" useAutoFormatting="1" itemPrintTitles="1" createdVersion="6" indent="0" multipleFieldFilters="0"
+p_october	field	Date	<pivotField axis="axisRow" numFmtId="164" showAll="0">
+p_october	place	A1587:B1588
+p_october	cell	1,1	'Row Labels'
+p_october	cell	2,1	'Sum of Amount'
+p_october	cell	1,2	'Grand Total'
+p_october	cell	2,2	None
+p_november	step	1	ok	
+p_november	filters	<filters count="1"><filter fld="1" type="M11" evalOrder="-1" id="1"><autoFilter ref="A1"><filterColumn colId="0"><dynamicFilter type="M11"/></filterColumn></autoFilter></filter></filters>
+p_november	table	applyNumberFormats="0" applyBorderFormats="0" applyFontFormats="0" applyPatternFormats="0" applyAlignmentFormats="0" applyWidthHeightFormats="1" dataCaption="Values" updatedVersion="8" minRefreshableVersion="3" useAutoFormatting="1" itemPrintTitles="1" createdVersion="6" indent="0" multipleFieldFilters="0"
+p_november	field	Date	<pivotField axis="axisRow" numFmtId="164" showAll="0">
+p_november	place	A1611:B1613
+p_november	cell	1,1	'Row Labels'
+p_november	cell	2,1	'Sum of Amount'
+p_november	cell	1,2	45250.0
+p_november	cell	2,2	1.0
+p_november	cell	1,3	'Grand Total'
+p_november	cell	2,3	1.0
+p_december	step	1	ok	
+p_december	filters	<filters count="1"><filter fld="1" type="M12" evalOrder="-1" id="1"><autoFilter ref="A1"><filterColumn colId="0"><dynamicFilter type="M12"/></filterColumn></autoFilter></filter></filters>
+p_december	table	applyNumberFormats="0" applyBorderFormats="0" applyFontFormats="0" applyPatternFormats="0" applyAlignmentFormats="0" applyWidthHeightFormats="1" dataCaption="Values" updatedVersion="8" minRefreshableVersion="3" useAutoFormatting="1" itemPrintTitles="1" createdVersion="6" indent="0" multipleFieldFilters="0"
+p_december	field	Date	<pivotField axis="axisRow" numFmtId="164" showAll="0">
+p_december	place	A1635:B1638
+p_december	cell	1,1	'Row Labels'
+p_december	cell	2,1	'Sum of Amount'
+p_december	cell	1,2	45261.0
+p_december	cell	2,2	2048.0
+p_december	cell	1,3	45657.0
+p_december	cell	2,3	64.0
+p_december	cell	1,4	'Grand Total'
+p_december	cell	2,4	2112.0
+inner_top	step	1	ok	
+inner_top	filters	<filters count="1"><filter fld="0" type="count" evalOrder="-1" id="1" iMeasureFld="0"><autoFilter ref="A1"><filterColumn colId="0"><top10 val="2" filterVal="2"/></filterColumn></autoFilter></filter></filters>
+inner_top	table	applyNumberFormats="0" applyBorderFormats="0" applyFontFormats="0" applyPatternFormats="0" applyAlignmentFormats="0" applyWidthHeightFormats="1" dataCaption="Values" updatedVersion="8" minRefreshableVersion="3" useAutoFormatting="1" itemPrintTitles="1" createdVersion="6" indent="0" multipleFieldFilters="0"
+inner_top	field	Item	<pivotField axis="axisRow" showAll="0" measureFilter="1">
+inner_top	field	Region	<pivotField axis="axisRow" showAll="0">
+inner_top	place	A1659:B1666
+inner_top	cell	1,1	'Row Labels'
+inner_top	cell	2,1	'Sum of Amount'
+inner_top	cell	1,2	'East'
+inner_top	cell	2,2	3072.0
+inner_top	cell	1,3	'date'
+inner_top	cell	2,3	2048.0
+inner_top	cell	1,4	'fig'
+inner_top	cell	2,4	1024.0
+inner_top	cell	1,5	'West'
+inner_top	cell	2,5	640.0
+inner_top	cell	1,6	'cherry'
+inner_top	cell	2,6	512.0
+inner_top	cell	1,7	'grape'
+inner_top	cell	2,7	128.0
+inner_top	cell	1,8	'Grand Total'
+inner_top	cell	2,8	3712.0
+two_fields	step	1	ok	
+two_fields	step	2	ok	
+two_fields	filters	<filters count="2"><filter fld="3" type="captionEqual" evalOrder="-1" id="1" stringValue1="East"><autoFilter ref="A1"><filterColumn colId="0"><filters><filter val="East"/></filters></filterColumn></autoFilter></filter><filter fld="0" type="count" evalOrder="-1" id="2" iMeasureFld="0"><autoFilter ref="A1"><filterColumn colId="0"><top10 val="2" filterVal="2"/></filterColumn></autoFilter></filter></filters>
+two_fields	table	applyNumberFormats="0" applyBorderFormats="0" applyFontFormats="0" applyPatternFormats="0" applyAlignmentFormats="0" applyWidthHeightFormats="1" dataCaption="Values" updatedVersion="8" minRefreshableVersion="3" useAutoFormatting="1" itemPrintTitles="1" createdVersion="6" indent="0" multipleFieldFilters="0"
+two_fields	field	Item	<pivotField axis="axisRow" showAll="0" measureFilter="1">
+two_fields	field	Region	<pivotField axis="axisRow" showAll="0">
+two_fields	place	A1683:B1687
+two_fields	cell	1,1	'Row Labels'
+two_fields	cell	2,1	'Sum of Amount'
+two_fields	cell	1,2	'East'
+two_fields	cell	2,2	3072.0
+two_fields	cell	1,3	'date'
+two_fields	cell	2,3	2048.0
+two_fields	cell	1,4	'fig'
+two_fields	cell	2,4	1024.0
+two_fields	cell	1,5	'Grand Total'
+two_fields	cell	2,5	3072.0
+allowed	step	1	ok	
+allowed	step	2	ok	
+allowed	filters	<filters count="2"><filter fld="0" type="captionContains" evalOrder="-1" id="1" stringValue1="e"><autoFilter ref="A1"><filterColumn colId="0"><customFilters><customFilter val="*e*"/></customFilters></filterColumn></autoFilter></filter><filter fld="0" type="count" evalOrder="-1" id="2" iMeasureFld="0"><autoFilter ref="A1"><filterColumn colId="0"><top10 val="2" filterVal="2"/></filterColumn></autoFilter></filter></filters>
+allowed	table	applyNumberFormats="0" applyBorderFormats="0" applyFontFormats="0" applyPatternFormats="0" applyAlignmentFormats="0" applyWidthHeightFormats="1" dataCaption="Values" updatedVersion="8" minRefreshableVersion="3" useAutoFormatting="1" itemPrintTitles="1" createdVersion="6" indent="0"
+allowed	field	Item	<pivotField axis="axisRow" showAll="0" measureFilter="1">
+allowed	place	A1707:B1710
+allowed	cell	1,1	'Row Labels'
+allowed	cell	2,1	'Sum of Amount'
+allowed	cell	1,2	'cherry'
+allowed	cell	2,2	513.0
+allowed	cell	1,3	'date'
+allowed	cell	2,3	2056.0
+allowed	cell	1,4	'Grand Total'
+allowed	cell	2,4	2569.0
+cleared	step	1	ok	
+cleared	step	2	ok	
+cleared	filters	
+cleared	table	applyNumberFormats="0" applyBorderFormats="0" applyFontFormats="0" applyPatternFormats="0" applyAlignmentFormats="0" applyWidthHeightFormats="1" dataCaption="Values" updatedVersion="8" minRefreshableVersion="3" useAutoFormatting="1" itemPrintTitles="1" createdVersion="6" indent="0" multipleFieldFilters="0"
+cleared	field	Item	<pivotField axis="axisRow" showAll="0">
+cleared	place	A1731:B1740
+cleared	cell	1,1	'Row Labels'
+cleared	cell	2,1	'Sum of Amount'
+cleared	cell	1,2	'apple'
+cleared	cell	2,2	258.0
+cleared	cell	1,3	'Banana'
+cleared	cell	2,3	4.0
+cleared	cell	1,4	'cherry'
+cleared	cell	2,4	513.0
+cleared	cell	1,5	'date'
+cleared	cell	2,5	2056.0
+cleared	cell	1,6	'Elder'
+cleared	cell	2,6	16.0
+cleared	cell	1,7	'fig'
+cleared	cell	2,7	1056.0
+cleared	cell	1,8	'grape'
+cleared	cell	2,8	128.0
+cleared	cell	1,9	'(blank)'
+cleared	cell	2,9	64.0
+cleared	cell	1,10	'Grand Total'
+cleared	cell	2,10	4095.0
+cleared_all	step	1	ok	
+cleared_all	step	2	ok	
+cleared_all	step	3	ok	
+cleared_all	filters	<filters count="1"><filter fld="3" type="captionEqual" evalOrder="-1" id="1" stringValue1="East"><autoFilter ref="A1"><filterColumn colId="0"><filters><filter val="East"/></filters></filterColumn></autoFilter></filter></filters>
+cleared_all	table	applyNumberFormats="0" applyBorderFormats="0" applyFontFormats="0" applyPatternFormats="0" applyAlignmentFormats="0" applyWidthHeightFormats="1" dataCaption="Values" updatedVersion="8" minRefreshableVersion="3" useAutoFormatting="1" itemPrintTitles="1" createdVersion="6" indent="0" multipleFieldFilters="0"
+cleared_all	field	Item	<pivotField axis="axisRow" showAll="0">
+cleared_all	field	Region	<pivotField axis="axisRow" showAll="0">
+cleared_all	place	A1755:B1764
+cleared_all	cell	1,1	'Row Labels'
+cleared_all	cell	2,1	'Sum of Amount'
+cleared_all	cell	1,2	'East'
+cleared_all	cell	2,2	3413.0
+cleared_all	cell	1,3	'apple'
+cleared_all	cell	2,3	256.0
+cleared_all	cell	1,4	'Banana'
+cleared_all	cell	2,4	4.0
+cleared_all	cell	1,5	'cherry'
+cleared_all	cell	2,5	1.0
+cleared_all	cell	1,6	'date'
+cleared_all	cell	2,6	2048.0
+cleared_all	cell	1,7	'Elder'
+cleared_all	cell	2,7	16.0
+cleared_all	cell	1,8	'fig'
+cleared_all	cell	2,8	1024.0
+cleared_all	cell	1,9	'(blank)'
+cleared_all	cell	2,9	64.0
+cleared_all	cell	1,10	'Grand Total'
+cleared_all	cell	2,10	3413.0
+second_label	step	1	ok	
+second_label	step	2	refused	(-2147352567, 'Exception occurred.', (0, None, None, None, 0, -2146827284), None)
+second_label	filters	<filters count="1"><filter fld="0" type="captionContains" evalOrder="-1" id="1" stringValue1="e"><autoFilter ref="A1"><filterColumn colId="0"><customFilters><customFilter val="*e*"/></customFilters></filterColumn></autoFilter></filter></filters>
+second_label	table	applyNumberFormats="0" applyBorderFormats="0" applyFontFormats="0" applyPatternFormats="0" applyAlignmentFormats="0" applyWidthHeightFormats="1" dataCaption="Values" updatedVersion="8" minRefreshableVersion="3" useAutoFormatting="1" itemPrintTitles="1" createdVersion="6" indent="0" multipleFieldFilters="0"
+second_label	field	Item	<pivotField axis="axisRow" showAll="0">
+second_label	place	A3:B9
+second_label	cell	1,1	'Row Labels'
+second_label	cell	2,1	'Sum of Amount'
+second_label	cell	1,2	'apple'
+second_label	cell	2,2	258.0
+second_label	cell	1,3	'cherry'
+second_label	cell	2,3	513.0
+second_label	cell	1,4	'date'
+second_label	cell	2,4	2056.0
+second_label	cell	1,5	'Elder'
+second_label	cell	2,5	16.0
+second_label	cell	1,6	'grape'
+second_label	cell	2,6	128.0
+second_label	cell	1,7	'Grand Total'
+second_label	cell	2,7	2971.0
+second_value	step	1	ok	
+second_value	step	2	ok	
+second_value	filters	<filters count="2"><filter fld="0" type="captionContains" evalOrder="-1" id="1" stringValue1="e"><autoFilter ref="A1"><filterColumn colId="0"><customFilters><customFilter val="*e*"/></customFilters></filterColumn></autoFilter></filter><filter fld="0" type="count" evalOrder="-1" id="2" iMeasureFld="0"><autoFilter ref="A1"><filterColumn colId="0"><top10 val="2" filterVal="2"/></filterColumn></autoFilter></filter></filters>
+second_value	table	applyNumberFormats="0" applyBorderFormats="0" applyFontFormats="0" applyPatternFormats="0" applyAlignmentFormats="0" applyWidthHeightFormats="1" dataCaption="Values" updatedVersion="8" minRefreshableVersion="3" useAutoFormatting="1" itemPrintTitles="1" createdVersion="6" indent="0" multipleFieldFilters="0"
+second_value	field	Item	<pivotField axis="axisRow" showAll="0" measureFilter="1">
+second_value	place	A3:B6
+second_value	cell	1,1	'Row Labels'
+second_value	cell	2,1	'Sum of Amount'
+second_value	cell	1,2	'cherry'
+second_value	cell	2,2	513.0
+second_value	cell	1,3	'date'
+second_value	cell	2,3	2056.0
+second_value	cell	1,4	'Grand Total'
+second_value	cell	2,4	2569.0
+negative_sum	step	1	ok	
+negative_sum	filters	<filters count="1"><filter fld="0" type="sum" evalOrder="-1" id="1" iMeasureFld="0"><autoFilter ref="A1"><filterColumn colId="0"><top10 val="-5" filterVal="-5"/></filterColumn></autoFilter></filter></filters>
+negative_sum	table	applyNumberFormats="0" applyBorderFormats="0" applyFontFormats="0" applyPatternFormats="0" applyAlignmentFormats="0" applyWidthHeightFormats="1" dataCaption="Values" updatedVersion="8" minRefreshableVersion="3" useAutoFormatting="1" itemPrintTitles="1" createdVersion="6" indent="0" multipleFieldFilters="0"
+negative_sum	field	Item	<pivotField axis="axisRow" showAll="0" measureFilter="1">
+negative_sum	place	A3:B5
+negative_sum	cell	1,1	'Row Labels'
+negative_sum	cell	2,1	'Sum of Amount'
+negative_sum	cell	1,2	'date'
+negative_sum	cell	2,2	2056.0
+negative_sum	cell	1,3	'Grand Total'
+negative_sum	cell	2,3	2056.0
+stale	step	1	ok	
+stale	filters	<filters count="1"><filter fld="0" type="count" evalOrder="-1" id="1" iMeasureFld="0"><autoFilter ref="A1"><filterColumn colId="0"><top10 val="2" filterVal="2"/></filterColumn></autoFilter></filter></filters>
+stale	table	applyNumberFormats="0" applyBorderFormats="0" applyFontFormats="0" applyPatternFormats="0" applyAlignmentFormats="0" applyWidthHeightFormats="1" dataCaption="Values" updatedVersion="8" minRefreshableVersion="3" useAutoFormatting="1" itemPrintTitles="1" createdVersion="6" indent="0" multipleFieldFilters="0"
+stale	field	Item	<pivotField axis="axisRow" showAll="0" measureFilter="1">
+stale	place	A3:B6
+stale	cell	1,1	'Row Labels'
+stale	cell	2,1	'Sum of Amount'
+stale	cell	1,2	'date'
+stale	cell	2,2	2056.0
+stale	cell	1,3	'fig'
+stale	cell	2,3	1056.0
+stale	cell	1,4	'Grand Total'
+stale	cell	2,4	3112.0
