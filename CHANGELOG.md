@@ -16,6 +16,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   or another pivot table (capture `pivot_destination`; where a person would be asked to
   replace cells, refused rather than changed unasked), `pivot.page_fields`, `pivot.layout`,
   `pivot.shape`. Returns the table's name. Refreshes now take average, max and min too.
+- `refresh_pivot` and `refresh_pivots` refresh tables with calculated fields (each cache
+  field's formula evaluated by `xlrecalc.pivot` over each cell's sums) and with items grouped by
+  hand, renamed items included (xlrecalc's captures `pivot_calc` and `pivot_discrete`, both
+  platforms: every cell of the table as Excel's refresh gives it). Still refused: a source with a
+  column added or a header renamed (`pivot.source`), and a date grouped by hand that leaves a
+  field of dates (`pivot.grouped`: Excel ungroups the whole field).
 - `refresh_pivot` and `refresh_pivots` refresh tables with Σ Values anywhere among the row or
   column fields, beside report filters too, and formats on tables with two column fields (xlio's
   captures `pivot_values_rows` and `pivot_col_formats`, both platforms, every case).
@@ -36,7 +42,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   months, days, a step of days) or numbers, automatic or fixed bounds (xlio's captures
   `pivot_group`, both platforms, and `pivot_autogroup`, Windows): the groups and their bounds
   computed by `xlrecalc.pivot` with the platform's texts. Still refused: report filters alone
-  (`pivot.page_fields`), a field grouped by hand or calculated (`pivot.grouped`).
+  (`pivot.page_fields`).
 - `refresh_pivot` and `refresh_pivots` refresh tables whose values are shown as another value
   (Show Values As, every form), whose fields are sorted by a data field's values, or whose outer
   fields have subtotals by function (on lines of their own, below the group, the innermost

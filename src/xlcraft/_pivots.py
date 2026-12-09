@@ -94,11 +94,6 @@ def check(sheet: str, table: xlio.PivotTable, shared: int, cache: bytes = b"") -
         raise _refuse("pivot.shape", sheet, name, "its values on the rows without row fields")
     if shared > 1:
         raise _refuse("pivot.shared_cache", sheet, name, "a cache shared with another pivot table")
-    for f in table.cache.fields:
-        # grouped by ranges of dates or numbers (xlio's capture pivot_group); not by hand
-        if f.formula is not None or (f.group is not None and f.group.discrete):
-            raise _refuse("pivot.grouped", sheet, name, f"a field grouped by hand or calculated "
-                          f"{f.name!r}")  # fmt: skip
 
 
 def _dialog(table: xlio.PivotTable) -> bool:
@@ -232,6 +227,10 @@ def plan(
             code, fmt_id = codes.get((r, c), ("General", 0))
             source[n].append(_value(row[c], code, date1904))
             ids[n].add(_builtin_id(code, fmt_id, platform))
+    gone = _grouped_date_gone(table.cache, source)
+    if gone is not None:  # Excel ungroups the whole field then, a change a refresh does not make
+        raise _refuse("pivot.grouped", sheet, table.name, f"a date grouped by hand leaving the "
+                      f"field of dates {gone!r}")  # fmt: skip
     pages = [p.field for p in table.page_fields]
     axis = [i for i in (*table.row_fields, *table.column_fields, *pages) if i >= 0]
     # a source field grouped but placed nowhere: compute groups it all the same (pivot_group)
@@ -242,7 +241,9 @@ def plan(
     ]
     items = {
         names[i]: [
-            pivot.Item(_engine(x.value), x.missing, x.index or 0, x.hidden, x.show_details)
+            pivot.Item(
+                _engine(x.value), x.missing, x.index or 0, x.hidden, x.show_details, x.caption
+            )
             for x in table.fields[i].items
             if x.type == "data"
         ]
@@ -275,6 +276,7 @@ def plan(
                     missing=it.missing,
                     hidden=it.hidden,
                     show_details=it.show_details,
+                    caption=it.caption,  # an item renamed in the table (pivot_discrete)
                 )
                 for it in its
             ]
@@ -332,6 +334,7 @@ def _compute(
             for i in axis
         },
         pages={names[p.field]: p.item for p in table.page_fields},
+        calculated_fields={f.name: f.formula for f in cache.fields if f.formula is not None},
         row_grand_totals=table.row_grand_totals,
         column_grand_totals=table.column_grand_totals,
         **place,
@@ -363,10 +366,14 @@ def _grouping(cache: xlio.PivotCache, k: int) -> pivot.Grouping | None:
     Its base field by name, the step, its bounds unless automatic.
     """
     group = cache.fields[k].group
-    if group is None or group.range is None:
+    if group is None or (group.range is None and not group.discrete):
         return None
-    r = group.range
     base = cache.fields[k if group.base is None else group.base].name
+    if group.discrete:  # by hand: each base item's group, and the groups (pivot_group, discrete)
+        items = [_engine(v) for v in group.items]
+        return pivot.Grouping(base, "discrete", discrete=group.discrete, items=items)
+    r = group.range
+    assert r is not None
     start = None if r.auto_start else r.start
     return pivot.Grouping(base, r.group_by, start, None if r.auto_end else r.end, r.interval)
 
@@ -381,6 +388,27 @@ def _shared(f: xlio.CacheField) -> Sequence[Any]:
     return f.items
 
 
+def _grouped_date_gone(cache: xlio.PivotCache, source: Mapping[str, Sequence[Any]]) -> str | None:
+    """The field of dates alone that loses a date grouped by hand (and named) in the source now.
+
+    As xlio's writer refuses it: Excel removes the field's whole hand grouping then.
+    """
+    for f in cache.fields:
+        group = f.group
+        if group is None or not group.discrete or group.base is None:
+            continue
+        base = cache.fields[group.base]
+        if not base.items or not all(isinstance(v, dt.datetime) for v in base.items):
+            continue
+        now = {pivot.identity(v) for v in source.get(base.name, ())}
+        for k, value in enumerate(base.items):
+            g = group.discrete[k] if k < len(group.discrete) else None
+            named = g is not None and 0 <= g < len(group.items) and isinstance(group.items[g], str)
+            if named and pivot.identity(_engine(value)) not in now:
+                return base.name
+    return None
+
+
 def _groups(
     table: xlio.PivotTable, names: Sequence[str], result: pivot.PivotResult
 ) -> dict[str, xlio.FieldGroup]:
@@ -389,6 +417,10 @@ def _groups(
     for name, found in result.groups.items():
         group = table.cache.fields[names.index(name)].group
         assert group is not None
+        if group.discrete:  # by hand: the base items' groups anew
+            items = tuple(_cache(v) for v in found.items)
+            out[name] = dataclasses.replace(group, items=items, discrete=tuple(found.discrete))
+            continue
         assert group.range is not None
         bounds = dataclasses.replace(group.range, start=found.start, end=found.end)
         items = tuple(_cache(v) for v in found.items)

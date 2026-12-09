@@ -45,7 +45,7 @@ CASES = [
     for path in sorted((CAPTURES / "files" / suite).glob(pattern))
 ]
 # xlio's tests/test_pivot_chain.py _REFUSED: grouped by hand; page fields alone
-REFUSED = {"discrete": "pivot.grouped", "empty_pages": "pivot.page_fields"}
+REFUSED = {"empty_pages": "pivot.page_fields"}
 
 
 def _base(suite: str, case: str) -> Path:

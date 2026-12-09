@@ -3774,7 +3774,8 @@ class Sheet:
                 columns), ``pivot.function``
                 (a value shown relative to a column field with subtotals beside two values,
                 which xlrecalc does not compute),
-                ``pivot.grouped`` (a field grouped by hand, or a calculated field),
+                ``pivot.grouped`` (a date grouped by hand that leaves a field of dates,
+                which Excel ungroups whole),
                 ``pivot.shape`` (Σ Values twice; on the rows without row fields, or beside
                 subtotal lines by function; no row fields beside column fields and two or more
                 values; a table without values with fields, or elsewhere than the location
