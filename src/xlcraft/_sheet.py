@@ -3819,29 +3819,70 @@ class Sheet:
         return _drill.details(table, row, column, self._workbook.platform)
 
     def _fit_details(self, width: int, last: int) -> None:
-        """Widen each column of a Show Details table to fit, never narrowing it.
+        """Fit a Show Details table's columns as Excel does (capture ``pivot_drill``).
 
-        Its header measured with its filter button, and its values (capture ``pivot_drill``).
+        When a text is wider than its column by itself, or a date with its padding (it would
+        show ``####``),
+        every column is fitted to its header with its filter button and its values (marked
+        best fit); otherwise only a column whose header with its button is wider than it is
+        widened to that. Excel for Mac leaves a header in the last column out of the first
+        test (case ``h_units_long``).
         """
         layout = self._layout()
         views = self.cells(f"A1:{address(last, width)}")
         sheet = self._xlio()
-        for c in builtins_range(1, width + 1):
-            widest: float | None = None
-            for k, row in enumerate(views):
-                view = row[c - 1]
-                points = layout.fit_width(
-                    [(_autofit_text(view, self._workbook), view._raw, None)], drop_down=k == 0
+        mac = self._workbook.platform == "mac"
+
+        def points(k: int, c: int, button: bool) -> float | None:
+            view = views[k][c - 1]
+            value = view.value
+            if k and isinstance(value, int | float) and not isinstance(value, bool):
+                code = view._raw.number_format or xlformat.builtin_format(
+                    view._raw.number_format_id, platform=self._workbook.platform
                 )
-                if points is not None:
-                    widest = points if widest is None else max(widest, points)
-            if widest is None:
+                if not xlformat.NumberFormat.parse(code or "General").is_date:
+                    return None  # a General number shrinks to its column: not measured
+            return layout.fit_width(
+                [(_autofit_text(view, self._workbook), view._raw, None)], drop_down=button
+            )
+
+        def stored(found: float) -> float:
+            return min(layout.file_width_from_points(found), layout.file_width(MAX_WIDTH))
+
+        default = {
+            c: layout.file_width(layout.column_dialog_width(c))
+            for c in builtins_range(1, width + 1)
+        }
+
+        def overflows(k: int, c: int) -> bool:
+            """A text wider than its column by itself, a date wider with its padding (####)."""
+            view = views[k][c - 1]
+            if isinstance(view.value, str):
+                own = layout.text_points(view.value, view._raw)
+                return stored(own) > default[c]
+            found = points(k, c, False)
+            return found is not None and stored(found) > default[c]
+
+        overflow = any(
+            overflows(k, c)
+            for k in builtins_range(len(views))
+            for c in builtins_range(1, width + 1)
+            if not (mac and k == 0 and c == width)
+        )
+        for c in builtins_range(1, width + 1):
+            measured = [points(0, c, True)]
+            if overflow:
+                measured += [points(k, c, False) for k in builtins_range(1, len(views))]
+            sizes = [f for f in measured if f is not None]
+            if not sizes:
                 continue
-            fitted = min(layout.file_width_from_points(widest), layout.file_width(MAX_WIDTH))
-            if fitted <= layout.file_width(layout.column_dialog_width(c)):
+            fitted = stored(max(sizes))
+            if not overflow and fitted <= default[c]:
                 continue
             self._note_widths(c, c, fitted, layout)
-            sheet.set_columns(c, c, xlio.edit.ColumnChange(width=fitted, custom_width=True))
+            sheet.set_columns(
+                c, c, xlio.edit.ColumnChange(width=fitted, best_fit=overflow, custom_width=True)
+            )
 
     def refresh_pivot(self, name: str) -> str:
         """Refresh the pivot table ``name`` from its source, as PivotTable Analyze > Refresh.

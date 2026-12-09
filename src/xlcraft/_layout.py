@@ -268,6 +268,17 @@ class Layout:
                 widest = width if widest is None else max(widest, width)
         return widest
 
+    def text_points(self, text: str, fmt: xlio.CellFormat) -> float:
+        """A text's own width in points, its widest line, without the cell's padding.
+
+        As xlformat's ``text_width`` measures it.
+        """
+        font = font_spec(fmt.font)
+        return max(
+            (xlformat.text_width(line, font, platform=self.platform) for line in text.split("\n")),
+            default=0.0,
+        )
+
     def fit_descent(self, cells: Iterable[tuple[int, str, xlio.CellFormat]]) -> float:
         """The ``x14ac:dyDescent`` Excel writes on a row holding ``cells`` (xlformat)."""
         fonts = [f for _, _, fmt in cells if (f := font_spec(fmt.font)) is not None]

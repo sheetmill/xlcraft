@@ -788,11 +788,17 @@ What xlcraft writes differently from Excel, each with its evidence:
   19 with the platform's short date code; cases `month` and `quarter`). xlcraft's sheet has the
   same cells, formats, table and widths without them: xlio's edit API has no selection setter, and
   its table writer writes neither attribute.
-- **Show Details' column widths on Windows** (`windows/pivot_drill.tsv`): a widened column comes
-  out one pixel wider than Excel's (xlformat measures the header with its filter button a pixel
-  wider on Windows; the Mac's widths are Excel's exactly), and in case `quarter` Excel fitted every
-  column (`bestFit`), the Num column to 9.29 where its header and values fit the default width, a
-  rule not understood yet.
+- **Show Details' column widths** (`windows/pivot_drill.tsv`, `pivot_drill_mac.tsv`, the width
+  cases): Excel fits a new sheet's table in one of two passes. When a text is wider than its column
+  by itself, or a date with its padding (it would show `####`), every column is fitted to its
+  header with its filter button and its values (General numbers left out, as they shrink to fit),
+  marked best fit; otherwise only a column whose header with its button is wider than it is
+  widened. Excel for Mac leaves a header in the last column out of the first test
+  (`h_units_long`). xlcraft makes both passes; two parts are apart: on Windows a column the header
+  pass widens comes out a pixel wider than Excel's (the best-fit pass's widths are xlformat's
+  exactly: Excel measures the header a pixel narrower there), and in the best-fit pass Excel gives
+  a narrow column a floor (Windows 9.29, Mac 11; a header of `N` gets it) that xlcraft does not
+  know yet. Both are xlformat's to measure.
 - **A cell-color filter names its color twice.** Excel's own record for a cell-color filter
   holds the color as the fill's foreground with a white background (`windows/autofilter_match.tsv`,
   `o_cellcolor`); Excel reading such a record back reads the background, white, as No Fill

@@ -13,10 +13,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   named the first free `SheetN`, just before the table's sheet and made active; the cache's records
   the cell's items name, under the report filters and without hidden items, every source column
   (calculated fields left out), ordered by every axis field's items as the table shows them; a
-  table in the workbook's default style; dates as `m/d/yyyy`; columns widened to fit. Refused:
+  table in the workbook's default style; dates as `m/d/yyyy`, other numbers General; its columns
+  fitted as Excel fits them (a best-fit pass when a text or date overflows, else the headers
+  widened). Refused:
   `pivot.drill_disabled` when the table's show details is off; `ValueError` for a cell that is no
   value or total cell. Known deviations: the selection, `insertRow` and a date column's data
-  format, which xlio does not write yet, and Windows widths a pixel wider.
+  format, which xlio does not write yet; Windows' header widening a pixel wider, and the best-fit
+  pass's floor for narrow columns.
 - `Sheet.add_pivot_table(source, cell, *, rows, columns=(), values, pages=(), form="compact",
   name=None)`, as Insert > PivotTable makes one with its fields placed: its own cache, the
   default style, items in Excel's build order, values computed by `xlrecalc.pivot` (sum,
