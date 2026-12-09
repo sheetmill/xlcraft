@@ -1,0 +1,10 @@
+# capture/table_sort.py mac-listsort; Excel for Mac 16.115 (16.115.26110837), the table's sort object through AppleScript (key B1:B7 ascending, header yes, applied); steps failed: none
+keys_az	table	<table xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr xr3" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xmlns:xr3="http://schemas.microsoft.com/office/spreadsheetml/2016/revision3" id="5" xr:uid="{00000000-000C-0000-FFFF-FFFF04000000}" name="T_keys_az" displayName="T_keys_az" ref="A1:C7"><autoFilter ref="A1:C7" xr:uid="{00000000-0009-0000-0100-000005000000}"/><sortState ref="A2:C7" xmlns:xlrd2="http://schemas.microsoft.com/office/spreadsheetml/2017/richdata2"><sortCondition ref="B1:B7"/></sortState><tableColumns count="3"><tableColumn id="1" xr3:uid="{00000000-0010-0000-0400-000001000000}" name="Name"/><tableColumn id="2" xr3:uid="{00000000-0010-0000-0400-000002000000}" name="Qty"/><tableColumn id="3" xr3:uid="{00000000-0010-0000-0400-000003000000}" name="Grade"/></tableColumns><tableStyleInfo showFirstColumn="0" showLastColumn="0" showRowStripes="1" showColumnStripes="0"/></table>
+keys_az	sheet sortState	absent
+keys_az	row1	Name	Qty	Grade
+keys_az	row2	b	10.0	Y
+keys_az	row3	f	15.0	w
+keys_az	row4	d	20.0	y
+keys_az	row5	a	30.0	x
+keys_az	row6	e	40.0	z
+keys_az	row7	c	50.0	x
