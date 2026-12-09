@@ -175,10 +175,10 @@ def resolved(
         font=ResolvedFont(
             name=font.name or "",
             size=font.size or 11.0,
-            bold=font.bold,
-            italic=font.italic,
+            bold=bool(font.bold),
+            italic=bool(font.italic),
             underline=snake(font.underline or "none"),
-            strike=font.strike,
+            strike=bool(font.strike),
             color=_color(font.color),
             vert_align=font.vert_align or "baseline",
         ),

@@ -52,7 +52,7 @@ def font_spec(font: xlio.Font | None) -> xlformat.Font | None:
     """The font xlformat measures for xlio's ``font``; ``None`` for none."""
     if font is None or font.name is None:
         return None
-    return xlformat.Font(font.name, font.size or 11.0, font.bold, font.italic)
+    return xlformat.Font(font.name, font.size or 11.0, bool(font.bold), bool(font.italic))
 
 
 def _platform_name(platform: PlatformName) -> str:
