@@ -8,6 +8,7 @@
     uv run python -m capture.pivot_import shapes XLIO    # pivot_shapes' bases, built in XLIO
     uv run python -m capture.pivot_import pages XLIO     # pivot_pages' workbooks, copied
     uv run python -m capture.pivot_import group XLIO     # pivot_group's workbooks, copied
+    uv run python -m capture.pivot_import areas XLIO     # AREAS_BUILT built, AREAS_COPIED copied
 
 Nothing is driven here. xlio's captures ``pivot_refresh`` and ``pivot_spill`` (Excel for Windows by
 a job, Excel for Mac by AppleScript) keep each case's workbook before the refresh, Excel's
@@ -43,7 +44,12 @@ copies xlio's capture ``pivot_group`` the same way: each case's workbook Excel f
 (``<case>.grouped.xlsx``: dates by periods or days, numbers by a step, fixed bounds, three items
 grouped by hand), and the recordings of both platforms' refreshes; with them xlio's capture
 ``pivot_autogroup`` (Windows: the grouping Excel gives a date field ticked in the field list,
-``auto.grouped.xlsx``, refreshed). :func:`records` and
+``auto.grouped.xlsx``, refreshed). ``areas`` imports the rest of the captures xlio's chain test
+refreshes through ``compute``:
+:data:`AREAS_BUILT` as ``options`` does (grand totals and subtotals changed, fields sorted by
+their items and other field settings, items filtered out, outline and other layouts with
+formats, formats on page fields, the values field before a column field), :data:`AREAS_COPIED`
+as ``pages`` does (row, column and data field combinations; data functions). :func:`records` and
 :func:`widths_records` are xlio's record steps (``capture/pivot_refresh.py`` and
 ``capture/pivot_widths.py``, ``records``), so a workbook xlcraft refreshes is read the way
 Excel's were.
@@ -248,6 +254,21 @@ def copied(xlio: Path, suite: str) -> list[Path]:
     return made
 
 
+AREAS_BUILT = ("pivot_totals", "pivot_fields", "pivot_filters", "pivot_layouts",
+               "pivot_page_formats", "pivot_values_first")  # fmt: skip
+AREAS_COPIED = ("pivot_combos", "pivot_functions")
+
+
+def areas(xlio: Path) -> list[Path]:
+    """Import :data:`AREAS_BUILT` (bases built in xlio's tree) and :data:`AREAS_COPIED`."""
+    made = []
+    for suite in AREAS_BUILT:
+        made += options(xlio, suite)
+    for suite in AREAS_COPIED:
+        made += copied(xlio, suite)
+    return made
+
+
 def autogroup(xlio: Path) -> list[Path]:
     """Copy xlio's capture ``pivot_autogroup`` (Windows): the recording and job of Excel
     refreshing the grouping a ticked date field gets (its workbook is ``pivot_group``'s
@@ -359,7 +380,16 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument(
         "action",
-        choices=["extract", "tabular", "options", "tabular-functions", "shapes", "pages", "group"],
+        choices=[
+            "extract",
+            "tabular",
+            "options",
+            "tabular-functions",
+            "shapes",
+            "pages",
+            "group",
+            "areas",
+        ],
     )
     parser.add_argument("xlio", help="an xlio checkout (tabular: an archive of its main)")
     args = parser.parse_args()
@@ -371,6 +401,7 @@ def main() -> None:
         "shapes": lambda xlio: options(xlio, "pivot_shapes"),
         "pages": lambda xlio: copied(xlio, "pivot_pages"),
         "group": lambda xlio: copied(xlio, "pivot_group") + autogroup(xlio),
+        "areas": areas,
     }[args.action]
     for path in run(Path(args.xlio)):
         print(path)
