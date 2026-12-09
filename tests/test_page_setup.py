@@ -3,8 +3,8 @@
 Each object model case is made through xlcraft on a new workbook of the capture's platform and the
 sheet's page elements compared with Excel's. What Excel takes from the machine's printer is left
 out of the comparison (a known deviation): the printer settings part's ``r:id``, the printer's
-resolutions, and its paper size where the case does not set one. The Mac's cases its printerless
-machine could not set (its failed steps) are skipped.
+resolutions, and its paper size where the case does not set one. The Mac's cases its scripting
+dictionary cannot set (paper size, automatic pages tall: skipped steps) are skipped here.
 """
 
 from __future__ import annotations
@@ -42,8 +42,10 @@ CASES: dict[str, Any] = {
     "om_titles": ("1:1", "A:A"),
     "om_first_page": {"first_page_number": 3},
     "om_bw_draft_order": {"black_and_white": True, "draft": True, "page_order": "over_then_down"},
+    "mac_fit_2x3": {"fit_to": (2, 3)},
 }
-MAC_FAILED = {"om_landscape", "om_a4", "om_fit_wide"}
+# the Mac's dictionary has no paper size and no automatic pages tall (skipped steps)
+MAC_SKIPPED = {"om_a4", "om_fit_wide"}
 
 
 def _excel(platform: str, case: str) -> list[str]:
@@ -68,7 +70,7 @@ def _comparable(lines: list[str], case: str) -> list[str]:
 @pytest.mark.parametrize("case", list(CASES))
 def test_page_setup_is_excel_s(tmp_path, case, platform):
     excel = _excel(platform, case)
-    if not excel or (platform == "mac" and case in MAC_FAILED):
+    if not excel or (platform == "mac" and case in MAC_SKIPPED):
         pytest.skip(f"not captured on {platform}: {case}")
     out = tmp_path / "out.xlsx"
     with xlcraft.new(platform=platform) as book:
