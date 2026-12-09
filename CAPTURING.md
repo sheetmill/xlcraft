@@ -639,6 +639,30 @@ cells (`Data!$B2*Data!$C2`, `SUM(Data!$D$2:$D$5)`); every cell keeps its own num
 column's data format not drawn into the General one; and its save drops the `dxf` no record uses
 any more.
 
+### The columns Excel fits to a pivot table
+
+`windows/pivot_label_widths.tsv` and `pivot_label_widths_mac.tsv`, the same on both platforms (a
+unit is a pixel on Windows, a point on the Mac), with a style that draws its headers, its grand
+total row and its first two levels of outer row labels in bold (`PivotStyleLight16`):
+
+- **Compact form:** the labels' column is fitted to its header with its button and to each label.
+  With two row fields or more a label takes room on its left that grows with its depth, the same
+  step a level, whether or not it has an expand or collapse button: 13, 26, 39 and 52 pixels
+  under Calibri 11 (the Mac: 12, 22, 33, 43 points), 14, 31, 48 and 66 under Arial 10. A subtotal at
+  the bottom takes only its indent (none for the outermost field, 10 pixels a level below under
+  Calibri 11).
+- **Outline and tabular form:** only the innermost row field's column and those after it are
+  fitted. The outer row fields' columns are never fitted, neither by the refresh nor when the form
+  is chosen, whatever their headers and labels: in a table just built the first keeps the width
+  the compact form gave it, and one set by hand keeps that.
+- **Headers** in those forms are fitted with the drop-down button (16 pixels, 15 points), with twice
+  its room where labels are merged and centered. With one column field its header's width goes to
+  every item's column; with more, each header's to the column it is in.
+- **Column labels:** an outer field's takes the button's room (13 pixels under Calibri 11), its
+  totals and the innermost field's none.
+- **Long General numbers** are no rule of pivot tables: AutoFit gives a cell of its own the same
+  width, the decimal point counted as wide as a digit.
+
 ## Known deviations
 
 What xlcraft writes differently from Excel, each with its evidence:
