@@ -3940,8 +3940,8 @@ class Sheet:
         show ``####``),
         every column is fitted to its header with its filter button and its values (marked
         best fit); otherwise only a column whose header with its button is wider than it is
-        widened to that. Excel for Mac leaves a header in the last column out of the first
-        test (case ``h_units_long``).
+        widened to that (on Windows the bold header's, less a pixel). Excel for Mac leaves a
+        header in the last column out of the first test (case ``h_units_long``).
         """
         layout = self._layout()
         views = self.cells(f"A1:{address(last, width)}")
@@ -3992,9 +3992,12 @@ class Sheet:
             if not (mac and k == 0 and c == width)
         )
         for c in builtins_range(1, width + 1):
-            # the fitted route's header is bold (xlformat's item 121); the header pass's is
-            # measured in its own font (capture pivot_drill)
-            measured = [points(0, c, True, bold=overflow)]
+            # the header as the table style draws it, bold (xlformat's item 121); the header
+            # pass measures it in its own font on the Mac (capture pivot_drill), and in bold
+            # less a pixel on Windows (xlformat's item 122)
+            measured = [points(0, c, True, bold=overflow or not mac)]
+            if not overflow and not mac and measured[0] is not None:
+                measured[0] -= layout.device_unit()
             if overflow:
                 # a General number shows shrunk to the default column, under the floor below
                 measured += [

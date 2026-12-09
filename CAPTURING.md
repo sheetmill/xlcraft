@@ -777,20 +777,22 @@ total row and its first two levels of outer row labels in bold (`PivotStyleLight
 - **Long General numbers** are no rule of pivot tables: AutoFit gives a cell of its own the same
   width, the decimal point counted as wide as a digit.
 
+### The columns Show Details fits
+
+`windows/pivot_drill.tsv` and `pivot_drill_mac.tsv` (the width cases), with xlformat's items 120 to
+122 for the measures: Excel fits a new sheet's table in one of two passes. When a text is wider than
+the sheet's default column by itself, or a date with its padding (it would show `####`), every
+column takes AutoFit's width: its header bold with the filter button, its values (a General number
+shows shrunk to the column), and never less than the default width and a device unit, marked best
+fit. Otherwise only a column whose header with the button is wider than the default is widened to
+that: on the Mac the header in its own font, on Windows the header in bold, less a pixel (xlformat's
+item 122: 121 of 121 columns under five Normal fonts). Excel for Mac leaves a header in the last
+column out of the first test (`h_units_long`).
+
 ## Known deviations
 
 What xlcraft writes differently from Excel, each with its evidence:
 
-- **Show Details' column widths** (`windows/pivot_drill.tsv`, `pivot_drill_mac.tsv`, the width
-  cases; xlformat's items 120 and 121): Excel fits a new sheet's table in one of two passes. When
-  a text is wider than the sheet's default column by itself, or a date with its padding (it would
-  show `####`), every column takes AutoFit's width: its header bold with the filter button, its
-  values (a General number shows shrunk to the column), and never less than the default width and
-  a device unit, marked best fit; otherwise only a column whose header in its own font with the
-  button is wider than the default is widened to that. Excel for Mac leaves a header in the last
-  column out of the first test (`h_units_long`). xlcraft makes both, exactly on the Mac; on
-  Windows the header pass gives a pixel more than Excel, whose header pass there is a pixel under
-  the header's AutoFit width. Not explained.
 - **A cell-color filter names its color twice.** Excel's own record for a cell-color filter
   holds the color as the fill's foreground with a white background (`windows/autofilter_match.tsv`,
   `o_cellcolor`); Excel reading such a record back reads the background, white, as No Fill

@@ -91,24 +91,11 @@ def test_show_details_as_excel_s(tmp_path, case, platform):
     )
 
 
-# Widths xlcraft does not give yet (CAPTURING.md, "Known deviations"): on Windows, a column the
-# header pass widens comes out a pixel wider than Excel's (unexplained: Excel's header pass is a
-# pixel under the header's AutoFit width there, exact on the Mac)
-WIDTHS_APART = {
-    "windows": {"value", "row_total", "column_total", "grand_total", "empty", "twice", "formats",
-                "stale", "table_style", "named", "month", "page", "calculated", "order",
-                "cache_formats", "d_short", "d_num_long", "b_num_long", "b_long"},
-    "mac": set(),
-}  # fmt: skip
-
-
 @pytest.mark.parametrize("platform", ["windows", "mac"])
 @pytest.mark.parametrize("case", list(CASES))
-def test_show_details_widths_as_excel_s(tmp_path, case, platform, request):
+def test_show_details_widths_as_excel_s(tmp_path, case, platform):
     if case in RENAMED:
         return
-    if case in WIDTHS_APART[platform]:
-        request.applymarker(pytest.mark.xfail(strict=True, reason="a known width deviation"))
     assert (
         _split(_drilled(tmp_path, case, platform))[1] == _split(_recorded_plain(platform, case))[1]
     )
