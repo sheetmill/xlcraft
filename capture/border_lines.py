@@ -29,12 +29,17 @@ from pathlib import Path
 from typing import Any
 
 from capture import style_lines
-from capture.whole_lines import SETUP_CELLS
+from capture.whole_lines import SETUP_CELLS, YELLOW, _mac_format
 
 SUITE = "border_lines"
 CASES: dict[str, dict[str, Any]] = {
     "col_heading3": {"style": ("B:B", "Heading 3")},
     "row_heading3": {"style": ("3:3", "Heading 3")},
+    "rows_heading3": {"style": ("3:4", "Heading 3")},
+    "row_heading3_over": {
+        "before": [{"range": "3:3", "interior": {"color": YELLOW}}],
+        "style": ("3:3", "Heading 3"),
+    },
     "col_total": {"style": ("B:B", "Total")},
     "row_total": {"style": ("3:3", "Total")},
     "rows_total": {"style": ("3:4", "Total")},
@@ -79,6 +84,9 @@ def mac_heights() -> None:
         for ref, text in SETUP_CELLS.items():
             value = text if text.replace(".", "").isdigit() else f'"{text}"'
             tell(f'set value of range "{ref}" of {ws(name)} to {value}')
+        for fmt in CASES[name].get("before", []):
+            for line in _mac_format(f'range "{fmt["range"]}" of {ws(name)}', fmt):
+                tell(line)
         lines, style = CASES[name]["style"]
         tell(f'set style object of range "{lines}" of {ws(name)} to style "{style}" of '
              "active workbook")  # fmt: skip
