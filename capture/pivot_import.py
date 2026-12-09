@@ -10,6 +10,7 @@
     uv run python -m capture.pivot_import group XLIO     # pivot_group's workbooks, copied
     uv run python -m capture.pivot_import areas XLIO     # AREAS_BUILT built, AREAS_COPIED copied
     uv run python -m capture.pivot_import build-options XLIO  # pivot_build_options' builds, bases
+    uv run python -m capture.pivot_import source-change XLIO  # pivot_source_change's bases
 
 Nothing is driven here. xlio's captures ``pivot_refresh`` and ``pivot_spill`` (Excel for Windows by
 a job, Excel for Mac by AppleScript) keep each case's workbook before the refresh, Excel's
@@ -56,6 +57,8 @@ as ``pages`` does (row, column and data field combinations; data functions).
 pivot table with one setting each, 33 cases): Excel's builds (``<case>.before.xlsx``) byte for
 byte, each case's base (the workbook before the build, made by xlio's own ``bases`` in xlio's own
 environment, as ``options`` makes them: ``<case>.base.xlsx``), the recordings and the job.
+``source-change`` imports xlio's capture ``pivot_source_change`` (a source whose headers were
+renamed or which gained a column, refreshed: 13 cases) as ``options`` does.
 :func:`records` and
 :func:`widths_records` are xlio's record steps (``capture/pivot_refresh.py`` and
 ``capture/pivot_widths.py``, ``records``), so a workbook xlcraft refreshes is read the way
@@ -421,6 +424,7 @@ def main() -> None:
             "group",
             "areas",
             "build-options",
+            "source-change",
         ],
     )
     parser.add_argument("xlio", help="an xlio checkout (tabular: an archive of its main)")
@@ -435,6 +439,7 @@ def main() -> None:
         "group": lambda xlio: copied(xlio, "pivot_group") + autogroup(xlio),
         "areas": areas,
         "build-options": build_options,
+        "source-change": lambda xlio: options(xlio, "pivot_source_change"),
     }[args.action]
     for path in run(Path(args.xlio)):
         print(path)
