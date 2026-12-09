@@ -3,6 +3,7 @@
     uv run python -m capture.pivot_import extract XLIO   # tests/captures/xlio/ from ../xlio
     git -C ../xlio archive main | tar -x -C XLIO
     uv run python -m capture.pivot_import tabular XLIO   # the tabular bases, built in XLIO
+    uv run python -m capture.pivot_import options XLIO   # pivot_options' bases, built in XLIO
 
 Nothing is driven here. xlio's captures ``pivot_refresh`` and ``pivot_spill`` (Excel for Windows by
 a job, Excel for Mac by AppleScript) keep each case's workbook before the refresh, Excel's
@@ -22,7 +23,12 @@ xlio's own environment (``uv run --locked`` in XLIO, an archive of xlio's main),
 with its times fixed and revision ids numbered, without the document's names, into
 ``tests/captures/xlio/files/<suite>/<case>.xlsx`` with the range each case copies from ``Next``
 (``<case>.ref``), and copies both platforms' recordings and the Windows jobs byte for byte.
-:func:`records` and
+``options`` imports xlio's capture ``pivot_options`` (values shown as another value, subtotals by
+function, items sorted by a data field's values, each a change to one of five tables Excel
+built) the same way: each case's base as xlio's ``_base`` makes it, into
+``tests/captures/xlio/files/pivot_options/<case>.xlsx``, and the recordings and Windows job;
+:func:`format_records` is that capture's second record step (``capture/pivot_formats.py``,
+``cells``). :func:`records` and
 :func:`widths_records` are xlio's record steps (``capture/pivot_refresh.py`` and
 ``capture/pivot_widths.py``, ``records``), so a workbook xlcraft refreshes is read the way
 Excel's were.
@@ -186,6 +192,63 @@ def _unnamed(data: bytes) -> bytes:
     return out.getvalue()
 
 
+_OPTIONS_BUILD = """
+import sys
+from pathlib import Path
+from capture import pivot_options
+folder = Path(sys.argv[1]) / "pivot_options"
+folder.mkdir(parents=True, exist_ok=True)
+for case in pivot_options.CASES:
+    (folder / f"{case}.xlsx").write_bytes(pivot_options._base(case))
+"""
+
+
+def options(xlio: Path) -> list[Path]:
+    """Build pivot_options' bases in xlio's own tree and copy its recordings and job."""
+    made = []
+    with tempfile.TemporaryDirectory() as scratch:
+        subprocess.run(["uv", "run", "-q", "--locked", "python", "-c", _OPTIONS_BUILD, scratch],
+                       cwd=xlio, check=True)  # fmt: skip
+        target = TARGET / "files" / "pivot_options"
+        target.mkdir(parents=True, exist_ok=True)
+        for built in sorted((Path(scratch) / "pivot_options").glob("*.xlsx")):
+            (target / built.name).write_bytes(_unnamed(_steady(built.read_bytes())))
+            made.append(target / built.name)
+    for name in ("pivot_options.tsv", "windows/pivot_options.tsv",
+                 "windows/pivot_options.job.json"):  # fmt: skip
+        made.append(Path(shutil.copyfile(xlio / "tests" / "captures" / name, TARGET / name)))
+    return made
+
+
+def _list(styles: str, name: str, tag: str) -> list[str]:
+    m = re.search(rf"<{name}\b[^>]*?(?:/>|>(.*?)</{name}>)", styles, re.S)
+    body = (m[1] or "") if m else ""
+    return re.findall(rf"<{tag}\b[^>]*?/>|<{tag}\b[^>]*?>.*?</{tag}>", body, re.S)
+
+
+def format_records(data: bytes) -> list[list[str]]:
+    """Sheet ``Pivot``'s cells: each value and its format resolved (xlio's
+    ``capture/pivot_formats.py``, ``records``)."""
+    import xlio
+
+    with zipfile.ZipFile(io.BytesIO(data)) as z:
+        styles = z.read("xl/styles.xml").decode()
+    xfs = _list(styles, "cellXfs", "xf")
+    fonts, fills = _list(styles, "fonts", "font"), _list(styles, "fills", "fill")
+    codes = dict(re.findall(r'<numFmt numFmtId="(\d+)" formatCode="([^"]*)"', styles))
+    out = []
+    for c in xlio.open(io.BytesIO(data))["Pivot"].cells():
+        xf = xfs[c.style]
+        a = dict(re.findall(r'(\w+)="([^"]*)"', xf.split(">")[0]))
+        align = re.search(r"<alignment[^>]*/>", xf)
+        number = a.get("numFmtId", "0")
+        flags = " ".join(sorted(k for k in a if k.startswith("apply") or k == "pivotButton"))
+        out.append(["cell", f"{c.column},{c.row}", repr(c.value), codes.get(number, number),
+                    fonts[int(a.get("fontId", 0))], fills[int(a.get("fillId", 0))],
+                    align[0] if align else "", flags])  # fmt: skip
+    return out
+
+
 def tabular(xlio: Path) -> list[Path]:
     """Build the tabular captures' bases in xlio's own tree and copy their recordings."""
 
@@ -258,10 +321,10 @@ def records(data: bytes) -> list[list[str]]:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("action", choices=["extract", "tabular"])
+    parser.add_argument("action", choices=["extract", "tabular", "options"])
     parser.add_argument("xlio", help="an xlio checkout (tabular: an archive of its main)")
     args = parser.parse_args()
-    run = extract if args.action == "extract" else tabular
+    run = {"extract": extract, "tabular": tabular, "options": options}[args.action]
     for path in run(Path(args.xlio)):
         print(path)
 
