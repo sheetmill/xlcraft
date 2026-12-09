@@ -84,13 +84,13 @@ def test_whole_lines_are_excel_s(tmp_path, case, platform):
     assert _comparable(ours, platform) == _comparable(_excel(platform, case), platform)
 
 
-def test_clearing_the_whole_sheet_over_formatted_rows_and_inner_borders_are_refused():
+def test_borders_on_whole_rows_and_inner_borders_are_refused():
     with xlcraft.new() as book:
         sheet = book["Sheet1"]
         sheet.enter("C3", "y")
         sheet.format("3:3", font=xlcraft.Font(bold=True))
         for call in (
-            lambda: sheet.clear("A:XFD", "all"),
+            lambda: sheet.format("A:XFD", border=xlcraft.Border(outline="thin")),
             lambda: sheet.format("3:3", border=xlcraft.Border(outline="thin")),
             lambda: sheet.format("B:B", border=xlcraft.Border(left="thin")),
         ):

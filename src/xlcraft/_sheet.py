@@ -1122,15 +1122,6 @@ class Sheet:
             raise ValueError(f"what must be one of {', '.join(parts)}: {what!r}")
         r1, c1, r2, c2 = area(range)
         line_styles = self._line_styles(r1, c1, r2, c2) if what in ("formats", "all") else None
-        whole_sheet = (r1, c1, r2, c2) == (1, 1, MAX_ROW, MAX_COLUMN)
-        if line_styles is not None and line_styles[1] and whole_sheet:
-            raise UnsupportedError(
-                "format.whole_lines",
-                "clearing the formats of the whole sheet over rows with formats of their own is "
-                "not captured",
-                sheet=self._name,
-                cells=(range,),
-            )
         if line_styles is not None and (line_styles[0] or line_styles[1]):
             self._workbook._rebase()  # a line's pending change would replace, not join, this one
         _, data = self._workbook._engine_snapshot()
@@ -1360,8 +1351,10 @@ class Sheet:
 
         Raises:
             UnsupportedError: ``format.whole_lines``: a border other than ``outline`` on whole
-                columns, any border on whole rows or the whole sheet, or the whole sheet over
-                rows with formats of their own (not captured yet): nothing is changed.
+                columns, or any border on whole rows or the whole sheet (not captured yet):
+                nothing is changed. The whole sheet over rows with formats of their own changes
+                each row's own format as its cells, and makes no cell where a row crosses the
+                columns (capture ``sheet_lines``, both platforms).
         """
         self._guard("format_cells", range)
         r1, c1, r2, c2 = area(range)
@@ -1443,8 +1436,8 @@ class Sheet:
                 for c in builtins_range(span.min, min(span.max, MAX_COLUMN) + 1)
             }
         whole_sheet = columns and (c1, c2) == (1, MAX_COLUMN)
-        if whole_sheet and row_styles:
-            raise refuse("the whole sheet over rows with formats of their own is not captured")
+        if whole_sheet and row_styles and border is not None:
+            raise refuse("a border on the whole sheet over formatted rows is not captured")
         edge = border.outline if border is not None else None
         groups: list[tuple[int, int, dict[str, Side | str]]] = []
         if not columns or edge is None:
@@ -1486,7 +1479,14 @@ class Sheet:
         for at in inside:
             self._styled.pop(at, None)
         crossings: dict[tuple[int, int], int] = {}
+        if whole_sheet:
+            # each formatted row's own format changes as its cells do, and no cell is made
+            # where it crosses the columns (capture sheet_lines, both platforms)
+            for row in row_styles:
+                sheet.set_rows(row, row, xlio.edit.RowChange(format=made[c1]))
         for first, last, _ in groups:
+            if whole_sheet:
+                break
             if columns:
                 for row, style in row_styles.items():
                     for column in builtins_range(first, last + 1):

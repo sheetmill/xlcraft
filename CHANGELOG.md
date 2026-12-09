@@ -57,8 +57,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `clear(range, "formats")` and `"all"` on whole columns remove the columns' own formats (capture
   `whole_lines`, `clear_col_keys`, both platforms), and on whole rows the rows' own formats,
   their heights kept (capture `clear_rows`, both platforms); an emptied cell under a line that
-  keeps its format stays, without a format. Only the whole sheet over rows with formats of their
-  own is still refused (`format.whole_lines`). Need xlio's `reset_rows`, `reset_columns` and
+  keeps its format stays, without a format; on the whole sheet, every line's own format (capture
+  `sheet_lines`, both platforms). Need xlio's `reset_rows`, `reset_columns` and
   `ColumnChange.style`.
 - `Sheet.set_outline_settings(*, summary_below=None, summary_right=None)`: where an outline's
   summary rows and columns go, as Data > Outline Settings sets them (capture `outline_settings`,
@@ -100,9 +100,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (`"A:XFD"`), as Excel formats them (capture `whole_lines`, both platforms): the line's own
   format and every cell it holds, the cells Excel makes where a formatted column crosses a
   formatted row, a column's outline as its left and right edges, and the sheet's default row
-  height raised for a larger font on whole columns. Still refused (`format.whole_lines`): other
-  borders on whole lines, the whole sheet over formatted rows, `apply_style` on whole lines and
-  clearing the formats of formatted lines.
+  height raised for a larger font on whole columns; the whole sheet over formatted rows changes
+  each row's own format and makes no crossing cell (capture `sheet_lines`, both platforms).
+  Still refused (`format.whole_lines`): other borders on whole lines.
 
 - `Sheet.freeze_panes(cell)` and `Sheet.unfreeze_panes()`, as View > Freeze Panes freezes on a
   sheet scrolled to the top (capture `freeze_panes`, both platforms); `"A1"` raises, as Excel
