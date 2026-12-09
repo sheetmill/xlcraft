@@ -1,0 +1,143 @@
+"""xlrecalc's pivot captures of calculated fields and groups by hand, copied for xlcraft's
+end-to-end checks: ``pivot_recalc_import``.
+
+    git -C ../xlrecalc archive main | tar -x -C XLRECALC
+    uv run python -m capture.pivot_recalc_import build XLRECALC   # tests/captures/xlrecalc/
+
+Nothing is driven here. xlrecalc's capture ``pivot_calc`` (``capture/pivot_calc_probe.py``)
+refreshes pivot tables with calculated fields (24 cases, Excel for Windows by a job, Excel for
+Mac by AppleScript): each case's workbook is one of five tables Excel built, its calculated
+fields written in file form (its ``case_file``). Its capture ``pivot_discrete``
+(``capture/pivot_discrete_probe.py``) groups items by hand and refreshes the groups: each case
+of its ``REFRESHES`` (17) opens one of Windows' grouped copies, changed in file form with the
+changed records written into ``Data`` (its ``refresh_file``), and refreshes it; four of its
+cases (``GROUPED``) were refreshed from Windows' grouped copies themselves (the templates
+``g_<case>``) after ``Next`` was copied over ``Data``. Both record every cell of sheet ``Pivot``
+of the refreshed copy, among other rows.
+
+``build`` runs xlrecalc's own ``case_file`` and ``refresh_file`` for every case in xlrecalc's
+own environment (``uv run --locked`` in XLRECALC, an archive of xlrecalc's main), writes each
+workbook with its times fixed and without the document's names (``pivot_import``'s ``_steady``
+and ``_unnamed``) into ``tests/captures/xlrecalc/files/<suite>/<case>.xlsx``, copies the four
+grouped templates byte for byte into ``tests/captures/xlrecalc/files/pivot_discrete/``, and both
+platforms' recordings and the Windows jobs byte for byte. :func:`cells` is the record step's
+reading of sheet ``Pivot``'s cells (xlrecalc's ``capture/pivot_probe.py``, ``_value``), so a
+workbook xlcraft refreshes is read the way Excel's copies were.
+"""
+
+from __future__ import annotations
+
+import argparse
+import io
+import shutil
+import subprocess
+import tempfile
+import xml.etree.ElementTree as ET
+import zipfile
+from pathlib import Path
+
+from capture.pivot_import import _steady, _unnamed
+
+TARGET = Path(__file__).resolve().parents[1] / "tests" / "captures" / "xlrecalc"
+SUITES = ("pivot_calc", "pivot_discrete")
+GROUPED = ("t_mid", "n_mid", "tc_cols", "t_rename")  # xlrecalc's pivot_discrete GROUPED
+_NS = {"m": "http://schemas.openxmlformats.org/spreadsheetml/2006/main"}
+_BUILD = """
+import sys
+from pathlib import Path
+from capture import pivot_calc_probe, pivot_discrete_probe
+out = Path(sys.argv[1])
+for suite, cases, make in (
+    ("pivot_calc", pivot_calc_probe.CASES, pivot_calc_probe.case_file),
+    ("pivot_discrete", pivot_discrete_probe.REFRESHES, pivot_discrete_probe.refresh_file),
+):
+    (out / suite).mkdir(parents=True, exist_ok=True)
+    for case in cases:
+        make(case, out / suite / f"{case}.xlsx")
+"""
+
+
+def build(xlrecalc: Path) -> list[Path]:
+    """Build both suites' workbooks in xlrecalc's tree; copy the templates and recordings."""
+    made = []
+    with tempfile.TemporaryDirectory() as scratch:
+        subprocess.run(["uv", "run", "-q", "--locked", "python", "-c", _BUILD, scratch],
+                       cwd=xlrecalc, check=True)  # fmt: skip
+        for suite in SUITES:
+            target = TARGET / "files" / suite
+            target.mkdir(parents=True, exist_ok=True)
+            for built in sorted((Path(scratch) / suite).glob("*.xlsx")):
+                (target / built.name).write_bytes(_unnamed(_steady(built.read_bytes())))
+                made.append(target / built.name)
+    captures = xlrecalc / "tests" / "captures"
+    for case in GROUPED:
+        name = f"g_{case}.xlsx"
+        source = captures / "pivot_discrete_templates" / name
+        made.append(Path(shutil.copyfile(source, TARGET / "files" / "pivot_discrete" / name)))
+    (TARGET / "windows").mkdir(parents=True, exist_ok=True)
+    for suite in SUITES:
+        for name in (f"{suite}_mac.tsv", f"windows/{suite}.tsv", f"windows/{suite}.job.json"):
+            made.append(Path(shutil.copyfile(captures / name, TARGET / name)))
+    return made
+
+
+def _strings(z: zipfile.ZipFile) -> list[str]:
+    if "xl/sharedStrings.xml" not in z.namelist():
+        return []
+    root = ET.fromstring(z.read("xl/sharedStrings.xml"))
+    return [
+        "".join(t.text or "" for t in si.iterfind(".//m:t", _NS))
+        for si in root.iterfind("m:si", _NS)
+    ]
+
+
+def _sheet_part(z: zipfile.ZipFile, title: str) -> str:
+    book = ET.fromstring(z.read("xl/workbook.xml"))
+    rel_ns = "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}id"
+    rid = next(s.get(rel_ns) for s in book.iterfind(".//m:sheet", _NS) if s.get("name") == title)
+    rels = ET.fromstring(z.read("xl/_rels/workbook.xml.rels"))
+    target = next(r.get("Target") for r in rels if r.get("Id") == rid)
+    return "xl/" + str(target).lstrip("/").removeprefix("xl/")
+
+
+def _value(c: ET.Element, strings: list[str]) -> tuple[str, object]:
+    v = c.find("m:v", _NS)
+    t = c.get("t", "n")
+    if t == "inlineStr":
+        return "s", "".join(x.text or "" for x in c.iterfind(".//m:t", _NS))
+    if v is None or v.text is None:
+        return "", None
+    if t == "s":
+        return "s", strings[int(v.text)]
+    if t in ("str", "e"):
+        return t, v.text
+    if t == "b":
+        return "b", v.text == "1"
+    return "n", float(v.text)
+
+
+def cells(data: bytes) -> list[str]:
+    """Sheet ``Pivot``'s cells as the record step writes them: ``cell``, the reference, the
+    value's kind and its Python repr, tab-separated."""
+    out = []
+    with zipfile.ZipFile(io.BytesIO(data)) as z:
+        strings = _strings(z)
+        root = ET.fromstring(z.read(_sheet_part(z, "Pivot")))
+        for c in root.iterfind(".//m:sheetData/m:row/m:c", _NS):
+            kind, value = _value(c, strings)
+            if kind:
+                out.append(f"cell\t{c.get('r')}\t{kind}\t{value!r}")
+    return out
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("action", choices=["build"])
+    parser.add_argument("xlrecalc", help="an archive of xlrecalc's main")
+    args = parser.parse_args()
+    for path in build(Path(args.xlrecalc)):
+        print(path)
+
+
+if __name__ == "__main__":
+    main()
