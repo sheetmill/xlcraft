@@ -29,8 +29,6 @@ CASES = [
     for suite in SUITES
     for path in sorted((CAPTURES / "files" / suite).glob("*.xlsx"))
 ]
-# two row fields beside a column field: refused in every layout (pivot.shape)
-REFUSED = {("pivot_tabular", "nest_col")}
 # a date item no record holds any more: Excel drops it from the cache and the field, where
 # xlrecalc's compute keeps it as missing (as it keeps a text item): xlrecalc's to settle
 WAITS = {("pivot_tabular_formats", "date_builtin")}
@@ -70,10 +68,6 @@ def test_tabular_tables_refresh_as_excel_s(tmp_path, suite, case, platform):
     ref = (CAPTURES / "files" / suite / f"{case}.ref").read_text().strip()
     with xlcraft.open(base, platform=platform, author="user") as book:
         book["Next"].copy_range(ref, "Data!A1")
-        if (suite, case) in REFUSED:
-            with pytest.raises(xlcraft.UnsupportedError, match="column fields"):
-                book["Pivot"].refresh_pivot("PT")
-            return
         book["Pivot"].refresh_pivot("PT")
         book.save(tmp_path / "out.xlsx")
     ours = _normal(records((tmp_path / "out.xlsx").read_bytes()))

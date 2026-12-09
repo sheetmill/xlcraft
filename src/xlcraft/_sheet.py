@@ -3504,14 +3504,15 @@ class Sheet:
                 raise KeyError(f"the sheet {self._name!r} has no pivot table {only!r}")
         plans = []
         for table in tables:
-            _pivots.check(self._name, table, parts.get(table.cache.part, 1))
+            part = self._read_part(data, table.part)
+            _pivots.check(self._name, table, parts.get(table.cache.part, 1), part)
             source_sheet, ref = _pivots.source_box(table)
             values, codes = self._workbook[source_sheet]._pivot_source(ref, engine, data)
             now = self._workbook._now
             made = _pivots.plan(
                 self._name, table, values, codes, date1904=self._workbook.date1904,
                 author=self._workbook._author, now=now, custom_formats=custom,
-                platform=self._workbook.platform,
+                platform=self._workbook.platform, part=part,
             )  # fmt: skip
             head = re.search(
                 rb"<(?:\w+:)?pivotTableDefinition\b[^>]*>", self._read_part(data, table.part)
@@ -3770,10 +3771,12 @@ class Sheet:
             UnsupportedError: The table is outside the refresh xlcraft makes: ``pivot.source``
                 (not a range of the workbook, or its headers changed), ``pivot.layout`` (the
                 outline layout), ``pivot.page_fields`` (report filters), ``pivot.function``
-                (not sum, count, average, max or min, Show Values As, or subtotals by
-                function), ``pivot.grouped`` (a grouped or calculated field),
-                ``pivot.sorted`` (a sorted field), ``pivot.hidden_items`` (items filtered out),
-                ``pivot.shape`` (column fields with two row or value fields),
+                (a value by a function other than sum, count, average, max or min; subtotals
+                by two functions or more, below a group or on the innermost field),
+                ``pivot.grouped`` (a grouped or calculated field), ``pivot.sorted`` (a field
+                sorted by its own items), ``pivot.hidden_items`` (items filtered out),
+                ``pivot.shape`` (two column fields beside two values, Σ Values twice or
+                before a column field),
                 ``pivot.shared_cache`` (a cache shared with another table, which Refresh would
                 redo too). Nothing is changed.
             RefusedError: ``protection.sheet``: the sheet is protected (Excel refuses it).

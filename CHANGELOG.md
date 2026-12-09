@@ -16,6 +16,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   or another pivot table (capture `pivot_destination`; where a person would be asked to
   replace cells, refused rather than changed unasked), `pivot.page_fields`, `pivot.layout`,
   `pivot.shape`. Returns the table's name. Refreshes now take average, max and min too.
+- `refresh_pivot` and `refresh_pivots` refresh tables whose values are shown as another value
+  (Show Values As, every form), whose fields are sorted by a data field's values, or whose outer
+  fields have one subtotal function at the top of their groups, with Σ Values on the rows or
+  the columns at its place, and several row fields beside a column field (xlio's capture
+  `pivot_options`, both platforms: its 62 cases xlio writes, end to end); xlrecalc's
+  `FILE_SHOW_AS`, `FILE_SUBTOTALS` and `FILE_DATA_FUNCTIONS` name the file's forms. Still
+  refused: subtotals by two functions or more, below a group or on the innermost field
+  (`pivot.function`), two column fields beside two values (`pivot.shape`), a field sorted by its
+  own items (`pivot.sorted`).
 - `refresh_pivot` and `refresh_pivots` refresh tables in tabular form, and label a subtotal of
   a field of dates or numbers with its item as the field's number format shows it (`31-Dec-23
   Total`, through xlformat: xlio's `PivotRefresh.item_texts`); a cache field names a custom
