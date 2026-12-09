@@ -35,7 +35,7 @@ CASES = [
 # xlio's tests/test_pivot_refresh.py _OPTIONS_REFUSED: the values field's places xlio does not
 # lay out yet (pivot.shape)
 LAYOUTS = {
-    "v_cols_first_inner", "cv_cols_first_inner", "cv_cols_mid_inner", "cv_rows_first_inner",
+    "cv_cols_first_inner", "cv_cols_mid_inner", "cv_rows_first_inner",
     "cv_rows_inner", "v_rows_mid_inner", "v_rows_last_outer", "v_rows_mid_outer",
     "v_rows_first_inner",
 }  # fmt: skip

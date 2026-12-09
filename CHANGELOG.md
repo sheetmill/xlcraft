@@ -16,6 +16,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   or another pivot table (capture `pivot_destination`; where a person would be asked to
   replace cells, refused rather than changed unasked), `pivot.page_fields`, `pivot.layout`,
   `pivot.shape`. Returns the table's name. Refreshes now take average, max and min too.
+- `refresh_pivot` and `refresh_pivots` refresh tables with fields sorted by their own items,
+  items filtered out of a row or column field, Σ Values first of two column fields, grand totals
+  and subtotals changed, other layouts with their formats, formats on page fields (xlio's
+  captures `pivot_fields`, `pivot_filters`, `pivot_values_first`, `pivot_totals`,
+  `pivot_layouts`, `pivot_page_formats`, `pivot_combos`, `pivot_functions`, both platforms,
+  every case xlio's own chain test writes).
 - `refresh_pivot` and `refresh_pivots` refresh tables with report filters (one item chosen,
   all, or several; a chosen item that leaves the data), tables without row or column fields,
   Σ Values on the rows under two compact row fields (xlio's captures `pivot_pages` and
@@ -34,7 +40,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `FILE_SHOW_AS`, `FILE_SUBTOTALS` and `FILE_DATA_FUNCTIONS` name the file's forms, xlio's
   `PivotLine` and `ALL_ITEMS` the lines. Still refused: the values field's places xlio does not
   lay out yet (`pivot.shape`), a value shown relative to a column field with subtotals beside
-  two values (`pivot.function`), a field sorted by its own items (`pivot.sorted`).
+  two values (`pivot.function`).
 - `refresh_pivot` and `refresh_pivots` refresh tables in tabular form, and label a subtotal of
   a field of dates or numbers with its item as the field's number format shows it (`31-Dec-23
   Total`, through xlformat: xlio's `PivotRefresh.item_texts`); a cache field names a custom
@@ -114,7 +120,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   refresh writes them, a table that would grow over a value left as `#SPILL!` (xlio's captures
   `pivot_refresh` and `pivot_spill`, both platforms, end to end). Other tables are refused by
   kind (`pivot.source`, `pivot.layout`, `pivot.page_fields`, `pivot.function`, `pivot.grouped`,
-  `pivot.sorted`, `pivot.hidden_items`, `pivot.shape`, `pivot.shared_cache`); a value whose rule rests on one case is
+  `pivot.shape`, `pivot.shared_cache`); a value whose rule rests on one case is
   reported (`pivot.unverified`). Needs xlio's `Sheet.refresh_pivot` and `xlrecalc.pivot`.
 - Find and replace: `Sheet.find_all(what, ...)`, `Sheet.replace_all(what, replacement, ...)`
   and their `Workbook` forms over every sheet, as Find All and Replace All (captures

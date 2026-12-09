@@ -44,11 +44,8 @@ def _refuse(code: str, sheet: str, table: str, what: str) -> UnsupportedError:
     )
 
 
-def check(sheet: str, table: xlio.PivotTable, shared: int, part: bytes = b"") -> None:
-    """Refuse a pivot table outside the core subset, by kind (``pivot.*``).
-
-    ``part``: the table's part, whose fields' sorts by value are read from it.
-    """
+def check(sheet: str, table: xlio.PivotTable, shared: int) -> None:
+    """Refuse a pivot table outside the refresh xlio writes, by kind (``pivot.*``)."""
     name = table.name
     source = table.cache.source
     if source is None or source.type != "worksheet" or source.ref is None or not source.sheet:
@@ -79,7 +76,9 @@ def check(sheet: str, table: xlio.PivotTable, shared: int, part: bytes = b"") ->
     # the layouts xlio writes (captures pivot_combos, pivot_layouts, pivot_options)
     if table.row_fields.count(-2) > 1 or table.column_fields.count(-2) > 1:
         raise _refuse("pivot.shape", sheet, name, "its values field twice")
-    if -2 in table.column_fields[:-1]:
+    # the values field first of two column fields (xlio's capture pivot_values_first)
+    first = len(table.column_fields) == 2 and table.column_fields[0] == -2
+    if -2 in table.column_fields[:-1] and not first:
         raise _refuse("pivot.shape", sheet, name, "its values before a column field")
     if tabular and len(columns) > 1 and len(table.data_fields) > 1:
         raise _refuse("pivot.shape", sheet, name, "tabular form with values beside two columns")
@@ -96,14 +95,6 @@ def check(sheet: str, table: xlio.PivotTable, shared: int, part: bytes = b"") ->
         if f.formula is not None or (f.group is not None and f.group.discrete):
             raise _refuse("pivot.grouped", sheet, name, f"a field grouped by hand or calculated "
                           f"{f.name!r}")  # fmt: skip
-    sorted_by_value = _sorts(part, [f.name for f in table.cache.fields])
-    for pf in table.fields:
-        if pf.sort_type != "manual" and pf.name not in sorted_by_value:
-            # by a data field's values: capture pivot_options; by the items themselves not yet
-            raise _refuse("pivot.sorted", sheet, name, f"a field sorted by its items {pf.name!r}")
-        if any(i.hidden for i in pf.items) and pf.axis != "axisPage":
-            # items chosen on a report filter: capture pivot_shapes; field filters not yet
-            raise _refuse("pivot.hidden_items", sheet, name, f"items filtered out of {pf.name!r}")
 
 
 def _dialog(table: xlio.PivotTable) -> bool:

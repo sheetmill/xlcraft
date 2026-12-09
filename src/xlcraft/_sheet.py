@@ -3505,7 +3505,7 @@ class Sheet:
         plans = []
         for table in tables:
             part = self._read_part(data, table.part)
-            _pivots.check(self._name, table, parts.get(table.cache.part, 1), part)
+            _pivots.check(self._name, table, parts.get(table.cache.part, 1))
             source_sheet, ref = _pivots.source_box(table)
             values, codes = self._workbook[source_sheet]._pivot_source(ref, engine, data)
             now = self._workbook._now
@@ -3775,9 +3775,8 @@ class Sheet:
                 (a value shown relative to a column field with subtotals beside two values,
                 which xlrecalc does not compute),
                 ``pivot.grouped`` (a field grouped by hand, or a calculated field),
-                ``pivot.sorted`` (a field sorted by its own items), ``pivot.hidden_items``
-                (items filtered out of a row or column field),
-                ``pivot.shape`` (Σ Values twice, before a column field, on the rows before a
+                ``pivot.shape`` (Σ Values twice, before a column field but first of two, on
+                the rows before a
                 row field but between two, beside column fields, report filters or subtotal
                 lines by function there, or beside two column fields in tabular form; a table
                 without values with fields, or elsewhere than the location Insert > PivotTable

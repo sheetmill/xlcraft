@@ -26,7 +26,15 @@ import xlcraft
 from tests.test_pivot_options import _plain, _rows
 
 CAPTURES = Path(__file__).parent / "captures" / "xlio"
-_BASES = {"pivot_pages": "*.before.xlsx", "pivot_shapes": "*.xlsx", "pivot_group": "*.grouped.xlsx"}
+# each suite's workbooks: Excel's before the refresh, or the base xlio's module built
+_BASES = {
+    "pivot_pages": "*.before.xlsx", "pivot_shapes": "*.xlsx", "pivot_group": "*.grouped.xlsx",
+    "pivot_totals": "*.xlsx", "pivot_fields": "*.xlsx", "pivot_filters": "*.xlsx",
+    "pivot_layouts": "*.xlsx", "pivot_page_formats": "*.xlsx", "pivot_values_first": "*.xlsx",
+    "pivot_combos": "*.before.xlsx", "pivot_functions": "*.before.xlsx",
+}  # fmt: skip
+# the suites whose record step resolves each cell's format too (xlio's capture/pivot_formats.py)
+_FORMATS = {"pivot_shapes", "pivot_layouts", "pivot_page_formats", "pivot_values_first"}
 CASES = [
     (suite, path.name.split(".")[0])
     for suite, pattern in _BASES.items()
@@ -37,8 +45,7 @@ REFUSED = {"discrete": "pivot.grouped", "empty_pages": "pivot.page_fields"}
 
 
 def _base(suite: str, case: str) -> Path:
-    name = {"pivot_pages": f"{case}.before.xlsx", "pivot_group": f"{case}.grouped.xlsx"}
-    return CAPTURES / "files" / suite / name.get(suite, f"{case}.xlsx")
+    return CAPTURES / "files" / suite / _BASES[suite].replace("*", case)
 
 
 def _recorded(platform: str, suite: str, case: str) -> list[list[str]]:
@@ -48,7 +55,7 @@ def _recorded(platform: str, suite: str, case: str) -> list[list[str]]:
 
 
 def _records(suite: str, data: bytes) -> list[list[str]]:
-    return records(data) + (format_records(data) if suite == "pivot_shapes" else [])
+    return records(data) + (format_records(data) if suite in _FORMATS else [])
 
 
 # pivot_autogroup's case is captured on Windows only

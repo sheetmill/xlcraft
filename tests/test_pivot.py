@@ -148,8 +148,14 @@ def _edited(tmp_path: Path, pattern: str, replacement: str) -> Path:
 @pytest.mark.parametrize(
     ("pattern", "replacement", "code"),
     [
-        (r"<pivotField\b", '<pivotField sortType="ascending"', "pivot.sorted"),
-        (r'<item x="0"/>', '<item x="0" h="1"/>', "pivot.hidden_items"),
+        # outline form, which xlio does not write
+        (r'<pivotField axis="axisRow"', '<pivotField axis="axisRow" compact="0"', "pivot.layout"),
+        # the values field twice on the columns
+        (
+            r'<field x="1"/></colFields>',
+            '<field x="-2"/><field x="-2"/><field x="1"/></colFields>',
+            "pivot.shape",
+        ),
     ],
 )
 def test_tables_outside_the_subset_are_refused(
