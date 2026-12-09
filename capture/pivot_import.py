@@ -1,6 +1,8 @@
 """xlio's pivot refresh captures, copied for xlcraft's end-to-end checks: ``pivot_import``.
 
     uv run python -m capture.pivot_import extract XLIO   # tests/captures/xlio/ from ../xlio
+    git -C ../xlio archive main | tar -x -C XLIO
+    uv run python -m capture.pivot_import tabular XLIO   # the tabular bases, built in XLIO
 
 Nothing is driven here. xlio's captures ``pivot_refresh`` and ``pivot_spill`` (Excel for Windows by
 a job, Excel for Mac by AppleScript) keep each case's workbook before the refresh, Excel's
@@ -13,7 +15,14 @@ after one change to its definition (:data:`FIT_CHANGES`: another style, headers 
 case is left out), and building it on them (Windows). ``extract`` copies them byte for byte from
 an xlio checkout (its ``tests/files/pivot_refresh``, ``tests/files/pivot_spill``,
 ``tests/captures/pivot_*.tsv`` and ``tests/captures/windows/pivot_*.tsv``) into
-``tests/captures/xlio/``. :func:`records` and
+``tests/captures/xlio/``. ``tabular`` imports xlio's captures ``pivot_tabular`` and
+``pivot_tabular_formats`` (tables in tabular form, the latter with dates and numbers on the
+rows): xlio builds their bases at test time, so it runs xlio's own ``_base`` for every case in
+xlio's own environment (``uv run --locked`` in XLIO, an archive of xlio's main), writes each base
+steadied and scrubbed as ``copies_import`` writes its bases, into
+``tests/captures/xlio/files/<suite>/<case>.xlsx`` with the range each case copies from ``Next``
+(``<case>.ref``), and copies both platforms' recordings and the Windows jobs byte for byte.
+:func:`records` and
 :func:`widths_records` are xlio's record steps (``capture/pivot_refresh.py`` and
 ``capture/pivot_widths.py``, ``records``), so a workbook xlcraft refreshes is read the way
 Excel's were.
@@ -26,6 +35,8 @@ import io
 import itertools
 import re
 import shutil
+import subprocess
+import tempfile
 import zipfile
 from pathlib import Path
 
@@ -119,6 +130,46 @@ def extract(xlio: Path) -> list[Path]:
     return made
 
 
+TABULAR = ("pivot_tabular", "pivot_tabular_formats")
+_TABULAR_BUILD = """
+import sys
+from pathlib import Path
+from capture import pivot_tabular, pivot_tabular_formats
+out = Path(sys.argv[1])
+for suite, refs in ((pivot_tabular, pivot_tabular._ref),
+                    (pivot_tabular_formats, lambda case: pivot_tabular_formats.REF)):
+    folder = out / suite.SUITE
+    folder.mkdir(parents=True, exist_ok=True)
+    for case in suite.CASES:
+        (folder / f"{case}.xlsx").write_bytes(suite._base(case))
+        (folder / f"{case}.ref").write_text(refs(case) + "\\n")
+"""
+
+
+def tabular(xlio: Path) -> list[Path]:
+    """Build the tabular captures' bases in xlio's own tree and copy their recordings."""
+    from capture.copies_import import steady
+    from capture.enter_accept import scrubbed
+
+    made = []
+    with tempfile.TemporaryDirectory() as scratch:
+        subprocess.run(["uv", "run", "-q", "--locked", "python", "-c", _TABULAR_BUILD, scratch],
+                       cwd=xlio, check=True)  # fmt: skip
+        for suite in TABULAR:
+            target = TARGET / "files" / suite
+            target.mkdir(parents=True, exist_ok=True)
+            for built in sorted((Path(scratch) / suite).glob("*.xlsx")):
+                steadied = built.with_suffix(".steady.xlsx")
+                steadied.write_bytes(steady(built.read_bytes()))
+                scrubbed(steadied, target / built.name)
+                ref = built.with_suffix(".ref")
+                made += [target / built.name, Path(shutil.copyfile(ref, target / ref.name))]
+    for suite in TABULAR:
+        for name in (f"{suite}.tsv", f"windows/{suite}.tsv", f"windows/{suite}.job.json"):
+            made.append(Path(shutil.copyfile(xlio / "tests" / "captures" / name, TARGET / name)))
+    return made
+
+
 def _one_line(text: str) -> str:
     return text.replace("\r", "\\r").replace("\n", "\\n").replace("\t", "\\t")
 
@@ -171,10 +222,11 @@ def records(data: bytes) -> list[list[str]]:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("action", choices=["extract"])
-    parser.add_argument("xlio", help="an xlio checkout")
+    parser.add_argument("action", choices=["extract", "tabular"])
+    parser.add_argument("xlio", help="an xlio checkout (tabular: an archive of its main)")
     args = parser.parse_args()
-    for path in extract(Path(args.xlio)):
+    run = extract if args.action == "extract" else tabular
+    for path in run(Path(args.xlio)):
         print(path)
 
 
