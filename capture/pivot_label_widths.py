@@ -59,11 +59,12 @@ A, B, C, E = "A", "B", "C", "E"  # the fields' short names
 
 def _case(
     rows: list[tuple[str, str]], settings: list[dict[str, Any]] | None = None, value: float = 5,
-    function: str = "sum", columns: list[tuple[str, str]] | None = None,
+    function: str = "sum", columns: list[tuple[str, str]] | None = None, third: bool = False,
 ) -> dict[str, Any]:  # fmt: skip
-    """``rows``, ``columns``: each field's name and its long label (its other label is ``a``)."""
+    """``rows``, ``columns``: each field's name and its long label (its other label is ``a``);
+    ``third``: a third record, of labels ``c``."""
     return {"rows": rows, "columns": columns or [], "settings": settings or [], "value": value,
-            "function": function}  # fmt: skip
+            "function": function, "third": third}  # fmt: skip
 
 
 _STYLE = {"style": ""}
@@ -103,6 +104,13 @@ CASES: dict[str, dict[str, Any]] = {
     "t1_columns_outer": _case([(A, "a1")], TABULAR, columns=[(B, N20), (C, "c1")]),
     "t1_columns_inner": _case([(A, "a1")], TABULAR, columns=[(B, "b1"), (C, N20)]),
     "c1_columns_outer": _case([(A, "a1")], columns=[(B, N20), (C, "c1")]),
+    "t1_columns_three": _case([(A, "a1")], TABULAR, columns=[(N20, "b1")], third=True),
+    "m1_columns": _case([(A, "a1")], [*TABULAR, {"merge_labels": True}],
+                        columns=[(B, "b1"), (N20, "c1")]),
+    "c2_merged": _case([(A, N20), (B, "b")], [{"merge_labels": True}]),
+    "c2_bottom": _case([(A, N20), (B, "b")], [{"field": A, "subtotal_location": "bottom"}]),
+    "c3_bottom": _case([(A, "a1"), (B, N20), (C, "c")],
+                       [{"field": B, "subtotal_location": "bottom"}]),
     "m2_headers": _case([(N20, "a1"), ("m" * 12, "b1")], [*TABULAR, {"merge_labels": True}]),
     "m2_outer": _case([(A, N28), (B, "b")], [*TABULAR, {"merge_labels": True}]),
     "m2_outer_bare": _case([(A, N28), (B, "b")], [*TABULAR, {"merge_labels": True},
@@ -138,7 +146,7 @@ def first(case: str) -> int:
 def source(case: str) -> str:
     c, k = CASES[case], list(CASES).index(case)
     fields = len(c["rows"]) + len(c["columns"])
-    return f"Data!A{1 + 4 * k}:{column(fields + 1)}{3 + 4 * k}"
+    return f"Data!A{1 + 4 * k}:{column(fields + 1)}{3 + c['third'] + 4 * k}"
 
 
 def changed(case: str) -> str:
@@ -177,6 +185,7 @@ def base(path: Path, font: str) -> None:
                     [*(n for n, _ in fields), "V"],
                     [*(label for _, label in fields), c["value"]],
                     [*("a" for _ in fields), 0],
+                    *([[*("c" for _ in fields), 7]] if c["third"] else []),
                 ],
             )
         book["Next"].clear("A1:E13")

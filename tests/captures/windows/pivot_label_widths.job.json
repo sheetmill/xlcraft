@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "job_id": "xlcraft-20261209-142722-pivot-label-widths",
+ "job_id": "xlcraft-20261209-143153-pivot-label-widths",
  "package": "xlcraft",
  "purpose": "xlcraft pivot tables: the widths Excel fits labels and numbers to",
  "requires": {
@@ -976,9 +976,170 @@
     },
     {
      "op": "pivot_table",
-     "source": "Data!A129:C131",
-     "name": "m2_headers",
+     "source": "Data!A129:C132",
+     "name": "t1_columns_three",
      "destination": "Pivot!IW3",
+     "rows": [
+      "A"
+     ],
+     "values": [
+      {
+       "field": "V",
+       "function": "sum"
+      }
+     ],
+     "columns": [
+      "nnnnnnnnnnnnnnnnnnnn"
+     ]
+    },
+    {
+     "op": "pivot_settings",
+     "id": "t1_columns_three",
+     "pivot": "t1_columns_three",
+     "settings": [
+      {
+       "row_axis_layout": "tabular"
+      },
+      {
+       "data_field": "Sum of V",
+       "caption": "S"
+      }
+     ]
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A133:D135",
+     "name": "m1_columns",
+     "destination": "Pivot!JE3",
+     "rows": [
+      "A"
+     ],
+     "values": [
+      {
+       "field": "V",
+       "function": "sum"
+      }
+     ],
+     "columns": [
+      "B",
+      "nnnnnnnnnnnnnnnnnnnn"
+     ]
+    },
+    {
+     "op": "pivot_settings",
+     "id": "m1_columns",
+     "pivot": "m1_columns",
+     "settings": [
+      {
+       "row_axis_layout": "tabular"
+      },
+      {
+       "merge_labels": true
+      },
+      {
+       "data_field": "Sum of V",
+       "caption": "S"
+      }
+     ]
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A137:C139",
+     "name": "c2_merged",
+     "destination": "Pivot!JM3",
+     "rows": [
+      "A",
+      "B"
+     ],
+     "values": [
+      {
+       "field": "V",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_settings",
+     "id": "c2_merged",
+     "pivot": "c2_merged",
+     "settings": [
+      {
+       "merge_labels": true
+      },
+      {
+       "data_field": "Sum of V",
+       "caption": "S"
+      }
+     ]
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A141:C143",
+     "name": "c2_bottom",
+     "destination": "Pivot!JU3",
+     "rows": [
+      "A",
+      "B"
+     ],
+     "values": [
+      {
+       "field": "V",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_settings",
+     "id": "c2_bottom",
+     "pivot": "c2_bottom",
+     "settings": [
+      {
+       "field": "A",
+       "subtotal_location": "bottom"
+      },
+      {
+       "data_field": "Sum of V",
+       "caption": "S"
+      }
+     ]
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A145:D147",
+     "name": "c3_bottom",
+     "destination": "Pivot!KC3",
+     "rows": [
+      "A",
+      "B",
+      "C"
+     ],
+     "values": [
+      {
+       "field": "V",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_settings",
+     "id": "c3_bottom",
+     "pivot": "c3_bottom",
+     "settings": [
+      {
+       "field": "B",
+       "subtotal_location": "bottom"
+      },
+      {
+       "data_field": "Sum of V",
+       "caption": "S"
+      }
+     ]
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A149:C151",
+     "name": "m2_headers",
+     "destination": "Pivot!KK3",
      "rows": [
       "nnnnnnnnnnnnnnnnnnnn",
       "mmmmmmmmmmmm"
@@ -1009,9 +1170,9 @@
     },
     {
      "op": "pivot_table",
-     "source": "Data!A133:C135",
+     "source": "Data!A153:C155",
      "name": "m2_outer",
-     "destination": "Pivot!JE3",
+     "destination": "Pivot!KS3",
      "rows": [
       "A",
       "B"
@@ -1042,9 +1203,9 @@
     },
     {
      "op": "pivot_table",
-     "source": "Data!A137:C139",
+     "source": "Data!A157:C159",
      "name": "m2_outer_bare",
-     "destination": "Pivot!JM3",
+     "destination": "Pivot!LA3",
      "rows": [
       "A",
       "B"
@@ -1079,9 +1240,9 @@
     },
     {
      "op": "pivot_table",
-     "source": "Data!A141:C143",
+     "source": "Data!A161:C163",
      "name": "m2_inner",
-     "destination": "Pivot!JU3",
+     "destination": "Pivot!LI3",
      "rows": [
       "A",
       "B"
@@ -1112,9 +1273,9 @@
     },
     {
      "op": "pivot_table",
-     "source": "Data!A145:B147",
+     "source": "Data!A165:B167",
      "name": "g_third",
-     "destination": "Pivot!KC3",
+     "destination": "Pivot!LQ3",
      "rows": [
       "A"
      ],
@@ -1138,9 +1299,9 @@
     },
     {
      "op": "pivot_table",
-     "source": "Data!A149:B151",
+     "source": "Data!A169:B171",
      "name": "g_tens",
-     "destination": "Pivot!KK3",
+     "destination": "Pivot!LY3",
      "rows": [
       "A"
      ],
@@ -1164,9 +1325,9 @@
     },
     {
      "op": "pivot_table",
-     "source": "Data!A153:B155",
+     "source": "Data!A173:B175",
      "name": "g_hundreds",
-     "destination": "Pivot!KS3",
+     "destination": "Pivot!MG3",
      "rows": [
       "A"
      ],
@@ -1190,9 +1351,9 @@
     },
     {
      "op": "pivot_table",
-     "source": "Data!A157:B159",
+     "source": "Data!A177:B179",
      "name": "g_negative",
-     "destination": "Pivot!LA3",
+     "destination": "Pivot!MO3",
      "rows": [
       "A"
      ],
@@ -1216,9 +1377,9 @@
     },
     {
      "op": "pivot_table",
-     "source": "Data!A161:B163",
+     "source": "Data!A181:B183",
      "name": "g_ten_digits",
-     "destination": "Pivot!LI3",
+     "destination": "Pivot!MW3",
      "rows": [
       "A"
      ],
@@ -1242,9 +1403,9 @@
     },
     {
      "op": "pivot_table",
-     "source": "Data!A165:B167",
+     "source": "Data!A185:B187",
      "name": "g_eleven_digits",
-     "destination": "Pivot!LQ3",
+     "destination": "Pivot!NE3",
      "rows": [
       "A"
      ],
@@ -1268,9 +1429,9 @@
     },
     {
      "op": "pivot_table",
-     "source": "Data!A169:B171",
+     "source": "Data!A189:B191",
      "name": "g_twelve_digits",
-     "destination": "Pivot!LY3",
+     "destination": "Pivot!NM3",
      "rows": [
       "A"
      ],
@@ -1294,9 +1455,9 @@
     },
     {
      "op": "pivot_table",
-     "source": "Data!A173:B175",
+     "source": "Data!A193:B195",
      "name": "g_power",
-     "destination": "Pivot!MG3",
+     "destination": "Pivot!NU3",
      "rows": [
       "A"
      ],
@@ -1320,9 +1481,9 @@
     },
     {
      "op": "pivot_table",
-     "source": "Data!A177:B179",
+     "source": "Data!A197:B199",
      "name": "g_short_decimals",
-     "destination": "Pivot!MO3",
+     "destination": "Pivot!OC3",
      "rows": [
       "A"
      ],
@@ -1653,7 +1814,7 @@
     },
     {
      "op": "write",
-     "range": "Data!C135",
+     "range": "Data!D135",
      "values": [
       [
        1
@@ -1680,7 +1841,7 @@
     },
     {
      "op": "write",
-     "range": "Data!B147",
+     "range": "Data!D147",
      "values": [
       [
        1
@@ -1689,7 +1850,7 @@
     },
     {
      "op": "write",
-     "range": "Data!B151",
+     "range": "Data!C151",
      "values": [
       [
        1
@@ -1698,7 +1859,7 @@
     },
     {
      "op": "write",
-     "range": "Data!B155",
+     "range": "Data!C155",
      "values": [
       [
        1
@@ -1707,7 +1868,7 @@
     },
     {
      "op": "write",
-     "range": "Data!B159",
+     "range": "Data!C159",
      "values": [
       [
        1
@@ -1716,7 +1877,7 @@
     },
     {
      "op": "write",
-     "range": "Data!B163",
+     "range": "Data!C163",
      "values": [
       [
        1
@@ -1753,6 +1914,51 @@
     {
      "op": "write",
      "range": "Data!B179",
+     "values": [
+      [
+       1
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!B183",
+     "values": [
+      [
+       1
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!B187",
+     "values": [
+      [
+       1
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!B191",
+     "values": [
+      [
+       1
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!B195",
+     "values": [
+      [
+       1
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!B199",
      "values": [
       [
        1
@@ -1886,6 +2092,26 @@
     {
      "op": "refresh_pivot",
      "pivot": "c1_columns_outer"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "t1_columns_three"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "m1_columns"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "c2_merged"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "c2_bottom"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "c3_bottom"
     },
     {
      "op": "refresh_pivot",
@@ -2167,6 +2393,31 @@
     {
      "op": "set_size",
      "columns": "Pivot!MO:MU",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!MW:NC",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!NE:NK",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!NM:NS",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!NU:OA",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!OC:OI",
      "width": 60
     },
     {
@@ -2468,7 +2719,7 @@
     },
     {
      "op": "write",
-     "range": "Data!C135",
+     "range": "Data!D135",
      "values": [
       [
        2
@@ -2495,7 +2746,7 @@
     },
     {
      "op": "write",
-     "range": "Data!B147",
+     "range": "Data!D147",
      "values": [
       [
        2
@@ -2504,7 +2755,7 @@
     },
     {
      "op": "write",
-     "range": "Data!B151",
+     "range": "Data!C151",
      "values": [
       [
        2
@@ -2513,7 +2764,7 @@
     },
     {
      "op": "write",
-     "range": "Data!B155",
+     "range": "Data!C155",
      "values": [
       [
        2
@@ -2522,7 +2773,7 @@
     },
     {
      "op": "write",
-     "range": "Data!B159",
+     "range": "Data!C159",
      "values": [
       [
        2
@@ -2531,7 +2782,7 @@
     },
     {
      "op": "write",
-     "range": "Data!B163",
+     "range": "Data!C163",
      "values": [
       [
        2
@@ -2568,6 +2819,51 @@
     {
      "op": "write",
      "range": "Data!B179",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!B183",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!B187",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!B191",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!B195",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!B199",
      "values": [
       [
        2
@@ -2701,6 +2997,26 @@
     {
      "op": "refresh_pivot",
      "pivot": "c1_columns_outer"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "t1_columns_three"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "m1_columns"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "c2_merged"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "c2_bottom"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "c3_bottom"
     },
     {
      "op": "refresh_pivot",
@@ -3734,9 +4050,170 @@
     },
     {
      "op": "pivot_table",
-     "source": "Data!A129:C131",
-     "name": "m2_headers",
+     "source": "Data!A129:C132",
+     "name": "t1_columns_three",
      "destination": "Pivot!IW3",
+     "rows": [
+      "A"
+     ],
+     "values": [
+      {
+       "field": "V",
+       "function": "sum"
+      }
+     ],
+     "columns": [
+      "nnnnnnnnnnnnnnnnnnnn"
+     ]
+    },
+    {
+     "op": "pivot_settings",
+     "id": "t1_columns_three",
+     "pivot": "t1_columns_three",
+     "settings": [
+      {
+       "row_axis_layout": "tabular"
+      },
+      {
+       "data_field": "Sum of V",
+       "caption": "S"
+      }
+     ]
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A133:D135",
+     "name": "m1_columns",
+     "destination": "Pivot!JE3",
+     "rows": [
+      "A"
+     ],
+     "values": [
+      {
+       "field": "V",
+       "function": "sum"
+      }
+     ],
+     "columns": [
+      "B",
+      "nnnnnnnnnnnnnnnnnnnn"
+     ]
+    },
+    {
+     "op": "pivot_settings",
+     "id": "m1_columns",
+     "pivot": "m1_columns",
+     "settings": [
+      {
+       "row_axis_layout": "tabular"
+      },
+      {
+       "merge_labels": true
+      },
+      {
+       "data_field": "Sum of V",
+       "caption": "S"
+      }
+     ]
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A137:C139",
+     "name": "c2_merged",
+     "destination": "Pivot!JM3",
+     "rows": [
+      "A",
+      "B"
+     ],
+     "values": [
+      {
+       "field": "V",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_settings",
+     "id": "c2_merged",
+     "pivot": "c2_merged",
+     "settings": [
+      {
+       "merge_labels": true
+      },
+      {
+       "data_field": "Sum of V",
+       "caption": "S"
+      }
+     ]
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A141:C143",
+     "name": "c2_bottom",
+     "destination": "Pivot!JU3",
+     "rows": [
+      "A",
+      "B"
+     ],
+     "values": [
+      {
+       "field": "V",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_settings",
+     "id": "c2_bottom",
+     "pivot": "c2_bottom",
+     "settings": [
+      {
+       "field": "A",
+       "subtotal_location": "bottom"
+      },
+      {
+       "data_field": "Sum of V",
+       "caption": "S"
+      }
+     ]
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A145:D147",
+     "name": "c3_bottom",
+     "destination": "Pivot!KC3",
+     "rows": [
+      "A",
+      "B",
+      "C"
+     ],
+     "values": [
+      {
+       "field": "V",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_settings",
+     "id": "c3_bottom",
+     "pivot": "c3_bottom",
+     "settings": [
+      {
+       "field": "B",
+       "subtotal_location": "bottom"
+      },
+      {
+       "data_field": "Sum of V",
+       "caption": "S"
+      }
+     ]
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A149:C151",
+     "name": "m2_headers",
+     "destination": "Pivot!KK3",
      "rows": [
       "nnnnnnnnnnnnnnnnnnnn",
       "mmmmmmmmmmmm"
@@ -3767,9 +4244,9 @@
     },
     {
      "op": "pivot_table",
-     "source": "Data!A133:C135",
+     "source": "Data!A153:C155",
      "name": "m2_outer",
-     "destination": "Pivot!JE3",
+     "destination": "Pivot!KS3",
      "rows": [
       "A",
       "B"
@@ -3800,9 +4277,9 @@
     },
     {
      "op": "pivot_table",
-     "source": "Data!A137:C139",
+     "source": "Data!A157:C159",
      "name": "m2_outer_bare",
-     "destination": "Pivot!JM3",
+     "destination": "Pivot!LA3",
      "rows": [
       "A",
       "B"
@@ -3837,9 +4314,9 @@
     },
     {
      "op": "pivot_table",
-     "source": "Data!A141:C143",
+     "source": "Data!A161:C163",
      "name": "m2_inner",
-     "destination": "Pivot!JU3",
+     "destination": "Pivot!LI3",
      "rows": [
       "A",
       "B"
@@ -3870,9 +4347,9 @@
     },
     {
      "op": "pivot_table",
-     "source": "Data!A145:B147",
+     "source": "Data!A165:B167",
      "name": "g_third",
-     "destination": "Pivot!KC3",
+     "destination": "Pivot!LQ3",
      "rows": [
       "A"
      ],
@@ -3896,9 +4373,9 @@
     },
     {
      "op": "pivot_table",
-     "source": "Data!A149:B151",
+     "source": "Data!A169:B171",
      "name": "g_tens",
-     "destination": "Pivot!KK3",
+     "destination": "Pivot!LY3",
      "rows": [
       "A"
      ],
@@ -3922,9 +4399,9 @@
     },
     {
      "op": "pivot_table",
-     "source": "Data!A153:B155",
+     "source": "Data!A173:B175",
      "name": "g_hundreds",
-     "destination": "Pivot!KS3",
+     "destination": "Pivot!MG3",
      "rows": [
       "A"
      ],
@@ -3948,9 +4425,9 @@
     },
     {
      "op": "pivot_table",
-     "source": "Data!A157:B159",
+     "source": "Data!A177:B179",
      "name": "g_negative",
-     "destination": "Pivot!LA3",
+     "destination": "Pivot!MO3",
      "rows": [
       "A"
      ],
@@ -3974,9 +4451,9 @@
     },
     {
      "op": "pivot_table",
-     "source": "Data!A161:B163",
+     "source": "Data!A181:B183",
      "name": "g_ten_digits",
-     "destination": "Pivot!LI3",
+     "destination": "Pivot!MW3",
      "rows": [
       "A"
      ],
@@ -4000,9 +4477,9 @@
     },
     {
      "op": "pivot_table",
-     "source": "Data!A165:B167",
+     "source": "Data!A185:B187",
      "name": "g_eleven_digits",
-     "destination": "Pivot!LQ3",
+     "destination": "Pivot!NE3",
      "rows": [
       "A"
      ],
@@ -4026,9 +4503,9 @@
     },
     {
      "op": "pivot_table",
-     "source": "Data!A169:B171",
+     "source": "Data!A189:B191",
      "name": "g_twelve_digits",
-     "destination": "Pivot!LY3",
+     "destination": "Pivot!NM3",
      "rows": [
       "A"
      ],
@@ -4052,9 +4529,9 @@
     },
     {
      "op": "pivot_table",
-     "source": "Data!A173:B175",
+     "source": "Data!A193:B195",
      "name": "g_power",
-     "destination": "Pivot!MG3",
+     "destination": "Pivot!NU3",
      "rows": [
       "A"
      ],
@@ -4078,9 +4555,9 @@
     },
     {
      "op": "pivot_table",
-     "source": "Data!A177:B179",
+     "source": "Data!A197:B199",
      "name": "g_short_decimals",
-     "destination": "Pivot!MO3",
+     "destination": "Pivot!OC3",
      "rows": [
       "A"
      ],
@@ -4411,7 +4888,7 @@
     },
     {
      "op": "write",
-     "range": "Data!C135",
+     "range": "Data!D135",
      "values": [
       [
        1
@@ -4438,7 +4915,7 @@
     },
     {
      "op": "write",
-     "range": "Data!B147",
+     "range": "Data!D147",
      "values": [
       [
        1
@@ -4447,7 +4924,7 @@
     },
     {
      "op": "write",
-     "range": "Data!B151",
+     "range": "Data!C151",
      "values": [
       [
        1
@@ -4456,7 +4933,7 @@
     },
     {
      "op": "write",
-     "range": "Data!B155",
+     "range": "Data!C155",
      "values": [
       [
        1
@@ -4465,7 +4942,7 @@
     },
     {
      "op": "write",
-     "range": "Data!B159",
+     "range": "Data!C159",
      "values": [
       [
        1
@@ -4474,7 +4951,7 @@
     },
     {
      "op": "write",
-     "range": "Data!B163",
+     "range": "Data!C163",
      "values": [
       [
        1
@@ -4511,6 +4988,51 @@
     {
      "op": "write",
      "range": "Data!B179",
+     "values": [
+      [
+       1
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!B183",
+     "values": [
+      [
+       1
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!B187",
+     "values": [
+      [
+       1
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!B191",
+     "values": [
+      [
+       1
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!B195",
+     "values": [
+      [
+       1
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!B199",
      "values": [
       [
        1
@@ -4644,6 +5166,26 @@
     {
      "op": "refresh_pivot",
      "pivot": "c1_columns_outer"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "t1_columns_three"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "m1_columns"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "c2_merged"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "c2_bottom"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "c3_bottom"
     },
     {
      "op": "refresh_pivot",
@@ -4925,6 +5467,31 @@
     {
      "op": "set_size",
      "columns": "Pivot!MO:MU",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!MW:NC",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!NE:NK",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!NM:NS",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!NU:OA",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!OC:OI",
      "width": 60
     },
     {
@@ -5226,7 +5793,7 @@
     },
     {
      "op": "write",
-     "range": "Data!C135",
+     "range": "Data!D135",
      "values": [
       [
        2
@@ -5253,7 +5820,7 @@
     },
     {
      "op": "write",
-     "range": "Data!B147",
+     "range": "Data!D147",
      "values": [
       [
        2
@@ -5262,7 +5829,7 @@
     },
     {
      "op": "write",
-     "range": "Data!B151",
+     "range": "Data!C151",
      "values": [
       [
        2
@@ -5271,7 +5838,7 @@
     },
     {
      "op": "write",
-     "range": "Data!B155",
+     "range": "Data!C155",
      "values": [
       [
        2
@@ -5280,7 +5847,7 @@
     },
     {
      "op": "write",
-     "range": "Data!B159",
+     "range": "Data!C159",
      "values": [
       [
        2
@@ -5289,7 +5856,7 @@
     },
     {
      "op": "write",
-     "range": "Data!B163",
+     "range": "Data!C163",
      "values": [
       [
        2
@@ -5326,6 +5893,51 @@
     {
      "op": "write",
      "range": "Data!B179",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!B183",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!B187",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!B191",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!B195",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!B199",
      "values": [
       [
        2
@@ -5459,6 +6071,26 @@
     {
      "op": "refresh_pivot",
      "pivot": "c1_columns_outer"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "t1_columns_three"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "m1_columns"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "c2_merged"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "c2_bottom"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "c3_bottom"
     },
     {
      "op": "refresh_pivot",
@@ -6492,9 +7124,170 @@
     },
     {
      "op": "pivot_table",
-     "source": "Data!A129:C131",
-     "name": "m2_headers",
+     "source": "Data!A129:C132",
+     "name": "t1_columns_three",
      "destination": "Pivot!IW3",
+     "rows": [
+      "A"
+     ],
+     "values": [
+      {
+       "field": "V",
+       "function": "sum"
+      }
+     ],
+     "columns": [
+      "nnnnnnnnnnnnnnnnnnnn"
+     ]
+    },
+    {
+     "op": "pivot_settings",
+     "id": "t1_columns_three",
+     "pivot": "t1_columns_three",
+     "settings": [
+      {
+       "row_axis_layout": "tabular"
+      },
+      {
+       "data_field": "Sum of V",
+       "caption": "S"
+      }
+     ]
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A133:D135",
+     "name": "m1_columns",
+     "destination": "Pivot!JE3",
+     "rows": [
+      "A"
+     ],
+     "values": [
+      {
+       "field": "V",
+       "function": "sum"
+      }
+     ],
+     "columns": [
+      "B",
+      "nnnnnnnnnnnnnnnnnnnn"
+     ]
+    },
+    {
+     "op": "pivot_settings",
+     "id": "m1_columns",
+     "pivot": "m1_columns",
+     "settings": [
+      {
+       "row_axis_layout": "tabular"
+      },
+      {
+       "merge_labels": true
+      },
+      {
+       "data_field": "Sum of V",
+       "caption": "S"
+      }
+     ]
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A137:C139",
+     "name": "c2_merged",
+     "destination": "Pivot!JM3",
+     "rows": [
+      "A",
+      "B"
+     ],
+     "values": [
+      {
+       "field": "V",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_settings",
+     "id": "c2_merged",
+     "pivot": "c2_merged",
+     "settings": [
+      {
+       "merge_labels": true
+      },
+      {
+       "data_field": "Sum of V",
+       "caption": "S"
+      }
+     ]
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A141:C143",
+     "name": "c2_bottom",
+     "destination": "Pivot!JU3",
+     "rows": [
+      "A",
+      "B"
+     ],
+     "values": [
+      {
+       "field": "V",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_settings",
+     "id": "c2_bottom",
+     "pivot": "c2_bottom",
+     "settings": [
+      {
+       "field": "A",
+       "subtotal_location": "bottom"
+      },
+      {
+       "data_field": "Sum of V",
+       "caption": "S"
+      }
+     ]
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A145:D147",
+     "name": "c3_bottom",
+     "destination": "Pivot!KC3",
+     "rows": [
+      "A",
+      "B",
+      "C"
+     ],
+     "values": [
+      {
+       "field": "V",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_settings",
+     "id": "c3_bottom",
+     "pivot": "c3_bottom",
+     "settings": [
+      {
+       "field": "B",
+       "subtotal_location": "bottom"
+      },
+      {
+       "data_field": "Sum of V",
+       "caption": "S"
+      }
+     ]
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A149:C151",
+     "name": "m2_headers",
+     "destination": "Pivot!KK3",
      "rows": [
       "nnnnnnnnnnnnnnnnnnnn",
       "mmmmmmmmmmmm"
@@ -6525,9 +7318,9 @@
     },
     {
      "op": "pivot_table",
-     "source": "Data!A133:C135",
+     "source": "Data!A153:C155",
      "name": "m2_outer",
-     "destination": "Pivot!JE3",
+     "destination": "Pivot!KS3",
      "rows": [
       "A",
       "B"
@@ -6558,9 +7351,9 @@
     },
     {
      "op": "pivot_table",
-     "source": "Data!A137:C139",
+     "source": "Data!A157:C159",
      "name": "m2_outer_bare",
-     "destination": "Pivot!JM3",
+     "destination": "Pivot!LA3",
      "rows": [
       "A",
       "B"
@@ -6595,9 +7388,9 @@
     },
     {
      "op": "pivot_table",
-     "source": "Data!A141:C143",
+     "source": "Data!A161:C163",
      "name": "m2_inner",
-     "destination": "Pivot!JU3",
+     "destination": "Pivot!LI3",
      "rows": [
       "A",
       "B"
@@ -6628,9 +7421,9 @@
     },
     {
      "op": "pivot_table",
-     "source": "Data!A145:B147",
+     "source": "Data!A165:B167",
      "name": "g_third",
-     "destination": "Pivot!KC3",
+     "destination": "Pivot!LQ3",
      "rows": [
       "A"
      ],
@@ -6654,9 +7447,9 @@
     },
     {
      "op": "pivot_table",
-     "source": "Data!A149:B151",
+     "source": "Data!A169:B171",
      "name": "g_tens",
-     "destination": "Pivot!KK3",
+     "destination": "Pivot!LY3",
      "rows": [
       "A"
      ],
@@ -6680,9 +7473,9 @@
     },
     {
      "op": "pivot_table",
-     "source": "Data!A153:B155",
+     "source": "Data!A173:B175",
      "name": "g_hundreds",
-     "destination": "Pivot!KS3",
+     "destination": "Pivot!MG3",
      "rows": [
       "A"
      ],
@@ -6706,9 +7499,9 @@
     },
     {
      "op": "pivot_table",
-     "source": "Data!A157:B159",
+     "source": "Data!A177:B179",
      "name": "g_negative",
-     "destination": "Pivot!LA3",
+     "destination": "Pivot!MO3",
      "rows": [
       "A"
      ],
@@ -6732,9 +7525,9 @@
     },
     {
      "op": "pivot_table",
-     "source": "Data!A161:B163",
+     "source": "Data!A181:B183",
      "name": "g_ten_digits",
-     "destination": "Pivot!LI3",
+     "destination": "Pivot!MW3",
      "rows": [
       "A"
      ],
@@ -6758,9 +7551,9 @@
     },
     {
      "op": "pivot_table",
-     "source": "Data!A165:B167",
+     "source": "Data!A185:B187",
      "name": "g_eleven_digits",
-     "destination": "Pivot!LQ3",
+     "destination": "Pivot!NE3",
      "rows": [
       "A"
      ],
@@ -6784,9 +7577,9 @@
     },
     {
      "op": "pivot_table",
-     "source": "Data!A169:B171",
+     "source": "Data!A189:B191",
      "name": "g_twelve_digits",
-     "destination": "Pivot!LY3",
+     "destination": "Pivot!NM3",
      "rows": [
       "A"
      ],
@@ -6810,9 +7603,9 @@
     },
     {
      "op": "pivot_table",
-     "source": "Data!A173:B175",
+     "source": "Data!A193:B195",
      "name": "g_power",
-     "destination": "Pivot!MG3",
+     "destination": "Pivot!NU3",
      "rows": [
       "A"
      ],
@@ -6836,9 +7629,9 @@
     },
     {
      "op": "pivot_table",
-     "source": "Data!A177:B179",
+     "source": "Data!A197:B199",
      "name": "g_short_decimals",
-     "destination": "Pivot!MO3",
+     "destination": "Pivot!OC3",
      "rows": [
       "A"
      ],
@@ -7169,7 +7962,7 @@
     },
     {
      "op": "write",
-     "range": "Data!C135",
+     "range": "Data!D135",
      "values": [
       [
        1
@@ -7196,7 +7989,7 @@
     },
     {
      "op": "write",
-     "range": "Data!B147",
+     "range": "Data!D147",
      "values": [
       [
        1
@@ -7205,7 +7998,7 @@
     },
     {
      "op": "write",
-     "range": "Data!B151",
+     "range": "Data!C151",
      "values": [
       [
        1
@@ -7214,7 +8007,7 @@
     },
     {
      "op": "write",
-     "range": "Data!B155",
+     "range": "Data!C155",
      "values": [
       [
        1
@@ -7223,7 +8016,7 @@
     },
     {
      "op": "write",
-     "range": "Data!B159",
+     "range": "Data!C159",
      "values": [
       [
        1
@@ -7232,7 +8025,7 @@
     },
     {
      "op": "write",
-     "range": "Data!B163",
+     "range": "Data!C163",
      "values": [
       [
        1
@@ -7269,6 +8062,51 @@
     {
      "op": "write",
      "range": "Data!B179",
+     "values": [
+      [
+       1
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!B183",
+     "values": [
+      [
+       1
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!B187",
+     "values": [
+      [
+       1
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!B191",
+     "values": [
+      [
+       1
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!B195",
+     "values": [
+      [
+       1
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!B199",
      "values": [
       [
        1
@@ -7402,6 +8240,26 @@
     {
      "op": "refresh_pivot",
      "pivot": "c1_columns_outer"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "t1_columns_three"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "m1_columns"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "c2_merged"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "c2_bottom"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "c3_bottom"
     },
     {
      "op": "refresh_pivot",
@@ -7683,6 +8541,31 @@
     {
      "op": "set_size",
      "columns": "Pivot!MO:MU",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!MW:NC",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!NE:NK",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!NM:NS",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!NU:OA",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!OC:OI",
      "width": 60
     },
     {
@@ -7984,7 +8867,7 @@
     },
     {
      "op": "write",
-     "range": "Data!C135",
+     "range": "Data!D135",
      "values": [
       [
        2
@@ -8011,7 +8894,7 @@
     },
     {
      "op": "write",
-     "range": "Data!B147",
+     "range": "Data!D147",
      "values": [
       [
        2
@@ -8020,7 +8903,7 @@
     },
     {
      "op": "write",
-     "range": "Data!B151",
+     "range": "Data!C151",
      "values": [
       [
        2
@@ -8029,7 +8912,7 @@
     },
     {
      "op": "write",
-     "range": "Data!B155",
+     "range": "Data!C155",
      "values": [
       [
        2
@@ -8038,7 +8921,7 @@
     },
     {
      "op": "write",
-     "range": "Data!B159",
+     "range": "Data!C159",
      "values": [
       [
        2
@@ -8047,7 +8930,7 @@
     },
     {
      "op": "write",
-     "range": "Data!B163",
+     "range": "Data!C163",
      "values": [
       [
        2
@@ -8084,6 +8967,51 @@
     {
      "op": "write",
      "range": "Data!B179",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!B183",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!B187",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!B191",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!B195",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!B199",
      "values": [
       [
        2
@@ -8217,6 +9145,26 @@
     {
      "op": "refresh_pivot",
      "pivot": "c1_columns_outer"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "t1_columns_three"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "m1_columns"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "c2_merged"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "c2_bottom"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "c3_bottom"
     },
     {
      "op": "refresh_pivot",
@@ -9250,9 +10198,170 @@
     },
     {
      "op": "pivot_table",
-     "source": "Data!A129:C131",
-     "name": "m2_headers",
+     "source": "Data!A129:C132",
+     "name": "t1_columns_three",
      "destination": "Pivot!IW3",
+     "rows": [
+      "A"
+     ],
+     "values": [
+      {
+       "field": "V",
+       "function": "sum"
+      }
+     ],
+     "columns": [
+      "nnnnnnnnnnnnnnnnnnnn"
+     ]
+    },
+    {
+     "op": "pivot_settings",
+     "id": "t1_columns_three",
+     "pivot": "t1_columns_three",
+     "settings": [
+      {
+       "row_axis_layout": "tabular"
+      },
+      {
+       "data_field": "Sum of V",
+       "caption": "S"
+      }
+     ]
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A133:D135",
+     "name": "m1_columns",
+     "destination": "Pivot!JE3",
+     "rows": [
+      "A"
+     ],
+     "values": [
+      {
+       "field": "V",
+       "function": "sum"
+      }
+     ],
+     "columns": [
+      "B",
+      "nnnnnnnnnnnnnnnnnnnn"
+     ]
+    },
+    {
+     "op": "pivot_settings",
+     "id": "m1_columns",
+     "pivot": "m1_columns",
+     "settings": [
+      {
+       "row_axis_layout": "tabular"
+      },
+      {
+       "merge_labels": true
+      },
+      {
+       "data_field": "Sum of V",
+       "caption": "S"
+      }
+     ]
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A137:C139",
+     "name": "c2_merged",
+     "destination": "Pivot!JM3",
+     "rows": [
+      "A",
+      "B"
+     ],
+     "values": [
+      {
+       "field": "V",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_settings",
+     "id": "c2_merged",
+     "pivot": "c2_merged",
+     "settings": [
+      {
+       "merge_labels": true
+      },
+      {
+       "data_field": "Sum of V",
+       "caption": "S"
+      }
+     ]
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A141:C143",
+     "name": "c2_bottom",
+     "destination": "Pivot!JU3",
+     "rows": [
+      "A",
+      "B"
+     ],
+     "values": [
+      {
+       "field": "V",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_settings",
+     "id": "c2_bottom",
+     "pivot": "c2_bottom",
+     "settings": [
+      {
+       "field": "A",
+       "subtotal_location": "bottom"
+      },
+      {
+       "data_field": "Sum of V",
+       "caption": "S"
+      }
+     ]
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A145:D147",
+     "name": "c3_bottom",
+     "destination": "Pivot!KC3",
+     "rows": [
+      "A",
+      "B",
+      "C"
+     ],
+     "values": [
+      {
+       "field": "V",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_settings",
+     "id": "c3_bottom",
+     "pivot": "c3_bottom",
+     "settings": [
+      {
+       "field": "B",
+       "subtotal_location": "bottom"
+      },
+      {
+       "data_field": "Sum of V",
+       "caption": "S"
+      }
+     ]
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A149:C151",
+     "name": "m2_headers",
+     "destination": "Pivot!KK3",
      "rows": [
       "nnnnnnnnnnnnnnnnnnnn",
       "mmmmmmmmmmmm"
@@ -9283,9 +10392,9 @@
     },
     {
      "op": "pivot_table",
-     "source": "Data!A133:C135",
+     "source": "Data!A153:C155",
      "name": "m2_outer",
-     "destination": "Pivot!JE3",
+     "destination": "Pivot!KS3",
      "rows": [
       "A",
       "B"
@@ -9316,9 +10425,9 @@
     },
     {
      "op": "pivot_table",
-     "source": "Data!A137:C139",
+     "source": "Data!A157:C159",
      "name": "m2_outer_bare",
-     "destination": "Pivot!JM3",
+     "destination": "Pivot!LA3",
      "rows": [
       "A",
       "B"
@@ -9353,9 +10462,9 @@
     },
     {
      "op": "pivot_table",
-     "source": "Data!A141:C143",
+     "source": "Data!A161:C163",
      "name": "m2_inner",
-     "destination": "Pivot!JU3",
+     "destination": "Pivot!LI3",
      "rows": [
       "A",
       "B"
@@ -9386,9 +10495,9 @@
     },
     {
      "op": "pivot_table",
-     "source": "Data!A145:B147",
+     "source": "Data!A165:B167",
      "name": "g_third",
-     "destination": "Pivot!KC3",
+     "destination": "Pivot!LQ3",
      "rows": [
       "A"
      ],
@@ -9412,9 +10521,9 @@
     },
     {
      "op": "pivot_table",
-     "source": "Data!A149:B151",
+     "source": "Data!A169:B171",
      "name": "g_tens",
-     "destination": "Pivot!KK3",
+     "destination": "Pivot!LY3",
      "rows": [
       "A"
      ],
@@ -9438,9 +10547,9 @@
     },
     {
      "op": "pivot_table",
-     "source": "Data!A153:B155",
+     "source": "Data!A173:B175",
      "name": "g_hundreds",
-     "destination": "Pivot!KS3",
+     "destination": "Pivot!MG3",
      "rows": [
       "A"
      ],
@@ -9464,9 +10573,9 @@
     },
     {
      "op": "pivot_table",
-     "source": "Data!A157:B159",
+     "source": "Data!A177:B179",
      "name": "g_negative",
-     "destination": "Pivot!LA3",
+     "destination": "Pivot!MO3",
      "rows": [
       "A"
      ],
@@ -9490,9 +10599,9 @@
     },
     {
      "op": "pivot_table",
-     "source": "Data!A161:B163",
+     "source": "Data!A181:B183",
      "name": "g_ten_digits",
-     "destination": "Pivot!LI3",
+     "destination": "Pivot!MW3",
      "rows": [
       "A"
      ],
@@ -9516,9 +10625,9 @@
     },
     {
      "op": "pivot_table",
-     "source": "Data!A165:B167",
+     "source": "Data!A185:B187",
      "name": "g_eleven_digits",
-     "destination": "Pivot!LQ3",
+     "destination": "Pivot!NE3",
      "rows": [
       "A"
      ],
@@ -9542,9 +10651,9 @@
     },
     {
      "op": "pivot_table",
-     "source": "Data!A169:B171",
+     "source": "Data!A189:B191",
      "name": "g_twelve_digits",
-     "destination": "Pivot!LY3",
+     "destination": "Pivot!NM3",
      "rows": [
       "A"
      ],
@@ -9568,9 +10677,9 @@
     },
     {
      "op": "pivot_table",
-     "source": "Data!A173:B175",
+     "source": "Data!A193:B195",
      "name": "g_power",
-     "destination": "Pivot!MG3",
+     "destination": "Pivot!NU3",
      "rows": [
       "A"
      ],
@@ -9594,9 +10703,9 @@
     },
     {
      "op": "pivot_table",
-     "source": "Data!A177:B179",
+     "source": "Data!A197:B199",
      "name": "g_short_decimals",
-     "destination": "Pivot!MO3",
+     "destination": "Pivot!OC3",
      "rows": [
       "A"
      ],
@@ -9927,7 +11036,7 @@
     },
     {
      "op": "write",
-     "range": "Data!C135",
+     "range": "Data!D135",
      "values": [
       [
        1
@@ -9954,7 +11063,7 @@
     },
     {
      "op": "write",
-     "range": "Data!B147",
+     "range": "Data!D147",
      "values": [
       [
        1
@@ -9963,7 +11072,7 @@
     },
     {
      "op": "write",
-     "range": "Data!B151",
+     "range": "Data!C151",
      "values": [
       [
        1
@@ -9972,7 +11081,7 @@
     },
     {
      "op": "write",
-     "range": "Data!B155",
+     "range": "Data!C155",
      "values": [
       [
        1
@@ -9981,7 +11090,7 @@
     },
     {
      "op": "write",
-     "range": "Data!B159",
+     "range": "Data!C159",
      "values": [
       [
        1
@@ -9990,7 +11099,7 @@
     },
     {
      "op": "write",
-     "range": "Data!B163",
+     "range": "Data!C163",
      "values": [
       [
        1
@@ -10027,6 +11136,51 @@
     {
      "op": "write",
      "range": "Data!B179",
+     "values": [
+      [
+       1
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!B183",
+     "values": [
+      [
+       1
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!B187",
+     "values": [
+      [
+       1
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!B191",
+     "values": [
+      [
+       1
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!B195",
+     "values": [
+      [
+       1
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!B199",
      "values": [
       [
        1
@@ -10160,6 +11314,26 @@
     {
      "op": "refresh_pivot",
      "pivot": "c1_columns_outer"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "t1_columns_three"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "m1_columns"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "c2_merged"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "c2_bottom"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "c3_bottom"
     },
     {
      "op": "refresh_pivot",
@@ -10441,6 +11615,31 @@
     {
      "op": "set_size",
      "columns": "Pivot!MO:MU",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!MW:NC",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!NE:NK",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!NM:NS",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!NU:OA",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!OC:OI",
      "width": 60
     },
     {
@@ -10742,7 +11941,7 @@
     },
     {
      "op": "write",
-     "range": "Data!C135",
+     "range": "Data!D135",
      "values": [
       [
        2
@@ -10769,7 +11968,7 @@
     },
     {
      "op": "write",
-     "range": "Data!B147",
+     "range": "Data!D147",
      "values": [
       [
        2
@@ -10778,7 +11977,7 @@
     },
     {
      "op": "write",
-     "range": "Data!B151",
+     "range": "Data!C151",
      "values": [
       [
        2
@@ -10787,7 +11986,7 @@
     },
     {
      "op": "write",
-     "range": "Data!B155",
+     "range": "Data!C155",
      "values": [
       [
        2
@@ -10796,7 +11995,7 @@
     },
     {
      "op": "write",
-     "range": "Data!B159",
+     "range": "Data!C159",
      "values": [
       [
        2
@@ -10805,7 +12004,7 @@
     },
     {
      "op": "write",
-     "range": "Data!B163",
+     "range": "Data!C163",
      "values": [
       [
        2
@@ -10842,6 +12041,51 @@
     {
      "op": "write",
      "range": "Data!B179",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!B183",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!B187",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!B191",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!B195",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!B199",
      "values": [
       [
        2
@@ -10975,6 +12219,26 @@
     {
      "op": "refresh_pivot",
      "pivot": "c1_columns_outer"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "t1_columns_three"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "m1_columns"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "c2_merged"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "c2_bottom"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "c3_bottom"
     },
     {
      "op": "refresh_pivot",
@@ -12008,9 +13272,170 @@
     },
     {
      "op": "pivot_table",
-     "source": "Data!A129:C131",
-     "name": "m2_headers",
+     "source": "Data!A129:C132",
+     "name": "t1_columns_three",
      "destination": "Pivot!IW3",
+     "rows": [
+      "A"
+     ],
+     "values": [
+      {
+       "field": "V",
+       "function": "sum"
+      }
+     ],
+     "columns": [
+      "nnnnnnnnnnnnnnnnnnnn"
+     ]
+    },
+    {
+     "op": "pivot_settings",
+     "id": "t1_columns_three",
+     "pivot": "t1_columns_three",
+     "settings": [
+      {
+       "row_axis_layout": "tabular"
+      },
+      {
+       "data_field": "Sum of V",
+       "caption": "S"
+      }
+     ]
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A133:D135",
+     "name": "m1_columns",
+     "destination": "Pivot!JE3",
+     "rows": [
+      "A"
+     ],
+     "values": [
+      {
+       "field": "V",
+       "function": "sum"
+      }
+     ],
+     "columns": [
+      "B",
+      "nnnnnnnnnnnnnnnnnnnn"
+     ]
+    },
+    {
+     "op": "pivot_settings",
+     "id": "m1_columns",
+     "pivot": "m1_columns",
+     "settings": [
+      {
+       "row_axis_layout": "tabular"
+      },
+      {
+       "merge_labels": true
+      },
+      {
+       "data_field": "Sum of V",
+       "caption": "S"
+      }
+     ]
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A137:C139",
+     "name": "c2_merged",
+     "destination": "Pivot!JM3",
+     "rows": [
+      "A",
+      "B"
+     ],
+     "values": [
+      {
+       "field": "V",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_settings",
+     "id": "c2_merged",
+     "pivot": "c2_merged",
+     "settings": [
+      {
+       "merge_labels": true
+      },
+      {
+       "data_field": "Sum of V",
+       "caption": "S"
+      }
+     ]
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A141:C143",
+     "name": "c2_bottom",
+     "destination": "Pivot!JU3",
+     "rows": [
+      "A",
+      "B"
+     ],
+     "values": [
+      {
+       "field": "V",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_settings",
+     "id": "c2_bottom",
+     "pivot": "c2_bottom",
+     "settings": [
+      {
+       "field": "A",
+       "subtotal_location": "bottom"
+      },
+      {
+       "data_field": "Sum of V",
+       "caption": "S"
+      }
+     ]
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A145:D147",
+     "name": "c3_bottom",
+     "destination": "Pivot!KC3",
+     "rows": [
+      "A",
+      "B",
+      "C"
+     ],
+     "values": [
+      {
+       "field": "V",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_settings",
+     "id": "c3_bottom",
+     "pivot": "c3_bottom",
+     "settings": [
+      {
+       "field": "B",
+       "subtotal_location": "bottom"
+      },
+      {
+       "data_field": "Sum of V",
+       "caption": "S"
+      }
+     ]
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A149:C151",
+     "name": "m2_headers",
+     "destination": "Pivot!KK3",
      "rows": [
       "nnnnnnnnnnnnnnnnnnnn",
       "mmmmmmmmmmmm"
@@ -12041,9 +13466,9 @@
     },
     {
      "op": "pivot_table",
-     "source": "Data!A133:C135",
+     "source": "Data!A153:C155",
      "name": "m2_outer",
-     "destination": "Pivot!JE3",
+     "destination": "Pivot!KS3",
      "rows": [
       "A",
       "B"
@@ -12074,9 +13499,9 @@
     },
     {
      "op": "pivot_table",
-     "source": "Data!A137:C139",
+     "source": "Data!A157:C159",
      "name": "m2_outer_bare",
-     "destination": "Pivot!JM3",
+     "destination": "Pivot!LA3",
      "rows": [
       "A",
       "B"
@@ -12111,9 +13536,9 @@
     },
     {
      "op": "pivot_table",
-     "source": "Data!A141:C143",
+     "source": "Data!A161:C163",
      "name": "m2_inner",
-     "destination": "Pivot!JU3",
+     "destination": "Pivot!LI3",
      "rows": [
       "A",
       "B"
@@ -12144,9 +13569,9 @@
     },
     {
      "op": "pivot_table",
-     "source": "Data!A145:B147",
+     "source": "Data!A165:B167",
      "name": "g_third",
-     "destination": "Pivot!KC3",
+     "destination": "Pivot!LQ3",
      "rows": [
       "A"
      ],
@@ -12170,9 +13595,9 @@
     },
     {
      "op": "pivot_table",
-     "source": "Data!A149:B151",
+     "source": "Data!A169:B171",
      "name": "g_tens",
-     "destination": "Pivot!KK3",
+     "destination": "Pivot!LY3",
      "rows": [
       "A"
      ],
@@ -12196,9 +13621,9 @@
     },
     {
      "op": "pivot_table",
-     "source": "Data!A153:B155",
+     "source": "Data!A173:B175",
      "name": "g_hundreds",
-     "destination": "Pivot!KS3",
+     "destination": "Pivot!MG3",
      "rows": [
       "A"
      ],
@@ -12222,9 +13647,9 @@
     },
     {
      "op": "pivot_table",
-     "source": "Data!A157:B159",
+     "source": "Data!A177:B179",
      "name": "g_negative",
-     "destination": "Pivot!LA3",
+     "destination": "Pivot!MO3",
      "rows": [
       "A"
      ],
@@ -12248,9 +13673,9 @@
     },
     {
      "op": "pivot_table",
-     "source": "Data!A161:B163",
+     "source": "Data!A181:B183",
      "name": "g_ten_digits",
-     "destination": "Pivot!LI3",
+     "destination": "Pivot!MW3",
      "rows": [
       "A"
      ],
@@ -12274,9 +13699,9 @@
     },
     {
      "op": "pivot_table",
-     "source": "Data!A165:B167",
+     "source": "Data!A185:B187",
      "name": "g_eleven_digits",
-     "destination": "Pivot!LQ3",
+     "destination": "Pivot!NE3",
      "rows": [
       "A"
      ],
@@ -12300,9 +13725,9 @@
     },
     {
      "op": "pivot_table",
-     "source": "Data!A169:B171",
+     "source": "Data!A189:B191",
      "name": "g_twelve_digits",
-     "destination": "Pivot!LY3",
+     "destination": "Pivot!NM3",
      "rows": [
       "A"
      ],
@@ -12326,9 +13751,9 @@
     },
     {
      "op": "pivot_table",
-     "source": "Data!A173:B175",
+     "source": "Data!A193:B195",
      "name": "g_power",
-     "destination": "Pivot!MG3",
+     "destination": "Pivot!NU3",
      "rows": [
       "A"
      ],
@@ -12352,9 +13777,9 @@
     },
     {
      "op": "pivot_table",
-     "source": "Data!A177:B179",
+     "source": "Data!A197:B199",
      "name": "g_short_decimals",
-     "destination": "Pivot!MO3",
+     "destination": "Pivot!OC3",
      "rows": [
       "A"
      ],
@@ -12685,7 +14110,7 @@
     },
     {
      "op": "write",
-     "range": "Data!C135",
+     "range": "Data!D135",
      "values": [
       [
        1
@@ -12712,7 +14137,7 @@
     },
     {
      "op": "write",
-     "range": "Data!B147",
+     "range": "Data!D147",
      "values": [
       [
        1
@@ -12721,7 +14146,7 @@
     },
     {
      "op": "write",
-     "range": "Data!B151",
+     "range": "Data!C151",
      "values": [
       [
        1
@@ -12730,7 +14155,7 @@
     },
     {
      "op": "write",
-     "range": "Data!B155",
+     "range": "Data!C155",
      "values": [
       [
        1
@@ -12739,7 +14164,7 @@
     },
     {
      "op": "write",
-     "range": "Data!B159",
+     "range": "Data!C159",
      "values": [
       [
        1
@@ -12748,7 +14173,7 @@
     },
     {
      "op": "write",
-     "range": "Data!B163",
+     "range": "Data!C163",
      "values": [
       [
        1
@@ -12785,6 +14210,51 @@
     {
      "op": "write",
      "range": "Data!B179",
+     "values": [
+      [
+       1
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!B183",
+     "values": [
+      [
+       1
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!B187",
+     "values": [
+      [
+       1
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!B191",
+     "values": [
+      [
+       1
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!B195",
+     "values": [
+      [
+       1
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!B199",
      "values": [
       [
        1
@@ -12918,6 +14388,26 @@
     {
      "op": "refresh_pivot",
      "pivot": "c1_columns_outer"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "t1_columns_three"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "m1_columns"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "c2_merged"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "c2_bottom"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "c3_bottom"
     },
     {
      "op": "refresh_pivot",
@@ -13199,6 +14689,31 @@
     {
      "op": "set_size",
      "columns": "Pivot!MO:MU",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!MW:NC",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!NE:NK",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!NM:NS",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!NU:OA",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!OC:OI",
      "width": 60
     },
     {
@@ -13500,7 +15015,7 @@
     },
     {
      "op": "write",
-     "range": "Data!C135",
+     "range": "Data!D135",
      "values": [
       [
        2
@@ -13527,7 +15042,7 @@
     },
     {
      "op": "write",
-     "range": "Data!B147",
+     "range": "Data!D147",
      "values": [
       [
        2
@@ -13536,7 +15051,7 @@
     },
     {
      "op": "write",
-     "range": "Data!B151",
+     "range": "Data!C151",
      "values": [
       [
        2
@@ -13545,7 +15060,7 @@
     },
     {
      "op": "write",
-     "range": "Data!B155",
+     "range": "Data!C155",
      "values": [
       [
        2
@@ -13554,7 +15069,7 @@
     },
     {
      "op": "write",
-     "range": "Data!B159",
+     "range": "Data!C159",
      "values": [
       [
        2
@@ -13563,7 +15078,7 @@
     },
     {
      "op": "write",
-     "range": "Data!B163",
+     "range": "Data!C163",
      "values": [
       [
        2
@@ -13600,6 +15115,51 @@
     {
      "op": "write",
      "range": "Data!B179",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!B183",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!B187",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!B191",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!B195",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!B199",
      "values": [
       [
        2
@@ -13733,6 +15293,26 @@
     {
      "op": "refresh_pivot",
      "pivot": "c1_columns_outer"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "t1_columns_three"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "m1_columns"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "c2_merged"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "c2_bottom"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "c3_bottom"
     },
     {
      "op": "refresh_pivot",
@@ -14766,9 +16346,170 @@
     },
     {
      "op": "pivot_table",
-     "source": "Data!A129:C131",
-     "name": "m2_headers",
+     "source": "Data!A129:C132",
+     "name": "t1_columns_three",
      "destination": "Pivot!IW3",
+     "rows": [
+      "A"
+     ],
+     "values": [
+      {
+       "field": "V",
+       "function": "sum"
+      }
+     ],
+     "columns": [
+      "nnnnnnnnnnnnnnnnnnnn"
+     ]
+    },
+    {
+     "op": "pivot_settings",
+     "id": "t1_columns_three",
+     "pivot": "t1_columns_three",
+     "settings": [
+      {
+       "row_axis_layout": "tabular"
+      },
+      {
+       "data_field": "Sum of V",
+       "caption": "S"
+      }
+     ]
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A133:D135",
+     "name": "m1_columns",
+     "destination": "Pivot!JE3",
+     "rows": [
+      "A"
+     ],
+     "values": [
+      {
+       "field": "V",
+       "function": "sum"
+      }
+     ],
+     "columns": [
+      "B",
+      "nnnnnnnnnnnnnnnnnnnn"
+     ]
+    },
+    {
+     "op": "pivot_settings",
+     "id": "m1_columns",
+     "pivot": "m1_columns",
+     "settings": [
+      {
+       "row_axis_layout": "tabular"
+      },
+      {
+       "merge_labels": true
+      },
+      {
+       "data_field": "Sum of V",
+       "caption": "S"
+      }
+     ]
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A137:C139",
+     "name": "c2_merged",
+     "destination": "Pivot!JM3",
+     "rows": [
+      "A",
+      "B"
+     ],
+     "values": [
+      {
+       "field": "V",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_settings",
+     "id": "c2_merged",
+     "pivot": "c2_merged",
+     "settings": [
+      {
+       "merge_labels": true
+      },
+      {
+       "data_field": "Sum of V",
+       "caption": "S"
+      }
+     ]
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A141:C143",
+     "name": "c2_bottom",
+     "destination": "Pivot!JU3",
+     "rows": [
+      "A",
+      "B"
+     ],
+     "values": [
+      {
+       "field": "V",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_settings",
+     "id": "c2_bottom",
+     "pivot": "c2_bottom",
+     "settings": [
+      {
+       "field": "A",
+       "subtotal_location": "bottom"
+      },
+      {
+       "data_field": "Sum of V",
+       "caption": "S"
+      }
+     ]
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A145:D147",
+     "name": "c3_bottom",
+     "destination": "Pivot!KC3",
+     "rows": [
+      "A",
+      "B",
+      "C"
+     ],
+     "values": [
+      {
+       "field": "V",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_settings",
+     "id": "c3_bottom",
+     "pivot": "c3_bottom",
+     "settings": [
+      {
+       "field": "B",
+       "subtotal_location": "bottom"
+      },
+      {
+       "data_field": "Sum of V",
+       "caption": "S"
+      }
+     ]
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A149:C151",
+     "name": "m2_headers",
+     "destination": "Pivot!KK3",
      "rows": [
       "nnnnnnnnnnnnnnnnnnnn",
       "mmmmmmmmmmmm"
@@ -14799,9 +16540,9 @@
     },
     {
      "op": "pivot_table",
-     "source": "Data!A133:C135",
+     "source": "Data!A153:C155",
      "name": "m2_outer",
-     "destination": "Pivot!JE3",
+     "destination": "Pivot!KS3",
      "rows": [
       "A",
       "B"
@@ -14832,9 +16573,9 @@
     },
     {
      "op": "pivot_table",
-     "source": "Data!A137:C139",
+     "source": "Data!A157:C159",
      "name": "m2_outer_bare",
-     "destination": "Pivot!JM3",
+     "destination": "Pivot!LA3",
      "rows": [
       "A",
       "B"
@@ -14869,9 +16610,9 @@
     },
     {
      "op": "pivot_table",
-     "source": "Data!A141:C143",
+     "source": "Data!A161:C163",
      "name": "m2_inner",
-     "destination": "Pivot!JU3",
+     "destination": "Pivot!LI3",
      "rows": [
       "A",
       "B"
@@ -14902,9 +16643,9 @@
     },
     {
      "op": "pivot_table",
-     "source": "Data!A145:B147",
+     "source": "Data!A165:B167",
      "name": "g_third",
-     "destination": "Pivot!KC3",
+     "destination": "Pivot!LQ3",
      "rows": [
       "A"
      ],
@@ -14928,9 +16669,9 @@
     },
     {
      "op": "pivot_table",
-     "source": "Data!A149:B151",
+     "source": "Data!A169:B171",
      "name": "g_tens",
-     "destination": "Pivot!KK3",
+     "destination": "Pivot!LY3",
      "rows": [
       "A"
      ],
@@ -14954,9 +16695,9 @@
     },
     {
      "op": "pivot_table",
-     "source": "Data!A153:B155",
+     "source": "Data!A173:B175",
      "name": "g_hundreds",
-     "destination": "Pivot!KS3",
+     "destination": "Pivot!MG3",
      "rows": [
       "A"
      ],
@@ -14980,9 +16721,9 @@
     },
     {
      "op": "pivot_table",
-     "source": "Data!A157:B159",
+     "source": "Data!A177:B179",
      "name": "g_negative",
-     "destination": "Pivot!LA3",
+     "destination": "Pivot!MO3",
      "rows": [
       "A"
      ],
@@ -15006,9 +16747,9 @@
     },
     {
      "op": "pivot_table",
-     "source": "Data!A161:B163",
+     "source": "Data!A181:B183",
      "name": "g_ten_digits",
-     "destination": "Pivot!LI3",
+     "destination": "Pivot!MW3",
      "rows": [
       "A"
      ],
@@ -15032,9 +16773,9 @@
     },
     {
      "op": "pivot_table",
-     "source": "Data!A165:B167",
+     "source": "Data!A185:B187",
      "name": "g_eleven_digits",
-     "destination": "Pivot!LQ3",
+     "destination": "Pivot!NE3",
      "rows": [
       "A"
      ],
@@ -15058,9 +16799,9 @@
     },
     {
      "op": "pivot_table",
-     "source": "Data!A169:B171",
+     "source": "Data!A189:B191",
      "name": "g_twelve_digits",
-     "destination": "Pivot!LY3",
+     "destination": "Pivot!NM3",
      "rows": [
       "A"
      ],
@@ -15084,9 +16825,9 @@
     },
     {
      "op": "pivot_table",
-     "source": "Data!A173:B175",
+     "source": "Data!A193:B195",
      "name": "g_power",
-     "destination": "Pivot!MG3",
+     "destination": "Pivot!NU3",
      "rows": [
       "A"
      ],
@@ -15110,9 +16851,9 @@
     },
     {
      "op": "pivot_table",
-     "source": "Data!A177:B179",
+     "source": "Data!A197:B199",
      "name": "g_short_decimals",
-     "destination": "Pivot!MO3",
+     "destination": "Pivot!OC3",
      "rows": [
       "A"
      ],
@@ -15443,7 +17184,7 @@
     },
     {
      "op": "write",
-     "range": "Data!C135",
+     "range": "Data!D135",
      "values": [
       [
        1
@@ -15470,7 +17211,7 @@
     },
     {
      "op": "write",
-     "range": "Data!B147",
+     "range": "Data!D147",
      "values": [
       [
        1
@@ -15479,7 +17220,7 @@
     },
     {
      "op": "write",
-     "range": "Data!B151",
+     "range": "Data!C151",
      "values": [
       [
        1
@@ -15488,7 +17229,7 @@
     },
     {
      "op": "write",
-     "range": "Data!B155",
+     "range": "Data!C155",
      "values": [
       [
        1
@@ -15497,7 +17238,7 @@
     },
     {
      "op": "write",
-     "range": "Data!B159",
+     "range": "Data!C159",
      "values": [
       [
        1
@@ -15506,7 +17247,7 @@
     },
     {
      "op": "write",
-     "range": "Data!B163",
+     "range": "Data!C163",
      "values": [
       [
        1
@@ -15543,6 +17284,51 @@
     {
      "op": "write",
      "range": "Data!B179",
+     "values": [
+      [
+       1
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!B183",
+     "values": [
+      [
+       1
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!B187",
+     "values": [
+      [
+       1
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!B191",
+     "values": [
+      [
+       1
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!B195",
+     "values": [
+      [
+       1
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!B199",
      "values": [
       [
        1
@@ -15676,6 +17462,26 @@
     {
      "op": "refresh_pivot",
      "pivot": "c1_columns_outer"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "t1_columns_three"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "m1_columns"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "c2_merged"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "c2_bottom"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "c3_bottom"
     },
     {
      "op": "refresh_pivot",
@@ -15957,6 +17763,31 @@
     {
      "op": "set_size",
      "columns": "Pivot!MO:MU",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!MW:NC",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!NE:NK",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!NM:NS",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!NU:OA",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!OC:OI",
      "width": 60
     },
     {
@@ -16258,7 +18089,7 @@
     },
     {
      "op": "write",
-     "range": "Data!C135",
+     "range": "Data!D135",
      "values": [
       [
        2
@@ -16285,7 +18116,7 @@
     },
     {
      "op": "write",
-     "range": "Data!B147",
+     "range": "Data!D147",
      "values": [
       [
        2
@@ -16294,7 +18125,7 @@
     },
     {
      "op": "write",
-     "range": "Data!B151",
+     "range": "Data!C151",
      "values": [
       [
        2
@@ -16303,7 +18134,7 @@
     },
     {
      "op": "write",
-     "range": "Data!B155",
+     "range": "Data!C155",
      "values": [
       [
        2
@@ -16312,7 +18143,7 @@
     },
     {
      "op": "write",
-     "range": "Data!B159",
+     "range": "Data!C159",
      "values": [
       [
        2
@@ -16321,7 +18152,7 @@
     },
     {
      "op": "write",
-     "range": "Data!B163",
+     "range": "Data!C163",
      "values": [
       [
        2
@@ -16358,6 +18189,51 @@
     {
      "op": "write",
      "range": "Data!B179",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!B183",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!B187",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!B191",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!B195",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!B199",
      "values": [
       [
        2
@@ -16491,6 +18367,26 @@
     {
      "op": "refresh_pivot",
      "pivot": "c1_columns_outer"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "t1_columns_three"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "m1_columns"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "c2_merged"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "c2_bottom"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "c3_bottom"
     },
     {
      "op": "refresh_pivot",
@@ -17524,9 +19420,170 @@
     },
     {
      "op": "pivot_table",
-     "source": "Data!A129:C131",
-     "name": "m2_headers",
+     "source": "Data!A129:C132",
+     "name": "t1_columns_three",
      "destination": "Pivot!IW3",
+     "rows": [
+      "A"
+     ],
+     "values": [
+      {
+       "field": "V",
+       "function": "sum"
+      }
+     ],
+     "columns": [
+      "nnnnnnnnnnnnnnnnnnnn"
+     ]
+    },
+    {
+     "op": "pivot_settings",
+     "id": "t1_columns_three",
+     "pivot": "t1_columns_three",
+     "settings": [
+      {
+       "row_axis_layout": "tabular"
+      },
+      {
+       "data_field": "Sum of V",
+       "caption": "S"
+      }
+     ]
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A133:D135",
+     "name": "m1_columns",
+     "destination": "Pivot!JE3",
+     "rows": [
+      "A"
+     ],
+     "values": [
+      {
+       "field": "V",
+       "function": "sum"
+      }
+     ],
+     "columns": [
+      "B",
+      "nnnnnnnnnnnnnnnnnnnn"
+     ]
+    },
+    {
+     "op": "pivot_settings",
+     "id": "m1_columns",
+     "pivot": "m1_columns",
+     "settings": [
+      {
+       "row_axis_layout": "tabular"
+      },
+      {
+       "merge_labels": true
+      },
+      {
+       "data_field": "Sum of V",
+       "caption": "S"
+      }
+     ]
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A137:C139",
+     "name": "c2_merged",
+     "destination": "Pivot!JM3",
+     "rows": [
+      "A",
+      "B"
+     ],
+     "values": [
+      {
+       "field": "V",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_settings",
+     "id": "c2_merged",
+     "pivot": "c2_merged",
+     "settings": [
+      {
+       "merge_labels": true
+      },
+      {
+       "data_field": "Sum of V",
+       "caption": "S"
+      }
+     ]
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A141:C143",
+     "name": "c2_bottom",
+     "destination": "Pivot!JU3",
+     "rows": [
+      "A",
+      "B"
+     ],
+     "values": [
+      {
+       "field": "V",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_settings",
+     "id": "c2_bottom",
+     "pivot": "c2_bottom",
+     "settings": [
+      {
+       "field": "A",
+       "subtotal_location": "bottom"
+      },
+      {
+       "data_field": "Sum of V",
+       "caption": "S"
+      }
+     ]
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A145:D147",
+     "name": "c3_bottom",
+     "destination": "Pivot!KC3",
+     "rows": [
+      "A",
+      "B",
+      "C"
+     ],
+     "values": [
+      {
+       "field": "V",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_settings",
+     "id": "c3_bottom",
+     "pivot": "c3_bottom",
+     "settings": [
+      {
+       "field": "B",
+       "subtotal_location": "bottom"
+      },
+      {
+       "data_field": "Sum of V",
+       "caption": "S"
+      }
+     ]
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A149:C151",
+     "name": "m2_headers",
+     "destination": "Pivot!KK3",
      "rows": [
       "nnnnnnnnnnnnnnnnnnnn",
       "mmmmmmmmmmmm"
@@ -17557,9 +19614,9 @@
     },
     {
      "op": "pivot_table",
-     "source": "Data!A133:C135",
+     "source": "Data!A153:C155",
      "name": "m2_outer",
-     "destination": "Pivot!JE3",
+     "destination": "Pivot!KS3",
      "rows": [
       "A",
       "B"
@@ -17590,9 +19647,9 @@
     },
     {
      "op": "pivot_table",
-     "source": "Data!A137:C139",
+     "source": "Data!A157:C159",
      "name": "m2_outer_bare",
-     "destination": "Pivot!JM3",
+     "destination": "Pivot!LA3",
      "rows": [
       "A",
       "B"
@@ -17627,9 +19684,9 @@
     },
     {
      "op": "pivot_table",
-     "source": "Data!A141:C143",
+     "source": "Data!A161:C163",
      "name": "m2_inner",
-     "destination": "Pivot!JU3",
+     "destination": "Pivot!LI3",
      "rows": [
       "A",
       "B"
@@ -17660,9 +19717,9 @@
     },
     {
      "op": "pivot_table",
-     "source": "Data!A145:B147",
+     "source": "Data!A165:B167",
      "name": "g_third",
-     "destination": "Pivot!KC3",
+     "destination": "Pivot!LQ3",
      "rows": [
       "A"
      ],
@@ -17686,9 +19743,9 @@
     },
     {
      "op": "pivot_table",
-     "source": "Data!A149:B151",
+     "source": "Data!A169:B171",
      "name": "g_tens",
-     "destination": "Pivot!KK3",
+     "destination": "Pivot!LY3",
      "rows": [
       "A"
      ],
@@ -17712,9 +19769,9 @@
     },
     {
      "op": "pivot_table",
-     "source": "Data!A153:B155",
+     "source": "Data!A173:B175",
      "name": "g_hundreds",
-     "destination": "Pivot!KS3",
+     "destination": "Pivot!MG3",
      "rows": [
       "A"
      ],
@@ -17738,9 +19795,9 @@
     },
     {
      "op": "pivot_table",
-     "source": "Data!A157:B159",
+     "source": "Data!A177:B179",
      "name": "g_negative",
-     "destination": "Pivot!LA3",
+     "destination": "Pivot!MO3",
      "rows": [
       "A"
      ],
@@ -17764,9 +19821,9 @@
     },
     {
      "op": "pivot_table",
-     "source": "Data!A161:B163",
+     "source": "Data!A181:B183",
      "name": "g_ten_digits",
-     "destination": "Pivot!LI3",
+     "destination": "Pivot!MW3",
      "rows": [
       "A"
      ],
@@ -17790,9 +19847,9 @@
     },
     {
      "op": "pivot_table",
-     "source": "Data!A165:B167",
+     "source": "Data!A185:B187",
      "name": "g_eleven_digits",
-     "destination": "Pivot!LQ3",
+     "destination": "Pivot!NE3",
      "rows": [
       "A"
      ],
@@ -17816,9 +19873,9 @@
     },
     {
      "op": "pivot_table",
-     "source": "Data!A169:B171",
+     "source": "Data!A189:B191",
      "name": "g_twelve_digits",
-     "destination": "Pivot!LY3",
+     "destination": "Pivot!NM3",
      "rows": [
       "A"
      ],
@@ -17842,9 +19899,9 @@
     },
     {
      "op": "pivot_table",
-     "source": "Data!A173:B175",
+     "source": "Data!A193:B195",
      "name": "g_power",
-     "destination": "Pivot!MG3",
+     "destination": "Pivot!NU3",
      "rows": [
       "A"
      ],
@@ -17868,9 +19925,9 @@
     },
     {
      "op": "pivot_table",
-     "source": "Data!A177:B179",
+     "source": "Data!A197:B199",
      "name": "g_short_decimals",
-     "destination": "Pivot!MO3",
+     "destination": "Pivot!OC3",
      "rows": [
       "A"
      ],
@@ -18201,7 +20258,7 @@
     },
     {
      "op": "write",
-     "range": "Data!C135",
+     "range": "Data!D135",
      "values": [
       [
        1
@@ -18228,7 +20285,7 @@
     },
     {
      "op": "write",
-     "range": "Data!B147",
+     "range": "Data!D147",
      "values": [
       [
        1
@@ -18237,7 +20294,7 @@
     },
     {
      "op": "write",
-     "range": "Data!B151",
+     "range": "Data!C151",
      "values": [
       [
        1
@@ -18246,7 +20303,7 @@
     },
     {
      "op": "write",
-     "range": "Data!B155",
+     "range": "Data!C155",
      "values": [
       [
        1
@@ -18255,7 +20312,7 @@
     },
     {
      "op": "write",
-     "range": "Data!B159",
+     "range": "Data!C159",
      "values": [
       [
        1
@@ -18264,7 +20321,7 @@
     },
     {
      "op": "write",
-     "range": "Data!B163",
+     "range": "Data!C163",
      "values": [
       [
        1
@@ -18301,6 +20358,51 @@
     {
      "op": "write",
      "range": "Data!B179",
+     "values": [
+      [
+       1
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!B183",
+     "values": [
+      [
+       1
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!B187",
+     "values": [
+      [
+       1
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!B191",
+     "values": [
+      [
+       1
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!B195",
+     "values": [
+      [
+       1
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!B199",
      "values": [
       [
        1
@@ -18434,6 +20536,26 @@
     {
      "op": "refresh_pivot",
      "pivot": "c1_columns_outer"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "t1_columns_three"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "m1_columns"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "c2_merged"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "c2_bottom"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "c3_bottom"
     },
     {
      "op": "refresh_pivot",
@@ -18715,6 +20837,31 @@
     {
      "op": "set_size",
      "columns": "Pivot!MO:MU",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!MW:NC",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!NE:NK",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!NM:NS",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!NU:OA",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!OC:OI",
      "width": 60
     },
     {
@@ -19016,7 +21163,7 @@
     },
     {
      "op": "write",
-     "range": "Data!C135",
+     "range": "Data!D135",
      "values": [
       [
        2
@@ -19043,7 +21190,7 @@
     },
     {
      "op": "write",
-     "range": "Data!B147",
+     "range": "Data!D147",
      "values": [
       [
        2
@@ -19052,7 +21199,7 @@
     },
     {
      "op": "write",
-     "range": "Data!B151",
+     "range": "Data!C151",
      "values": [
       [
        2
@@ -19061,7 +21208,7 @@
     },
     {
      "op": "write",
-     "range": "Data!B155",
+     "range": "Data!C155",
      "values": [
       [
        2
@@ -19070,7 +21217,7 @@
     },
     {
      "op": "write",
-     "range": "Data!B159",
+     "range": "Data!C159",
      "values": [
       [
        2
@@ -19079,7 +21226,7 @@
     },
     {
      "op": "write",
-     "range": "Data!B163",
+     "range": "Data!C163",
      "values": [
       [
        2
@@ -19116,6 +21263,51 @@
     {
      "op": "write",
      "range": "Data!B179",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!B183",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!B187",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!B191",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!B195",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!B199",
      "values": [
       [
        2
@@ -19249,6 +21441,26 @@
     {
      "op": "refresh_pivot",
      "pivot": "c1_columns_outer"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "t1_columns_three"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "m1_columns"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "c2_merged"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "c2_bottom"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "c3_bottom"
     },
     {
      "op": "refresh_pivot",
@@ -20282,9 +22494,170 @@
     },
     {
      "op": "pivot_table",
-     "source": "Data!A129:C131",
-     "name": "m2_headers",
+     "source": "Data!A129:C132",
+     "name": "t1_columns_three",
      "destination": "Pivot!IW3",
+     "rows": [
+      "A"
+     ],
+     "values": [
+      {
+       "field": "V",
+       "function": "sum"
+      }
+     ],
+     "columns": [
+      "nnnnnnnnnnnnnnnnnnnn"
+     ]
+    },
+    {
+     "op": "pivot_settings",
+     "id": "t1_columns_three",
+     "pivot": "t1_columns_three",
+     "settings": [
+      {
+       "row_axis_layout": "tabular"
+      },
+      {
+       "data_field": "Sum of V",
+       "caption": "S"
+      }
+     ]
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A133:D135",
+     "name": "m1_columns",
+     "destination": "Pivot!JE3",
+     "rows": [
+      "A"
+     ],
+     "values": [
+      {
+       "field": "V",
+       "function": "sum"
+      }
+     ],
+     "columns": [
+      "B",
+      "nnnnnnnnnnnnnnnnnnnn"
+     ]
+    },
+    {
+     "op": "pivot_settings",
+     "id": "m1_columns",
+     "pivot": "m1_columns",
+     "settings": [
+      {
+       "row_axis_layout": "tabular"
+      },
+      {
+       "merge_labels": true
+      },
+      {
+       "data_field": "Sum of V",
+       "caption": "S"
+      }
+     ]
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A137:C139",
+     "name": "c2_merged",
+     "destination": "Pivot!JM3",
+     "rows": [
+      "A",
+      "B"
+     ],
+     "values": [
+      {
+       "field": "V",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_settings",
+     "id": "c2_merged",
+     "pivot": "c2_merged",
+     "settings": [
+      {
+       "merge_labels": true
+      },
+      {
+       "data_field": "Sum of V",
+       "caption": "S"
+      }
+     ]
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A141:C143",
+     "name": "c2_bottom",
+     "destination": "Pivot!JU3",
+     "rows": [
+      "A",
+      "B"
+     ],
+     "values": [
+      {
+       "field": "V",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_settings",
+     "id": "c2_bottom",
+     "pivot": "c2_bottom",
+     "settings": [
+      {
+       "field": "A",
+       "subtotal_location": "bottom"
+      },
+      {
+       "data_field": "Sum of V",
+       "caption": "S"
+      }
+     ]
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A145:D147",
+     "name": "c3_bottom",
+     "destination": "Pivot!KC3",
+     "rows": [
+      "A",
+      "B",
+      "C"
+     ],
+     "values": [
+      {
+       "field": "V",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_settings",
+     "id": "c3_bottom",
+     "pivot": "c3_bottom",
+     "settings": [
+      {
+       "field": "B",
+       "subtotal_location": "bottom"
+      },
+      {
+       "data_field": "Sum of V",
+       "caption": "S"
+      }
+     ]
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A149:C151",
+     "name": "m2_headers",
+     "destination": "Pivot!KK3",
      "rows": [
       "nnnnnnnnnnnnnnnnnnnn",
       "mmmmmmmmmmmm"
@@ -20315,9 +22688,9 @@
     },
     {
      "op": "pivot_table",
-     "source": "Data!A133:C135",
+     "source": "Data!A153:C155",
      "name": "m2_outer",
-     "destination": "Pivot!JE3",
+     "destination": "Pivot!KS3",
      "rows": [
       "A",
       "B"
@@ -20348,9 +22721,9 @@
     },
     {
      "op": "pivot_table",
-     "source": "Data!A137:C139",
+     "source": "Data!A157:C159",
      "name": "m2_outer_bare",
-     "destination": "Pivot!JM3",
+     "destination": "Pivot!LA3",
      "rows": [
       "A",
       "B"
@@ -20385,9 +22758,9 @@
     },
     {
      "op": "pivot_table",
-     "source": "Data!A141:C143",
+     "source": "Data!A161:C163",
      "name": "m2_inner",
-     "destination": "Pivot!JU3",
+     "destination": "Pivot!LI3",
      "rows": [
       "A",
       "B"
@@ -20418,9 +22791,9 @@
     },
     {
      "op": "pivot_table",
-     "source": "Data!A145:B147",
+     "source": "Data!A165:B167",
      "name": "g_third",
-     "destination": "Pivot!KC3",
+     "destination": "Pivot!LQ3",
      "rows": [
       "A"
      ],
@@ -20444,9 +22817,9 @@
     },
     {
      "op": "pivot_table",
-     "source": "Data!A149:B151",
+     "source": "Data!A169:B171",
      "name": "g_tens",
-     "destination": "Pivot!KK3",
+     "destination": "Pivot!LY3",
      "rows": [
       "A"
      ],
@@ -20470,9 +22843,9 @@
     },
     {
      "op": "pivot_table",
-     "source": "Data!A153:B155",
+     "source": "Data!A173:B175",
      "name": "g_hundreds",
-     "destination": "Pivot!KS3",
+     "destination": "Pivot!MG3",
      "rows": [
       "A"
      ],
@@ -20496,9 +22869,9 @@
     },
     {
      "op": "pivot_table",
-     "source": "Data!A157:B159",
+     "source": "Data!A177:B179",
      "name": "g_negative",
-     "destination": "Pivot!LA3",
+     "destination": "Pivot!MO3",
      "rows": [
       "A"
      ],
@@ -20522,9 +22895,9 @@
     },
     {
      "op": "pivot_table",
-     "source": "Data!A161:B163",
+     "source": "Data!A181:B183",
      "name": "g_ten_digits",
-     "destination": "Pivot!LI3",
+     "destination": "Pivot!MW3",
      "rows": [
       "A"
      ],
@@ -20548,9 +22921,9 @@
     },
     {
      "op": "pivot_table",
-     "source": "Data!A165:B167",
+     "source": "Data!A185:B187",
      "name": "g_eleven_digits",
-     "destination": "Pivot!LQ3",
+     "destination": "Pivot!NE3",
      "rows": [
       "A"
      ],
@@ -20574,9 +22947,9 @@
     },
     {
      "op": "pivot_table",
-     "source": "Data!A169:B171",
+     "source": "Data!A189:B191",
      "name": "g_twelve_digits",
-     "destination": "Pivot!LY3",
+     "destination": "Pivot!NM3",
      "rows": [
       "A"
      ],
@@ -20600,9 +22973,9 @@
     },
     {
      "op": "pivot_table",
-     "source": "Data!A173:B175",
+     "source": "Data!A193:B195",
      "name": "g_power",
-     "destination": "Pivot!MG3",
+     "destination": "Pivot!NU3",
      "rows": [
       "A"
      ],
@@ -20626,9 +22999,9 @@
     },
     {
      "op": "pivot_table",
-     "source": "Data!A177:B179",
+     "source": "Data!A197:B199",
      "name": "g_short_decimals",
-     "destination": "Pivot!MO3",
+     "destination": "Pivot!OC3",
      "rows": [
       "A"
      ],
@@ -20959,7 +23332,7 @@
     },
     {
      "op": "write",
-     "range": "Data!C135",
+     "range": "Data!D135",
      "values": [
       [
        1
@@ -20986,7 +23359,7 @@
     },
     {
      "op": "write",
-     "range": "Data!B147",
+     "range": "Data!D147",
      "values": [
       [
        1
@@ -20995,7 +23368,7 @@
     },
     {
      "op": "write",
-     "range": "Data!B151",
+     "range": "Data!C151",
      "values": [
       [
        1
@@ -21004,7 +23377,7 @@
     },
     {
      "op": "write",
-     "range": "Data!B155",
+     "range": "Data!C155",
      "values": [
       [
        1
@@ -21013,7 +23386,7 @@
     },
     {
      "op": "write",
-     "range": "Data!B159",
+     "range": "Data!C159",
      "values": [
       [
        1
@@ -21022,7 +23395,7 @@
     },
     {
      "op": "write",
-     "range": "Data!B163",
+     "range": "Data!C163",
      "values": [
       [
        1
@@ -21059,6 +23432,51 @@
     {
      "op": "write",
      "range": "Data!B179",
+     "values": [
+      [
+       1
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!B183",
+     "values": [
+      [
+       1
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!B187",
+     "values": [
+      [
+       1
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!B191",
+     "values": [
+      [
+       1
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!B195",
+     "values": [
+      [
+       1
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!B199",
      "values": [
       [
        1
@@ -21192,6 +23610,26 @@
     {
      "op": "refresh_pivot",
      "pivot": "c1_columns_outer"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "t1_columns_three"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "m1_columns"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "c2_merged"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "c2_bottom"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "c3_bottom"
     },
     {
      "op": "refresh_pivot",
@@ -21473,6 +23911,31 @@
     {
      "op": "set_size",
      "columns": "Pivot!MO:MU",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!MW:NC",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!NE:NK",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!NM:NS",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!NU:OA",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!OC:OI",
      "width": 60
     },
     {
@@ -21774,7 +24237,7 @@
     },
     {
      "op": "write",
-     "range": "Data!C135",
+     "range": "Data!D135",
      "values": [
       [
        2
@@ -21801,7 +24264,7 @@
     },
     {
      "op": "write",
-     "range": "Data!B147",
+     "range": "Data!D147",
      "values": [
       [
        2
@@ -21810,7 +24273,7 @@
     },
     {
      "op": "write",
-     "range": "Data!B151",
+     "range": "Data!C151",
      "values": [
       [
        2
@@ -21819,7 +24282,7 @@
     },
     {
      "op": "write",
-     "range": "Data!B155",
+     "range": "Data!C155",
      "values": [
       [
        2
@@ -21828,7 +24291,7 @@
     },
     {
      "op": "write",
-     "range": "Data!B159",
+     "range": "Data!C159",
      "values": [
       [
        2
@@ -21837,7 +24300,7 @@
     },
     {
      "op": "write",
-     "range": "Data!B163",
+     "range": "Data!C163",
      "values": [
       [
        2
@@ -21874,6 +24337,51 @@
     {
      "op": "write",
      "range": "Data!B179",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!B183",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!B187",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!B191",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!B195",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!B199",
      "values": [
       [
        2
@@ -22007,6 +24515,26 @@
     {
      "op": "refresh_pivot",
      "pivot": "c1_columns_outer"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "t1_columns_three"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "m1_columns"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "c2_merged"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "c2_bottom"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "c3_bottom"
     },
     {
      "op": "refresh_pivot",
