@@ -15,7 +15,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from types import TracebackType
 from typing import Any, BinaryIO, Literal, Self
-from xml.sax.saxutils import escape
+from xml.sax.saxutils import unescape
 
 import xlio
 import xlio.edit
@@ -76,32 +76,6 @@ def _table_body(xml: bytes, ref: Box) -> Box:
     top = ref[0] + (int(header[1]) if header else 1)
     bottom = ref[2] - (int(totals[1]) if totals else 0)
     return (top, ref[1], bottom, ref[3])
-
-
-def _table_sort_state(xml: bytes, state: xlio.SortState, header_row: int) -> bytes:
-    """The table part with ``state`` as its own ``sortState``, after its ``autoFilter``."""
-    conditions = ""
-    for c in state.conditions:
-        found = re.fullmatch(r"([A-Z]+)(\d+)", c.ref)
-        assert found is not None
-        last = area(state.ref)[2]
-        attrs = ' descending="1"' if c.descending else ""
-        attrs += f' ref="{found[1]}{header_row}:{found[1]}{last}"'
-        if c.custom_list is not None:
-            attrs += f' customList="{escape(c.custom_list, {chr(34): "&quot;"})}"'
-        conditions += f"<sortCondition{attrs}/>"
-    case = ' caseSensitive="1"' if state.case_sensitive else ""
-    xlrd2 = "http://schemas.microsoft.com/office/spreadsheetml/2017/richdata2"
-    element = (
-        f'<sortState{case} ref="{state.ref}" xmlns:xlrd2="{xlrd2}">{conditions}</sortState>'
-    ).encode()  # as Excel writes it, the rich-data namespace declared
-    xml = _ELEMENT("sortState").sub(b"", xml)
-    after = _ELEMENT("autoFilter").search(xml)
-    if after is not None:
-        return xml[: after.end()] + element + xml[after.end() :]
-    before = re.search(rb"<(?:\w+:)?tableColumns\b", xml)
-    assert before is not None
-    return xml[: before.start()] + element + xml[before.start() :]
 
 
 def _new_guid() -> bytes:
@@ -686,7 +660,17 @@ class Workbook:
             # column from its header down as the filter button writes it, none on the sheet
             # (capture table_sort, Windows: keys_az and button)
             target, (t1, _, _, _) = in_table
-            self._pkg.set(target, _table_sort_state(self._pkg.read(target), state, t1))
+            named = re.search(rb'\sdisplayName="([^"]+)"', self._pkg.read(target))
+            assert named is not None
+            last = area(state.ref)[2]
+            keys = tuple(
+                dataclasses.replace(c, ref=f"{c.ref.rstrip('0123456789')}{t1}:"
+                                           f"{c.ref.rstrip('0123456789')}{last}")
+                for c in state.conditions
+            )  # fmt: skip
+            self._pkg.sheet(sheet).set_table_sort_state(
+                unescape(named[1].decode()), dataclasses.replace(state, conditions=keys)
+            )
         if self._pkg.exists("xl/calcChain.xml"):
             self._pkg.remove("xl/calcChain.xml")  # its cells have moved
         buffer = io.BytesIO()

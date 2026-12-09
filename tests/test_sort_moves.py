@@ -86,11 +86,7 @@ def test_the_sort_state_as_excel_writes_it(tmp_path, platform):
         excel.setdefault(name, []).append(rest)
 
     def plain(lines: list[str]) -> list[str]:
-        out = []
-        for line in lines:
-            line = re.sub(r' xmlns:xlrd2="[^"]*"', "", line)
-            out.append(re.sub(r'(<sortCondition\b[^>]*?) ref="[^"]*"', r"\1", line))
-        return out
+        return [re.sub(r'(<sortCondition\b[^>]*?) ref="[^"]*"', r"\1", line) for line in lines]
 
     for name, case in sort_state.CASES.items():
         if case[0] == "keys":
