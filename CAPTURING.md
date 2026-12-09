@@ -792,13 +792,6 @@ What xlcraft writes differently from Excel, each with its evidence:
   (`g_cell_nofill`, `g_font_auto`); Excel's object model gives them a format of their own (a
   `none` pattern; an `auto` foreground: `o_nofill`, `o_autofont`), which keeps the same rows.
 
-- **A font-color sort key's format names only the font's own parts.** Excel writes the format a
-  font-color key refers to as a whole font, every flag written off (`<b val="0"/>`, `<i
-  val="0"/>`, ... `<vertAlign val="baseline"/>`) beside its size, color, name, family and scheme
-  (`windows/sort_color.tsv`, `sort_color_mac.tsv`, `font_top`); xlio writes a format's font
-  flags only when they are set, so xlcraft's has the size, color, name, family and scheme of
-  the Normal style's font. Excel reads the key by its color, which both hold.
-
 - **No printer settings.** Excel writes a printer settings part and its default printer's paper
   size, orientation and resolutions with every page setup (`windows/page_setup.tsv`: A4 from the
   capture machine's printer); they describe the machine, not the workbook, and xlcraft writes

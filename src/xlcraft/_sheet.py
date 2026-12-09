@@ -4448,7 +4448,8 @@ class Sheet:
         """The format a color key refers to, as Excel writes it (capture ``sort_color``).
 
         A cell color as a solid fill with the color in front of the default background; a font
-        color as the Normal style's font in that color.
+        color as the Normal style's font in that color, written whole: every flag off
+        (``<b val="0"/>`` and the like), no underline, the baseline.
         """
         assert isinstance(key.color, str)
         color = xlio.Color(rgb="FF" + key.color.lstrip("#").upper())
@@ -4461,7 +4462,13 @@ class Sheet:
             normal = next((s for s in styles.cell_styles if s.builtin_id == 0), None)
             xf = styles.cell_style_formats[normal.xf_id if normal is not None else 0]
             font = xf.font or xlio.Font("Calibri", 11.0)
-        return xlio.DifferentialFormat(font=dataclasses.replace(font, color=color, source=None))
+        # the font whole, each flag given and off, as Excel writes a font color's format
+        whole = xlio.Font(
+            font.name, font.size, bold=False, italic=False, underline="none", strike=False,
+            color=color, vert_align="baseline", scheme=font.scheme, family=font.family,
+            charset=font.charset, outline=False, shadow=False, condense=False, extend=False,
+        )  # fmt: skip
+        return xlio.DifferentialFormat(font=whole)
 
     def _after_sort(
         self, box: tuple[int, int, int, int], order: Sequence[int], by_columns: bool

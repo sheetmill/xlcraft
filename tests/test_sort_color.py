@@ -4,8 +4,7 @@ Each case sorts the capture's own list through xlcraft, on a workbook built as t
 and the rows, the sheet's sort state and the formats its color keys refer to are compared with
 Excel's, both platforms. A key's ``ref`` is left aside, as in ``test_sort_moves`` (Excel writes
 the cell given; xlcraft the column's first sorted cell). A color key's ``dxfId`` is compared by
-the format it names (Excel numbers its dxfs at the save, from the last sheet back); a font
-color's format by its color (xlio writes a font's flags only when set: see CAPTURING.md).
+the format it names, exactly (Excel numbers its dxfs at the save, from the last sheet back).
 """
 
 from __future__ import annotations
@@ -44,9 +43,7 @@ def _resolved(lines: list[str], dxfs: list[str]) -> list[str]:
         line = re.sub(r'(<sortCondition\b[^>]*?) ref="[^"]*"', r"\1", line)
 
         def named(m: re.Match[str]) -> str:
-            dxf = dxfs[int(m[1])]
-            font = re.search(r"<font>.*?(<color [^>]*/>).*?</font>", dxf)
-            return f' dxf="{font[1] if font else dxf}"'
+            return f' dxf="{dxfs[int(m[1])]}"'
 
         out.append(re.sub(r' dxfId="(\d+)"', named, line))
     return out
