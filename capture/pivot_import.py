@@ -303,6 +303,45 @@ def build_options(xlio: Path) -> list[Path]:
     return made
 
 
+DRIVEN = ("pivot_slicers", "pivot_slicer_states", "pivot_calc_items")
+_DRIVEN_BUILD = """
+import importlib, sys
+from pathlib import Path
+out = Path(sys.argv[1])
+for suite in sys.argv[2:]:
+    module = importlib.import_module(f"capture.{suite}")
+    (out / suite).mkdir()
+    for case in getattr(module, "NAMES", None) or module.CASES:
+        before = getattr(module, "before", None)
+        data = before(case) if before else (module.FILES / f"{case}.before.xlsx").read_bytes()
+        (out / suite / f"{case}.xlsx").write_bytes(data)
+        (out / suite / f"{case}.ref").write_text((module.ref(case) or "") + "\\n")
+"""
+
+
+def driven(xlio: Path) -> list[Path]:
+    """Import :data:`DRIVEN`: tables slicers and timelines filter, and calculated items.
+
+    Each case's workbook as its refresh opens it, with the range of ``Next`` copied over
+    ``Data`` before (``.ref``, empty where none is); the recordings and jobs byte for byte.
+    """
+    made = []
+    with tempfile.TemporaryDirectory() as scratch:
+        subprocess.run(["uv", "run", "-q", "--locked", "python", "-c", _DRIVEN_BUILD, scratch,
+                        *DRIVEN], cwd=xlio, check=True)  # fmt: skip
+        for suite in DRIVEN:
+            target = TARGET / "files" / suite
+            target.mkdir(parents=True, exist_ok=True)
+            for built in sorted((Path(scratch) / suite).glob("*.xlsx")):
+                (target / built.name).write_bytes(_unnamed(_steady(built.read_bytes())))
+                ref = built.with_suffix(".ref")
+                made += [target / built.name, Path(shutil.copyfile(ref, target / ref.name))]
+            for name in (f"{suite}.tsv", f"windows/{suite}.tsv", f"windows/{suite}.job.json"):
+                source = xlio / "tests" / "captures" / name
+                made.append(Path(shutil.copyfile(source, TARGET / name)))
+    return made
+
+
 def autogroup(xlio: Path) -> list[Path]:
     """Copy xlio's capture ``pivot_autogroup`` (Windows): the recording and job of Excel
     refreshing the grouping a ticked date field gets (its workbook is ``pivot_group``'s
@@ -410,6 +449,36 @@ def records(data: bytes) -> list[list[str]]:
     return out
 
 
+_DRIVEN_PARTS = ("xl/pivotCache/", "xl/pivotTables/", "xl/slicerCaches/", "xl/timelineCaches/",
+                 "xl/slicers/", "xl/timelines/")  # fmt: skip
+
+
+def driven_records(data: bytes) -> list[str]:
+    """What xlio's capture ``pivot_slicers`` records: the pivot, slicer and timeline parts by name,
+    and the cells of the sheets whose names start with ``Pivot``."""
+    import xlio
+
+    out = []
+    with zipfile.ZipFile(io.BytesIO(anonymous(data))) as z:
+        for name in sorted(z.namelist()):
+            if name.startswith(_DRIVEN_PARTS) and not name.endswith(".rels"):
+                text = re.sub(
+                    r'\brefreshedDate="[^"]*"', 'refreshedDate="*"', z.read(name).decode()
+                )
+                out.append(f"part\t{name}\t{_one_line(text)}")
+    with xlio.open(io.BytesIO(data)) as book:
+        formats = book.styles.cell_formats
+        for sheet in book:
+            if not sheet.name.startswith("Pivot"):
+                continue
+            for cell in sheet.cells():
+                xf = formats[cell.style] if cell.style < len(formats) else None
+                form = "" if xf is None else f"{xf.number_format_id}:{xf.number_format or ''}"
+                out.append(f"cell\t{sheet.name}!{cell.column},{cell.row}\t{cell.value!r}\t"
+                           f"{cell.type}\t{form}\t{_xf(data, cell.style)}")  # fmt: skip
+    return out
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument(
@@ -425,6 +494,7 @@ def main() -> None:
             "areas",
             "build-options",
             "source-change",
+            "driven",
         ],
     )
     parser.add_argument("xlio", help="an xlio checkout (tabular: an archive of its main)")
@@ -440,6 +510,7 @@ def main() -> None:
         "areas": areas,
         "build-options": build_options,
         "source-change": lambda xlio: options(xlio, "pivot_source_change"),
+        "driven": driven,
     }[args.action]
     for path in run(Path(args.xlio)):
         print(path)
