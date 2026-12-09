@@ -781,11 +781,6 @@ total row and its first two levels of outer row labels in bold (`PivotStyleLight
 
 What xlcraft writes differently from Excel, each with its evidence:
 
-- **Show Details' table lacks `insertRow`** (`pivot_drill_mac.tsv`, `windows/pivot_drill.tsv`,
-  case `empty`): Excel writes `insertRow="1"` on a table whose one row is empty. xlcraft asks xlio
-  for it (`add_table(insert_row=True)`), but xlio's `add_table` drops the flag when it records the
-  table (its main at `839d242`). The selection and a date column's data format are written as
-  Excel writes them.
 - **Show Details' column widths** (`windows/pivot_drill.tsv`, `pivot_drill_mac.tsv`, the width
   cases; xlformat's items 120 and 121): Excel fits a new sheet's table in one of two passes. When
   a text is wider than the sheet's default column by itself, or a date with its padding (it would

@@ -315,3 +315,27 @@ def test_formats_xlio_does_not_lay_out_are_refused_before_any_change(
     assert _normal(records((tmp_path / "out.xlsx").read_bytes())) == _normal(
         records(base.read_bytes())
     )
+
+
+@pytest.mark.parametrize(("kind", "tab"), [("slicer", "3"), ("timeline", "3"), ("slicer", "1")])
+def test_a_table_a_slicer_or_timeline_drives_is_refused(tmp_path: Path, kind: str, tab: str):
+    """Its filter is the slicer's or timeline's (``pivot.slicer``); a cache naming the table on
+    another sheet (``tabId`` 1, Data) leaves it alone."""
+    out = tmp_path / "driven.xlsx"
+    folder = "slicerCaches" if kind == "slicer" else "timelineCaches"
+    part = (b'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<cache '
+            b'xmlns="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main" name="C">'
+            b'<pivotTables><pivotTable tabId="' + tab.encode() + b'" name="PT"/></pivotTables>'
+            b"</cache>")  # fmt: skip
+    with zipfile.ZipFile(REFRESH / "basic.before.xlsx") as src, zipfile.ZipFile(out, "w") as dst:
+        for info in src.infolist():
+            dst.writestr(info, src.read(info))
+        dst.writestr(f"xl/{folder}/{kind}Cache1.xml", part)
+    with xlcraft.open(out) as book:
+        if tab != "3":
+            book["Pivot"].refresh_pivot("PT")
+            return
+        with pytest.raises(xlcraft.UnsupportedError) as raised:
+            book["Pivot"].refresh_pivot("PT")
+        assert raised.value.code == "pivot.slicer"
+        assert kind in str(raised.value)

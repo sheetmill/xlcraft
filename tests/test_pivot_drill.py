@@ -37,12 +37,10 @@ def _recorded_plain(platform: str, case: str) -> list[str]:
 
 
 def _plain(lines: list[str]) -> list[str]:
-    """Without revision ids, and without a table's ``insertRow`` (CAPTURING.md, "Known
-    deviations": xlio's ``add_table`` drops it yet)."""
+    """Without revision ids."""
     out = []
     for line in lines:
         line = re.sub(r'\s?xr3?:uid="\{[^}]*\}"', "", line)
-        line = line.replace(' insertRow="1"', "")
         out.append(line)
     return out
 

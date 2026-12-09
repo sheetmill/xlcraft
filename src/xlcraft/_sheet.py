@@ -362,6 +362,44 @@ def _plain_number(value: object) -> bool:
     return isinstance(value, int | float) and not isinstance(value, bool)
 
 
+def _driven_by(data: bytes, sheet: str, table: str) -> str | None:
+    """``slicer`` or ``timeline`` where a slicer or timeline cache drives the pivot table.
+
+    Named by its name and its sheet's id, as xlio's writer finds it; else ``None``.
+    """
+    with zipfile.ZipFile(io.BytesIO(data)) as z:
+        book = z.read("xl/workbook.xml")
+        found = re.search(
+            rb'<(?:\w+:)?sheet\b(?=[^>]*\sname="' + re.escape(_xml_attr(sheet)) +
+            rb'")[^>]*\ssheetId="(\d+)"', book,
+        )  # fmt: skip
+        if found is None:
+            return None
+        for part in z.namelist():
+            kind = ("slicer" if part.startswith("xl/slicerCaches/") else
+                    "timeline" if part.startswith("xl/timelineCaches/") else None)  # fmt: skip
+            if kind is None or not part.endswith(".xml"):
+                continue
+            for m in re.finditer(rb"<(?:\w+:)?pivotTable\b[^>]*>", z.read(part)):
+                name = re.search(rb'\sname="([^"]*)"', m[0])
+                tab = re.search(rb'\stabId="(\d+)"', m[0])
+                if (
+                    name
+                    and tab
+                    and tab[1] == found[1]
+                    and name[1].decode().casefold() == _xml_attr(table).decode().casefold()
+                ):
+                    return kind
+    return None
+
+
+def _xml_attr(text: str) -> bytes:
+    """``text`` as an attribute's value is written in a part."""
+    return (
+        text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace('"', "&quot;")
+    ).encode()
+
+
 def _inside(ref: str, row: int, column: int) -> bool:
     r1, c1, r2, c2 = area(ref)
     return r1 <= row <= r2 and c1 <= column <= c2
@@ -3515,6 +3553,12 @@ class Sheet:
                 self._name, table, parts.get(table.cache.part, 1),
                 self._read_part(data, table.cache.part),
             )  # fmt: skip
+            driven = _driven_by(data, self._name, table.name)
+            if driven is not None:  # its filter is the slicer's or timeline's (as xlio refuses)
+                raise UnsupportedError(
+                    "pivot.slicer", f"pivot table {table.name!r} is driven by a {driven}, "
+                    "outside the refresh xlcraft makes", sheet=self._name,
+                )  # fmt: skip
             source_sheet, ref = _pivots.source_box(table)
             values, codes = self._workbook[source_sheet]._pivot_source(ref, engine, data)
             now = self._workbook._now

@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- `refresh_pivot` and `refresh_pivots` refuse a table a slicer or timeline drives
+  (`pivot.slicer`), as xlio's writer does.
 - `add_pivot_table` takes every setting Excel's build gives (xlio's capture
   `pivot_build_options`, 33 builds, each part and cell as Excel's): fields as a name or a
   `PivotField` (caption, subtotals, their place, sort by its items or a `PivotSort` by a value
@@ -32,8 +34,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   fitted as Excel fits them (a best-fit pass when a text or date overflows, else the headers
   widened). Refused:
   `pivot.drill_disabled` when the table's show details is off; `ValueError` for a cell that is no
-  value or total cell. Known deviations: `insertRow` on an empty table, which xlio drops yet;
-  Windows' header widening a pixel wider.
+  value or total cell. Known deviation: Windows' header widening a pixel wider.
 - `Sheet.add_pivot_table(source, cell, *, rows, columns=(), values, pages=(), form="compact",
   name=None)`, as Insert > PivotTable makes one with its fields placed: its own cache, the
   default style, items in Excel's build order, values computed by `xlrecalc.pivot` (sum,
