@@ -1,5 +1,6 @@
 """``Sheet.sort_range`` inside a table against a person's sort of a table (capture
-``table_sort``, Windows: the table's filter button and Data > Sort A to Z).
+``table_sort``, Windows: the table's filter button and Data > Sort A to Z; the Mac: the table's
+own sort object, ``table_sort_list_mac.tsv``, which writes the button's form).
 
 A sort of a table's whole body writes the table's own sort state, each key the table's column
 from its header down as the filter button writes it, and none on the sheet; the rows as Excel
@@ -19,8 +20,7 @@ import xlcraft
 CAPTURES = Path(__file__).parent / "captures"
 
 
-def _excel(case: str) -> list[str]:
-    path = CAPTURES / "windows" / "table_sort.tsv"
+def _excel(case: str, path: Path = CAPTURES / "windows" / "table_sort.tsv") -> list[str]:
     return [
         line.split("\t", 1)[1]
         for line in path.read_text(encoding="utf-8").splitlines()
@@ -63,3 +63,14 @@ def test_part_of_a_table_is_refused(tmp_path):
                 book["columns"].sort_range(ref, ["B"], header=ref.startswith("A1"))
             assert caught.value.code == "sort.table", ref
         assert book["columns"].value("B2") == 30
+
+
+def test_a_table_sorted_as_the_mac_sorts_it(tmp_path):
+    """The Mac's table sort object, a key on Qty from its header down (``mac-listsort``)."""
+    base = tmp_path / "base.xlsx"
+    table_sort.base(base)
+    with xlcraft.open(base, platform="mac") as book:
+        book["keys_az"].sort_range("A1:C7", ["B"], header=True)
+        book.save(tmp_path / "out.xlsx")
+    ours = table_sort.states(tmp_path / "out.xlsx")["keys_az"]
+    assert _plain(ours) == _plain(_excel("keys_az", CAPTURES / "table_sort_list_mac.tsv"))
