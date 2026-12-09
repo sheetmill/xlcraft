@@ -140,9 +140,23 @@ class Layout:
                         span.custom_width, span.best_fit, span.hidden,
                     )  # fmt: skip
             self.rows = dict(s.rows)
+            formats = styles.cell_formats
+            # the fonts of rows and columns with a style of their own (xlformat's items 118, 119)
+            self.row_fonts = {
+                r: f
+                for r, info in self.rows.items()
+                if info.custom_format and info.style is not None and info.style < len(formats)
+                and (f := font_spec(formats[info.style].font)) is not None
+            }  # fmt: skip
+            self.column_formats: dict[int, xlio.CellFormat] = {}
+            for span in s.columns:
+                if span.style and span.style < len(formats) and formats[span.style].font:
+                    for c in range(span.min, min(span.max, 16_384) + 1):
+                        self.column_formats[c] = formats[span.style]
             self.merges = [area(ref) for ref in s.merges]
-            self.last_row = max((c.row for c in s.cells()), default=0)
-            self.last_column = max((c.column for c in s.cells()), default=0)
+            self.records = {(c.row, c.column) for c in s.cells()}
+            self.last_row = max((r for r, _ in self.records), default=0)
+            self.last_column = max((c for _, c in self.records), default=0)
 
     def stored_width(self, column: int) -> float | None:
         """The column's own stored width; ``None``: the sheet's default."""
@@ -283,10 +297,24 @@ class Layout:
             default=0.0,
         )
 
-    def fit_descent(self, cells: Iterable[tuple[int, str, xlio.CellFormat]]) -> float:
-        """The ``x14ac:dyDescent`` Excel writes on a row holding ``cells`` (xlformat)."""
+    def fit_descent(
+        self,
+        cells: Iterable[tuple[int, str, xlio.CellFormat]],
+        *,
+        row_font: xlformat.Font | None = None,
+        thick_top: bool = False,
+        thick_bottom: bool = False,
+    ) -> float:
+        """The ``x14ac:dyDescent`` Excel writes on a row holding ``cells`` (xlformat).
+
+        ``row_font``: the font of the row's own style; the marks: as :meth:`fit_height`'s
+        (xlformat's item 118: a ``thickBot`` mark's device unit goes into the descent).
+        """
         fonts = [f for _, _, fmt in cells if (f := font_spec(fmt.font)) is not None]
-        return self.measure.row(self.normal, fonts)[1]
+        return xlformat.row_metrics(
+            self.normal, cell_fonts=fonts, platform=self.platform, row_font=row_font,
+            thick_top=thick_top, thick_bottom=thick_bottom,
+        ).file_descent  # fmt: skip
 
     def fit_height(
         self,
@@ -295,8 +323,12 @@ class Layout:
         *,
         thick_top: bool = False,
         thick_bottom: bool = False,
+        row_font: xlformat.Font | None = None,
     ) -> float:
         """The height autofit gives a row holding ``cells`` (column, text, format), in points.
+
+        ``row_font``: the font of the row's own style, in the Normal font's place (xlformat's
+        items 117 and 118).
 
         ``widths`` gives columns' widths in dialog units where they are not the current ones
         (a row Excel fitted before its column's width changed). ``thick_top`` and
@@ -331,6 +363,7 @@ class Layout:
             platform=self.platform,
             thick_top=thick_top,
             thick_bottom=thick_bottom,
+            row_font=row_font,
         )
 
 

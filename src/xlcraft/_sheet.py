@@ -395,7 +395,6 @@ class Sheet:
         self.fit_rows: set[int] = set()
         # rows of fit_rows fitted by their fonts alone, their marks kept but not counted: on the
         # Mac, whole rows given a style whose only marking edge is medium (capture border_lines)
-        self._fit_unmarked: set[int] = set()
         # merges made here (xlio has no undo for them)
         self._merged: set[tuple[int, int, int, int]] = set()
         self._hidden_spans: set[tuple[int, int]] = set()  # columns hidden by this session
@@ -548,7 +547,6 @@ class Sheet:
             return
         if lines.rows:
             self.fit_rows = {n for r in self.fit_rows if (n := lines.line(r)) is not None}
-            self._fit_unmarked = {n for r in self._fit_unmarked if (n := lines.line(r)) is not None}
             self._row_fitted = {
                 n: t for r, t in self._row_fitted.items() if (n := lines.line(r)) is not None
             }
@@ -1726,13 +1724,6 @@ class Sheet:
                 had = marks.get(row, (False, False))
                 marks[row] = (had[0] or top, had[1] or bottom)
 
-        # Excel for Mac fits whole rows given a style marked by a medium edge alone by their
-        # fonts, the mark not counted (capture border_lines, row_heading3: no height written,
-        # the row shown at the default height, also when reopened); Windows counts it
-        unmarked = (
-            not columns and bottom_own and not (bottom_next or top_both)
-            and _platform_name(workbook.platform) == "mac"
-        )  # fmt: skip
         if not columns:
             for row in builtins_range(r1, r2 + 1):
                 mark(row, top=top_both, bottom=bottom_own)
@@ -1806,8 +1797,6 @@ class Sheet:
                 fit.add(row)
             workbook._rebase()  # the rows' changes in before a refit sets their heights
             self.fit_rows.update(fit)
-            if unmarked:
-                self._fit_unmarked.update(fit)
             self._note_row_fits(fit)
 
     # Layout ----------------------------------------------------------------------------------
@@ -2053,18 +2042,33 @@ class Sheet:
                     )
                 cells.append((c, view.text, fmt))
                 continue
+            if (row, c) not in layout.records:
+                # a cell without a record takes the row's style, else its column's (xlformat's
+                # item 119): the row's font comes in as row_font below
+                if row in layout.row_fonts:
+                    continue
+                if c in layout.column_formats:
+                    cells.append((c, "", layout.column_formats[c]))
+                    continue
             cells.append((c, view.text, view._raw))
         info = layout.rows.get(row)
         top = info is not None and info.thick_top
         bottom = info is not None and info.thick_bottom
+        row_font = layout.row_fonts.get(row)
+        if row_font is None:
+            # a row without a style of its own fits by every styled column's font, beyond its
+            # cells too (xlformat's item 119): an empty cell in each
+            cells += [(c, "", fmt) for c, fmt in sorted(layout.column_formats.items()) if c > last]
         # the row's thick marks add a device unit each (capture style_lines; xlformat)
-        counted = row not in self._fit_unmarked
         height = layout.fit_height(
-            cells, widths, thick_top=top and counted, thick_bottom=bottom and counted
+            cells, widths, thick_top=top, thick_bottom=bottom, row_font=row_font
         )
         if always or abs(height - layout.current_height(row)) > 0.001:
+            descent = layout.fit_descent(
+                cells, row_font=row_font, thick_top=top, thick_bottom=bottom
+            )
             change = xlio.edit.RowChange(
-                height=height, custom_height=False, descent=layout.fit_descent(cells),
+                height=height, custom_height=False, descent=descent,
                 thick_top=True if top else None, thick_bottom=True if bottom else None,
             )  # fmt: skip
             self._xlio().set_rows(row, row, change)
@@ -2116,7 +2120,6 @@ class Sheet:
                         self._xlio().set_rows(row, row, fit)
         self.widen_cells.clear()
         self.fit_rows.clear()
-        self._fit_unmarked.clear()
 
     def _typed_width(self, row: int, column: int, layout: Layout) -> float:
         """The points a typed number needs (0: none, or Excel rounds it to fit instead)."""

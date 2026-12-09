@@ -8,6 +8,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Rows refitted the way Excel fits them under styles of their own: a row with a style fits by
+  that style's font in the Normal font's place (xlformat's `row_font`), its thick marks counted
+  in its height and stored descent; a row without one fits by every styled column's font, beyond
+  its cells too (xlformat's items 117-119).
 - `Sheet.show_details(cell)`, Show Details (`Range.ShowDetail`): a new sheet of the records behind
   a pivot table's value or total cell, as Excel makes it (capture `pivot_drill`, both platforms):
   named the first free `SheetN`, just before the table's sheet and made active; the cache's records
