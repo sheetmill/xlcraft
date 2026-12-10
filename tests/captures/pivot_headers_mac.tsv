@@ -1,0 +1,53 @@
+# capture/pivot_headers.py mac; Excel for Mac 16.115 (16.115.26110837), AppleScript's refresh table of windows/pivot_headers/built.xlsx, then save workbook as
+step	again	open	ok
+step	again	refresh	ok
+step	again	save	ok
+step	again	close	ok
+step	formatted	open	ok
+step	formatted	format 2	ok
+step	formatted	format 4	ok
+step	formatted	format 6	ok
+step	formatted	format 9	ok
+step	formatted	refresh	ok
+step	formatted	save	ok
+step	formatted	close	ok
+again	1	'Item'	General	'Item'
+again	2	2023	General	'2023'
+again	3	2024	0.00	'2024.00'
+again	4	0.5	0%	'50%'
+again	5	0.25	General	'0.25'
+again	6	2024-01-05T00:00:00	m/d/yyyy	'1/5/24'
+again	7	2024-02-06T00:00:00	yyyy-mm-dd	'2024-02-06'
+again	8	2024-03-07T13:30:00	m/d/yyyy h:mm	'3/7/24 13:30'
+again	9	45359	General	'45359'
+again	10	1234567.891	#,##0	'1,234,568'
+again	11	0.30000000000000004	General	'0.3'
+again	12	123456789012345	General	'1.23457E+14'
+again	13	1.5e-20	General	'1.5E-20'
+again	14	-5	0;(0)	'(5)'
+again	15	7	General" kg"	'7 kg'
+again	16	True	General	'TRUE'
+again	17	False	General	'FALSE'
+again	18	123456789	General	'123456789'
+again	19	2024-04-08T00:00:00	mmm	'Apr'
+again	20	0.3333333333333333	General	'0.333333333'
+formatted	1	'Item'	General	'Item'
+formatted	2	2023	0.0	'2023.0'
+formatted	3	2024	0.00	'2024.00'
+formatted	4	0.5	0.00	'0.50'
+formatted	5	0.25	General	'0.25'
+formatted	6	2024-01-05T00:00:00	d-mmm-yy	'5-Jan-24'
+formatted	7	2024-02-06T00:00:00	yyyy-mm-dd	'2024-02-06'
+formatted	8	2024-03-07T13:30:00	m/d/yyyy h:mm	'3/7/24 13:30'
+formatted	9	45359	m/d/yyyy	'3/8/2024'
+formatted	10	1234567.891	#,##0	'1,234,568'
+formatted	11	0.30000000000000004	General	'0.3'
+formatted	12	123456789012345	General	'1.23457E+14'
+formatted	13	1.5e-20	General	'1.5E-20'
+formatted	14	-5	0;(0)	'(5)'
+formatted	15	7	General" kg"	'7 kg'
+formatted	16	True	General	'TRUE'
+formatted	17	False	General	'FALSE'
+formatted	18	123456789	General	'123456789'
+formatted	19	2024-04-08T00:00:00	mmm	'Apr'
+formatted	20	0.3333333333333333	General	'0.333333333'
