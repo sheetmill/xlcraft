@@ -54,8 +54,6 @@ RENAMED = {"o_num_short", "o_num_long", "c_num_long"}
 # a filter on dates several fields group: xlrecalc computes no refresh of it
 FILTERED_PERIODS = {"f_periods"}
 REFUSED = RENAMED | FILTERED_PERIODS
-# a filter counting from the day of the refresh: its grand total's records not given yet
-RELATIVE = {"f_week"}
 DAY = dt.datetime(2026, 12, 9, 12)  # the day f_week's counts from (the recordings' headers)
 
 
@@ -79,11 +77,6 @@ def _drilled(tmp_path: Path, case: str, platform: str) -> list[str]:
                     book["Pivot"].show_details(cell)
                 assert caught.value.code == "pivot.drill_disabled"
                 continue
-            if case in RELATIVE and cell == cells[-1]:
-                with pytest.raises(xlcraft.UnsupportedError, match="last refresh") as held:
-                    book["Pivot"].show_details(cell)
-                assert held.value.code == "pivot.filter"
-                return []
             book["Pivot"].show_details(cell)
         book.save(tmp_path / "out.xlsx", recalculate="off")
     return _plain(records((tmp_path / "out.xlsx").read_bytes(), before))
@@ -97,7 +90,7 @@ def _split(lines: list[str]) -> tuple[list[str], list[str]]:
 @pytest.mark.parametrize("platform", ["windows", "mac"])
 @pytest.mark.parametrize("case", list(CASES))
 def test_show_details_as_excel_s(tmp_path, case, platform):
-    if case in REFUSED | RELATIVE:
+    if case in REFUSED:
         assert _drilled(tmp_path, case, platform) == []
         return
     assert (
@@ -108,7 +101,7 @@ def test_show_details_as_excel_s(tmp_path, case, platform):
 @pytest.mark.parametrize("platform", ["windows", "mac"])
 @pytest.mark.parametrize("case", list(CASES))
 def test_show_details_widths_as_excel_s(tmp_path, case, platform):
-    if case in REFUSED | RELATIVE:
+    if case in REFUSED:
         return
     assert (
         _split(_drilled(tmp_path, case, platform))[1] == _split(_recorded_plain(platform, case))[1]

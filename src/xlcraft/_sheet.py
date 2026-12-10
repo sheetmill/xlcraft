@@ -3961,9 +3961,9 @@ class Sheet:
             ValueError: ``cell`` is not one of a pivot table's value or total cells.
             RefusedError: ``pivot.drill_disabled``: the table's Enable show details is off
                 (``enableDrill="0"``); Excel refuses too.
-            UnsupportedError: ``pivot.filter``: the table has a filter by dates relative to the
-                day of its last refresh, or one no capture settles (one over dates grouped by
-                several periods, in a cell that names one).
+            UnsupportedError: ``pivot.filter``: the table has a filter no capture settles: one over
+                dates grouped by several periods, or one by dates relative to the day of a last
+                refresh the file does not say.
         """
         from xlcraft import _drill
 
@@ -4148,13 +4148,11 @@ class Sheet:
                 more values; a table without values with fields, or elsewhere than the location
                 Insert > PivotTable gives an empty one), ``pivot.slicer`` (a slicer on a grouped
                 field, or beside a label, value or other date filter), ``pivot.calculated`` (a
-                calculated item xlrecalc does not compute, beside what Excel refuses, or with a
-                formula not in the form Excel saves: ``East+West`` for
-                ``Region[East]+Region[West]``), ``pivot.filter`` (a filter no capture settles,
-                or one by given dates that compares their times of day too), ``pivot.formats``
-                (formats of the table's own that xlio does not lay out: conditional formats, format
-                records of shapes not captured, a format setting such as a gradient fill). Nothing
-                is changed.
+                calculated item xlrecalc does not compute, or beside what Excel refuses),
+                ``pivot.filter`` (a filter no capture settles, or one by given dates that compares
+                their times of day too), ``pivot.formats`` (formats of the table's own that xlio
+                does not lay out: conditional formats, format records of shapes not captured, a
+                format setting such as a gradient fill). Nothing is changed.
             RefusedError: ``protection.sheet``: the sheet is protected (Excel refuses it).
         """
         self._guard("sheet")

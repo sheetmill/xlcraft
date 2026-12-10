@@ -23,13 +23,9 @@ CAPTURES = Path(__file__).parent / "captures" / "xlio"
 CASES = [(suite, path.stem) for suite in DRIVEN
          for path in sorted((CAPTURES / "files" / suite).glob("*.xlsx"))]  # fmt: skip
 REFUSED = {
-    "page_chosen_gone": "pivot.slicer",  # a chosen page item gone, its slicer's
     "label_other": "pivot.slicer",  # a label filter beside a slicer
     # what Excel refuses beside a calculated item
     **dict.fromkeys(("a_fn", "a_show", "a_avg", "a_axpage", "b_avg", "c_subfn"),
-                    "pivot.calculated"),
-    # formulas not in the form Excel saves
-    **dict.fromkeys(("u_rc", "u_rci", "u_q", "u_p1", "u_pm", "u_ops", "a_chain", "a_qnorm"),
                     "pivot.calculated"),
 }  # fmt: skip
 

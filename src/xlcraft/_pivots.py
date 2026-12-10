@@ -661,6 +661,12 @@ def plan(
     chosen = _chosen(table, slicers, source)
     bases = _bases(table, axis, {*chosen, *(t.source_name for t in timelines)})
     items = _items(table, names, (*axis, *bases), chosen)
+    # a report filter's item its slicer chose, gone from the source: all shown, as the slicer
+    # then shows (pivot_slicer_states, page_chosen_gone)
+    table = dataclasses.replace(table, page_fields=tuple(
+        dataclasses.replace(p, item=None) if chosen.get(names[p.field]) == set() else p
+        for p in table.page_fields
+    ))  # fmt: skip
     sorts = _sorts(part, names)
     try:
         filters = _applied(table, names, axis, timelines, source, date1904)
@@ -724,6 +730,11 @@ def plan(
             for i in (*table.row_fields, *table.column_fields)
             if i >= 0
         },
+        calculated_items=[
+            xlio.CalculatedItem(names.index(c.field), c.name, c.formula)
+            for c in result.calculated_items
+        ],
+        page_items={names[p.field]: p.item for p in table.page_fields},
     )
     unverified = tuple(f"line {r + 1}, column {c + 1}" for r, c, _ in sorted(result.unverified))
     return Refresh(sheet, table.name, refresh, unverified, beyond=beyond)
@@ -805,7 +816,7 @@ def kept_records(
 
     Raises:
         ValueError: As :func:`_filters`; a filter counting from the day of the last refresh,
-            which the cache is not read for yet; a timeline over grouped dates the cell names
+            where the cache does not say it; a timeline over grouped dates the cell names
             one of, which no capture settles.
         xlrecalc.UnsupportedError: A filter no capture settles.
     """
@@ -835,13 +846,14 @@ def kept_records(
     if not filters:
         return every
     kinds = [f.kind for given in filters.values() for f in given]
-    if any(_RELATIVE.match(kind) for kind in kinds):
-        raise ValueError("a filter by dates relative to the day of its last refresh")
+    now = table.cache.refreshed  # the day the relative dates counted from
+    if now is None and any(_RELATIVE.match(kind) for kind in kinds):
+        raise ValueError("a filter by dates relative to the day of its last refresh, not known")
     hidden = {n for n, f in zip(names, table.fields, strict=True) if any(x.hidden for x in f.items)}
     bases = _bases(table, axis, {*hidden, *(t.source_name for t in timelines)})
     result = _compute(
         table, source, names, _items(table, names, (*axis, *bases), {}), axis, bases,
-        _sorts(part, names), {}, date1904, platform, filters, None,
+        _sorts(part, names), {}, date1904, platform, filters, now,
     )  # fmt: skip
     flags = result.kept_records.values()
     return [all(own) for own in zip(*flags, strict=True)] or every
@@ -951,6 +963,7 @@ def _compute(
         # the file's names, the other way round from Excel's (capture pivot_grand_totals)
         grand_totals_for_rows=table.column_grand_totals,
         grand_totals_for_columns=table.row_grand_totals,
+        sort_using_custom_lists=table.custom_list_sort,
         **place,
     )
 
