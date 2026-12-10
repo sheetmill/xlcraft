@@ -45,7 +45,7 @@ def _face(font: xlformat.Font, platform: Any) -> xlformat.Font | None:
 
 
 def _lines(text: str) -> list[str]:
-    """A text's lines as the measures take them (a tab as a space: not captured)."""
+    """A label's lines as the measures take them (a tab as a space: not captured)."""
     return [line for line in re.split(r"\r\n|\r|\n", text.replace("\t", " ")) if line]
 
 
@@ -104,31 +104,34 @@ class Measure:
     def autofit(
         self, text: str, font: xlformat.Font | None, normal: xlformat.Font, **options: Any
     ) -> float | None:
-        """AutoFit's width of a text's widest line, in points; ``None`` for an empty one."""
-        font = self.width_font(font)
-        return max(
-            (
-                xlformat.autofit_width(
-                    line, font, normal_font=normal, platform=self.platform, **options
-                )
-                for line in _lines(text)
-            ),
-            default=None,
+        """AutoFit's width of a cell that does not wrap, in points; ``None`` for an empty text.
+
+        The whole text on one line, as Excel fits it: a line break or a tab counts the width
+        Excel gives it (xlformat's ``line_breaks``, both platforms).
+        """
+        if not text:
+            return None
+        return xlformat.autofit_width(
+            text, self.width_font(font), normal_font=normal, platform=self.platform, **options
         )
 
     def wrapped(
-        self, text: str, width: float, font: xlformat.Font | None, normal: xlformat.Font
-    ) -> float | None:
-        """AutoFit's width of a wrapped text's widest line, laid out at ``width`` dialog units."""
-        font = self.width_font(font)
-        text = "\n".join(re.split(r"\r\n|\r|\n", text.replace("\t", " ")))
+        self, text: str, width: float, font: xlformat.Font | None, normal: xlformat.Font,
+        *, general_number: bool = False,
+    ) -> float | None:  # fmt: skip
+        """AutoFit's width of a wrapped cell: its widest line, laid out at ``width`` dialog units.
 
-        def lay(width: float, font: xlformat.Font | None, normal: xlformat.Font) -> float | None:
-            lines = xlformat.wrap_lines(
-                text, max(width, 0.01), font, normal_font=normal, platform=self.platform,
-                autofit=True,
+        ``general_number``: a number under the plain General format, which never wraps.
+        """
+        if not text.strip("\r\n"):
+            return None
+        font = self.width_font(font)
+
+        def lay(width: float, font: xlformat.Font | None, normal: xlformat.Font) -> float:
+            return xlformat.autofit_width(
+                text, font, normal_font=normal, platform=self.platform,
+                wrap_at=max(width, 0.01), general_number=general_number,
             )  # fmt: skip
-            return max((line.width for line in lines if line.text), default=None)
 
         try:
             return lay(width, font, normal)
@@ -136,8 +139,7 @@ class Measure:
             at, scale = self._scaled(font)
             own = font or normal
             self._note(NO_METRICS, f"{own.name} {own.size:g} pt", f"{at.name} {at.size:g} pt")
-            found = lay(self._across(width, normal, at, scale), at, at)
-            return None if found is None else found * scale
+            return lay(self._across(width, normal, at, scale), at, at) * scale
 
     def text(self, text: str, font: xlformat.Font | None) -> float:
         """A text's own width in points, its widest line, without the cell's padding."""

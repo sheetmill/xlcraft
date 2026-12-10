@@ -1993,9 +1993,10 @@ class Sheet:
         """Fit columns' widths to their contents, as a double-click on the column border does.
 
         By default every column from A to the sheet's last cell. Each column takes the width
-        of its widest displayed text in the range (each line of a text with line breaks),
-        measured in the cell's font; a wrapped cell gives its widest line as it wraps at the
-        column's width, or at the width its row was last fitted at when that is wider. Merged
+        of its widest displayed text in the range, measured in the cell's font. A text with line
+        breaks is one line in a cell without Wrap Text, as Excel shows it there, so it takes the
+        width of all its lines end to end; a wrapped cell gives its widest line as it wraps at
+        the column's width, or at the width its row was last fitted at when that is wider. Merged
         cells and hidden rows do not count, and a column with nothing to show, or hidden, keeps
         its width.
 
@@ -2035,7 +2036,12 @@ class Sheet:
                     self._width_at(c, self._row_fitted.get(at[0], 0), layout),
                 )
                 text = _autofit_text(view, self._workbook)
-                cells.append((text, view._raw, wrap, _general_number(view)))
+                general = _general_number(view)
+                # a number or a date never wraps (xlformat's capture wrap_numbers)
+                one_line = not general and not isinstance(
+                    view.value, str | bool | xlrecalc.ErrorValue
+                )
+                cells.append((text, view._raw, None if one_line else wrap, general))
             points = layout.fit_width(cells)
             if points is None:
                 continue
@@ -4215,7 +4221,7 @@ class Sheet:
                 tabular fields mixed), ``pivot.page_fields`` (report
                 filters alone), ``pivot.function`` (a value shown relative to a
                 column field with subtotals beside two values, which xlrecalc does not compute),
-                ``pivot.grouped`` (a text in the place of a date grouped by hand),
+                ``pivot.grouped`` (a change of a grouped column's values no capture settles),
                 ``pivot.shape`` (Σ Values twice; a table
                 without values with fields, or elsewhere than the location Insert > PivotTable gives
                 an empty one), ``pivot.slicer`` (a slicer on a grouped

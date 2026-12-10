@@ -819,10 +819,7 @@ def plan(
         kept_records=result.kept_records,  # for the marks of a slicer beside the filters
     )
     unverified = tuple(f"line {r + 1}, column {c + 1}" for r, c, _ in sorted(result.unverified))
-    by_hand = any(f.group is not None and f.group.discrete for f in table.cache.fields)
-    if result.ungrouped or by_hand:
-        # a text taking a date's place in a field grouped by hand: Excel removes the grouping
-        # (pivot_group_changes, by_hand_text), compute keeps it and xlio refuses that
+    if result.ungrouped or any(f.group is not None for f in table.cache.fields):
         beyond = beyond or "pivot.grouped"
     return Refresh(
         sheet, table.name, refresh, unverified, result.ungrouped, beyond=beyond,

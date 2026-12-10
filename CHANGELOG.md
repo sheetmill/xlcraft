@@ -109,8 +109,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   item's new name, with the criterion its column holds; one held as a list of one text matches that
   text whole (xlrecalc's capture `pivot_number_format`, both platforms). It kept the wrong rows on a
   field with a number format.
-- A refresh that meets a value a grouping does not take (a blank or a text among grouped dates)
-  removes the grouping, as Excel does without a message (xlio's capture `pivot_group_changes`, both
+- A refresh that finds other kinds of values than a grouping was made over (a blank or a text arriving
+  among grouped dates, or the last blank leaving; a date grouped by hand gone) removes the grouping, as Excel does without a message (xlio's capture `pivot_group_changes`, both
   platforms), and reports it: the notice `pivot.ungrouped` names the fields, with the new outcome
   `changed`.
 - Fields grouped by ranges or periods sort either way, and value filters compare calculated fields and
@@ -145,8 +145,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   field's formula evaluated by `xlrecalc.pivot` over each cell's sums) and with items grouped by
   hand, renamed items included (xlrecalc's captures `pivot_calc` and `pivot_discrete`, both
   platforms: every cell of the table as Excel's refresh gives it). Still refused: a source with a
-  column added or a header renamed (`pivot.source`), and a date grouped by hand that leaves a
-  field of dates (`pivot.grouped`: Excel ungroups the whole field).
+  column added or a header renamed (`pivot.source`).
 - `refresh_pivot` and `refresh_pivots` refresh tables with Σ Values anywhere among the row or
   column fields, beside report filters too, and formats on tables with two column fields (xlio's
   captures `pivot_values_rows` and `pivot_col_formats`, both platforms, every case).
@@ -383,6 +382,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Saving a second time over the file a workbook was opened from works: after the first save it failed
   with `BadZipFile`, in 0.1.0, whenever the edits had changed the file's layout. Nothing was written
   wrong: the file kept what the first save wrote.
+- `autofit_columns` fits a text with line breaks as Excel does (xlformat's captures `line_breaks`,
+  `wrap_fit` and `wrap_numbers`, both platforms): in a cell without Wrap Text the whole text is one
+  line, where 0.1.0 took its widest line and left the column too narrow; a tab counts its own width,
+  in a wrapped cell too; and a number or a date in a wrapped cell is never broken over lines.
 - A column widens for a typed number as Excel widens it (xlformat's `typed_width`, its item 127, both
   platforms): a decimal number only when its whole part does not fit, then to the fewest
   decimals that leave one not zero from 10,000; a minus and an exponent by their own widths; a number

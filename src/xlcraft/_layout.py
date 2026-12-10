@@ -289,10 +289,10 @@ class Layout:
         """The points autofit gives a column holding ``cells``; ``None``: nothing to show.
 
         Each cell is its text, its format, for a wrapped cell the width in dialog units its
-        lines are laid out at (``None`` measures each line of the text whole), and whether it is
-        a number under the plain General format, whose point counts as a digit. A wrapped cell
-        gives its widest line as xlformat's ``wrap_lines`` lays it out for AutoFit.
-        ``drop_down``: the cells draw a drop-down button, which xlformat adds to each line.
+        lines are laid out at (``None``: the text is one line, whatever the format), and whether
+        it is a number under the plain General format, whose point counts as a digit. A wrapped
+        cell gives its widest line; any other the whole text on one line, line breaks and all.
+        ``drop_down``: the cells draw a drop-down button, whose width xlformat adds.
         """
         widest: float | None = None
         for text, fmt, wrap_width, general in cells:
@@ -301,7 +301,9 @@ class Layout:
             font = font_spec(fmt.font)
             alignment = fmt.alignment
             if wrap_width is not None and alignment is not None and alignment.wrap_text:
-                width = self.measure.wrapped(text, wrap_width, font, self.normal)
+                width = self.measure.wrapped(
+                    text, wrap_width, font, self.normal, general_number=general
+                )
             else:
                 width = self.measure.autofit(
                     text, font, self.normal, drop_down=drop_down, general_number=general

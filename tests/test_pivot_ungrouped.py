@@ -16,7 +16,6 @@ import xlcraft
 CAPTURES = Path(__file__).parent / "captures" / "xlio"
 FILES = CAPTURES / "files" / "pivot_group_changes"
 CASES = sorted(p.stem for p in FILES.glob("*.xlsx"))
-BY_HAND = {"by_hand_text", "by_hand_alone_text"}  # a text in a grouped date's place
 
 
 def _recorded(platform: str, case: str) -> list[str]:
@@ -57,11 +56,6 @@ def test_refreshed_as_excel_refreshes_it(tmp_path, case, platform):
     ):
         warnings.simplefilter("ignore", xlcraft.EditNoticeWarning)
         before = _fields(driven_records((tmp_path / "in.xlsx").read_bytes()))[0]
-        if case in BY_HAND:
-            with pytest.raises(xlcraft.UnsupportedError) as caught:
-                book["Pivot"].refresh_pivot("PT")
-            assert caught.value.code == "pivot.grouped"
-            return
         book["Pivot"].refresh_pivot("PT")
         notices = [n for n in book.notices if n.code == "pivot.ungrouped"]
         book.save(tmp_path / "out.xlsx", recalculate="off")
