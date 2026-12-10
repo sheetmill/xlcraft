@@ -4,11 +4,13 @@ from __future__ import annotations
 
 import csv
 import dataclasses
+import datetime as dt
 import io
+import itertools
 import re
 import xml.etree.ElementTree as ET
 import zipfile
-from collections.abc import Callable, Iterable, Mapping, Sequence
+from collections.abc import Callable, Collection, Iterable, Mapping, Sequence
 from collections.abc import Set as AbstractSet
 from dataclasses import dataclass, field
 from os import PathLike
@@ -143,6 +145,10 @@ def _text(value: object, code: str, date1904: bool, platform: object) -> str:
         date1904=date1904,
         platform=platform,  # type: ignore[arg-type]
     ).full_text
+
+
+def _has_time(value: object) -> bool:
+    return isinstance(value, dt.datetime) and value.time() != dt.time()
 
 
 def _shown(cell: CellView) -> str:
@@ -3921,18 +3927,21 @@ class Sheet:
     def show_details(self, cell: str) -> str:
         """Make a new sheet of the records behind a pivot table's value or total cell.
 
-        Route: Show Details (a double click on the cell), the object model's
-        ``Range.ShowDetail`` (capture ``pivot_drill``, both platforms). The sheet takes the
-        first ``SheetN`` no sheet has and goes just before the pivot table's sheet, which it
-        replaces as the active sheet. The records are the pivot cache's (as of the table's last
-        refresh, not the source's cells now): those the cell's row and column items name, under
-        the report filters' chosen items and without hidden items, every source column in the
-        cache's order (calculated fields left out), ordered by every row and then column field's
-        items as the table shows them. They become a table (the first ``TableN`` the workbook
-        does not hold, in its default table style); a cell with no records gives the headers
-        over one empty row. Each column keeps the cache's number format (a date without one
-        shows as ``m/d/yyyy``), and a column whose header (with its filter button) or values
-        are wider than it is widened to fit.
+        Route: Show Details (a double click on the cell), the object model's ``Range.ShowDetail``
+        (capture ``pivot_drill``, both platforms). The sheet takes the first ``SheetN`` no sheet has
+        and goes just before the pivot table's sheet, which it replaces as the active sheet. The
+        records are the pivot cache's (as of the table's last refresh, not the source's cells now):
+        those the cell's row and column items name, under the report filters' chosen items, without
+        hidden items (a slicer's too) and those that label and date filters and timelines leave out.
+        Value and Top 10 filters do not count, as in Excel: a total under one gives more records
+        than it adds up. A cell that names a period of filtered dates, grouped by that period alone,
+        gives the period's every record. A calculated item has no records, and a total over one
+        gives the other items'. Every source column is there in the cache's order (calculated fields
+        left out), the records ordered by the row fields' items, the innermost first, then the
+        column fields', as the table shows them. They become a table (the first ``TableN`` the
+        workbook does not hold, in its default table style); a cell with no records gives the
+        headers over one empty row. A date shows as ``m/d/yyyy``, with its time if it has one, and a
+        column whose header (with its filter button) or values are wider than it is widened to fit.
 
         Returns:
             The new sheet's name.
@@ -3941,8 +3950,9 @@ class Sheet:
             ValueError: ``cell`` is not one of a pivot table's value or total cells.
             RefusedError: ``pivot.drill_disabled``: the table's Enable show details is off
                 (``enableDrill="0"``); Excel refuses too.
-            UnsupportedError: ``pivot.filter``: the table has label, value or date filters (a
-                timeline's too); ``pivot.calculated``: it has calculated items.
+            UnsupportedError: ``pivot.filter``: the table has a filter by dates relative to the
+                day of its last refresh, or one no capture settles (one over dates grouped by
+                several periods, in a cell that names one).
         """
         from xlcraft import _drill
 
@@ -3950,7 +3960,7 @@ class Sheet:
         _, data = self._workbook._engine_snapshot()
         with xlio.open(io.BytesIO(data)) as book:
             tables = list(book.sheet(self._name).pivot_tables)
-            found = self._details(data, tables, cell, row, column)
+            found = self._details(data, tables, list(book.timeline_caches), cell, row, column)
             custom = dict(book.styles.number_formats)
         sheet = self._workbook.create_sheet(before=self._name)
         width = len(found.names)
@@ -3961,14 +3971,37 @@ class Sheet:
                 column_name = address(1, c).rstrip("0123456789")
                 number_format: str | int = custom.get(code, code)  # a built-in one by its id
                 sheet.format(f"{column_name}2:{column_name}{last}", number_format=number_format)
-        # a date column's data format: numFmtId 19 with the code of the built-in date (14), as
-        # both platforms write it (capture pivot_drill, month and quarter)
+            if code == _drill.DATE_FORMAT:
+                for at, of in itertools.groupby(
+                    enumerate(found.rows, start=2),
+                    key=lambda x, c=c: _has_time(x[1][c - 1]),  # type: ignore[misc]
+                ):
+                    if at:
+                        run = [r for r, _ in of]
+                        sheet.format(
+                            f"{address(run[0], c)}:{address(run[-1], c)}",
+                            number_format=_drill.DATE_TIME_FORMAT,
+                        )
+        # a date column's data format, as both platforms write it (capture pivot_drill, month,
+        # quarter, f_*): numFmtId 19 with the code of the built-in date (14), or a time's
         dxfs = {}
         for c, code in enumerate(found.formats, start=1):
-            if code == _drill.DATE_FORMAT and found.rows:
-                text = xlformat.builtin_format(code, platform=self._workbook.platform)
-                dxf = xlio.DifferentialFormat(number_format_id=19, number_format=text)
-                dxfs[c] = self._workbook._pkg.styles.add_differential(dxf)
+            if code != _drill.DATE_FORMAT or not found.rows:
+                continue
+            # the form of all its cells, or of most of them, three or more; else none (f_date,
+            # f_times, t_off_axis)
+            timed = sum(_has_time(row[c - 1]) for row in found.rows)
+            plain = len(found.rows) - timed
+            most = max(timed, plain)
+            if timed and plain and (most < 3 or timed == plain):
+                continue
+            number, shown = (19, code) if plain > timed else (27, _drill.DATE_TIME_FORMAT)
+            text = xlformat.builtin_format(shown, platform=self._workbook.platform)
+            assert text is not None
+            dxf = xlio.DifferentialFormat(
+                number_format_id=number, number_format=text.replace(" ", r"\ ")
+            )
+            dxfs[c] = self._workbook._pkg.styles.add_differential(dxf)
         ref = f"A1:{address(last, width)}"
         sheet._add_table(ref, data_dxfs=dxfs, insert_row=not found.rows)
         sheet._xlio().set_selection([(1, 1, last, width)])  # the table selected, as Excel leaves it
@@ -3976,8 +4009,9 @@ class Sheet:
         return sheet.name
 
     def _details(
-        self, data: bytes, tables: list[xlio.PivotTable], cell: str, row: int, column: int
-    ) -> Any:
+        self, data: bytes, tables: list[xlio.PivotTable], timelines: list[xlio.TimelineCache],
+        cell: str, row: int, column: int,
+    ) -> Any:  # fmt: skip
         """The records behind ``cell`` (``_drill.details``), its table found and checked."""
         from xlcraft import _drill
 
@@ -3993,19 +4027,24 @@ class Sheet:
                 f"pivot table {table.name!r} has Enable show details turned off",
                 sheet=self._name, cells=(cell,),
             )  # fmt: skip
-        if table.filters:
-            raise UnsupportedError(
-                "pivot.filter", f"pivot table {table.name!r} has field filters, whose records "
-                "Show Details does not sort out yet: nothing was changed",
-                sheet=self._name, cells=(cell,),
-            )  # fmt: skip
-        if table.calculated_items:
-            raise UnsupportedError(
-                "pivot.calculated", f"pivot table {table.name!r} has calculated items, whose "
-                "cells have no records of their own: nothing was changed",
-                sheet=self._name, cells=(cell,),
-            )  # fmt: skip
-        return _drill.details(table, row, column, self._workbook.platform)
+        if not table.filters:
+            return _drill.details(table, row, column, self._workbook.platform)
+        key = (self._name.casefold(), table.name.casefold())
+        mine = [t for t in timelines if key in {(s.casefold(), n.casefold()) for s, n in t.tables}]
+
+        def kept(source: Mapping[str, Sequence[Any]], named: Collection[str]) -> list[bool]:
+            try:
+                return _pivots.kept_records(
+                    table, self._read_part(data, table.part), source, named, timelines=mine,
+                    date1904=self._workbook.date1904, platform=self._workbook.platform,
+                )  # fmt: skip
+            except (ValueError, xlrecalc.UnsupportedError) as exc:
+                raise UnsupportedError(
+                    "pivot.filter", f"pivot table {table.name!r} has {exc}: nothing was changed",
+                    sheet=self._name, cells=(cell,),
+                ) from exc  # fmt: skip
+
+        return _drill.details(table, row, column, self._workbook.platform, kept=kept)
 
     def _fit_details(self, width: int, last: int) -> None:
         """Fit a Show Details table's columns as Excel does (capture ``pivot_drill``).

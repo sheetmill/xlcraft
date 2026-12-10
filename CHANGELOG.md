@@ -64,13 +64,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `pivot_show_all`).
 - A refresh applies a table's label, value, Top 10 and date filters, as Excel's does (xlrecalc's
   capture `pivot_filter`, both platforms); it ignored them, and wrote every item. `pivot.filter`
-  where no capture settles Excel's result, for Show Details on a filtered table, and for a filter by
+  where no capture settles Excel's result, and for a filter by
   given dates that compares their times (one without the file's whole-day mark, over dates with times).
 - Pivot tables that slicers and timelines filter, tables with calculated items and tables sharing
   a cache are refreshed (xlio's captures `pivot_slicers`, `pivot_slicer_states` and
   `pivot_calc_items`, both platforms). Refreshing a table refreshes every table on its cache, as
   Excel does. `pivot.slicer` and `pivot.calculated` where Excel refuses or no capture settles it;
-  `pivot.shared_cache` is gone. Show Details refuses a table with calculated items.
+  `pivot.shared_cache` is gone.
+- Show Details on tables with label, value and date filters, timelines and calculated items, as Excel
+  makes it (capture `pivot_drill`, both platforms): label and date filters and timelines leave records
+  out, value and Top 10 filters do not. Records come in Excel's order among equals and by the innermost
+  row field first; a date with a time shows it; an error value in a record no longer stops it.
 - `Workbook.slicers` and `Workbook.timelines`: read-only views (`SlicerView`, `TimelineView`) of
   each slicer's and timeline's name, sheet, field, pivot tables and choice.
 - A refresh keeps the place of an item that is a date with a time; it took some for new items.

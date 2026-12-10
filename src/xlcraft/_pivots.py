@@ -659,46 +659,13 @@ def plan(
     pages = [p.field for p in table.page_fields]
     axis = [i for i in (*table.row_fields, *table.column_fields, *pages) if i >= 0]
     chosen = _chosen(table, slicers, source)
-    # a source field grouped but placed nowhere: compute groups it all the same (pivot_group); one
-    # a slicer or timeline filters counts on no axis too
-    bases = [
-        k
-        for k, f in enumerate(table.cache.fields)
-        if k not in axis
-        and (
-            (f.database_field and f.group is not None)
-            or f.name in chosen
-            or any(f.name == t.source_name for t in timelines)
-        )
-    ]
-    paged = {p.field for p in table.page_fields if p.item is not None}  # one item: Excel's choice
-    items = {
-        names[i]: [
-            pivot.Item(
-                _engine(x.value),
-                x.missing,
-                x.index or 0,
-                x.hidden if names[i] not in chosen or i in paged else x.index in chosen[names[i]],
-                x.show_details,
-                x.caption,
-            )
-            for x in table.fields[i].items
-            if x.type == "data"
-        ]
-        for i in (*axis, *bases)
-    }
+    bases = _bases(table, axis, {*chosen, *(t.source_name for t in timelines)})
+    items = _items(table, names, (*axis, *bases), chosen)
     sorts = _sorts(part, names)
     try:
-        timed = {t.source_name for t in timelines}
-        filters = _filters(table, names, {names[i] for i in axis}, timed, source, date1904)
+        filters = _applied(table, names, axis, timelines, source, date1904)
     except ValueError as exc:
         raise _refuse("pivot.filter", sheet, table.name, str(exc)) from exc
-    for t in timelines:  # its selection is the filter
-        rest = filters.pop(t.source_name, [])
-        if t.selection is not None:
-            rest.append(pivot.Filter("date_between", *t.selection))
-        if rest:
-            filters[t.source_name] = rest
     calculated = "pivot.calculated" if table.calculated_items else None
     beyond = calculated or ("pivot.slicer" if slicers or timelines else None)
     place: dict[str, Any] = {}  # where Σ Values is: None for last, as xlio's chain gives it
@@ -760,6 +727,124 @@ def plan(
     )
     unverified = tuple(f"line {r + 1}, column {c + 1}" for r, c, _ in sorted(result.unverified))
     return Refresh(sheet, table.name, refresh, unverified, beyond=beyond)
+
+
+def _bases(table: xlio.PivotTable, axis: Collection[int], counted: Collection[str]) -> list[int]:
+    """The fields on no axis that ``compute`` needs the items of.
+
+    A source field grouped but placed nowhere, which it groups all the same (pivot_group), and
+    the fields named in ``counted``: those a slicer or timeline filters.
+    """
+    return [
+        k
+        for k, f in enumerate(table.cache.fields)
+        if k not in axis and ((f.database_field and f.group is not None) or f.name in counted)
+    ]
+
+
+def _items(
+    table: xlio.PivotTable, names: Sequence[str], fields: Sequence[int],
+    chosen: Mapping[str, Collection[int | None]],
+) -> dict[str, list[pivot.Item]]:  # fmt: skip
+    """The items of ``fields`` as ``compute`` takes them.
+
+    Those a slicer leaves out (``chosen``) are hidden, whatever the table says.
+    """
+    paged = {p.field for p in table.page_fields if p.item is not None}  # one item: Excel's choice
+    return {
+        names[i]: [
+            pivot.Item(
+                _engine(x.value),
+                x.missing,
+                x.index or 0,
+                x.hidden if names[i] not in chosen or i in paged else x.index in chosen[names[i]],
+                x.show_details,
+                x.caption,
+            )
+            for x in table.fields[i].items
+            if x.type == "data"
+        ]
+        for i in fields
+    }
+
+
+def _applied(
+    table: xlio.PivotTable, names: Sequence[str], axis: Collection[int],
+    timelines: Sequence[xlio.TimelineCache], source: Mapping[str, Sequence[Any]], date1904: bool,
+) -> dict[str, list[pivot.Filter]]:  # fmt: skip
+    """The filters a refresh applies: the table's, and each timeline's selection.
+
+    Raises:
+        ValueError: As :func:`_filters`.
+    """
+    timed = {t.source_name for t in timelines}
+    filters = _filters(table, names, {names[i] for i in axis}, timed, source, date1904)
+    for t in timelines:  # its selection is the filter
+        rest = filters.pop(t.source_name, [])
+        if t.selection is not None:
+            rest.append(pivot.Filter("date_between", *t.selection))
+        if rest:
+            filters[t.source_name] = rest
+    return filters
+
+
+def kept_records(
+    table: xlio.PivotTable, part: bytes, source: Mapping[str, Sequence[Any]],
+    named: Collection[str], *,
+    timelines: Sequence[xlio.TimelineCache], date1904: bool, platform: object,
+) -> list[bool]:  # fmt: skip
+    """Whether the filters Show Details applies keep each of the table's cache's records.
+
+    ``source``: the records, by field. Capture ``pivot_drill`` (``f_*``, ``t_*``): the label and
+    date filters and the timelines' selections; a value or Top 10 filter is left out, so a total
+    under one gives records the table does not add up. ``named``: the fields the cell names an
+    item of, or of their groups, which stands in their filters' place (``f_months``: a month's
+    records whole under a filter of some of its days). Not so where several fields group the
+    dates (``f_periods``: a year's records are the filtered ones): refused.
+    As of its last refresh: its own hidden items count, which a slicer's choice is by then.
+
+    Raises:
+        ValueError: As :func:`_filters`; a filter counting from the day of the last refresh,
+            which the cache is not read for yet; a timeline over grouped dates the cell names
+            one of, which no capture settles.
+        xlrecalc.UnsupportedError: A filter no capture settles.
+    """
+    names = [f.name for f in table.cache.fields]
+    grouped = {
+        names[k if f.group.base is None else f.group.base]
+        for k, f in enumerate(table.cache.fields)
+        if f.group is not None
+    }
+    if any(t.source_name in grouped and t.source_name in named for t in timelines):
+        raise ValueError("a timeline over the grouped dates the cell names one of (not captured)")
+    pages = [p.field for p in table.page_fields]
+    axis = [i for i in (*table.row_fields, *table.column_fields, *pages) if i >= 0]
+    periods = [
+        names[table.cache.fields[i].group.base]  # type: ignore[union-attr, index]
+        for i in axis
+        if (g := table.cache.fields[i].group) is not None and g.base is not None
+    ]
+    if any(periods.count(names[f.field]) > 1 and names[f.field] in named for f in table.filters):
+        raise ValueError("a filter over dates grouped by several periods the cell names one of")
+    filters = {
+        n: rest
+        for n, given in _applied(table, names, axis, timelines, source, date1904).items()
+        if n not in named and (rest := [f for f in given if not f.kind.startswith("value_")])
+    }
+    every = [True] * len(next(iter(source.values()), ()))
+    if not filters:
+        return every
+    kinds = [f.kind for given in filters.values() for f in given]
+    if any(_RELATIVE.match(kind) for kind in kinds):
+        raise ValueError("a filter by dates relative to the day of its last refresh")
+    hidden = {n for n, f in zip(names, table.fields, strict=True) if any(x.hidden for x in f.items)}
+    bases = _bases(table, axis, {*hidden, *(t.source_name for t in timelines)})
+    result = _compute(
+        table, source, names, _items(table, names, (*axis, *bases), {}), axis, bases,
+        _sorts(part, names), {}, date1904, platform, filters, None,
+    )  # fmt: skip
+    flags = result.kept_records.values()
+    return [all(own) for own in zip(*flags, strict=True)] or every
 
 
 def _chosen(
@@ -987,6 +1072,8 @@ def _data_field(names: Sequence[str], d: xlio.DataField) -> pivot.DataField:
     return pivot.DataField(names[d.field], pivot.FILE_DATA_FUNCTIONS[d.function], shown, base, item)
 
 
+# the date filters that count from the day of the refresh (a quarter's or a month's do not)
+_RELATIVE = re.compile(r"date_(?:tomorrow|today|yesterday|next_|this_|last_|year_to_date)")
 _TOP = {"count", "percent", "sum"}  # the Top 10 filters, as the file names them
 
 

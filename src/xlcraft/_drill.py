@@ -3,16 +3,17 @@
 Capture ``pivot_drill`` (both platforms): the cache's records (not the source's cells), every
 source column in the cache's order (a calculated field's left out), those the cell's row and
 column lines name (each line's items, a subtotal's outer ones, none for a grand total) under
-the report filters' chosen items and without the hidden items, ordered by every axis field's
-items as the table shows them (the row fields, then the column fields), the cache's order
-among equals.
+the report filters' chosen items, without the hidden items and those the label and date filters
+and timelines leave out (``_pivots.kept_records``), ordered by every axis field's items as the
+table shows them (the row fields from the innermost, then the column fields), the order they are
+gathered in among equals (:func:`_gathered`). A calculated item has no records.
 """
 
 from __future__ import annotations
 
 import dataclasses
 import datetime as dt
-from collections.abc import Sequence
+from collections.abc import Callable, Mapping, Sequence
 from typing import Any
 
 import xlio
@@ -24,6 +25,7 @@ from xlcraft._refs import area
 __all__ = ["DATE_FORMAT", "Details", "details"]
 
 DATE_FORMAT = 14  # a date, whatever the cache's own format (capture pivot_drill, month and quarter)
+DATE_TIME_FORMAT = 22  # a date with a time of day, in its own cell alone (f_label, f_date)
 
 
 @dataclasses.dataclass(frozen=True, slots=True)
@@ -94,8 +96,38 @@ def _group_of(
     return out
 
 
-def details(table: xlio.PivotTable, row: int, column: int, platform: object = None) -> Details:
+def _gathered(records: Sequence[Any], wanted: Sequence[bool]) -> list[Any]:
+    """The records wanted, in the order Excel gathers them.
+
+    Each place from the front holding one not wanted takes the last one wanted beyond it: those
+    at the front keep the cache's order, those brought forward come last first (capture
+    ``pivot_drill``: ``c_hidden``, ``s_off_axis``, ``t_off_axis``).
+    """
+    out = []
+    end = len(records) - 1
+    for k, record in enumerate(records):
+        if k > end:
+            break
+        if wanted[k]:
+            out.append(record)
+            continue
+        while end > k and not wanted[end]:
+            end -= 1
+        if end <= k:
+            break
+        out.append(records[end])
+        end -= 1
+    return out
+
+
+def details(
+    table: xlio.PivotTable, row: int, column: int, platform: object = None, *,
+    kept: Callable[[Mapping[str, Sequence[Any]], set[str]], Sequence[bool]] | None = None,
+) -> Details:  # fmt: skip
     """The records behind the cell at (``row``, ``column``) of ``table``.
+
+    ``kept`` gives whether the table's filters keep each of the cache's records, given by field,
+    with the fields the cell names an item of (a group's: the field grouped).
 
     Raises:
         ValueError: The cell is not one of the table's value or total cells.
@@ -152,13 +184,25 @@ def details(table: xlio.PivotTable, row: int, column: int, platform: object = No
         for k, f in enumerate(table.fields)
         if any(x.hidden for x in f.items)
     }
-    chosen = [
-        r
-        for r in records
-        if all(item_of(k, r) == want for k, want in wanted)
+    passing: Sequence[bool] = [True] * len(records)
+    if kept is not None:
+        groups_of = ((k, cache.fields[k].group) for k, _ in wanted)
+        bases = {k if g is None or g.base is None else g.base for k, g in groups_of}
+        passing = kept(
+            {
+                cache.fields[k].name: [_engine(r[position[k]]) for r in records]
+                for k in stored
+                if cache.fields[k].formula is None
+            },
+            {cache.fields[k].name for k in bases},
+        )
+    chosen = _gathered(records, [
+        passes
+        and all(item_of(k, r) == want for k, want in wanted)
         and not any(item_of(k, r) in keys for k, keys in hidden.items())
-    ]
-    axis = [k for k in (*table.row_fields, *table.column_fields) if k >= 0]
+        for r, passes in zip(records, passing, strict=True)
+    ])  # fmt: skip
+    axis = [k for k in (*reversed(table.row_fields), *table.column_fields) if k >= 0]
     shown = {
         k: {key_of(k, x.index): n for n, x in enumerate(table.fields[k].items)
             if x.type == "data" and x.index is not None}
@@ -166,14 +210,10 @@ def details(table: xlio.PivotTable, row: int, column: int, platform: object = No
     }  # fmt: skip
     chosen.sort(key=lambda r: [shown[k].get(item_of(k, r), len(shown[k])) for k in axis])
     columns_kept = [k for k in stored if cache.fields[k].formula is None]
-    out_rows = [[_value(r[position[k]]) for k in columns_kept] for r in chosen]
+    out_rows = [[_engine(r[position[k]]) for k in columns_kept] for r in chosen]
     formats = []  # a date as m/d/yyyy whatever the cache's format, the rest General (pivot_drill)
     for k in columns_kept:
         f = cache.fields[k]
         dates = f.contains_date or any(isinstance(r[position[k]], dt.datetime) for r in chosen)
         formats.append(DATE_FORMAT if dates else 0)
     return Details([cache.fields[k].name for k in columns_kept], out_rows, formats)
-
-
-def _value(value: Any) -> Any:
-    return value
