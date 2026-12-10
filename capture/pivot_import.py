@@ -16,6 +16,7 @@
     uv run python -m capture.pivot_import gone XLIO      # the bases of GONE, built in XLIO
     uv run python -m capture.pivot_import changes XLIO   # pivot_changes' bases, built in XLIO
     uv run python -m capture.pivot_import moved XLIO     # pivot_moved's bases, built in XLIO
+    uv run python -m capture.pivot_import field-moves XLIO  # pivot_field_moves' workbooks, copied
     uv run python -m capture.pivot_import remove XLIO    # pivot_remove's bases, built in XLIO
     uv run python -m capture.pivot_import source XLIO    # pivot_source's bases, built in XLIO
 
@@ -242,6 +243,14 @@ for case in suite.CASES:
 """
 
 
+_MOVES = """
+from capture.pivot_field_moves import CASES
+print("case\\tworkbook\\tsteps")
+for case, (layout, steps) in CASES.items():
+    print(case, f"{layout}.xlsx", " ".join(s["op"] for s in steps), sep="\\t")
+"""
+
+
 def options(xlio: Path, suite: str = "pivot_options") -> list[Path]:
     """Build ``suite``'s bases in xlio's own tree and copy its recordings and job."""
     made = []
@@ -285,6 +294,27 @@ def changes(xlio: Path) -> list[Path]:
         for path in (f"{name}.tsv", f"windows/{name}.tsv", f"windows/{name}.job.json"):
             source = xlio / "tests" / "captures" / path
             made.append(Path(shutil.copyfile(source, TARGET / path)))
+    return made
+
+
+def field_moves(xlio: Path) -> list[Path]:
+    """Copy xlio's capture ``pivot_field_moves``, Windows: each layout's workbook, without the
+    document's names, its recording and its job. ``cases.tsv`` names each case's workbook."""
+    suite = "pivot_field_moves"
+    target = TARGET / "files" / suite
+    target.mkdir(parents=True, exist_ok=True)
+    made = []
+    for path in sorted((xlio / "tests" / "files" / suite).glob("*.xlsx")):
+        (target / path.name).write_bytes(_unnamed(path.read_bytes()))
+        made.append(target / path.name)
+    listed = subprocess.run(
+        ["uv", "run", "-q", "--locked", "python", "-c", _MOVES], cwd=xlio, check=True,
+        capture_output=True, text=True,
+    ).stdout  # fmt: skip
+    (target / "cases.tsv").write_text(listed, encoding="utf-8")
+    made.append(target / "cases.tsv")
+    for name in (f"windows/{suite}.tsv", f"windows/{suite}.job.json"):
+        made.append(Path(shutil.copyfile(xlio / "tests" / "captures" / name, TARGET / name)))
     return made
 
 
@@ -576,6 +606,7 @@ def main() -> None:
             "gone",
             "changes",
             "moved",
+            "field-moves",
             "remove",
             "source",
             "source-change",
@@ -599,6 +630,7 @@ def main() -> None:
         "layouts": lambda xlio: [p for s in LAID for p in options(xlio, s)],
         "gone": lambda xlio: [p for s in GONE for p in options(xlio, s)],
         "changes": changes,
+        "field-moves": field_moves,
         "moved": lambda xlio: options(xlio, "pivot_moved"),
         "group-changes": lambda xlio: options(xlio, "pivot_group_changes"),
         "remove": lambda xlio: options(xlio, "pivot_remove"),
