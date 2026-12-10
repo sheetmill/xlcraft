@@ -315,12 +315,19 @@ for suite in sys.argv[2:]:
         before = getattr(module, "before", None)
         data = before(case) if before else (module.FILES / f"{case}.before.xlsx").read_bytes()
         (out / suite / f"{case}.xlsx").write_bytes(data)
-        (out / suite / f"{case}.ref").write_text((module.ref(case) or "") + "\\n")
+        ref = module.ref(case) if hasattr(module, "ref") else module.REF
+        (out / suite / f"{case}.ref").write_text((ref or "") + "\\n")
 """
 
 
-def driven(xlio: Path) -> list[Path]:
+FORMS = ("pivot_header_labels", "pivot_three_fields")
+
+
+def driven(xlio: Path, suites: tuple[str, ...] = DRIVEN) -> list[Path]:
     """Import :data:`DRIVEN`: tables slicers and timelines filter, and calculated items.
+
+    With ``suites``, others whose refresh reads a changed source (:data:`FORMS`: tables Excel
+    built with outline, tabular and compact fields mixed, and with three fields on an axis).
 
     Each case's workbook as its refresh opens it, with the range of ``Next`` copied over
     ``Data`` before (``.ref``, empty where none is); the recordings and jobs byte for byte.
@@ -328,8 +335,8 @@ def driven(xlio: Path) -> list[Path]:
     made = []
     with tempfile.TemporaryDirectory() as scratch:
         subprocess.run(["uv", "run", "-q", "--locked", "python", "-c", _DRIVEN_BUILD, scratch,
-                        *DRIVEN], cwd=xlio, check=True)  # fmt: skip
-        for suite in DRIVEN:
+                        *suites], cwd=xlio, check=True)  # fmt: skip
+        for suite in suites:
             target = TARGET / "files" / suite
             target.mkdir(parents=True, exist_ok=True)
             for built in sorted((Path(scratch) / suite).glob("*.xlsx")):
@@ -495,6 +502,7 @@ def main() -> None:
             "build-options",
             "source-change",
             "driven",
+            "forms",
         ],
     )
     parser.add_argument("xlio", help="an xlio checkout (tabular: an archive of its main)")
@@ -511,6 +519,7 @@ def main() -> None:
         "build-options": build_options,
         "source-change": lambda xlio: options(xlio, "pivot_source_change"),
         "driven": driven,
+        "forms": lambda xlio: options(xlio, "pivot_outline") + driven(xlio, FORMS),
     }[args.action]
     for path in run(Path(args.xlio)):
         print(path)
