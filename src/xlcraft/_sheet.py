@@ -3701,7 +3701,7 @@ class Sheet:
                 ``pivot.filter``: a filter Excel refuses (:meth:`set_pivot_filters`);
                 ``protection.sheet``.
             UnsupportedError: ``pivot.grouped``: a grouping not written yet (values other than
-                the dates or numbers it takes, a grouped field sorted descending or given a
+                the dates or numbers it takes, a grouped field given a
                 number format, a field it adds whose name the source holds);
                 ``pivot.layout``: outline form with Σ Values on the rows, or compact and tabular
                 fields mixed; ``pivot.function``: a value xlrecalc does not compute;
@@ -4157,7 +4157,8 @@ class Sheet:
 
         Route: Refresh (Alt+F5), the object model's ``PivotTable.RefreshTable`` (xlio's
         captures ``pivot_refresh`` and ``pivot_spill``, both platforms). The table reads its
-        source range as it is now: items no record holds stay as missing, new ones are added
+        source range as it is now, that of the table or defined name its source names
+        (``pivot_source``): items no record holds stay as missing, new ones are added
         after, lines and values computed as Excel computes them (``xlrecalc.pivot``), the cache
         and the cells written as Excel writes a refresh. A table that would grow over a cell
         holding a value is not drawn, as in Excel: its top-left cell shows ``#SPILL!``. Who
@@ -4173,9 +4174,10 @@ class Sheet:
         Raises:
             KeyError: The sheet has no pivot table of that name (case aside).
             UnsupportedError: The table is outside the refresh xlcraft makes: ``pivot.source`` (not
-                a range of the workbook; or headers changed beside grouped or calculated fields,
-                sorts by value, a value shown as another value, a field leaving beside the values
-                field or a value field beside others), ``pivot.layout`` (outline form with Σ Values
+                a range of the workbook, a table or a name of one range; or headers changed beside
+                grouped or calculated fields, sorts by value, a value shown as another
+                value, a field leaving beside the values field or a value field beside others),
+                ``pivot.layout`` (outline form with Σ Values
                 on the rows; compact and tabular fields mixed), ``pivot.page_fields`` (report
                 filters alone, or across columns), ``pivot.function`` (a value shown relative to a
                 column field with subtotals beside two values, which xlrecalc does not compute),

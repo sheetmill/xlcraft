@@ -96,6 +96,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - An edit of a pivot table whose cache was saved without its records, and Show Details on one, are
   refused (`pivot.source`): they were computed over no records.
 - A date filter a file holds on a report filter filters nothing, as in Excel.
+- A pivot table whose source is a table or a defined name is refreshed, from where that is now
+  (xlio's capture `pivot_source`, both platforms).
+- Fields grouped by ranges or periods sort either way, and value filters compare calculated fields and
+  values shown as another, in a build and a refresh (xlrecalc's capture `pivot_rest`, both
+  platforms).
 - Tables with filters on dates grouped by several periods, on ranges and on groups by hand are
   refreshed, and Show Details works on them (xlrecalc's capture `pivot_group_filters`, both
   platforms); `set_pivot_filters` and `PivotField(filters=, group=)` set them. A date filter given

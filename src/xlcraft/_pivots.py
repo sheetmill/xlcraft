@@ -31,7 +31,7 @@ from xlcraft._pivot_spec import (
     PivotValue,
     several,
 )
-from xlcraft._refs import address, area
+from xlcraft._refs import address, area, split_sheet
 
 __all__ = ["Refresh", "check", "plan"]
 
@@ -69,7 +69,8 @@ def check(sheet: str, table: xlio.PivotTable, cache: bytes = b"") -> None:
     name = table.name
     source = table.cache.source
     if (
-        source is None or source.type != "worksheet" or source.ref is None or not source.sheet
+        source is None or source.type != "worksheet"
+        or not ((source.ref is not None and source.sheet) or source.name)
         or _EXTERNAL.search(cache)
     ):  # fmt: skip
         raise _refuse("pivot.source", sheet, name, "a source that is not a range of the workbook")
@@ -1442,14 +1443,36 @@ def _texts(
     return out
 
 
-def source_box(table: xlio.PivotTable) -> tuple[str, str]:
-    """The source's sheet and range (A1), as the cache names them."""
+def source_box(table: xlio.PivotTable, book: xlio.Workbook) -> tuple[str, str] | None:
+    """The source's sheet and range (A1) in ``book``; ``None``: no range of the workbook.
+
+    A source named as a table (its totals row left out) or as a workbook's defined name is where
+    that is now, so the pivot table follows it as it grows (xlio's capture ``pivot_source``).
+    """
     src = table.cache.source
     assert src is not None
-    assert src.sheet
-    assert src.ref
-    r1, c1, r2, c2 = area(src.ref)
-    return src.sheet, address(r1, c1) + ":" + address(r2, c2)
+    sheets = {s.name for s in book}
+    if src.ref is not None:
+        if src.sheet not in sheets:
+            return None
+        r1, c1, r2, c2 = area(src.ref)
+        return src.sheet, f"{address(r1, c1)}:{address(r2, c2)}"
+    name = (src.name or "").casefold()
+    for sheet in book:
+        for t in sheet.tables:
+            if t.display_name.casefold() == name and t.header_row_count > 0:
+                r1, c1, r2, c2 = area(t.ref)
+                return sheet.name, f"{address(r1, c1)}:{address(r2 - t.totals_row_count, c2)}"
+    for n in book.defined_names:
+        if n.sheet is None and n.name.casefold() == name:
+            sheet_name, ref = split_sheet(n.text.strip())
+            try:
+                r1, c1, r2, c2 = area(ref.replace("$", ""))
+            except ValueError:
+                return None  # a formula, or a name of several ranges
+            if sheet_name in sheets:
+                return str(sheet_name), f"{address(r1, c1)}:{address(r2, c2)}"
+    return None
 
 
 @dataclass(frozen=True, slots=True)

@@ -61,6 +61,10 @@ class PivotState:
         self.engine, self.data = workbook._engine_snapshot()
         with xlio.open(io.BytesIO(self.data)) as book:
             self.tables: list[Table] = [(s.name, t) for s in book for t in s.pivot_tables]
+            self._sources = {
+                t.cache.part: _pivots.source_box(t, book)
+                for _, t in self.tables if t.cache.source is not None
+            }  # fmt: skip
             self._custom = dict(book.styles.number_formats)
             self.slicers = tuple(book.slicer_caches)
             self.timelines = tuple(book.timeline_caches)
@@ -129,7 +133,13 @@ class PivotState:
             codes: dict[tuple[int, int], tuple[str, int]] = {}
             now = workbook._now
             if records is None:
-                source_sheet, ref = _pivots.source_box(table)
+                found = self._sources.get(table.cache.part)
+                if found is None:
+                    raise UnsupportedError(
+                        "pivot.source", f"pivot table {table.name!r} has a source that is no range "
+                        "of the workbook: nothing was changed", sheet=name,
+                    )  # fmt: skip
+                source_sheet, ref = found
                 values, codes = workbook[source_sheet]._pivot_source(ref, self.engine, self.data)
             elif now is None:
                 now = dt.datetime.now()  # one day for the computation and the file

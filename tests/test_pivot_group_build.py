@@ -207,7 +207,6 @@ def test_groups_that_say_nothing_are_errors(tmp_path, field, group, why):
     ("field", "code"),
     [
         (PivotField("Item", group=PivotGroup("months")), "pivot.grouped"),  # texts by periods
-        (PivotField("Num", group=PivotGroup("range", step=10), sort="ascending"), "pivot.grouped"),
         (PivotField("Date", group=_YM, number_format="0.00"), "pivot.grouped"),
     ],
 )

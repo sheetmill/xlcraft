@@ -43,7 +43,7 @@ REFUSED = {
     "w_num_label": "pivot.filter",  # a label filter on ranges, of which Excel makes none
     # a label filter on dates, of which Excel makes none, beside calculated items
     **dict.fromkeys(
-        (f"d_label{x}" for x in ("", "_12", "_2026", "_colon", "_less", "_not", "_slash")),
+        (f"d_label{x}" for x in ("", "_12", "_2026", "_colon", "_not", "_slash")),
         "pivot.calculated",
     ),
 }
