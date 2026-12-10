@@ -17,6 +17,7 @@
     uv run python -m capture.pivot_import changes XLIO   # pivot_changes' bases, built in XLIO
     uv run python -m capture.pivot_import moved XLIO     # pivot_moved's bases, built in XLIO
     uv run python -m capture.pivot_import field-moves XLIO  # pivot_field_moves' workbooks, copied
+    uv run python -m capture.pivot_import regroup XLIO   # pivot_regroup's workbooks, copied
     uv run python -m capture.pivot_import remove XLIO    # pivot_remove's bases, built in XLIO
     uv run python -m capture.pivot_import source XLIO    # pivot_source's bases, built in XLIO
 
@@ -244,10 +245,12 @@ for case in suite.CASES:
 
 
 _MOVES = """
-from capture.pivot_field_moves import CASES
+import importlib, sys
+suite = importlib.import_module("capture." + sys.argv[1])
 print("case\\tworkbook\\tsteps")
-for case, (layout, steps) in CASES.items():
-    print(case, f"{layout}.xlsx", " ".join(s["op"] for s in steps), sep="\\t")
+for case, (layout, *_, steps) in suite.CASES.items():
+    name = layout if isinstance(layout, str) else case
+    print(case, f"{name}.xlsx", " ".join(s["op"] for s in steps), sep="\\t")
 """
 
 
@@ -297,10 +300,10 @@ def changes(xlio: Path) -> list[Path]:
     return made
 
 
-def field_moves(xlio: Path) -> list[Path]:
-    """Copy xlio's capture ``pivot_field_moves``, Windows: each layout's workbook, without the
-    document's names, its recording and its job. ``cases.tsv`` names each case's workbook."""
-    suite = "pivot_field_moves"
+def field_moves(xlio: Path, suite: str = "pivot_field_moves") -> list[Path]:
+    """Copy xlio's capture ``pivot_field_moves``, or ``pivot_regroup``, Windows: each workbook
+    before the steps, without the document's names, the recording and its job. ``cases.tsv`` names
+    each case's workbook and its steps."""
     target = TARGET / "files" / suite
     target.mkdir(parents=True, exist_ok=True)
     made = []
@@ -308,7 +311,7 @@ def field_moves(xlio: Path) -> list[Path]:
         (target / path.name).write_bytes(_unnamed(path.read_bytes()))
         made.append(target / path.name)
     listed = subprocess.run(
-        ["uv", "run", "-q", "--locked", "python", "-c", _MOVES], cwd=xlio, check=True,
+        ["uv", "run", "-q", "--locked", "python", "-c", _MOVES, suite], cwd=xlio, check=True,
         capture_output=True, text=True,
     ).stdout  # fmt: skip
     (target / "cases.tsv").write_text(listed, encoding="utf-8")
@@ -607,6 +610,7 @@ def main() -> None:
             "changes",
             "moved",
             "field-moves",
+            "regroup",
             "remove",
             "source",
             "source-change",
@@ -631,6 +635,7 @@ def main() -> None:
         "gone": lambda xlio: [p for s in GONE for p in options(xlio, s)],
         "changes": changes,
         "field-moves": field_moves,
+        "regroup": lambda xlio: field_moves(xlio, "pivot_regroup"),
         "moved": lambda xlio: options(xlio, "pivot_moved"),
         "group-changes": lambda xlio: options(xlio, "pivot_group_changes"),
         "remove": lambda xlio: options(xlio, "pivot_remove"),
