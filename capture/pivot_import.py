@@ -11,6 +11,7 @@
     uv run python -m capture.pivot_import areas XLIO     # AREAS_BUILT built, AREAS_COPIED copied
     uv run python -m capture.pivot_import build-options XLIO  # pivot_build_options' builds, bases
     uv run python -m capture.pivot_import source-change XLIO  # pivot_source_change's bases
+    uv run python -m capture.pivot_import group-changes XLIO  # pivot_group_changes' bases
     uv run python -m capture.pivot_import remove XLIO    # pivot_remove's bases, built in XLIO
     uv run python -m capture.pivot_import source XLIO    # pivot_source's bases, built in XLIO
 
@@ -531,6 +532,7 @@ def main() -> None:
             "group",
             "areas",
             "build-options",
+            "group-changes",
             "remove",
             "source",
             "source-change",
@@ -551,6 +553,7 @@ def main() -> None:
         "group": lambda xlio: copied(xlio, "pivot_group") + autogroup(xlio),
         "areas": areas,
         "build-options": build_options,
+        "group-changes": lambda xlio: options(xlio, "pivot_group_changes"),
         "remove": lambda xlio: options(xlio, "pivot_remove"),
         "source": lambda xlio: options(xlio, "pivot_source"),
         "source-change": lambda xlio: options(xlio, "pivot_source_change"),
