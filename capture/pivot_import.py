@@ -13,6 +13,8 @@
     uv run python -m capture.pivot_import source-change XLIO  # pivot_source_change's bases
     uv run python -m capture.pivot_import group-changes XLIO  # pivot_group_changes' bases
     uv run python -m capture.pivot_import layouts XLIO   # the bases of LAID, built in XLIO
+    uv run python -m capture.pivot_import gone XLIO      # the bases of GONE, built in XLIO
+    uv run python -m capture.pivot_import changes XLIO   # pivot_changes' bases, built in XLIO
     uv run python -m capture.pivot_import remove XLIO    # pivot_remove's bases, built in XLIO
     uv run python -m capture.pivot_import source XLIO    # pivot_source's bases, built in XLIO
 
@@ -255,6 +257,36 @@ def options(xlio: Path, suite: str = "pivot_options") -> list[Path]:
     return made
 
 
+def changes(xlio: Path) -> list[Path]:
+    """Import xlio's capture ``pivot_changes``: an existing table's settings, values, items and
+    source changed, and each copy then refreshed on the other platform. Many cases open the same
+    workbook: each is written once, named for the first that opens it, ``cases.tsv`` naming every
+    case's."""
+    suite = "pivot_changes"
+    made = []
+    with tempfile.TemporaryDirectory() as scratch:
+        subprocess.run(["uv", "run", "-q", "--locked", "python", "-c", _SUITE_BUILD, scratch,
+                        suite], cwd=xlio, check=True)  # fmt: skip
+        target = TARGET / "files" / suite
+        target.mkdir(parents=True, exist_ok=True)
+        named: dict[bytes, str] = {}
+        rows = []
+        for built in sorted((Path(scratch) / suite).glob("*.xlsx")):
+            data = _unnamed(_steady(built.read_bytes()))
+            if data not in named:
+                named[data] = built.name
+                (target / built.name).write_bytes(data)
+                made.append(target / built.name)
+            rows.append(f"{built.stem}\t{named[data]}")
+        (target / "cases.tsv").write_text("\n".join(["case\tworkbook", *rows]) + "\n")
+        made.append(target / "cases.tsv")
+    for name in (suite, f"{suite}_refreshed"):
+        for path in (f"{name}.tsv", f"windows/{name}.tsv", f"windows/{name}.job.json"):
+            source = xlio / "tests" / "captures" / path
+            made.append(Path(shutil.copyfile(source, TARGET / path)))
+    return made
+
+
 def copied(xlio: Path, suite: str) -> list[Path]:
     """Copy ``suite``'s workbooks, recordings and job from xlio's tree byte for byte."""
     target = TARGET / "files" / suite
@@ -327,6 +359,9 @@ for suite in sys.argv[2:]:
 
 # the values field anywhere on the rows in every form, other rare layouts, report filters across
 LAID = ("pivot_values_form", "pivot_more_layouts", "pivot_page_columns")
+# items gone beside what names them, labels of dates and numbers, formats with the values field on
+# the rows, and a source whose columns changed beside groups, filters, slicers and sorts
+GONE = ("pivot_items_gone", "pivot_label_formats", "pivot_formats_rows", "pivot_source_driven")
 FORMS = ("pivot_header_labels", "pivot_three_fields")
 # slicers and timelines added, removed and connected, and beside other filters; calculated fields
 # and items added, changed and deleted (Windows alone: Excel for Mac's AppleScript reaches neither
@@ -537,6 +572,8 @@ def main() -> None:
             "build-options",
             "group-changes",
             "layouts",
+            "gone",
+            "changes",
             "remove",
             "source",
             "source-change",
@@ -558,6 +595,8 @@ def main() -> None:
         "areas": areas,
         "build-options": build_options,
         "layouts": lambda xlio: [p for s in LAID for p in options(xlio, s)],
+        "gone": lambda xlio: [p for s in GONE for p in options(xlio, s)],
+        "changes": changes,
         "group-changes": lambda xlio: options(xlio, "pivot_group_changes"),
         "remove": lambda xlio: options(xlio, "pivot_remove"),
         "source": lambda xlio: options(xlio, "pivot_source"),

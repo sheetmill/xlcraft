@@ -27,9 +27,10 @@ beside calculated items, and its capture ``pivot_group_filters``
 by Excel for Windows itself (``PivotFilters.Add2``), whose copies are those cases' workbooks;
 its captures ``pivot_number_format`` (293 cases) label filters on formatted numbers, dates and
 renamed items, ``pivot_rest`` (56) grouped fields sorted, value filters by computed values and
-filters on mixed kinds, and ``pivot_group_breaks`` (22) groupings a refresh removes. Each
-records every cell of sheet ``Pivot`` of the refreshed copy, among
-other rows.
+filters on mixed kinds, ``pivot_group_breaks`` (22) groupings a refresh removes,
+``pivot_group_kinds`` (46) the kinds of values a grouped column holds before and after, and
+``pivot_gone`` items gone that the table points at. Each records
+every cell of sheet ``Pivot`` of the refreshed copy, among other rows.
 
 ``build`` runs xlrecalc's own ``case_file`` or ``refresh_file`` for every case in xlrecalc's
 own environment (``uv run --locked`` in XLRECALC, an archive of xlrecalc's main), writes each
@@ -66,7 +67,7 @@ TARGET = Path(__file__).resolve().parents[1] / "tests" / "captures" / "xlrecalc"
 SUITES = (
     "pivot_calc", "pivot_discrete", "pivot_show_all", "pivot_filter", "pivot_whole_day",
     "pivot_filter_axes", "pivot_citem_dates", "pivot_group_filters",
-    "pivot_number_format", "pivot_rest", "pivot_group_breaks",
+    "pivot_number_format", "pivot_rest", "pivot_group_breaks", "pivot_group_kinds", "pivot_gone",
 )  # fmt: skip
 ADDED = "pivot_citem_build"  # tables as built, to which each case adds calculated items
 GROUPED = ("t_mid", "n_mid", "tc_cols", "t_rename")  # xlrecalc's pivot_discrete GROUPED
@@ -78,6 +79,7 @@ from capture import pivot_calc_probe, pivot_discrete_probe, pivot_filter_probe
 from capture import pivot_show_all_probe, pivot_whole_day_probe
 from capture import pivot_citem_dates_probe, pivot_filter_axes_probe, pivot_group_filters_probe
 from capture import pivot_group_breaks_probe, pivot_number_format_probe, pivot_rest_probe
+from capture import pivot_gone_probe, pivot_group_kinds_probe
 out = Path(sys.argv[1])
 for suite, cases, make in (
     ("pivot_calc", pivot_calc_probe.CASES, pivot_calc_probe.case_file),
@@ -91,6 +93,8 @@ for suite, cases, make in (
     ("pivot_number_format", pivot_number_format_probe.CASES, pivot_number_format_probe.case_file),
     ("pivot_rest", pivot_rest_probe.CASES, pivot_rest_probe.case_file),
     ("pivot_group_breaks", pivot_group_breaks_probe.CASES, pivot_group_breaks_probe.case_file),
+    ("pivot_group_kinds", pivot_group_kinds_probe.CASES, pivot_group_kinds_probe.case_file),
+    ("pivot_gone", pivot_gone_probe.CASES, pivot_gone_probe.case_file),
 ):
     (out / suite).mkdir(parents=True, exist_ok=True)
     for case in cases:
