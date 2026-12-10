@@ -24,7 +24,13 @@ from xlrecalc import structure
 
 from xlcraft import _pivot_view, _pivots, _slicer_edits, _slicers
 from xlcraft._blank import blank_workbook
-from xlcraft._errors import EditNoticeWarning, Notice, RefusedError, UnsupportedError
+from xlcraft._errors import (
+    EditNoticeWarning,
+    Notice,
+    RefusedError,
+    UnsupportedError,
+    joined,
+)
 from xlcraft._frames import frame_cells, new_sheet_name
 from xlcraft._layout import Layout, LineSizes, sheet_format
 from xlcraft._pivot_state import PivotState
@@ -293,8 +299,11 @@ class Workbook:
             self._on_notice(notice)
             return
         for k, held in enumerate(self._notices):
-            if notice.code == _lost.CODE and (held.code, held.sheet) == (notice.code, notice.sheet):
-                self._notices[k] = _lost.joined(held, notice)
+            # what several edits of pivot tables report stays one notice a code and sheet
+            if notice.code.startswith("pivot.") and (held.code, held.sheet) == (
+                notice.code, notice.sheet
+            ):  # fmt: skip
+                self._notices[k] = joined(held, notice)
                 return
         self._notices.append(notice)
 
@@ -1651,6 +1660,7 @@ class Workbook:
 
     def _pivot_state(self) -> PivotState:
         """The workbook's pivot tables, slicers and timelines as the edits so far leave them."""
+        self._rebase()  # the pending cells in, or gone, where xlio looks for a table's room
         return PivotState(self)
 
     def _refresh_pivots(
@@ -1667,21 +1677,49 @@ class Workbook:
         return self._written(plans, self._pkg.book.refresh_pivots)
 
     def _change_pivot(
-        self, plans: list[tuple[Sheet, _pivots.Refresh]], wanted: xlio.PivotTable
-    ) -> str:
-        """Write the first plan's table as ``wanted``, and the others, in one call."""
+        self, plans: list[tuple[Sheet, _pivots.Refresh]], wanted: xlio.PivotTable,
+        target: Sheet, cell: tuple[str, int, int] | None,
+    ) -> str:  # fmt: skip
+        """Write the first plan's table as ``wanted``, and the others, in one call.
+
+        ``target``: the sheet the table is on after it, ``cell`` its new place, if any.
+
+        Raises:
+            RefusedError: ``pivot.destination``: no room there.
+            UnsupportedError: ``pivot.chart``: a PivotChart names the table, or what
+                :meth:`_written` refuses.
+        """
         sheet, plan = plans[0]
         key = (sheet.name, plan.name)
-        return self._written(
-            plans, lambda given: self._pkg.book.set_pivot_table(key, wanted, given)
-        )[key]
+
+        def write(given: dict[tuple[str, str], Any]) -> dict[tuple[str, str], str]:
+            try:
+                return self._pkg.book.set_pivot_table(key, wanted, given, cell=cell)
+            except ValueError as exc:
+                if "PivotChart" in str(exc):
+                    raise UnsupportedError(
+                        "pivot.chart", f"pivot table {plan.name!r} has a PivotChart, which names "
+                        "it: nothing was changed", sheet=sheet.name,
+                    ) from exc  # fmt: skip
+                if cell is not None and str(exc).startswith("a pivot table at "):
+                    raise RefusedError(
+                        "pivot.destination", f"Excel puts no pivot table there: {exc}",
+                        sheet=target.name, cells=(address(*cell[1:]),),
+                    ) from exc  # fmt: skip
+                raise
+
+        return self._written(plans, write, (target, wanted.name))[key]
 
     def _written(
         self,
         plans: list[tuple[Sheet, _pivots.Refresh]],
         write: Callable[[dict[tuple[str, str], Any]], dict[tuple[str, str], str]],
+        first: tuple[Sheet, str] | None = None,
     ) -> dict[tuple[str, str], str]:
-        """What ``write``, a call of xlio's, makes of the plans (:meth:`_refresh_pivots`)."""
+        """What ``write``, a call of xlio's, makes of the plans (:meth:`_refresh_pivots`).
+
+        ``first``: the first plan's table after it, its sheet and name.
+        """
         given = {(sheet.name, p.name): p.refresh for sheet, p in plans}
         try:
             refs = write(given)
@@ -1704,10 +1742,12 @@ class Workbook:
                 sheet=sheet.name,
             ) from exc
         self._edited()
-        return {
-            (sheet.name, p.name): sheet._refreshed(p, refs[sheet.name, p.name])
-            for sheet, p in plans
-        }
+        out = {}
+        for k, (sheet, p) in enumerate(plans):
+            on, name = first if first is not None and k == 0 else (sheet, p.name)
+            ref = refs[sheet.name, p.name]
+            out[sheet.name, p.name] = on._refreshed(dataclasses.replace(p, name=name), ref)
+        return out
 
     def write_dataframe(
         self,

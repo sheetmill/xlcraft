@@ -13,6 +13,8 @@ from collections.abc import Mapping, Sequence
 from dataclasses import KW_ONLY, dataclass, field
 from typing import Any, Final, Literal
 
+from xlrecalc import pivot
+
 __all__ = [
     "UNCHANGED",
     "CalculatedItem",
@@ -108,7 +110,7 @@ class PivotFilter:
             dates without a time.
     """
 
-    kind: str
+    kind: pivot.FilterKind
     value1: str | float | dt.date | None = None
     value2: str | float | dt.date | None = None
     _: KW_ONLY
@@ -191,7 +193,7 @@ class PivotValue:
 
     field: str
     function: str
-    show_as: str = "no_calculation"
+    show_as: pivot.ShowAs = "no_calculation"
     base_field: str | None = None
     base_item: Item = None
     name: str | None = None

@@ -22,10 +22,11 @@ import xlio
 import xlio.edit
 import xlio.presets
 import xlrecalc
-from xlrecalc import structure
+from xlrecalc import pivot, structure
 
 from xlcraft import (
     _filter,
+    _pivot_blocked,
     _pivot_calculated,
     _pivot_change,
     _pivot_view,
@@ -3719,6 +3720,12 @@ class Sheet:
         columns fitted to the table's own cells (xlio's capture ``pivot_widths``), unless a
         value sits below the table, which turns fitting off.
 
+        Excel keeps one copy of the source data (a cache) for all the pivot tables built over the
+        same range, and a grouping belongs to that copy: in Excel, if one table groups Amount into
+        ranges, a second table built over the same data shows ranges too. Here a new table shows
+        what this call asks for, whatever other tables have: it gets a copy of its own. **This
+        differs from Excel** (capture ``pivot_share_cache``, both platforms).
+
         The grand totals' names follow Excel's UI and object model (capture
         ``pivot_grand_totals``, both platforms). The file format, and libraries that follow it,
         name the two the other way round: ``rowGrandTotals`` is the row at the bottom. The four
@@ -3955,7 +3962,9 @@ class Sheet:
 
     def _refreshed(self, plan: _pivots.Refresh, ref: str) -> str:
         """What follows a table's refresh: its columns fitted, its approximations noticed."""
-        if plan.autofit and ":" in str(ref):
+        if ref and ":" not in str(ref):  # none said where the table's cells did not change
+            self._note_blocked(plan.name, str(ref))
+        elif plan.autofit and ref:
             self._fit_pivot(plan.name)
         if plan.ungrouped:
             fields = ", ".join(plan.ungrouped)
@@ -3971,6 +3980,10 @@ class Sheet:
                     context={"table": plan.name, "fields": fields},
                 )
             )
+        if plan.gone:
+            self._note_lost(plan.name, [
+                f"{n!r} from the table, which its source no longer has" for n in plan.gone
+            ])  # fmt: skip
         if plan.unverified:
             self._workbook._notice(
                 Notice(
@@ -3983,6 +3996,35 @@ class Sheet:
                 )
             )
         return str(ref)
+
+    def _note_blocked(self, name: str, ref: str) -> None:
+        """Report a table left as one ``#SPILL!`` cell, and the filled cells in its way."""
+        data = self._workbook._rebase()
+        row, column = cell_position(ref)
+        needed = _pivot_blocked.extent(data, self._xlio().part, ref)
+        if needed is None:
+            return  # a table drawn in one cell
+        box = f"{ref}:{address(row + needed[0] - 1, column + needed[1] - 1)}"
+        with xlio.open(io.BytesIO(data)) as book:
+            held = tuple(
+                address(c.row, c.column) for c in book.sheet(self._name).cells(box)
+                if c.value is not None and (c.row, c.column) != (row, column)
+            )  # fmt: skip
+        named = ", ".join(held[:10]) + (f" and {len(held) - 10} more" if len(held) > 10 else "")
+        self._workbook._notice(
+            Notice(
+                "pivot.blocked",
+                "changed",
+                f"pivot table {name!r} needs {box}, where {named or 'another cell'} "
+                f"{'holds a value' if len(held) < 2 else 'hold values'}: "
+                f"nothing was overwritten, and the table shows #SPILL! in {ref} alone, as in "
+                "Excel, until those cells are cleared and it is refreshed",
+                sheet=self._name,
+                cells=held,
+                count=len(held),
+                context={"table": name, "range": box},
+            )
+        )
 
     def _fit_pivot(self, name: str, *, built: bool = False) -> None:
         """Fit the columns a pivot table covers to its own cells, as Excel does on a refresh.
@@ -4283,7 +4325,8 @@ class Sheet:
         (``pivot_source``): items no record holds stay as missing, new ones are added
         after, lines and values computed as Excel computes them (``xlrecalc.pivot``), the cache
         and the cells written as Excel writes a refresh. A table that would grow over a cell
-        holding a value is not drawn, as in Excel: its top-left cell shows ``#SPILL!``. Who
+        holding a value is not drawn, as in Excel: its top-left cell shows ``#SPILL!``, and a
+        notice names the cells in the way (``pivot.blocked``). Who
         refreshed it is the workbook's ``author=`` (left out without one); when, its ``now=``.
         Its own filters, its slicers' and its timelines' apply anew. Every other table on its
         cache is refreshed too, whatever its sheet, as Excel refreshes a cache.
@@ -4313,7 +4356,8 @@ class Sheet:
                 without values with fields, or elsewhere than the location Insert > PivotTable gives
                 an empty one), ``pivot.slicer`` (a slicer on a grouped
                 field), ``pivot.calculated`` (a calculated item xlrecalc does not compute, or beside
-                what Excel refuses), ``pivot.filter`` (a filter no capture settles),
+                what Excel refuses), ``pivot.filter`` (a filter no capture settles; a new item
+                of a field whose manual filter includes new items, which would be left out),
                 ``pivot.formats`` (formats of the table's own that xlio does not lay out:
                 conditional formats, format records of shapes not captured, a format setting such as
                 a gradient fill). Nothing is changed.
@@ -4344,7 +4388,6 @@ class Sheet:
             UnsupportedError: ``pivot.chart``: the table has a PivotChart. Nothing is changed.
         """
         self._guard("sheet")
-        self._workbook._rebase()
         found = self._workbook._pivot_state().table(self._name, name)
         try:
             self._xlio().remove_pivot_table(found.name)
@@ -4365,7 +4408,6 @@ class Sheet:
     ) -> str:
         """Change a pivot table by the settings ``settings`` gives of its view; its new range."""
         self._guard("sheet")
-        self._workbook._rebase()
         state = self._workbook._pivot_state()
         named = state.table(self._name, name)
         with xlio.open(io.BytesIO(state.data)) as book:
@@ -4376,11 +4418,16 @@ class Sheet:
             self._workbook.date1904, self._workbook.platform,
         )  # fmt: skip
         given = dict(settings(view))
-        source = given.pop("source", None)
+        source, cell = given.pop("source", None), given.pop("cell", None)
+        renamed = given.pop("name", named.name)
+        other = bool(given) or source is not None
+        target, place = self._pivot_place(state, named, cell, renamed)
         records = state.records(named)
+        lost: list[str] = []
         wanted = _pivot_change.changed(
             named, view, records, given, self._workbook._pkg.styles, default,
             _pivots.own_names(named, custom, self._workbook.date1904, self._workbook.platform),
+            lost,
         )  # fmt: skip
         if source is None:
             beside = state.beside([(self._name, named)])
@@ -4390,8 +4437,60 @@ class Sheet:
         for sheet, _ in plans:
             sheet._guard("sheet")
         first, plan = plans[0]
-        plans[0] = (first, dataclasses.replace(plan, beyond=plan.beyond or "pivot.change"))
-        return self._workbook._change_pivot(plans, wanted)
+        plans[0] = (first, dataclasses.replace(
+            plan, beyond=plan.beyond or "pivot.change",
+            autofit=plan.autofit and other,  # moved or renamed alone, the columns stay
+        ))  # fmt: skip
+        wanted = dataclasses.replace(wanted, name=renamed)
+        linked = [] if source is None else state.linked(self._name, named)
+        ref = self._workbook._change_pivot(plans, wanted, target, place)
+        if linked:
+            after = self._workbook._pivot_state()
+            held = after.linked(target._name, after.table(target._name, renamed))
+            lost += [f"its connection to the {n}" for n in linked if n not in held]
+        target._note_lost(renamed, lost)
+        return ref
+
+    def _pivot_place(
+        self, state: PivotState, table: xlio.PivotTable, cell: str | None, name: str
+    ) -> tuple[Sheet, tuple[str, int, int] | None]:
+        """Where a pivot table goes: its sheet, and its top left there where ``cell`` says one.
+
+        Raises:
+            KeyError: No such sheet.
+            ValueError: No name, or one another pivot table of that sheet has.
+        """
+        sheet, place = None if cell is None else split_sheet(cell), None
+        target = self if sheet is None or sheet[0] is None else self._workbook[sheet[0]]
+        target._guard("sheet")
+        if sheet is not None:
+            place = (target._name, *cell_position(sheet[1]))
+        if not isinstance(name, str) or not name:
+            raise ValueError("a pivot table without a name")
+        taken = {
+            t.name.casefold() for on, t in state.tables
+            if on == target._name and (on, t.name) != (self._name, table.name)
+        }  # fmt: skip
+        if name.casefold() in taken:
+            raise ValueError(f"the sheet {target._name!r} has a pivot table {name!r} already")
+        return target, place
+
+    def _note_lost(self, name: str, lost: Sequence[str]) -> None:
+        """Report what a pivot table's change took with it, as Excel does without a message."""
+        if not lost:
+            return
+        what = "; ".join(lost)
+        self._workbook._notice(
+            Notice(
+                "pivot.lost",
+                "changed",
+                f"pivot table {name!r}: the change also removed {what}, as Excel removes it "
+                "without a message",
+                sheet=self._name,
+                count=len(lost),
+                context={"table": name, "lost": what},
+            )
+        )
 
     def _pivot_repointed(
         self, state: PivotState, table: xlio.PivotTable, source: str
@@ -4455,13 +4554,19 @@ class Sheet:
             source: Another range with its header row, a table or a defined name (Change Data
                 Source): read at once. A table that shares its cache takes one of its own, and
                 leaves the slicers that filter others too.
-            cell: Not written yet.
+            cell: Where the table goes, its top-left cell below its report filters (``"F5"``, or
+                ``"Report!B3"`` on another sheet), as Move PivotTable moves it (xlio's capture
+                ``pivot_moved``, both platforms): its report filters and its slicers' connections go
+                with it, and the columns keep their widths.
             rows: The row fields, outermost first. Fields moved, added or taken off are not
                 written yet.
             columns: The column fields, likewise.
             values: The value fields in order: one the table has by the name it shows (``"Sum of
                 Amount"``), a new one as ``(field, function)`` or a :class:`PivotValue`. One left
-                out goes, with the sorts and filters by it.
+                out goes, with its own name and number format, and the other fields' sorts and
+                filters by it, as Excel removes them (notice ``pivot.lost``, naming them). A field
+                on the rows or the columns may be a value too, and stays there (capture
+                ``pivot_add_values``).
             pages: The report filters, likewise.
             form: The Report Layout: every field takes it but those given a form of their own.
             subtotals_at: Where the subtotals go, likewise.
@@ -4475,20 +4580,26 @@ class Sheet:
             merge_labels: Merge and center cells with labels.
             style: The PivotTable style; ``None`` for the workbook's default, ``""`` for none.
             allow_multiple_filters: "Allow multiple filters per field".
-            name: Not written yet.
+            name: The table's new name.
 
         Returns:
-            The table's range now.
+            The table's range now; one cell when filled cells are in the way of a table that grows:
+            as in Excel, nothing is overwritten, the change is made, and the table shows
+            ``#SPILL!`` alone until the cells are cleared and it is refreshed (notice
+            ``pivot.blocked``, naming them).
 
         Raises:
-            KeyError: The sheet has no pivot table of that name.
+            KeyError: The sheet has no pivot table of that name, or no sheet of ``cell``'s name.
             TypeError: ``None`` for an argument it means nothing to.
             ValueError: A setting that names a field, a value or an item the table has not, or that
                 contradicts another.
-            RefusedError: ``pivot.filter``: a filter Excel refuses. ``protection.sheet``.
-            UnsupportedError: ``pivot.change``: a field moved, grouped or ungrouped, the table moved
-                or renamed, or another change not written yet; ``pivot.source``: a cache saved
-                without its records; what :meth:`refresh_pivot` refuses. Nothing is changed.
+            RefusedError: ``pivot.filter``: a filter Excel refuses. ``pivot.destination``: a
+                ``cell`` over a value, a table, another pivot table or merged cells, or without
+                room above it for the report filters. ``protection.sheet``.
+            UnsupportedError: ``pivot.change``: a field moved, grouped or ungrouped, or another
+                change not written yet; ``pivot.chart``: a table with a PivotChart renamed or moved
+                to another sheet; ``pivot.source``: a cache saved without its records; what
+                :meth:`refresh_pivot` refuses. Nothing is changed.
         """
         given = {
             k: v for k, v in (
@@ -4506,12 +4617,6 @@ class Sheet:
         nullable = {"values_position", "empty_text", "error_text", "style"}
         if bad := [k for k, v in given.items() if v is None and k not in nullable]:
             raise TypeError(f"{bad[0]}=None: leave it out to keep it as it is")
-        for k in ("cell", "name"):
-            if k in given:
-                raise UnsupportedError(
-                    "pivot.change", f"change_pivot_table({k}=) is not written yet: nothing was "
-                    "changed", sheet=self._name,
-                )  # fmt: skip
         return self._changed_pivot(table, lambda _: given)
 
     def change_pivot_field(
@@ -4610,7 +4715,7 @@ class Sheet:
         *,
         field: str | Unchanged = UNCHANGED,
         function: str | Unchanged = UNCHANGED,
-        show_as: str | Unchanged = UNCHANGED,
+        show_as: pivot.ShowAs | Unchanged = UNCHANGED,
         base_field: str | Unchanged | None = UNCHANGED,
         base_item: Any = UNCHANGED,
         name: str | Unchanged | None = UNCHANGED,

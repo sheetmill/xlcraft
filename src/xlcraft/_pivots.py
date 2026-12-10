@@ -46,6 +46,7 @@ class Refresh:
     refresh: xlio.edit.PivotRefresh
     unverified: tuple[str, ...]
     ungrouped: tuple[str, ...] = ()  # fields whose grouping Excel removes
+    gone: tuple[str, ...] = ()  # fields of the table the source no longer has
     autofit: bool = False  # "Autofit column widths on update" (useAutoFormatting)
     formats: bool = False  # formats or conditional formats of the table's own
     # what else of the table xlio may refuse by its details, and the code that says so
@@ -790,8 +791,13 @@ def plan(
     timelines: Sequence[xlio.TimelineCache] = (),
     records: Sequence[tuple[Any, ...]] | None = None,
     quirks: xlrecalc.Quirks | None = None,
+    takes_new: Collection[str] = (),
 ) -> Refresh:
     """The refresh of ``table`` over its source's values now (header row first).
+
+    ``takes_new``: the fields with "Include new items in manual filter" on. A new item of one
+    that hides some is refused: computed here it would be left out, where Excel's setting says
+    it shows.
 
     With ``records``, its cache's, over those instead, as an edit of the table recomputes it
     (capture ``pivot_set_filters``, ``stale``); the source's values are not read then.
@@ -806,6 +812,7 @@ def plan(
     """
     names = [f.name for f in table.cache.fields]
     stored = [f.name for f in table.cache.fields if f.database_field]  # a grouping's are not
+    gone: tuple[str, ...] = ()
     header = list(source_values[0]) if source_values else []
     if records is not None:
         header = stored
@@ -819,8 +826,11 @@ def plan(
         # Excel rebuilds the cache's fields (xlio's capture pivot_source_change): each matched
         # by name whatever the case, a field no column names leaving the table, a new column a
         # field on no axis; computed over the fields so rebuilt
+        placed = _placed(table)
         table, slicers, timelines = _rebuilt(sheet, table, now_names, slicers, timelines)
         names = [f.name for f in table.cache.fields]
+        left = {n.casefold() for n in _placed(table)}
+        gone = tuple(n for n in placed if n.casefold() not in left)
         stored = now_names
     source: dict[str, list[Any]] = {n: [] for n in stored}
     ids: dict[str, set[int]] = {n: set() for n in stored}
@@ -890,6 +900,14 @@ def plan(
             raise _refuse("pivot.grouped", sheet, table.name, f"a text, a logical or an error "
                           f"among the numbers {f.name!r} groups, which Excel keeps grouped and "
                           "then saves in a file it may not open")  # fmt: skip
+    for n in takes_new:
+        if n in items and any(it.hidden for it in items[n]):
+            known = {pivot.identity(it.value) for it in items[n]}
+            new = [it for it in result.items.get(n, ()) if pivot.identity(it.value) not in known]
+            if new:
+                raise _refuse("pivot.filter", sheet, table.name, f"the new item {new[0].value!r} "
+                              f"of {n!r}, whose manual filter includes new items (Field "
+                              "Settings)")  # fmt: skip
     result = _in_place(table, names, result)
     refresh = xlio.edit.PivotRefresh(
         source={n: [_cache(v) for v in column] for n, column in source.items()},
@@ -943,8 +961,18 @@ def plan(
     if result.ungrouped or any(f.group is not None for f in table.cache.fields):
         beyond = beyond or "pivot.grouped"
     return Refresh(
-        sheet, table.name, refresh, unverified, result.ungrouped, beyond=beyond,
+        sheet, table.name, refresh, unverified, result.ungrouped, gone, beyond=beyond,
     )  # fmt: skip
+
+
+def _placed(table: xlio.PivotTable) -> list[str]:
+    """The names of the fields a table shows, its values' among them, each once."""
+    fields = table.cache.fields
+    at = [
+        *table.row_fields, *table.column_fields, *(p.field for p in table.page_fields),
+        *(d.field for d in table.data_fields),
+    ]  # fmt: skip
+    return list(dict.fromkeys(fields[k].name for k in at if 0 <= k < len(fields)))
 
 
 def _in_place(

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import dataclasses
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from typing import Literal
@@ -67,6 +68,23 @@ class Notice:
     """How many cells or things it concerns."""
     context: Mapping[str, str | int | float] = field(default_factory=dict, hash=False)
     """The values in the message, as data."""
+
+
+def joined(held: Notice, later: Notice) -> Notice:
+    """``held`` with what a later notice of its code and sheet reports added."""
+    if later.message in held.message:
+        return held
+    context = dict(held.context)
+    for key, value in later.context.items():
+        before = context.get(key, value)
+        context[key] = value if before == value else f"{before}; {value}"
+    return dataclasses.replace(
+        held,
+        message=f"{held.message}; {later.message}",
+        cells=tuple(dict.fromkeys((*held.cells, *later.cells))),
+        count=held.count + later.count,
+        context=context,
+    )
 
 
 class EditNoticeWarning(UserWarning):

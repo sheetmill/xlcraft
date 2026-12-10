@@ -28,6 +28,7 @@ with xlcraft.open("q3-sales.xlsx") as workbook:
 
 api
 keeping
+differs
 frames
 pictures
 changelog

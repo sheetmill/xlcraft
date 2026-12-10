@@ -197,15 +197,6 @@ def test_changed_as_excel_changes_it(tmp_path, platform, case):
     assert _alike(ours, case) == _alike(excel, case)
 
 
-@pytest.mark.parametrize("values", [[SUM, ("Region", "count")], [SUM, ("Year", "count")]])
-def test_a_value_over_a_field_on_an_axis_waits(values):
-    """The object model takes the field off its axis; what dragging it does is not captured."""
-    with xlcraft.open(FILES / "add.xlsx") as book:
-        with pytest.raises(xlcraft.UnsupportedError) as caught:
-            book["Pivot"].change_pivot_table("PT", values=values)
-        assert caught.value.code == "pivot.change"
-
-
 def test_what_waits_for_its_writer_is_refused():
     group = xlcraft.PivotGroup("range", step=2)
     with xlcraft.open(FILES / "add_to_two.xlsx") as book:
@@ -215,8 +206,6 @@ def test_what_waits_for_its_writer_is_refused():
             lambda: sheet.change_pivot_table("PT", columns=["Product"], rows=["Region"]),
             lambda: sheet.change_pivot_table("PT", rows=["Product", "Region"]),
             lambda: sheet.change_pivot_table("PT", rows=["Region"]),
-            lambda: sheet.change_pivot_table("PT", cell="H3"),
-            lambda: sheet.change_pivot_table("PT", name="Sales"),
             lambda: sheet.change_pivot_field("PT", "Year", group=group),
         ):
             with pytest.raises(xlcraft.UnsupportedError) as caught:

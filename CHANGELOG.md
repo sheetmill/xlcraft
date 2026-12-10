@@ -58,8 +58,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   items and filters of its fields, computed from the records its cache holds as Excel computes them
   (xlio's capture `pivot_changes`, both platforms: 102 changes, each part and cell as Excel's). What
   is left out stays (`xlcraft.UNCHANGED`); a field given by its name keeps its settings, a
-  `PivotField` gives them all. Not written yet (`pivot.change`): fields moved, added or taken off,
-  grouping, the table moved or renamed.
+  `PivotField` gives them all. `cell=` moves the table, to another sheet too, and `name=` renames it
+  (xlio's capture `pivot_moved`, both platforms). A field on the rows or the columns may be a value
+  too, as the field list's Add to Values makes it (capture `pivot_add_values`, Windows). Not written
+  yet (`pivot.change`): fields moved, added or taken off, and grouping.
+- A change of a pivot table reports what it took with it that the call did not name (notice
+  `pivot.lost`: other fields' sorts and filters by a value field removed). A change or a refresh
+  that filled cells keep from being drawn names them (`pivot.blocked`); Excel leaves such a table as
+  one `#SPILL!` cell. Notices of one code about pivot tables are joined, one a sheet.
+- A refresh that brings a new item to a field whose manual filter includes new items (Field Settings,
+  "Include new items in manual filter") is refused (`pivot.filter`) where it would leave the item out.
+- The documentation lists where xlcraft differs from Excel on purpose.
 - `Workbook.pivot_tables`: every pivot table as a `PivotTableView`, its fields, values and options in
   `add_pivot_table`'s words (so one can be edited and given back), with each field's `items` and
   what grouped fields are grouped by (`groups`). Read for every table of the captures, and made again

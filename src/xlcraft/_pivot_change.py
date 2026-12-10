@@ -312,12 +312,13 @@ def _specs(
 
 def changed(
     table: xlio.PivotTable, view: PivotTableView, records: Records, given: Mapping[str, Any],
-    styles: Any, default_style: str, shown: Mapping[str, Mapping[int, str]],
+    styles: Any, default_style: str, shown: Mapping[str, Mapping[int, str]], lost: list[str],
 ) -> xlio.PivotTable:  # fmt: skip
     """``table`` as the settings ``given``, in ``add_pivot_table``'s words, make it.
 
     ``default_style``: the workbook's default PivotTable style, which ``style=None`` is;
     ``shown``: the text each renamed item shows by its own value, by field and shared item.
+    ``lost`` takes, in words, each setting the change takes with it that ``given`` does not name.
 
     Raises:
         ValueError: A setting that names something the table has not, or contradicts another.
@@ -358,12 +359,6 @@ def changed(
             dataclasses.replace(f, compact=form == "compact", outline=form != "tabular")
             for f in fields
         ]
-    placed = {f.name for a in ("rows", "columns") for f in areas[a]}
-    for spec, was_at in zip(values.specs, values.was, strict=True):
-        if was_at is None and spec.field in placed:
-            # the object model takes it off its axis (pivot_changes, add_other and add_region);
-            # what dragging it from the field list does is not captured
-            raise _waits(table, f"a value over {spec.field!r}, a field on the rows or columns,")
     place = values.place
     across = {
         **{f.name: [x.name for x in areas["columns"]] for f in areas["rows"]},
@@ -377,9 +372,10 @@ def changed(
         if n in pages:
             continue
         by = fields[k].sort_by
-        lost = f.sort == was.sort and by is not None and by.data_field not in place
-        if lost:  # the value that ordered it left, its order with it
+        if f.sort == was.sort and by is not None and by.data_field not in place:
+            # the value that ordered it left, its order with it
             fields[k] = dataclasses.replace(fields[k], sort_by=None, sort_type="manual")
+            lost.append(f"the sort of {n!r} by {view.values[by.data_field].name!r}")
         elif f.sort != was.sort or by is not None:
             order, scope = _sort(f, names, fields, values, view, across[n])
             fields[k] = dataclasses.replace(fields[k], sort_by=scope, sort_type=order)
@@ -398,6 +394,13 @@ def changed(
         ),
     )  # fmt: skip
     said = _value_names(values)
+    replaced = {n for n, f in specs.items() if tuple(f.filters) != tuple(old[n].filters)}
+    if "field_filters" in given:
+        replaced.add(given["field_filters"][0])
+    for found in table.filters:
+        n = names[found.field]
+        if found.data_field is not None and found.data_field not in place and n not in replaced:
+            lost.append(f"the filter of {n!r} by {view.values[found.data_field].name!r}")
     for n, f in specs.items():
         if tuple(f.filters) != tuple(old[n].filters):
             wanted = _with_filters(wanted, records, n, list(f.filters), said)

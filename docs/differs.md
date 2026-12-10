@@ -1,0 +1,31 @@
+# Where xlcraft differs from Excel on purpose
+
+xlcraft makes an edit as Excel makes it, unless something below says otherwise. Excel has a person in
+front of it, who sees the result, answers a question or presses Undo; a script has none of these. So
+xlcraft refuses, or says what happened, where Excel asks or stays silent, and a call's result does
+not depend on what is selected or on another object it never named. What it cannot keep as Excel
+keeps it is another list, under "Known deviations" in {doc}`keeping`.
+
+## A new pivot table shows what the call asks for
+
+Excel keeps one copy of the source data (a cache) for all the pivot tables built over the same range,
+and a grouping belongs to that copy. So in Excel, if one table groups Amount into ranges, a second
+table built over the same data shows ranges too. {meth}`xlcraft.Sheet.add_pivot_table` gives every
+table a copy of its own, so a new table shows what its call asks for, whatever other tables have.
+**This differs from Excel**, whose Insert > PivotTable shares the copy without a word (capture
+`pivot_share_cache`, both platforms). A slicer can connect only tables that share a copy.
+
+## A pivot table's change says what it took with it
+
+Removing a value field in Excel also removes the other fields' sorts and filters by it, without a
+message. xlcraft does the same, and reports a notice (`pivot.lost`) listing everything the
+change removed that the call did not name. Where filled cells are in the way of a table that grows,
+xlcraft does as Excel does: it overwrites nothing and leaves the table as one `#SPILL!` cell; the notice
+`pivot.blocked` names the cells to clear before {meth}`xlcraft.Sheet.refresh_pivot`.
+
+## Refused where Excel would drop or ask
+
+- A second label, date or value filter on a pivot field is refused; Excel's menus put it in the first
+  one's place.
+- A pivot table over filled cells is refused where Excel asks a person whether to replace them.
+- Merging cells that hold several values is refused unless the call says `discard=True`; Excel asks.

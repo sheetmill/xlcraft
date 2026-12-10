@@ -1,0 +1,187 @@
+"""What a pivot table's change reports: what it took with it, the cells in its way; and the new
+items it does not leave out silently."""
+
+from __future__ import annotations
+
+import re
+import zipfile
+
+import pytest
+from capture.pivot_add_values import BUILT, CASES, table
+
+import xlcraft
+from xlcraft import PivotField, PivotFilter, PivotSort, UnsupportedError
+
+ROWS = [
+    ["Region", "Product", "Amount"],
+    ["East", "A", 1], ["West", "B", 2], ["East", "C", 3], ["North", "A", 4],
+]  # fmt: skip
+SUM = "Sum of Amount"
+
+
+def _book(rows, values=(("Amount", "sum"), ("Amount", "max"))):
+    book = xlcraft.new(platform="windows")
+    book["Sheet1"].set_values("A1", ROWS)
+    sheet = book.create_sheet("P")
+    sheet.add_pivot_table("Sheet1!A1:C5", "A3", rows=rows, values=list(values), name="PT")
+    return book, sheet
+
+
+def _dressed():
+    top = PivotFilter("value_top_items", 2, by=SUM)
+    return _book([
+        PivotField("Region", filters=[top]), PivotField("Product", sort=PivotSort(SUM)),
+    ])  # fmt: skip
+
+
+def test_a_value_removed_names_the_sorts_and_filters_that_go_with_it():
+    book, sheet = _dressed()
+    with book:
+        last = book.pivot_tables[0].values[1].name
+        sheet.change_pivot_table("PT", values=[last])
+        (notice,) = book.notices
+        assert (notice.code, notice.outcome, notice.sheet) == ("pivot.lost", "changed", "P")
+        assert notice.count == 2
+        assert notice.context["lost"] == (
+            "the sort of 'Product' by 'Sum of Amount'; the filter of 'Region' by 'Sum of Amount'"
+        )
+        found = book.pivot_tables[0]
+        assert found.rows[0].filters == ()
+        assert found.rows[1].sort is None
+
+
+def test_what_the_caller_names_is_not_reported():
+    book, sheet = _dressed()
+    with book:
+        last = book.pivot_tables[0].values[1].name
+        sheet.change_pivot_table("PT", rows=[PivotField("Region"), "Product"])
+        assert book.notices == ()
+        sheet.change_pivot_table("PT", rows=["Region", PivotField("Product")], values=[last])
+        assert book.notices == ()
+
+
+def test_a_second_change_adds_its_losses_to_the_first():
+    book, sheet = _book(
+        [PivotField("Region", sort=PivotSort(SUM)), PivotField("Product")],
+        [("Amount", "sum"), ("Amount", "max"), ("Amount", "min")],
+    )
+    with book:
+        names = [v.name for v in book.pivot_tables[0].values]
+        sheet.change_pivot_field("PT", "Product", sort=PivotSort(names[1]))
+        sheet.change_pivot_table("PT", values=names[1:])
+        sheet.change_pivot_table("PT", values=names[2:])
+        (notice,) = book.notices
+        assert notice.count == 2
+        assert "'Region' by 'Sum of Amount'" in notice.message
+        assert f"'Product' by {names[1]!r}" in notice.message
+
+
+def test_on_notice_is_called_for_each_change():
+    seen = []
+    book, sheet = _dressed()
+    book._on_notice = seen.append
+    with book:
+        sheet.change_pivot_table("PT", values=[book.pivot_tables[0].values[1].name])
+        assert [n.code for n in seen] == ["pivot.lost"]
+
+
+@pytest.mark.parametrize("again", ["refresh", "change"])
+def test_filled_cells_collapse_the_table_until_they_are_cleared(again):
+    book, sheet = _book(["Region"], [("Amount", "sum")])
+    with book:
+        sheet.set("D5", "in the way")
+        wanted = [SUM, ("Amount", "max"), ("Product", "count")]
+        assert sheet.change_pivot_table("PT", values=wanted) == "A3"
+        assert str(sheet.value("A3")) == "#SPILL!"
+        assert sheet.value("D5") == "in the way"
+        (notice,) = book.notices
+        assert (notice.code, notice.cells, notice.count) == ("pivot.blocked", ("D5",), 1)
+        assert notice.context == {"table": "PT", "range": "A3:D7"}
+        assert sheet.refresh_pivot("PT") == "A3"
+        assert len(book.notices) == 1
+        sheet.clear("D5")
+        if again == "refresh":
+            assert sheet.refresh_pivot("PT") == "A3:D7"
+        else:
+            assert sheet.change_pivot_table("PT", values=wanted[:1]) == "A3:B7"
+
+
+def _takes_new(path, on):
+    """The workbook with "Include new items in manual filter" on for Region."""
+    with zipfile.ZipFile(path) as old:
+        held = {n: old.read(n) for n in old.namelist()}
+    part = next(n for n in held if n.startswith("xl/pivotTables/pivotTable"))
+    if on:
+        held[part] = re.sub(
+            rb"<pivotField ", b'<pivotField includeNewItemsInFilter="1" ', held[part], count=1
+        )
+    with zipfile.ZipFile(path, "w") as new:
+        for name, data in held.items():
+            new.writestr(name, data)
+
+
+@pytest.mark.parametrize(
+    ("on", "hidden", "item"),
+    [(True, ["West"], "South"), (True, ["West"], "East"), (True, [], "South"),
+     (False, ["West"], "South")],
+)  # fmt: skip
+def test_new_items_a_manual_filter_includes_are_refused(tmp_path, on, hidden, item):
+    book, _ = _book([PivotField("Region", hidden_items=hidden)], [("Amount", "sum")])
+    path = tmp_path / "in.xlsx"
+    with book:
+        book.save(path)
+    _takes_new(path, on)
+    with xlcraft.open(path) as book:
+        book["Sheet1"].set("A2", item)
+        if on and hidden and item == "South":
+            with pytest.raises(UnsupportedError, match="'South'") as caught:
+                book["P"].refresh_pivot("PT")
+            assert caught.value.code == "pivot.filter"
+            assert book["P"].value("A4") == "East"
+        else:
+            book["P"].refresh_pivot("PT")
+
+
+# xlrecalc leaves empty the grand total of a count of texts beside a sum, with column fields
+EMPTY_TOTAL = {"row_field": "12.0", "column_field": "11.0"}
+FUNCTIONS = {"Region": "count", "Item": "count", "Num": "sum"}
+
+
+@pytest.mark.parametrize("case", list(CASES))
+def test_a_field_on_an_axis_is_added_to_the_values(tmp_path, case):
+    """As the field list's Add to Values adds it (capture ``pivot_add_values``, Windows)."""
+    recorded = (BUILT.parents[1] / "pivot_add_values.tsv").read_text(encoding="utf-8")
+    lines = [x.split("\t", 1)[1] for x in recorded.splitlines() if x.startswith(f"{case}\t")]
+    with xlcraft.open(BUILT) as book:
+        sheet = book["Pivot"]
+        name = book.pivot_tables[0].name
+        added = [(f, FUNCTIONS[f]) for f in CASES[case]]
+        sheet.change_pivot_table(name, values=[SUM, *added])
+        assert book.notices == ()
+        book.save(tmp_path / "out.xlsx")
+    ours = table(tmp_path / "out.xlsx")
+    if case in EMPTY_TOTAL:
+        assert ours[-1].endswith("\t4095.0\t")
+        ours[-1] += EMPTY_TOTAL[case]
+    assert ours == lines[1:]
+
+
+def test_a_field_the_source_lost_is_named():
+    book, sheet = _book([PivotField("Region"), PivotField("Product")], [("Amount", "sum")])
+    with book:
+        book["Sheet1"].set("B1", "Article")
+        sheet.refresh_pivot("PT")
+        (notice,) = book.notices
+        assert (notice.code, notice.count) == ("pivot.lost", 1)
+        assert notice.context["lost"] == "'Product' from the table, which its source no longer has"
+
+
+def test_a_table_given_another_source_says_which_slicer_it_leaves():
+    book, sheet = _book(["Region"], [("Amount", "sum")])
+    with book:
+        book["Sheet1"].set_values("A11", ROWS)
+        sheet.add_slicer("PT", "Region", "H3", name="Pick")
+        sheet.change_pivot_table("PT", source="Sheet1!A11:C15", grand_totals_for_columns=False)
+        linked = [s for s in book.slicers if s.tables]
+        lost = [n.context["lost"] for n in book.notices]
+        assert lost == ([] if linked else ["its connection to the slicer 'Pick'"])
