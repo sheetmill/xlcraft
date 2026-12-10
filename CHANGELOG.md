@@ -54,6 +54,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `PivotField(group=PivotGroup(...))`: items grouped as Group Selection groups them (capture
   `pivot_group_build`, both platforms): dates by one period or several, or by a number of days;
   numbers in steps; items by hand (`by="discrete"`, `groups={"Name": [...]}`).
+- `PivotField(collapsed_items=, item_captions=, item_order=)`: items collapsed, renamed and in an
+  order by hand; `PivotSort(at={"Year": 2024})`, a sort by the values at one item of the other axis;
+  `PivotValue(base_item=)` takes any item of the base field, or `"(previous)"` and `"(next)"` as
+  Excel's list shows them (xlio's captures `pivot_changes` and `pivot_options`, both platforms).
+  Every setting that names an item the field has not is a `ValueError`.
 - The grand totals' flags are named as Excel's UI and object model name them (capture
   `pivot_grand_totals`): `grand_totals_for_rows` is the Grand Total column at the right,
   `grand_totals_for_columns` the row at the bottom. The file format names them the other way round.
@@ -111,7 +116,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   field with a number format.
 - A refresh that finds other kinds of values than a grouping was made over (a blank or a text arriving
   among grouped dates, or the last blank leaving; a date grouped by hand gone) removes the grouping, as Excel does without a message (xlio's capture `pivot_group_changes`, both
-  platforms), and reports it: the notice `pivot.ungrouped` names the fields, with the new outcome
+  platforms, and xlrecalc's `pivot_group_kinds`), and reports it: the notice `pivot.ungrouped` names the fields, with the new outcome
   `changed`.
 - Fields grouped by ranges or periods sort either way, and value filters compare calculated fields and
   values shown as another, in a build and a refresh (xlrecalc's capture `pivot_rest`, both

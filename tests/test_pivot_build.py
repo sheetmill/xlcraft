@@ -73,7 +73,7 @@ OPTIONS: dict[str, dict[str, Any]] = {
     "fn_varp": _value(function="varp"),
     "fn_caption": _value(function="average", name="Avg"),
     "show_total": _value(show_as="percent_of_grand_total"),
-    "show_previous": _value(show_as="difference_from", base_field=_R, base_item="previous"),
+    "show_previous": _value(show_as="difference_from", base_field=_R, base_item="(previous)"),
     "data_format": _value(number_format="0.00"),
     "source_format": {},
 }  # fmt: skip

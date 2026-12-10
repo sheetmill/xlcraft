@@ -32,10 +32,14 @@ class PivotSort:
     Args:
         by: The value field's name as the table shows it (``"Sum of Amount"``).
         descending: Largest first.
+        at: The other axis's items whose values order them, one for each of its fields from the
+            outermost (``{"Year": 2024}``): the dialog's "Values in selected column" (or row).
+            ``None``: the grand total's.
     """
 
     by: str
     descending: bool = False
+    at: Mapping[str, Item] | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -149,7 +153,8 @@ class PivotValue:
         show_as: Show Values As, in xlrecalc's words (``"no_calculation"``,
             ``"percent_of_grand_total"``, ``"difference_from"``, ...).
         base_field: The base field, for the forms that take one.
-        base_item: The base item: one of its values, or ``"previous"`` or ``"next"``.
+        base_item: The base item: one of the base field's items, or ``"(previous)"`` or
+            ``"(next)"``, as Excel's list shows them.
         name: The value field's name; ``None`` for Excel's (``"Sum of Amount"``).
         number_format: Its values' number format, a code or a built-in id; ``None`` for what
             Excel gives it (capture ``pivot_show_as_formats``): ``0.00%`` for a form that shows a
@@ -189,6 +194,14 @@ class PivotField:
         page_items: A report filter's item shown, or several; ``None`` shows all.
         filters: Its label, value and date filters (:class:`PivotFilter`), on a row or column
             field.
+        collapsed_items: An item or several whose details are hidden (Expand/Collapse): one line
+            with the item's totals. An innermost field has no details, so there it shows nothing
+            until a field comes inside it.
+        item_captions: Items shown by other names, each by its value (``{"East": "Eastern"}``),
+            as typing over one renames it. Filters, sorts and the other settings find the item by
+            either name.
+        item_order: Items in an order by hand, as dragging them sets it: these first, the others
+            after them as they are. Not beside ``sort``, which orders them all.
     """
 
     name: str
@@ -205,3 +218,6 @@ class PivotField:
     number_format: str | int | None = None
     page_items: Item | Sequence[Item] | None = field(default=None)
     filters: Sequence[PivotFilter] = ()
+    collapsed_items: Item | Sequence[Item] = ()
+    item_captions: Mapping[Item, str] = field(default_factory=dict)
+    item_order: Sequence[Item] = ()

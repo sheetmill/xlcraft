@@ -43,7 +43,7 @@ from xlcraft._layout import (
 from xlcraft._measure import FALLBACK, NO_METRICS, Estimates
 from xlcraft._page import HeaderFooter, Margins, header_footer_code
 from xlcraft._pictures import fitted, natural_size, print_mark, read_image
-from xlcraft._pivot_spec import CalculatedItem, PivotField, PivotFilter, PivotValue, several
+from xlcraft._pivot_spec import CalculatedItem, PivotField, PivotFilter, PivotValue
 from xlcraft._read import ResolvedFormat, resolved
 from xlcraft._refs import (
     MAX_COLUMN,
@@ -3700,7 +3700,8 @@ class Sheet:
             ValueError: A source that is neither a range with its sheet nor such a name, or is
                 without records, a field its header
                 lacks, a function or a form xlrecalc does not name, a report filter's items on
-                another field, or a name this sheet's pivot tables hold.
+                another field, a setting of an item the field has not, an order by hand beside a
+                sort, or a name this sheet's pivot tables hold.
             RefusedError: ``pivot.destination``: the table would cover a value, a table,
                 another pivot table or merged cells (capture ``pivot_destination``: Excel
                 refuses over a pivot table and builds none over the others; where a person
@@ -3729,6 +3730,9 @@ class Sheet:
         for spec in specs["pages"]:
             if spec.filters:
                 raise ValueError(f"filters on {spec.name!r}, a report filter")
+        for spec in (f for given in specs.values() for f in given):
+            if spec.item_order and spec.sort is not None:
+                raise ValueError(f"{spec.name!r} given both a sort and an order by hand")
         source_sheet, ref = split_sheet(source)
         self._workbook._rebase()  # pending cells, names and merges in, where xlio looks for them
         engine, data = self._workbook._engine_snapshot()
@@ -3789,16 +3793,14 @@ class Sheet:
             table, codes,
             rows=[f.name for f in specs["rows"]], columns=[f.name for f in specs["columns"]],
             pages=[f.name for f in specs["pages"]],
-            values=[_pivots.value_spec(v) for v in wanted],
+            values=wanted,
             fields={
                 f.name: _pivots.field_spec(
                     f, form, subtotals_at, wanted, self._workbook.platform
                 )
                 for f in placed
             },
-            hidden={f.name: several(f.hidden_items) for f in placed if several(f.hidden_items)},
-            chosen={f.name: several(f.page_items) for f in specs["pages"]
-                    if f.page_items is not None},
+            placed=placed,
             grand_totals_for_rows=grand_totals_for_rows,
             grand_totals_for_columns=grand_totals_for_columns,
             place={"values_axis": values_axis, "values_position": values_position},
@@ -3820,7 +3822,8 @@ class Sheet:
                 rows=[f.name for f in specs["rows"]], columns=[f.name for f in specs["columns"]],
                 pages=[f.name for f in specs["pages"]],
                 values=[_pivots.data_field(v, names, refresh, styles) for v in wanted],
-                fields={f.name: _pivots.xlio_field(f, form, subtotals_at, wanted, styles)
+                fields={f.name: _pivots.xlio_field(f, form, subtotals_at, wanted, styles,
+                                                   names, refresh)
                         for f in placed},
                 form=form, values_axis=values_axis, values_position=values_position,
                 row_grand_totals=grand_totals_for_columns,  # xlio's names are the file's
@@ -4221,7 +4224,9 @@ class Sheet:
                 tabular fields mixed), ``pivot.page_fields`` (report
                 filters alone), ``pivot.function`` (a value shown relative to a
                 column field with subtotals beside two values, which xlrecalc does not compute),
-                ``pivot.grouped`` (a change of a grouped column's values no capture settles),
+                ``pivot.grouped`` (a text, a logical or an error among numbers grouped over
+                blanks, which Excel saves in a file it may not open; a change of a grouped
+                column's kinds of values not written yet),
                 ``pivot.shape`` (Σ Values twice; a table
                 without values with fields, or elsewhere than the location Insert > PivotTable gives
                 an empty one), ``pivot.slicer`` (a slicer on a grouped

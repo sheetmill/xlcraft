@@ -52,7 +52,7 @@ def _value(case: str) -> PivotValue:
         if "base_field" in s:
             given["base_field"] = s["base_field"]
         if "base_item" in s:
-            given["base_item"] = s["base_item"].strip("()")
+            given["base_item"] = s["base_item"]
         if "number_format" in s:
             given["number_format"] = s["number_format"]
     return PivotValue(field, "sum", **given)

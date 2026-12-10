@@ -170,7 +170,11 @@ def test_a_value_shown_against_a_field_of_groups(tmp_path):
     path = tmp_path / "base.xlsx"
     base(path)
     value = PivotValue(
-        "Amount", "sum", show_as="difference_from", base_field="Years (Date)", base_item="previous"
+        "Amount",
+        "sum",
+        show_as="difference_from",
+        base_field="Years (Date)",
+        base_item="(previous)",
     )
     with xlcraft.open(path, platform="windows") as book:
         book["Pivot"].add_pivot_table(

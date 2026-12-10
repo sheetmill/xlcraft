@@ -55,6 +55,11 @@ def test_refreshed_as_excel_refreshes_it(tmp_path, case, platform):
         xlcraft.open(tmp_path / "in.xlsx", platform=platform, author="user") as book,
     ):
         warnings.simplefilter("ignore", xlcraft.EditNoticeWarning)
+        if case == "blank_numbers_text":  # Excel then saves a file it may not open
+            with pytest.raises(xlcraft.UnsupportedError) as caught:
+                book["Pivot"].refresh_pivot("PT")
+            assert caught.value.code == "pivot.grouped"
+            return
         before = _fields(driven_records((tmp_path / "in.xlsx").read_bytes()))[0]
         book["Pivot"].refresh_pivot("PT")
         notices = [n for n in book.notices if n.code == "pivot.ungrouped"]

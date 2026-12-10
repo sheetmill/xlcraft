@@ -2,7 +2,7 @@
 filters, refreshed through xlcraft against Excel's refreshes (xlrecalc's captures ``pivot_calc``,
 ``pivot_discrete``, ``pivot_show_all``, ``pivot_filter``, ``pivot_whole_day``,
 ``pivot_filter_axes``, ``pivot_citem_dates``, ``pivot_group_filters``, ``pivot_number_format``,
-``pivot_rest`` and ``pivot_group_breaks``, both platforms).
+``pivot_rest``, ``pivot_group_breaks``, ``pivot_group_kinds`` and ``pivot_gone``, both platforms).
 
 Each case's workbook (``tests/captures/xlrecalc/files/<suite>/``: a table Excel built with
 calculated fields written into it, or a copy Excel grouped by hand, changed in file form with the
@@ -43,7 +43,16 @@ REFUSED = {
     **dict.fromkeys(("p_label", "p_top", "p_gt", "p_date", "p_today"), "pivot.filter"),
     "dde_mai": "pivot.filter",  # a month named in German, which xlrecalc does not read
     "w_num_label": "pivot.filter",  # a label filter on ranges, of which Excel makes none
-}
+    # a text, a logical or an error among numbers grouped over blanks: Excel saves a file it may
+    # not open (pivot_group_kinds, the Mac's second refresh)
+    **dict.fromkeys(("numbers_e", "numbers_l", "numbers_t", "numbers_te", "numbers_tt",
+                     "numbers_xe", "numbers_xl", "numbers_xt", "numbers_xte"),
+                    "pivot.grouped"),
+    # changes of a grouped column's kinds of values xlio does not write yet
+    **dict.fromkeys(("days_e", "days_xe", "months_e", "months_l", "months_n", "months_t",
+                     "months_xe", "months_xl", "months_xn", "numbers_d", "numbers_xd"),
+                    "pivot.grouped"),
+}  # fmt: skip
 # the Mac's order of symbols in a label comparison is not known
 MAC_REFUSED = {
     "t_lt_paren",
