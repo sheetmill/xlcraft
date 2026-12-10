@@ -113,6 +113,8 @@ class Workbook:
         self.refit_columns = refit_columns
         self.fill_table_columns = fill_table_columns
         self._units: Layout | None = None
+        self._reads_source = isinstance(source, str | os.PathLike)
+        """Whether the package reads its parts from the file opened, by its path."""
         self._closing = closing
         self._author = author
         self._package = package
@@ -318,6 +320,7 @@ class Workbook:
         """Edit the package ``data`` from now on (xlio reads the sheets' list on opening)."""
         if self._closing is None:
             self._closing = contextlib.ExitStack()
+        self._reads_source = False
         self._package = self._closing.enter_context(
             xlio.edit.open(
                 io.BytesIO(data), limits=_io_limits(self._limits), platform=self._platform
@@ -1178,6 +1181,12 @@ class Workbook:
         elif any(sheet.entered for sheet in self._sheets.values()):
             self._write_entered()
         self._set_core_properties()
+        if self._reads_source and target.exists() and os.path.samefile(target, self._source):  # type: ignore[arg-type]
+            # the file is replaced, and xlio would read the parts of later saves from the new one
+            buffer = io.BytesIO()
+            package.save_to(buffer)
+            self._reopen(buffer.getvalue())
+            package = self._pkg
         package.save(target, full_calc_on_load=True if recalculate == "off" else None)
         notices = self.notices
         if notices and self._on_notice is None and any(n.outcome != "kept" for n in notices):

@@ -28,6 +28,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   clearing the formats of formatted lines.
 
 ### Fixed
+- Saving a second time over the file a workbook was opened from works: after the first save it failed
+  with `BadZipFile`, in 0.1.0, whenever the edits had changed the file's layout. Nothing was written
+  wrong: the file kept what the first save wrote.
 - Workbooks whose fonts xlformat does not measure can be edited. A column or row fitted beside an edit
   no longer stops it, or the save, with a `LookupError`: it is measured in the face Excel draws in the
   font's place, or estimated. So are wrapped text above 24 points on Windows, text turned by
