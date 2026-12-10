@@ -311,23 +311,28 @@ out = Path(sys.argv[1])
 for suite in sys.argv[2:]:
     module = importlib.import_module(f"capture.{suite}")
     (out / suite).mkdir()
-    for case in getattr(module, "NAMES", None) or module.CASES:
+    names = None if suite == "pivot_slicer_edits" else getattr(module, "NAMES", None)
+    for case in names or module.CASES:
         before = getattr(module, "before", None)
         data = before(case) if before else (module.FILES / f"{case}.before.xlsx").read_bytes()
         (out / suite / f"{case}.xlsx").write_bytes(data)
-        ref = module.ref(case) if hasattr(module, "ref") else module.REF
+        ref = module.ref(case) if hasattr(module, "ref") else getattr(module, "REF", "")
         (out / suite / f"{case}.ref").write_text((ref or "") + "\\n")
 """
 
 
 FORMS = ("pivot_header_labels", "pivot_three_fields")
+# slicers and timelines added, removed and connected, and beside other filters (Windows alone:
+# Excel for Mac's AppleScript reaches no slicer)
+SLICED = ("pivot_slicer_edits", "pivot_slicer_filters")
 
 
 def driven(xlio: Path, suites: tuple[str, ...] = DRIVEN) -> list[Path]:
     """Import :data:`DRIVEN`: tables slicers and timelines filter, and calculated items.
 
     With ``suites``, others whose refresh reads a changed source (:data:`FORMS`: tables Excel
-    built with outline, tabular and compact fields mixed, and with three fields on an axis).
+    built with outline, tabular and compact fields mixed, and with three fields on an axis;
+    :data:`SLICED`).
 
     Each case's workbook as its refresh opens it, with the range of ``Next`` copied over
     ``Data`` before (``.ref``, empty where none is); the recordings and jobs byte for byte.
@@ -345,6 +350,8 @@ def driven(xlio: Path, suites: tuple[str, ...] = DRIVEN) -> list[Path]:
                 made += [target / built.name, Path(shutil.copyfile(ref, target / ref.name))]
             for name in (f"{suite}.tsv", f"windows/{suite}.tsv", f"windows/{suite}.job.json"):
                 source = xlio / "tests" / "captures" / name
+                if suite in SLICED and not source.exists():
+                    continue
                 made.append(Path(shutil.copyfile(source, TARGET / name)))
     return made
 
@@ -486,6 +493,27 @@ def driven_records(data: bytes) -> list[str]:
     return out
 
 
+def slicer_records(data: bytes) -> list[str]:
+    """What xlio's capture ``pivot_slicer_edits`` records: :func:`driven_records`, the drawings, the
+    workbook's names and the workbook's and sheets' extensions, and the lists of the parts."""
+    out = driven_records(data)
+    with zipfile.ZipFile(io.BytesIO(anonymous(data))) as z:
+        for name in sorted(z.namelist()):
+            text = z.read(name).decode() if name.endswith((".xml", ".rels")) else ""
+            if re.fullmatch(r"xl/drawings/drawing\d+\.xml", name):
+                out.append(f"part\t{name}\t{_one_line(text)}")
+            elif name == "xl/workbook.xml" or re.fullmatch(r"xl/worksheets/\w+\.xml", name):
+                found = re.search(r"<extLst>.*</extLst>", text, re.S)
+                if name == "xl/workbook.xml":
+                    names = re.search(r"<definedNames>.*?</definedNames>", text, re.S)
+                    out.append(f"names\t{name}\t{_one_line(names[0]) if names else ''}")
+                if found is not None or name == "xl/workbook.xml":
+                    out.append(f"extensions\t{name}\t{_one_line(found[0]) if found else ''}")
+            elif name == "[Content_Types].xml" or name.endswith(".rels"):
+                out.append(f"package\t{name}\t{_one_line(text)}")
+    return out
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument(
@@ -503,6 +531,7 @@ def main() -> None:
             "source-change",
             "driven",
             "forms",
+            "sliced",
         ],
     )
     parser.add_argument("xlio", help="an xlio checkout (tabular: an archive of its main)")
@@ -520,6 +549,7 @@ def main() -> None:
         "source-change": lambda xlio: options(xlio, "pivot_source_change"),
         "driven": driven,
         "forms": lambda xlio: options(xlio, "pivot_outline") + driven(xlio, FORMS),
+        "sliced": lambda xlio: driven(xlio, SLICED),
     }[args.action]
     for path in run(Path(args.xlio)):
         print(path)
