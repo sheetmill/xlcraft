@@ -71,6 +71,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   one `#SPILL!` cell. Notices of one code about pivot tables are joined, one a sheet.
 - A refresh that brings a new item to a field whose manual filter includes new items (Field Settings,
   "Include new items in manual filter") is refused (`pivot.filter`) where it would leave the item out.
+- `Workbook.save` reports the pivot tables whose source was changed and that were not refreshed since
+  (notice `pivot.stale`, outcome `stale`, named in the save's warning): the file holds their old
+  values, and Excel does not refresh them on opening it. Those Excel does refresh, "Refresh data when
+  opening the file" on, are `pivot.left_to_excel`.
 - The documentation lists where xlcraft differs from Excel on purpose.
 - `Workbook.pivot_tables`: every pivot table as a `PivotTableView`, its fields, values and options in
   `add_pivot_table`'s words (so one can be edited and given back), with each field's `items` and

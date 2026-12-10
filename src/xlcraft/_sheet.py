@@ -29,6 +29,7 @@ from xlcraft import (
     _pivot_blocked,
     _pivot_calculated,
     _pivot_change,
+    _pivot_stale,
     _pivot_view,
     _pivots,
     dv,
@@ -3843,6 +3844,8 @@ class Sheet:
         table, codes = held._pivot_source(ref, engine, data)
         if len(table) < 2:
             raise ValueError(f"the source has no records under its header: {source!r}")
+        box = (held._name, ref)
+        read = _pivot_stale.sources(self._workbook, data, [box])[box]
         header = _pivots.field_names(table[0])
         specs, groups = _pivots.grouped_fields(specs, header)
         added = [n for n in groups if n not in header]  # fields grouping adds to the cache
@@ -3938,6 +3941,7 @@ class Sheet:
                     sheet=self._name,
                 ) from e  # fmt: skip
             raise
+        self._workbook._sources_read[self, made.casefold()] = read
         self._workbook._edited()
         self._fit_new_pivot(made)
         return made

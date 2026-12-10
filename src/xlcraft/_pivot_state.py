@@ -159,6 +159,7 @@ class PivotState:
             values: list[list[Any]] = []
             codes: dict[tuple[int, int], tuple[str, int]] = {}
             now = workbook._now
+            read: tuple[str, str] | None = None
             if records is None:
                 found = source or self._sources.get(table.cache.part)
                 if found is None:
@@ -166,7 +167,7 @@ class PivotState:
                         "pivot.source", f"pivot table {table.name!r} has a source that is no range "
                         "of the workbook: nothing was changed", sheet=name,
                     )  # fmt: skip
-                source_sheet, ref = found
+                source_sheet, ref = read = found
                 values, codes = workbook[source_sheet]._pivot_source(ref, self.engine, self.data)
             elif now is None:
                 now = dt.datetime.now()  # one day for the computation and the file
@@ -181,5 +182,7 @@ class PivotState:
             head = _HEAD.search(part)
             autofit = head is not None and _AUTOFIT.search(head[0]) is not None
             formats = _FORMATS.search(part) is not None
-            out.append((sheet, dataclasses.replace(made, autofit=autofit, formats=formats)))
+            out.append(
+                (sheet, dataclasses.replace(made, autofit=autofit, formats=formats, read=read))
+            )
         return out

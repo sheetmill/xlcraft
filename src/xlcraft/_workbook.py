@@ -22,7 +22,7 @@ import xlio.edit
 import xlrecalc
 from xlrecalc import structure
 
-from xlcraft import _pivot_view, _pivots, _slicer_edits, _slicers
+from xlcraft import _pivot_stale, _pivot_view, _pivots, _slicer_edits, _slicers
 from xlcraft._blank import blank_workbook
 from xlcraft._errors import (
     EditNoticeWarning,
@@ -206,6 +206,11 @@ class Workbook:
         self._protection_state: list[xlio.WorkbookProtection | None] | None = None
         self._snapshot: tuple[xlrecalc.Workbook, bytes] | None = None
         self._tables: list[tuple[str, bytes]] | None = None
+        self._opened: bytes | None = None
+        """The file as opened, where it holds pivot tables (:mod:`xlcraft._pivot_stale`)."""
+        self._untouched = True
+        self._sources_read: dict[tuple[Sheet, str], _pivot_stale.Read] = {}
+        """What a pivot table read of its source in this session, by its sheet and name."""
 
     # Internals the sheets use ----------------------------------------------------------------
 
@@ -227,6 +232,10 @@ class Workbook:
     def _edited(self) -> None:
         """Note that an edit was made: the next read takes a new snapshot."""
         self._snapshot = None
+        if self._untouched:
+            self._untouched = False
+            if self._source is not None and _pivot_stale.has_pivots(self._pkg):
+                self._opened = _bytes_of(self._source)
 
     def _engine_snapshot(self) -> tuple[xlrecalc.Workbook, bytes]:
         """The formula engine over the edited workbook, and the edited package's bytes.
@@ -1721,6 +1730,8 @@ class Workbook:
         ``first``: the first plan's table after it, its sheet and name.
         """
         given = {(sheet.name, p.name): p.refresh for sheet, p in plans}
+        boxes = [p.read for _, p in plans if p.read is not None]
+        read = _pivot_stale.sources(self, self._engine_snapshot()[1], boxes) if boxes else {}
         try:
             refs = write(given)
         except ValueError as exc:
@@ -1746,6 +1757,10 @@ class Workbook:
         for k, (sheet, p) in enumerate(plans):
             on, name = first if first is not None and k == 0 else (sheet, p.name)
             ref = refs[sheet.name, p.name]
+            before = self._sources_read.pop((sheet, p.name.casefold()), None)
+            seen = before if p.read is None else read[p.read]
+            if seen is not None:
+                self._sources_read[on, name.casefold()] = seen
             out[sheet.name, p.name] = on._refreshed(dataclasses.replace(p, name=name), ref)
         return out
 
@@ -1854,10 +1869,13 @@ class Workbook:
             return dt.datetime.now(dt.UTC)
         return self._now.astimezone(dt.UTC)
 
-    def _engine(self, recalculate: Recalculate) -> tuple[xlrecalc.Workbook, io.BytesIO]:
+    def _engine(
+        self, recalculate: Recalculate, **still: Any
+    ) -> tuple[xlrecalc.Workbook, io.BytesIO]:
         """The formula engine over the edited package, and the package it read.
 
-        The engine is told which cells the edits changed.
+        The engine is told which cells the edits changed. ``still``: the clock standing still
+        (``_pivot_stale.still``).
         """
         buffer = io.BytesIO()
         self._write_to(buffer)
@@ -1868,7 +1886,7 @@ class Workbook:
             quirks=self._quirks,
             recalc_on_load="full" if recalculate == "full" else "excel",
             platform=self._platform,
-            now=self._now,
+            **{"now": self._now, **still},
         )
         changed = [
             f"{_quoted(sheet.name)}!{address(row, column)}"
@@ -1902,6 +1920,14 @@ class Workbook:
                 computed here keeps its value and is marked for Excel to recompute when it
                 opens the file, with a ``values.left_to_excel`` notice.
 
+        A pivot table whose source was changed here and that was not refreshed since is reported,
+        one notice a sheet: the file holds its old values. ``pivot.stale`` (outcome ``stale``):
+        nor does Excel refresh it on opening the file (capture ``pivot_auto_refresh``, both
+        platforms), so call :meth:`refresh_pivots` before the save; ``pivot.left_to_excel``: its
+        "Refresh data when opening the file" is on, so Excel does, and only another program reads
+        the old values. A source counts as changed where an edit made here reaches it, through
+        formulas too, and not where only ``NOW``, ``TODAY`` or ``RAND`` gave another value.
+
         Columns fitted in another face than their font's own are reported, one notice a sheet and
         code: ``font.fallback`` for a font measured in the face Excel draws where it is not
         installed (where it is, Excel's widths differ), ``font.no_metrics`` for one xlformat does
@@ -1931,8 +1957,11 @@ class Workbook:
                 updates = engine.cached_updates()
                 report = engine.recalculate()
             self._write_updates(updates, report, edited)
+            self._note_stale(engine, edited.getvalue())
         elif any(sheet.entered for sheet in self._sheets.values()):
             self._write_entered()
+        if recalculate == "off" and self._has_stale_pivots():
+            self._note_stale(*self._engine_snapshot())
         self._set_core_properties()
         if self._reads_source and target.exists() and os.path.samefile(target, self._source):  # type: ignore[arg-type]
             # the file is replaced, and xlio would read the parts of later saves from the new one
@@ -1945,11 +1974,54 @@ class Workbook:
         notices = self.notices
         if notices and self._on_notice is None and any(n.outcome != "kept" for n in notices):
             warnings.warn(
-                f"{len(notices)} notice(s) about the save: see SaveReport.notices",
+                " ".join(
+                    [
+                        f"{len(notices)} notice(s) about the save: see SaveReport.notices.",
+                        *(f"{n.message}." for n in notices if n.outcome == "stale"),
+                    ]
+                ),
                 EditNoticeWarning,
                 stacklevel=2,
             )
         return SaveReport(target, notices, report)
+
+    def _has_stale_pivots(self) -> bool:
+        """Whether a pivot table may be older than its source: there is one, and an edit."""
+        return not self._untouched and _pivot_stale.has_pivots(self._pkg)
+
+    def _note_stale(self, engine: xlrecalc.Workbook, data: bytes) -> None:
+        """Report the pivot tables whose source the caller changed and that were not refreshed.
+
+        As the file is saved now: what an earlier save reported is forgotten.
+        """
+        codes = ("pivot.stale", "pivot.left_to_excel")
+        self._notices = [n for n in self._notices if n.code not in codes]
+        if not self._has_stale_pivots():
+            return
+        found: dict[tuple[str, bool], list[_pivot_stale.Stale]] = {}
+        for s in _pivot_stale.stale(self, engine, data):
+            found.setdefault((s.sheet, s.table.cache.refresh_on_load), []).append(s)
+        for (sheet, on_opening), tables in found.items():
+            named = ", ".join(f"{s.table.name!r} (of {s.source})" for s in tables)
+            one = len(tables) == 1
+            old = (
+                f"pivot table {named} shows the values from before its source changed" if one
+                else f"pivot tables {named} show the values from before their source changed"
+            )  # fmt: skip
+            them = "it" if one else "them"
+            self._notice(Notice(
+                "pivot.left_to_excel" if on_opening else "pivot.stale",
+                "left_to_excel" if on_opening else "stale",
+                f"{old}: Excel refreshes {them} on opening the file, "
+                "and any other program reads the old values; refresh_pivots() before the save "
+                f"brings {them} up to date" if on_opening else
+                f"{old}, and Excel does not refresh {them} on "
+                "opening the file: call refresh_pivots() before the save",
+                sheet=sheet,
+                cells=tuple(s.table.location.ref for s in tables),
+                count=len(tables),
+                context={"tables": ", ".join(s.table.name for s in tables)},
+            ))  # fmt: skip
 
     def _write_entered(self) -> None:
         """Write entered formulas as Excel stores them, uncomputed (``recalculate="off"``).
@@ -2088,6 +2160,18 @@ class Workbook:
         tb: TracebackType | None,
     ) -> None:
         self.close()
+
+
+def _bytes_of(source: str | os.PathLike[str] | BinaryIO) -> bytes:
+    """The file a workbook was opened from, whole; a file object is left where it was."""
+    if isinstance(source, str | os.PathLike):
+        return Path(source).read_bytes()
+    at = source.tell()
+    source.seek(0)
+    try:
+        return source.read()
+    finally:
+        source.seek(at)
 
 
 _SHEET_NAME_CHARACTERS = set("\\/?*[]:")

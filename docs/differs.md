@@ -24,6 +24,15 @@ forgotten when the field moves. Excel says nothing. xlcraft does the same, and r
 xlcraft does as Excel does: it overwrites nothing and leaves the table as one `#SPILL!` cell; the notice
 `pivot.blocked` names the cells to clear before {meth}`xlcraft.Sheet.refresh_pivot`.
 
+## A pivot table is refreshed when you ask
+
+Excel for Windows refreshes a pivot table with Auto Refresh on as soon as a person types into its
+source (capture `pivot_auto_refresh`). Here neither {meth}`xlcraft.Sheet.set` nor
+{meth}`xlcraft.Sheet.enter` nor {meth}`xlcraft.Workbook.save` refreshes one: a refresh can move and
+reshape a table, so the call for it is yours, {meth}`xlcraft.Workbook.refresh_pivots`. Excel does not
+refresh the table when it opens the file either, so a save names every table left older than a source
+changed here (notice `pivot.stale`).
+
 ## Refused where Excel would drop or ask
 
 - A second label, date or value filter on a pivot field is refused; Excel's menus put it in the first

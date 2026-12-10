@@ -48,6 +48,7 @@ class Refresh:
     ungrouped: tuple[str, ...] = ()  # fields whose grouping Excel removes
     gone: tuple[str, ...] = ()  # fields of the table the source no longer has
     autofit: bool = False  # "Autofit column widths on update" (useAutoFormatting)
+    read: tuple[str, str] | None = None  # the source it read: a sheet and its range
     formats: bool = False  # formats or conditional formats of the table's own
     # what else of the table xlio may refuse by its details, and the code that says so
     beyond: str | None = None

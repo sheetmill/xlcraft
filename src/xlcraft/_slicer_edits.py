@@ -182,8 +182,9 @@ def connect(workbook: Workbook, kind: Kind, name: str, sheet: str, table: str, o
     if on:
         if found.cache.pivot_cache_id != cache.pivot_cache_id:
             raise RefusedError(
-                "pivot.slicer", f"pivot table {found.name!r} has another cache than the {kind} "
-                f"{view.name!r}, whose Report Connections do not list it", sheet=here,
+                "pivot.slicer", f"pivot table {found.name!r} and those the {kind} {view.name!r} "
+                f"filters do not share a copy of the source data, and a {kind} connects only "
+                "tables that share one, as in Excel", sheet=here,
             )  # fmt: skip
         if any(c.source_name == cache.source_name and connects(c, here, found)
                for c in (state.slicers if kind == "slicer" else state.timelines)):  # fmt: skip
