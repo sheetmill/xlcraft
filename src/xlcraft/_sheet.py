@@ -3655,7 +3655,8 @@ class Sheet:
             source: The range with its header row, sheet-qualified (``"Data!A1:D9"``), or the name
                 of a table or of a defined name of one range (``"Sales"``), which the pivot table
                 then follows as it grows (xlio's capture ``pivot_source``, both platforms; a
-                table's totals row is left out). The header texts are the fields' names.
+                table's totals row is left out). The header texts are the fields' names, a repeated
+                one numbered as Excel numbers it (``Units``, ``Units2``).
             cell: The table's top-left cell on this sheet (``"A3"``), below its report filters.
             rows: The row fields, outermost first: a name, or a :class:`PivotField` with its
                 settings.
@@ -3698,7 +3699,7 @@ class Sheet:
         Raises:
             KeyError: No sheet of the source's name.
             ValueError: A source that is neither a range with its sheet nor such a name, or is
-                without records, a field its header
+                without records or with a column without a header, a field its header
                 lacks, a function or a form xlrecalc does not name, a report filter's items on
                 another field, a setting of an item the field has not, an order by hand beside a
                 sort, or a name this sheet's pivot tables hold.
@@ -3752,7 +3753,7 @@ class Sheet:
         table, codes = held._pivot_source(ref, engine, data)
         if len(table) < 2:
             raise ValueError(f"the source has no records under its header: {source!r}")
-        header = [str(h) for h in table[0]]
+        header = _pivots.field_names(table[0])
         specs, groups = _pivots.grouped_fields(specs, header)
         added = [n for n in groups if n not in header]  # fields grouping adds to the cache
         known = {*header, *added, *(calculated_fields or {})}
@@ -4217,9 +4218,9 @@ class Sheet:
         Raises:
             KeyError: The sheet has no pivot table of that name (case aside).
             UnsupportedError: The table is outside the refresh xlcraft makes: ``pivot.source`` (not
-                a range of the workbook, a table or a name of one range; or headers changed beside
-                grouped or calculated fields, sorts by value, a value shown as another
-                value, a field leaving beside the values field or a value field beside others),
+                a range of the workbook, a table or a name of one range; or a header renamed or
+                deleted whose field is a report filter, is on the axis of the values field, is one
+                of two value fields, or is the base of some values shown as another),
                 ``pivot.layout`` (compact and
                 tabular fields mixed), ``pivot.page_fields`` (report
                 filters alone), ``pivot.function`` (a value shown relative to a

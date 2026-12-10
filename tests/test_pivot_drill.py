@@ -48,10 +48,6 @@ def _plain(lines: list[str]) -> list[str]:
     return out
 
 
-# cases whose source renames a header of a grouped table before the refresh (refused until
-# xlcraft rebuilds a grouped cache's fields): their widths shaped the rule
-RENAMED = {"o_num_short", "o_num_long", "c_num_long"}
-REFUSED = RENAMED
 DAY = dt.datetime(2026, 12, 9, 12)  # the day f_week's counts from (the recordings' headers)
 
 
@@ -62,11 +58,6 @@ def _drilled(tmp_path: Path, case: str, platform: str) -> list[str]:
         before = [s.name for s in read]
     _, _, cells, refresh = CASES[case]
     with xlcraft.open(path, platform=platform, author="user", on_notice="ignore", now=DAY) as book:
-        if case in REFUSED:
-            with pytest.raises(xlcraft.UnsupportedError) as refused:
-                book["Pivot"].refresh_pivot("PT")
-            assert refused.value.code == "pivot.source"
-            return []
         if refresh:
             book["Pivot"].refresh_pivot("PT")
         for cell in cells:
@@ -88,9 +79,6 @@ def _split(lines: list[str]) -> tuple[list[str], list[str]]:
 @pytest.mark.parametrize("platform", ["windows", "mac"])
 @pytest.mark.parametrize("case", list(CASES))
 def test_show_details_as_excel_s(tmp_path, case, platform):
-    if case in REFUSED:
-        assert _drilled(tmp_path, case, platform) == []
-        return
     assert (
         _split(_drilled(tmp_path, case, platform))[0] == _split(_recorded_plain(platform, case))[0]
     )
@@ -99,8 +87,6 @@ def test_show_details_as_excel_s(tmp_path, case, platform):
 @pytest.mark.parametrize("platform", ["windows", "mac"])
 @pytest.mark.parametrize("case", list(CASES))
 def test_show_details_widths_as_excel_s(tmp_path, case, platform):
-    if case in REFUSED:
-        return
     assert (
         _split(_drilled(tmp_path, case, platform))[1] == _split(_recorded_plain(platform, case))[1]
     )

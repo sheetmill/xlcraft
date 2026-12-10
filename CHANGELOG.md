@@ -9,11 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - `refresh_pivot` and `refresh_pivots` refresh a table whose source renamed a header or gained a
-  column, the cache's fields rebuilt as Excel rebuilds them (xlio's capture
-  `pivot_source_change`, both platforms, 13 cases: matched by name whatever the case, a field
-  gone leaving the table, a new column a field on no axis, a repeated header numbered).
-- `refresh_pivot` and `refresh_pivots` refuse a table a slicer or timeline drives
-  (`pivot.slicer`), as xlio's writer does.
+  column, the cache's fields rebuilt as Excel rebuilds them (xlio's captures
+  `pivot_source_change` and `pivot_source_driven`, both platforms, 69 cases): matched by name
+  whatever the case, a new column a field on no axis, a repeated header numbered, and a field
+  gone leaving the table with its groups, filters, slicer or timeline, sorts and calculated items.
 - `add_pivot_table` takes every setting Excel's build gives (xlio's capture
   `pivot_build_options`, 33 builds, each part and cell as Excel's): fields as a name or a
   `PivotField` (caption, subtotals, their place, sort by its items or a `PivotSort` by a value
@@ -54,6 +53,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `PivotField(group=PivotGroup(...))`: items grouped as Group Selection groups them (capture
   `pivot_group_build`, both platforms): dates by one period or several, or by a number of days;
   numbers in steps; items by hand (`by="discrete"`, `groups={"Name": [...]}`).
+- `Workbook.pivot_tables`: every pivot table as a `PivotTableView`, its fields, values and options in
+  `add_pivot_table`'s words (so one can be edited and given back), with each field's `items` and
+  what grouped fields are grouped by (`groups`). Read for every table of the captures, and made again
+  from what is read.
 - `PivotField(collapsed_items=, item_captions=, item_order=)`: items collapsed, renamed and in an
   order by hand; `PivotSort(at={"Year": 2024})`, a sort by the values at one item of the other axis;
   `PivotValue(base_item=)` takes any item of the base field, or `"(previous)"` and `"(next)"` as
@@ -149,8 +152,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `refresh_pivot` and `refresh_pivots` refresh tables with calculated fields (each cache
   field's formula evaluated by `xlrecalc.pivot` over each cell's sums) and with items grouped by
   hand, renamed items included (xlrecalc's captures `pivot_calc` and `pivot_discrete`, both
-  platforms: every cell of the table as Excel's refresh gives it). Still refused: a source with a
-  column added or a header renamed (`pivot.source`).
+  platforms: every cell of the table as Excel's refresh gives it).
 - `refresh_pivot` and `refresh_pivots` refresh tables with Σ Values anywhere among the row or
   column fields, beside report filters too, and formats on tables with two column fields (xlio's
   captures `pivot_values_rows` and `pivot_col_formats`, both platforms, every case).
@@ -396,6 +398,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   decimals that leave one not zero from 10,000; a minus and an exponent by their own widths; a number
   under a format such as `General" kg"` only when its shortest exponent form does not fit; an error a
   formula gives too.
+- `add_pivot_table` takes a source with a header repeated, numbered as Excel numbers it.
+- The labels of a date field's subtotals on the columns are written as Excel for Mac writes them there
+  (`11/20/23 Total`), where the field has no number format.
 - Show Details chooses its columns' widths by xlformat's `show_details_widths`, the values counted
   (its item 126): a long number fits the whole table, as in Excel. A blank or a text in a column of
   dates takes no date format, and the column's own format counts neither (capture

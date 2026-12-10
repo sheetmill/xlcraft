@@ -29,6 +29,7 @@ from xlcraft._pivot_spec import (
     PivotSort,
     PivotValue,
 )
+from xlcraft._pivot_view import PivotTableView
 from xlcraft._read import (
     IndexedColor,
     ResolvedAlignment,
@@ -65,6 +66,7 @@ __all__ = [
     "PivotFilter",
     "PivotGroup",
     "PivotSort",
+    "PivotTableView",
     "PivotValue",
     "Protection",
     "Quirks",

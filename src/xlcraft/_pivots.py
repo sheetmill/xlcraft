@@ -96,6 +96,9 @@ def check(sheet: str, table: xlio.PivotTable, cache: bytes = b"") -> None:
         # an empty table only at the location Insert > PivotTable gives (capture pivot_shapes)
         raise _refuse("pivot.shape", sheet, name, "no values, outside the dialog's empty table")
     for d in table.data_fields:
+        made = table.cache.fields[d.field]
+        if not made.database_field and made.formula is None:
+            raise _refuse("pivot.function", sheet, name, f"a value over the groups {made.name!r}")
         # Excel's eleven functions, as xlio writes them (captures pivot_functions,
         # pivot_options), shown as they are or as another value (capture pivot_options)
         if d.function not in pivot.FILE_DATA_FUNCTIONS or d.show_data_as not in pivot.FILE_SHOW_AS:
@@ -406,6 +409,15 @@ def check_formulas(fields: Sequence[str], formulas: Mapping[str, str], *, platfo
             )  # fmt: skip
 
 
+def field_names(header: Sequence[Any]) -> list[str]:
+    """The fields Excel makes of a source's header: a text repeated is numbered (``Units2``).
+
+    Raises:
+        ValueError: A column without a header, of which Excel makes no pivot table.
+    """
+    return list(xlio.cache_field_names(["" if h is None else str(h) for h in header]))
+
+
 def _build_items(
     source: Mapping[str, Sequence[Any]], placed: Sequence[str], settings: Mapping[str, Any],
     groups: Mapping[str, Group], date1904: bool, platform: object,
@@ -464,14 +476,16 @@ def build(
     table just built.
     """
     groups = dict(groups or {})
-    names = [str(h) for h in source_values[0]]
+    names = field_names(source_values[0])
     source: dict[str, list[Any]] = {n: [] for n in names}
     ids: dict[str, set[int]] = {n: set() for n in names}
+    texts: dict[str, str | None] = {}  # each column's number format, where it has one alone
     for r, row in enumerate(source_values[1:], start=1):
         for c, n in enumerate(names):
             code, fmt_id = codes.get((r, c), ("General", 0))
             source[n].append(_value(row[c], code, date1904))
             ids[n].add(_builtin_id(code, fmt_id, platform))
+            texts[n] = None if code == "General" else code
     by_hand = {n: g for n, g in groups.items() if g.by == "discrete"}
     settings = dict(fields or {})
     for n, g in groups.items():
@@ -570,11 +584,18 @@ def build(
         refreshed_by=author or None,
         number_formats={n: (next(iter(s)) if len(s) == 1 else 0) for n, s in ids.items()},
         refreshed=now,
+        item_texts={
+            n: _texts(
+                settings[n].number_format or (texts[n] if len(ids.get(n, ())) == 1 else None),
+                result.items[n], date1904, platform,
+            )
+            for n in (*rows, *columns) if n in result.items
+        },
         calculated_items=[
             xlio.CalculatedItem(names.index(c.field), c.name, c.formula)
             for c in result.calculated_items
         ],
-    )
+    )  # fmt: skip
 
 
 _FUNCTION_FILE: dict[str, Any] = {ours: file for file, ours in pivot.FILE_DATA_FUNCTIONS.items()}
@@ -584,6 +605,12 @@ _WORDS = {"sum": "Sum", "count": "Count", "average": "Average", "max": "Max", "m
           "product": "Product", "count_numbers": "Count", "stdev": "StdDev", "stdevp": "StdDevp",
           "var": "Var", "varp": "Varp"}  # fmt: skip
 _PREVIOUS_NEXT = {"(previous)": 1048828, "(next)": 1048829}
+# the forms that name a base field
+_BASED = {
+    "percent_of", "difference_from", "percent_difference_from", "running_total_in",
+    "percent_of_parent_total", "percent_running_total_in", "rank_smallest_to_largest",
+    "rank_largest_to_smallest",
+}  # fmt: skip
 # a value shown as a percentage takes 0.00% where none is given, over its source column's own,
 # in each of the nine forms that give one (capture pivot_show_as_formats)
 _PERCENT = 10
@@ -793,10 +820,8 @@ def plan(
         # Excel rebuilds the cache's fields (xlio's capture pivot_source_change): each matched
         # by name whatever the case, a field no column names leaving the table, a new column a
         # field on no axis; computed over the fields so rebuilt
-        if slicers or timelines:
-            raise _refuse("pivot.source", sheet, table.name, "slicers or timelines over a source "
-                          "whose headers changed")  # fmt: skip
-        table, names = _rebuilt(sheet, table, stored, now_names)
+        table, slicers, timelines = _rebuilt(sheet, table, now_names, slicers, timelines)
+        names = [f.name for f in table.cache.fields]
         stored = now_names
     source: dict[str, list[Any]] = {n: [] for n in stored}
     ids: dict[str, set[int]] = {n: set() for n in stored}
@@ -898,9 +923,8 @@ def plan(
         refreshed=now,
         item_texts={
             names[i]: _texts(
-                table.fields[i],
+                _code(table.fields[i].number_format, custom_formats or {}, platform),
                 result.items.get(names[i], ()),
-                custom_formats or {},
                 date1904,
                 platform,
             )
@@ -1098,50 +1122,100 @@ def _chosen(
     return out
 
 
+# forms relative to a base field whose loss is not captured (the x14 extension's)
+_LOST_BASE = {"percentOfParent", "percentOfRunningTotal", "rankAscending", "rankDescending"}
+
+
 def _rebuilt(
-    sheet: str, table: xlio.PivotTable, stored: Sequence[str], now: Sequence[str]
-) -> tuple[xlio.PivotTable, list[str]]:
+    sheet: str, table: xlio.PivotTable, now: Sequence[str],
+    slicers: Sequence[xlio.SlicerCache], timelines: Sequence[xlio.TimelineCache],
+) -> tuple[xlio.PivotTable, list[xlio.SlicerCache], list[xlio.TimelineCache]]:  # fmt: skip
     """``table`` as Excel's refresh rebuilds it over a source whose fields are ``now``.
 
-    Its fields' names now (a field gone keeps its old one), and the fields gone off its axes and
-    values. Refused (``pivot.source``) where xlio does not rebuild it.
+    Its fields keep their places, each by its name now. A field no column names leaves the axes
+    and the values, with the fields grouping it added, its filters, its slicer or timeline and its
+    calculated items; a value shown relative to it is shown as it is, and a sort or a filter by a
+    value that leaves goes (xlio's captures ``pivot_source_change`` and ``pivot_source_driven``).
+
+    Raises:
+        UnsupportedError: ``pivot.source``: a rebuild xlio does not write (none captured).
     """
-    name = table.name
+
+    def refuse(what: str) -> UnsupportedError:
+        return _refuse("pivot.source", sheet, table.name, f"{what} a source whose headers changed")
+
     by_name = {n.casefold(): n for n in now}
-    names = [
-        by_name.get(f.name.casefold(), f.name) if f.database_field else f.name
-        for f in table.cache.fields
-    ]
+    fields = table.cache.fields
     gone = {
-        k for k, f in enumerate(table.cache.fields)
-        if f.database_field and f.name.casefold() not in by_name
-    }  # fmt: skip
-    if any(f.group is not None or f.formula is not None for f in table.cache.fields):
-        raise _refuse("pivot.source", sheet, name, "grouped or calculated fields over a source "
-                      "whose headers changed")  # fmt: skip
-    if table.filters:
-        raise _refuse("pivot.source", sheet, name, "field filters over a source whose headers "
-                      "changed")  # fmt: skip
-    if _sorts(table, names) or table.calculated_items:
-        raise _refuse("pivot.source", sheet, name, "sorts by value or calculated items over a "
-                      "source whose headers changed")  # fmt: skip
+        k for k, f in enumerate(fields) if f.database_field and f.name.casefold() not in by_name
+    }
+    while more := {
+        k for k, f in enumerate(fields)
+        if k not in gone and f.group is not None and f.group.base in gone
+    }:  # fmt: skip
+        gone |= more
     for along in (table.row_fields, table.column_fields):
         if -2 in along and any(k in gone for k in along):
-            raise _refuse("pivot.source", sheet, name, "a field leaving an axis beside the "
-                          "values field")  # fmt: skip
-    if any(d.field in gone for d in table.data_fields) and len(table.data_fields) > 1:
-        raise _refuse("pivot.source", sheet, name, "a data field leaving beside others")
-    if any(d.show_data_as != "normal" for d in table.data_fields):
-        raise _refuse("pivot.source", sheet, name, "a value shown as another value over a "
-                      "source whose headers changed")  # fmt: skip
+            raise refuse("a field leaving an axis beside the values field, over")
+    if any(p.field in gone for p in table.page_fields):
+        raise refuse("a report filter leaving, over")
+    kept = [n for n, d in enumerate(table.data_fields) if d.field not in gone]
+    if len(kept) == 1 < len(table.data_fields):
+        raise refuse("one value field left of several, over")
+    if any(d.base_field in gone and d.show_data_as in _LOST_BASE for d in table.data_fields):
+        raise refuse("a value shown relative to a field lost by")
+    place = {n: j for j, n in enumerate(kept)}
+
+    def sorted_by(f: xlio.PivotField) -> xlio.PivotField:
+        by = f.sort_by
+        if by is None:
+            return f
+        if by.data_field not in place or any(k in gone for k, _ in by.line):
+            return dataclasses.replace(f, sort_by=None, sort_type="manual")
+        return dataclasses.replace(
+            f, sort_by=dataclasses.replace(by, data_field=place[by.data_field])
+        )
+
+    def data(d: xlio.DataField) -> xlio.DataField:
+        if d.base_field in gone and pivot.FILE_SHOW_AS.get(d.show_data_as) in _BASED:
+            return dataclasses.replace(d, show_data_as="normal", base_field=0, base_item=0)
+        return d
+
+    def axis(along: Sequence[int]) -> tuple[int, ...]:
+        return tuple(k for k in along if k not in gone and (k != -2 or kept))
+
+    lost = [re.compile(rf"(?<![\w.]){re.escape(fields[k].name)}'?\[", re.I) for k in gone]
+    items = tuple(
+        c for c in table.calculated_items
+        if c.field not in gone and not any(name.search(c.formula) for name in lost)
+    )  # fmt: skip
+    cache = dataclasses.replace(table.cache, fields=tuple(
+        dataclasses.replace(
+            f, name=by_name.get(f.name.casefold(), f.name) if f.database_field else f.name,
+            group=None if k in gone else f.group,
+        )
+        for k, f in enumerate(fields)
+    ))  # fmt: skip
     view = dataclasses.replace(
-        table,
-        row_fields=tuple(k for k in table.row_fields if k not in gone),
-        column_fields=tuple(k for k in table.column_fields if k not in gone),
-        page_fields=tuple(p for p in table.page_fields if p.field not in gone),
-        data_fields=tuple(d for d in table.data_fields if d.field not in gone),
-    )
-    return view, names
+        table, cache=cache, fields=tuple(map(sorted_by, table.fields)),
+        row_fields=axis(table.row_fields), column_fields=axis(table.column_fields),
+        data_fields=tuple(data(table.data_fields[n]) for n in kept), calculated_items=items,
+        filters=tuple(
+            f if f.data_field is None else dataclasses.replace(f, data_field=place[f.data_field])
+            for f in table.filters
+            if f.field not in gone and (f.data_field is None or f.data_field in place)
+        ),
+    )  # fmt: skip
+    check(sheet, view)  # what is left of it
+    left = set(by_name) | {f.name.casefold() for f in fields if not f.database_field}
+
+    def held(caches: Sequence[Any]) -> list[Any]:
+        return [
+            dataclasses.replace(c, source_name=by_name.get(c.source_name.casefold(), c.source_name))
+            for c in caches if c.source_name.casefold() in left
+        ]  # fmt: skip
+
+    return view, held(slicers), held(timelines)
 
 
 def _compute(
@@ -1590,31 +1664,22 @@ def _sorts(table: xlio.PivotTable, names: Sequence[str]) -> dict[str, tuple[int,
 
 
 def _texts(
-    pf: xlio.PivotField, items: Sequence[Any], custom: Mapping[int, str], date1904: bool,
-    platform: object,
-) -> list[str]:  # fmt: skip
-    """A row field's items as the pivot shows them, through xlformat.
+    number_format: str | None, items: Sequence[Any], date1904: bool, platform: object
+) -> list[str]:
+    """A field's items as the pivot shows them, through xlformat.
 
-    Its number format, or ``m/d/yyyy`` for a date in a field without one (xlio's
-    ``PivotRefresh.item_texts``; capture ``pivot_tabular_formats``).
+    In its number format's code, or the short date's for a date in a field without one
+    (``m/d/yyyy``, on the Mac ``m/d/yy``; xlio's ``PivotRefresh.item_texts`` and its captures
+    ``pivot_tabular_formats`` and ``pivot_label_formats``).
     """
+    short = xlformat.builtin_format(14, platform=platform) or "General"  # type: ignore[arg-type]
     out = []
     for it in items:
         value = it.value
         if isinstance(value, str | xlrecalc.ErrorValue):
             out.append(value if isinstance(value, str) else value.text)
             continue
-        if pf.number_format is None:
-            code = "m/d/yyyy" if isinstance(value, dt.datetime) else "General"
-        else:
-            code = (
-                custom.get(pf.number_format)
-                or xlformat.builtin_format(
-                    pf.number_format,
-                    platform=platform,  # type: ignore[arg-type]
-                )
-                or "General"
-            )
+        code = number_format or ("General" if not isinstance(value, dt.datetime) else short)
         out.append(xlformat.format_value(
             value, code, date1904=date1904, platform=platform  # type: ignore[arg-type]
         ))  # fmt: skip

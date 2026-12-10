@@ -128,7 +128,14 @@ class PivotState:
         for name, table in tables:
             sheet = workbook[name]
             part = sheet._read_part(self.data, table.part)
-            _pivots.check(name, table, sheet._read_part(self.data, table.cache.part))
+            cache = sheet._read_part(self.data, table.cache.part)
+            if b"<pivotTableDefinition" not in part or b"<pivotCacheDefinition" not in cache:
+                # another program's names with a prefix, which xlio refuses only at the save
+                raise UnsupportedError(
+                    "pivot.source", f"pivot table {table.name!r} is written in another program's "
+                    "spelling, which xlcraft does not rewrite: nothing was changed", sheet=name,
+                )  # fmt: skip
+            _pivots.check(name, table, cache)
             values: list[list[Any]] = []
             codes: dict[tuple[int, int], tuple[str, int]] = {}
             now = workbook._now

@@ -22,12 +22,13 @@ import xlio.edit
 import xlrecalc
 from xlrecalc import structure
 
-from xlcraft import _pivots, _slicer_edits, _slicers
+from xlcraft import _pivot_view, _pivots, _slicer_edits, _slicers
 from xlcraft._blank import blank_workbook
 from xlcraft._errors import EditNoticeWarning, Notice, RefusedError, UnsupportedError
 from xlcraft._frames import frame_cells, new_sheet_name
 from xlcraft._layout import Layout, LineSizes, sheet_format
 from xlcraft._pivot_state import PivotState
+from xlcraft._pivot_view import PivotTableView
 from xlcraft._refs import MAX_COLUMN, MAX_ROW, PlatformName, address, area, cell_position
 from xlcraft._sheet import Sheet, _frozen
 from xlcraft._slicers import SlicerView, TimelineView
@@ -1389,6 +1390,17 @@ class Workbook:
         """The workbook's timelines, sheet by sheet, read-only (:class:`TimelineView`)."""
         return _slicers.timelines(self._engine_snapshot()[1])
 
+    @property
+    def pivot_tables(self) -> tuple[PivotTableView, ...]:
+        """The workbook's pivot tables, sheet by sheet, read-only (:class:`PivotTableView`).
+
+        Each as the edits so far leave it, its fields and options in
+        :meth:`Sheet.add_pivot_table`'s words.
+        """
+        return _pivot_view.views(
+            self._engine_snapshot()[1], date1904=self.date1904, platform=self.platform
+        )
+
     def refresh_pivots(self) -> dict[tuple[str, str], str]:
         """Refresh every pivot table, as Data > Refresh All refreshes them.
 
@@ -1563,6 +1575,13 @@ class Workbook:
         try:
             refs = write(given)
         except ValueError as exc:
+            if "filters no pivot table" in str(exc):
+                # its choice, on a cache whose other tables are refreshed: not captured
+                raise UnsupportedError(
+                    "pivot.slicer", "a slicer or timeline that filters, connected to no pivot "
+                    f"table, beside the tables of its cache ({exc}): nothing was changed",
+                    sheet=plans[0][0].name,
+                ) from exc  # fmt: skip
             beyond = [(sheet, p) for sheet, p in plans if p.beyond is not None]
             formatted = [(sheet, p) for sheet, p in plans if p.formats]
             if not (beyond or formatted):

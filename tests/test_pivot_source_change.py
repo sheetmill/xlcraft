@@ -12,7 +12,9 @@ compared with Excel's recordings, read as ``test_pivot_options`` reads them.
 
 from __future__ import annotations
 
+import re
 import shutil
+import zipfile
 from pathlib import Path
 from typing import Any
 
@@ -97,3 +99,40 @@ def test_a_line_inserted_in_the_source_grows_it_at_once(tmp_path):
     with xlio.open(out) as read:
         fields = read["Pivot"].pivot_tables[0].cache.fields
         assert "Color" in [f.name for f in fields]
+
+
+def _rewritten(source: Path, target: Path, part: str, old: bytes, new: bytes) -> Path:
+    with zipfile.ZipFile(source) as z, zipfile.ZipFile(target, "w") as made:
+        for info in z.infolist():
+            body = z.read(info)
+            if info.filename.startswith(part):
+                assert old in body
+                body = body.replace(old, new)
+            made.writestr(info, body)
+    return target
+
+
+def test_refusals_have_a_code(tmp_path):
+    """A value that counts the groups made by hand; a cache spelled as another program writes it."""
+    grouped = CAPTURES / "files" / "pivot_group" / "discrete.grouped.xlsx"
+    table = "xl/pivotTables/pivotTable"
+    with xlio.open(grouped) as book:
+        (held,) = [t for s in book for t in s.pivot_tables]
+        (added,) = [k for k, f in enumerate(held.cache.fields) if not f.database_field]
+        value = held.data_fields[0].field
+    over = _rewritten(grouped, tmp_path / "over.xlsx", table, b'fld="%d"' % value,
+                      b'fld="%d"' % added)  # fmt: skip
+    foreign = tmp_path / "foreign.xlsx"
+    with zipfile.ZipFile(grouped) as z, zipfile.ZipFile(foreign, "w") as made:
+        for info in z.infolist():
+            body = z.read(info)
+            if info.filename.startswith("xl/pivotCache/pivotCacheDefinition"):
+                body = re.sub(rb"<(/?)(\w+)(?=[\s/>])", rb"<\1x:\2", body)
+                body = body.replace(b" xmlns=", b" xmlns:x=", 1)
+            made.writestr(info, body)
+    for path, code in ((over, "pivot.function"), (foreign, "pivot.source")):
+        with xlcraft.open(path, on_notice="ignore") as book:
+            with pytest.raises(xlcraft.UnsupportedError) as caught:
+                book["Pivot"].refresh_pivot("PT")
+            book.save(tmp_path / "out.xlsx")  # the workbook is as it was
+        assert caught.value.code == code

@@ -108,3 +108,15 @@ def test_a_source_that_is_no_range(source):
         with pytest.raises(ValueError, match="is no range with its sheet"):
             sheet.add_pivot_table(source, "A3", **_OPTIONS)
         assert sheet.value("A3") is None
+
+
+def test_a_header_repeated_is_numbered():
+    with xlcraft.new() as book:
+        data = book["Sheet1"]
+        data.set_values("A1", [["Item", "Units", "units"], ["a", 1, 10], ["b", 2, 20]])
+        sheet = book.create_sheet("P")
+        sheet.add_pivot_table("Sheet1!A1:C3", "A3", rows=["Item"], values=[("units2", "sum")])
+        assert sheet.values("A4:B6") == [["a", 10.0], ["b", 20.0], ["Grand Total", 30.0]]
+        data.clear("B1")
+        with pytest.raises(ValueError, match="without a header"):
+            sheet.add_pivot_table("Sheet1!A1:C3", "G3", rows=["Item"], values=[("Item", "count")])

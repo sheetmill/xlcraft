@@ -30,11 +30,7 @@ CASES = [
     for suite in SUITES
     for path in sorted((CAPTURES / "files" / suite).glob("*.xlsx"))
 ]
-# a column added to the source, a header renamed: Excel rebuilds the cache's fields, which xlio's
-# writer does not (pivot.source)
 REFUSED = {
-    "h_addcol": "pivot.source",
-    "h_rename": "pivot.source",
     # filters no capture settles (xlrecalc's test_pivot_filter.py, REFUSED)
     "neg2_toppct50": "pivot.filter",
     # a filter after Σ Values, which takes one value field's columns
