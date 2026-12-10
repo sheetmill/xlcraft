@@ -437,7 +437,7 @@ def build(
                     "pivot.filter", f"a filter on {n!r}, which grouping adds: nothing was changed"
                 )
             check_filters(n, rule, source[n])
-            rules[n] = tuple(_rule(f, names.index(n), value_names, source[n]) for f in rule)
+            rules[n] = tuple(_rule(f, names.index(n), value_names) for f in rule)
         if out_of or shown or rules:
             for n, rule_of in rules.items():
                 settings[n] = dataclasses.replace(settings[n], filters=rule_of)
@@ -701,7 +701,7 @@ def plan(
         raise _refuse("pivot.filter", sheet, table.name, "a date filter beside the timeline of "
                       "its field")  # fmt: skip
     try:
-        filters = _applied(table, names, axis, timelines, source, date1904)
+        filters = _applied(table, names, axis, timelines, date1904)
     except ValueError as exc:
         raise _refuse("pivot.filter", sheet, table.name, str(exc)) from exc
     calculated = "pivot.calculated" if table.calculated_items else None
@@ -813,7 +813,7 @@ def _items(
 
 def _applied(
     table: xlio.PivotTable, names: Sequence[str], axis: Collection[int],
-    timelines: Sequence[xlio.TimelineCache], source: Mapping[str, Sequence[Any]], date1904: bool,
+    timelines: Sequence[xlio.TimelineCache], date1904: bool,
 ) -> dict[str, list[pivot.Filter]]:  # fmt: skip
     """The filters a refresh applies: the table's, and each timeline's selection.
 
@@ -821,11 +821,11 @@ def _applied(
         ValueError: As :func:`_filters`.
     """
     timed = {t.source_name for t in timelines}
-    filters = _filters(table, names, {names[i] for i in axis}, timed, source, date1904)
+    filters = _filters(table, names, {names[i] for i in axis}, timed, date1904)
     for t in timelines:  # its selection is the filter
         rest = filters.pop(t.source_name, [])
         if t.selection is not None:
-            rest.append(pivot.Filter("date_between", *t.selection))
+            rest.append(pivot.Filter("date_between", *t.selection, whole_day=True))
         if rest:
             filters[t.source_name] = rest
     return filters
@@ -871,7 +871,7 @@ def kept_records(
         raise ValueError("a filter over dates grouped by several periods the cell names one of")
     filters = {
         n: rest
-        for n, given in _applied(table, names, axis, timelines, source, date1904).items()
+        for n, given in _applied(table, names, axis, timelines, date1904).items()
         if n not in named and (rest := [f for f in given if not f.kind.startswith("value_")])
     }
     every = [True] * len(next(iter(source.values()), ()))
@@ -1129,7 +1129,7 @@ _TOP = {"count", "percent", "sum"}  # the Top 10 filters, as the file names them
 
 def _filters(
     table: xlio.PivotTable, names: Sequence[str], axes: Collection[str],
-    timed: Collection[str], source: Mapping[str, Sequence[Any]], date1904: bool,
+    timed: Collection[str], date1904: bool,
 ) -> dict[str, list[pivot.Filter]]:  # fmt: skip
     """Each field's label, value and date filters, in the file's order (capture ``pivot_filter``).
 
@@ -1138,8 +1138,7 @@ def _filters(
     whose cache's selection counts (``plan``).
 
     Raises:
-        ValueError: A filter of a type xlrecalc does not name, or without its values; one with
-            given dates compared by their times too (:func:`_by_times`).
+        ValueError: A filter of a type xlrecalc does not name, or without its values.
     """
     cache = table.cache
     bases = {names[f.group.base] for f in cache.fields if f.group and f.group.base is not None}
@@ -1168,10 +1167,8 @@ def _filters(
             given = [float(v) for v in given or compared]
         elif kind.startswith("date_"):
             serials = [float(v) for v in compared] or dates
-            if serials and not f.whole_day and _by_times(table, f.field, serials, source):
-                raise ValueError("a date filter that compares times of day, not whole days")
-            try:
-                given = [epoch + dt.timedelta(days=int(v)) for v in serials]
+            try:  # to the millisecond, as the records' (_value)
+                given = [epoch + dt.timedelta(milliseconds=round(v * 86_400_000)) for v in serials]
             except OverflowError as exc:
                 raise ValueError("a date filter outside the calendar") from exc
         elif not given:
@@ -1179,25 +1176,9 @@ def _filters(
         out.setdefault(name, []).append(pivot.Filter(
             kind, given[0] if given else None,
             given[1] if len(given) > 1 and "between" in kind else None, f.data_field,
+            whole_day=bool(f.whole_day),
         ))  # fmt: skip
     return out
-
-
-def _by_times(
-    table: xlio.PivotTable, k: int, serials: Sequence[float], source: Mapping[str, Sequence[Any]]
-) -> bool:
-    """Whether a filter of field ``k`` by given dates, not marked whole-day, turns on a time.
-
-    Without the mark (``useWholeDay``) the dates are compared with their times, where ``compute``
-    compares whole days: the same where neither the filter nor the dates hold a time. Filters
-    set from Excel's menus have no mark (capture ``pivot_two_filters``).
-    """
-    group = table.cache.fields[k].group
-    base = k if group is None or group.base is None else group.base
-    values = source.get(table.cache.fields[base].name, ())
-    return any(v % 1 for v in serials) or any(
-        isinstance(v, dt.datetime) and v.time() != dt.time() for v in values
-    )
 
 
 _VALUE_TYPES = {f for f, ours in pivot.FILE_FILTER_KINDS.items() if ours.startswith("value_")}
@@ -1207,27 +1188,14 @@ _FILTER_FILE: dict[str, str] = {
 }
 
 
-def _rule(
-    f: PivotFilter, field: int, value_names: Sequence[str], values: Sequence[Any]
-) -> pivot.Filter:
-    """A filter of a build as ``compute`` takes it.
-
-    Raises:
-        UnsupportedError: One by given dates with their times, over dates that have any.
-    """
+def _rule(f: PivotFilter, field: int, value_names: Sequence[str]) -> pivot.Filter:
+    """A filter of a build as ``compute`` takes it."""
     made = xlio_filter(f, field, value_names)
     given: list[Any] = [f.value1, f.value2]
     if f.kind in _DATED:
         given = [made.value1, made.value2]
-        timed = [v for v in (*given, *values)
-                 if isinstance(v, dt.datetime) and v.time() != dt.time()]  # fmt: skip
-        if timed and not f.whole_day:
-            raise UnsupportedError(
-                "pivot.filter", "a date filter that compares times of day, not whole days "
-                "(whole_day=True): nothing was changed",
-            )  # fmt: skip
     kind: Any = f.kind
-    return pivot.Filter(kind, given[0], given[1], made.data_field)
+    return pivot.Filter(kind, given[0], given[1], made.data_field, f.whole_day)
 
 
 def _is_number(value: object) -> bool:

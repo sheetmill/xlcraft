@@ -237,30 +237,21 @@ def test_no_such_table_or_field():
             book["Pivot"].set_pivot_filters("l_equals", "Region", [])
 
 
-def test_dates_with_times_need_whole_days(tmp_path):
-    """Compared with their times, the dates are not computed yet: refused, in a build too."""
+@pytest.mark.parametrize(("whole", "kept"), [(False, [[50], [50]]),
+                                             (True, [[50], [40], [45], [135]])])  # fmt: skip
+def test_a_day_whole_or_its_midnight(whole, kept):
+    """``date_equals`` over dates with times, set and built (xlrecalc's capture
+    ``pivot_whole_day``): the midnight's record alone, or the day's three."""
     files = Path(__file__).parent / "captures" / "xlrecalc" / "files" / "pivot_filter"
-    day = dt.date(2026, 12, 9)
+    given = [_F("date_equals", dt.date(2026, 12, 9), whole_day=whole)]
     with xlcraft.open(files / "d_eq.xlsx", platform="windows", on_notice="ignore") as book:
         pivot = book["Pivot"]
-        with pytest.raises(xlcraft.UnsupportedError, match="times of day") as caught:
-            pivot.set_pivot_filters("PT", "Date", [_F("date_equals", day)])
-        assert caught.value.code == "pivot.filter"
-        pivot.set_pivot_filters("PT", "Date", [_F("date_equals", day, whole_day=True)])
-        assert pivot.values("B4:B7") == [[50], [40], [45], [135]]
-        for whole in (False, True):
-            field = xlcraft.PivotField("Date", filters=[_F("date_equals", day, whole_day=whole)])
-
-            def build(field=field):
-                return pivot.add_pivot_table("Data!A1:F21", "H3", rows=[field],
-                                             values=[("Amount", "sum")])  # fmt: skip
-
-            if whole:
-                build()
-                assert pivot.values("I4:I7") == [[50], [40], [45], [135]]
-            else:
-                with pytest.raises(xlcraft.UnsupportedError, match="times of day"):
-                    build()
+        pivot.set_pivot_filters("PT", "Date", given)
+        assert pivot.values(f"B4:B{3 + len(kept)}") == kept
+        assert pivot.values(f"B{4 + len(kept)}") == [[None]]
+        field = xlcraft.PivotField("Date", filters=given)
+        pivot.add_pivot_table("Data!A1:F21", "H3", rows=[field], values=[("Amount", "sum")])
+        assert pivot.values(f"I4:I{3 + len(kept)}") == kept
 
 
 def test_beside_a_slicer_or_a_timeline():

@@ -62,9 +62,11 @@ class PivotFilter:
         value2: The second, for the ``between`` kinds.
         by: For a value or Top 10 filter, the value field whose totals it compares, by the name
             the table shows (``"Sum of Amount"``).
-        whole_day: The dialog's "Whole Days": dates compared without their times. Off, as the
-            dialog opens, ``"date_equals"`` keeps a day's midnight alone. Off is not
-            computed yet over dates with times, and refused there (``pivot.filter``).
+        whole_day: The dialog's "Whole Days": a record's time of day ignored. Off, as the dialog
+            opens (xlrecalc's capture ``pivot_whole_day``, both platforms), the dates are compared
+            with their times: over dates with times, ``"date_equals"`` keeps a day's midnight
+            alone and ``"date_between"`` leaves out the last day's later times. Whole days take
+            dates without a time.
     """
 
     kind: str

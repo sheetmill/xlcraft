@@ -4202,16 +4202,15 @@ class Sheet:
                 filters alone, or across columns), ``pivot.function`` (a value shown relative to a
                 column field with subtotals beside two values, which xlrecalc does not compute),
                 ``pivot.grouped`` (a date grouped by hand that leaves a field of dates, which Excel
-                ungroups whole), ``pivot.shape`` (Σ Values twice; on the rows without row fields,
-                or beside subtotal lines by function; no row fields beside column fields and two or
+                ungroups whole), ``pivot.shape`` (Σ Values twice; on the rows without row fields, or
+                beside subtotal lines by function; no row fields beside column fields and two or
                 more values; a table without values with fields, or elsewhere than the location
                 Insert > PivotTable gives an empty one), ``pivot.slicer`` (a slicer on a grouped
                 field, or beside a label, value or other date filter), ``pivot.calculated`` (a
                 calculated item xlrecalc does not compute, or beside what Excel refuses),
-                ``pivot.filter`` (a filter no capture settles, or one by given dates that compares
-                their times of day too), ``pivot.formats`` (formats of the table's own that xlio
-                does not lay out: conditional formats, format records of shapes not captured, a
-                format setting such as a gradient fill). Nothing is changed.
+                ``pivot.filter`` (a filter no capture settles), ``pivot.formats`` (formats of the
+                table's own that xlio does not lay out: conditional formats, format records of
+                shapes not captured, a format setting such as a gradient fill). Nothing is changed.
             RefusedError: ``protection.sheet``: the sheet is protected (Excel refuses it).
         """
         self._guard("sheet")
@@ -4248,11 +4247,11 @@ class Sheet:
             RefusedError: ``pivot.filter``: what Excel refuses: a second label or date filter, or
                 a second value filter; a label filter on a field of dates; a date filter on a
                 field without dates. ``protection.sheet``: the sheet is protected.
-            UnsupportedError: ``pivot.filter``: a filter no capture settles, one by given dates
-                over dates with times without ``whole_day``, a Top 10 sum below 0 (Excel saves a
-                file it does not open), or a date filter beside the field's timeline;
-                ``pivot.slicer``: a filter beside the field's slicer; what
-                :meth:`refresh_pivot` refuses of the table. Nothing is changed.
+            UnsupportedError: ``pivot.filter``: a filter no capture settles (a value filter on a
+                column field, one on a grouped field), a Top 10 sum below 0 (Excel saves a file it
+                does not open), or a date filter beside the field's timeline; ``pivot.slicer``: a
+                filter beside the field's slicer; what :meth:`refresh_pivot` refuses of the table.
+                Nothing is changed.
         """
         self._guard("sheet")
         given = list(filters)

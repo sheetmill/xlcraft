@@ -1,6 +1,6 @@
 """Pivot tables with calculated fields, items grouped by hand, items with no data shown and field
 filters, refreshed through xlcraft against Excel's refreshes (xlrecalc's captures ``pivot_calc``,
-``pivot_discrete``, ``pivot_show_all`` and ``pivot_filter``, both platforms).
+``pivot_discrete``, ``pivot_show_all``, ``pivot_filter`` and ``pivot_whole_day``, both platforms).
 
 Each case's workbook (``tests/captures/xlrecalc/files/<suite>/``: a table Excel built with
 calculated fields written into it, or a copy Excel grouped by hand, changed in file form with the
@@ -13,20 +13,19 @@ xlio writing what it gives. Every cell of sheet ``Pivot`` is compared with Excel
 from __future__ import annotations
 
 import datetime as dt
-import re
 import shutil
 import zipfile
 from pathlib import Path
 
 import pytest
-from capture.pivot_recalc_import import GROUPED, cells
+from capture.pivot_recalc_import import GROUPED, SUITES, cells
 
 import xlcraft
 
 CAPTURES = Path(__file__).parent / "captures" / "xlrecalc"
 CASES = [
     (suite, path.stem)
-    for suite in ("pivot_calc", "pivot_discrete", "pivot_show_all", "pivot_filter")
+    for suite in SUITES
     for path in sorted((CAPTURES / "files" / suite).glob("*.xlsx"))
 ]
 # a column added to the source, a header renamed: Excel rebuilds the cache's fields, which xlio's
@@ -60,6 +59,7 @@ def _recorded(platform: str, suite: str, case: str) -> list[str]:
 def test_calculated_fields_and_groups_by_hand_refresh_as_excel_s(tmp_path, suite, case, platform):
     base = tmp_path / "base.xlsx"
     shutil.copyfile(CAPTURES / "files" / suite / f"{case}.xlsx", base)
+    case = case.replace("made-", "made:")
     copied = suite == "pivot_discrete" and case.startswith("g_")
     recorded = case.removeprefix("g_") if copied else case
     if case in UNOPENED:
@@ -126,53 +126,3 @@ def test_an_equals_filter_as_excel_saves_it(tmp_path):
             book["Pivot"].refresh_pivot("PT")
             shown[form] = book["Pivot"].values("A3:B8")
     assert shown["custom"] == shown["filters"]
-
-
-_WHOLE_DAY = re.compile(rb"<extLst><ext\b[^>]*><x15:pivotFilter\b[^>]*/></ext></extLst>")
-
-
-def _unmarked(source, path):
-    """A copy of ``source`` whose table's filters lack the whole-day mark."""
-    with zipfile.ZipFile(source) as z, zipfile.ZipFile(path, "w") as made:
-        for info in z.infolist():
-            body = z.read(info)
-            if info.filename == "xl/pivotTables/pivotTable1.xml":
-                body, count = _WHOLE_DAY.subn(b"", body)
-                assert count == 1
-            made.writestr(info, body)
-    return path
-
-
-# one on the dates' groups too, whose dates are the base field's
-@pytest.mark.parametrize("case", ["d_eq", "d_between", "d_newer", "d_older", "g_between"])
-def test_a_date_filter_by_times_is_refused(tmp_path, case):
-    """A filter by given dates without the whole-day mark, over dates with times: not the rows of
-    whole days, so refused, with nothing changed."""
-    path = _unmarked(CAPTURES / "files" / "pivot_filter" / f"{case}.xlsx", tmp_path / "in.xlsx")
-    with xlcraft.open(path, platform="windows", now=DAY) as book:
-        before = book["Pivot"].values("A3:B24")
-        with pytest.raises(xlcraft.UnsupportedError, match="times of day") as caught:
-            book["Pivot"].refresh_pivot("PT")
-        assert caught.value.code == "pivot.filter"
-        assert book["Pivot"].values("A3:B24") == before
-
-
-def test_a_date_filter_without_the_mark_over_whole_days(tmp_path):
-    """The mark changes nothing where no date has a time."""
-    marked = CAPTURES / "files" / "pivot_filter" / "d_between.xlsx"
-    shown = []
-    for path in (marked, _unmarked(marked, tmp_path / "in.xlsx")):
-        with xlcraft.open(path, platform="windows", now=DAY, on_notice="ignore") as book:
-            days = [v // 1 for (v,) in book["Data"].values("D2:D21")]
-            for row, day in enumerate(days, start=2):
-                book["Data"].set(f"D{row}", day)
-            book["Pivot"].refresh_pivot("PT")
-            shown.append(book["Pivot"].values("A3:B24"))
-    assert shown[0] == shown[1]
-
-
-def test_a_relative_date_filter_needs_no_mark():
-    """``d_thisweek`` has none, over dates with times: refreshed (its cells: the capture's)."""
-    part = "xl/pivotTables/pivotTable1.xml"
-    with zipfile.ZipFile(CAPTURES / "files" / "pivot_filter" / "d_thisweek.xlsx") as z:
-        assert b"useWholeDay" not in z.read(part)
