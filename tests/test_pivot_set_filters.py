@@ -254,10 +254,9 @@ def test_a_day_whole_or_its_midnight(whole, kept):
         assert pivot.values(f"I4:I{3 + len(kept)}") == kept
 
 
-def test_beside_a_slicer_or_a_timeline():
-    """A filter on a field its slicer or timeline filters is refused, with nothing changed."""
+def test_beside_a_timeline():
+    """A date filter on a field its timeline filters is refused, with nothing changed."""
     for name, field, given, code in (
-        ("one", "Region", _F("label_contains", "a"), "pivot.slicer"),
         ("timeline_rows", "Date", _F("date_after", _DAY, whole_day=True), "pivot.filter"),
     ):
         path = FILES / "pivot_slicers" / f"{name}.xlsx"
@@ -267,3 +266,81 @@ def test_beside_a_slicer_or_a_timeline():
                 book["Pivot"].set_pivot_filters("PT", field, [given])
             assert caught.value.code == code
             assert book["Pivot"].values("A1:D12") == before
+
+
+_SLICED = FILES / "pivot_slicer_filters"
+
+
+def _as_given(f, table) -> xlcraft.PivotFilter:
+    """A filter Excel stored, in the words a caller gives it in."""
+    from xlrecalc import pivot
+
+    assert f.auto_filter is not None
+    (column,) = f.auto_filter.columns
+    kind = pivot.FILE_FILTER_KINDS[f.filter_type]
+    by = None if f.data_field is None else table.data_fields[f.data_field].name
+    if column.top10 is not None:
+        if not column.top10.top:
+            kind = kind.replace("_top_", "_bottom_")
+        return _F(kind, column.top10.value, by=by)
+    values = [v for v in (f.value1, f.value2) if v is not None] or [c.value for c in column.custom]
+    if kind.startswith("value_"):
+        values = [float(v) for v in values]
+    if kind.startswith("date_"):
+        values = [dt.date(1899, 12, 30) + dt.timedelta(int(v)) for v in values]
+    return _F(kind, *values, by=by, whole_day=f.whole_day and bool(values))
+
+
+# a filter on a field on no axis, which has no menu; a column left without data, which Excel keeps
+_APART = {"off_axis", "top_columns"}
+
+
+@pytest.mark.parametrize(
+    "path",
+    [p for p in sorted(_SLICED.glob("*.xlsx")) if p.stem not in _APART],
+    ids=lambda p: p.stem,
+)
+def test_set_beside_a_slicer_as_excel_sets_it(tmp_path, path):
+    """The filters Excel's object model set beside slicers, cleared and set again: the parts and
+    cells Excel left (xlio's capture ``pivot_slicer_filters``)."""
+    import xlio
+    from capture.pivot_import import driven_records
+
+    from tests.test_slicer_edits import _plain
+
+    with xlio.open(path) as book:
+        (table,) = book["Pivot"].pivot_tables
+        names = [f.name for f in table.cache.fields]
+        timed = {t.source_name for t in book.timeline_caches}
+        filters = [(names[f.field], _as_given(f, table)) for f in table.filters
+                   if names[f.field] not in timed]  # fmt: skip
+    assert filters
+    with xlcraft.open(path, platform="windows", on_notice="ignore", now=_day()) as book:
+        for field, _ in filters:
+            book["Pivot"].set_pivot_filters("PT", field, [])
+        for field in dict.fromkeys(n for n, _ in filters):
+            given = [f for n, f in filters if n == field]
+            book["Pivot"].set_pivot_filters("PT", field, given)
+        book.save(tmp_path / "out.xlsx", recalculate="off")
+    ours = driven_records((tmp_path / "out.xlsx").read_bytes())
+    assert _plain(ours) == _plain(driven_records(path.read_bytes()))
+
+
+def test_a_column_left_without_data_is_refused():
+    """Excel keeps the column, empty (``top_columns``): not computed yet, in a build either."""
+    with xlcraft.open(_SLICED / "top_columns.xlsx", platform="windows", now=_day()) as book:
+        pivot = book["Pivot"]
+        top = _F("value_top_items", 1, by="Sum of Amount")
+        pivot.set_pivot_filters("PT", "Region", [])
+        before = pivot.values("A1:H12")
+        for edit in (
+            lambda: pivot.set_pivot_filters("PT", "Region", [top]),
+            lambda: pivot.add_pivot_table(
+                "Data!A1:E12", "K3", rows=[xlcraft.PivotField("Region", filters=[top])],
+                columns=["Product"], values=[("Amount", "sum")],
+            ),
+        ):  # fmt: skip
+            with pytest.raises(xlcraft.UnsupportedError, match="without data") as caught:
+                edit()
+            assert caught.value.code == "pivot.filter"
+        assert pivot.values("A1:H12") == before

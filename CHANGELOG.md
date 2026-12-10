@@ -79,6 +79,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   value, Top 10 and date filters set on a pivot table or given as it is built, as Excel's object model
   sets them (captures `pivot_set_filters` and `pivot_two_filters`, Windows).
   `add_pivot_table(allow_multiple_filters=)`: "Allow multiple filters per field".
+- Slicers and timelines: `Sheet.add_slicer` and `add_timeline`; `Workbook.select_slicer_items`,
+  `clear_slicer`, `set_timeline_range`, `clear_timeline`, `delete_slicer`, `delete_timeline`,
+  `connect_slicer`, `disconnect_slicer`, `connect_timeline` and `disconnect_timeline`, as Excel
+  makes each edit (xlio's captures `pivot_slicers` and `pivot_slicer_edits`, Windows).
+- Tables with a slicer beside a label, value, date or Top 10 filter are refreshed (xlio's capture
+  `pivot_slicer_filters`). A value filter that leaves a column without data is refused
+  (`pivot.filter`): Excel keeps the column, empty.
 - A refresh writes a calculated item's formula in the form Excel saves (`East+West` as
   `Region[East]+Region[West]`), shows every item of a report filter whose slicer's only choice has
   left the source, and sorts by custom lists only where the table's option says so.

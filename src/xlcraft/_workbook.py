@@ -22,11 +22,12 @@ import xlio.edit
 import xlrecalc
 from xlrecalc import structure
 
-from xlcraft import _pivots, _slicers
+from xlcraft import _pivots, _slicer_edits, _slicers
 from xlcraft._blank import blank_workbook
 from xlcraft._errors import EditNoticeWarning, Notice, RefusedError, UnsupportedError
 from xlcraft._frames import frame_cells, new_sheet_name
 from xlcraft._layout import Layout, LineSizes, sheet_format
+from xlcraft._pivot_state import PivotState
 from xlcraft._refs import MAX_COLUMN, MAX_ROW, PlatformName, address, area, cell_position
 from xlcraft._sheet import Sheet, _frozen
 from xlcraft._slicers import SlicerView, TimelineView
@@ -1402,6 +1403,131 @@ class Workbook:
                 sheet._guard("sheet")
             plans += found
         return self._refresh_pivots(plans)
+
+    def select_slicer_items(self, name: str, items: Sequence[Any]) -> None:
+        """Choose a slicer's items, with every pivot table it filters.
+
+        Route: a click in the slicer (the object model's ``SlicerItem.Selected``; xlio's capture
+        ``pivot_slicers``, Windows). The tables show the items chosen, over the records their
+        cache holds, not refreshed. The choice is the slicer's cache's, and so every slicer's
+        sharing it.
+
+        Args:
+            name: The slicer's own name (:class:`SlicerView`'s ``name``), case aside.
+            items: The items chosen, one at least, by value (a text in any case, ``None`` for the
+                blank); the others are left out.
+
+        Raises:
+            KeyError: The workbook has no slicer of that name.
+            ValueError: No item given, one the slicer does not list, or a slicer connected to no
+                pivot table.
+            RefusedError: ``protection.sheet``: a pivot table's sheet is protected.
+            UnsupportedError: ``slicer.table``, ``slicer.data_model``: a slicer of a table or of a
+                data model; what :meth:`Sheet.refresh_pivot` refuses of a table. Nothing is
+                changed.
+        """
+        _slicer_edits.choose(self, "slicer", name, list(items))
+
+    def clear_slicer(self, name: str) -> None:
+        """Choose every item of a slicer, as its Clear Filter button does.
+
+        Raises as :meth:`select_slicer_items`.
+        """
+        _slicer_edits.choose(self, "slicer", name, None)
+
+    def set_timeline_range(self, name: str, start: dt.date, end: dt.date) -> None:
+        """Choose a timeline's dates, with every pivot table it filters.
+
+        Route: dragging in the timeline (the object model's ``TimelineState.SetFilterDateRange``;
+        xlio's capture ``pivot_slicers``, Windows). The tables keep the records from ``start``
+        to ``end``, both days whole. The choice is the timeline's cache's, and so every timeline's
+        sharing it.
+
+        Raises:
+            KeyError: The workbook has no timeline of that name.
+            ValueError: ``end`` before ``start``, or a timeline connected to no pivot table.
+            RefusedError, UnsupportedError: As :meth:`select_slicer_items`.
+        """
+        first, last = (dt.datetime(d.year, d.month, d.day) for d in (start, end))
+        if last < first:
+            raise ValueError(f"a timeline's dates from {first:%Y-%m-%d} back to {last:%Y-%m-%d}")
+        _slicer_edits.choose(self, "timeline", name, (first, last))
+
+    def clear_timeline(self, name: str) -> None:
+        """Choose every date of a timeline, as its Clear Filter button does.
+
+        Raises as :meth:`set_timeline_range`.
+        """
+        _slicer_edits.choose(self, "timeline", name, None)
+
+    def delete_slicer(self, name: str) -> None:
+        """Delete a slicer, as Delete does with it selected (xlio's capture ``pivot_slicer_edits``).
+
+        That slicer alone: another sharing its choice stays, and keeps it. With the last, each
+        pivot table keeps the items shown where the field is on its rows, columns or report
+        filters, and shows every record again where it is on none of them.
+
+        Raises:
+            KeyError: The workbook has no slicer of that name.
+            RefusedError: ``protection.edit_objects``, ``protection.sheet``.
+            UnsupportedError: As :meth:`select_slicer_items`.
+        """
+        _slicer_edits.remove(self, "slicer", name)
+
+    def delete_timeline(self, name: str) -> None:
+        """Delete a timeline, as :meth:`delete_slicer` a slicer.
+
+        A pivot table with the field on its rows or columns keeps the dates' filter.
+        """
+        _slicer_edits.remove(self, "timeline", name)
+
+    def connect_slicer(self, name: str, table: str, *, table_sheet: str) -> None:
+        """Connect a slicer to another pivot table on its cache (Report Connections).
+
+        Route: the Report Connections dialog (xlio's capture ``pivot_slicer_edits``, Windows). The
+        table shows the slicer's items from now on. The connection is the slicer's cache's, and
+        so every slicer's sharing it. One already connected changes nothing.
+
+        Args:
+            name: The slicer's own name, case aside.
+            table: The pivot table's name.
+            table_sheet: The pivot table's sheet.
+
+        Raises:
+            KeyError: No such slicer, sheet or pivot table.
+            RefusedError: ``pivot.slicer``: the table is on another cache, which the dialog does not
+                list. ``protection.sheet``.
+            UnsupportedError: ``pivot.slicer``: the table has another slicer on the field, which
+                Excel joins with this one; as :meth:`select_slicer_items`.
+        """
+        _slicer_edits.connect(self, "slicer", name, table_sheet, table, True)
+
+    def disconnect_slicer(self, name: str, table: str, *, table_sheet: str) -> None:
+        """Disconnect a slicer from a pivot table (Report Connections).
+
+        The table keeps the items shown where the field is on its rows, columns or report filters,
+        and shows every record again where it is on none of them.
+
+        Raises:
+            ValueError: The slicer is not connected to the table.
+            KeyError, RefusedError, UnsupportedError: As :meth:`connect_slicer`.
+        """
+        _slicer_edits.connect(self, "slicer", name, table_sheet, table, False)
+
+    def connect_timeline(self, name: str, table: str, *, table_sheet: str) -> None:
+        """Connect a timeline to another pivot table, as :meth:`connect_slicer` a slicer."""
+        _slicer_edits.connect(self, "timeline", name, table_sheet, table, True)
+
+    def disconnect_timeline(self, name: str, table: str, *, table_sheet: str) -> None:
+        """Disconnect a timeline from a pivot table, as :meth:`disconnect_slicer` a slicer.
+
+        The table keeps the dates' filter, which applies where the field is on its rows or columns.
+        """
+        _slicer_edits.connect(self, "timeline", name, table_sheet, table, False)
+
+    def _pivot_state(self) -> PivotState:
+        """The workbook's pivot tables, slicers and timelines as the edits so far leave them."""
+        return PivotState(self)
 
     def _refresh_pivots(
         self, plans: list[tuple[Sheet, _pivots.Refresh]]

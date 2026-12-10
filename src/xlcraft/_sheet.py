@@ -7,6 +7,7 @@ import dataclasses
 import datetime as dt
 import io
 import itertools
+import math
 import re
 import xml.etree.ElementTree as ET
 import zipfile
@@ -151,12 +152,9 @@ _PivotChange = Callable[[xlio.PivotTable, "list[tuple[Any, ...]]"], xlio.PivotTa
 """An edit of a pivot table: it, and its cache's records, to it as edited."""
 
 
-def _connects(
-    cache: xlio.SlicerCache | xlio.TimelineCache, sheet: str, table: xlio.PivotTable
-) -> bool:
-    """Whether a slicer's or timeline's cache filters ``table`` on ``sheet``."""
-    key = (sheet.casefold(), table.name.casefold())
-    return any((s.casefold(), t.casefold()) == key for s, t in cache.tables)
+def _is_size(value: object) -> bool:
+    """A finite number."""
+    return isinstance(value, int | float) and not isinstance(value, bool) and math.isfinite(value)
 
 
 def _has_time(value: object) -> bool:
@@ -3542,68 +3540,17 @@ class Sheet:
         the table and its cache's records: its plan first, then those of the tables a slicer
         connects it with, over those records.
         """
-        engine, data = self._workbook._engine_snapshot()
-        with xlio.open(io.BytesIO(data)) as book:
-            found = [(sheet.name, t) for sheet in book for t in sheet.pivot_tables]
-            custom = dict(book.styles.number_formats)
-            slicers, timelines = book.slicer_caches, book.timeline_caches
-            records: list[tuple[Any, ...]] | None = None
-            if change is not None:
-                key = (self._name, (only or "").casefold())
-                records = next(
-                    (list(t.cache.records()) for n, t in found if (n, t.name.casefold()) == key),
-                    None,
-                )
-        mine = [t for name, t in found if name == self._name]
-        tables = [(self._name, t) for t in mine]
-        if only is not None:
-            named = [t for t in mine if t.name.casefold() == only.casefold()]
-            if not named:
-                raise KeyError(f"the sheet {self._name!r} has no pivot table {only!r}")
-            tables = [(n, t) for n, t in found if t.cache.part == named[0].cache.part]
-        if change is not None and records is not None:
-            own = (self._name, named[0])
-            beside = {
-                (s.casefold(), t.casefold())
-                for c in slicers
-                if _connects(c, *own)
-                for s, t in c.tables
-            }
-            tables = [(self._name, change(named[0], records)), *(
-                (n, t) for n, t in tables
-                if (n, t.name) != (self._name, named[0].name)
-                and (n.casefold(), t.name.casefold()) in beside
-            )]  # fmt: skip
-        plans = []
-        for name, table in tables:
-            sheet = self._workbook[name]
-            part = self._read_part(data, table.part)
-            _pivots.check(name, table, self._read_part(data, table.cache.part))
-            values: list[list[Any]] = []
-            codes: dict[tuple[int, int], tuple[str, int]] = {}
-            if records is None:
-                source_sheet, ref = _pivots.source_box(table)
-                values, codes = self._workbook[source_sheet]._pivot_source(ref, engine, data)
-            now = self._workbook._now
-            if records is not None and now is None:
-                now = dt.datetime.now()  # one day for the computation and the file
-            made = _pivots.plan(
-                name, table, values, codes, date1904=self._workbook.date1904,
-                author=self._workbook._author, now=now, custom_formats=custom,
-                platform=self._workbook.platform, part=part,
-                slicers=[c for c in slicers if _connects(c, name, table)],
-                timelines=[c for c in timelines if _connects(c, name, table)],
-                records=records,
-            )  # fmt: skip
-            head = re.search(
-                rb"<(?:\w+:)?pivotTableDefinition\b[^>]*>", self._read_part(data, table.part)
+        state = self._workbook._pivot_state()
+        if only is None:
+            return state.plans([(n, t) for n, t in state.tables if n == self._name])
+        named = state.table(self._name, only)
+        if change is None:
+            return state.plans(
+                [(n, t) for n, t in state.tables if t.cache.part == named.cache.part]
             )
-            autofit = head is not None and re.search(rb'\suseAutoFormatting="(?:1|true)"', head[0])
-            formats = _PIVOT_FORMATS.search(part) is not None
-            plans.append(
-                (sheet, dataclasses.replace(made, autofit=autofit is not None, formats=formats))
-            )
-        return plans
+        records = state.records(named)
+        beside = state.beside([(self._name, named)])
+        return state.plans([(self._name, change(named, records)), *beside], records=records)
 
     def _pivot_source(
         self, ref: str, engine: Any, data: bytes
@@ -4208,11 +4155,11 @@ class Sheet:
                 beside subtotal lines by function; no row fields beside column fields and two or
                 more values; a table without values with fields, or elsewhere than the location
                 Insert > PivotTable gives an empty one), ``pivot.slicer`` (a slicer on a grouped
-                field, or beside a label, value or other date filter), ``pivot.calculated`` (a
-                calculated item xlrecalc does not compute, or beside what Excel refuses),
-                ``pivot.filter`` (a filter no capture settles), ``pivot.formats`` (formats of the
-                table's own that xlio does not lay out: conditional formats, format records of
-                shapes not captured, a format setting such as a gradient fill). Nothing is changed.
+                field), ``pivot.calculated`` (a calculated item xlrecalc does not compute, or beside
+                what Excel refuses), ``pivot.filter`` (a filter no capture settles),
+                ``pivot.formats`` (formats of the table's own that xlio does not lay out:
+                conditional formats, format records of shapes not captured, a format setting such as
+                a gradient fill). Nothing is changed.
             RefusedError: ``protection.sheet``: the sheet is protected (Excel refuses it).
         """
         self._guard("sheet")
@@ -4251,9 +4198,9 @@ class Sheet:
                 field without dates. ``protection.sheet``: the sheet is protected.
             UnsupportedError: ``pivot.filter``: a filter no capture settles (a value filter on a
                 column field, one on a grouped field), a Top 10 sum below 0 (Excel saves a file it
-                does not open), or a date filter beside the field's timeline; ``pivot.slicer``: a
-                filter beside the field's slicer; what :meth:`refresh_pivot` refuses of the table.
-                Nothing is changed.
+                does not open), or a date filter beside the field's timeline, or a value filter that
+                leaves a column without data, which Excel keeps; what :meth:`refresh_pivot` refuses
+                of the table. Nothing is changed.
         """
         self._guard("sheet")
         given = list(filters)
@@ -5754,6 +5701,121 @@ class Sheet:
         picture_id = self._xlio().add_picture(data, box=box, description=alt_text, cstate=mark)
         self._workbook._edited()
         return f"Picture {picture_id - 1}"
+
+    def add_slicer(
+        self,
+        table: str,
+        field: str,
+        cell: str,
+        *,
+        table_sheet: str | None = None,
+        name: str | None = None,
+        caption: str | None = None,
+        columns: int = 1,
+        style: str | None = None,
+        width: float | None = None,
+        height: float | None = None,
+    ) -> str:
+        """Put a slicer of a pivot table's field on this sheet, at ``cell``.
+
+        Route: the object model's ``SlicerCaches.Add2`` and ``Slicers.Add`` (xlio's capture
+        ``pivot_slicer_edits``, Windows), as Insert Slicer makes it. It comes with the items the
+        table shows chosen (all, or those not hidden) and changes no cell. Connect it to other
+        tables on the cache with :meth:`Workbook.connect_slicer`.
+
+        Args:
+            table: The pivot table's name.
+            field: The field, by its source column's name, on the table's rows, columns or
+                report filters or on none of them.
+            cell: The cell whose top-left corner is the slicer's.
+            table_sheet: The pivot table's sheet; ``None`` for this one.
+            name: The slicer's name; ``None`` for Excel's (the field's, numbered where taken).
+            caption: Its header's text; ``None`` for the field's name.
+            columns: Its buttons' columns.
+            style: Its slicer style (``"SlicerStyleLight2"``); ``None`` for the workbook's default.
+            width: Its width in points; ``None`` for Excel's, 144.
+            height: Its height in points; ``None`` for Excel's, 198.75.
+
+        Returns:
+            The slicer's name, by which the :class:`Workbook`'s methods take it.
+
+        Raises:
+            KeyError: No such sheet or pivot table.
+            ValueError: A field the table lacks, a name taken by another slicer or timeline, or a
+                size or a number of columns that is not positive.
+            RefusedError: ``pivot.slicer``: what Excel refuses: a second slicer on the field, or
+                one on a calculated field. ``protection.edit_objects``, ``protection.sheet``.
+            UnsupportedError: ``pivot.slicer``: a slicer on a grouped field; what
+                :meth:`refresh_pivot` refuses of the table. Nothing is changed.
+        """
+        if isinstance(columns, bool) or not isinstance(columns, int) or columns < 1:
+            raise ValueError(f"a slicer has one column of buttons or more: {columns!r}")
+        return self._add_view("slicer", table, field, cell, width, height, table_sheet, name=name,
+                              caption=caption, style=style, column_count=columns)  # fmt: skip
+
+    def add_timeline(
+        self,
+        table: str,
+        field: str,
+        cell: str,
+        *,
+        table_sheet: str | None = None,
+        level: Literal["years", "quarters", "months", "days"] = "months",
+        name: str | None = None,
+        caption: str | None = None,
+        style: str | None = None,
+        width: float | None = None,
+        height: float | None = None,
+    ) -> str:
+        """Put a timeline of a pivot table's date field on this sheet, at ``cell``.
+
+        As :meth:`add_slicer` puts a slicer, with every date chosen:
+        :meth:`Workbook.set_timeline_range` chooses others.
+
+        Args:
+            table: The pivot table's name.
+            field: The field, which holds dates alone, by its source column's name.
+            cell: The cell whose top-left corner is the timeline's.
+            table_sheet: The pivot table's sheet; ``None`` for this one.
+            level: The periods it shows.
+            name: The timeline's name; ``None`` for Excel's.
+            caption: Its header's text; ``None`` for the field's name.
+            style: Its timeline style; ``None`` for the workbook's default.
+            width: Its width in points; ``None`` for Excel's, 262.5.
+            height: Its height in points; ``None`` for Excel's, 108.
+
+        Returns:
+            The timeline's name.
+
+        Raises:
+            KeyError, ValueError, RefusedError, UnsupportedError: As :meth:`add_slicer`; a field
+                without dates, or with other values too, is refused (``pivot.slicer``).
+        """
+        from xlcraft._slicer_edits import level_number
+
+        return self._add_view("timeline", table, field, cell, width, height, table_sheet, name=name,
+                              caption=caption, style=style, level=level_number(level))  # fmt: skip
+
+    def _add_view(
+        self, kind: Literal["slicer", "timeline"], table: str, field: str, cell: str,
+        width: float | None, height: float | None, table_sheet: str | None, **settings: Any,
+    ) -> str:  # fmt: skip
+        from xlcraft import _slicer_edits
+
+        self._guard("edit_objects", cell)
+        row, column = cell_position(cell)
+        cx, cy = _slicer_edits.SIZES[kind]
+        for size in (width, height):
+            if size is not None and not (_is_size(size) and size > 0):
+                raise ValueError(f"a {kind}'s size in points is a positive number: {size!r}")
+        cx = cx if width is None else round(width * 12700)
+        cy = cy if height is None else round(height * 12700)
+        box = picture_box(self._layout(), row, column, cx, cy)
+        return _slicer_edits.add(
+            self._workbook, kind, self._name, table, field,
+            table_sheet=self._name if table_sheet is None else self._workbook[table_sheet].name,
+            box=box, **settings,
+        )  # fmt: skip
 
     # pandas and other frames -----------------------------------------------------------------
 

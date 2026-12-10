@@ -11,7 +11,7 @@ from __future__ import annotations
 import dataclasses
 import datetime as dt
 import re
-from collections.abc import Collection, Mapping, Sequence
+from collections.abc import Callable, Collection, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
 
@@ -460,6 +460,18 @@ def build(
                 given["pages"] = {n: one.get(n) for n in pages}
             result = pivot.compute(source, items=items, shared_items=shared, order="refresh",
                                    **given)  # fmt: skip
+
+            def anew(kept: dict[str, list[pivot.Filter]]) -> pivot.PivotResult:
+                own = {n: dataclasses.replace(f, filters=tuple(kept.get(n, ())))
+                       for n, f in settings.items()}  # fmt: skip
+                return pivot.compute(source, items=items, shared_items=shared, order="refresh",
+                                     **{**given, "fields": own})  # fmt: skip
+
+            if _columns_emptied(columns, result, rules, anew):
+                raise UnsupportedError(
+                    "pivot.filter", "a value filter that leaves a column without data, which Excel "
+                    "keeps: nothing was changed",
+                )  # fmt: skip
     except xlrecalc.UnsupportedError as exc:
         raise UnsupportedError(
             "pivot.grouped" if groups else "pivot.function", f"{exc}: nothing was changed"
@@ -718,6 +730,11 @@ def plan(
     except xlrecalc.UnsupportedError as exc:  # a value xlrecalc does not compute (pivot_options)
         code = calculated or ("pivot.filter" if filters else "pivot.function")
         raise _refuse(code, sheet, table.name, str(exc)) from exc
+    if _columns_emptied(table.column_fields, result, filters, lambda kept: _compute(
+        table, source, names, items, axis, bases, sorts, place, date1904, platform, kept, now
+    )):  # fmt: skip
+        raise _refuse("pivot.filter", sheet, table.name, "a value filter that leaves a column "
+                      "without data, which Excel keeps")  # fmt: skip
     if -2 in table.row_fields and any(line.function for line in result.row_lines):
         # subtotal lines by function beside the values on the rows: not laid out by xlio yet
         raise _refuse("pivot.shape", sheet, table.name, "its values on the rows beside subtotals "
@@ -767,9 +784,29 @@ def plan(
             for c in result.calculated_items
         ],
         page_items={names[p.field]: p.item for p in table.page_fields},
+        kept_records=result.kept_records,  # for the marks of a slicer beside the filters
     )
     unverified = tuple(f"line {r + 1}, column {c + 1}" for r, c, _ in sorted(result.unverified))
     return Refresh(sheet, table.name, refresh, unverified, beyond=beyond, filters=table.filters)
+
+
+def _columns_emptied(
+    columns: Sequence[object], result: pivot.PivotResult,
+    filters: Mapping[str, Sequence[pivot.Filter]],
+    compute: Callable[[dict[str, list[pivot.Filter]]], pivot.PivotResult],
+) -> bool:  # fmt: skip
+    """Whether value filters leave out a column that has data without them.
+
+    Excel keeps such a column, empty, as the filter is set and on a refresh (xlio's capture
+    ``pivot_slicer_filters``, ``top_columns``), where ``compute`` gives none.
+    """
+    if not [c for c in columns if c != -2]:
+        return False
+    rest = {n: [f for f in own if not f.kind.startswith("value_")] for n, own in filters.items()}
+    if sum(map(len, rest.values())) == sum(map(len, filters.values())):
+        return False
+    whole = compute({n: own for n, own in rest.items() if own})
+    return len(whole.column_lines) != len(result.column_lines)
 
 
 def _bases(table: xlio.PivotTable, axis: Collection[int], counted: Collection[str]) -> list[int]:
@@ -791,8 +828,15 @@ def _items(
 ) -> dict[str, list[pivot.Item]]:  # fmt: skip
     """The items of ``fields`` as ``compute`` takes them.
 
-    Those a slicer leaves out (``chosen``) are hidden, whatever the table says.
+    Those a slicer leaves out (``chosen``) are hidden, whatever the table says: also where the
+    table has none of the field's, on no axis of it, and a slicer comes to filter it.
     """
+
+    def unplaced(i: int) -> list[pivot.Item]:
+        shared = table.cache.fields[i].items
+        return [pivot.Item(_engine(v), False, k, k in chosen[names[i]])
+                for k, v in enumerate(shared)]  # fmt: skip
+
     paged = {p.field for p in table.page_fields if p.item is not None}  # one item: Excel's choice
     return {
         names[i]: [
@@ -807,6 +851,7 @@ def _items(
             for x in table.fields[i].items
             if x.type == "data"
         ]
+        or (unplaced(i) if chosen.get(names[i]) else [])
         for i in fields
     }
 

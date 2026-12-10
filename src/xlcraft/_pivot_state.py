@@ -1,0 +1,135 @@
+"""A workbook's pivot tables, slicers and timelines at one moment, and the plans of edits to them.
+
+A refresh reads each table's source; every other edit (filters, a slicer's items, a timeline's
+dates, a table connected or not) is computed over the records the table's cache holds, as Excel
+computes it (captures ``pivot_set_filters`` and xlio's ``pivot_slicers`` and
+``pivot_slicer_edits``).
+"""
+
+from __future__ import annotations
+
+import dataclasses
+import datetime as dt
+import io
+import re
+from collections.abc import Sequence
+from typing import TYPE_CHECKING, Any
+
+import xlio
+
+from xlcraft import _pivots
+
+if TYPE_CHECKING:
+    from xlcraft._sheet import Sheet
+    from xlcraft._workbook import Workbook
+
+__all__ = ["PivotState", "connects"]
+
+Table = tuple[str, xlio.PivotTable]
+"""A pivot table with its sheet's name."""
+
+_FORMATS = re.compile(rb"<(?:\w+:)?(?:formats|conditionalFormats)\b")
+_HEAD = re.compile(rb"<(?:\w+:)?pivotTableDefinition\b[^>]*>")
+_AUTOFIT = re.compile(rb'\suseAutoFormatting="(?:1|true)"')
+
+
+def key(sheet: str, name: str) -> tuple[str, str]:
+    """A table's sheet and name, whatever their case."""
+    return sheet.casefold(), name.casefold()
+
+
+def connects(
+    cache: xlio.SlicerCache | xlio.TimelineCache, sheet: str, table: xlio.PivotTable
+) -> bool:
+    """Whether a slicer's or timeline's cache filters ``table`` on ``sheet``."""
+    return any(key(*at) == key(sheet, table.name) for at in cache.tables)
+
+
+class PivotState:
+    """What the workbook's edits so far leave of its pivot tables (``Workbook._pivot_state``)."""
+
+    def __init__(self, workbook: Workbook) -> None:
+        self._workbook = workbook
+        self.engine, self.data = workbook._engine_snapshot()
+        with xlio.open(io.BytesIO(self.data)) as book:
+            self.tables: list[Table] = [(s.name, t) for s in book for t in s.pivot_tables]
+            self._custom = dict(book.styles.number_formats)
+            self.slicers = tuple(book.slicer_caches)
+            self.timelines = tuple(book.timeline_caches)
+            self.slicer_views = [(s.name, v) for s in book for v in s.slicers]
+            self.timeline_views = [(s.name, v) for s in book for v in s.timelines]
+
+    def table(self, sheet: str, name: str) -> xlio.PivotTable:
+        """The table ``name`` of ``sheet``.
+
+        Raises:
+            KeyError: The sheet has none of that name (case aside).
+        """
+        for at, t in self.tables:
+            if key(at, t.name) == key(sheet, name):
+                return t
+        raise KeyError(f"the sheet {sheet!r} has no pivot table {name!r}")
+
+    def records(self, table: xlio.PivotTable) -> list[tuple[Any, ...]]:
+        """The records ``table``'s cache holds."""
+        with xlio.open(io.BytesIO(self.data)) as book:  # read from the open file
+            for sheet in book:
+                for t in sheet.pivot_tables:
+                    if t.cache.part == table.cache.part:
+                        return list(t.cache.records())
+        return []
+
+    def beside(
+        self, edited: Sequence[Table], slicers: Sequence[xlio.SlicerCache] | None = None
+    ) -> list[Table]:
+        """The other tables a slicer connects one of ``edited`` with, which an edit recomputes."""
+        mine = {key(n, t.name) for n, t in edited}
+        linked = {
+            key(*at)
+            for c in (self.slicers if slicers is None else slicers)
+            if any(connects(c, n, t) for n, t in edited)
+            for at in c.tables
+        }
+        return [(n, t) for n, t in self.tables if key(n, t.name) in linked - mine]
+
+    def plans(
+        self,
+        tables: Sequence[Table],
+        *,
+        records: Sequence[tuple[Any, ...]] | None = None,
+        slicers: Sequence[xlio.SlicerCache] | None = None,
+        timelines: Sequence[xlio.TimelineCache] | None = None,
+    ) -> list[tuple[Sheet, _pivots.Refresh]]:
+        """Each table's refresh, checked: over its source, or over ``records``, its cache's.
+
+        ``slicers``, ``timelines``: the caches as an edit leaves them.
+        """
+        workbook = self._workbook
+        slicers = self.slicers if slicers is None else slicers
+        timelines = self.timelines if timelines is None else timelines
+        out = []
+        for name, table in tables:
+            sheet = workbook[name]
+            part = sheet._read_part(self.data, table.part)
+            _pivots.check(name, table, sheet._read_part(self.data, table.cache.part))
+            values: list[list[Any]] = []
+            codes: dict[tuple[int, int], tuple[str, int]] = {}
+            now = workbook._now
+            if records is None:
+                source_sheet, ref = _pivots.source_box(table)
+                values, codes = workbook[source_sheet]._pivot_source(ref, self.engine, self.data)
+            elif now is None:
+                now = dt.datetime.now()  # one day for the computation and the file
+            made = _pivots.plan(
+                name, table, values, codes, date1904=workbook.date1904,
+                author=workbook._author, now=now, custom_formats=self._custom,
+                platform=workbook.platform, part=part,
+                slicers=[c for c in slicers if connects(c, name, table)],
+                timelines=[c for c in timelines if connects(c, name, table)],
+                records=records,
+            )  # fmt: skip
+            head = _HEAD.search(part)
+            autofit = head is not None and _AUTOFIT.search(head[0]) is not None
+            formats = _FORMATS.search(part) is not None
+            out.append((sheet, dataclasses.replace(made, autofit=autofit, formats=formats)))
+        return out

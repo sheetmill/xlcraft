@@ -20,10 +20,10 @@ from capture.pivot_import import DRIVEN, driven_records
 import xlcraft
 
 CAPTURES = Path(__file__).parent / "captures" / "xlio"
-CASES = [(suite, path.stem) for suite in DRIVEN
+CASES = [(suite, path.stem) for suite in (*DRIVEN, "pivot_slicer_filters")
          for path in sorted((CAPTURES / "files" / suite).glob("*.xlsx"))]  # fmt: skip
 REFUSED = {
-    "label_other": "pivot.slicer",  # a label filter beside a slicer
+    "top_columns": "pivot.filter",  # columns a value filter leaves without data, which Excel keeps
     # what Excel refuses beside a calculated item
     **dict.fromkeys(("a_fn", "a_show", "a_avg", "a_axpage", "b_avg", "c_subfn"),
                     "pivot.calculated"),
