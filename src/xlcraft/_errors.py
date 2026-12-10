@@ -55,7 +55,7 @@ class Notice:
     """What it is about, a dotted name such as ``"values.left_to_excel"``."""
     outcome: Outcome
     """``left_to_excel`` (Excel does it when it opens the file), ``kept`` (kept as it was where
-    Excel would change it), ``approximated``, or ``changed`` (something beside what was asked for
+    Excel would change it), ``approximated`` or ``changed`` (something beside what was asked for
     changed, as Excel changes it without a message)."""
     message: str
     """One line, complete by itself."""

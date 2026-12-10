@@ -367,8 +367,7 @@ _ASKED = [p for p in sorted(_GROUPED.glob("*.xlsx")) if not p.stem.startswith("w
 
 @pytest.mark.parametrize("path", _ASKED, ids=lambda p: p.stem)
 def test_set_on_a_grouped_field_as_excel_sets_it(tmp_path, path):
-    """Cleared and set again on the field Excel was asked to filter: its file, but for the mark of a
-    value filter on a grouped field (``measureFilter``), which xlio's writer leaves out."""
+    """Cleared and set again on the field Excel was asked to filter: its file."""
     from tests.test_slicer_edits import _plain
 
     with xlio.open(path) as book:
@@ -382,11 +381,7 @@ def test_set_on_a_grouped_field_as_excel_sets_it(tmp_path, path):
         book.save(tmp_path / "out.xlsx", recalculate="off")
     ours = _plain(driven_records((tmp_path / "out.xlsx").read_bytes()))
     excel = _plain(driven_records(path.read_bytes()))
-    mark = ' measureFilter="1"'
-    marked = given.kind.startswith("value_")
-    assert any(mark in line for line in excel) == marked  # this test's exception, when xlio writes
-    assert not any(mark in line for line in ours)  # it, goes
-    assert ours == [line.replace(mark, "") for line in excel]
+    assert ours == excel
 
 
 @pytest.mark.parametrize(

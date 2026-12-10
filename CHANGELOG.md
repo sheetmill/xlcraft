@@ -104,8 +104,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   item's new name, with the criterion its column holds; one held as a list of one text matches that
   text whole (xlrecalc's capture `pivot_number_format`, both platforms). It kept the wrong rows on a
   field with a number format.
-- A refresh that meets a value a grouping does not take (a blank or a text among grouped dates) is
-  refused (`pivot.grouped`): Excel removes the grouping.
+- A refresh that meets a value a grouping does not take (a blank or a text among grouped dates)
+  removes the grouping, as Excel does without a message (xlio's capture `pivot_group_changes`, both
+  platforms), and reports it: the notice `pivot.ungrouped` names the fields, with the new outcome
+  `changed`.
 - Fields grouped by ranges or periods sort either way, and value filters compare calculated fields and
   values shown as another, in a build and a refresh (xlrecalc's capture `pivot_rest`, both
   platforms).

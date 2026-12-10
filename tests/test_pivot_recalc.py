@@ -54,10 +54,6 @@ MAC_REFUSED = {
     "sym_gt_plus",
     "sym_lt_dash",
 }
-# a value its grouping does not take: Excel removes the field's groups (not written yet)
-UNGROUPED = {
-    p.stem for p in (CAPTURES / "files" / "pivot_group_breaks").glob("*.xlsx")
-} - {"g_my_range_number"}  # fmt: skip
 # Excel opens none of these: a Top 10 sum below 0
 UNOPENED = {"neg_botsum_m30", "neg_botsum_m100", "neg_topsum_m10"}
 # the day the recordings' relative dates count from
@@ -88,11 +84,6 @@ def test_calculated_fields_and_groups_by_hand_refresh_as_excel_s(tmp_path, suite
         if copied:  # a grouped copy: the changed records copied over Data
             assert recorded in GROUPED
             book["Next"].copy_range("A1:D13", "Data!A1")
-        if case in UNGROUPED:
-            with pytest.raises(xlcraft.UnsupportedError, match="whose groups Excel removes") as why:
-                book["Pivot"].refresh_pivot("PT")
-            assert why.value.code == "pivot.grouped"
-            return
         if case in REFUSED or (case in MAC_REFUSED and platform == "mac"):
             with pytest.raises(xlcraft.UnsupportedError) as caught:
                 book["Pivot"].refresh_pivot("PT")
@@ -113,24 +104,6 @@ def test_the_comparison_bites(tmp_path):
         book["Pivot"].refresh_pivot("PT")
         book.save(tmp_path / "out.xlsx", recalculate="off")
     assert cells((tmp_path / "out.xlsx").read_bytes()) != _recorded("windows", "pivot_calc", "w_rc")
-
-
-def test_a_grouped_date_leaving_its_field_is_refused():
-    """Excel removes the whole hand grouping then, as xlio's writer refuses it
-    (``pivot.grouped``, before compute)."""
-    import datetime
-
-    import xlio
-
-    from xlcraft._pivots import _grouped_date_gone
-
-    day = datetime.datetime
-    base = xlio.CacheField("Day", (day(2024, 1, 1), day(2024, 1, 2)))
-    group = xlio.FieldGroup(base=0, discrete=(2, 1), items=(day(2024, 1, 1), day(2024, 1, 2), "G"))
-    cache = xlio.PivotCache(None, None, (base, xlio.CacheField("Day2", (), group=group,
-                                                               database_field=False)))  # fmt: skip
-    assert _grouped_date_gone(cache, {"Day": [day(2024, 1, 1), day(2024, 1, 3)]}) is None
-    assert _grouped_date_gone(cache, {"Day": [day(2024, 1, 2)]}) == "Day"
 
 
 def test_an_equals_filter_as_excel_saves_it(tmp_path):

@@ -44,6 +44,7 @@ class Refresh:
     name: str
     refresh: xlio.edit.PivotRefresh
     unverified: tuple[str, ...]
+    ungrouped: tuple[str, ...] = ()  # fields whose grouping Excel removes
     autofit: bool = False  # "Autofit column widths on update" (useAutoFormatting)
     formats: bool = False  # formats or conditional formats of the table's own
     # what else of the table xlio may refuse by its details, and the code that says so
@@ -726,10 +727,6 @@ def plan(
             code, fmt_id = codes.get((r, c), ("General", 0))
             source[n].append(_value(row[c], code, date1904))
             ids[n].add(_builtin_id(code, fmt_id, platform))
-    gone = _grouped_date_gone(table.cache, source)
-    if gone is not None:  # Excel ungroups the whole field then, a change a refresh does not make
-        raise _refuse("pivot.grouped", sheet, table.name, f"a date grouped by hand leaving the "
-                      f"field of dates {gone!r}")  # fmt: skip
     pages = [p.field for p in table.page_fields]
     axis = [i for i in (*table.row_fields, *table.column_fields, *pages) if i >= 0]
     chosen = _chosen(table, slicers, source)
@@ -777,10 +774,6 @@ def plan(
     except xlrecalc.UnsupportedError as exc:  # a value xlrecalc does not compute (pivot_options)
         code = calculated or ("pivot.filter" if filters else "pivot.function")
         raise _refuse(code, sheet, table.name, str(exc)) from exc
-    if result.ungrouped:  # Excel takes the grouping away (xlrecalc's capture pivot_group_breaks)
-        fields = ", ".join(map(repr, result.ungrouped))
-        raise _refuse("pivot.grouped", sheet, table.name, "a value its grouping does not take in "
-                      f"{fields}, whose groups Excel removes")  # fmt: skip
     if -2 in table.row_fields and any(line.function for line in result.row_lines):
         # subtotal lines by function beside the values on the rows: not laid out by xlio yet
         raise _refuse("pivot.shape", sheet, table.name, "its values on the rows beside subtotals "
@@ -824,17 +817,27 @@ def plan(
                 platform,
             )
             for i in (*table.row_fields, *table.column_fields)
-            if i >= 0
+            if i >= 0 and names[i] in result.items  # not a group's that leaves
         },
         calculated_items=[
             xlio.CalculatedItem(names.index(c.field), c.name, c.formula)
             for c in result.calculated_items
         ],
-        page_items={names[p.field]: p.item for p in table.page_fields},
+        page_items={
+            names[p.field]: p.item for p in table.page_fields if names[p.field] in result.items
+        },
         kept_records=result.kept_records,  # for the marks of a slicer beside the filters
     )
     unverified = tuple(f"line {r + 1}, column {c + 1}" for r, c, _ in sorted(result.unverified))
-    return Refresh(sheet, table.name, refresh, unverified, beyond=beyond, filters=table.filters)
+    by_hand = any(f.group is not None and f.group.discrete for f in table.cache.fields)
+    if result.ungrouped or by_hand:
+        # a text taking a date's place in a field grouped by hand: Excel removes the grouping
+        # (pivot_group_changes, by_hand_text), compute keeps it and xlio refuses that
+        beyond = beyond or "pivot.grouped"
+    return Refresh(
+        sheet, table.name, refresh, unverified, result.ungrouped, beyond=beyond,
+        filters=table.filters,
+    )  # fmt: skip
 
 
 def _in_place(
@@ -1150,27 +1153,6 @@ def _shared(f: xlio.CacheField) -> Sequence[Any]:
     if f.group is not None and f.group.range is not None and not f.database_field:
         return f.group.items
     return f.items
-
-
-def _grouped_date_gone(cache: xlio.PivotCache, source: Mapping[str, Sequence[Any]]) -> str | None:
-    """The field of dates alone that loses a date grouped by hand (and named) in the source now.
-
-    As xlio's writer refuses it: Excel removes the field's whole hand grouping then.
-    """
-    for f in cache.fields:
-        group = f.group
-        if group is None or not group.discrete or group.base is None:
-            continue
-        base = cache.fields[group.base]
-        if not base.items or not all(isinstance(v, dt.datetime) for v in base.items):
-            continue
-        now = {pivot.identity(v) for v in source.get(base.name, ())}
-        for k, value in enumerate(base.items):
-            g = group.discrete[k] if k < len(group.discrete) else None
-            named = g is not None and 0 <= g < len(group.items) and isinstance(group.items[g], str)
-            if named and pivot.identity(_engine(value)) not in now:
-                return base.name
-    return None
 
 
 def _groups(

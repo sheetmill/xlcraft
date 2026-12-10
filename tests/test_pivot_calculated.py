@@ -202,6 +202,8 @@ IN_DIALOGS = {
     "order_down": ("item_delete_first", lambda s: s.set_solve_order("pt", SWAPPED)),
     "corner": ("item_add_columns", _corner),
     "corner_up": ("item_add_columns", _corner_up),
+    "item_itself": (
+        "item_change", lambda s: s.set_calculated_item("PT", "Region", "EW", "=EW+1")),
     "item_sliced": ("item_add_sliced", _sliced),
 }  # fmt: skip
 
@@ -271,9 +273,6 @@ REFUSED = {
         _first(EW_ADDED, _set("set_calculated_item", "Region", "More", "=EW+1")),
         _set("delete_calculated_item", "Region", "EW"), "pivot.calculated",
     ),
-    # Excel takes it (pivot_solve_order, item_itself), xlrecalc computes none
-    "an item by itself": (
-        EW_ADDED, _set("set_calculated_item", "Region", "EW", "=EW+1"), "pivot.calculated"),
     "no such item": (None, _set("delete_calculated_item", "Region", "East"), ValueError),
     "an order without an item": (
         _first(EW_ADDED, _set("set_calculated_item", "Region", "Half", "=South/2")),

@@ -3870,6 +3870,20 @@ class Sheet:
         """What follows a table's refresh: its columns fitted, its approximations noticed."""
         if plan.autofit and ":" in str(ref):
             self._fit_pivot(plan.name)
+        if plan.ungrouped:
+            fields = ", ".join(plan.ungrouped)
+            self._workbook._notice(
+                Notice(
+                    "pivot.ungrouped",
+                    "changed",
+                    f"pivot table {plan.name!r}: the refresh removed the grouping of {fields}, "
+                    "whose source holds a value it does not take (a blank or a text among dates), "
+                    "as Excel removes it without a message",
+                    sheet=self._name,
+                    count=len(plan.ungrouped),
+                    context={"table": plan.name, "fields": fields},
+                )
+            )
         if plan.unverified:
             self._workbook._notice(
                 Notice(
@@ -4186,6 +4200,10 @@ class Sheet:
         refreshed it is the workbook's ``author=`` (left out without one); when, its ``now=``.
         Its own filters, its slicers' and its timelines' apply anew. Every other table on its
         cache is refreshed too, whatever its sheet, as Excel refreshes a cache.
+        A grouping the source no longer fits (a blank or a text arrived among its dates or
+        numbers; a date of a group by hand gone) is removed with the fields it added, as Excel
+        removes it without a message (xlio's capture ``pivot_group_changes``, both platforms), and
+        reported (notice ``pivot.ungrouped``, naming the fields).
         A value whose rule rests on one case of Excel's is written and reported (notice
         ``pivot.unverified``).
 
@@ -4202,8 +4220,8 @@ class Sheet:
                 on the rows; compact and tabular fields mixed), ``pivot.page_fields`` (report
                 filters alone, or across columns), ``pivot.function`` (a value shown relative to a
                 column field with subtotals beside two values, which xlrecalc does not compute),
-                ``pivot.grouped`` (a date grouped by hand that leaves a field of dates, which Excel
-                ungroups whole), ``pivot.shape`` (Σ Values twice; on the rows without row fields, or
+                ``pivot.grouped`` (a text in the place of a date grouped by hand),
+                ``pivot.shape`` (Σ Values twice; on the rows without row fields, or
                 beside subtotal lines by function; no row fields beside column fields and two or
                 more values; a table without values with fields, or elsewhere than the location
                 Insert > PivotTable gives an empty one), ``pivot.slicer`` (a slicer on a grouped
