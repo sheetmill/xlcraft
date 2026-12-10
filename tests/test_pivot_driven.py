@@ -24,18 +24,13 @@ CASES = [(suite, path.stem) for suite in DRIVEN
          for path in sorted((CAPTURES / "files" / suite).glob("*.xlsx"))]  # fmt: skip
 REFUSED = {
     "page_chosen_gone": "pivot.slicer",  # a chosen page item gone, its slicer's
-    "label_other": "pivot.filter",  # a label filter beside a slicer
+    "label_other": "pivot.slicer",  # a label filter beside a slicer
     # what Excel refuses beside a calculated item
     **dict.fromkeys(("a_fn", "a_show", "a_avg", "a_axpage", "b_avg", "c_subfn"),
                     "pivot.calculated"),
     # formulas not in the form Excel saves
     **dict.fromkeys(("u_rc", "u_rci", "u_q", "u_p1", "u_pm", "u_ops", "a_chain", "a_qnorm"),
                     "pivot.calculated"),
-}  # fmt: skip
-_MIXED = "xlrecalc keeps an item gone from a field of texts and numbers, which Excel drops"
-APART = {
-    "texts": _MIXED, "days": _MIXED, "text_gone": _MIXED,
-    "numbers": "xlrecalc counts an item gone from the source in a position (Key[1])",
 }  # fmt: skip
 
 
@@ -77,9 +72,7 @@ def _ordered(m: re.Match[str]) -> str:
 
 @pytest.mark.parametrize("platform", ["windows", "mac"])
 @pytest.mark.parametrize(("suite", "case"), CASES)
-def test_refreshed_as_excel_refreshes_it(tmp_path, suite, case, platform, request):
-    if case in APART:
-        request.applymarker(pytest.mark.xfail(strict=True, reason=APART[case]))
+def test_refreshed_as_excel_refreshes_it(tmp_path, suite, case, platform):
     base = tmp_path / "base.xlsx"
     shutil.copyfile(CAPTURES / "files" / suite / f"{case}.xlsx", base)
     ref = (CAPTURES / "files" / suite / f"{case}.ref").read_text(encoding="utf-8").strip()

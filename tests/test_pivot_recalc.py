@@ -34,8 +34,6 @@ REFUSED = {
     "h_rename": "pivot.source",
     # filters no capture settles (xlrecalc's test_pivot_filter.py, REFUSED)
     "neg2_toppct50": "pivot.filter",
-    "r_label_new": "pivot.filter",
-    "r_hidden_new": "pivot.filter",
 }
 # the Mac's order of symbols in a label comparison is not known
 MAC_REFUSED = {"sym_gt_hash", "sym_lt_under", "sym_gt_plus", "sym_lt_dash"}

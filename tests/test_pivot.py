@@ -148,14 +148,8 @@ def _edited(tmp_path: Path, pattern: str, replacement: str) -> Path:
 @pytest.mark.parametrize(
     ("pattern", "replacement", "code"),
     [
-        # outline form, which xlio does not write
-        (r'<pivotField axis="axisRow"', '<pivotField axis="axisRow" compact="0"', "pivot.layout"),
-        # mixed forms: the row field compact, the column field tabular
-        (
-            r'<pivotField axis="axisCol"',
-            '<pivotField axis="axisCol" compact="0" outline="0"',
-            "pivot.layout",
-        ),
+        # compact and tabular at once: labels sharing a column without outline's lines
+        (r'<pivotField axis="axisRow"', '<pivotField axis="axisRow" outline="0"', "pivot.layout"),
         # the values field twice on the columns
         (
             r'<field x="1"/></colFields>',
@@ -261,15 +255,6 @@ def test_without_an_author_the_refresh_names_no_one(tmp_path: Path) -> None:
     assert head is not None
     assert "refreshedBy=" not in head[0]
     assert "refreshedDate=" in head[0]
-
-
-def test_an_outline_layout_is_refused(tmp_path: Path) -> None:
-    """Compact and tabular are checked end to end; outline is not yet (``pivot.layout``)."""
-    edited = _edited(tmp_path, r'<pivotField axis="axisRow"',
-                     '<pivotField axis="axisRow" compact="0"')  # fmt: skip
-    with xlcraft.open(edited) as book, pytest.raises(xlcraft.UnsupportedError) as raised:
-        book["Pivot"].refresh_pivot("PT")
-    assert raised.value.code == "pivot.layout"
 
 
 _GRANDCOL = XLIO / "files" / "pivot_shapes" / "grandcol_label.xlsx"  # a format record, a dxf

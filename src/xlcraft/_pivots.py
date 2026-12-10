@@ -67,18 +67,25 @@ def check(sheet: str, table: xlio.PivotTable, cache: bytes = b"") -> None:
         raise _refuse("pivot.source", sheet, name, "a source that is not a range of the workbook")
     axis = [i for i in (*table.row_fields, *table.column_fields) if i >= 0]
     placed = [table.fields[i] for i in axis]
-    tabular = not any(f.compact or f.outline for f in placed) if placed else not table.compact
+    outer = [table.fields[i] for i in table.row_fields[:-1] if i >= 0]
+    tabular = (  # the innermost row field's and the column fields' outline flags lay nothing out
+        not any(f.compact for f in placed) and not any(f.outline for f in outer or placed)
+        if placed else not table.compact
+    )  # fmt: skip
     compact = all(f.compact and f.outline for f in placed) and (bool(placed) or table.compact)
-    if not (compact or tabular):
-        # every field compact, or every one tabular, as xlio writes them (its captures
-        # pivot_refresh, pivot_tabular, pivot_layouts); outline or mixed forms not yet
-        raise _refuse("pivot.layout", sheet, name, "an outline or mixed layout")
+    outline = all(f.outline for f in outer) and all(f.outline for f in placed if f.compact)
+    if not (compact or tabular or (placed and outline)):
+        # every form xlio lays out (its captures pivot_refresh, pivot_tabular, pivot_layouts,
+        # pivot_outline, pivot_header_labels, pivot_three_fields); no other mix
+        raise _refuse("pivot.layout", sheet, name, "compact and tabular fields mixed")
+    if not (compact or tabular) and -2 in table.row_fields:
+        raise _refuse("pivot.layout", sheet, name, "outline form with its values on the rows")
     # report filters, one item or several chosen (xlio's captures pivot_pages, pivot_shapes)
     if table.page_fields and not table.data_fields:
         raise _refuse("pivot.page_fields", sheet, name, "report filters alone")
     if table.page_fields and table.location.columns_per_page > 1:
         raise _refuse("pivot.page_fields", sheet, name, "report filters across columns")
-    if not table.data_fields and (axis or not _dialog(table)):
+    if not table.data_fields and not axis and not _dialog(table):
         # an empty table only at the location Insert > PivotTable gives (capture pivot_shapes)
         raise _refuse("pivot.shape", sheet, name, "no values, outside the dialog's empty table")
     for d in table.data_fields:

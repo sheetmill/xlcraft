@@ -34,8 +34,6 @@ from capture.pivot_label_widths import (
 import xlcraft
 
 CAPTURES = Path(__file__).parent / "captures"
-# outline tables are built, not refreshed yet (pivot.layout)
-OUTLINE = [c for c in CASES if c.startswith("o")]
 # numbers AutoFit itself fits wider than xlformat measures them (the decimal point a digit wide):
 # a cell of its own takes the same width in the capture (``plain``)
 NUMBERS = [c for c in CASES if c.startswith("g_")]
@@ -77,20 +75,17 @@ def _refreshed(platform: Any, font: str) -> dict[str, list[str]]:
         saved = Path(scratch) / "out.xlsx"
         with xlcraft.open(KEPT / f"{font}.xlsx", platform=platform, on_notice="ignore") as book:
             for case in CASES:
-                if case in OUTLINE:
-                    continue
                 book["Pivot"].set_column_width(spread(case), WIDE)
                 book["Data"].set(changed(case), 2 if platform == "windows" else 3)
             for case in CASES:
-                if case not in OUTLINE:
-                    book["Pivot"].refresh_pivot(case)
+                book["Pivot"].refresh_pivot(case)
             book.save(saved, recalculate="off")
         return widths(saved)
 
 
 @pytest.mark.parametrize("platform", ["windows", "mac"])
 @pytest.mark.parametrize("font", list(FONTS))
-@pytest.mark.parametrize("case", [c for c in LABELS if c not in OUTLINE])
+@pytest.mark.parametrize("case", LABELS)
 def test_a_refresh_fits_the_columns_excel_fits(case, font, platform, request):
     _apart(request, (case, font) in ROOM[platform], "a label's room")
     assert _refreshed(platform, font)[case] == _recorded(platform, "widened")[font, case]
@@ -124,8 +119,6 @@ def _built(font: str) -> dict[str, list[str]]:
         base(path, font)
         with xlcraft.open(path, platform="windows", on_notice="ignore") as book:
             for case in LABELS:
-                if case == "o1_columns":
-                    continue  # outline form beside column fields: refused (its own test)
                 value = xlcraft.PivotValue("V", "sum", name=None if _three(case) else "S")
                 at = spread(case).split(":")[0] + "3"
                 book["Pivot"].add_pivot_table(
@@ -142,7 +135,7 @@ def _three(case: str) -> bool:
 
 
 @pytest.mark.parametrize("font", list(FONTS))
-@pytest.mark.parametrize("case", [c for c in LABELS if c != "o1_columns"])
+@pytest.mark.parametrize("case", LABELS)
 def test_a_build_fits_the_columns_excel_fits(case, font, request):
     _apart(request, (case, font) in ROOM["built"], "a label's room")
     ours, excel = _built(font)[case], _recorded("windows", "built")[font, case]
@@ -168,16 +161,3 @@ def test_long_numbers_are_fitted_as_autofit_fits_them(case, platform, request):
     excel = _recorded(platform, "widened")["calibri11", case]
     assert excel[1].split("\t")[1] == excel[7].split("\t")[1]
     assert _refreshed(platform, "calibri11")[case][1] == excel[1]
-
-
-def test_outline_form_beside_column_fields_is_refused(tmp_path):
-    """Excel heads the fields by their names there, which is not written yet."""
-    path = tmp_path / "base.xlsx"
-    base(path, "calibri11")
-    with xlcraft.open(path) as book:
-        with pytest.raises(xlcraft.UnsupportedError) as caught:
-            book["Pivot"].add_pivot_table(
-                source("o1_columns"), "A3", values=[("V", "sum")], **_given("o1_columns")
-            )
-        assert caught.value.code == "pivot.layout"
-        assert book["Pivot"].value("A3") is None

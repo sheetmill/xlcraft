@@ -78,8 +78,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   platforms, eight Normal fonts), in a build and a refresh: the room beside labels by their depth,
   bold outer labels, each header's button (twice its room under merged labels), and in outline and
   tabular form only the innermost row field's column and those after it.
-- `add_pivot_table` in outline form beside column fields is refused (`pivot.layout`): its headers
-  came out as `Row Labels` and `Column Labels` instead of the fields' names.
+- Pivot tables in outline form, with outline, tabular and compact fields mixed, with three fields
+  on an axis and with fields but no values are refreshed, and outline form is built beside column
+  fields (xlio's captures `pivot_outline`, `pivot_header_labels` and `pivot_three_fields`, both
+  platforms). `pivot.layout` for outline form with Σ Values on the rows.
 - `refresh_pivot` and `refresh_pivots` refresh tables with calculated fields (each cache
   field's formula evaluated by `xlrecalc.pivot` over each cell's sums) and with items grouped by
   hand, renamed items included (xlrecalc's captures `pivot_calc` and `pivot_discrete`, both

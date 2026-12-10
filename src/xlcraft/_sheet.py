@@ -3661,8 +3661,9 @@ class Sheet:
             UnsupportedError: ``pivot.grouped``: a grouping not written yet (values other than
                 the dates or numbers it takes, a grouped field sorted descending or given a
                 number format, a field it adds whose name the source holds);
-                ``pivot.layout``: outline form with column fields; ``pivot.function``: a value
-                xlrecalc does not compute. Nothing is changed.
+                ``pivot.layout``: outline form with Σ Values on the rows, or compact and tabular
+                fields mixed; ``pivot.function``: a value xlrecalc does not compute. Nothing is
+                changed.
         """
         self._guard("sheet")
         specs = {
@@ -3704,16 +3705,6 @@ class Sheet:
                     "pivot.number_format", f"Excel gives no number format to {spec.name!r}, a "
                     "field holding text", sheet=self._name,
                 )  # fmt: skip
-        forms = {where: {f.form or form for f in specs[where]} for where in ("rows", "columns")}
-        if "outline" in forms["columns"] or (
-            "outline" in forms["rows"] and forms["columns"] - {"compact"}
-        ):
-            # Excel heads the fields by their names there (capture pivot_label_widths,
-            # o1_columns); xlio's builder writes "Row Labels" and "Column Labels"
-            raise UnsupportedError(
-                "pivot.layout", "outline form with column fields is not written yet: nothing was "
-                "changed", sheet=self._name,
-            )  # fmt: skip
         refresh = _pivots.build(
             table, codes,
             rows=[f.name for f in specs["rows"]], columns=[f.name for f in specs["columns"]],
@@ -3757,6 +3748,11 @@ class Sheet:
                 raise RefusedError(
                     "pivot.destination", f"Excel makes no such table here: {e}",
                     sheet=self._name, cells=(cell,),
+                ) from e  # fmt: skip
+            if "in outline form" in str(e) or "neither in compact" in str(e):
+                raise UnsupportedError(
+                    "pivot.layout", f"{e} is not written yet: nothing was changed",
+                    sheet=self._name,
                 ) from e  # fmt: skip
             raise
         self._workbook._edited()
@@ -4116,28 +4112,25 @@ class Sheet:
 
         Raises:
             KeyError: The sheet has no pivot table of that name (case aside).
-            UnsupportedError: The table is outside the refresh xlcraft makes: ``pivot.source``
-                (not a range of the workbook; or headers changed beside
-                grouped or calculated fields, sorts by value, a value shown as another value, a
-                field leaving beside the values field or a value field beside others),
-                ``pivot.layout`` (the
-                outline layout), ``pivot.page_fields`` (report filters alone, or across
-                columns), ``pivot.function``
-                (a value shown relative to a column field with subtotals beside two values,
-                which xlrecalc does not compute),
-                ``pivot.grouped`` (a date grouped by hand that leaves a field of dates,
-                which Excel ungroups whole),
-                ``pivot.shape`` (Σ Values twice; on the rows without row fields, or beside
-                subtotal lines by function; no row fields beside column fields and two or more
-                values; a table without values with fields, or elsewhere than the location
-                Insert > PivotTable gives an empty one),
-                ``pivot.slicer`` (a slicer on a grouped field, or beside a label, value or other
-                date filter), ``pivot.calculated`` (a calculated item xlrecalc does not compute,
-                beside what Excel refuses, or with a formula not in the form Excel saves:
-                ``East+West`` for ``Region[East]+Region[West]``), ``pivot.filter`` (a filter no
-                capture settles), ``pivot.formats`` (formats of the table's own
-                that xlio does not lay out: conditional formats, format records of shapes not
-                captured, a format setting such as a gradient fill). Nothing is changed.
+            UnsupportedError: The table is outside the refresh xlcraft makes: ``pivot.source`` (not
+                a range of the workbook; or headers changed beside grouped or calculated fields,
+                sorts by value, a value shown as another value, a field leaving beside the values
+                field or a value field beside others), ``pivot.layout`` (outline form with Σ Values
+                on the rows; compact and tabular fields mixed), ``pivot.page_fields`` (report
+                filters alone, or across columns), ``pivot.function`` (a value shown relative to a
+                column field with subtotals beside two values, which xlrecalc does not compute),
+                ``pivot.grouped`` (a date grouped by hand that leaves a field of dates, which Excel
+                ungroups whole), ``pivot.shape`` (Σ Values twice; on the rows without row fields,
+                or beside subtotal lines by function; no row fields beside column fields and two or
+                more values; a table without values with fields, or elsewhere than the location
+                Insert > PivotTable gives an empty one), ``pivot.slicer`` (a slicer on a grouped
+                field, or beside a label, value or other date filter), ``pivot.calculated`` (a
+                calculated item xlrecalc does not compute, beside what Excel refuses, or with a
+                formula not in the form Excel saves: ``East+West`` for
+                ``Region[East]+Region[West]``), ``pivot.filter`` (a filter no capture settles),
+                ``pivot.formats`` (formats of the table's own that xlio does not lay out:
+                conditional formats, format records of shapes not captured, a format setting such
+                as a gradient fill). Nothing is changed.
             RefusedError: ``protection.sheet``: the sheet is protected (Excel refuses it).
         """
         self._guard("sheet")
