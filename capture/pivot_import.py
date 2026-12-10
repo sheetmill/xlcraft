@@ -12,6 +12,7 @@
     uv run python -m capture.pivot_import build-options XLIO  # pivot_build_options' builds, bases
     uv run python -m capture.pivot_import source-change XLIO  # pivot_source_change's bases
     uv run python -m capture.pivot_import group-changes XLIO  # pivot_group_changes' bases
+    uv run python -m capture.pivot_import layouts XLIO   # the bases of LAID, built in XLIO
     uv run python -m capture.pivot_import remove XLIO    # pivot_remove's bases, built in XLIO
     uv run python -m capture.pivot_import source XLIO    # pivot_source's bases, built in XLIO
 
@@ -324,6 +325,8 @@ for suite in sys.argv[2:]:
 """
 
 
+# the values field anywhere on the rows in every form, other rare layouts, report filters across
+LAID = ("pivot_values_form", "pivot_more_layouts", "pivot_page_columns")
 FORMS = ("pivot_header_labels", "pivot_three_fields")
 # slicers and timelines added, removed and connected, and beside other filters; calculated fields
 # and items added, changed and deleted (Windows alone: Excel for Mac's AppleScript reaches neither
@@ -533,6 +536,7 @@ def main() -> None:
             "areas",
             "build-options",
             "group-changes",
+            "layouts",
             "remove",
             "source",
             "source-change",
@@ -553,6 +557,7 @@ def main() -> None:
         "group": lambda xlio: copied(xlio, "pivot_group") + autogroup(xlio),
         "areas": areas,
         "build-options": build_options,
+        "layouts": lambda xlio: [p for s in LAID for p in options(xlio, s)],
         "group-changes": lambda xlio: options(xlio, "pivot_group_changes"),
         "remove": lambda xlio: options(xlio, "pivot_remove"),
         "source": lambda xlio: options(xlio, "pivot_source"),
