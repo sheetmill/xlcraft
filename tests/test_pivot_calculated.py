@@ -172,6 +172,64 @@ def test_a_table_built_with_its_items(tmp_path, case, platform):
             assert repr(sheet.value(at)) == value, at
 
 
+# The solve order, and formulas naming others (capture pivot_solve_order, Windows) ----------------
+
+DIALOGS = (
+    (Path(__file__).parent / "captures" / "windows" / "pivot_solve_order.tsv")
+    .read_text(encoding="utf-8").splitlines()
+)  # fmt: skip
+SWAPPED = [("Region", "Half"), ("Region", "EW")]
+
+
+def _corner(sheet):
+    sheet.set_calculated_item("PT", "Region", "EW", "=East*West")
+    sheet.set_calculated_item("PT", "Product", "AB", "=apple+cherry")
+
+
+def _corner_up(sheet):
+    _corner(sheet)
+    sheet.set_solve_order("PT", [("Product", "AB"), ("Region", "EW")])
+
+
+def _sliced(sheet):
+    sheet.set_calculated_item("PT", "Region", "EW", "=East+West")
+    sheet.delete_calculated_item("PT", "Region", "EW")
+
+
+# case: (the workbook it starts from, the edits)
+IN_DIALOGS = {
+    "order_up": ("item_delete_first", lambda s: s.set_solve_order("PT", SWAPPED)),
+    "order_down": ("item_delete_first", lambda s: s.set_solve_order("pt", SWAPPED)),
+    "corner": ("item_add_columns", _corner),
+    "corner_up": ("item_add_columns", _corner_up),
+    "item_sliced": ("item_add_sliced", _sliced),
+}  # fmt: skip
+
+
+@pytest.mark.parametrize("case", IN_DIALOGS)
+def test_the_dialogs_edits(tmp_path, case):
+    start, edit = IN_DIALOGS[case]
+    ours = _plain(driven_records(_made(start, tmp_path, edit)))
+    lines = [line.split("\t", 1)[1] for line in DIALOGS if line.startswith(f"{case}\t")]
+    assert ours == _plain([line for line in lines if not line.startswith("step\t")])
+
+
+@pytest.mark.parametrize(
+    ("case", "start"),
+    [("field_unknown", "field_add"), ("item_unknown", "item_add"),
+     ("field_itself", "field_change")],
+)  # fmt: skip
+def test_what_the_dialogs_refuse(case, start):
+    """Excel's table stays as it was, where xlcraft raises (:data:`REFUSED`)."""
+    lines = [line.split("\t", 1)[1] for line in DIALOGS if line.startswith(f"{case}\t")]
+    before = driven_records((FILES / f"{start}.xlsx").read_bytes())
+    excel, ours = (
+        [x.split("\t")[1:4] for x in found if x.startswith("cell\t")] for found in (lines, before)
+    )
+    assert excel
+    assert excel == ours
+
+
 # Refused, and what no capture holds whole --------------------------------------------------------
 
 
@@ -213,6 +271,9 @@ REFUSED = {
         _first(EW_ADDED, _set("set_calculated_item", "Region", "More", "=EW+1")),
         _set("delete_calculated_item", "Region", "EW"), "pivot.calculated",
     ),
+    # Excel takes it (pivot_solve_order, item_itself), xlrecalc computes none
+    "an item by itself": (
+        EW_ADDED, _set("set_calculated_item", "Region", "EW", "=EW+1"), "pivot.calculated"),
     "no such item": (None, _set("delete_calculated_item", "Region", "East"), ValueError),
     "an order without an item": (
         _first(EW_ADDED, _set("set_calculated_item", "Region", "Half", "=South/2")),

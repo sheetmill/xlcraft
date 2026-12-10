@@ -476,15 +476,11 @@ def build(
         shown = {n: {pivot.identity(_engine(v)) for v in vs} for n, vs in (chosen or {}).items()}
         rules: dict[str, tuple[pivot.Filter, ...]] = {}
         for n, rule in (filters or {}).items():
-            if n not in source:  # a field grouping adds
-                raise UnsupportedError(
-                    "pivot.filter", f"a filter on {n!r}, which grouping adds: nothing was changed"
-                )
-            check_filters(n, rule, source[n])
-            rules[n] = tuple(_rule(f, names.index(n), value_names) for f in rule)
+            check_filters(n, rule, source.get(n))
+            rules[n] = tuple(_rule(f, 0, value_names) for f in rule)
         if out_of or shown or rules:
-            for n, rule_of in rules.items():
-                settings[n] = dataclasses.replace(settings[n], filters=rule_of)
+            for n, rule_of in rules.items():  # a date grouped is on no axis, with no settings
+                settings[n] = dataclasses.replace(settings.get(n, pivot.Field()), filters=rule_of)
             for n in {**out_of, **shown}:
                 keep = shown.get(n)
                 items[n] = [
@@ -771,6 +767,7 @@ def plan(
         # subtotal lines by function beside the values on the rows: not laid out by xlio yet
         raise _refuse("pivot.shape", sheet, table.name, "its values on the rows beside subtotals "
                       "by function")  # fmt: skip
+    result = _in_place(table, names, result)
     refresh = xlio.edit.PivotRefresh(
         source={n: [_cache(v) for v in column] for n, column in source.items()},
         items={
@@ -820,6 +817,37 @@ def plan(
     )
     unverified = tuple(f"line {r + 1}, column {c + 1}" for r, c, _ in sorted(result.unverified))
     return Refresh(sheet, table.name, refresh, unverified, beyond=beyond, filters=table.filters)
+
+
+def _in_place(
+    table: xlio.PivotTable, names: Sequence[str], result: pivot.PivotResult
+) -> pivot.PivotResult:
+    """``result`` with each calculated item at its place among its field's shared items.
+
+    ``compute`` numbers them in the solve order; Excel leaves them where they are when the order
+    changes (capture ``pivot_solve_order``, ``order_up`` and ``order_down``).
+    """
+    items, groups = dict(result.items), dict(result.groups)
+    shared: dict[str, tuple[Any, ...]] = dict(result.shared_items)
+    for n in {c.field for c in result.calculated_items}:
+        mine = [c.name for c in result.calculated_items if c.field == n]
+        held = [v for v in table.cache.fields[names.index(n)].items if v in mine]
+        if held == mine or n not in shared:
+            continue
+        rest = len(shared[n]) - len(mine)
+        order = [*held, *(v for v in mine if v not in held)]
+        at = {**{k: k for k in range(rest)},
+              **{rest + k: rest + order.index(v) for k, v in enumerate(mine)}}  # fmt: skip
+        shared[n] = (*shared[n][:rest], *order)
+        items[n] = tuple(dataclasses.replace(it, shared=at[it.shared]) for it in items[n])
+        for g, found in groups.items():  # items grouped by hand: each shared item's group
+            group = table.cache.fields[names.index(g)].group
+            if found.discrete and group is not None and group.base == names.index(n):
+                moved = sorted(range(len(found.discrete)), key=lambda k: at.get(k, k))
+                groups[g] = dataclasses.replace(
+                    found, discrete=tuple(found.discrete[k] for k in moved)
+                )
+    return dataclasses.replace(result, items=items, shared_items=shared, groups=groups)
 
 
 def _bases(table: xlio.PivotTable, axis: Collection[int], counted: Collection[str]) -> list[int]:
@@ -1317,13 +1345,46 @@ def xlio_filter(f: PivotFilter, field: int, names: Sequence[str]) -> xlio.PivotF
     return xlio.PivotFilter(field, _TOP_FILES[top[2]], data_field=data_field, auto_filter=auto)
 
 
-def check_filters(name: str, filters: Sequence[PivotFilter], values: Sequence[Any]) -> None:
+_PERIOD = {*_PERIODS}
+
+
+def filter_homes(
+    name: str, filters: Sequence[PivotFilter], grouping: tuple[str, str] | None
+) -> dict[str, list[PivotFilter]]:
+    """The fields Excel keeps filters given to field ``name`` on.
+
+    ``grouping``: what the field's groups are of and by (a period, ``"range"``, ``"discrete"``).
+    A date filter on a field of periods goes to the dates, whichever field was asked; a label
+    filter on periods or ranges, or a date filter on groups of no dates, Excel refuses (xlrecalc's
+    capture ``pivot_group_filters``).
+    """
+    if grouping is None:
+        return {name: list(filters)}
+    base, by = grouping
+    out: dict[str, list[PivotFilter]] = {name: []}
+    if by in _PERIOD:
+        out[base] = []
+    for f in filters:
+        family = f.kind.partition("_")[0]
+        if family == "label" and by != "discrete":
+            raise RefusedError("pivot.filter", f"Excel takes no such filter: a label filter on "
+                               f"{name!r}, grouped by {by}")  # fmt: skip
+        if family == "date" and by not in _PERIOD:
+            raise RefusedError("pivot.filter", f"Excel takes no such filter: a date filter on "
+                               f"{name!r}, whose groups are of no dates")  # fmt: skip
+        out[base if family == "date" else name].append(f)
+    return out
+
+
+def check_filters(name: str, filters: Sequence[PivotFilter], values: Sequence[Any] | None) -> None:
     """Refuse the filters Excel refuses on field ``name``, whose records hold ``values``.
+
+    ``None``: a field grouping adds, with no values of its own in the records.
 
     Captures ``pivot_set_filters`` (``second_label``) and ``pivot_two_filters``.
     """
     families = [f.kind.partition("_")[0] for f in filters]
-    held = [isinstance(v, dt.datetime) for v in values if v is not None]
+    held = [isinstance(v, dt.datetime) for v in values or () if v is not None]
     why = None
     if families.count("value") > 1:
         why = f"a second value filter on {name!r}"
@@ -1331,7 +1392,7 @@ def check_filters(name: str, filters: Sequence[PivotFilter], values: Sequence[An
         why = f"a second label or date filter on {name!r}"
     elif "label" in families and held and all(held):
         why = f"a label filter on {name!r}, a field of dates"
-    elif "date" in families and not any(held):
+    elif "date" in families and values is not None and not any(held):
         why = f"a date filter on {name!r}, a field without dates"
     if why is not None:
         raise RefusedError("pivot.filter", f"Excel takes no such filter: {why}")

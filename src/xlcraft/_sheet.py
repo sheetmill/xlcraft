@@ -3720,12 +3720,6 @@ class Sheet:
         for spec in specs["pages"]:
             if spec.filters:
                 raise ValueError(f"filters on {spec.name!r}, a report filter")
-        for spec in (*specs["rows"], *specs["columns"]):
-            if spec.filters and spec.group is not None:
-                raise UnsupportedError(
-                    "pivot.filter", f"a filter on {spec.name!r}, a grouped field, is not written "
-                    "yet: nothing was changed", sheet=self._name,
-                )  # fmt: skip
         outline = any((f.form or form) == "outline" for f in (*specs["rows"], *specs["columns"]))
         if outline and values_axis == "rows" and len(wanted) > 1:
             raise UnsupportedError(
@@ -3768,7 +3762,15 @@ class Sheet:
                 raise ValueError(f"a calculated item of {item.field!r}, no row or column field")
         if calculated_fields:
             _pivots.check_formulas(header, calculated_fields, platform=self._workbook.platform)
-        filters = {f.name: f.filters for f in placed if f.filters}
+        filters: dict[str, list[PivotFilter]] = {}
+        for spec in placed:
+            of = groups.get(spec.name)
+            homes = _pivots.filter_homes(
+                spec.name, spec.filters, None if of is None else (of.base, of.by)
+            )
+            for field_name, given in homes.items():
+                if given:
+                    filters.setdefault(field_name, []).extend(given)
         value_names = _pivots.value_names(wanted)
         refresh = _pivots.build(
             table, codes,
@@ -4210,7 +4212,12 @@ class Sheet:
 
         Args:
             table: The pivot table's name.
-            field: A row or column field of it, by its source column's name.
+            field: A row or column field of it, by its source column's name, or one grouping
+                added (``"Months (Date)"``), or the dates such a field groups. A field of
+                periods has the dates' filters too: Excel keeps a date filter given to it on the
+                dates, where it filters the records, and a value filter on the field itself, by its
+                groups' totals (xlrecalc's capture ``pivot_group_filters``). A value filter on
+                dates off the axes is kept and filters nothing.
             filters: The field's filters now, in order.
 
         Returns:
@@ -4221,38 +4228,51 @@ class Sheet:
             ValueError: The table has no such row or column field, or a filter's kind, values or
                 ``by`` are not ones it takes.
             RefusedError: ``pivot.filter``: what Excel refuses: a second label or date filter, or
-                a second value filter; a label filter on a field of dates; a date filter on a
-                field without dates. ``protection.sheet``: the sheet is protected.
-            UnsupportedError: ``pivot.filter``: a filter no capture settles (one on a grouped
-                field), a Top 10 sum below 0 (Excel saves a file it does not open), or a date filter
-                beside the field's timeline; what :meth:`refresh_pivot` refuses of the table.
-                Nothing is changed.
+                a second value filter; a label filter on a field of dates, or grouped by periods or
+                ranges; a date filter on a field without dates. ``protection.sheet``: the sheet is
+                protected.
+            UnsupportedError: ``pivot.filter``: a filter no capture settles, a Top 10 sum below 0
+                (Excel saves a file it does not open), or a date filter beside the field's
+                timeline; what :meth:`refresh_pivot` refuses of the table. Nothing is changed.
         """
         self._guard("sheet")
         given = list(filters)
 
         def changed(found: xlio.PivotTable, records: list[tuple[Any, ...]]) -> xlio.PivotTable:
-            names = [f.name for f in found.cache.fields]
+            fields = found.cache.fields
+            names = [f.name for f in fields]
             on = [names[i] for i in (*found.row_fields, *found.column_fields) if i >= 0]
-            if field not in on:
+            of = {n: f.group for n, f in zip(names, fields, strict=True)}
+            dates = [
+                names[g.base] for n in on
+                if (g := of[n]) is not None and g.range is not None and g.base is not None
+            ]  # fmt: skip
+            if field not in (*on, *dates):
                 raise ValueError(
                     f"pivot table {found.name!r} has no row or column field {field!r}: {on}"
                 )
             k = names.index(field)
-            base = found.cache.fields[k].group
-            if given and base is not None:
-                raise UnsupportedError(
-                    "pivot.filter", f"a filter on {field!r}, a grouped field, is not written yet: "
-                    "nothing was changed", sheet=self._name,
-                )  # fmt: skip
-            stored = [n for n, f in enumerate(found.cache.fields) if f.database_field]
-            held = [r[stored.index(k)] for r in records] if given else []
-            _pivots.check_filters(field, given, held)
+            group = of[field]
+            grouping = None
+            if group is not None and (group.range is not None or group.discrete):
+                by = "discrete" if group.range is None else group.range.group_by
+                grouping = (names[k if group.base is None else group.base], by)
+            homes = _pivots.filter_homes(field, given, grouping)
+            stored = [n for n, f in enumerate(fields) if f.database_field]
             values = [d.name for d in found.data_fields]
-            mine = [_pivots.xlio_filter(f, k, values) for f in given]
-            return dataclasses.replace(
-                found, filters=(*(f for f in found.filters if f.field != k), *mine)
-            )
+            mine = []
+            for home, own in homes.items():
+                at = names.index(home)
+                held = [r[stored.index(at)] for r in records] if at in stored else None
+                _pivots.check_filters(home, own, held)
+                mine += [_pivots.xlio_filter(f, at, values) for f in own]
+            left = [
+                f for f in found.filters
+                if names[f.field] not in homes
+                # the dates' own value filters stay beside the filters of a field of their groups
+                or (names[f.field] != field and f.filter_type in _pivots._VALUE_TYPES)
+            ]  # fmt: skip
+            return dataclasses.replace(found, filters=(*left, *mine))
 
         plans = self._pivot_plans(table, changed)
         for sheet, _ in plans:

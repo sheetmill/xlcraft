@@ -98,7 +98,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A date filter a file holds on a report filter filters nothing, as in Excel.
 - Tables with filters on dates grouped by several periods, on ranges and on groups by hand are
   refreshed, and Show Details works on them (xlrecalc's capture `pivot_group_filters`, both
-  platforms).
+  platforms); `set_pivot_filters` and `PivotField(filters=, group=)` set them. A date filter given
+  to a field of periods goes to the dates, as in Excel.
 - Columns fitted in another face than their font's own are reported when the workbook is saved, one
   notice a sheet and code naming the fonts: `font.fallback` (measured in the face Excel draws where
   the font is not installed) and `font.no_metrics` (estimated).

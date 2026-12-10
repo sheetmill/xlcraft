@@ -14,6 +14,8 @@ import tempfile
 from pathlib import Path
 
 import pytest
+import xlio
+from capture.pivot_import import driven_records
 from capture.pivot_set_filters import APART, CASES, STEP, SUITE, tables
 
 import xlcraft
@@ -291,8 +293,8 @@ def _as_given(f, table) -> xlcraft.PivotFilter:
     return _F(kind, *values, by=by, whole_day=f.whole_day and bool(values))
 
 
-# a filter on a field on no axis, which has no menu; a column left without data, which Excel keeps
-_APART = {"off_axis", "top_columns"}
+# a filter on a field on no axis, which has no menu
+_APART = {"off_axis"}
 
 
 @pytest.mark.parametrize(
@@ -303,8 +305,6 @@ _APART = {"off_axis", "top_columns"}
 def test_set_beside_a_slicer_as_excel_sets_it(tmp_path, path):
     """The filters Excel's object model set beside slicers, cleared and set again: the parts and
     cells Excel left (xlio's capture ``pivot_slicer_filters``)."""
-    import xlio
-    from capture.pivot_import import driven_records
 
     from tests.test_slicer_edits import _plain
 
@@ -347,3 +347,89 @@ def test_a_column_left_without_data_is_kept(tmp_path):
         )  # fmt: skip
         assert one
         assert pivot.values("L24:Q24") == columns
+
+
+# Filters on grouped fields (xlrecalc's capture pivot_group_filters) -------------------------------
+
+_GROUPED = CAPTURES.parent / "xlrecalc" / "files" / "pivot_group_filters"
+_FIELDS = {"years": "Years (Date)", "quarters": "Quarters (Date)", "months": "Months (Date)",
+           "date": "Date", "days": "Days (Date)", "num": "Num", "group": "Item2",
+           "item": "Item"}  # fmt: skip
+
+
+def _asked(case: str) -> str:
+    """The field Excel was asked to filter: the next to last word of the case."""
+    return _FIELDS[case.split("_")[-2]]
+
+
+_ASKED = [p for p in sorted(_GROUPED.glob("*.xlsx")) if not p.stem.startswith("w_")]
+
+
+@pytest.mark.parametrize("path", _ASKED, ids=lambda p: p.stem)
+def test_set_on_a_grouped_field_as_excel_sets_it(tmp_path, path):
+    """Cleared and set again on the field Excel was asked to filter: its file, but for the mark of a
+    value filter on a grouped field (``measureFilter``), which xlio's writer leaves out."""
+    from tests.test_slicer_edits import _plain
+
+    with xlio.open(path) as book:
+        (table,) = book["Pivot"].pivot_tables
+        (one,) = table.filters
+        given = _as_given(one, table)
+    with xlcraft.open(path, platform="windows", on_notice="ignore", now=_day()) as book:
+        pivot = book["Pivot"]
+        pivot.set_pivot_filters("PT", _asked(path.stem), [])
+        pivot.set_pivot_filters("PT", _asked(path.stem), [given])
+        book.save(tmp_path / "out.xlsx", recalculate="off")
+    ours = _plain(driven_records((tmp_path / "out.xlsx").read_bytes()))
+    excel = _plain(driven_records(path.read_bytes()))
+    mark = ' measureFilter="1"'
+    marked = given.kind.startswith("value_")
+    assert any(mark in line for line in excel) == marked  # this test's exception, when xlio writes
+    assert not any(mark in line for line in ours)  # it, goes
+    assert ours == [line.replace(mark, "") for line in excel]
+
+
+@pytest.mark.parametrize(
+    ("table", "field", "kind"),
+    [("auto_years_over", "Years (Date)", "label_contains"),
+     ("auto_years_over", "Date", "label_contains"),
+     ("n10_num_over", "Num", "label_contains"), ("n10_num_over", "Num", "date_december"),
+     ("g_t_mid_item_over", "Item2", "date_december"),
+     ("g_t_mid_item_over", "Item", "date_december")],
+)  # fmt: skip
+def test_what_excel_refuses_on_a_grouped_field(table, field, kind):
+    rule = _F(kind, "1") if kind.startswith("label") else _F(kind)
+    with xlcraft.open(_GROUPED / f"{table}.xlsx", platform="windows", now=_day()) as book:
+        before = book["Pivot"].values("A1:H30")
+        with pytest.raises(xlcraft.RefusedError) as caught:
+            book["Pivot"].set_pivot_filters("PT", field, [rule])
+        assert caught.value.code == "pivot.filter"
+        assert book["Pivot"].values("A1:H30") == before
+
+
+@pytest.mark.parametrize(
+    ("name", "rule"),
+    [("date", _F("date_after", dt.date(2024, 6, 1))),
+     ("value", _F("value_top_items", 1, by="Sum of Amount")),
+     ("both", None)],
+)  # fmt: skip
+def test_a_build_filters_a_grouped_field_as_set_after(name, rule):
+    """A filter given with the grouping: what setting it on the table built without it gives."""
+    rules = [rule] if rule is not None else [
+        _F("date_after", dt.date(2024, 6, 1)), _F("value_top_items", 1, by="Sum of Amount"),
+    ]  # fmt: skip
+    group = xlcraft.PivotGroup(("years", "months"))
+    shown = []
+    for first, then in ((rules, ()), ((), rules)):
+        with xlcraft.open(_GROUPED / "auto_years_over.xlsx", platform="windows",
+                          on_notice="ignore", now=_day()) as book:  # fmt: skip
+            sheet = book.create_sheet("New")
+            made = sheet.add_pivot_table(
+                "Data!A1:C11", "A3", values=[("Amount", "sum")],
+                rows=[xlcraft.PivotField("Date", group=group, filters=first)],
+            )  # fmt: skip
+            if then:
+                sheet.set_pivot_filters(made, "Months (Date)", then)
+            shown.append(sheet.values("A3:B30"))
+    assert shown[0] == shown[1]
+    assert sum(row[0] is not None for row in shown[0]) > 2
