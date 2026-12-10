@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "job_id": "xlcraft-20261209-101023-pivot-drill",
+ "job_id": "xlcraft-20261209-173800-pivot-drill",
  "package": "xlcraft",
  "purpose": "xlcraft pivot tables: Show Details, the sheet of records behind a value",
  "requires": {
@@ -672,6 +672,1076 @@
     {
      "op": "save_as",
      "name": "h_units_long.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "f_label.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "PT"
+    },
+    {
+     "op": "drill_down",
+     "id": "f_label__1",
+     "range": "Pivot!B7"
+    },
+    {
+     "op": "drill_down",
+     "id": "f_label__2",
+     "range": "Pivot!B9"
+    },
+    {
+     "op": "save_as",
+     "name": "f_label.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "f_inner_top.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "PT"
+    },
+    {
+     "op": "drill_down",
+     "id": "f_inner_top__1",
+     "range": "Pivot!B4"
+    },
+    {
+     "op": "drill_down",
+     "id": "f_inner_top__2",
+     "range": "Pivot!B5"
+    },
+    {
+     "op": "drill_down",
+     "id": "f_inner_top__3",
+     "range": "Pivot!B8"
+    },
+    {
+     "op": "save_as",
+     "name": "f_inner_top.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "f_value.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "PT"
+    },
+    {
+     "op": "drill_down",
+     "id": "f_value__1",
+     "range": "Pivot!B5"
+    },
+    {
+     "op": "drill_down",
+     "id": "f_value__2",
+     "range": "Pivot!C6"
+    },
+    {
+     "op": "drill_down",
+     "id": "f_value__3",
+     "range": "Pivot!D6"
+    },
+    {
+     "op": "drill_down",
+     "id": "f_value__4",
+     "range": "Pivot!B9"
+    },
+    {
+     "op": "drill_down",
+     "id": "f_value__5",
+     "range": "Pivot!D9"
+    },
+    {
+     "op": "save_as",
+     "name": "f_value.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "f_date.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "PT"
+    },
+    {
+     "op": "drill_down",
+     "id": "f_date__1",
+     "range": "Pivot!B5"
+    },
+    {
+     "op": "drill_down",
+     "id": "f_date__2",
+     "range": "Pivot!B7"
+    },
+    {
+     "op": "save_as",
+     "name": "f_date.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "f_months.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "PT"
+    },
+    {
+     "op": "drill_down",
+     "id": "f_months__1",
+     "range": "Pivot!B4"
+    },
+    {
+     "op": "drill_down",
+     "id": "f_months__2",
+     "range": "Pivot!B5"
+    },
+    {
+     "op": "save_as",
+     "name": "f_months.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "f_two_fields.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "PT"
+    },
+    {
+     "op": "drill_down",
+     "id": "f_two_fields__1",
+     "range": "Pivot!B4"
+    },
+    {
+     "op": "drill_down",
+     "id": "f_two_fields__2",
+     "range": "Pivot!B7"
+    },
+    {
+     "op": "save_as",
+     "name": "f_two_fields.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "f_label_top.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "PT"
+    },
+    {
+     "op": "drill_down",
+     "id": "f_label_top__1",
+     "range": "Pivot!B6"
+    },
+    {
+     "op": "save_as",
+     "name": "f_label_top.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "f_off_axis.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "PT"
+    },
+    {
+     "op": "drill_down",
+     "id": "f_off_axis__1",
+     "range": "Pivot!B9"
+    },
+    {
+     "op": "drill_down",
+     "id": "f_off_axis__2",
+     "range": "Pivot!B20"
+    },
+    {
+     "op": "save_as",
+     "name": "f_off_axis.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "f_hidden.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "PT"
+    },
+    {
+     "op": "drill_down",
+     "id": "f_hidden__1",
+     "range": "Pivot!B8"
+    },
+    {
+     "op": "save_as",
+     "name": "f_hidden.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "f_week.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "PT"
+    },
+    {
+     "op": "drill_down",
+     "id": "f_week__1",
+     "range": "Pivot!B4"
+    },
+    {
+     "op": "drill_down",
+     "id": "f_week__2",
+     "range": "Pivot!B11"
+    },
+    {
+     "op": "save_as",
+     "name": "f_week.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "h_rows.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "PT"
+    },
+    {
+     "op": "drill_down",
+     "id": "h_rows__1",
+     "range": "Pivot!B7"
+    },
+    {
+     "op": "drill_down",
+     "id": "h_rows__2",
+     "range": "Pivot!E7"
+    },
+    {
+     "op": "save_as",
+     "name": "h_rows.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "h_columns.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "PT"
+    },
+    {
+     "op": "drill_down",
+     "id": "h_columns__1",
+     "range": "Pivot!D5"
+    },
+    {
+     "op": "drill_down",
+     "id": "h_columns__2",
+     "range": "Pivot!D8"
+    },
+    {
+     "op": "save_as",
+     "name": "h_columns.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "h_inner.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "PT"
+    },
+    {
+     "op": "drill_down",
+     "id": "h_inner__1",
+     "range": "Pivot!B6"
+    },
+    {
+     "op": "drill_down",
+     "id": "h_inner__2",
+     "range": "Pivot!B10"
+    },
+    {
+     "op": "save_as",
+     "name": "h_inner.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "h_page.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "PT"
+    },
+    {
+     "op": "drill_down",
+     "id": "h_page__1",
+     "range": "Pivot!B4"
+    },
+    {
+     "op": "drill_down",
+     "id": "h_page__2",
+     "range": "Pivot!B7"
+    },
+    {
+     "op": "save_as",
+     "name": "h_page.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "s_off_axis.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "PT"
+    },
+    {
+     "op": "drill_down",
+     "id": "s_off_axis__1",
+     "range": "Pivot!B4"
+    },
+    {
+     "op": "drill_down",
+     "id": "s_off_axis__2",
+     "range": "Pivot!B7"
+    },
+    {
+     "op": "save_as",
+     "name": "s_off_axis.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "s_columns.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "PT"
+    },
+    {
+     "op": "drill_down",
+     "id": "s_columns__1",
+     "range": "Pivot!D5"
+    },
+    {
+     "op": "drill_down",
+     "id": "s_columns__2",
+     "range": "Pivot!D9"
+    },
+    {
+     "op": "save_as",
+     "name": "s_columns.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "s_page.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "PT"
+    },
+    {
+     "op": "drill_down",
+     "id": "s_page__1",
+     "range": "Pivot!B7"
+    },
+    {
+     "op": "save_as",
+     "name": "s_page.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "t_off_axis.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "PT"
+    },
+    {
+     "op": "drill_down",
+     "id": "t_off_axis__1",
+     "range": "Pivot!B5"
+    },
+    {
+     "op": "drill_down",
+     "id": "t_off_axis__2",
+     "range": "Pivot!B7"
+    },
+    {
+     "op": "save_as",
+     "name": "t_off_axis.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "t_rows.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "PT"
+    },
+    {
+     "op": "drill_down",
+     "id": "t_rows__1",
+     "range": "Pivot!B4"
+    },
+    {
+     "op": "drill_down",
+     "id": "t_rows__2",
+     "range": "Pivot!B8"
+    },
+    {
+     "op": "save_as",
+     "name": "t_rows.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "c_beside.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "PT"
+    },
+    {
+     "op": "drill_down",
+     "id": "c_beside__1",
+     "range": "Pivot!B4"
+    },
+    {
+     "op": "drill_down",
+     "id": "c_beside__2",
+     "range": "Pivot!B6"
+    },
+    {
+     "op": "drill_down",
+     "id": "c_beside__3",
+     "range": "Pivot!B8"
+    },
+    {
+     "op": "save_as",
+     "name": "c_beside.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "c_item.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "PT"
+    },
+    {
+     "op": "drill_down",
+     "id": "c_item__1",
+     "range": "Pivot!B12"
+    },
+    {
+     "op": "save_as",
+     "name": "c_item.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "c_item_total.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "PT"
+    },
+    {
+     "op": "drill_down",
+     "id": "c_item_total__1",
+     "range": "Pivot!B11"
+    },
+    {
+     "op": "save_as",
+     "name": "c_item_total.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "c_grand.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "PT"
+    },
+    {
+     "op": "drill_down",
+     "id": "c_grand__1",
+     "range": "Pivot!B14"
+    },
+    {
+     "op": "save_as",
+     "name": "c_grand.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "c_both_beside.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "PT"
+    },
+    {
+     "op": "drill_down",
+     "id": "c_both_beside__1",
+     "range": "Pivot!B5"
+    },
+    {
+     "op": "drill_down",
+     "id": "c_both_beside__2",
+     "range": "Pivot!B6"
+    },
+    {
+     "op": "save_as",
+     "name": "c_both_beside.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "c_both_row.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "PT"
+    },
+    {
+     "op": "drill_down",
+     "id": "c_both_row__1",
+     "range": "Pivot!B8"
+    },
+    {
+     "op": "save_as",
+     "name": "c_both_row.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "c_both_column.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "PT"
+    },
+    {
+     "op": "drill_down",
+     "id": "c_both_column__1",
+     "range": "Pivot!E5"
+    },
+    {
+     "op": "save_as",
+     "name": "c_both_column.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "c_both_cross.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "PT"
+    },
+    {
+     "op": "drill_down",
+     "id": "c_both_cross__1",
+     "range": "Pivot!E8"
+    },
+    {
+     "op": "save_as",
+     "name": "c_both_cross.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "c_both_row_total.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "PT"
+    },
+    {
+     "op": "drill_down",
+     "id": "c_both_row_total__1",
+     "range": "Pivot!F5"
+    },
+    {
+     "op": "save_as",
+     "name": "c_both_row_total.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "c_both_column_total.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "PT"
+    },
+    {
+     "op": "drill_down",
+     "id": "c_both_column_total__1",
+     "range": "Pivot!B9"
+    },
+    {
+     "op": "save_as",
+     "name": "c_both_column_total.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "c_both_grand.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "PT"
+    },
+    {
+     "op": "drill_down",
+     "id": "c_both_grand__1",
+     "range": "Pivot!F9"
+    },
+    {
+     "op": "save_as",
+     "name": "c_both_grand.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "c_hidden.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "PT"
+    },
+    {
+     "op": "drill_down",
+     "id": "c_hidden__1",
+     "range": "Pivot!B5"
+    },
+    {
+     "op": "save_as",
+     "name": "c_hidden.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "c_hidden_item.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "PT"
+    },
+    {
+     "op": "drill_down",
+     "id": "c_hidden_item__1",
+     "range": "Pivot!B6"
+    },
+    {
+     "op": "save_as",
+     "name": "c_hidden_item.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "c_hidden_grand.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "PT"
+    },
+    {
+     "op": "drill_down",
+     "id": "c_hidden_grand__1",
+     "range": "Pivot!B7"
+    },
+    {
+     "op": "save_as",
+     "name": "c_hidden_grand.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "f_periods.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "PT"
+    },
+    {
+     "op": "drill_down",
+     "id": "f_periods__1",
+     "range": "Pivot!B4"
+    },
+    {
+     "op": "drill_down",
+     "id": "f_periods__2",
+     "range": "Pivot!B5"
+    },
+    {
+     "op": "drill_down",
+     "id": "f_periods__3",
+     "range": "Pivot!B6"
+    },
+    {
+     "op": "drill_down",
+     "id": "f_periods__4",
+     "range": "Pivot!B9"
+    },
+    {
+     "op": "drill_down",
+     "id": "f_periods__5",
+     "range": "Pivot!B11"
+    },
+    {
+     "op": "save_as",
+     "name": "f_periods.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "f_times.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "PT"
+    },
+    {
+     "op": "drill_down",
+     "id": "f_times__1",
+     "range": "Pivot!B4"
+    },
+    {
+     "op": "drill_down",
+     "id": "f_times__2",
+     "range": "Pivot!B5"
+    },
+    {
+     "op": "drill_down",
+     "id": "f_times__3",
+     "range": "Pivot!B6"
+    },
+    {
+     "op": "drill_down",
+     "id": "f_times__4",
+     "range": "Pivot!B7"
+    },
+    {
+     "op": "drill_down",
+     "id": "f_times__5",
+     "range": "Pivot!B8"
+    },
+    {
+     "op": "drill_down",
+     "id": "f_times__6",
+     "range": "Pivot!B9"
+    },
+    {
+     "op": "save_as",
+     "name": "f_times.win.xlsx",
      "format": "xlsx"
     },
     {
