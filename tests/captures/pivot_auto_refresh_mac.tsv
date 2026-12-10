@@ -1,0 +1,91 @@
+# capture/pivot_auto_refresh.py mac; Excel for Mac 16.115 (16.115.26110837), typed keys and the Data menu's PivotTable command through System Events, then save workbook as
+typed_off	1	type E2 7777	step	ok
+typed_off	1	type E2 7777	body	East 256 4 1 2048 16 1024 - 64 3413; West 2 - 512 8 - 32 128 - 682; Grand Total 258 4 513 2056 16 1056 128 64 4095
+typed_off	1	type E2 7777	cache	Data!A1:E13	1; 2	autoRefresh=absent; dataSourceClean=absent; lastRefreshFeature=absent	PT
+typed_off	2	dialog	step	ok
+typed_off	2	dialog	body	East 256 4 1 2048 16 1024 - 64 3413; West 2 - 512 8 - 32 128 - 682; Grand Total 258 4 513 2056 16 1056 128 64 4095
+typed_off	2	dialog	cache	Data!A1:E13	1; 2	autoRefresh=absent; dataSourceClean=absent; lastRefreshFeature=absent	PivotTable1; PT
+typed_on	1	type E2 7777	step	ok
+typed_on	1	type E2 7777	body	East 256 4 1 2048 16 1024 - 64 3413; West 2 - 512 8 - 32 128 - 682; Grand Total 258 4 513 2056 16 1056 128 64 4095
+typed_on	1	type E2 7777	cache	Data!A1:E13	1; 2	autoRefresh=1; dataSourceClean=absent; lastRefreshFeature=absent	PT
+typed_on	2	dialog	step	ok
+typed_on	2	dialog	body	East 256 4 1 2048 16 1024 - 64 3413; West 2 - 512 8 - 32 128 - 682; Grand Total 258 4 513 2056 16 1056 128 64 4095
+typed_on	2	dialog	cache	Data!A1:E13	1; 2	autoRefresh=1; dataSourceClean=absent; lastRefreshFeature=absent	PivotTable2; PT
+assigned_off	1	write E2 7777	step	ok
+assigned_off	1	write E2 7777	body	East 256 4 1 2048 16 1024 - 64 3413; West 2 - 512 8 - 32 128 - 682; Grand Total 258 4 513 2056 16 1056 128 64 4095
+assigned_off	1	write E2 7777	cache	Data!A1:E13	1; 2	autoRefresh=absent; dataSourceClean=absent; lastRefreshFeature=absent	PT
+assigned_off	2	dialog	step	ok
+assigned_off	2	dialog	body	East 256 4 1 2048 16 1024 - 64 3413; West 2 - 512 8 - 32 128 - 682; Grand Total 258 4 513 2056 16 1056 128 64 4095
+assigned_off	2	dialog	cache	Data!A1:E13	1; 2	autoRefresh=absent; dataSourceClean=absent; lastRefreshFeature=absent	PivotTable3; PT
+assigned_on	1	write E2 7777	step	ok
+assigned_on	1	write E2 7777	body	East 256 4 1 2048 16 1024 - 64 3413; West 2 - 512 8 - 32 128 - 682; Grand Total 258 4 513 2056 16 1056 128 64 4095
+assigned_on	1	write E2 7777	cache	Data!A1:E13	1; 2	autoRefresh=1; dataSourceClean=absent; lastRefreshFeature=absent	PT
+assigned_on	2	dialog	step	ok
+assigned_on	2	dialog	body	East 256 4 1 2048 16 1024 - 64 3413; West 2 - 512 8 - 32 128 - 682; Grand Total 258 4 513 2056 16 1056 128 64 4095
+assigned_on	2	dialog	cache	Data!A1:E13	1; 2	autoRefresh=1; dataSourceClean=absent; lastRefreshFeature=absent	PivotTable4; PT
+dialog_on	1	dialog	step	ok
+dialog_on	1	dialog	cache	Data!A1:E13	1; 2	autoRefresh=absent; dataSourceClean=1; lastRefreshFeature=absent	PivotTable5
+dialog_on	2	type E2 7777	step	ok
+dialog_on	2	type E2 7777	cache	Data!A1:E13	1; 2	autoRefresh=absent; dataSourceClean=absent; lastRefreshFeature=absent	PivotTable5
+dialog_on	3	dialog	step	ok
+dialog_on	3	dialog	cache	Data!A1:E13	1; 2	autoRefresh=absent; dataSourceClean=absent; lastRefreshFeature=absent	PivotTable5; PivotTable6
+outside_off	1	look	step	ok
+outside_off	1	look	body	East 256 4 1 2048 16 1024 - 64 3413; West 2 - 512 8 - 32 128 - 682; Grand Total 258 4 513 2056 16 1056 128 64 4095
+outside_off	1	look	cache	Data!A1:E13	1; 2	autoRefresh=absent; dataSourceClean=1; lastRefreshFeature=absent	PT
+outside_off	2	type H1 5	step	ok
+outside_off	2	type H1 5	body	East 256 4 1 2048 16 1024 - 64 3413; West 2 - 512 8 - 32 128 - 682; Grand Total 258 4 513 2056 16 1056 128 64 4095
+outside_off	2	type H1 5	cache	Data!A1:E13	1; 2	autoRefresh=absent; dataSourceClean=1; lastRefreshFeature=absent	PT
+outside_off	3	type E3 2222	step	ok
+outside_off	3	type E3 2222	body	East 256 4 1 2048 16 1024 - 64 3413; West 2 - 512 8 - 32 128 - 682; Grand Total 258 4 513 2056 16 1056 128 64 4095
+outside_off	3	type E3 2222	cache	Data!A1:E13	1; 2	autoRefresh=absent; dataSourceClean=absent; lastRefreshFeature=absent	PT
+outside_off	4	refresh	step	ok
+outside_off	4	refresh	body	East 256 4 7777 2048 16 1024 - 64 11189; West 2222 - 512 8 - 32 128 - 2902; Grand Total 2478 4 8289 2056 16 1056 128 64 14091
+outside_off	4	refresh	cache	Data!A1:E13	7777; 2222	autoRefresh=absent; dataSourceClean=1; lastRefreshFeature=absent	PT
+outside_on	1	look	step	ok
+outside_on	1	look	body	East 256 4 1 2048 16 1024 - 64 3413; West 2 - 512 8 - 32 128 - 682; Grand Total 258 4 513 2056 16 1056 128 64 4095
+outside_on	1	look	cache	Data!A1:E13	1; 2	autoRefresh=1; dataSourceClean=1; lastRefreshFeature=absent	PT
+outside_on	2	type H1 5	step	ok
+outside_on	2	type H1 5	body	East 256 4 1 2048 16 1024 - 64 3413; West 2 - 512 8 - 32 128 - 682; Grand Total 258 4 513 2056 16 1056 128 64 4095
+outside_on	2	type H1 5	cache	Data!A1:E13	1; 2	autoRefresh=1; dataSourceClean=1; lastRefreshFeature=absent	PT
+outside_on	3	type E3 2222	step	ok
+outside_on	3	type E3 2222	body	East 256 4 1 2048 16 1024 - 64 3413; West 2 - 512 8 - 32 128 - 682; Grand Total 258 4 513 2056 16 1056 128 64 4095
+outside_on	3	type E3 2222	cache	Data!A1:E13	1; 2	autoRefresh=1; dataSourceClean=absent; lastRefreshFeature=absent	PT
+outside_on	4	refresh	step	ok
+outside_on	4	refresh	body	East 256 4 7777 2048 16 1024 - 64 11189; West 2222 - 512 8 - 32 128 - 2902; Grand Total 2478 4 8289 2056 16 1056 128 64 14091
+outside_on	4	refresh	cache	Data!A1:E13	7777; 2222	autoRefresh=1; dataSourceClean=1; lastRefreshFeature=absent	PT
+outside_on_unclean	1	look	step	ok
+outside_on_unclean	1	look	body	East 256 4 1 2048 16 1024 - 64 3413; West 2 - 512 8 - 32 128 - 682; Grand Total 258 4 513 2056 16 1056 128 64 4095
+outside_on_unclean	1	look	cache	Data!A1:E13	1; 2	autoRefresh=1; dataSourceClean=absent; lastRefreshFeature=absent	PT
+outside_on_unclean	2	type H1 5	step	ok
+outside_on_unclean	2	type H1 5	body	East 256 4 1 2048 16 1024 - 64 3413; West 2 - 512 8 - 32 128 - 682; Grand Total 258 4 513 2056 16 1056 128 64 4095
+outside_on_unclean	2	type H1 5	cache	Data!A1:E13	1; 2	autoRefresh=1; dataSourceClean=absent; lastRefreshFeature=absent	PT
+outside_on_unclean	3	type E3 2222	step	ok
+outside_on_unclean	3	type E3 2222	body	East 256 4 1 2048 16 1024 - 64 3413; West 2 - 512 8 - 32 128 - 682; Grand Total 258 4 513 2056 16 1056 128 64 4095
+outside_on_unclean	3	type E3 2222	cache	Data!A1:E13	1; 2	autoRefresh=1; dataSourceClean=absent; lastRefreshFeature=absent	PT
+outside_on_unclean	4	refresh	step	ok
+outside_on_unclean	4	refresh	body	East 256 4 7777 2048 16 1024 - 64 11189; West 2222 - 512 8 - 32 128 - 2902; Grand Total 2478 4 8289 2056 16 1056 128 64 14091
+outside_on_unclean	4	refresh	cache	Data!A1:E13	7777; 2222	autoRefresh=1; dataSourceClean=1; lastRefreshFeature=absent	PT
+outside_on_unmarked	1	look	step	ok
+outside_on_unmarked	1	look	body	East 256 4 1 2048 16 1024 - 64 3413; West 2 - 512 8 - 32 128 - 682; Grand Total 258 4 513 2056 16 1056 128 64 4095
+outside_on_unmarked	1	look	cache	Data!A1:E13	1; 2	autoRefresh=1; dataSourceClean=absent; lastRefreshFeature=absent	PT
+outside_on_unmarked	2	type H1 5	step	ok
+outside_on_unmarked	2	type H1 5	body	East 256 4 1 2048 16 1024 - 64 3413; West 2 - 512 8 - 32 128 - 682; Grand Total 258 4 513 2056 16 1056 128 64 4095
+outside_on_unmarked	2	type H1 5	cache	Data!A1:E13	1; 2	autoRefresh=1; dataSourceClean=absent; lastRefreshFeature=absent	PT
+outside_on_unmarked	3	type E3 2222	step	ok
+outside_on_unmarked	3	type E3 2222	body	East 256 4 1 2048 16 1024 - 64 3413; West 2 - 512 8 - 32 128 - 682; Grand Total 258 4 513 2056 16 1056 128 64 4095
+outside_on_unmarked	3	type E3 2222	cache	Data!A1:E13	1; 2	autoRefresh=1; dataSourceClean=absent; lastRefreshFeature=absent	PT
+outside_on_unmarked	4	refresh	step	ok
+outside_on_unmarked	4	refresh	body	East 256 4 7777 2048 16 1024 - 64 11189; West 2222 - 512 8 - 32 128 - 2902; Grand Total 2478 4 8289 2056 16 1056 128 64 14091
+outside_on_unmarked	4	refresh	cache	Data!A1:E13	7777; 2222	autoRefresh=1; dataSourceClean=1; lastRefreshFeature=absent	PT
+outside_off_unclean	1	look	step	ok
+outside_off_unclean	1	look	body	East 256 4 1 2048 16 1024 - 64 3413; West 2 - 512 8 - 32 128 - 682; Grand Total 258 4 513 2056 16 1056 128 64 4095
+outside_off_unclean	1	look	cache	Data!A1:E13	1; 2	autoRefresh=absent; dataSourceClean=absent; lastRefreshFeature=absent	PT
+outside_off_unclean	2	type H1 5	step	ok
+outside_off_unclean	2	type H1 5	body	East 256 4 1 2048 16 1024 - 64 3413; West 2 - 512 8 - 32 128 - 682; Grand Total 258 4 513 2056 16 1056 128 64 4095
+outside_off_unclean	2	type H1 5	cache	Data!A1:E13	1; 2	autoRefresh=absent; dataSourceClean=absent; lastRefreshFeature=absent	PT
+outside_off_unclean	3	type E3 2222	step	ok
+outside_off_unclean	3	type E3 2222	body	East 256 4 1 2048 16 1024 - 64 3413; West 2 - 512 8 - 32 128 - 682; Grand Total 258 4 513 2056 16 1056 128 64 4095
+outside_off_unclean	3	type E3 2222	cache	Data!A1:E13	1; 2	autoRefresh=absent; dataSourceClean=absent; lastRefreshFeature=absent	PT
+outside_off_unclean	4	refresh	step	ok
+outside_off_unclean	4	refresh	body	East 256 4 7777 2048 16 1024 - 64 11189; West 2222 - 512 8 - 32 128 - 2902; Grand Total 2478 4 8289 2056 16 1056 128 64 14091
+outside_off_unclean	4	refresh	cache	Data!A1:E13	7777; 2222	autoRefresh=absent; dataSourceClean=1; lastRefreshFeature=absent	PT
