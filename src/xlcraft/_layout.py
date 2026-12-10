@@ -189,7 +189,7 @@ class Layout:
 
     def device_unit(self) -> float:
         """A device unit in points: a pixel on Windows, a point on the Mac."""
-        return 0.75 if _platform_name(self.platform) == "windows" else 1.0
+        return self.measure.unit
 
     def label_width(
         self, text: str, fmt: xlio.CellFormat, level: int, *, subtotal: bool = False
@@ -198,23 +198,16 @@ class Layout:
 
         With the room beside it; ``subtotal``: a subtotal's at the bottom of its group.
         """
-        return xlformat.pivot_label_width(
-            text, font_spec(fmt.font), level=level, subtotal=subtotal, normal_font=self.normal,
-            platform=self.platform,
-        )  # fmt: skip
+        return self.measure.label(text, font_spec(fmt.font), self.normal, level, subtotal)
 
     def details_widths(self, headers: Sequence[str], default: float) -> xlformat.ShowDetailsWidths:
         """What Show Details makes of its table's columns for their headers, in points."""
-        return xlformat.show_details_widths(
-            headers, self.normal, default_width=default, platform=self.platform
-        )
+        return self.measure.details(headers, self.normal, default)
 
-    def header_width(self, header: str) -> float:
+    def header_width(self, header: str) -> float | None:
         """The points a table's header is fitted to: bold, with its filter button."""
-        return xlformat.autofit_width(
-            header, dataclasses.replace(self.normal, bold=True), normal_font=self.normal,
-            platform=self.platform, drop_down=True,
-        )  # fmt: skip
+        bold = dataclasses.replace(self.normal, bold=True)
+        return self.measure.autofit(header, bold, self.normal, drop_down=True)
 
     def general_width(self, characters: int) -> float:
         """The points Excel widens a column to for a General number ``characters`` long.
@@ -299,19 +292,10 @@ class Layout:
             if wrap_width is not None and alignment is not None and alignment.wrap_text:
                 width = self.measure.wrapped(text, wrap_width, font, self.normal)
             else:
-                widths = [
-                    xlformat.autofit_width(
-                        line,
-                        font,
-                        normal_font=self.normal,
-                        platform=self.platform,
-                        drop_down=drop_down,
-                        general_number=general,
-                    )
-                    for line in text.split("\n")
-                    if line
-                ]
-            for width in widths:
+                width = self.measure.autofit(
+                    text, font, self.normal, drop_down=drop_down, general_number=general
+                )
+            if width is not None:
                 widest = width if widest is None else max(widest, width)
         return widest
 
@@ -320,11 +304,7 @@ class Layout:
 
         As xlformat's ``text_width`` measures it.
         """
-        font = font_spec(fmt.font)
-        return max(
-            (xlformat.text_width(line, font, platform=self.platform) for line in text.split("\n")),
-            default=0.0,
-        )
+        return self.measure.text(text, font_spec(fmt.font))
 
     def fit_descent(
         self,
@@ -340,10 +320,9 @@ class Layout:
         (xlformat's item 118: a ``thickBot`` mark's device unit goes into the descent).
         """
         fonts = [f for _, _, fmt in cells if (f := font_spec(fmt.font)) is not None]
-        return xlformat.row_metrics(
-            self.normal, cell_fonts=fonts, platform=self.platform, row_font=row_font,
-            thick_top=thick_top, thick_bottom=thick_bottom,
-        ).file_descent  # fmt: skip
+        return self.measure.row(
+            self.normal, fonts, row_font=row_font, thick_top=thick_top, thick_bottom=thick_bottom
+        )[1]
 
     def fit_height(
         self,
@@ -386,14 +365,16 @@ class Layout:
                     else None,
                 )
             )
-        return xlformat.autofit_height(
-            row_cells,
-            normal_font=self.normal,
-            platform=self.platform,
-            thick_top=thick_top,
-            thick_bottom=thick_bottom,
+        return self.measure.height(
+            row_cells, self.normal, thick_top=thick_top, thick_bottom=thick_bottom,
             row_font=row_font,
-        )
+        )  # fmt: skip
+
+    def drawn_row_height(self) -> float:
+        """The height of a row without one of its own, in points."""
+        if self.default_height is not None:
+            return self.default_height
+        return self.measure.row(self.normal)[0]
 
 
 def sheet_format(layout: Layout) -> xlio.edit.SheetFormat:

@@ -113,6 +113,49 @@ class Measure:
             found = lay(self._across(width, normal, at, scale), at, at)
             return None if found is None else found * scale
 
+    def text(self, text: str, font: xlformat.Font | None) -> float:
+        """A text's own width in points, its widest line, without the cell's padding."""
+        font = self.font(font)
+        return max(
+            (xlformat.text_width(line, font, platform=self.platform) for line in _lines(text)),
+            default=0.0,
+        )
+
+    def label(
+        self, text: str, font: xlformat.Font | None, normal: xlformat.Font, level: int,
+        subtotal: bool,
+    ) -> float:  # fmt: skip
+        """AutoFit's width of a pivot table's label ``level`` levels down, its room included."""
+        font = self.font(font)
+
+        def wide(line: str, font: xlformat.Font | None, normal: xlformat.Font) -> float:
+            return xlformat.pivot_label_width(
+                line, font, level=level, subtotal=subtotal, normal_font=normal,
+                platform=self.platform,
+            )  # fmt: skip
+
+        lines = _lines(text)
+        try:
+            return max((wide(line, font, normal) for line in lines), default=0.0)
+        except LookupError:
+            # the room under Calibri, at the nearest size it is captured at
+            known = xlformat.Font("Calibri", min(max(float(round(normal.size)), 8.0), LARGEST))
+            bare = xlformat.autofit_width("x", known, normal_font=known, platform=self.platform)
+            room = (wide("x", known, known) - bare) * normal.size / known.size
+            return (self.autofit(text, font, normal) or 0.0) + room
+
+    def details(
+        self, headers: Sequence[str], normal: xlformat.Font, default: float
+    ) -> xlformat.ShowDetailsWidths:
+        """What Show Details makes of its table's columns for their headers, in points."""
+        longest = [
+            max(_lines(header), key=lambda line: self.text(line, normal), default="")
+            for header in headers
+        ]
+        return xlformat.show_details_widths(
+            longest, normal, default_width=default, platform=self.platform
+        )
+
     def row(
         self, normal: xlformat.Font, cell_fonts: Iterable[xlformat.Font] = (), **marks: Any
     ) -> tuple[float, float]:

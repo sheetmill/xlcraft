@@ -1625,15 +1625,13 @@ class Sheet:
                 for span in book.sheet(self._name).columns
                 if span.style and (f := font_spec(formats[span.style].font)) is not None
             ]
-        metrics = xlformat.row_metrics(
-            layout.normal, cell_fonts=fonts, platform=layout.platform,
-            thick_top=thick_top, thick_bottom=thick_bottom,
-        )  # fmt: skip
-        height = metrics.height
+        height, descent = layout.measure.row(
+            layout.normal, fonts, thick_top=thick_top, thick_bottom=thick_bottom
+        )
         if height != layout.default_height or thick_top or thick_bottom:
             self._xlio().set_sheet_format(
                 xlio.edit.SheetFormat(
-                    default_row_height=height, descent=metrics.file_descent,
+                    default_row_height=height, descent=descent,
                     thick_top=True if thick_top else None,
                     thick_bottom=True if thick_bottom else None,
                 )
@@ -1981,7 +1979,7 @@ class Sheet:
                 face xlformat does not measure. Nothing is changed.
         """
         self._guard("format_columns")
-        layout = self._layout()
+        layout = self._layout(strict=True)
         bounds = self._fit_bounds(range, layout)
         if bounds is None:
             return
@@ -2037,7 +2035,7 @@ class Sheet:
                 face xlformat does not measure. Nothing is changed.
         """
         self._guard("format_rows")
-        layout = self._layout()
+        layout = self._layout(strict=True)
         bounds = self._fit_bounds(range, layout)
         if bounds is None:
             return
@@ -2104,11 +2102,11 @@ class Sheet:
             descent = layout.fit_descent(
                 cells, row_font=row_font, thick_top=top, thick_bottom=bottom
             )
-            change = xlio.edit.RowChange(
+            return xlio.edit.RowChange(
                 height=height, custom_height=False, descent=descent,
                 thick_top=True if top else None, thick_bottom=True if bottom else None,
             )  # fmt: skip
-            self._xlio().set_rows(row, row, change)
+        return None
 
     def _fit_bounds(self, range: str | None, layout: Layout) -> tuple[int, int, int, int] | None:
         """The range to fit, cut to the sheet's last cell; ``None`` when nothing is there."""
@@ -3061,10 +3059,14 @@ class Sheet:
         self, rows: bool, first: int, last: int, own: AbstractSet[int], **change: Any
     ) -> None:
         sheet = self._xlio()
+        layout = self._layout()
+        if "outline_level" in change and layout.default_height is None:
+            # the levels go into <sheetFormatPr>, which a sheet without one takes whole
+            height = layout.fit_height([])
+            sheet.set_sheet_format(xlio.edit.SheetFormat(default_row_height=height))
         if rows:
             sheet.set_rows(first, last, xlio.edit.RowChange(**change))
             return
-        layout = self._layout()
         default = layout.file_width(layout.dialog_width_of(None))
         for lo, hi, has in _runs(first, last, dict.fromkeys(own)):
             sized = xlio.edit.ColumnChange(**change)

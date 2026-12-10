@@ -793,6 +793,16 @@ column out of the first test (`h_units_long`).
 
 What xlcraft writes differently from Excel, each with its evidence:
 
+- **Widths and heights of text xlformat does not measure are estimates.** A font Excel does not have
+  is measured in the face it draws in its place (`xlformat.fallback_font`, from xlformat's captures).
+  Where that face is not measured (on the Mac an italic of a font Excel does not have, Geneva), where
+  a row's font is above 72 points, and for wrapped or turned text on Windows outside about 8 to 24
+  points, or turned by other angles than 90 degrees, a column or row fitted beside an edit takes an
+  estimate: Arial's width, or a measured size's scaled, or between the level and the upright
+  text's. So does the room beside a pivot table's labels under the Mac's Normal fonts below 14 points
+  whose button is not captured (`xlformat.pivot_label_width`): Calibri's. Excel fits it exactly when it is next fitted there. `autofit_columns` and `autofit_rows`
+  raise `LookupError` for a font drawn in a face that is not measured, and change nothing.
+
 - **A cell-color filter names its color twice.** Excel's own record for a cell-color filter
   holds the color as the fill's foreground with a white background (`windows/autofilter_match.tsv`,
   `o_cellcolor`); Excel reading such a record back reads the background, white, as No Fill

@@ -28,6 +28,7 @@ FONTS = {
     "huge": ("Calibri", 200, False),
     "tiny": ("Calibri", 1.5, False),
 }
+CAPTURES = Path(__file__).parent / "captures"
 ROWS = "".join(
     f'<row r="{r}">'
     + "".join(f'<c r="{c}{r}" t="inlineStr"><is><t>{t}{r}</t></is></c>'
@@ -50,6 +51,11 @@ EDITS: dict[str, Edit] = {
     "number_format": lambda w: w["Data"].format("C2", number_format="0.0000000000"),
     "format_column": lambda w: w["Data"].format("B:B", font=xlcraft.Font(bold=True)),
     "format_row": lambda w: w["Data"].format("2:2", font=xlcraft.Font(bold=True)),
+    "style_column": lambda w: w["Data"].apply_style("B:B", "Heading 1"),
+    "style_row": lambda w: w["Data"].apply_style("2:2", "Heading 1"),
+    "group_columns": lambda w: w["Data"].group_columns("B:C"),
+    "group_rows": lambda w: w["Data"].group_rows("2:3"),
+    "sort": lambda w: w["Data"].sort_range("A1:C5", [xlcraft.SortKey("C", descending=True)]),
     "style_cells": lambda w: w["Data"].apply_style("B2:C3", "Heading 1"),
     "column_width": lambda w: w["Data"].set_column_width("B", 20),
     "default_width": lambda w: w["Data"].set_default_column_width(12),
@@ -69,6 +75,23 @@ EDITS: dict[str, Edit] = {
     "add_table": lambda w: w["Data"].add_table("A1:C5"),
     "replace_all": lambda w: w.replace_all("name", "other name"),
 }
+_ROWS = ["Region", "Product"]
+_VALUES = [("Amount", "sum")]
+PIVOTS: dict[str, tuple[str, Edit]] = {
+    "refresh": ("basic", lambda w: w["Pivot"].refresh_pivot("PT")),
+    "refresh_levels": ("levels", lambda w: w["Pivot"].refresh_pivot("PT")),
+    "set_filters": ("levels", lambda w: w["Pivot"].set_pivot_filters("PT", "Name", [])),
+    "show_details": ("basic", lambda w: w["Pivot"].show_details("E8")),
+    **{
+        f"add_{form}": ("basic", lambda w, form=form: w["Pivot"].add_pivot_table(
+            "Data!A1:D9", "K3", rows=_ROWS, values=_VALUES, form=form))
+        for form in ("compact", "outline", "tabular")
+    },
+}  # fmt: skip
+_PIVOT_FILES = {
+    "basic": "xlio/files/pivot_refresh/basic.before.xlsx",
+    "levels": "xlrecalc/files/pivot_filter/n_inner_top1.xlsx",
+}
 FITS: dict[str, Edit] = {
     "autofit_columns": lambda w: w["Data"].autofit_columns(),
     "autofit_rows": lambda w: w["Data"].autofit_rows(),
@@ -77,14 +100,19 @@ FITS: dict[str, Edit] = {
 
 def named(path: Path, font: str, rows: str = ROWS) -> Path:
     """A workbook whose every font, the Normal style's too, is ``FONTS[font]``."""
-    plain = write(path.with_suffix(".plain.xlsx"), rows)
-    name, size, italic = FONTS[font]
+    return _renamed(write(path.with_suffix(".plain.xlsx"), rows), path, font)
+
+
+def _renamed(plain: Path, path: Path, font: str) -> Path:
+    name, size, italic = {**FONTS, "small_georgia": ("Georgia", 10, False)}[font]
     with zipfile.ZipFile(plain) as z, zipfile.ZipFile(path, "w") as made:
         for info in z.infolist():
             body = z.read(info)
             if info.filename == "xl/styles.xml":
                 one = f'{"<i/>" if italic else ""}<sz val="{size}"/><name val="{name}"/>'
-                body, count = re.subn(rb"<font>.*?</font>", f"<font>{one}</font>".encode(), body)
+                body, count = re.subn(
+                    rb"<font>.*?</font>", f"<font>{one}</font>".encode(), body, flags=re.S
+                )
                 assert count
             made.writestr(info, body)
     return path
@@ -123,6 +151,46 @@ def test_an_edit_is_made_whatever_the_font(tmp_path, edit, font, platform):
     with xlcraft.open(path, platform=platform, on_notice="ignore") as book:
         EDITS[edit](book)
         assert parts(book, tmp_path / "after.xlsx") != before
+
+
+@pytest.mark.parametrize("platform", ["windows", "mac"])
+@pytest.mark.parametrize("font", [*FONTS, "small_georgia"])
+@pytest.mark.parametrize("edit", list(PIVOTS))
+def test_a_pivot_table_is_made_whatever_the_font(tmp_path, edit, font, platform):
+    """``small_georgia``: the Mac's room beside its labels is not captured."""
+    source, change = PIVOTS[edit]
+    path = _renamed(CAPTURES / _PIVOT_FILES[source], tmp_path / "in.xlsx", font)
+    with xlcraft.open(path, platform=platform, on_notice="ignore") as book:
+        before = parts(book, tmp_path / "before.xlsx")
+    with xlcraft.open(path, platform=platform, on_notice="ignore") as book:
+        change(book)
+        assert parts(book, tmp_path / "after.xlsx") != before
+
+
+@pytest.mark.parametrize("platform", ["windows", "mac"])
+def test_labels_of_several_lines(tmp_path, platform):
+    """A line break or a tab in an item stops no pivot table and no Show Details."""
+    path = CAPTURES / _PIVOT_FILES["basic"]
+    with xlcraft.open(path, platform=platform, on_notice="ignore") as book:
+        book["Data"].set_values("A1", [["Region"], ["Ea\r\nst"], ["We\tst"]])
+        made = book["Pivot"].add_pivot_table("Data!A1:D9", "K3", rows=_ROWS, values=_VALUES)
+        book["Pivot"].refresh_pivot(made)
+        book["Pivot"].show_details("L5")
+        book.save(tmp_path / "out.xlsx", recalculate="off")
+
+
+def test_the_estimate_beside_a_label_is_near_the_measure():
+    """Under fonts whose button is captured, Calibri's room is within three points of theirs."""
+    from xlcraft._measure import Measure
+
+    measure = Measure("mac")
+    for name in ("Arial", "Times New Roman", "Cambria"):
+        normal = xlformat.Font(name, 11.0)
+        calibri = xlformat.Font("Calibri", 11.0)
+        for level in (0, 1):
+            room = [measure.label("x", f, f, level, False) - (measure.autofit("x", f, f) or 0)
+                    for f in (normal, calibri)]  # fmt: skip
+            assert abs(room[0] - room[1]) <= 3
 
 
 @pytest.mark.parametrize("platform", ["windows", "mac"])
