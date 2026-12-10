@@ -9,7 +9,7 @@ and values field mapped by xlrecalc's ``FILE_SHOW_AS``, ``FILE_SUBTOTALS`` and
 its format resolved, are compared with Excel's, normalized as xlio's own test normalizes them
 (the cache's id, revision ids, the cache extension the Mac's save drops, what Excel's save
 writes anew in a hand-changed definition). The cases xlio does not write yet are refused before
-any change: the values field's places xlio does not lay out yet (``pivot.shape``), and a value
+any change: a value
 shown relative to a column field with subtotals beside two data fields, which xlrecalc does not
 compute (``pivot.function``).
 """
@@ -21,20 +21,17 @@ import shutil
 from pathlib import Path
 
 import pytest
-from capture.pivot_import import format_records, records
+from capture.pivot_import import LAID, format_records, records
 
 import xlcraft
 
 CAPTURES = Path(__file__).parent / "captures" / "xlio"
-SUITES = ("pivot_options", "pivot_tabular_functions")
+SUITES = ("pivot_options", "pivot_tabular_functions", *LAID)
 CASES = [
     (suite, path.stem)
     for suite in SUITES
     for path in sorted((CAPTURES / "files" / suite).glob("*.xlsx"))
 ]
-# xlio's tests/test_pivot_refresh.py _OPTIONS_REFUSED: the values field on the rows beside
-# subtotals by function, which xlio does not lay out yet (pivot.shape)
-LAYOUTS = {"v_rows_mid_inner", "v_rows_last_outer", "v_rows_mid_outer", "v_rows_first_inner"}
 # xlio's tests/test_pivot_chain.py _COMPUTE_REFUSES: a value shown relative to a column field with
 # subtotals beside two data fields, which xlrecalc's compute refuses (pivot.function)
 COMPUTED = {
@@ -81,7 +78,7 @@ def _plain(rows: list[list[str]]) -> list[str]:
 def test_options_refresh_as_excel_s(tmp_path, suite, case, platform):
     base = tmp_path / "base.xlsx"
     shutil.copyfile(CAPTURES / "files" / suite / f"{case}.xlsx", base)
-    refused = "pivot.shape" if case in LAYOUTS else "pivot.function" if case in COMPUTED else None
+    refused = "pivot.function" if case in COMPUTED else None
     # values resting on one case are noticed (pivot.unverified): Excel's are the check here
     with xlcraft.open(base, platform=platform, author="user", on_notice="ignore") as book:
         if refused is not None:
@@ -92,5 +89,18 @@ def test_options_refresh_as_excel_s(tmp_path, suite, case, platform):
         book["Pivot"].refresh_pivot("PT")
         book.save(tmp_path / "out.xlsx")
     data = (tmp_path / "out.xlsx").read_bytes()
-    ours = _plain(records(data) + format_records(data))
-    assert ours == _plain(_rows(platform, suite, case))
+    excel = _plain(_rows(platform, suite, case))
+    if suite not in LAID:
+        assert _plain(records(data) + format_records(data)) == excel
+        return
+    parts = [r for r in records(data) if r[0] != "cell"]  # these record each cell's format alone
+    ours = _plain(parts + format_records(data))
+    if suite == "pivot_page_columns":
+        ours, excel = _settled(ours), _settled(excel)
+    assert ours == excel
+
+
+def _settled(lines: list[str]) -> list[str]:
+    """Without the base's older cells, above its moved table (xlio's ``test_pivot_chain``)."""
+    return [x for x in lines
+            if not x.startswith("cell") or int(x.split("\t")[1].split(",")[1]) > 25]  # fmt: skip

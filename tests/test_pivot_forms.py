@@ -40,8 +40,6 @@ def test_every_form_refreshes_as_excel_s(tmp_path, suite, case, platform):
 @pytest.mark.parametrize(
     "given",
     [
-        {"form": "outline", "values_axis": "rows",
-         "values": [("Amount", "sum"), ("Units", "sum")]},
         # labels of a compact field sharing a column with a tabular one's
         {"rows": [xlcraft.PivotField("Region", form="tabular"), "Product", "Channel"]},
     ],
@@ -55,3 +53,19 @@ def test_forms_not_written_yet_are_refused_in_a_build(tmp_path, given):
             book["Pivot"].add_pivot_table("Data!A1:F8", "P3", **options)
         assert caught.value.code == "pivot.layout"
         assert book["Pivot"].value("P3") is None
+
+
+@pytest.mark.parametrize("position", [0, 1, None])
+@pytest.mark.parametrize("form", ["compact", "outline", "tabular"])
+def test_the_values_field_anywhere_on_the_rows(form, position):
+    """A refresh, whose layouts are Excel's (``pivot_values_form``), leaves a build as it is."""
+    path = CAPTURES / "files" / "pivot_header_labels" / f"{CASES_OF_LABELS[0]}.xlsx"
+    with xlcraft.open(path, on_notice="ignore") as book:
+        sheet = book.create_sheet("New")
+        made = sheet.add_pivot_table(
+            "Data!A1:F8", "A3", rows=["Region", "Product"], form=form, values_axis="rows",
+            values_position=position, values=[("Amount", "sum"), ("Units", "sum")],
+        )  # fmt: skip
+        before = sheet.values("A1:H60")
+        assert sheet.refresh_pivot(made)
+        assert sheet.values("A1:H60") == before

@@ -3706,8 +3706,8 @@ class Sheet:
             UnsupportedError: ``pivot.grouped``: a grouping not written yet (values other than
                 the dates or numbers it takes, a grouped field given a
                 number format, a field it adds whose name the source holds);
-                ``pivot.layout``: outline form with Σ Values on the rows, or compact and tabular
-                fields mixed; ``pivot.function``: a value xlrecalc does not compute;
+                ``pivot.layout``: compact and tabular fields mixed; ``pivot.function``: a value
+                xlrecalc does not compute;
                 ``pivot.filter``: as :meth:`set_pivot_filters`; ``pivot.calculated``: calculated
                 items beside what :meth:`set_calculated_item` refuses. Nothing is changed.
         """
@@ -3723,12 +3723,6 @@ class Sheet:
         for spec in specs["pages"]:
             if spec.filters:
                 raise ValueError(f"filters on {spec.name!r}, a report filter")
-        outline = any((f.form or form) == "outline" for f in (*specs["rows"], *specs["columns"]))
-        if outline and values_axis == "rows" and len(wanted) > 1:
-            raise UnsupportedError(
-                "pivot.layout", "outline form with Σ Values on the rows is not written yet: "
-                "nothing was changed", sheet=self._name,
-            )  # fmt: skip
         source_sheet, ref = split_sheet(source)
         self._workbook._rebase()  # pending cells, names and merges in, where xlio looks for them
         engine, data = self._workbook._engine_snapshot()
@@ -4217,15 +4211,14 @@ class Sheet:
                 a range of the workbook, a table or a name of one range; or headers changed beside
                 grouped or calculated fields, sorts by value, a value shown as another
                 value, a field leaving beside the values field or a value field beside others),
-                ``pivot.layout`` (outline form with Σ Values
-                on the rows; compact and tabular fields mixed), ``pivot.page_fields`` (report
-                filters alone, or across columns), ``pivot.function`` (a value shown relative to a
+                ``pivot.layout`` (compact and
+                tabular fields mixed), ``pivot.page_fields`` (report
+                filters alone), ``pivot.function`` (a value shown relative to a
                 column field with subtotals beside two values, which xlrecalc does not compute),
                 ``pivot.grouped`` (a text in the place of a date grouped by hand),
-                ``pivot.shape`` (Σ Values twice; on the rows without row fields, or
-                beside subtotal lines by function; no row fields beside column fields and two or
-                more values; a table without values with fields, or elsewhere than the location
-                Insert > PivotTable gives an empty one), ``pivot.slicer`` (a slicer on a grouped
+                ``pivot.shape`` (Σ Values twice; a table
+                without values with fields, or elsewhere than the location Insert > PivotTable gives
+                an empty one), ``pivot.slicer`` (a slicer on a grouped
                 field), ``pivot.calculated`` (a calculated item xlrecalc does not compute, or beside
                 what Excel refuses), ``pivot.filter`` (a filter no capture settles),
                 ``pivot.formats`` (formats of the table's own that xlio does not lay out:

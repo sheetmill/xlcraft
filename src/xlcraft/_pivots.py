@@ -88,13 +88,9 @@ def check(sheet: str, table: xlio.PivotTable, cache: bytes = b"") -> None:
         # every form xlio lays out (its captures pivot_refresh, pivot_tabular, pivot_layouts,
         # pivot_outline, pivot_header_labels, pivot_three_fields); no other mix
         raise _refuse("pivot.layout", sheet, name, "compact and tabular fields mixed")
-    if not (compact or tabular) and -2 in table.row_fields:
-        raise _refuse("pivot.layout", sheet, name, "outline form with its values on the rows")
     # report filters, one item or several chosen (xlio's captures pivot_pages, pivot_shapes)
     if table.page_fields and not table.data_fields:
         raise _refuse("pivot.page_fields", sheet, name, "report filters alone")
-    if table.page_fields and table.location.columns_per_page > 1:
-        raise _refuse("pivot.page_fields", sheet, name, "report filters across columns")
     if not table.data_fields and not axis and not _dialog(table):
         # an empty table only at the location Insert > PivotTable gives (capture pivot_shapes)
         raise _refuse("pivot.shape", sheet, name, "no values, outside the dialog's empty table")
@@ -103,16 +99,11 @@ def check(sheet: str, table: xlio.PivotTable, cache: bytes = b"") -> None:
         # pivot_options), shown as they are or as another value (capture pivot_options)
         if d.function not in pivot.FILE_DATA_FUNCTIONS or d.show_data_as not in pivot.FILE_SHOW_AS:
             raise _refuse("pivot.function", sheet, name, f"a value by {d.function}")
-    columns = [i for i in table.column_fields if i >= 0]
-    if not [i for i in table.row_fields if i >= 0] and columns and len(table.data_fields) > 1:
-        raise _refuse("pivot.shape", sheet, name, "no row fields and values beside columns")
     # Σ Values anywhere among the row or column fields, once (xlio's captures pivot_combos,
-    # pivot_layouts, pivot_options, pivot_values_first, pivot_values_rows); on the rows, only
-    # beside a row field (and, checked in plan, not beside subtotal lines by function)
+    # pivot_layouts, pivot_options, pivot_values_first, pivot_values_rows,
+    # pivot_values_form, pivot_more_layouts)
     if table.row_fields.count(-2) > 1 or table.column_fields.count(-2) > 1:
         raise _refuse("pivot.shape", sheet, name, "its values field twice")
-    if -2 in table.row_fields and not [i for i in table.row_fields if i >= 0]:
-        raise _refuse("pivot.shape", sheet, name, "its values on the rows without row fields")
 
 
 def _dialog(table: xlio.PivotTable) -> bool:
@@ -777,10 +768,6 @@ def plan(
     except xlrecalc.UnsupportedError as exc:  # a value xlrecalc does not compute (pivot_options)
         code = calculated or ("pivot.filter" if filters else "pivot.function")
         raise _refuse(code, sheet, table.name, str(exc)) from exc
-    if -2 in table.row_fields and any(line.function for line in result.row_lines):
-        # subtotal lines by function beside the values on the rows: not laid out by xlio yet
-        raise _refuse("pivot.shape", sheet, table.name, "its values on the rows beside subtotals "
-                      "by function")  # fmt: skip
     result = _in_place(table, names, result)
     refresh = xlio.edit.PivotRefresh(
         source={n: [_cache(v) for v in column] for n, column in source.items()},
