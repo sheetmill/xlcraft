@@ -1,0 +1,1426 @@
+{
+ "schema": 1,
+ "job_id": "xlcraft-20261209-221228-pivot-solve-order",
+ "package": "xlcraft",
+ "purpose": "xlcraft pivot tables: calculated items' solve order, and formulas' names gone",
+ "requires": {
+  "edition": "Microsoft 365"
+ },
+ "workbooks": [
+  {
+   "file": "order_up.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Pivot",
+     "select": "Pivot!A4",
+     "keys": [
+      {
+       "wait": 2
+      },
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "JT",
+      {
+       "wait": 2
+      },
+      "J",
+      {
+       "wait": 2
+      },
+      "S",
+      {
+       "wait": 3
+      },
+      {
+       "key": "home"
+      },
+      {
+       "key": "down"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "alt",
+        "u"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "order_up__1"
+    },
+    {
+     "op": "save_as",
+     "name": "order_up.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "order_down.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Pivot",
+     "select": "Pivot!A4",
+     "keys": [
+      {
+       "wait": 2
+      },
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "JT",
+      {
+       "wait": 2
+      },
+      "J",
+      {
+       "wait": 2
+      },
+      "S",
+      {
+       "wait": 3
+      },
+      {
+       "key": "home"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "alt",
+        "d"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "order_down__1"
+    },
+    {
+     "op": "save_as",
+     "name": "order_down.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "corner.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Pivot",
+     "select": "Pivot!B4",
+     "keys": [
+      {
+       "wait": 2
+      },
+      {
+       "chord": [
+        "alt",
+        "q"
+       ]
+      },
+      {
+       "wait": 3
+      },
+      "Calculated Item",
+      {
+       "wait": 4
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 3
+      },
+      "EW",
+      {
+       "wait": 1
+      },
+      {
+       "key": "tab"
+      },
+      {
+       "chord": [
+        "ctrl",
+        "a"
+       ]
+      },
+      "=East*West",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "corner__1"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Pivot",
+     "select": "Pivot!A5",
+     "keys": [
+      {
+       "wait": 2
+      },
+      {
+       "chord": [
+        "alt",
+        "q"
+       ]
+      },
+      {
+       "wait": 3
+      },
+      "Calculated Item",
+      {
+       "wait": 4
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 3
+      },
+      "AB",
+      {
+       "wait": 1
+      },
+      {
+       "key": "tab"
+      },
+      {
+       "chord": [
+        "ctrl",
+        "a"
+       ]
+      },
+      "=apple+cherry",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "corner__2"
+    },
+    {
+     "op": "save_as",
+     "name": "corner.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "corner_up.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Pivot",
+     "select": "Pivot!B4",
+     "keys": [
+      {
+       "wait": 2
+      },
+      {
+       "chord": [
+        "alt",
+        "q"
+       ]
+      },
+      {
+       "wait": 3
+      },
+      "Calculated Item",
+      {
+       "wait": 4
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 3
+      },
+      "EW",
+      {
+       "wait": 1
+      },
+      {
+       "key": "tab"
+      },
+      {
+       "chord": [
+        "ctrl",
+        "a"
+       ]
+      },
+      "=East*West",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "corner_up__1"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Pivot",
+     "select": "Pivot!A5",
+     "keys": [
+      {
+       "wait": 2
+      },
+      {
+       "chord": [
+        "alt",
+        "q"
+       ]
+      },
+      {
+       "wait": 3
+      },
+      "Calculated Item",
+      {
+       "wait": 4
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 3
+      },
+      "AB",
+      {
+       "wait": 1
+      },
+      {
+       "key": "tab"
+      },
+      {
+       "chord": [
+        "ctrl",
+        "a"
+       ]
+      },
+      "=apple+cherry",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "corner_up__2"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Pivot",
+     "select": "Pivot!A5",
+     "keys": [
+      {
+       "wait": 2
+      },
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "JT",
+      {
+       "wait": 2
+      },
+      "J",
+      {
+       "wait": 2
+      },
+      "S",
+      {
+       "wait": 3
+      },
+      {
+       "key": "home"
+      },
+      {
+       "key": "down"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "alt",
+        "u"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "corner_up__3"
+    },
+    {
+     "op": "save_as",
+     "name": "corner_up.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "field_unknown.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Pivot",
+     "select": "Pivot!A4",
+     "keys": [
+      {
+       "wait": 2
+      },
+      {
+       "chord": [
+        "alt",
+        "q"
+       ]
+      },
+      {
+       "wait": 3
+      },
+      "Calculated Field",
+      {
+       "wait": 4
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 3
+      },
+      "Twice",
+      {
+       "wait": 1
+      },
+      {
+       "key": "tab"
+      },
+      {
+       "chord": [
+        "ctrl",
+        "a"
+       ]
+      },
+      "=Nothing*2",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "field_unknown__1"
+    },
+    {
+     "op": "save_as",
+     "name": "field_unknown.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "item_unknown.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Pivot",
+     "select": "Pivot!A4",
+     "keys": [
+      {
+       "wait": 2
+      },
+      {
+       "chord": [
+        "alt",
+        "q"
+       ]
+      },
+      {
+       "wait": 3
+      },
+      "Calculated Item",
+      {
+       "wait": 4
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 3
+      },
+      "EW",
+      {
+       "wait": 1
+      },
+      {
+       "key": "tab"
+      },
+      {
+       "chord": [
+        "ctrl",
+        "a"
+       ]
+      },
+      "=Nothing+West",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "item_unknown__1"
+    },
+    {
+     "op": "save_as",
+     "name": "item_unknown.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "field_named.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Pivot",
+     "select": "Pivot!A4",
+     "keys": [
+      {
+       "wait": 2
+      },
+      {
+       "chord": [
+        "alt",
+        "q"
+       ]
+      },
+      {
+       "wait": 3
+      },
+      "Calculated Field",
+      {
+       "wait": 4
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 3
+      },
+      "More",
+      {
+       "wait": 1
+      },
+      {
+       "key": "tab"
+      },
+      {
+       "chord": [
+        "ctrl",
+        "a"
+       ]
+      },
+      "=Twice+1",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "field_named__1"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Pivot",
+     "select": "Pivot!A4",
+     "keys": [
+      {
+       "wait": 2
+      },
+      {
+       "chord": [
+        "alt",
+        "q"
+       ]
+      },
+      {
+       "wait": 3
+      },
+      "Calculated Field",
+      {
+       "wait": 4
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 3
+      },
+      "Twice",
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "alt",
+        "d"
+       ]
+      },
+      {
+       "wait": 2
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "field_named__2"
+    },
+    {
+     "op": "save_as",
+     "name": "field_named.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "item_named.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Pivot",
+     "select": "Pivot!A4",
+     "keys": [
+      {
+       "wait": 2
+      },
+      {
+       "chord": [
+        "alt",
+        "q"
+       ]
+      },
+      {
+       "wait": 3
+      },
+      "Calculated Item",
+      {
+       "wait": 4
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 3
+      },
+      "More",
+      {
+       "wait": 1
+      },
+      {
+       "key": "tab"
+      },
+      {
+       "chord": [
+        "ctrl",
+        "a"
+       ]
+      },
+      "=EW+1",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "item_named__1"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Pivot",
+     "select": "Pivot!A4",
+     "keys": [
+      {
+       "wait": 2
+      },
+      {
+       "chord": [
+        "alt",
+        "q"
+       ]
+      },
+      {
+       "wait": 3
+      },
+      "Calculated Item",
+      {
+       "wait": 4
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 3
+      },
+      "EW",
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "alt",
+        "d"
+       ]
+      },
+      {
+       "wait": 2
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "item_named__2"
+    },
+    {
+     "op": "save_as",
+     "name": "item_named.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "item_itself.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Pivot",
+     "select": "Pivot!A4",
+     "keys": [
+      {
+       "wait": 2
+      },
+      {
+       "chord": [
+        "alt",
+        "q"
+       ]
+      },
+      {
+       "wait": 3
+      },
+      "Calculated Item",
+      {
+       "wait": 4
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 3
+      },
+      "EW",
+      {
+       "wait": 1
+      },
+      {
+       "key": "tab"
+      },
+      {
+       "chord": [
+        "ctrl",
+        "a"
+       ]
+      },
+      "=EW+1",
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "alt",
+        "m"
+       ]
+      },
+      {
+       "wait": 2
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "item_itself__1"
+    },
+    {
+     "op": "save_as",
+     "name": "item_itself.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "field_itself.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Pivot",
+     "select": "Pivot!A4",
+     "keys": [
+      {
+       "wait": 2
+      },
+      {
+       "chord": [
+        "alt",
+        "q"
+       ]
+      },
+      {
+       "wait": 3
+      },
+      "Calculated Field",
+      {
+       "wait": 4
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 3
+      },
+      "Twice",
+      {
+       "wait": 1
+      },
+      {
+       "key": "tab"
+      },
+      {
+       "chord": [
+        "ctrl",
+        "a"
+       ]
+      },
+      "=Twice+1",
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "alt",
+        "m"
+       ]
+      },
+      {
+       "wait": 2
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "field_itself__1"
+    },
+    {
+     "op": "save_as",
+     "name": "field_itself.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "item_sliced.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Pivot",
+     "select": "Pivot!A4",
+     "keys": [
+      {
+       "wait": 2
+      },
+      {
+       "chord": [
+        "alt",
+        "q"
+       ]
+      },
+      {
+       "wait": 3
+      },
+      "Calculated Item",
+      {
+       "wait": 4
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 3
+      },
+      "EW",
+      {
+       "wait": 1
+      },
+      {
+       "key": "tab"
+      },
+      {
+       "chord": [
+        "ctrl",
+        "a"
+       ]
+      },
+      "=East+West",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "item_sliced__1"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Pivot",
+     "select": "Pivot!A4",
+     "keys": [
+      {
+       "wait": 2
+      },
+      {
+       "chord": [
+        "alt",
+        "q"
+       ]
+      },
+      {
+       "wait": 3
+      },
+      "Calculated Item",
+      {
+       "wait": 4
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 3
+      },
+      "EW",
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "alt",
+        "d"
+       ]
+      },
+      {
+       "wait": 2
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "item_sliced__2"
+    },
+    {
+     "op": "save_as",
+     "name": "item_sliced.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  }
+ ]
+}
