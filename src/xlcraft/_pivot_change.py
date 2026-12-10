@@ -8,6 +8,7 @@ exists (xlio's capture ``pivot_changes``, both platforms). What nobody changed i
 from __future__ import annotations
 
 import dataclasses
+import datetime as dt
 import re
 from collections.abc import Mapping, Sequence
 from typing import Any
@@ -15,13 +16,14 @@ from typing import Any
 import xlio
 
 from xlcraft import _pivots
-from xlcraft._errors import UnsupportedError
+from xlcraft._errors import RefusedError, UnsupportedError
 from xlcraft._pivot_spec import PivotField, PivotFilter, PivotSort, PivotValue, several
 from xlcraft._pivot_view import PivotTableView
 
-__all__ = ["changed", "field_settings", "value_settings"]
+__all__ = ["AREAS", "changed", "field_settings", "unlisted", "value_settings"]
 
 Records = Sequence[tuple[Any, ...]]
+AREAS = ("rows", "columns", "pages")
 
 
 def _waits(table: xlio.PivotTable, what: str) -> UnsupportedError:
@@ -284,50 +286,125 @@ def _with_filters(
 
 
 def _specs(
-    table: xlio.PivotTable, view: PivotTableView, given: Mapping[str, Any]
-) -> dict[str, list[PivotField]]:
-    """The fields of each area as wanted: a name keeps the table's settings.
+    table: xlio.PivotTable, held: Mapping[str, PivotField], view: PivotTableView,
+    given: Mapping[str, Any],
+) -> dict[str, list[PivotField]]:  # fmt: skip
+    """The fields of each area as wanted: a name keeps the field's settings, off the table too.
+
+    A field given for one area leaves the others; an area not given loses only what moved.
 
     Raises:
         ValueError: A field the cache has not, or one given twice.
-        UnsupportedError: ``pivot.change``: a field moved, placed or taken off.
     """
-    held = {f.name: f for f in (*view.rows, *view.columns, *view.pages)}
     known = {f.name for f in table.cache.fields if f.formula is None}
     out: dict[str, list[PivotField]] = {}
     seen: set[str] = set()
-    for area in ("rows", "columns", "pages"):
-        own = list(getattr(view, area))
+    for area in AREAS:
         if area not in given:
-            out[area] = own
             continue
         fields = given[area]
         if isinstance(fields, str | PivotField):
             raise TypeError(f"{area} takes a list of fields")
-        specs = [
-            f if isinstance(f, PivotField) else held.get(f, PivotField(str(f))) for f in fields
-        ]
-        for f in specs:
-            if f.name not in known:
-                raise ValueError(f"pivot table {table.name!r} has no field {f.name!r}")
-            if f.name in seen:
-                raise ValueError(f"the field {f.name!r} in two places")
-            seen.add(f.name)
-        if [f.name for f in specs] != [f.name for f in own]:
-            raise _waits(table, "a field moved, placed or taken off the table")
-        out[area] = specs
-    return out
+        out[area] = []
+        for f in fields:
+            spec = f if isinstance(f, PivotField) else held.get(f, PivotField(str(f)))
+            if spec.name not in known:
+                raise ValueError(f"pivot table {table.name!r} has no field {spec.name!r}")
+            if spec.name in seen:
+                raise ValueError(f"the field {spec.name!r} in two places")
+            seen.add(spec.name)
+            out[area].append(spec)
+    return {
+        area: out.get(area, [f for f in getattr(view, area) if f.name not in seen])
+        for area in AREAS
+    }  # fmt: skip
+
+
+def _leaves_behind(
+    table: xlio.PivotTable, view: PivotTableView, areas: Mapping[str, Sequence[PivotField]],
+    held: Mapping[str, PivotField], lost: list[str],
+) -> xlio.PivotTable:  # fmt: skip
+    """``table`` without what its moving fields lose, each loss said in ``lost``.
+
+    As Excel moves them (xlio's capture ``pivot_field_moves``): a field that goes to the report
+    filters loses its label, value and date filters (not a timeline's), one that leaves them the
+    item chosen there.
+
+    Raises:
+        RefusedError: ``pivot.calculated``: a field with calculated items, which Excel keeps off the
+            report filters.
+    """
+    names = [f.name for f in table.cache.fields]
+    were = {names[p.field]: p for p in table.page_fields}
+    paged = {f.name: f for f in areas["pages"] if f.name not in were}
+    for item in table.calculated_items:
+        if names[item.field] in paged:
+            raise RefusedError(
+                "pivot.calculated", f"Excel puts no field with calculated items on the report "
+                f"filters: {names[item.field]!r} has {item.name!r}",
+            )  # fmt: skip
+    filtered = dict.fromkeys(names[f.field] for f in table.filters if f.name is None)
+    lost += [
+        f"the filters of {n!r}, which is a report filter now" for n in filtered
+        if n in paged and paged[n] is held[n]
+    ]  # fmt: skip
+    for f in view.pages:
+        chosen = were[f.name].item is not None
+        if chosen and any(f.name == g.name for a in ("rows", "columns") for g in areas[a]):
+            lost.append(f"the item {_shown_item(f)!r} chosen in the report filter {f.name!r}, all "
+                        "of whose items show now")  # fmt: skip
+    return dataclasses.replace(table, filters=tuple(
+        f for f in table.filters if f.name is not None or names[f.field] not in paged
+    ))  # fmt: skip
+
+
+def _shown_item(page: PivotField) -> Any:
+    (item,) = several(page.page_items)
+    if isinstance(item, float) and item.is_integer():
+        return int(item)
+    return item.isoformat(" ") if isinstance(item, dt.datetime) else item
+
+
+def unlisted(table: xlio.PivotTable, given: Mapping[str, Any]) -> dict[str, Any] | None:
+    """``given`` without the item settings of the fields whose items the table has not listed yet.
+
+    A field that comes to the table gets its items as it comes, and they are hidden, renamed or
+    ordered after, as a person does it. ``None``: every field's items are listed.
+    """
+    empty = {
+        f.name for f, own in zip(table.cache.fields, table.fields, strict=True) if not _data(own)
+    }
+    found = False
+    out = dict(given)
+    for area in AREAS:
+        if area not in given or isinstance(given[area], str | PivotField):
+            continue
+        out[area] = []
+        for f in given[area]:
+            if isinstance(f, PivotField) and f.name in empty and (
+                _arranges(f, PivotField(f.name)) or f.filters
+            ):  # fmt: skip
+                found = True
+                f = dataclasses.replace(
+                    f, hidden_items=(), collapsed_items=(), page_items=None, item_captions={},
+                    item_order=(), filters=(),
+                )  # fmt: skip
+            out[area].append(f)
+    return out if found else None
 
 
 def changed(
     table: xlio.PivotTable, view: PivotTableView, records: Records, given: Mapping[str, Any],
     styles: Any, default_style: str, shown: Mapping[str, Mapping[int, str]], lost: list[str],
+    off: Mapping[str, PivotField], data_position: int | None,
 ) -> xlio.PivotTable:  # fmt: skip
     """``table`` as the settings ``given``, in ``add_pivot_table``'s words, make it.
 
     ``default_style``: the workbook's default PivotTable style, which ``style=None`` is;
     ``shown``: the text each renamed item shows by its own value, by field and shared item.
     ``lost`` takes, in words, each setting the change takes with it that ``given`` does not name.
+    ``off``: the settings of the fields off the table, which the file keeps; ``data_position``:
+    where the file says Σ Values was, whether the table shows it or not.
 
     Raises:
         ValueError: A setting that names something the table has not, or contradicts another.
@@ -335,7 +412,9 @@ def changed(
         UnsupportedError: ``pivot.change``: a change not written yet.
     """
     names = [f.name for f in table.cache.fields]
-    areas = _specs(table, view, given)
+    old = {**off, **{f.name: f for f in (*view.rows, *view.columns, *view.pages)}}
+    areas = _specs(table, old, view, given)
+    table = _leaves_behind(table, view, areas, old, lost)
     values = (
         _Values(list(given["values"]), list(given["value_places"])) if "value_places" in given
         else _values(view, given.get("values"))
@@ -344,7 +423,6 @@ def changed(
     top = given.get("subtotals_at", view.subtotals_at)
     if form not in ("compact", "outline", "tabular") or top not in ("top", "bottom"):
         raise ValueError(f"form={form!r}, subtotals_at={top!r}")
-    old = {f.name: f for f in (*view.rows, *view.columns, *view.pages)}
     specs = {f.name: f for area in areas.values() for f in area}
     pages = {f.name for f in areas["pages"]}
     for n, f in specs.items():  # Report Layout and Subtotals set every field not given its own
@@ -357,7 +435,8 @@ def changed(
             )  # fmt: skip
     fields = list(table.fields)
     for n, f in specs.items():
-        _check_field(table, f, old[n], n in pages)
+        if f is not old[n]:
+            _check_field(table, f, old[n], n in pages)
         k = names.index(n)
         if _arranges(f, old[n]):
             fields[k] = dataclasses.replace(
@@ -375,27 +454,36 @@ def changed(
     }
     for n, f in specs.items():
         k, was = names.index(n), old[n]
-        fields[k] = _field(
-            fields[k], f, was, f.form or form, (f.subtotals_at or top) == "top", styles, n in pages
-        )
-        if n in pages:
-            continue
+        if f is not was or "form" in given or "subtotals_at" in given:
+            fields[k] = _field(
+                fields[k], f, was, f.form or form, (f.subtotals_at or top) == "top", styles,
+                n in pages,
+            )  # fmt: skip
         by = fields[k].sort_by
+        apart = by is not None and any(names[i] not in across.get(n, ()) for i, _ in by.line)
         if f.sort == was.sort and by is not None and by.data_field not in place:
             # the value that ordered it left, its order with it
             fields[k] = dataclasses.replace(fields[k], sort_by=None, sort_type="manual")
             lost.append(f"the sort of {n!r} by {view.values[by.data_field].name!r}")
+        elif f.sort == was.sort and by is not None and apart:
+            # by one item's values, of a field no longer across from it
+            fields[k] = dataclasses.replace(fields[k], sort_by=None, sort_type="manual")
+            lost.append(f"the sort of {n!r} by the values at one item")
+        elif f.sort == was.sort and by is not None and (f is was or n in pages):
+            fields[k] = dataclasses.replace(
+                fields[k], sort_by=dataclasses.replace(by, data_field=place[by.data_field])
+            )
         elif f.sort != was.sort or by is not None:
-            order, scope = _sort(f, names, fields, values, view, across[n])
+            order, scope = _sort(f, names, fields, values, view, across.get(n, ()))
             fields[k] = dataclasses.replace(fields[k], sort_by=scope, sort_type=order)
     data = _data_fields(table, view, values, names, fields, styles)
     wanted = dataclasses.replace(
         table, fields=tuple(fields), data_fields=data,
+        row_fields=tuple(names.index(f.name) for f in areas["rows"]),
+        column_fields=tuple(names.index(f.name) for f in areas["columns"]),
         page_fields=tuple(
-            dataclasses.replace(p, item=_chosen(specs[names[p.field]], fields[p.field]))
-            if specs[names[p.field]].page_items != old[names[p.field]].page_items
-            or _arranges(specs[names[p.field]], old[names[p.field]]) else p
-            for p in table.page_fields
+            _page(table, specs[f.name], old[f.name], names.index(f.name), fields)
+            for f in areas["pages"]
         ),
         filters=tuple(
             f if f.data_field is None else dataclasses.replace(f, data_field=place[f.data_field])
@@ -403,7 +491,10 @@ def changed(
         ),
     )  # fmt: skip
     said = _value_names(values)
-    replaced = {n for n, f in specs.items() if tuple(f.filters) != tuple(old[n].filters)}
+    replaced = {
+        n for n, f in specs.items()
+        if n not in pages and tuple(f.filters) != tuple(old[n].filters)
+    }  # fmt: skip
     if "field_filters" in given:
         replaced.add(given["field_filters"][0])
     for found in table.filters:
@@ -411,12 +502,13 @@ def changed(
         if found.data_field is not None and found.data_field not in place and n not in replaced:
             lost.append(f"the filter of {n!r} by {view.values[found.data_field].name!r}")
     for n, f in specs.items():
-        if tuple(f.filters) != tuple(old[n].filters):
+        if n in replaced and (f.filters or any(names[x.field] == n for x in wanted.filters)):
             wanted = _with_filters(wanted, records, n, list(f.filters), said)
     if "field_filters" in given:
         field, filters = given["field_filters"]
         wanted = _with_filters(wanted, records, field, filters, said)
-    return _options(_values_placed(wanted, given), given, form, default_style)
+    wanted = _values_placed(wanted, table, given, data_position)
+    return _options(wanted, given, form, default_style)
 
 
 def field_settings(view: PivotTableView, field: str, settings: Mapping[str, Any]) -> dict[str, Any]:
@@ -495,6 +587,18 @@ def _chosen(spec: PivotField, field: xlio.PivotField) -> int | None:
     return _place(_data(field), spec.name, spec.page_items)
 
 
+def _page(
+    table: xlio.PivotTable, spec: PivotField, old: PivotField, k: int,
+    fields: Sequence[xlio.PivotField],
+) -> xlio.PageField:  # fmt: skip
+    """A report filter: as the table has it, or with the item its settings choose."""
+    held = next((p for p in table.page_fields if p.field == k), None)
+    if held is not None and spec.page_items == old.page_items and not _arranges(spec, old):
+        return held
+    found = held or xlio.PageField(k)
+    return found if spec is old else dataclasses.replace(found, item=_chosen(spec, fields[k]))
+
+
 def _field(
     held: xlio.PivotField, spec: PivotField, old: PivotField, form: str, top: bool, styles: Any,
     page: bool,
@@ -522,26 +626,37 @@ def _field(
     return dataclasses.replace(held, **change)
 
 
-def _values_placed(table: xlio.PivotTable, given: Mapping[str, Any]) -> xlio.PivotTable:
+def _values_placed(
+    table: xlio.PivotTable, held: xlio.PivotTable, given: Mapping[str, Any],
+    data_position: int | None,
+) -> xlio.PivotTable:  # fmt: skip
     """``table`` with Σ Values where the settings put it: with two value fields or more alone.
 
-    Come anew, where the table last had it (its part keeps the place), else last on the columns.
+    Left where ``held`` has it, last if it was last; come anew, where the table last had it
+    (``data_position``, which the file keeps), else last on the columns.
     """
+    on_rows = -2 in held.row_fields or (-2 not in held.column_fields and held.data_on_rows)
+    along = held.row_fields if on_rows else held.column_fields
+    was = along.index(-2) if -2 in along else data_position
+    last = was is None or (-2 in along and was == len(along) - 1)
     rows, columns = list(table.row_fields), list(table.column_fields)
-    on_rows = -2 in rows or (-2 not in columns and table.data_on_rows)
-    held = next((along.index(-2) for along in (rows, columns) if -2 in along), None)
-    last = held is None or held == len(rows if on_rows else columns) - 1
     axis = given.get("values_axis", "rows" if on_rows else "columns")
     if axis not in ("rows", "columns"):
         raise ValueError(f"values_axis={axis!r}: 'rows' or 'columns'")
-    position = given.get("values_position", None if last or "values_axis" in given else held)
-    rows, columns = ([k for k in along if k != -2] for along in (rows, columns))
+    fields = rows if axis == "rows" else columns
+    if "values_position" in given:
+        position = given["values_position"]
+        if position is not None and len(table.data_fields) > 1 and (
+            not 0 <= position <= len(fields)
+        ):  # fmt: skip
+            raise ValueError(f"values_position={position!r} among {len(fields)} fields")
+    else:
+        position = None if last or was is None or "values_axis" in given else min(was, len(fields))
     if len(table.data_fields) > 1:
-        along = rows if axis == "rows" else columns
-        if position is not None and not 0 <= position <= len(along):
-            raise ValueError(f"values_position={position!r} among {len(along)} fields")
-        along.insert(len(along) if position is None else position, -2)
-    return dataclasses.replace(table, row_fields=tuple(rows), column_fields=tuple(columns))
+        fields.insert(len(fields) if position is None else position, -2)
+    return dataclasses.replace(
+        table, row_fields=tuple(rows), column_fields=tuple(columns), data_on_rows=axis == "rows"
+    )
 
 
 def _options(

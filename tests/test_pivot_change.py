@@ -202,12 +202,7 @@ def test_what_waits_for_its_writer_is_refused():
     with xlcraft.open(FILES / "add_to_two.xlsx") as book:
         sheet = book["Pivot"]
         before = book.pivot_tables
-        for call in (
-            lambda: sheet.change_pivot_table("PT", columns=["Product"], rows=["Region"]),
-            lambda: sheet.change_pivot_table("PT", rows=["Product", "Region"]),
-            lambda: sheet.change_pivot_table("PT", rows=["Region"]),
-            lambda: sheet.change_pivot_field("PT", "Year", group=group),
-        ):
+        for call in (lambda: sheet.change_pivot_field("PT", "Year", group=group),):
             with pytest.raises(xlcraft.UnsupportedError) as caught:
                 call()
             assert caught.value.code == "pivot.change"

@@ -27,7 +27,7 @@ from xlcraft._pivot_spec import (
     PivotValue,
 )
 
-__all__ = ["PivotTableView", "view_of", "views"]
+__all__ = ["PivotTableView", "off_table", "position_of_values", "view_of", "views"]
 
 Form = Literal["compact", "outline", "tabular"]
 
@@ -116,6 +116,12 @@ def _options(part: bytes) -> dict[str, str]:
         return {}
     quotes = {"&quot;": '"', "&apos;": "'", "&#10;": "\n", "&#xA;": "\n", "&#9;": "\t"}
     return {k: unescape(v, quotes) for k, v in _ATTRIBUTE.findall(head[0].decode("utf-8"))}
+
+
+def position_of_values(part: bytes) -> int | None:
+    """Where the file keeps Σ Values' place, shown or not (``dataPosition``)."""
+    found = _options(part).get("dataPosition")
+    return int(found) if found is not None and found.isdigit() else None
 
 
 def _source(table: xlio.PivotTable) -> str | None:
@@ -352,6 +358,19 @@ def view_of(
         items={names[k]: tuple(_value(i) for i in _data(table.fields[k])) for k in placed},
         groups={names[k]: g for k, g in groups.items()},
     )  # fmt: skip
+
+
+def off_table(
+    table: xlio.PivotTable, part: bytes, custom: Mapping[int, str], date1904: bool,
+    platform: object,
+) -> dict[str, PivotField]:  # fmt: skip
+    """The settings the file keeps of the fields off the table, by name."""
+    on = {*table.row_fields, *table.column_fields, *(p.field for p in table.page_fields)}
+    left = [k for k, f in enumerate(table.cache.fields) if k not in on and f.formula is None]
+    if not left:
+        return {}
+    alone = dataclasses.replace(table, row_fields=tuple(left), column_fields=(), page_fields=())
+    return {f.name: f for f in view_of("", alone, part, custom, date1904, platform).rows}
 
 
 def views(data: bytes, *, date1904: bool, platform: object) -> tuple[PivotTableView, ...]:

@@ -11,7 +11,7 @@ import pytest
 import xlio
 
 import xlcraft
-from xlcraft import PivotField, RefusedError
+from xlcraft import CalculatedItem, PivotField, RefusedError
 
 CAPTURES = Path(__file__).parent / "captures" / "xlio"
 FILES = CAPTURES / "files" / "pivot_moved"
@@ -127,4 +127,150 @@ def test_places_and_names_refused():
         ):
             with pytest.raises(error, match=message):
                 sheet.change_pivot_table("PT", **given)
+        assert book.pivot_tables == before
+
+
+# fields moved ------------------------------------------------------------------------------------
+
+FIELDS = CAPTURES / "files" / "pivot_field_moves"
+FIELD_CASES = [
+    x.split("\t") for x in (FIELDS / "cases.tsv").read_text(encoding="utf-8").splitlines()[1:]
+]
+
+
+def _steps():
+    """Excel's records by case and step: the table's part, and everything compared."""
+    out = {}
+    recorded = CAPTURES / "windows" / "pivot_field_moves.tsv"
+    for line in recorded.read_text(encoding="utf-8").splitlines():
+        row = line.split("\t")
+        if len(row) < 4 or ":" not in row[1]:
+            continue
+        n, kind = row[1].split(":")
+        said = out.setdefault((row[0], int(n)), {"table": "", "all": []})
+        if kind == "part" and _PARTS.match(row[2]):
+            if "pivotTables/pivotTable" in row[2] and "_rels" not in row[2]:
+                said["table"] = "\t".join(row[3:])
+            said["all"].append(_said(row[2], "\t".join(row[3:])))
+        elif kind == "cell" and row[3] != "None":
+            said["all"].append(f"cell {row[2]} {row[3].replace('ErrorCode.SPILL', 'spill')}")
+    return out
+
+
+@pytest.fixture(scope="module")
+def excels():
+    return _steps()
+
+
+def _wanted(view, part):
+    """The call that makes a table as Excel's part has it, its fields by their names alone."""
+    names = ["Region", "Product", "Channel", "Year", "Size", "Amount", "Units"]
+
+    def listed(tag, attribute):
+        found = re.search(rf"<{tag}\b.*?</{tag}>", part)
+        return [int(k) for k in re.findall(rf'{attribute}="(-?\d+)"', found[0])] if found else []
+
+    areas = {
+        "rows": listed("rowFields", "<field x"), "columns": listed("colFields", "<field x"),
+        "pages": listed("pageFields", "<pageField fld"),
+    }  # fmt: skip
+    given = {}
+    for area, at in areas.items():
+        fields = [names[k] for k in at if k >= 0]
+        if fields != [f.name for f in getattr(view, area)]:
+            given[area] = fields
+    held = [v.name for v in view.values]
+    now = re.findall(r'<dataField name="([^"]*)"', part)
+    if now != held:
+        given["values"] = [n if n in held else (n.split(" of ")[1], "sum") for n in now]
+    if len(now) > 1 and len(held) > 1:
+        axis = "rows" if -2 in areas["rows"] else "columns"
+        at = areas[axis].index(-2)
+        if axis != view.values_axis:
+            given["values_axis"] = axis
+        given["values_position"] = None if at == len(areas[axis]) - 1 else at
+    return given
+
+
+@pytest.mark.parametrize(
+    ("case", "workbook", "steps"), FIELD_CASES, ids=[c[0] for c in FIELD_CASES]
+)
+def test_fields_moved_as_excel_moves_them(tmp_path, excels, case, workbook, steps):
+    """Each step from what the one before left. The cells' formats are not compared; the table's
+    format records are, with its part."""
+    path = FIELDS / workbook
+    for n, step in enumerate(steps.split(), start=1):
+        excel = excels[case, n]
+        out = tmp_path / f"{n}.xlsx"
+        with xlcraft.open(path, platform="windows", author="user", on_notice="ignore") as book:
+            sheet = book["Pivot"]
+            if step == "clear":
+                sheet.clear("F5", "all")
+            elif step == "refresh_pivot":
+                sheet.refresh_pivot("PT")
+            else:
+                sheet.change_pivot_table("PT", **_wanted(book.pivot_tables[0], excel["table"]))
+            book.save(out, recalculate="off")
+        path = out
+        if step == "clear":
+            continue  # Excel then draws the table by itself
+        ours = [x.replace("ErrorCode.SPILL", "spill") for x in _ours(out)
+                if x.startswith(("xl/", "cell Pivot!"))]  # fmt: skip
+        wanted = sorted(x for x in excel["all"] if x and not x.startswith("rels"))
+        assert (n, _level(ours)) == (n, _level(wanted))
+
+
+def _level(lines):
+    """Without the version that updated the table, nor what each differential format holds."""
+    return sorted(re.sub(r' (?:updatedVersion|dxf|pivotCacheId)="[^"]*"', "", x) for x in lines)
+
+
+def test_what_a_move_takes_with_it_is_said():
+    for workbook, given, lost in (
+        ("filters.xlsx", {"pages": ["Product"]},
+         "the filters of 'Product', which is a report filter now"),
+        ("page.xlsx", {"rows": ["Region", "Product", "Year"]},
+         "the item 2024 chosen in the report filter 'Year', all of whose items show now"),
+        ("one.xlsx", {"rows": ["Region"]}, "15 of the table's own cell formats"),
+        ("filters.xlsx", {"pages": [PivotField("Product")]}, None),
+        ("items.xlsx", {"columns": ["Product"]}, None),
+    ):  # fmt: skip
+        with xlcraft.open(FIELDS / workbook) as book:
+            book["Pivot"].change_pivot_table("PT", **given)
+            said = [n.context["lost"] for n in book.notices if n.code == "pivot.lost"]
+            assert said == ([] if lost is None else [lost])
+
+
+def test_a_field_new_to_the_table_takes_its_settings_or_nothing_changes():
+    rows = [["Region", "Product", "Size", "Amount"], ["East", "A", 5, 1], ["West", "B", 30, 2],
+            ["East", "C", 5, 3], ["North", "A", 12, 4]]  # fmt: skip
+    with xlcraft.new(platform="windows") as book:
+        book["Sheet1"].set_values("A1", rows)
+        sheet = book.create_sheet("P")
+        sheet.add_pivot_table(
+            "Sheet1!A1:D5", "A5", rows=["Region"], values=[("Amount", "sum")], name="PT"
+        )
+        sheet.change_pivot_table("PT", rows=["Region", PivotField("Size", hidden_items=[5])])
+        (view,) = book.pivot_tables
+        assert view.rows[1].hidden_items == (5.0,)
+        assert [r[1].value for r in sheet.cells(view.range)][-1] == 6.0
+        with pytest.raises(ValueError, match="no item 'Z'"):
+            sheet.change_pivot_table("PT", rows=[PivotField("Product", hidden_items=["Z"])])
+        assert book.pivot_tables == (view,)
+        sheet.change_pivot_table("PT", pages=[PivotField("Product", page_items="A")])
+        assert [r[1].value for r in sheet.cells(book.pivot_tables[0].range)][-1] == 4.0
+
+
+def test_a_field_with_calculated_items_stays_off_the_report_filters():
+    with xlcraft.new(platform="windows") as book:
+        book["Sheet1"].set_values("A1", [["Region", "Amount"], ["East", 1], ["West", 2]])
+        sheet = book.create_sheet("P")
+        sheet.add_pivot_table(
+            "Sheet1!A1:B3", "A5", rows=["Region"], values=[("Amount", "sum")], name="PT",
+            calculated_items=[CalculatedItem("Region", "Both", "=East+West")],
+        )  # fmt: skip
+        before = book.pivot_tables
+        with pytest.raises(RefusedError) as caught:
+            sheet.change_pivot_table("PT", pages=["Region"])
+        assert caught.value.code == "pivot.calculated"
         assert book.pivot_tables == before

@@ -101,6 +101,7 @@ if TYPE_CHECKING:
 
 __all__ = ["CellView", "Sheet"]
 
+_FORMAT = re.compile(rb"<(?:\w+:)?format\b")  # a pivot table's own formats
 builtins_range = range  # the methods' parameter ``range`` names a range of cells
 Cells = set[tuple[int, int]]  # ``set`` is also a method of Sheet
 
@@ -4010,6 +4011,14 @@ class Sheet:
                 address(c.row, c.column) for c in book.sheet(self._name).cells(box)
                 if c.value is not None and (c.row, c.column) != (row, column)
             )  # fmt: skip
+            table = next(t for t in book.sheet(self._name).pivot_tables if t.name == name)
+            pages = len(table.page_fields)
+            if not held and pages and row > pages + 1:  # its report filters' cells, above it
+                box = f"{address(row - pages - 1, column)}:{address(row - 2, column + 1)}"
+                held = tuple(
+                    address(c.row, c.column) for c in book.sheet(self._name).cells(box)
+                    if c.value is not None
+                )  # fmt: skip
         named = ", ".join(held[:10]) + (f" and {len(held) - 10} more" if len(held) > 10 else "")
         self._workbook._notice(
             Notice(
@@ -4419,11 +4428,24 @@ class Sheet:
         with xlio.open(io.BytesIO(state.data)) as book:
             custom = dict(book.styles.number_formats)
             default = book.styles.table_styles.default_pivot_style or "PivotStyleLight16"
-        view = _pivot_view.view_of(
-            self._name, named, self._read_part(state.data, named.part), custom,
-            self._workbook.date1904, self._workbook.platform,
-        )  # fmt: skip
+        part = self._read_part(state.data, named.part)
+        kinds = (part, custom, self._workbook.date1904, self._workbook.platform)
+        view = _pivot_view.view_of(self._name, named, *kinds)
         given = dict(settings(view))
+        first_step = _pivot_change.unlisted(named, given)
+        if first_step is not None:
+            self._changed_pivot(name, lambda _: first_step)
+            again: dict[str, Any] = {k: given[k] for k in _pivot_change.AREAS if k in given}
+            noticed = list(self._workbook._notices)
+            try:
+                return self._workbook[self._pivot_home(state, named, given)]._changed_pivot(
+                    given.get("name", name), lambda _: again
+                )
+            except BaseException:
+                self._workbook._reopen(state.data)  # every change is made, or none
+                self._workbook._notices = noticed
+                self._workbook._edited()
+                raise
         source, cell = given.pop("source", None), given.pop("cell", None)
         renamed = given.pop("name", named.name)
         other = bool(given) or source is not None
@@ -4433,7 +4455,7 @@ class Sheet:
         wanted = _pivot_change.changed(
             named, view, records, given, self._workbook._pkg.styles, default,
             _pivots.own_names(named, custom, self._workbook.date1904, self._workbook.platform),
-            lost,
+            lost, _pivot_view.off_table(named, *kinds), _pivot_view.position_of_values(part),
         )  # fmt: skip
         if source is None:
             beside = state.beside([(self._name, named)])
@@ -4449,13 +4471,27 @@ class Sheet:
         ))  # fmt: skip
         wanted = dataclasses.replace(wanted, name=renamed)
         linked = [] if source is None else state.linked(self._name, named)
+        formats = len(_FORMAT.findall(part))
         ref = self._workbook._change_pivot(plans, wanted, target, place)
-        if linked:
+        if linked or formats:
             after = self._workbook._pivot_state()
-            held = after.linked(target._name, after.table(target._name, renamed))
+            now = after.table(target._name, renamed)
+            held = after.linked(target._name, now)
             lost += [f"its connection to the {n}" for n in linked if n not in held]
+            gone = formats - len(_FORMAT.findall(self._read_part(after.data, now.part)))
+            if gone > 0:
+                lost.append(f"{gone} of the table's own cell formats")
         target._note_lost(renamed, lost)
         return ref
+
+    def _pivot_home(
+        self, state: PivotState, table: xlio.PivotTable, given: Mapping[str, Any]
+    ) -> str:
+        """The sheet a change leaves a pivot table on."""
+        target, _ = self._pivot_place(
+            state, table, given.get("cell"), given.get("name", table.name)
+        )
+        return target._name
 
     def _pivot_place(
         self, state: PivotState, table: xlio.PivotTable, cell: str | None, name: str
@@ -4553,7 +4589,21 @@ class Sheet:
         ``rows=["Region", "Product"]`` changes none of them. A :class:`PivotField` or a
         :class:`PivotValue` gives them all: ``PivotField("Product", subtotals=False)`` also shows
         Product's hidden items again. :meth:`change_pivot_field` and :meth:`change_pivot_value`
-        change some settings of one.
+        change some settings of one::
+
+            sheet.change_pivot_table("PT", columns=["Product"])  # moved there from the rows
+            sheet.change_pivot_table("PT", rows=["Region"])      # any other row field taken off
+
+        A field keeps its settings, its items' order, names and hidden ones, and its filters
+        wherever it goes, off the table too, as in Excel (xlio's capture ``pivot_field_moves``,
+        Windows). Its items' order by hand and its hidden, collapsed and renamed items go if the
+        table is refreshed while the field is off it. What a change takes with it that the call does
+        not name is reported, as Excel does it without a message (notice ``pivot.lost``): the label,
+        value and date filters of a field moved to the report filters; the item chosen in a report
+        filter
+        that moves to the rows or columns, where all its items show; the sorts and filters by a
+        value field that leaves; the table's own cell formats that named what left, which nothing
+        brings back.
 
         Args:
             table: The pivot table's name, case aside.
@@ -4564,8 +4614,9 @@ class Sheet:
                 ``"Report!B3"`` on another sheet), as Move PivotTable moves it (xlio's capture
                 ``pivot_moved``, both platforms): its report filters and its slicers' connections go
                 with it, and the columns keep their widths.
-            rows: The row fields, outermost first. Fields moved, added or taken off are not
-                written yet.
+            rows: The row fields, outermost first. A field goes to one area: named here, it leaves
+                the columns and the report filters, and an area not given loses only what moved.
+                One left out of an area that is given leaves the table (the field list's check box).
             columns: The column fields, likewise.
             values: The value fields in order: one the table has by the name it shows (``"Sum of
                 Amount"``), a new one as ``(field, function)`` or a :class:`PivotValue`. One left
@@ -4573,11 +4624,13 @@ class Sheet:
                 filters by it, as Excel removes them (notice ``pivot.lost``, naming them). A field
                 on the rows or the columns may be a value too, and stays there (capture
                 ``pivot_add_values``).
-            pages: The report filters, likewise.
+            pages: The report filters, top first, likewise. New ones push the table down where they
+                need the room.
             form: The Report Layout: every field takes it but those given a form of their own.
             subtotals_at: Where the subtotals go, likewise.
             values_axis: Where Σ Values goes.
-            values_position: Its place among that axis's fields; ``None`` for last.
+            values_position: Its place among that axis's fields; ``None`` for last. Left out, it
+                stays last where it was last.
             grand_totals_for_rows: The Grand Total column at the right.
             grand_totals_for_columns: The Grand Total row at the bottom.
             empty_text: The text shown in empty cells; ``None`` for none.
@@ -4601,9 +4654,10 @@ class Sheet:
                 contradicts another.
             RefusedError: ``pivot.filter``: a filter Excel refuses. ``pivot.destination``: a
                 ``cell`` over a value, a table, another pivot table or merged cells, or without
-                room above it for the report filters. ``protection.sheet``.
-            UnsupportedError: ``pivot.change``: a field moved, grouped or ungrouped, or another
-                change not written yet; ``pivot.chart``: a table with a PivotChart renamed or moved
+                room above it for the report filters. ``pivot.calculated``: a field with calculated
+                items moved to the report filters. ``protection.sheet``.
+            UnsupportedError: ``pivot.change``: a field grouped or ungrouped, or another change not
+                written yet; ``pivot.chart``: a table with a PivotChart renamed or moved
                 to another sheet; ``pivot.source``: a cache saved without its records; what
                 :meth:`refresh_pivot` refuses. Nothing is changed.
         """

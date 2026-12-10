@@ -17,9 +17,10 @@ table a copy of its own, so a new table shows what its call asks for, whatever o
 
 ## A pivot table's change says what it took with it
 
-Removing a value field in Excel also removes the other fields' sorts and filters by it, without a
-message. xlcraft does the same, and reports a notice (`pivot.lost`) listing everything the
-change removed that the call did not name. Where filled cells are in the way of a table that grows,
+Removing a value field in Excel also removes the other fields' sorts and filters by it; moving a
+field to the report filters removes its own filters; and the item chosen in a report filter is
+forgotten when the field moves. Excel says nothing. xlcraft does the same, and reports a notice
+(`pivot.lost`) listing everything the change removed that the call did not name. Where filled cells are in the way of a table that grows,
 xlcraft does as Excel does: it overwrites nothing and leaves the table as one `#SPILL!` cell; the notice
 `pivot.blocked` names the cells to clear before {meth}`xlcraft.Sheet.refresh_pivot`.
 

@@ -60,10 +60,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   is left out stays (`xlcraft.UNCHANGED`); a field given by its name keeps its settings, a
   `PivotField` gives them all. `cell=` moves the table, to another sheet too, and `name=` renames it
   (xlio's capture `pivot_moved`, both platforms). A field on the rows or the columns may be a value
-  too, as the field list's Add to Values makes it (capture `pivot_add_values`, Windows). Not written
-  yet (`pivot.change`): fields moved, added or taken off, and grouping.
+  too, as the field list's Add to Values makes it (capture `pivot_add_values`, Windows). `rows=`,
+  `columns=` and `pages=` move, add and take off fields, each with the settings, items and filters it
+  had (xlio's capture `pivot_field_moves`, Windows: 136 steps, each part and cell as Excel's). Not
+  written yet (`pivot.change`): grouping.
 - A change of a pivot table reports what it took with it that the call did not name (notice
-  `pivot.lost`: other fields' sorts and filters by a value field removed). A change or a refresh
+  `pivot.lost`: sorts and filters by a value field removed, the filters of a field moved to the
+  report filters, a report filter's chosen item, the table's own formats). A change or a refresh
   that filled cells keep from being drawn names them (`pivot.blocked`); Excel leaves such a table as
   one `#SPILL!` cell. Notices of one code about pivot tables are joined, one a sheet.
 - A refresh that brings a new item to a field whose manual filter includes new items (Field Settings,
