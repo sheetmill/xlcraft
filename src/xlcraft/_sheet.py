@@ -2158,8 +2158,8 @@ class Sheet:
             if "." in text and "E" not in text.upper():
                 # General rounds the decimals to fit, keeping one (capture layout_accept:
                 # 1234567.891 widens to 9 characters on Windows, fits the Mac's default)
-                return layout.general_width(text.split(".")[0] + ".0")
-            return layout.general_width(text)
+                return layout.general_width(len(text.split(".")[0]) + 2)
+            return layout.general_width(len(text))
         code = fmt.number_format or xlformat.builtin_format(
             fmt.number_format_id,
             platform=self._workbook.platform,

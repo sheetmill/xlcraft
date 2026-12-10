@@ -54,6 +54,18 @@ def test_refits_can_be_turned_off(tmp_path):
         assert "<cols>" not in z.read("xl/worksheets/sheet1.xml").decode()
 
 
+def test_typing_counts_every_character_as_a_digit(tmp_path):
+    """The rule of captures ``layout`` and ``layout_mac``, a sign counted too; not AutoFit's."""
+    import xlio
+
+    for text, width in (("123456789012", 12), ("1234567890", 11), ("-1234567890", 12)):
+        with xlcraft.open(write(tmp_path / "in.xlsx", ""), platform="windows") as book:
+            book["Data"].enter("A1", text)
+            book.save(tmp_path / "out.xlsx")
+        with xlio.open(tmp_path / "out.xlsx") as read:
+            assert [c.raw_width for c in read["Data"].columns] == [str(width)]
+
+
 @pytest.mark.parametrize(
     ("platform", "stored"),
     [("windows", ("13.28515625", "11.42578125")), ("mac", ("13.33203125", "11.5"))],

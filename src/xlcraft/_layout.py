@@ -216,15 +216,17 @@ class Layout:
             platform=self.platform, drop_down=True,
         )  # fmt: skip
 
-    def general_width(self, text: str) -> float:
-        """The points Excel widens a column to for a General number typed, shown as ``text``.
+    def general_width(self, characters: int) -> float:
+        """The points Excel widens a column to for a General number ``characters`` long.
 
-        In the Normal font (captures ``layout_accept``, Mac, and ``enter_accept``, Windows).
+        Every character counts as a digit of the Normal font, with autofit's padding
+        (``2 * ceil(d / 4) + 3`` device units): captures ``layout_accept`` (Mac: 10 characters
+        11.16 wide, ``1.23457E+11`` 12.16) and ``enter_accept`` (Windows: 12). Not AutoFit's
+        measure (xlformat's ``general_number``), where a minus or an ``E`` keeps its own width.
         """
-        return xlformat.autofit_width(
-            text, self.normal, normal_font=self.normal, platform=self.platform,
-            general_number=True,
-        )  # fmt: skip
+        unit = self.device_unit()
+        digit = round(self._metrics(1).digit_width / unit)
+        return (characters * digit + 2 * math.ceil(digit / 4) + 3) * unit
 
     def sized_by_hand(self, column: int) -> bool:
         """A width set by hand (``customWidth`` without ``bestFit``), which typing never widens."""
