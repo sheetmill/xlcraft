@@ -1,0 +1,296 @@
+{
+ "schema": 1,
+ "job_id": "xlcraft-20261210-134129-pivot-add-values",
+ "package": "xlcraft",
+ "purpose": "xlcraft pivot tables: a row or column field added to the values by the field list's menu",
+ "requires": {
+  "edition": "Microsoft 365"
+ },
+ "workbooks": [
+  {
+   "file": "row_field.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "id": "row_field",
+     "sheet": "Pivot",
+     "select": "A5",
+     "keys": [
+      {
+       "key": "f6"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "f6"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "f6"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "tab"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "down"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "down"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "down"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "shift_f10"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "down"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "down"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "down"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "down"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "row_field.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "column_field.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "id": "column_field",
+     "sheet": "Pivot",
+     "select": "A5",
+     "keys": [
+      {
+       "key": "f6"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "f6"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "f6"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "tab"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "shift_f10"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "down"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "down"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "down"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "down"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "column_field.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "off_the_table.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "id": "off_the_table",
+     "sheet": "Pivot",
+     "select": "A5",
+     "keys": [
+      {
+       "key": "f6"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "f6"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "f6"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "tab"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "down"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "down"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "shift_f10"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "down"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "down"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "down"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "down"
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "off_the_table.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  }
+ ]
+}

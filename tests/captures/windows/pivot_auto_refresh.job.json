@@ -1,0 +1,1277 @@
+{
+ "schema": 1,
+ "job_id": "xlcraft-20261210-134129-pivot-auto-refresh",
+ "package": "xlcraft",
+ "purpose": "xlcraft pivot tables: when Excel refreshes one by itself after its source changed",
+ "requires": {
+  "edition": "Microsoft 365"
+ },
+ "workbooks": [
+  {
+   "file": "typed_off.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "typed_off__1",
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "E2",
+     "keys": [
+      "7777",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 5
+      }
+     ]
+    },
+    {
+     "op": "read",
+     "id": "typed_off__1_read",
+     "range": "Pivot!A5:J7",
+     "props": [
+      "value2"
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "typed_off__1.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "id": "typed_off__2",
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A1:E13",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "n",
+      {
+       "wait": 1
+      },
+      "v",
+      {
+       "wait": 1
+      },
+      "t",
+      {
+       "wait": 3
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 4
+      }
+     ]
+    },
+    {
+     "op": "read",
+     "id": "typed_off__2_read",
+     "range": "Pivot!A5:J7",
+     "props": [
+      "value2"
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "typed_off__2.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "typed_on.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "typed_on__1",
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "E2",
+     "keys": [
+      "7777",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 5
+      }
+     ]
+    },
+    {
+     "op": "read",
+     "id": "typed_on__1_read",
+     "range": "Pivot!A5:J7",
+     "props": [
+      "value2"
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "typed_on__1.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "id": "typed_on__2",
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A1:E13",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "n",
+      {
+       "wait": 1
+      },
+      "v",
+      {
+       "wait": 1
+      },
+      "t",
+      {
+       "wait": 3
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 4
+      }
+     ]
+    },
+    {
+     "op": "read",
+     "id": "typed_on__2_read",
+     "range": "Pivot!A5:J7",
+     "props": [
+      "value2"
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "typed_on__2.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "assigned_off.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "assigned_off__1",
+     "op": "write",
+     "range": "Data!E2",
+     "values": [
+      [
+       7777
+      ]
+     ]
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "J20",
+     "keys": [
+      {
+       "wait": 5
+      }
+     ]
+    },
+    {
+     "op": "read",
+     "id": "assigned_off__1_read",
+     "range": "Pivot!A5:J7",
+     "props": [
+      "value2"
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "assigned_off__1.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "id": "assigned_off__2",
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A1:E13",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "n",
+      {
+       "wait": 1
+      },
+      "v",
+      {
+       "wait": 1
+      },
+      "t",
+      {
+       "wait": 3
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 4
+      }
+     ]
+    },
+    {
+     "op": "read",
+     "id": "assigned_off__2_read",
+     "range": "Pivot!A5:J7",
+     "props": [
+      "value2"
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "assigned_off__2.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "assigned_on.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "assigned_on__1",
+     "op": "write",
+     "range": "Data!E2",
+     "values": [
+      [
+       7777
+      ]
+     ]
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "J20",
+     "keys": [
+      {
+       "wait": 5
+      }
+     ]
+    },
+    {
+     "op": "read",
+     "id": "assigned_on__1_read",
+     "range": "Pivot!A5:J7",
+     "props": [
+      "value2"
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "assigned_on__1.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "id": "assigned_on__2",
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A1:E13",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "n",
+      {
+       "wait": 1
+      },
+      "v",
+      {
+       "wait": 1
+      },
+      "t",
+      {
+       "wait": 3
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 4
+      }
+     ]
+    },
+    {
+     "op": "read",
+     "id": "assigned_on__2_read",
+     "range": "Pivot!A5:J7",
+     "props": [
+      "value2"
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "assigned_on__2.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "dialog_on.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "dialog_on__1",
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A1:E13",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "n",
+      {
+       "wait": 1
+      },
+      "v",
+      {
+       "wait": 1
+      },
+      "t",
+      {
+       "wait": 3
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 4
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "dialog_on__1.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "id": "dialog_on__2",
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "E2",
+     "keys": [
+      "7777",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 5
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "dialog_on__2.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "id": "dialog_on__3",
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A1:E13",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "n",
+      {
+       "wait": 1
+      },
+      "v",
+      {
+       "wait": 1
+      },
+      "t",
+      {
+       "wait": 3
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 4
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "dialog_on__3.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "dialog_off.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "dialog_off__1",
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A1:E13",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "n",
+      {
+       "wait": 1
+      },
+      "v",
+      {
+       "wait": 1
+      },
+      "t",
+      {
+       "wait": 3
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 4
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "dialog_off__1.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "id": "dialog_off__2",
+     "op": "press_keys",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "j",
+      {
+       "wait": 1
+      },
+      "t",
+      {
+       "wait": 1
+      },
+      "c1",
+      {
+       "wait": 3
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "dialog_off__2.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "id": "dialog_off__3",
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "E2",
+     "keys": [
+      "7777",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 5
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "dialog_off__3.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "id": "dialog_off__4",
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A1:E13",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "n",
+      {
+       "wait": 1
+      },
+      "v",
+      {
+       "wait": 1
+      },
+      "t",
+      {
+       "wait": 3
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 4
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "dialog_off__4.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "outside_off.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "outside_off__1",
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "J20",
+     "keys": [
+      {
+       "wait": 5
+      }
+     ]
+    },
+    {
+     "op": "read",
+     "id": "outside_off__1_read",
+     "range": "Pivot!A5:J7",
+     "props": [
+      "value2"
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "outside_off__1.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "id": "outside_off__2",
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "H1",
+     "keys": [
+      "5",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 5
+      }
+     ]
+    },
+    {
+     "op": "read",
+     "id": "outside_off__2_read",
+     "range": "Pivot!A5:J7",
+     "props": [
+      "value2"
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "outside_off__2.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "id": "outside_off__3",
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "E3",
+     "keys": [
+      "2222",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 5
+      }
+     ]
+    },
+    {
+     "op": "read",
+     "id": "outside_off__3_read",
+     "range": "Pivot!A5:J7",
+     "props": [
+      "value2"
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "outside_off__3.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "id": "outside_off__4",
+     "op": "press_keys",
+     "sheet": "Pivot",
+     "select": "A5",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "j",
+      {
+       "wait": 1
+      },
+      "t",
+      {
+       "wait": 1
+      },
+      "f",
+      {
+       "wait": 1
+      },
+      "r",
+      {
+       "wait": 4
+      }
+     ]
+    },
+    {
+     "op": "read",
+     "id": "outside_off__4_read",
+     "range": "Pivot!A5:J7",
+     "props": [
+      "value2"
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "outside_off__4.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "outside_on.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "outside_on__1",
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "J20",
+     "keys": [
+      {
+       "wait": 5
+      }
+     ]
+    },
+    {
+     "op": "read",
+     "id": "outside_on__1_read",
+     "range": "Pivot!A5:J7",
+     "props": [
+      "value2"
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "outside_on__1.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "id": "outside_on__2",
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "H1",
+     "keys": [
+      "5",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 5
+      }
+     ]
+    },
+    {
+     "op": "read",
+     "id": "outside_on__2_read",
+     "range": "Pivot!A5:J7",
+     "props": [
+      "value2"
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "outside_on__2.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "id": "outside_on__3",
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "E3",
+     "keys": [
+      "2222",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 5
+      }
+     ]
+    },
+    {
+     "op": "read",
+     "id": "outside_on__3_read",
+     "range": "Pivot!A5:J7",
+     "props": [
+      "value2"
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "outside_on__3.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "id": "outside_on__4",
+     "op": "press_keys",
+     "sheet": "Pivot",
+     "select": "A5",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "j",
+      {
+       "wait": 1
+      },
+      "t",
+      {
+       "wait": 1
+      },
+      "f",
+      {
+       "wait": 1
+      },
+      "r",
+      {
+       "wait": 4
+      }
+     ]
+    },
+    {
+     "op": "read",
+     "id": "outside_on__4_read",
+     "range": "Pivot!A5:J7",
+     "props": [
+      "value2"
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "outside_on__4.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "outside_on_unclean.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "outside_on_unclean__1",
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "J20",
+     "keys": [
+      {
+       "wait": 5
+      }
+     ]
+    },
+    {
+     "op": "read",
+     "id": "outside_on_unclean__1_read",
+     "range": "Pivot!A5:J7",
+     "props": [
+      "value2"
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "outside_on_unclean__1.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "id": "outside_on_unclean__2",
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "H1",
+     "keys": [
+      "5",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 5
+      }
+     ]
+    },
+    {
+     "op": "read",
+     "id": "outside_on_unclean__2_read",
+     "range": "Pivot!A5:J7",
+     "props": [
+      "value2"
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "outside_on_unclean__2.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "id": "outside_on_unclean__3",
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "E3",
+     "keys": [
+      "2222",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 5
+      }
+     ]
+    },
+    {
+     "op": "read",
+     "id": "outside_on_unclean__3_read",
+     "range": "Pivot!A5:J7",
+     "props": [
+      "value2"
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "outside_on_unclean__3.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "id": "outside_on_unclean__4",
+     "op": "press_keys",
+     "sheet": "Pivot",
+     "select": "A5",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "j",
+      {
+       "wait": 1
+      },
+      "t",
+      {
+       "wait": 1
+      },
+      "f",
+      {
+       "wait": 1
+      },
+      "r",
+      {
+       "wait": 4
+      }
+     ]
+    },
+    {
+     "op": "read",
+     "id": "outside_on_unclean__4_read",
+     "range": "Pivot!A5:J7",
+     "props": [
+      "value2"
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "outside_on_unclean__4.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "outside_on_unmarked.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "outside_on_unmarked__1",
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "J20",
+     "keys": [
+      {
+       "wait": 5
+      }
+     ]
+    },
+    {
+     "op": "read",
+     "id": "outside_on_unmarked__1_read",
+     "range": "Pivot!A5:J7",
+     "props": [
+      "value2"
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "outside_on_unmarked__1.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "id": "outside_on_unmarked__2",
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "H1",
+     "keys": [
+      "5",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 5
+      }
+     ]
+    },
+    {
+     "op": "read",
+     "id": "outside_on_unmarked__2_read",
+     "range": "Pivot!A5:J7",
+     "props": [
+      "value2"
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "outside_on_unmarked__2.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "id": "outside_on_unmarked__3",
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "E3",
+     "keys": [
+      "2222",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 5
+      }
+     ]
+    },
+    {
+     "op": "read",
+     "id": "outside_on_unmarked__3_read",
+     "range": "Pivot!A5:J7",
+     "props": [
+      "value2"
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "outside_on_unmarked__3.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "id": "outside_on_unmarked__4",
+     "op": "press_keys",
+     "sheet": "Pivot",
+     "select": "A5",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "j",
+      {
+       "wait": 1
+      },
+      "t",
+      {
+       "wait": 1
+      },
+      "f",
+      {
+       "wait": 1
+      },
+      "r",
+      {
+       "wait": 4
+      }
+     ]
+    },
+    {
+     "op": "read",
+     "id": "outside_on_unmarked__4_read",
+     "range": "Pivot!A5:J7",
+     "props": [
+      "value2"
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "outside_on_unmarked__4.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "outside_off_unclean.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "outside_off_unclean__1",
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "J20",
+     "keys": [
+      {
+       "wait": 5
+      }
+     ]
+    },
+    {
+     "op": "read",
+     "id": "outside_off_unclean__1_read",
+     "range": "Pivot!A5:J7",
+     "props": [
+      "value2"
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "outside_off_unclean__1.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "id": "outside_off_unclean__2",
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "H1",
+     "keys": [
+      "5",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 5
+      }
+     ]
+    },
+    {
+     "op": "read",
+     "id": "outside_off_unclean__2_read",
+     "range": "Pivot!A5:J7",
+     "props": [
+      "value2"
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "outside_off_unclean__2.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "id": "outside_off_unclean__3",
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "E3",
+     "keys": [
+      "2222",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 5
+      }
+     ]
+    },
+    {
+     "op": "read",
+     "id": "outside_off_unclean__3_read",
+     "range": "Pivot!A5:J7",
+     "props": [
+      "value2"
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "outside_off_unclean__3.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "id": "outside_off_unclean__4",
+     "op": "press_keys",
+     "sheet": "Pivot",
+     "select": "A5",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "j",
+      {
+       "wait": 1
+      },
+      "t",
+      {
+       "wait": 1
+      },
+      "f",
+      {
+       "wait": 1
+      },
+      "r",
+      {
+       "wait": 4
+      }
+     ]
+    },
+    {
+     "op": "read",
+     "id": "outside_off_unclean__4_read",
+     "range": "Pivot!A5:J7",
+     "props": [
+      "value2"
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "outside_off_unclean__4.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  }
+ ]
+}
