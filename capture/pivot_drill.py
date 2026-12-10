@@ -36,7 +36,14 @@ through xlcraft (:data:`CASES`, :func:`base`), sheet ``Pivot`` made the active o
   the Num column's header short (``o_num_short``) or long (``o_num_long``), or a long Num value
   (``o_num_values``), and ``d_short`` with a long Num header (``c_num_long``); ``b_long``'s long
   region drilled where the refresh puts it, after the others (``b_long_row``), and ``basic`` with
-  a long Units header (``h_units_long``).
+  a long Units header (``h_units_long``);
+- tables whose items are filtered, hidden or calculated, refreshed first (:data:`TABLES`, each
+  the base of a refresh capture): under label, value, Top 10 and date filters (``f_*``: xlrecalc's
+  ``pivot_filter``; ``f_week``'s counts from the day of the run, which the recording's header
+  names), with items hidden on the rows, the columns and a report filter (``h_*``: xlio's
+  ``pivot_filters``), filtered by a slicer or a timeline (``s_*``, ``t_*``: xlio's
+  ``pivot_slicers``), and with calculated items (``c_*``: xlio's ``pivot_calc_items``; a cell of
+  one in a workbook of its own, since Excel may refuse it).
 
 Windows: the job format's ``drill_down`` (``Range.ShowDetail = True``; runner 0.1.99), then an
 ``.xlsx`` copy saved. Mac: AppleScript's ``show detail`` of the range set true, then the copy
@@ -64,6 +71,54 @@ FILES = {
     "page": ROOT / "tests/captures/xlio/files/pivot_pages/page.before.xlsx",
     "calc": ROOT / "tests/captures/xlrecalc/files/pivot_calc/w_r.xlsx",
 }
+# the tables with filtered, hidden or calculated items: case -> (its capture's workbook, the cells)
+_FILTER, _HIDDEN = "xlrecalc/files/pivot_filter", "xlio/files/pivot_filters"
+_SLICER, _CALCULATED = "xlio/files/pivot_slicers", "xlio/files/pivot_calc_items"
+TABLES: dict[str, tuple[str, tuple[str, ...]]] = {
+    # a label filter: an item's value, the grand total
+    "f_label": (f"{_FILTER}/l_begins", ("B7", "B9")),
+    # the top 1 Name of each Cat: a Cat's total, its Name, the grand total
+    "f_inner_top": (f"{_FILTER}/n_inner_top1", ("B4", "B5", "B8")),
+    # a value filter beside a column field: a value, an empty one, a row's, a column's, the grand
+    "f_value": (f"{_FILTER}/c_gt", ("B5", "C6", "D6", "B9", "D9")),
+    "f_date": (f"{_FILTER}/d_eq", ("B5", "B7")),
+    # dates grouped by months, filtered by the day
+    "f_months": (f"{_FILTER}/g_between", ("B4", "B5")),
+    "f_two_fields": (f"{_FILTER}/h_two_fields", ("B4", "B7")),
+    "f_label_top": (f"{_FILTER}/h_m_label_top", ("B6",)),
+    # a filter on a field on no axis, which a refresh does not apply
+    "f_off_axis": (f"{_FILTER}/n_date_between", ("B9", "B20")),
+    # a label filter beside items hidden by hand
+    "f_hidden": (f"{_FILTER}/r_hidden_new", ("B8",)),
+    "f_week": (f"{_FILTER}/d_thisweek", ("B4", "B11")),
+    "h_rows": (f"{_HIDDEN}/row_hidden", ("B7", "E7")),
+    "h_columns": (f"{_HIDDEN}/column_hidden", ("D5", "D8")),
+    "h_inner": (f"{_HIDDEN}/inner_hidden", ("B6", "B10")),
+    "h_page": (f"{_HIDDEN}/page_item", ("B4", "B7")),
+    "s_off_axis": (f"{_SLICER}/off_axis", ("B4", "B7")),
+    "s_columns": (f"{_SLICER}/columns", ("D5", "D9")),
+    "s_page": (f"{_SLICER}/page_chosen", ("B7",)),
+    "t_off_axis": (f"{_SLICER}/timeline", ("B5", "B7")),
+    "t_rows": (f"{_SLICER}/timeline_rows", ("B4", "B8")),
+    # Region's EW (East and West added) over Item: beside it, its item, its total, the grand total
+    "c_beside": (f"{_CALCULATED}/c_outer", ("B4", "B6", "B8")),
+    "c_item": (f"{_CALCULATED}/c_outer", ("B12",)),
+    "c_item_total": (f"{_CALCULATED}/c_outer", ("B11",)),
+    "c_grand": (f"{_CALCULATED}/c_outer", ("B14",)),
+    # Region's EW and Product's AB: a value, an empty one, each one's cells and totals
+    "c_both_beside": (f"{_CALCULATED}/both_fields", ("B5", "B6")),
+    "c_both_row": (f"{_CALCULATED}/both_fields", ("B8",)),
+    "c_both_column": (f"{_CALCULATED}/both_fields", ("E5",)),
+    "c_both_cross": (f"{_CALCULATED}/both_fields", ("E8",)),
+    "c_both_row_total": (f"{_CALCULATED}/both_fields", ("F5",)),
+    "c_both_column_total": (f"{_CALCULATED}/both_fields", ("B9",)),
+    "c_both_grand": (f"{_CALCULATED}/both_fields", ("F9",)),
+    # East hidden, which EW adds
+    "c_hidden": (f"{_CALCULATED}/a_hide", ("B5",)),
+    "c_hidden_item": (f"{_CALCULATED}/a_hide", ("B6",)),
+    "c_hidden_grand": (f"{_CALCULATED}/a_hide", ("B7",)),
+}
+FILES |= {name: ROOT / f"tests/captures/{name}.xlsx" for name, _ in TABLES.values()}
 # case -> (base, the change made to it, the cells drilled in turn, refreshed first)
 CASES: dict[str, tuple[str, str | None, tuple[str, ...], bool]] = {
     "value": ("basic", None, ("B5",), False),
@@ -94,6 +149,7 @@ CASES: dict[str, tuple[str, str | None, tuple[str, ...], bool]] = {
     "c_num_long": ("dates", "c_num_long", ("B8",), True),
     "b_long_row": ("basic", "b_long", ("E7",), True),
     "h_units_long": ("basic", "h_units_long", ("E5",), True),
+    **{case: (name, None, cells, True) for case, (name, cells) in TABLES.items()},
 }
 _D = dt.datetime
 # the source's cells each width case sets before its refresh
@@ -320,12 +376,22 @@ def _before(case: str) -> list[str]:
         return [s.name for s in book]
 
 
+def _week_day(saved: Path) -> str:
+    """The day Excel refreshed ``f_week``'s table, from which its filter counts."""
+    with zipfile.ZipFile(saved) as z:
+        cache = next(n for n in z.namelist() if re.search(r"pivotCacheDefinition\d+\.xml$", n))
+        found = re.search(rb'\srefreshedDate="([^"]*)"', z.read(cache))
+    assert found is not None
+    return str(dt.date(1899, 12, 30) + dt.timedelta(days=int(float(found[1]))))
+
+
 def record(results: Path) -> Path:
     result = json.loads((results / "result.json").read_text(encoding="utf-8"))
     build = result["environment"]["excel"]["build"]
     lines = [
         f"# capture/pivot_drill.py job {result['job_id']} (manifest_sha256 "
-        f"{result['manifest_sha256']}); Excel {build}"
+        f"{result['manifest_sha256']}); Excel {build}; f_week's filter counts from "
+        f"{_week_day(results / 'artifacts' / 'f_week.win.xlsx')}"
     ]
     steps = {s["id"]: s for w in result["workbooks"] for s in w["steps"] if s.get("id")}
     for case, (_, _, cells, _) in CASES.items():
@@ -388,7 +454,8 @@ def mac_record(build: Path) -> Path:
     log = json.loads((build / "pivot_drill_mac.json").read_text(encoding="utf-8"))
     lines = [
         f"# capture/pivot_drill.py mac; Excel for Mac {log['excel']}, AppleScript's show detail "
-        "of a range set true, then save workbook as"
+        "of a range set true, then save workbook as; f_week's filter counts from "
+        f"{_week_day(build / 'pivot_drill_f_week.mac.xlsx')}"
     ]
     for case, (_, _, cells, _) in CASES.items():
         steps = log["steps"].get(case, {})
