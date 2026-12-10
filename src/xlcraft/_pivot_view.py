@@ -75,6 +75,8 @@ class PivotTableView:
             name. An item is its value (``None``: the blank), whatever name it is shown by.
         groups: What each grouped field's items are grouped by, by the name of the field grouped
             (``"Date"`` where the rows show ``"Months (Date)"``), on the table or not.
+        show_values_row: "Show the Values row".
+        auto_refresh: "Auto Refresh", its copy of the source data's setting.
     """
 
     name: str
@@ -101,6 +103,8 @@ class PivotTableView:
     allow_multiple_filters: bool
     items: Mapping[str, tuple[Item | xlrecalc.ErrorValue, ...]]
     groups: Mapping[str, PivotGroup]
+    show_values_row: bool
+    auto_refresh: bool
 
 
 # the forms that name an item of the base field
@@ -312,6 +316,7 @@ def view_of(
             () if page else tuple(filters.get(names[k], ())),
             tuple(_value(i) for i in items if not i.show_details),
             {_value(i): i.caption for i in items if i.caption is not None},
+            include_new_items=f.include_new_items,
         )  # fmt: skip
 
     def value(d: xlio.DataField) -> PivotValue:
@@ -357,6 +362,7 @@ def view_of(
         allow_multiple_filters=table.multiple_field_filters,
         items={names[k]: tuple(_value(i) for i in _data(table.fields[k])) for k in placed},
         groups={names[k]: g for k, g in groups.items()},
+        show_values_row=table.show_values_row, auto_refresh=table.cache.auto_refresh,
     )  # fmt: skip
 
 

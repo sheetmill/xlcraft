@@ -9,7 +9,7 @@ joins a cache only where every field it uses is there as the call asks.
 from __future__ import annotations
 
 import datetime as dt
-from collections.abc import Collection, Mapping, Sequence
+from collections.abc import Callable, Collection, Mapping, Sequence
 from typing import Any
 
 import xlio
@@ -67,7 +67,7 @@ def _fits(
         return False
     formulas = {f.name.casefold(): _formula(f.formula) for f in fields if f.formula is not None}
     if any(
-        formulas.get(n.casefold(), _formula(text)) != _formula(text)
+        formulas.get(n.casefold()) != _formula(text)  # one the cache has not is not added to it
         for n, text in calculated_fields.items()
     ):
         return False
@@ -80,7 +80,7 @@ def shared_cache(
     tables: Sequence[xlio.PivotTable], source: xlio.PivotSource, header: Sequence[str],
     used: Collection[str], groups: Mapping[str, PivotGroup],
     calculated_fields: Mapping[str, str], calculated_items: Sequence[CalculatedItem],
-    options: Mapping[str, Any],
+    options: Mapping[str, Any], current: Callable[[xlio.PivotTable], bool],
 ) -> xlio.PivotTable | None:  # fmt: skip
     """A table of the workbook whose cache a new table over ``source`` can share, or ``None``.
 
@@ -89,9 +89,9 @@ def shared_cache(
     computes them (``Region[East]+Region[West]``), which the file holds; ``options``: the cache's
     own settings the call gives, by the names of :class:`xlio.PivotCache`'s attributes. The first
     cache that has every used field as asked is it: the same source and headers, the same grouping
-    (none asked: none there), the same calculated items, no calculated field of one name with
-    another formula, and
-    no setting given that it has otherwise.
+    (none asked: none there), the same calculated items, the calculated fields the call gives, each
+    by its formula, no setting given that it has otherwise, and ``current``: the source's values as
+    they are now.
     """
     wanted = _source(source)
     for table in tables:
@@ -102,6 +102,7 @@ def shared_cache(
             and [f.name for f in cache.fields if f.database_field] == list(header)
             and all(getattr(cache, k) == v for k, v in options.items() if v is not None)
             and _fits(table, used, groups, calculated_fields, calculated_items)
+            and current(table)
         ):
             return table
     return None

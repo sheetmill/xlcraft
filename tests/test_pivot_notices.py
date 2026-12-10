@@ -10,7 +10,7 @@ import pytest
 from capture.pivot_add_values import BUILT, CASES, table
 
 import xlcraft
-from xlcraft import PivotField, PivotFilter, PivotSort, PivotValue, UnsupportedError
+from xlcraft import PivotField, PivotFilter, PivotSort, PivotValue
 
 ROWS = [
     ["Region", "Product", "Amount"],
@@ -121,25 +121,27 @@ def _takes_new(path, on):
 
 
 @pytest.mark.parametrize(
-    ("on", "hidden", "item"),
-    [(True, ["West"], "South"), (True, ["West"], "East"), (True, [], "South"),
-     (False, ["West"], "South")],
-)  # fmt: skip
-def test_new_items_a_manual_filter_includes_are_refused(tmp_path, on, hidden, item):
-    book, _ = _book([PivotField("Region", hidden_items=hidden)], [("Amount", "sum")])
+    ("on", "hidden", "shown"),
+    [(True, ["West"], True), (True, [], True), (False, ["West"], False)],
+)
+@pytest.mark.parametrize("how", ["file", "build", "change"])
+def test_new_items_beside_a_manual_filter(tmp_path, on, hidden, shown, how):
+    """Shown where Field Settings' "Include new items in manual filter" is on."""
+    field = PivotField("Region", hidden_items=hidden, include_new_items=on and how == "build")
+    book, sheet = _book([field], [("Amount", "sum")])
     path = tmp_path / "in.xlsx"
     with book:
+        if how == "change" and on:
+            sheet.change_pivot_field("PT", "Region", include_new_items=True)
         book.save(path)
-    _takes_new(path, on)
+    if how == "file":
+        _takes_new(path, on)
     with xlcraft.open(path) as book:
-        book["Sheet1"].set("A2", item)
-        if on and hidden and item == "South":
-            with pytest.raises(UnsupportedError, match="'South'") as caught:
-                book["P"].refresh_pivot("PT")
-            assert caught.value.code == "pivot.filter"
-            assert book["P"].value("A4") == "East"
-        else:
-            book["P"].refresh_pivot("PT")
+        assert book.pivot_tables[0].rows[0].include_new_items is on
+        book["Sheet1"].set("A2", "South")
+        book["P"].refresh_pivot("PT")
+        (view,) = book.pivot_tables
+        assert ("South" in [r[0].value for r in book["P"].cells(view.range)]) is shown
 
 
 # xlrecalc leaves empty the grand total of a count of texts beside a sum, with column fields
@@ -206,7 +208,7 @@ def test_labels_of_dates_with_times_show_them():
                           "Grand Total"]  # fmt: skip
 
 
-def test_a_new_value_beside_a_calculated_one_needs_a_name():
+def test_a_new_value_beside_a_calculated_one():
     with xlcraft.new(platform="windows") as book:
         book["Sheet1"].set_values("A1", ROWS)
         sheet = book.create_sheet("P")
@@ -215,8 +217,8 @@ def test_a_new_value_beside_a_calculated_one_needs_a_name():
             calculated_fields={"Twice": "=Amount*2"},
         )  # fmt: skip
         held = book.pivot_tables[0].values[0].name
-        with pytest.raises(UnsupportedError, match="give it one"):
-            sheet.change_pivot_table("PT", values=[held, ("Region", "count")])
-        added = PivotValue("Region", "count", name="Records")
-        sheet.change_pivot_table("PT", values=[held, added])
-        assert [v.name for v in book.pivot_tables[0].values] == [held, "Records"]
+        added = PivotValue("Amount", "count", name="Records")
+        sheet.change_pivot_table("PT", values=[held, ("Region", "count"), added])
+        assert [v.name for v in book.pivot_tables[0].values] == [
+            held, "Count of Region", "Records",
+        ]  # fmt: skip

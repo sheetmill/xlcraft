@@ -17,10 +17,17 @@ import xlio
 
 from xlcraft import _pivots
 from xlcraft._errors import RefusedError, UnsupportedError
-from xlcraft._pivot_spec import PivotField, PivotFilter, PivotSort, PivotValue, several
+from xlcraft._pivot_spec import (
+    PivotField,
+    PivotFilter,
+    PivotGroup,
+    PivotSort,
+    PivotValue,
+    several,
+)
 from xlcraft._pivot_view import PivotTableView
 
-__all__ = ["AREAS", "changed", "field_settings", "unlisted", "value_settings"]
+__all__ = ["AREAS", "changed", "field_settings", "regroupings", "unlisted", "value_settings"]
 
 Records = Sequence[tuple[Any, ...]]
 AREAS = ("rows", "columns", "pages")
@@ -122,17 +129,8 @@ def _data_fields(
 ) -> tuple[xlio.DataField, ...]:  # fmt: skip
     """The table's data fields: the ones kept as stored, the others as their settings say."""
     out = []
-    calculated = {k for k, f in enumerate(table.cache.fields) if f.formula is not None}
-    unnamed = any(v.name is None for v in values.specs)
     for spec, k in zip(values.specs, values.was, strict=True):
         old = None if k is None else table.data_fields[k]
-        if old is not None and not old.name:  # xlio would give it Excel's
-            raise _waits(
-                table, f"a change beside its value field over {spec.field!r} without a name"
-            )
-        if unnamed and spec.field in names and names.index(spec.field) in calculated:
-            raise _waits(table, "a new value field without a name beside a calculated field (give "
-                         "it one)")  # fmt: skip
         base_item = None
         if spec.base_item is not None and spec.base_item not in _pivots._PREVIOUS_NEXT:
             if spec.base_field is None or spec.base_field not in names:
@@ -365,6 +363,31 @@ def _shown_item(page: PivotField) -> Any:
     return item.isoformat(" ") if isinstance(item, dt.datetime) else item
 
 
+def regroupings(
+    given: Mapping[str, Any], held: Mapping[str, PivotField], groups: Mapping[str, PivotGroup]
+) -> tuple[dict[str, Any], list[tuple[PivotField, PivotGroup | None]]]:
+    """``given`` without the groupings it changes, and the fields whose grouping it changes.
+
+    ``held``: every field's settings now, ``groups`` what each is grouped by. A field given a
+    grouping is placed as it is, then grouped, and its other settings go to the finest of the
+    fields that makes.
+    """
+    out = dict(given)
+    found: list[tuple[PivotField, PivotGroup | None]] = []
+    for area in AREAS:
+        if area not in given or isinstance(given[area], str | PivotField):
+            continue
+        out[area] = []
+        for f in given[area]:
+            if isinstance(f, PivotField) and f.name in held and f.group != groups.get(f.name):
+                found.append((f, f.group))
+                f = held[f.name] if f.group is not None else dataclasses.replace(
+                    f, group=groups.get(f.name)
+                )  # fmt: skip
+            out[area].append(f)
+    return out, found
+
+
 def unlisted(table: xlio.PivotTable, given: Mapping[str, Any]) -> dict[str, Any] | None:
     """``given`` without the item settings of the fields whose items the table has not listed yet.
 
@@ -519,6 +542,9 @@ def field_settings(view: PivotTableView, field: str, settings: Mapping[str, Any]
     Raises:
         ValueError: The table does not show the field.
     """
+    if "group" in settings and settings["group"] != view.groups.get(field):
+        rest = {k: v for k, v in settings.items() if k != "group"}
+        return {"group": (PivotField(field, **rest), settings["group"])}
     for area in ("rows", "columns", "pages"):
         held = list(getattr(view, area))
         for k, f in enumerate(held):
@@ -616,7 +642,8 @@ def _field(
     if not page:
         change |= {"compact": form == "compact", "outline": form != "tabular", "subtotal_top": top}
     for ours, theirs in (("repeat_labels", "repeat_labels"), ("blank_line", "blank_line"),
-                         ("show_items_with_no_data", "show_all")):  # fmt: skip
+                         ("show_items_with_no_data", "show_all"),
+                         ("include_new_items", "include_new_items")):  # fmt: skip
         if getattr(spec, ours) != getattr(old, ours):
             change[theirs] = bool(getattr(spec, ours))
     if spec.number_format != old.number_format:
@@ -669,9 +696,12 @@ def _options(
         ("grand_totals_for_columns", "row_grand_totals"),
         ("empty_text", "empty_text"), ("show_empty", "show_empty"), ("error_text", "error_text"),
         ("merge_labels", "merge_labels"), ("allow_multiple_filters", "multiple_field_filters"),
+        ("show_values_row", "show_values_row"),
     ):  # fmt: skip
         if ours in given:
             change[theirs] = given[ours]
+    if "auto_refresh" in given:
+        change["cache"] = dataclasses.replace(table.cache, auto_refresh=given["auto_refresh"])
     if "form" in given:
         change |= {"compact": form == "compact", "outline": form == "outline"}
     if "style" in given:

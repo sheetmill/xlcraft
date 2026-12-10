@@ -166,8 +166,9 @@ def test_tables_built_changed_renamed_and_moved_in_the_session(tmp_path):
         sheet = book.create_sheet("P")
         for name, cell in (("PT", "A3"), ("Two", "F3")):
             sheet.add_pivot_table(
-                "Sheet1!A1:B3", cell, rows=["Region"], values=[("Amount", "sum")], name=name
-            )
+                "Sheet1!A1:B3", cell, rows=["Region"], values=[("Amount", "sum")], name=name,
+                share_cache=False,
+            )  # fmt: skip
         assert _saved(book, to=out) == []
         data.set("B2", 9)
         sheet.change_pivot_table("PT", cell="Sheet1!H3", name="Moved")

@@ -62,19 +62,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (xlio's capture `pivot_moved`, both platforms). A field on the rows or the columns may be a value
   too, as the field list's Add to Values makes it (capture `pivot_add_values`, Windows). `rows=`,
   `columns=` and `pages=` move, add and take off fields, each with the settings, items and filters it
-  had (xlio's capture `pivot_field_moves`, Windows: 136 steps, each part and cell as Excel's). Not
-  written yet (`pivot.change`): grouping.
+  had (xlio's capture `pivot_field_moves`, Windows: 136 steps, each part and cell as Excel's).
+  `group=` groups and ungroups a field in every table on the cache, as Excel does (xlio's capture
+  `pivot_regroup`, Windows: 25 steps), and names the other tables (notice `pivot.shared`).
 - A change of a pivot table reports what it took with it that the call did not name (notice
   `pivot.lost`: sorts and filters by a value field removed, the filters of a field moved to the
   report filters, a report filter's chosen item, the table's own formats). A change or a refresh
   that filled cells keep from being drawn names them (`pivot.blocked`); Excel leaves such a table as
   one `#SPILL!` cell. Notices of one code about pivot tables are joined, one a sheet.
-- A refresh that brings a new item to a field whose manual filter includes new items (Field Settings,
-  "Include new items in manual filter") is refused (`pivot.filter`) where it would leave the item out.
 - `Workbook.save` reports the pivot tables whose source was changed and that were not refreshed since
   (notice `pivot.stale`, outcome `stale`, named in the save's warning): the file holds their old
   values, and Excel does not refresh them on opening it. Those Excel does refresh, "Refresh data when
   opening the file" on, are `pivot.left_to_excel`.
+- `add_pivot_table(share_cache=True)`: a new table over the source of another shares its copy of the
+  data (the pivot cache) where that holds what the call asks for, the groupings and the source as it
+  is now, and has its own otherwise; Excel's dialog shares whatever the groupings.
+- `auto_refresh=` and `show_values_row=` of `add_pivot_table` and `change_pivot_table`, and
+  `PivotField(include_new_items=)`: Excel's Auto Refresh, "Show the Values row" and "Include new items
+  in manual filter"; `PivotTableView` reads them.
 - The documentation lists where xlcraft differs from Excel on purpose.
 - `Workbook.pivot_tables`: every pivot table as a `PivotTableView`, its fields, values and options in
   `add_pivot_table`'s words (so one can be edited and given back), with each field's `items` and

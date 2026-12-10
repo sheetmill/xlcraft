@@ -30,8 +30,6 @@ Table = tuple[str, xlio.PivotTable]
 """A pivot table with its sheet's name."""
 
 _FORMATS = re.compile(rb"<(?:\w+:)?(?:formats|conditionalFormats)\b")
-_FIELD = re.compile(rb"<(?:\w+:)?pivotField\b[^>]*>")
-_TAKES_NEW = re.compile(rb'\sincludeNewItemsInFilter="(?:1|true)"')
 _HEAD = re.compile(rb"<(?:\w+:)?pivotTableDefinition\b[^>]*>")
 _AUTOFIT = re.compile(rb'\suseAutoFormatting="(?:1|true)"')
 
@@ -152,10 +150,6 @@ class PivotState:
                     "spelling, which xlcraft does not rewrite: nothing was changed", sheet=name,
                 )  # fmt: skip
             _pivots.check(name, table, cache)
-            takes_new = [
-                f.name for f, tag in zip(table.cache.fields, _FIELD.findall(part), strict=False)
-                if _TAKES_NEW.search(tag)
-            ]  # fmt: skip
             values: list[list[Any]] = []
             codes: dict[tuple[int, int], tuple[str, int]] = {}
             now = workbook._now
@@ -177,7 +171,7 @@ class PivotState:
                 platform=workbook.platform,
                 slicers=[c for c in slicers if connects(c, name, table)],
                 timelines=[c for c in timelines if connects(c, name, table)],
-                records=records, quirks=workbook._quirks, takes_new=takes_new,
+                records=records, quirks=workbook._quirks,
             )  # fmt: skip
             head = _HEAD.search(part)
             autofit = head is not None and _AUTOFIT.search(head[0]) is not None

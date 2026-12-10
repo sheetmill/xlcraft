@@ -38,7 +38,15 @@ def _tables(tmp_path, rows, **given):
 
 def _shared(tables, used, groups=None, fields=None, items=(), options=None, source=SOURCE):
     found = shared_cache(
-        tables, source, HEADER, used, groups or {}, fields or {}, items, options or {}
+        tables,
+        source,
+        HEADER,
+        used,
+        groups or {},
+        fields or {},
+        items,
+        options or {},
+        lambda _: True,
     )
     return found is not None
 
@@ -76,7 +84,7 @@ def test_calculated_fields_and_items(tmp_path):
     assert not _shared(tables, ["Region"])
     assert not _shared(tables, ["Region"], items=[CalculatedItem("Region", "Coasts", "=East")])
     assert _shared(tables, ["Date"], fields={"half": "Amount/2"})
-    assert _shared(tables, ["Date"], fields={"Third": "=Amount/3"})
+    assert not _shared(tables, ["Date"], fields={"Third": "=Amount/3"})  # it would gain one
     assert not _shared(tables, ["Date"], fields={"Half": "=Amount/3"})
 
 
@@ -91,3 +99,113 @@ def test_the_source_and_the_settings_given(tmp_path):
     cache = tables[0].cache
     for value, joins in ((None, True), (cache.save_data, True), (not cache.save_data, False)):
         assert _shared(tables, ["Region"], options={"save_data": value}) is joins
+
+
+# built in a workbook ------------------------------------------------------------------------------
+
+YEARS = PivotGroup("years")
+
+
+def _two(book, first=(), second=(), between=None, **given):
+    """Two pivot tables over one source; whether they share its copy."""
+    book["Sheet1"].set_values("A1", ROWS)
+    sheet = book.create_sheet("P")
+    total = [("Amount", "sum")]
+    sheet.add_pivot_table("Sheet1!A1:C5", "A3", rows=first or ["Region"], values=total, name="One")
+    if between is not None:
+        between(book)
+    sheet.add_pivot_table(
+        "Sheet1!A1:C5", "K3", rows=second or ["Region"], values=total, name="Two", **given
+    )
+    return _caches(book)
+
+
+def _caches(book):
+    state = book._pivot_state()
+    return len({t.cache.part for _, t in state.tables}) == 1
+
+
+@pytest.mark.parametrize(
+    ("first", "second", "given", "shared"),
+    [
+        (["Region"], ["Date"], {}, True),
+        (["Region"], ["Region"], {"share_cache": False}, False),
+        (["Region"], ["Region"], {"auto_refresh": True}, True),
+        (["Region"], ["Region"], {"auto_refresh": False}, False),
+        ([PivotField("Date", group=YEARS)], [PivotField("Date", group=YEARS)], {}, True),
+        ([PivotField("Date", group=YEARS)], ["Region"], {}, True),
+        ([PivotField("Date", group=YEARS)], ["Date"], {}, False),
+        (["Date"], [PivotField("Date", group=YEARS)], {}, False),
+        (["Region"], ["Region"], {"calculated_fields": {"Half": "=Amount/2"}}, False),
+    ],
+)
+def test_a_new_table_shares_a_copy_that_holds_what_it_asks_for(first, second, given, shared):
+    with xlcraft.new(platform="windows") as book:
+        assert _two(book, first, second, **given) is shared
+        one, two = book.pivot_tables
+        assert [f.name for f in two.rows] == [
+            "Years (Date)" if isinstance(f, PivotField) else f for f in second
+        ]
+        assert two.auto_refresh is (given.get("auto_refresh") is not False)
+        assert one.auto_refresh is True
+        assert book["P"].cells(two.range)[-1][1].value == 105.0
+        assert book.notices == ()
+
+
+def test_a_copy_older_than_the_source_is_not_shared(tmp_path):
+    with xlcraft.new(platform="windows") as book:
+        assert not _two(book, between=lambda b: b["Sheet1"].set("C2", 11))
+        assert [book["P"].cells(t.range)[-1][1].value for t in book.pivot_tables] == [105.0, 106.0]
+
+    def again(book):
+        book["Sheet1"].set("C2", 11)
+        book.refresh_pivots()
+
+    with xlcraft.new(platform="windows") as book:
+        assert _two(book, between=again)
+
+
+@pytest.mark.parametrize(("formula", "shared"), [("=RAND()", False), ("=5+5", True)])
+def test_the_clock_and_a_copy_of_this_session_or_of_a_file(tmp_path, formula, shared):
+    path = tmp_path / "book.xlsx"
+    with xlcraft.new(platform="windows") as book:
+        assert _two(book, between=None)
+        book["Sheet1"].set_formula("C2", formula)
+        book.refresh_pivots()
+        sheet = book["P"]
+        sheet.add_pivot_table(
+            "Sheet1!A1:C5", "T3", rows=["Region"], values=[("Amount", "sum")], name="Three"
+        )
+        assert _caches(book)  # read in this session: only the clock moved since
+        book.save(path)
+        assert book.notices == ()
+    with xlcraft.open(path) as book:
+        book["P"].add_pivot_table(
+            "Sheet1!A1:C5", "AB3", rows=["Region"], values=[("Amount", "sum")], name="Four"
+        )
+        assert _caches(book) is shared
+
+
+def test_a_slicer_connects_tables_that_share_a_copy():
+    with xlcraft.new(platform="windows") as book:
+        _two(book)
+        sheet = book["P"]
+        sheet.add_slicer("One", "Region", "P3", name="Pick")
+        book.connect_slicer("Pick", "Two", table_sheet="P")
+        sheet.add_pivot_table(
+            "Sheet1!A1:C5", "A30", rows=["Region"], values=[("Amount", "sum")], name="Apart",
+            share_cache=False,
+        )  # fmt: skip
+        with pytest.raises(xlcraft.RefusedError, match="share_cache=True"):
+            book.connect_slicer("Pick", "Apart", table_sheet="P")
+
+
+def test_settings_of_the_copy_change_for_every_table_on_it():
+    with xlcraft.new(platform="windows") as book:
+        _two(book)
+        book["P"].change_pivot_table("One", auto_refresh=False, show_values_row=True)
+        assert [(t.auto_refresh, t.show_values_row) for t in book.pivot_tables] == [
+            (False, True), (False, False),
+        ]  # fmt: skip
+        book["P"].refresh_pivot("Two")
+        assert [t.auto_refresh for t in book.pivot_tables] == [False, False]

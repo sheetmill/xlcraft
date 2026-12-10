@@ -197,18 +197,6 @@ def test_changed_as_excel_changes_it(tmp_path, platform, case):
     assert _alike(ours, case) == _alike(excel, case)
 
 
-def test_what_waits_for_its_writer_is_refused():
-    group = xlcraft.PivotGroup("range", step=2)
-    with xlcraft.open(FILES / "add_to_two.xlsx") as book:
-        sheet = book["Pivot"]
-        before = book.pivot_tables
-        for call in (lambda: sheet.change_pivot_field("PT", "Year", group=group),):
-            with pytest.raises(xlcraft.UnsupportedError) as caught:
-                call()
-            assert caught.value.code == "pivot.change"
-        assert book.pivot_tables == before
-
-
 def test_settings_that_make_no_sense():
     with xlcraft.open(FILES / "add_to_two.xlsx") as book:
         sheet = book["Pivot"]

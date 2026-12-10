@@ -773,6 +773,7 @@ def xlio_field(
         show_all=True if f.show_items_with_no_data else None,
         number_format=_format_id(f.number_format, styles), sort_type=sort_type,
         repeat_labels=f.repeat_labels, blank_line=f.blank_line, sort_by=scope,
+        include_new_items=f.include_new_items,
         multiple_items=True if isinstance(f.page_items, list | tuple) else None,
     )  # fmt: skip
 
@@ -792,13 +793,8 @@ def plan(
     timelines: Sequence[xlio.TimelineCache] = (),
     records: Sequence[tuple[Any, ...]] | None = None,
     quirks: xlrecalc.Quirks | None = None,
-    takes_new: Collection[str] = (),
 ) -> Refresh:
     """The refresh of ``table`` over its source's values now (header row first).
-
-    ``takes_new``: the fields with "Include new items in manual filter" on. A new item of one
-    that hides some is refused: computed here it would be left out, where Excel's setting says
-    it shows.
 
     With ``records``, its cache's, over those instead, as an edit of the table recomputes it
     (capture ``pivot_set_filters``, ``stale``); the source's values are not read then.
@@ -891,6 +887,7 @@ def plan(
     except xlrecalc.UnsupportedError as exc:  # a value xlrecalc does not compute (pivot_options)
         code = calculated or ("pivot.filter" if filters else "pivot.function")
         raise _refuse(code, sheet, table.name, str(exc)) from exc
+    result = _with_groups(table, names, source, result, date1904, platform)
     for f in table.cache.fields:
         ranged = f.group is not None and f.group.range is not None and f.database_field
         if (
@@ -901,14 +898,6 @@ def plan(
             raise _refuse("pivot.grouped", sheet, table.name, f"a text, a logical or an error "
                           f"among the numbers {f.name!r} groups, which Excel keeps grouped and "
                           "then saves in a file it may not open")  # fmt: skip
-    for n in takes_new:
-        if n in items and any(it.hidden for it in items[n]):
-            known = {pivot.identity(it.value) for it in items[n]}
-            new = [it for it in result.items.get(n, ()) if pivot.identity(it.value) not in known]
-            if new:
-                raise _refuse("pivot.filter", sheet, table.name, f"the new item {new[0].value!r} "
-                              f"of {n!r}, whose manual filter includes new items (Field "
-                              "Settings)")  # fmt: skip
     result = _in_place(table, names, result)
     refresh = xlio.edit.PivotRefresh(
         source={n: [_cache(v) for v in column] for n, column in source.items()},
@@ -926,6 +915,8 @@ def plan(
                 for it in its
             ]
             for n, its in result.items.items()
+            # not those of a field of groups the table does not show
+            if names.index(n) in axis or table.cache.fields[names.index(n)].database_field
         },
         shared_items={
             n: [_cache(v) for v in vs]
@@ -963,6 +954,70 @@ def plan(
         beyond = beyond or "pivot.grouped"
     return Refresh(
         sheet, table.name, refresh, unverified, result.ungrouped, gone, beyond=beyond,
+    )  # fmt: skip
+
+
+def _with_groups(
+    table: xlio.PivotTable, names: Sequence[str], source: Mapping[str, Sequence[Any]],
+    result: pivot.PivotResult, date1904: bool, platform: object,
+) -> pivot.PivotResult:  # fmt: skip
+    """``result`` with the groups of the fields the table does not show, which the cache holds.
+
+    ``compute`` gives those of the fields it shows: each other one is computed on a table's rows
+    alone. Numbers grouped in place have their groups as items off the table too.
+    """
+    cache = table.cache
+    groups, items = dict(result.groups), dict(result.items)
+    for k, f in enumerate(cache.fields):
+        grouping = _grouping(cache, k)
+        if grouping is None or f.name in groups or grouping.base in result.ungrouped:
+            continue
+        base = names.index(grouping.base)
+        alone = pivot.compute(
+            {grouping.base: source[grouping.base]}, rows=[f.name],
+            values=[pivot.DataField(grouping.base, "count")],
+            fields={f.name: pivot.Field(grouping=grouping)},
+            shared_items={grouping.base: [_engine(v) for v in cache.fields[base].items]},
+            date1904=date1904, platform=platform,  # type: ignore[arg-type]
+        )  # fmt: skip
+        if f.name not in alone.groups:
+            continue  # its values take no grouping now, and the refresh says so
+        groups[f.name] = alone.groups[f.name]
+        if f.database_field:
+            items[f.name] = alone.items[f.name]
+    return dataclasses.replace(result, groups=groups, items=items)
+
+
+def joined(
+    refresh: xlio.edit.PivotRefresh, table: xlio.PivotTable, date1904: bool, platform: object
+) -> xlio.edit.PivotRefresh:
+    """A new table's computation as one on the cache of ``table``.
+
+    With the cache's groups and calculated items, and the items of the fields it groups that the new
+    table does not show.
+    """
+    cache = table.cache
+    items, shared = dict(refresh.items), dict(refresh.shared_items)
+    for k, f in enumerate(cache.fields):
+        if not f.database_field or f.group is None or f.name in items:
+            continue
+        values = [_engine(v) for v in f.items]
+        grouping = _grouping(cache, k)
+        found = pivot.compute(
+            {f.name: [_engine(v) for v in refresh.source[f.name]]}, rows=[f.name],
+            values=[pivot.DataField(f.name, "count")],
+            fields={f.name: pivot.Field(grouping=grouping)}, shared_items={f.name: values},
+            date1904=date1904, platform=platform,  # type: ignore[arg-type]
+        )  # fmt: skip
+        items[f.name] = [
+            xlio.PivotItem("data", i.shared, _cache(i.value), missing=i.missing)
+            for i in found.items[f.name]
+        ]
+        shared[f.name] = f.items
+    return dataclasses.replace(
+        refresh, items=items, shared_items=shared, calculated_items=list(table.calculated_items),
+        groups={f.name: f.group for f in cache.fields if f.group is not None
+                and (f.group.range is not None or f.group.discrete)},
     )  # fmt: skip
 
 
@@ -1386,6 +1441,7 @@ def _field(
         subtotals=subtotals, subtotal_top=pf.subtotal_top, form=form, sort=pf.sort_type,
         sort_by=sort[0] if sort else None, sort_at=(sort[1] or None) if sort else None,
         grouping=grouping, show_items_with_no_data=bool(pf.show_all), number_format=number_format,
+        include_new_items=pf.include_new_items,
     )  # fmt: skip
 
 

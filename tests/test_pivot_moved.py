@@ -231,7 +231,8 @@ def test_what_a_move_takes_with_it_is_said():
          "the filters of 'Product', which is a report filter now"),
         ("page.xlsx", {"rows": ["Region", "Product", "Year"]},
          "the item 2024 chosen in the report filter 'Year', all of whose items show now"),
-        ("one.xlsx", {"rows": ["Region"]}, "15 of the table's own cell formats"),
+        ("one.xlsx", {"rows": ["Region"]},
+         "15 cell formats of the table's own, over 'Region', 'Product', 'Channel'"),
         ("filters.xlsx", {"pages": [PivotField("Product")]}, None),
         ("items.xlsx", {"columns": ["Product"]}, None),
     ):  # fmt: skip

@@ -236,6 +236,9 @@ class PivotField:
         item_captions: Items shown by other names, each by its value (``{"East": "Eastern"}``),
             as typing over one renames it. Filters, sorts and the other settings find the item by
             either name.
+        include_new_items: "Include new items in manual filter" (Field Settings): an item new in
+            the source is shown at a refresh though others are hidden by hand. Off, as Excel has
+            it, such an item is hidden.
         item_order: Items in an order by hand, as dragging them sets it: these first, the others
             after them as they are. Not beside ``sort``, which orders them all.
     """
@@ -257,3 +260,4 @@ class PivotField:
     collapsed_items: Item | Sequence[Item] = ()
     item_captions: Mapping[Item, str] = field(default_factory=dict)
     item_order: Sequence[Item] = ()
+    include_new_items: bool = False

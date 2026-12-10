@@ -10,10 +10,17 @@ keeps it is another list, under "Known deviations" in {doc}`keeping`.
 
 Excel keeps one copy of the source data (a cache) for all the pivot tables built over the same range,
 and a grouping belongs to that copy. So in Excel, if one table groups Amount into ranges, a second
-table built over the same data shows ranges too. {meth}`xlcraft.Sheet.add_pivot_table` gives every
-table a copy of its own, so a new table shows what its call asks for, whatever other tables have.
-**This differs from Excel**, whose Insert > PivotTable shares the copy without a word (capture
-`pivot_share_cache`, both platforms). A slicer can connect only tables that share a copy.
+table built over the same data shows ranges too. {meth}`xlcraft.Sheet.add_pivot_table` makes a new
+table show what its call asks for, whatever other tables have: it shares a copy only where the
+groupings agree and the copy holds the source as it is now, and otherwise makes its own. **This
+differs from Excel**, whose Insert > PivotTable shares the copy without a word (capture
+`pivot_share_cache`, both platforms), an old one too with Auto Refresh off (`pivot_auto_refresh`).
+`share_cache=False` always makes a separate copy.
+
+Tables that share a copy are grouped, ungrouped and refreshed together from then on, as in Excel, and
+a slicer can connect only tables that share one. To have two tables share after a change of the
+source, call {meth}`xlcraft.Workbook.refresh_pivots` first; to regroup both, share, then call
+{meth}`xlcraft.Sheet.change_pivot_field` with `group=`.
 
 ## A pivot table's change says what it took with it
 

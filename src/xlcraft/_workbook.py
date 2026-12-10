@@ -10,7 +10,7 @@ import os
 import re
 import uuid
 import warnings
-from collections.abc import Callable, Collection, Sequence
+from collections.abc import Callable, Iterator, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from types import TracebackType
@@ -1671,6 +1671,18 @@ class Workbook:
         """The workbook's pivot tables, slicers and timelines as the edits so far leave them."""
         self._rebase()  # the pending cells in, or gone, where xlio looks for a table's room
         return PivotState(self)
+
+    @contextlib.contextmanager
+    def _all_or_none(self, state: PivotState) -> Iterator[None]:
+        """Several edits as one: where one fails, the workbook is as ``state`` has it."""
+        notices, read = list(self._notices), dict(self._sources_read)
+        try:
+            yield
+        except BaseException:
+            self._reopen(state.data)
+            self._edited()
+            self._notices, self._sources_read = notices, read
+            raise
 
     def _refresh_pivots(
         self, plans: list[tuple[Sheet, _pivots.Refresh]]

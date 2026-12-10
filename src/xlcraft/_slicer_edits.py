@@ -184,7 +184,8 @@ def connect(workbook: Workbook, kind: Kind, name: str, sheet: str, table: str, o
             raise RefusedError(
                 "pivot.slicer", f"pivot table {found.name!r} and those the {kind} {view.name!r} "
                 f"filters do not share a copy of the source data, and a {kind} connects only "
-                "tables that share one, as in Excel", sheet=here,
+                "tables that share one, as in Excel: after refresh_pivots(), add the table with "
+                "share_cache=True", sheet=here,
             )  # fmt: skip
         if any(c.source_name == cache.source_name and connects(c, here, found)
                for c in (state.slicers if kind == "slicer" else state.timelines)):  # fmt: skip

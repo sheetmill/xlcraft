@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import contextlib
 import csv
 import dataclasses
 import datetime as dt
+import functools
 import io
 import itertools
 import math
@@ -29,6 +31,8 @@ from xlcraft import (
     _pivot_blocked,
     _pivot_calculated,
     _pivot_change,
+    _pivot_regroup,
+    _pivot_share,
     _pivot_stale,
     _pivot_view,
     _pivots,
@@ -3710,6 +3714,9 @@ class Sheet:
         calculated_fields: Mapping[str, str] | None = None,
         calculated_items: Sequence[CalculatedItem] = (),
         allow_multiple_filters: bool = False,
+        show_values_row: bool = False,
+        share_cache: bool = True,
+        auto_refresh: bool | None = None,
         name: str | None = None,
     ) -> str:
         """Make a pivot table of a range at ``cell`` on this sheet, as Insert > PivotTable does.
@@ -3725,8 +3732,11 @@ class Sheet:
         Excel keeps one copy of the source data (a cache) for all the pivot tables built over the
         same range, and a grouping belongs to that copy: in Excel, if one table groups Amount into
         ranges, a second table built over the same data shows ranges too. Here a new table shows
-        what this call asks for, whatever other tables have: it gets a copy of its own. **This
-        differs from Excel** (capture ``pivot_share_cache``, both platforms).
+        what this call asks for, whatever other tables have: it shares the copy only where the
+        groupings agree and the copy holds the source as it is now, and otherwise gets its own.
+        **This differs from Excel** (capture ``pivot_share_cache``, both platforms). Tables that
+        share a copy are grouped, ungrouped and refreshed together from then on, and a slicer can
+        connect only tables that share one. ``share_cache=False`` always makes a separate copy.
 
         The grand totals' names follow Excel's UI and object model (capture
         ``pivot_grand_totals``, both platforms). The file format, and libraries that follow it,
@@ -3781,6 +3791,26 @@ class Sheet:
                 ``pivot_two_filters``, Windows): off, a second filter set there on a field
                 replaces its first; on, a value filter stays beside a label or date filter. The
                 filters given here do not depend on it.
+            show_values_row: "Show the Values row" (PivotTable Options > Display): with two value
+                fields or more alone on the columns, a row above their names.
+            share_cache: Use the copy of the source data (the pivot cache) another pivot table over
+                the same source has, where it holds what this call asks for: every field used
+                grouped the same (none asked: none there), the same calculated items, the
+                calculated fields given here, no setting of the copy given here that it has
+                otherwise, and the source's values as they are now. A copy made or refreshed
+                in this session is taken as current where only ``NOW``, ``TODAY`` or ``RAND`` gave
+                another value since; after the source changed, :meth:`Workbook.refresh_pivots` first
+                brings the copy up to date, so that it can be shared. Otherwise, and with ``False``,
+                the table gets a copy of its own.
+            auto_refresh: Excel's Auto Refresh: Excel for Windows refreshes the table when a person
+                edits its source there. ``None``: as the shared copy has it, on for a new one, as
+                Insert > PivotTable makes it. The setting belongs to the copy of the source data, so
+                to every table that shares it. **It does not refresh a table when the file is
+                opened**: after a script changes the source and saves, the table shows the old
+                values in Excel until someone there edits a cell of the source (Excel for Windows)
+                or refreshes it; Excel for Mac keeps the setting and never acts on it (capture
+                ``pivot_auto_refresh``, both platforms). Refresh before the save
+                (:meth:`Workbook.refresh_pivots`).
             name: The table's name; ``None`` for the first ``PivotTableN`` the workbook does
                 not hold.
 
@@ -3883,8 +3913,8 @@ class Sheet:
                 if given:
                     filters.setdefault(field_name, []).extend(given)
         value_names = _pivots.value_names(wanted)
-        refresh = _pivots.build(
-            table, codes,
+        build = functools.partial(
+            _pivots.build, codes=codes,
             rows=[f.name for f in specs["rows"]], columns=[f.name for f in specs["columns"]],
             pages=[f.name for f in specs["pages"]],
             values=wanted,
@@ -3904,14 +3934,29 @@ class Sheet:
             now=self._workbook._now, platform=_platform_name(self._workbook.platform),
             quirks=self._workbook._quirks,
         )  # fmt: skip
+        refresh = build(table)
+        joined = None
+        if share_cache:
+            joined = self._joinable(
+                source if source == qualified else None, box, header,
+                {n for n in (*(f.name for f in placed), *(v.field for v in wanted),
+                             *(v.base_field for v in wanted if v.base_field is not None),
+                             *(g.base for g in groups.values())) if n in header},
+                {g.base: g.spec for g in groups.values()}, calculated_fields or {},
+                refresh, {"auto_refresh": auto_refresh}, engine, data,
+            )  # fmt: skip
         styles = self._workbook._pkg.styles
         names = [*header, *added, *(calculated_fields or {})]
         row, column = cell_position(cell)
         if style is None:
             with xlio.open(io.BytesIO(data)) as book:
                 style = book.styles.table_styles.default_pivot_style or "PivotStyleLight16"
-        try:
-            made = self._xlio().add_pivot_table(
+
+        def add(
+            refresh: xlio.edit.PivotRefresh, names: Sequence[str],
+            formulas: Mapping[str, str] | None, shared: tuple[str, str] | None,
+        ) -> str:  # fmt: skip
+            return self._xlio().add_pivot_table(
                 qualified, refresh, row=row, column=column,
                 rows=[f.name for f in specs["rows"]], columns=[f.name for f in specs["columns"]],
                 pages=[f.name for f in specs["pages"]],
@@ -3923,12 +3968,29 @@ class Sheet:
                 row_grand_totals=grand_totals_for_columns,  # xlio's names are the file's
                 column_grand_totals=grand_totals_for_rows,
                 empty_text=empty_text, show_empty=show_empty, error_text=error_text,
-                merge_labels=merge_labels, style=style,
-                calculated_fields=calculated_fields, name=name,
+                merge_labels=merge_labels, style=style, show_values_row=show_values_row,
+                calculated_fields=formulas, name=name,
                 filters=[_pivots.xlio_filter(f, names.index(n), value_names)
                          for n, given in filters.items() for f in given],
                 multiple_field_filters=allow_multiple_filters,
+                auto_refresh=auto_refresh is not False, share_cache_with=shared,
             )  # fmt: skip
+
+        made = None
+        if joined is not None:
+            key, shared, records = joined
+            cache = shared.cache
+            over = _pivots.joined(
+                build([header, *records]), shared, self._workbook.date1904,
+                _platform_name(self._workbook.platform),
+            )  # fmt: skip
+            formulas = {f.name: f.formula for f in cache.fields if f.formula is not None}
+            # a copy xlio joins no table to (one that lists items gone, say): its own then
+            with contextlib.suppress(ValueError):
+                made = add(over, [f.name for f in cache.fields], formulas, key)
+        try:
+            if made is None:
+                made = add(refresh, names, calculated_fields, None)
         except ValueError as e:
             if str(e).startswith("a pivot table at "):
                 raise RefusedError(
@@ -3945,6 +4007,39 @@ class Sheet:
         self._workbook._edited()
         self._fit_new_pivot(made)
         return made
+
+    def _joinable(
+        self, source: str | None, box: tuple[str, str], header: Sequence[str],
+        used: Collection[str], groups: Mapping[str, PivotGroup], formulas: Mapping[str, str],
+        refresh: xlio.edit.PivotRefresh, options: Mapping[str, Any], engine: Any, data: bytes,
+    ) -> tuple[tuple[str, str], xlio.PivotTable, list[list[Any]]] | None:  # fmt: skip
+        """The table whose pivot cache a new one shares, and the cache's records.
+
+        ``source``: the name it is asked over, or ``None`` for the range ``box``.
+        """
+        at = (
+            xlio.PivotSource("worksheet", sheet=box[0], ref=box[1]) if source is None
+            else xlio.PivotSource("worksheet", name=source)
+        )  # fmt: skip
+        items = [
+            CalculatedItem(header[c.field], c.name, c.formula) for c in refresh.calculated_items
+            if c.field < len(header)
+        ]  # fmt: skip
+        with xlio.open(io.BytesIO(data)) as book:
+            every = [(s.name, t) for s in book for t in s.pivot_tables]
+
+            def current(table: xlio.PivotTable) -> bool:
+                on = next(s for s, t in every if t is table)
+                return _pivot_stale.matches(self._workbook, on, table, box, engine, data)
+
+            found = _pivot_share.shared_cache(
+                [t for _, t in every], at, header, used, groups, formulas, items, options, current
+            )
+            if found is None:
+                return None
+            rows = [[_pivots._engine(v) for v in r] for r in found.cache.records()]
+            on = next(s for s, t in every if t is found)
+            return (on, found.name), found, rows
 
     def _fit_new_pivot(self, name: str) -> None:
         """Excel's fit of a table it builds, when the table fits its columns."""
@@ -4375,8 +4470,7 @@ class Sheet:
                 without values with fields, or elsewhere than the location Insert > PivotTable gives
                 an empty one), ``pivot.slicer`` (a slicer on a grouped
                 field), ``pivot.calculated`` (a calculated item xlrecalc does not compute, or beside
-                what Excel refuses), ``pivot.filter`` (a filter no capture settles; a new item
-                of a field whose manual filter includes new items, which would be left out),
+                what Excel refuses), ``pivot.filter`` (a filter no capture settles),
                 ``pivot.formats`` (formats of the table's own that xlio does not lay out:
                 conditional formats, format records of shapes not captured, a format setting such as
                 a gradient fill). Nothing is changed.
@@ -4436,20 +4530,24 @@ class Sheet:
         kinds = (part, custom, self._workbook.date1904, self._workbook.platform)
         view = _pivot_view.view_of(self._name, named, *kinds)
         given = dict(settings(view))
+        held = {
+            **_pivot_view.off_table(named, *kinds),
+            **{f.name: f for f in (*view.rows, *view.columns, *view.pages)},
+        }  # fmt: skip
+        alone = given.pop("group", None)
+        given, groupings = _pivot_change.regroupings(given, held, view.groups)
+        if alone is not None:
+            groupings.append(alone)
+        if groupings:
+            with self._workbook._all_or_none(state):
+                return self._regrouped_pivot(state, named, given, view, held, groupings)
         first_step = _pivot_change.unlisted(named, given)
         if first_step is not None:
-            self._changed_pivot(name, lambda _: first_step)
-            again: dict[str, Any] = {k: given[k] for k in _pivot_change.AREAS if k in given}
-            noticed = list(self._workbook._notices)
-            try:
-                return self._workbook[self._pivot_home(state, named, given)]._changed_pivot(
-                    given.get("name", name), lambda _: again
-                )
-            except BaseException:
-                self._workbook._reopen(state.data)  # every change is made, or none
-                self._workbook._notices = noticed
-                self._workbook._edited()
-                raise
+            with self._workbook._all_or_none(state):
+                self._changed_pivot(name, lambda _: first_step)
+                again: dict[str, Any] = {k: given[k] for k in _pivot_change.AREAS if k in given}
+                home = self._workbook[self._pivot_home(state, named, given)]
+                return home._changed_pivot(given.get("name", named.name), lambda _: again)
         source, cell = given.pop("source", None), given.pop("cell", None)
         renamed = given.pop("name", named.name)
         other = bool(given) or source is not None
@@ -4475,18 +4573,123 @@ class Sheet:
         ))  # fmt: skip
         wanted = dataclasses.replace(wanted, name=renamed)
         linked = [] if source is None else state.linked(self._name, named)
-        formats = len(_FORMAT.findall(part))
+        if _FORMAT.search(part):
+            lost += self._formats_lost(named, wanted)
         ref = self._workbook._change_pivot(plans, wanted, target, place)
-        if linked or formats:
+        if linked:
             after = self._workbook._pivot_state()
             now = after.table(target._name, renamed)
-            held = after.linked(target._name, now)
-            lost += [f"its connection to the {n}" for n in linked if n not in held]
-            gone = formats - len(_FORMAT.findall(self._read_part(after.data, now.part)))
-            if gone > 0:
-                lost.append(f"{gone} of the table's own cell formats")
+            still = after.linked(target._name, now)
+            lost += [f"its connection to the {n}" for n in linked if n not in still]
         target._note_lost(renamed, lost)
         return ref
+
+    def _regrouped_pivot(
+        self, state: PivotState, table: xlio.PivotTable, given: Mapping[str, Any],
+        view: PivotTableView, held: Mapping[str, PivotField],
+        groupings: Sequence[tuple[PivotField, PivotGroup | None]],
+    ) -> str:  # fmt: skip
+        """A change that groups or ungroups fields: the rest of it, then each grouping.
+
+        A field grouped otherwise is ungrouped first, but for numbers, whose steps change in place.
+        """
+        home, name = self, table.name
+        same = {a: [f.name for f in getattr(view, a)] for a in _pivot_change.AREAS}
+        if any(
+            k not in same or [f if isinstance(f, str) else f.name for f in v] != same[k]
+            or any(isinstance(f, PivotField) and f != held.get(f.name) for f in v)
+            for k, v in given.items()
+        ):  # fmt: skip
+            home = self._workbook[self._pivot_home(state, table, given)]
+            self._changed_pivot(name, lambda _: given)
+            name = given.get("name", name)
+        ref = ""
+        for spec, group in groupings:
+            was = view.groups.get(spec.name)
+            numbers = group is not None and group.by == "range" and was is not None and (
+                was.by == "range"
+            )  # fmt: skip
+            if was is not None and group is not None and not numbers:
+                home._regroup_pivot(name, spec.name, None)
+            ref = home._regroup_pivot(name, spec.name, group)
+            bare = PivotField(spec.name)
+            if group is not None and dataclasses.replace(spec, group=None) != bare:
+                target = _pivot_regroup.finest(spec.name, group)
+                own = {
+                    f.name: getattr(spec, f.name) for f in dataclasses.fields(spec)
+                    if f.name not in ("name", "group")
+                    and getattr(spec, f.name) != getattr(bare, f.name)
+                }  # fmt: skip
+                ref = home.change_pivot_field(name, target, **own)
+        return ref
+
+    def _regroup_pivot(self, name: str, field: str, group: PivotGroup | None) -> str:
+        """Group a field, or ungroup it (``None``), from a pivot table, in all on its cache."""
+        state = self._workbook._pivot_state()
+        named = state.table(self._name, name)
+        every = [(n, t) for n, t in state.tables if t.cache.part == named.cache.part]
+        every.sort(key=lambda x: x != (self._name, named))
+        for sheet, _ in every:
+            self._workbook[sheet]._guard("sheet")
+        made = _pivot_regroup.regrouped([t for _, t in every], 0, field, group)
+        records = state.records(named)
+        plans = state.plans(
+            [(n, t) for (n, _), t in zip(every, made, strict=True)], records=records
+        )
+        plans = [
+            (s, dataclasses.replace(p, beyond=p.beyond or "pivot.grouped")) for s, p in plans
+        ]  # fmt: skip
+        formats = self._formats_lost(named, made[0], every=True)
+        ref = self._workbook._change_pivot(plans, made[0], self, None)
+        what = f"{field!r} {'ungrouped' if group is None else 'grouped'}"
+        lost = []
+        for k, (_, t) in enumerate(every):
+            own = [i for f in t.fields if f.name == field for i in f.items if i.type == "data"]
+            if len(made[k].fields) == len(t.fields):  # numbers, whose items are made anew
+                if any(i.caption is not None for i in own):
+                    lost.append(f"the names of {field!r}'s items in {t.name!r}")
+                if any(i.hidden for i in own):
+                    lost.append(f"the hidden items of {field!r} in {t.name!r}")
+        lost += formats
+        self._note_lost(name, lost)
+        if others := every[1:]:
+            names = ", ".join(f"{t.name!r} on {n!r}" for n, t in others)
+            self._workbook._notice(
+                Notice(
+                    "pivot.shared",
+                    "changed",
+                    f"{what} from pivot table {name!r} is {what.split()[-1]} in every table that "
+                    f"shares its copy of the source data: {names}",
+                    sheet=self._name,
+                    cells=tuple(t.location.ref for n, t in others if n == self._name),
+                    count=len(others),
+                    context={"table": name, "field": field, "others": names},
+                )
+            )
+        return ref
+
+    def _formats_lost(
+        self, table: xlio.PivotTable, wanted: xlio.PivotTable, every: bool = False
+    ) -> list[str]:
+        """The cell formats of its own a pivot table's change drops, in words, by their fields.
+
+        ``every``: those of the other tables on its cache too, each named.
+        """
+        try:
+            dropped = self._workbook._pkg.book.pivot_formats_dropped(
+                (self._name, table.name), wanted
+            )
+        except ValueError:
+            return []  # the change itself is refused, and says why
+        out = []
+        for (_, name), formats in dropped.items():
+            if not every and name.casefold() != table.name.casefold():
+                continue
+            fields = ", ".join(repr(n) for n in dict.fromkeys(n for f in formats for n in f))
+            of = f" of {name!r}" if every else " of the table's own"
+            what = f"{len(formats)} cell format{'s' if len(formats) > 1 else ''}{of}"
+            out.append(f"{what}, over {fields}" if fields else what)
+        return out
 
     def _pivot_home(
         self, state: PivotState, table: xlio.PivotTable, given: Mapping[str, Any]
@@ -4579,6 +4782,8 @@ class Sheet:
         merge_labels: bool | Unchanged = UNCHANGED,
         style: str | Unchanged | None = UNCHANGED,
         allow_multiple_filters: bool | Unchanged = UNCHANGED,
+        show_values_row: bool | Unchanged = UNCHANGED,
+        auto_refresh: bool | Unchanged = UNCHANGED,
         name: str | Unchanged = UNCHANGED,
     ) -> str:
         """Change a pivot table: its fields, its values, its options, its source.
@@ -4592,8 +4797,9 @@ class Sheet:
         A field or a value field given by its name alone keeps all its settings, and
         ``rows=["Region", "Product"]`` changes none of them. A :class:`PivotField` or a
         :class:`PivotValue` gives them all: ``PivotField("Product", subtotals=False)`` also shows
-        Product's hidden items again. :meth:`change_pivot_field` and :meth:`change_pivot_value`
-        change some settings of one::
+        Product's hidden items again, and ``PivotField("Date")`` ungroups the dates, in every table
+        that shares this one's copy of the source data. :meth:`change_pivot_field` and
+        :meth:`change_pivot_value` change some settings of one::
 
             sheet.change_pivot_table("PT", columns=["Product"])  # moved there from the rows
             sheet.change_pivot_table("PT", rows=["Region"])      # any other row field taken off
@@ -4643,6 +4849,9 @@ class Sheet:
             merge_labels: Merge and center cells with labels.
             style: The PivotTable style; ``None`` for the workbook's default, ``""`` for none.
             allow_multiple_filters: "Allow multiple filters per field".
+            show_values_row: "Show the Values row".
+            auto_refresh: "Auto Refresh", of the copy of the source data: every pivot table that
+                shares it changes with this one.
             name: The table's new name.
 
         Returns:
@@ -4660,10 +4869,9 @@ class Sheet:
                 ``cell`` over a value, a table, another pivot table or merged cells, or without
                 room above it for the report filters. ``pivot.calculated``: a field with calculated
                 items moved to the report filters. ``protection.sheet``.
-            UnsupportedError: ``pivot.change``: a field grouped or ungrouped, or another change not
-                written yet; ``pivot.chart``: a table with a PivotChart renamed or moved
-                to another sheet; ``pivot.source``: a cache saved without its records; what
-                :meth:`refresh_pivot` refuses. Nothing is changed.
+            UnsupportedError: ``pivot.change``: a change not written yet; ``pivot.chart``: a table
+                with a PivotChart renamed or moved to another sheet; ``pivot.source``: a cache saved
+                without its records; what :meth:`refresh_pivot` refuses. Nothing is changed.
         """
         given = {
             k: v for k, v in (
@@ -4675,7 +4883,9 @@ class Sheet:
                 ("grand_totals_for_columns", grand_totals_for_columns),
                 ("empty_text", empty_text), ("show_empty", show_empty), ("error_text", error_text),
                 ("merge_labels", merge_labels), ("style", style),
-                ("allow_multiple_filters", allow_multiple_filters), ("name", name),
+                ("allow_multiple_filters", allow_multiple_filters),
+                ("show_values_row", show_values_row), ("auto_refresh", auto_refresh),
+                ("name", name),
             ) if v is not UNCHANGED
         }  # fmt: skip
         nullable = {"values_position", "empty_text", "error_text", "style"}
@@ -4704,6 +4914,7 @@ class Sheet:
         collapsed_items: Any = UNCHANGED,
         item_captions: Mapping[Item, str] | Unchanged = UNCHANGED,
         item_order: Sequence[Item] | Unchanged = UNCHANGED,
+        include_new_items: bool | Unchanged = UNCHANGED,
     ) -> str:
         """Change settings of one field of a pivot table (Field Settings, the field's menu).
 
@@ -4728,7 +4939,17 @@ class Sheet:
             subtotals_at: Likewise; ``None`` for the table's.
             sort: Likewise; ``None`` leaves the items in the order they are in.
             hidden_items: Likewise: these are hidden, and any other shown.
-            group: Not written yet.
+            group: How its items are grouped (Group Selection), or ``None`` to ungroup them, for a
+                field of the source (``"Date"``, though the table shows ``"Months (Date)"``). A
+                grouping belongs to the copy of the source data (the pivot cache): **every pivot
+                table that shares the copy changes with this one**, as in Excel, and a notice names
+                them (``pivot.shared``). This table has the periods of dates in the dates' place,
+                and groups made by hand just before their field; another with the dates on its rows
+                or columns gets the periods before them, and one with them elsewhere does not show
+                them (xlio's capture ``pivot_regroup``, Windows). The other settings given go to the
+                finest period. Numbers grouped or ungrouped lose their items' names, the hidden
+                items and the table's cell formats that name them, in every table (notice
+                ``pivot.lost``). A field grouped otherwise is ungrouped first, but for numbers.
             repeat_labels: Likewise.
             blank_line: Likewise.
             form: Likewise; ``None`` for the table's.
@@ -4739,6 +4960,7 @@ class Sheet:
             collapsed_items: Likewise.
             item_captions: Likewise: an item not named goes by its own name again.
             item_order: Likewise; it takes a sort away.
+            include_new_items: Likewise.
 
         Returns:
             The table's range now.
@@ -4750,7 +4972,7 @@ class Sheet:
             RefusedError: ``pivot.filter``: a filter Excel refuses: a second label or date filter,
                 or a second value filter; a label filter on a field of dates, or grouped by periods
                 or ranges; a date filter on a field without dates. ``protection.sheet``.
-            UnsupportedError: ``pivot.change``: grouping; ``pivot.filter``: a filter no capture
+            UnsupportedError: ``pivot.filter``: a filter no capture
                 settles, a Top 10 sum below 0 (Excel saves a file it does not open), or a date
                 filter beside the field's timeline; what :meth:`change_pivot_table` refuses. Nothing
                 is changed.
@@ -4764,6 +4986,7 @@ class Sheet:
                 ("number_format", number_format), ("page_items", page_items),
                 ("filters", filters), ("collapsed_items", collapsed_items),
                 ("item_captions", item_captions), ("item_order", item_order),
+                ("include_new_items", include_new_items),
             ) if v is not UNCHANGED
         }  # fmt: skip
         if "item_order" in given:

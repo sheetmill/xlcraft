@@ -40,6 +40,7 @@ SETTINGS = (
     "values", "form", "subtotals_at", "values_axis", "values_position", "grand_totals_for_rows",
     "grand_totals_for_columns", "empty_text", "show_empty", "error_text", "merge_labels",
     "calculated_fields", "calculated_items", "allow_multiple_filters", "name",
+    "show_values_row", "auto_refresh",
 )  # fmt: skip
 
 
