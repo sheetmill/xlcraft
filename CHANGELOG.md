@@ -84,8 +84,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `connect_slicer`, `disconnect_slicer`, `connect_timeline` and `disconnect_timeline`, as Excel
   makes each edit (xlio's captures `pivot_slicers` and `pivot_slicer_edits`, Windows).
 - Tables with a slicer beside a label, value, date or Top 10 filter are refreshed (xlio's capture
-  `pivot_slicer_filters`). A value filter that leaves a column without data is refused
-  (`pivot.filter`): Excel keeps the column, empty.
+  `pivot_slicer_filters`). A column a value filter leaves without data keeps its place, empty, as in
+  Excel, and value filters apply on column fields (xlrecalc's capture `pivot_filter_axes`, both
+  platforms).
+- Calculated fields and items edited as Excel's dialogs edit them (xlio's capture
+  `pivot_calc_edits`, Windows; xlrecalc's `pivot_citem_build`, both platforms):
+  `Sheet.set_calculated_field`, `delete_calculated_field`, `set_calculated_item`,
+  `delete_calculated_item` and `set_solve_order`, over the records the cache holds, in every pivot
+  table on it; `add_pivot_table(calculated_items=)` and `CalculatedItem`. `pivot.calculated` for a
+  formula that names no field or item, and for a field or item another one's formula names, deleted.
+- An edit of a pivot table whose cache was saved without its records, and Show Details on one, are
+  refused (`pivot.source`): they were computed over no records.
+- A date filter a file holds on a report filter filters nothing, as in Excel.
+- Tables with filters on dates grouped by several periods, on ranges and on groups by hand are
+  refreshed, and Show Details works on them (xlrecalc's capture `pivot_group_filters`, both
+  platforms).
+- Columns fitted in another face than their font's own are reported when the workbook is saved, one
+  notice a sheet and code naming the fonts: `font.fallback` (measured in the face Excel draws where
+  the font is not installed) and `font.no_metrics` (estimated).
 - A refresh writes a calculated item's formula in the form Excel saves (`East+West` as
   `Region[East]+Region[West]`), shows every item of a report filter whose slicer's only choice has
   left the source, and sorts by custom lists only where the table's option says so.
@@ -344,6 +360,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Saving a second time over the file a workbook was opened from works: after the first save it failed
   with `BadZipFile`, in 0.1.0, whenever the edits had changed the file's layout. Nothing was written
   wrong: the file kept what the first save wrote.
+- A column widens for a typed number as Excel widens it (xlformat's `typed_width`, its item 127, both
+  platforms): a decimal number only when its whole part does not fit, then to the fewest
+  decimals that leave one not zero from 10,000; a minus and an exponent by their own widths; a number
+  under a format such as `General" kg"` only when its shortest exponent form does not fit; an error a
+  formula gives too.
+- Show Details chooses its columns' widths by xlformat's `show_details_widths`, the values counted
+  (its item 126): a long number fits the whole table, as in Excel. A blank or a text in a column of
+  dates takes no date format, and the column's own format counts neither (capture
+  `pivot_drill_dates`, both platforms).
 - Workbooks whose fonts xlformat does not measure can be edited. A column or row fitted beside an edit
   no longer stops it, or the save, with a `LookupError`: it is measured in the face Excel draws in the
   font's place, or estimated. So are wrapped text above 24 points on Windows, text turned by

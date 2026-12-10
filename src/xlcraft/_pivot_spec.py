@@ -12,7 +12,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import KW_ONLY, dataclass, field
 from typing import Any, Literal
 
-__all__ = ["PivotField", "PivotFilter", "PivotGroup", "PivotSort", "PivotValue"]
+__all__ = ["CalculatedItem", "PivotField", "PivotFilter", "PivotGroup", "PivotSort", "PivotValue"]
 
 Item = str | float | int | bool | dt.datetime | None
 """An item of a field: a value its source column holds."""
@@ -111,6 +111,23 @@ class PivotGroup:
     end: float | dt.datetime | None = None
     step: float | None = None
     groups: Mapping[str, Sequence[Item]] | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class CalculatedItem:
+    """A calculated item: an item of a field computed from others (Insert Calculated Item).
+
+    Args:
+        field: The field it is an item of, a row or column field.
+        name: Its name, which none of the field's items has.
+        formula: Its formula, with or without a leading ``=``, over the field's items by name
+            (``"=East+West"``), by field and name (``"Region[East]"``), or by place among the
+            items shown (``"Region[1]"``, or from its own, ``"Region[-1]"``).
+    """
+
+    field: str
+    name: str
+    formula: str
 
 
 @dataclass(frozen=True, slots=True)

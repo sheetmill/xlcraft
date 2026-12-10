@@ -51,9 +51,7 @@ def _plain(lines: list[str]) -> list[str]:
 # cases whose source renames a header of a grouped table before the refresh (refused until
 # xlcraft rebuilds a grouped cache's fields): their widths shaped the rule
 RENAMED = {"o_num_short", "o_num_long", "c_num_long"}
-# a filter on dates several fields group: xlrecalc computes no refresh of it
-FILTERED_PERIODS = {"f_periods", "f_periods_cut"}
-REFUSED = RENAMED | FILTERED_PERIODS
+REFUSED = RENAMED
 DAY = dt.datetime(2026, 12, 9, 12)  # the day f_week's counts from (the recordings' headers)
 
 
@@ -67,7 +65,7 @@ def _drilled(tmp_path: Path, case: str, platform: str) -> list[str]:
         if case in REFUSED:
             with pytest.raises(xlcraft.UnsupportedError) as refused:
                 book["Pivot"].refresh_pivot("PT")
-            assert refused.value.code == ("pivot.source" if case in RENAMED else "pivot.filter")
+            assert refused.value.code == "pivot.source"
             return []
         if refresh:
             book["Pivot"].refresh_pivot("PT")

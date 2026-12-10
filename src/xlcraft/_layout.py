@@ -6,7 +6,6 @@ the fitting come from xlformat, in the workbook's Normal font for the workbook's
 
 from __future__ import annotations
 
-import dataclasses
 import io
 import math
 from collections.abc import Iterable, Mapping, Sequence
@@ -16,7 +15,7 @@ from decimal import ROUND_FLOOR, ROUND_HALF_UP, Decimal
 import xlformat
 import xlio
 
-from xlcraft._measure import Measure
+from xlcraft._measure import Estimates, Measure
 from xlcraft._refs import Line, PlatformName, area, column_number, row_number
 
 __all__ = ["Layout", "LineSizes", "column_span", "font_spec", "row_span"]
@@ -54,6 +53,14 @@ def font_spec(font: xlio.Font | None) -> xlformat.Font | None:
     if font is None or font.name is None:
         return None
     return xlformat.Font(font.name, font.size or 11.0, bool(font.bold), bool(font.italic))
+
+
+def merged_estimates(*given: Estimates) -> Estimates:
+    out: Estimates = {}
+    for each in given:
+        for code, fonts in each.items():
+            out.setdefault(code, {}).update(fonts)
+    return out
 
 
 def _platform_name(platform: PlatformName) -> str:
@@ -127,7 +134,8 @@ class Layout:
             style_formats = styles.cell_style_formats
             font = style_formats[xf].font if xf < len(style_formats) else None
             named = font_spec(font) or xlformat.Font("Calibri", 11.0)
-            self.normal = self.measure.font(named) or named  # the face Excel draws for it
+            self.normal = self.measure.width_font(named) or named  # the face Excel draws for it
+            self._normal_estimate = self.measure.taken()
             s = book.sheet(sheet)
             fmt = s.format
             self.base_width = float(fmt.base_col_width)
@@ -158,6 +166,14 @@ class Layout:
             self.records = {(c.row, c.column) for c in s.cells()}
             self.last_row = max((r for r, _ in self.records), default=0)
             self.last_column = max((c for _, c in self.records), default=0)
+
+    def estimates(self) -> Estimates:
+        """The fonts not their own the widths fitted since the last call rest on.
+
+        The Normal font's among them, whose digits every stored width counts.
+        """
+        found = self.measure.taken()
+        return merged_estimates(self._normal_estimate, found)
 
     def stored_width(self, column: int) -> float | None:
         """The column's own stored width; ``None``: the sheet's default."""
@@ -200,26 +216,21 @@ class Layout:
         """
         return self.measure.label(text, font_spec(fmt.font), self.normal, level, subtotal)
 
-    def details_widths(self, headers: Sequence[str], default: float) -> xlformat.ShowDetailsWidths:
-        """What Show Details makes of its table's columns for their headers, in points."""
-        return self.measure.details(headers, self.normal, default)
+    def details_widths(
+        self, headers: Sequence[str], values: Sequence[Sequence[tuple[object, str]]], default: float
+    ) -> xlformat.ShowDetailsWidths:
+        """What Show Details makes of its table's columns, in points (``Measure.details``)."""
+        return self.measure.details(headers, values, self.normal, default)
 
-    def header_width(self, header: str) -> float | None:
-        """The points a table's header is fitted to: bold, with its filter button."""
-        bold = dataclasses.replace(self.normal, bold=True)
-        return self.measure.autofit(header, bold, self.normal, drop_down=True)
+    def typed_width(
+        self, value: object, text: str, code: str, fmt: xlio.CellFormat, column: int
+    ) -> float | None:
+        """The points a number typed in ``column`` widens it to; ``None``: it stays.
 
-    def general_width(self, characters: int) -> float:
-        """The points Excel widens a column to for a General number ``characters`` long.
-
-        Every character counts as a digit of the Normal font, with autofit's padding
-        (``2 * ceil(d / 4) + 3`` device units): captures ``layout_accept`` (Mac: 10 characters
-        11.16 wide, ``1.23457E+11`` 12.16) and ``enter_accept`` (Windows: 12). Not AutoFit's
-        measure (xlformat's ``general_number``), where a minus or an ``E`` keeps its own width.
+        ``text``: what AutoFit measures of it.
         """
-        unit = self.device_unit()
-        digit = round(self._metrics(1).digit_width / unit)
-        return (characters * digit + 2 * math.ceil(digit / 4) + 3) * unit
+        points = self.column_points(column)
+        return self.measure.typed(value, text, code, font_spec(fmt.font), self.normal, points)
 
     def sized_by_hand(self, column: int) -> bool:
         """A width set by hand (``customWidth`` without ``bestFit``), which typing never widens."""
@@ -298,13 +309,6 @@ class Layout:
             if width is not None:
                 widest = width if widest is None else max(widest, width)
         return widest
-
-    def text_points(self, text: str, fmt: xlio.CellFormat) -> float:
-        """A text's own width in points, its widest line, without the cell's padding.
-
-        As xlformat's ``text_width`` measures it.
-        """
-        return self.measure.text(text, font_spec(fmt.font))
 
     def fit_descent(
         self,

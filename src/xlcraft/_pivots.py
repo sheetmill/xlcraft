@@ -11,7 +11,7 @@ from __future__ import annotations
 import dataclasses
 import datetime as dt
 import re
-from collections.abc import Callable, Collection, Mapping, Sequence
+from collections.abc import Collection, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
 
@@ -22,7 +22,15 @@ import xlrecalc
 from xlrecalc import pivot
 
 from xlcraft._errors import RefusedError, UnsupportedError
-from xlcraft._pivot_spec import PivotField, PivotFilter, PivotGroup, PivotSort, PivotValue, several
+from xlcraft._pivot_spec import (
+    CalculatedItem,
+    PivotField,
+    PivotFilter,
+    PivotGroup,
+    PivotSort,
+    PivotValue,
+    several,
+)
 from xlcraft._refs import address, area
 
 __all__ = ["Refresh", "check", "plan"]
@@ -333,6 +341,37 @@ def _named(it: pivot.Item, keys: Collection[Any]) -> bool:
     )
 
 
+def check_formulas(fields: Sequence[str], formulas: Mapping[str, str], *, platform: object) -> None:
+    """Refuse calculated fields whose formula names no field, or itself, or cannot be read.
+
+    Each is computed over one record of ones: a name of no field gives ``#NAME?``.
+
+    As Excel's Calculated Field dialog refuses them (capture ``pivot_solve_order``,
+    ``field_unknown`` and ``field_itself``, Windows).
+
+    Raises:
+        ValueError: A formula that cannot be read.
+        RefusedError: ``pivot.calculated``: the others.
+        UnsupportedError: ``pivot.calculated``: a formula the engine does not compute.
+    """
+    for name, formula in formulas.items():
+        try:
+            made = pivot.compute(
+                {f: [1.0] for f in fields}, rows=[], values=[(name, "sum")],
+                calculated_fields=formulas, platform=platform,  # type: ignore[arg-type]
+            )  # fmt: skip
+        except xlrecalc.UnsupportedError as exc:  # a FormulaError too
+            kind = RefusedError if "naming itself" in str(exc) else UnsupportedError
+            raise kind("pivot.calculated", f"{exc}: nothing was changed") from exc
+        except xlrecalc.FormulaError as exc:
+            raise ValueError(f"the formula of {name!r} cannot be read: {formula!r}") from exc
+        if xlrecalc.ErrorValue.NAME in made.values.values():
+            raise RefusedError(
+                "pivot.calculated", f"the formula of the calculated field {name!r}, {formula!r}, "
+                "names no field, which Excel does not take: nothing was changed",
+            )  # fmt: skip
+
+
 def _build_items(
     source: Mapping[str, Sequence[Any]], placed: Sequence[str], settings: Mapping[str, Any],
     groups: Mapping[str, Group], date1904: bool, platform: object,
@@ -371,6 +410,7 @@ def build(
     grand_totals_for_columns: bool = True,
     place: Mapping[str, Any] | None = None,
     calculated_fields: Mapping[str, str] | None = None,
+    calculated_items: Sequence[CalculatedItem] = (),
     groups: Mapping[str, Group] | None = None,
     filters: Mapping[str, Sequence[PivotFilter]] | None = None,
     value_names: Sequence[str] = (),
@@ -410,6 +450,10 @@ def build(
     }  # fmt: skip
     if calculated_fields:
         given["calculated_fields"] = dict(calculated_fields)
+    if calculated_items:  # each added in turn to the table built (xlrecalc's pivot_citem_build)
+        given["calculated_items"] = [
+            pivot.CalculatedItem(c.field, c.name, c.formula) for c in calculated_items
+        ]
     if pages:
         given["pages"] = dict.fromkeys(pages)
     items: dict[str, list[pivot.Item]]
@@ -460,22 +504,13 @@ def build(
                 given["pages"] = {n: one.get(n) for n in pages}
             result = pivot.compute(source, items=items, shared_items=shared, order="refresh",
                                    **given)  # fmt: skip
-
-            def anew(kept: dict[str, list[pivot.Filter]]) -> pivot.PivotResult:
-                own = {n: dataclasses.replace(f, filters=tuple(kept.get(n, ())))
-                       for n, f in settings.items()}  # fmt: skip
-                return pivot.compute(source, items=items, shared_items=shared, order="refresh",
-                                     **{**given, "fields": own})  # fmt: skip
-
-            if _columns_emptied(columns, result, rules, anew):
-                raise UnsupportedError(
-                    "pivot.filter", "a value filter that leaves a column without data, which Excel "
-                    "keeps: nothing was changed",
-                )  # fmt: skip
     except xlrecalc.UnsupportedError as exc:
+        code = "pivot.grouped" if groups else "pivot.function"
         raise UnsupportedError(
-            "pivot.grouped" if groups else "pivot.function", f"{exc}: nothing was changed"
+            "pivot.calculated" if calculated_items else code, f"{exc}: nothing was changed"
         ) from exc
+    except xlrecalc.FormulaError as exc:
+        raise ValueError("a calculated item's formula that cannot be read") from exc
     return xlio.edit.PivotRefresh(
         source={n: [_cache(v) for v in column] for n, column in source.items()},
         items={
@@ -502,6 +537,10 @@ def build(
         refreshed_by=author or None,
         number_formats={n: (next(iter(s)) if len(s) == 1 else 0) for n, s in ids.items()},
         refreshed=now,
+        calculated_items=[
+            xlio.CalculatedItem(names.index(c.field), c.name, c.formula)
+            for c in result.calculated_items
+        ],
     )
 
 
@@ -642,7 +681,6 @@ def plan(
     now: dt.datetime | None,
     custom_formats: Mapping[int, str] | None = None,
     platform: object = None,
-    part: bytes = b"",
     slicers: Sequence[xlio.SlicerCache] = (),
     timelines: Sequence[xlio.TimelineCache] = (),
     records: Sequence[tuple[Any, ...]] | None = None,
@@ -654,8 +692,7 @@ def plan(
 
     ``codes`` gives each source cell its number format's code and id, by (row, column) offset
     from the source's top-left; ``custom_formats`` the workbook's number format codes by id;
-    ``part`` the table's part, whose fields' ``autoSortScope`` say which data field (and which
-    items of the other axis) sort them by value; ``slicers`` and ``timelines`` the caches that
+    ``slicers`` and ``timelines`` the caches that
     filter the table, whose choices count, not the table's copies of them (xlio's captures
     ``pivot_slicers`` and ``pivot_slicer_states``).
     Each axis field's layout (compact or tabular), subtotals and their place are the table's
@@ -679,7 +716,7 @@ def plan(
         if slicers or timelines:
             raise _refuse("pivot.source", sheet, table.name, "slicers or timelines over a source "
                           "whose headers changed")  # fmt: skip
-        table, names = _rebuilt(sheet, table, stored, now_names, part)
+        table, names = _rebuilt(sheet, table, stored, now_names)
         stored = now_names
     source: dict[str, list[Any]] = {n: [] for n in stored}
     ids: dict[str, set[int]] = {n: set() for n in stored}
@@ -706,7 +743,7 @@ def plan(
         dataclasses.replace(p, item=None) if chosen.get(names[p.field]) == set() else p
         for p in table.page_fields
     ))  # fmt: skip
-    sorts = _sorts(part, names)
+    sorts = _sorts(table, names)
     timed = {t.source_name for t in timelines}
     if any(f.id is None and f.filter_type not in _VALUE_TYPES and names[f.field] in timed
            for f in table.filters):  # fmt: skip
@@ -730,11 +767,6 @@ def plan(
     except xlrecalc.UnsupportedError as exc:  # a value xlrecalc does not compute (pivot_options)
         code = calculated or ("pivot.filter" if filters else "pivot.function")
         raise _refuse(code, sheet, table.name, str(exc)) from exc
-    if _columns_emptied(table.column_fields, result, filters, lambda kept: _compute(
-        table, source, names, items, axis, bases, sorts, place, date1904, platform, kept, now
-    )):  # fmt: skip
-        raise _refuse("pivot.filter", sheet, table.name, "a value filter that leaves a column "
-                      "without data, which Excel keeps")  # fmt: skip
     if -2 in table.row_fields and any(line.function for line in result.row_lines):
         # subtotal lines by function beside the values on the rows: not laid out by xlio yet
         raise _refuse("pivot.shape", sheet, table.name, "its values on the rows beside subtotals "
@@ -788,25 +820,6 @@ def plan(
     )
     unverified = tuple(f"line {r + 1}, column {c + 1}" for r, c, _ in sorted(result.unverified))
     return Refresh(sheet, table.name, refresh, unverified, beyond=beyond, filters=table.filters)
-
-
-def _columns_emptied(
-    columns: Sequence[object], result: pivot.PivotResult,
-    filters: Mapping[str, Sequence[pivot.Filter]],
-    compute: Callable[[dict[str, list[pivot.Filter]]], pivot.PivotResult],
-) -> bool:  # fmt: skip
-    """Whether value filters leave out a column that has data without them.
-
-    Excel keeps such a column, empty, as the filter is set and on a refresh (xlio's capture
-    ``pivot_slicer_filters``, ``top_columns``), where ``compute`` gives none.
-    """
-    if not [c for c in columns if c != -2]:
-        return False
-    rest = {n: [f for f in own if not f.kind.startswith("value_")] for n, own in filters.items()}
-    if sum(map(len, rest.values())) == sum(map(len, filters.values())):
-        return False
-    whole = compute({n: own for n, own in rest.items() if own})
-    return len(whole.column_lines) != len(result.column_lines)
 
 
 def _bases(table: xlio.PivotTable, axis: Collection[int], counted: Collection[str]) -> list[int]:
@@ -866,7 +879,8 @@ def _applied(
         ValueError: As :func:`_filters`.
     """
     timed = {t.source_name for t in timelines}
-    filters = _filters(table, names, {names[i] for i in axis}, timed, date1904)
+    pages = {p.field for p in table.page_fields}
+    filters = _filters(table, names, {names[i] for i in axis if i not in pages}, timed, date1904)
     for t in timelines:  # its selection is the filter
         rest = filters.pop(t.source_name, [])
         if t.selection is not None:
@@ -877,15 +891,16 @@ def _applied(
 
 
 def kept_records(
-    table: xlio.PivotTable, part: bytes, source: Mapping[str, Sequence[Any]],
-    named: Collection[str], *,
+    table: xlio.PivotTable, source: Mapping[str, Sequence[Any]], named: Collection[str], *,
     timelines: Sequence[xlio.TimelineCache], date1904: bool, platform: object,
 ) -> list[bool]:  # fmt: skip
     """Whether the filters Show Details applies keep each of the table's cache's records.
 
-    ``source``: the records, by field. Capture ``pivot_drill`` (``f_*``, ``t_*``): the label and
-    date filters and the timelines' selections; a value or Top 10 filter is left out, so a total
-    under one gives records the table does not add up. ``named``: the fields the cell names an
+    ``source``: the records, by field. One computation holds every field's own flags, whatever the
+    cell; those of the fields it names are left out where they are combined. Capture
+    ``pivot_drill`` (``f_*``, ``t_*``): the label and date filters and the timelines' selections; a
+    value or Top 10 filter is left out, so a total under one gives records the table does not add
+    up. ``named``: the fields the cell names an
     item of, which stands in their filters' place (``_drill._filtered_by``).
 
     Raises:
@@ -907,12 +922,12 @@ def kept_records(
     filters = {
         n: rest
         for n, given in _applied(table, names, axis, timelines, date1904).items()
-        if n not in named and (rest := [f for f in given if not f.kind.startswith("value_")])
+        if (rest := [f for f in given if not f.kind.startswith("value_")])
     }
     every = [True] * len(next(iter(source.values()), ()))
-    if not filters:
+    if not filters.keys() - set(named):
         return every
-    kinds = [f.kind for given in filters.values() for f in given]
+    kinds = [f.kind for n, given in filters.items() if n not in named for f in given]
     now = table.cache.refreshed  # the day the relative dates counted from
     if now is None and any(_RELATIVE.match(kind) for kind in kinds):
         raise ValueError("a filter by dates relative to the day of its last refresh, not known")
@@ -920,9 +935,9 @@ def kept_records(
     bases = _bases(table, axis, {*hidden, *(t.source_name for t in timelines)})
     result = _compute(
         table, source, names, _items(table, names, (*axis, *bases), {}), axis, bases,
-        _sorts(part, names), {}, date1904, platform, filters, now,
+        _sorts(table, names), {}, date1904, platform, filters, now,
     )  # fmt: skip
-    flags = result.kept_records.values()
+    flags = [own for n, own in result.kept_records.items() if n not in named]
     return [all(own) for own in zip(*flags, strict=True)] or every
 
 
@@ -949,7 +964,7 @@ def _chosen(
 
 
 def _rebuilt(
-    sheet: str, table: xlio.PivotTable, stored: Sequence[str], now: Sequence[str], part: bytes
+    sheet: str, table: xlio.PivotTable, stored: Sequence[str], now: Sequence[str]
 ) -> tuple[xlio.PivotTable, list[str]]:
     """``table`` as Excel's refresh rebuilds it over a source whose fields are ``now``.
 
@@ -972,7 +987,7 @@ def _rebuilt(
     if table.filters:
         raise _refuse("pivot.source", sheet, name, "field filters over a source whose headers "
                       "changed")  # fmt: skip
-    if _sorts(part, names) or re.search(rb"<(?:\w+:)?calculatedItems\b", part):
+    if _sorts(table, names) or table.calculated_items:
         raise _refuse("pivot.source", sheet, name, "sorts by value or calculated items over a "
                       "source whose headers changed")  # fmt: skip
     for along in (table.row_fields, table.column_fields):
@@ -1168,9 +1183,10 @@ def _filters(
 ) -> dict[str, list[pivot.Filter]]:  # fmt: skip
     """Each field's label, value and date filters, in the file's order (capture ``pivot_filter``).
 
-    A ``dateBetween`` on a field on no axis, and no base of a grouping, is left out: only a
-    timeline's applies there. So is one on a field of ``timed``, the fields with a timeline,
-    whose cache's selection counts (``plan``).
+    A ``dateBetween`` on a field on neither the rows nor the columns (``axes``), and no base of a
+    grouping, is left out: only a timeline's applies there (xlrecalc's captures ``pivot_filter`` and
+    ``pivot_filter_axes``, ``p_between``: none on a report filter). So is one on a
+    field of ``timed``, the fields with a timeline, whose cache's selection counts (``plan``).
 
     Raises:
         ValueError: A filter of a type xlrecalc does not name, or without its values.
@@ -1284,7 +1300,7 @@ def xlio_filter(f: PivotFilter, field: int, names: Sequence[str]) -> xlio.PivotF
         )  # fmt: skip
         return xlio.PivotFilter(
             field, _FILTER_FILE[f.kind], data_field=data_field, value1=first, value2=second,
-            whole_day=f.whole_day if family == "date" else None,
+            whole_day=f.whole_day,
         )  # fmt: skip
     count: Any = f.value1
     if top[2] == "items" and (count < 1 or count % 1):
@@ -1321,30 +1337,16 @@ def check_filters(name: str, filters: Sequence[PivotFilter], values: Sequence[An
         raise RefusedError("pivot.filter", f"Excel takes no such filter: {why}")
 
 
-_SCOPE = re.compile(rb"<autoSortScope>.*?</autoSortScope>", re.S)
-_DATA = 4294967294  # the values field in a reference (field="-2" unsigned)
-
-
-def _sorts(part: bytes, names: Sequence[str]) -> dict[str, tuple[int, dict[str, int]]]:
+def _sorts(table: xlio.PivotTable, names: Sequence[str]) -> dict[str, tuple[int, dict[str, int]]]:
     """Each field sorted by a data field's values: the data field, and the items it sorts at.
 
-    Read from each field's ``autoSortScope``, which xlio's reader leaves unparsed; the items are
-    the other axis's, by field name (capture ``pivot_options``).
+    The items are the other axis's, by field name (capture ``pivot_options``).
     """
-    block = re.search(rb"<pivotFields\b.*?</pivotFields>", part, re.S)
-    if block is None:
-        return {}
-    found = re.findall(rb"<pivotField\b[^>]*?(?:/>|>.*?</pivotField>)", block[0], re.S)
-    out = {}
-    for k, element in enumerate(found):
-        scope = _SCOPE.search(element)
-        if scope is None:
-            continue
-        refs = re.findall(rb'<reference field="(\d+)"[^>]*><x v="(\d+)"/>', scope[0])
-        by = next(int(x) for f, x in refs if int(f) == _DATA)
-        at = {names[int(f)]: int(x) for f, x in refs if int(f) != _DATA}
-        out[names[k]] = (by, at)
-    return out
+    return {
+        names[k]: (f.sort_by.data_field, {names[i]: n for i, n in f.sort_by.line})
+        for k, f in enumerate(table.fields)
+        if f.sort_by is not None
+    }
 
 
 def _texts(

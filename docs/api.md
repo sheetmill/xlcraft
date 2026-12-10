@@ -106,6 +106,8 @@ format as it is. `Sheet.cell_format` returns the cell's whole format as a read-o
 
 .. autoclass:: xlcraft.PivotFilter
 
+.. autoclass:: xlcraft.CalculatedItem
+
 .. autoclass:: xlcraft.PivotGroup
 
 .. autoclass:: xlcraft.SlicerView

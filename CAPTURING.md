@@ -803,6 +803,11 @@ What xlcraft writes differently from Excel, each with its evidence:
   whose button is not captured (`xlformat.pivot_label_width`): Calibri's. Excel fits it exactly when it is next fitted there. `autofit_columns` and `autofit_rows`
   raise `LookupError` for a font drawn in a face that is not measured, and change nothing.
 
+- **A number typed after one shown with an exponent.** Excel for Windows widens a column for some
+  numbers typed straight after an entry shown with an exponent that it leaves alone anywhere else:
+  `1234567.891` after `1.23457E+13`, to ten characters (`windows/layout.tsv`, column M; xlformat's
+  capture `typed_repeats`, its item 127). xlcraft widens by the number alone.
+
 - **A cell-color filter names its color twice.** Excel's own record for a cell-color filter
   holds the color as the fill's foreground with a white background (`windows/autofilter_match.tsv`,
   `o_cellcolor`); Excel reading such a record back reads the background, white, as No Fill

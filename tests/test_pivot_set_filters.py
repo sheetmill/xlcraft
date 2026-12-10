@@ -326,21 +326,24 @@ def test_set_beside_a_slicer_as_excel_sets_it(tmp_path, path):
     assert _plain(ours) == _plain(driven_records(path.read_bytes()))
 
 
-def test_a_column_left_without_data_is_refused():
-    """Excel keeps the column, empty (``top_columns``): not computed yet, in a build either."""
-    with xlcraft.open(_SLICED / "top_columns.xlsx", platform="windows", now=_day()) as book:
+def test_a_column_left_without_data_is_kept(tmp_path):
+    """Excel keeps the column, empty (``top_columns``): as the filter is set, and in a build."""
+    path = _SLICED / "top_columns.xlsx"
+    top = _F("value_top_items", 1, by="Sum of Amount")
+    with xlcraft.open(path, platform="windows", now=_day()) as book:
         pivot = book["Pivot"]
-        top = _F("value_top_items", 1, by="Sum of Amount")
-        pivot.set_pivot_filters("PT", "Region", [])
         before = pivot.values("A1:H12")
-        for edit in (
-            lambda: pivot.set_pivot_filters("PT", "Region", [top]),
-            lambda: pivot.add_pivot_table(
-                "Data!A1:E12", "K3", rows=[xlcraft.PivotField("Region", filters=[top])],
-                columns=["Product"], values=[("Amount", "sum")],
-            ),
-        ):  # fmt: skip
-            with pytest.raises(xlcraft.UnsupportedError, match="without data") as caught:
-                edit()
-            assert caught.value.code == "pivot.filter"
+        pivot.set_pivot_filters("PT", "Region", [])
+        assert pivot.values("A1:H12") != before
+        pivot.set_pivot_filters("PT", "Region", [top])
         assert pivot.values("A1:H12") == before
+        whole = pivot.add_pivot_table("Data!A1:E12", "K3", rows=["Region"], columns=["Product"],
+                                      values=[("Amount", "sum")])  # fmt: skip
+        columns = pivot.values("L4:Q4")
+        assert whole
+        one = pivot.add_pivot_table(
+            "Data!A1:E12", "K23", rows=[xlcraft.PivotField("Region", filters=[top])],
+            columns=["Product"], values=[("Amount", "sum")],
+        )  # fmt: skip
+        assert one
+        assert pivot.values("L24:Q24") == columns

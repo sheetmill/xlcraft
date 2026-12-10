@@ -20,6 +20,7 @@ import xlio
 import xlrecalc
 from xlrecalc import pivot
 
+from xlcraft._pivot_state import no_records
 from xlcraft._pivots import _PERIODS
 from xlcraft._refs import area
 
@@ -165,6 +166,8 @@ def details(
     cache = table.cache
     stored = [k for k, f in enumerate(cache.fields) if f.database_field]
     records = list(cache.records())
+    if not records:
+        raise no_records(table)
     position = {k: n for n, k in enumerate(stored)}
 
     groups: dict[int, dict[Any, int]] = {}

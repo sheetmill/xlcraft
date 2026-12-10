@@ -54,11 +54,11 @@ def test_refits_can_be_turned_off(tmp_path):
         assert "<cols>" not in z.read("xl/worksheets/sheet1.xml").decode()
 
 
-def test_typing_counts_every_character_as_a_digit(tmp_path):
-    """The rule of captures ``layout`` and ``layout_mac``, a sign counted too; not AutoFit's."""
+def test_a_typed_number_widens_its_column(tmp_path):
+    """By xlformat's ``typed_width``, a minus narrower than a digit (its captures ``typed_*``)."""
     import xlio
 
-    for text, width in (("123456789012", 12), ("1234567890", 11), ("-1234567890", 12)):
+    for text, width in (("123456789012", 12), ("1234567890", 11), ("-1234567890", 11.7109375)):
         with xlcraft.open(write(tmp_path / "in.xlsx", ""), platform="windows") as book:
             book["Data"].enter("A1", text)
             book.save(tmp_path / "out.xlsx")

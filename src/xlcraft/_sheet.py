@@ -23,7 +23,7 @@ import xlio.edit
 import xlrecalc
 from xlrecalc import structure
 
-from xlcraft import _filter, _pivots, dv, filters
+from xlcraft import _filter, _pivot_calculated, _pivots, dv, filters
 from xlcraft._convert import change, file_value
 from xlcraft._errors import Notice, RefusedError, UnsupportedError
 from xlcraft._frames import frame_cells
@@ -34,14 +34,16 @@ from xlcraft._layout import (
     _platform_name,
     column_span,
     font_spec,
+    merged_estimates,
     note_box,
     picture_box,
     row_span,
     stored_height,
 )
+from xlcraft._measure import FALLBACK, NO_METRICS, Estimates
 from xlcraft._page import HeaderFooter, Margins, header_footer_code
 from xlcraft._pictures import fitted, natural_size, print_mark, read_image
-from xlcraft._pivot_spec import PivotField, PivotFilter, PivotValue, several
+from xlcraft._pivot_spec import CalculatedItem, PivotField, PivotFilter, PivotValue, several
 from xlcraft._read import ResolvedFormat, resolved
 from xlcraft._refs import (
     MAX_COLUMN,
@@ -220,15 +222,20 @@ def text_fields(text: str) -> list[list[str]]:
     return rows
 
 
+def _measured(value: object) -> object:
+    """A cell's value as xlformat takes it."""
+    if isinstance(value, xlrecalc.ErrorValue):
+        return xlformat.ExcelError(value.text, value.error_type)
+    return value
+
+
 def _autofit_text(view: CellView, workbook: Workbook, code: str | None = None) -> str:
     """The text Excel's autofit measures for the cell (xlformat's ``autofit_text``)."""
     value: object = view.value
     if value is None:
         return ""
-    if isinstance(value, xlrecalc.ErrorValue):
-        value = xlformat.ExcelError(value.text, value.error_type)
     return xlformat.format_cell(
-        value,
+        _measured(value),
         code or view.format.number_format,
         date1904=workbook.date1904,
         platform=workbook.platform,
@@ -445,6 +452,7 @@ class Sheet:
         self._clock = 0
         self._row_fitted: dict[int, int] = {}  # row -> when Excel fitted it (0: before the edit)
         self._width_log: list[tuple[int, int, int, float]] = []  # when, columns, width
+        self._estimates: Estimates = {}  # the fonts columns were fitted in other faces than
         # the columns' widths before the first width change: (default, those set apart)
         self._opened: tuple[float, dict[int, float]] | None = None
         self._deleted = False
@@ -1885,6 +1893,28 @@ class Sheet:
         self._clock += 1
         self._width_log.append((self._clock, first, last, file_width))
 
+    def _note_estimates(self, estimates: Estimates) -> None:
+        """A column was fitted in other faces than its fonts' own."""
+        self._estimates = merged_estimates(self._estimates, estimates)
+
+    def _report_estimates(self) -> None:
+        """One notice a code for the columns fitted in other faces than their fonts' own."""
+        said = {
+            FALLBACK: "that Excel draws in another face where they are not installed; where they "
+            "are, Excel's widths differ",
+            NO_METRICS: "xlformat does not measure, estimated from another face or size",
+        }
+        for code, fonts in sorted(self._estimates.items()):
+            names = ", ".join(f"{n} (as {face})" for n, face in sorted(fonts.items()))
+            self._workbook._notice(Notice(
+                code, "approximated",
+                f"columns of {self._name!r} were fitted in fonts {said[code]}: {names}",
+                sheet=self._name, count=len(fonts),
+                context={"fonts": ", ".join(sorted(fonts)),
+                         "drawn": ", ".join(fonts[n] for n in sorted(fonts))},
+            ))  # fmt: skip
+        self._estimates = {}
+
     def _note_row_fits(self, rows: Iterable[int]) -> None:
         """Excel fits ``rows`` now, at the columns' widths of this moment."""
         self._clock += 1
@@ -1984,10 +2014,11 @@ class Sheet:
         r1, c1, r2, c2 = bounds
         views = self.cells(f"{address(r1, c1)}:{address(r2, c2)}")
         sheet = self._xlio()
-        fitted: list[tuple[int, float]] = []
+        fitted: list[tuple[int, float, Estimates]] = []
         for c in builtins_range(c1, c2 + 1):
             if layout.column_dialog_width(c) == 0:
                 continue
+            layout.estimates()
             cells = []
             for r, row in enumerate(views):
                 at = (r1 + r, c)
@@ -2011,9 +2042,10 @@ class Sheet:
             width = min(layout.file_width_from_points(points), layout.file_width(MAX_WIDTH))
             if width == layout.stored_width(c):
                 continue  # a fit that keeps the width changes nothing (capture wrap_held, Windows)
-            fitted.append((c, width))
-        for c, width in fitted:
+            fitted.append((c, width, layout.estimates()))
+        for c, width, estimates in fitted:
             self._note_widths(c, c, width, layout)
+            self._note_estimates(estimates)
             sheet.set_columns(c, c, xlio.edit.ColumnChange(width=width, best_fit=True))
         self._workbook._edited()
 
@@ -2137,8 +2169,11 @@ class Sheet:
             for column, rows in by_column.items():
                 if layout.sized_by_hand(column) or layout.column_dialog_width(column) == 0:
                     continue
-                points = max((self._typed_width(r, column, layout) for r in rows), default=0.0)
-                if points > layout.column_points(column):
+                layout.estimates()
+                wanted = [self._typed_width(r, column, layout) for r in rows]
+                points = max((w for w in wanted if w is not None), default=None)
+                if points is not None:
+                    self._note_estimates(layout.estimates())
                     width = layout.file_width_from_points(points)
                     self._note_widths(column, column, width, layout)
                     self._xlio().set_columns(
@@ -2154,26 +2189,17 @@ class Sheet:
         self.widen_cells.clear()
         self.fit_rows.clear()
 
-    def _typed_width(self, row: int, column: int, layout: Layout) -> float:
-        """The points a typed number needs (0: none, or Excel rounds it to fit instead)."""
+    def _typed_width(self, row: int, column: int, layout: Layout) -> float | None:
+        """The points a typed number widens its column to (xlformat's ``typed_width``)."""
         view = self.cells(address(row, column))[0][0]
-        value = view.value
-        if isinstance(value, bool) or not isinstance(value, int | float):
-            return 0.0
-        fmt = view._raw
-        if fmt.number_format is None and fmt.number_format_id == 0:  # General
-            text = view.text
-            if "." in text and "E" not in text.upper():
-                # General rounds the decimals to fit, keeping one (capture layout_accept:
-                # 1234567.891 widens to 9 characters on Windows, fits the Mac's default)
-                return layout.general_width(len(text.split(".")[0]) + 2)
-            return layout.general_width(len(text))
+        fmt, value = view._raw, _measured(view.value)
+        if value is None or isinstance(value, str):
+            return None
         code = fmt.number_format or xlformat.builtin_format(
-            fmt.number_format_id,
-            platform=self._workbook.platform,
+            fmt.number_format_id, platform=self._workbook.platform
         )
         text = _autofit_text(view, self._workbook, code)
-        return layout.fit_width([(text, fmt, None, False)]) or 0.0
+        return layout.typed_width(value, text, code, fmt, column)
 
     def hide_columns(self, columns: Line | tuple[Line, Line]) -> None:
         """Hide columns (``"C"``, ``"C:E"``, ``(3, 5)``); each keeps its width.
@@ -3591,6 +3617,7 @@ class Sheet:
         merge_labels: bool = False,
         style: str | None = None,
         calculated_fields: Mapping[str, str] | None = None,
+        calculated_items: Sequence[CalculatedItem] = (),
         allow_multiple_filters: bool = False,
         name: str | None = None,
     ) -> str:
@@ -3644,6 +3671,11 @@ class Sheet:
             style: The PivotTable style; ``None`` for the workbook's default.
             calculated_fields: Calculated fields, each a formula by its name
                 (``{"Price": "Amount/Units"}``), to name among ``values``.
+            calculated_items: Calculated items (:class:`CalculatedItem`) of the row and column
+                fields, whatever their fields in the solve order: where two meet, the later one's
+                formula gives the cell (:meth:`set_solve_order`). Each comes after its field's
+                items, or where its name sorts in a sorted field, as the dialog adds it to a table
+                just built (xlrecalc's capture ``pivot_citem_build``, both platforms).
             allow_multiple_filters: "Allow multiple filters per field" (the PivotTable Options
                 dialog). It changes only what Excel's menus do later (capture
                 ``pivot_two_filters``, Windows): off, a second filter set there on a field
@@ -3673,7 +3705,8 @@ class Sheet:
                 number format, a field it adds whose name the source holds);
                 ``pivot.layout``: outline form with Σ Values on the rows, or compact and tabular
                 fields mixed; ``pivot.function``: a value xlrecalc does not compute;
-                ``pivot.filter``: as :meth:`set_pivot_filters`. Nothing is changed.
+                ``pivot.filter``: as :meth:`set_pivot_filters`; ``pivot.calculated``: calculated
+                items beside what :meth:`set_calculated_item` refuses. Nothing is changed.
         """
         self._guard("sheet")
         specs = {
@@ -3693,6 +3726,12 @@ class Sheet:
                     "pivot.filter", f"a filter on {spec.name!r}, a grouped field, is not written "
                     "yet: nothing was changed", sheet=self._name,
                 )  # fmt: skip
+        outline = any((f.form or form) == "outline" for f in (*specs["rows"], *specs["columns"]))
+        if outline and values_axis == "rows" and len(wanted) > 1:
+            raise UnsupportedError(
+                "pivot.layout", "outline form with Σ Values on the rows is not written yet: "
+                "nothing was changed", sheet=self._name,
+            )  # fmt: skip
         source_sheet, ref = split_sheet(source)
         if source_sheet is None:
             raise ValueError(f"the source names its sheet: {source!r}")
@@ -3724,6 +3763,11 @@ class Sheet:
                     "pivot.number_format", f"Excel gives no number format to {spec.name!r}, a "
                     "field holding text", sheet=self._name,
                 )  # fmt: skip
+        for item in calculated_items:
+            if item.field not in {f.name for f in (*specs["rows"], *specs["columns"])}:
+                raise ValueError(f"a calculated item of {item.field!r}, no row or column field")
+        if calculated_fields:
+            _pivots.check_formulas(header, calculated_fields, platform=self._workbook.platform)
         filters = {f.name: f.filters for f in placed if f.filters}
         value_names = _pivots.value_names(wanted)
         refresh = _pivots.build(
@@ -3738,7 +3782,7 @@ class Sheet:
             grand_totals_for_rows=grand_totals_for_rows,
             grand_totals_for_columns=grand_totals_for_columns,
             place={"values_axis": values_axis, "values_position": values_position},
-            calculated_fields=calculated_fields, groups=groups,
+            calculated_fields=calculated_fields, calculated_items=calculated_items, groups=groups,
             filters=filters, value_names=value_names,
             date1904=self._workbook.date1904, author=self._workbook._author,
             now=self._workbook._now, platform=_platform_name(self._workbook.platform),
@@ -3774,7 +3818,7 @@ class Sheet:
                     "pivot.destination", f"Excel makes no such table here: {e}",
                     sheet=self._name, cells=(cell,),
                 ) from e  # fmt: skip
-            if "in outline form" in str(e) or "neither in compact" in str(e):
+            if "neither in compact" in str(e):
                 raise UnsupportedError(
                     "pivot.layout", f"{e} is not written yet: nothing was changed",
                     sheet=self._name,
@@ -3888,22 +3932,32 @@ class Sheet:
                 default=None,
             )  # fmt: skip
 
-        wanted = {c: widest(c) for c in builtins_range(fit.first, c2 + 1)}
+        layout.estimates()
+        wanted: dict[int, float | None] = {}
+        rests: dict[int, Estimates] = {}
+        for c in builtins_range(fit.first, c2 + 1):
+            wanted[c], rests[c] = widest(c), layout.estimates()
         if fit.header is not None:
             (row, c), every = fit.header
             found = points(row, c, bold=row in bold_rows, buttons=fit.buttons[row, c])
+            own = layout.estimates()
             for each in every:
+                rests[each] = merged_estimates(rests[each], own)
                 wanted[each] = max(
                     (p for p in (wanted[each], found) if p is not None), default=None
                 )
         if built and fit.first > c1:
-            wanted |= self._compact_widths(table, fit.first, views, points, wanted)
+            compact = self._compact_widths(table, fit.first, views, points, wanted)
+            own = layout.estimates()
+            wanted |= compact
+            rests |= {c: merged_estimates(rests.get(c, {}), own) for c in compact}
         sheet = self._xlio()
         for c, found in sorted(wanted.items()):
             if found is None or layout.column_dialog_width(c) == 0:
                 continue
             width = min(layout.file_width_from_points(found), layout.file_width(MAX_WIDTH))
             self._note_widths(c, c, width, layout)
+            self._note_estimates(rests.get(c, {}))
             sheet.set_columns(
                 c, c, xlio.edit.ColumnChange(width=width, best_fit=True, custom_width=True)
             )
@@ -3980,42 +4034,34 @@ class Sheet:
         with xlio.open(io.BytesIO(data)) as book:
             tables = list(book.sheet(self._name).pivot_tables)
             found = self._details(data, tables, list(book.timeline_caches), cell, row, column)
-            custom = dict(book.styles.number_formats)
         sheet = self._workbook.create_sheet(before=self._name)
         width = len(found.names)
         sheet.set_values("A1", [found.names, *found.rows] if found.rows else [found.names])
         last = max(len(found.rows), 1) + 1
-        for c, code in enumerate(found.formats, start=1):
-            if code and found.rows:
-                column_name = address(1, c).rstrip("0123456789")
-                number_format: str | int = custom.get(code, code)  # a built-in one by its id
-                sheet.format(f"{column_name}2:{column_name}{last}", number_format=number_format)
-            if code == _drill.DATE_FORMAT:
-                for at, of in itertools.groupby(
-                    enumerate(found.rows, start=2),
-                    key=lambda x, c=c: _has_time(x[1][c - 1]),  # type: ignore[misc]
-                ):
-                    if at:
-                        run = [r for r, _ in of]
-                        sheet.format(
-                            f"{address(run[0], c)}:{address(run[-1], c)}",
-                            number_format=_drill.DATE_TIME_FORMAT,
-                        )
-        # a date column's data format, as both platforms write it (capture pivot_drill, month,
-        # quarter, f_*): numFmtId 19 with the code of the built-in date (14), or a time's
+        # a date's own cell alone takes its format: a blank takes none, a text stays General; the
+        # column's data format, as both platforms write it (captures pivot_drill and
+        # pivot_drill_dates): the form, date or date with time, of three or more of its last five
+        # cells, or of all of them where fewer; numFmtId 19 with the code of the built-in date (14),
+        # or 27 with a date and time's (22)
         dxfs = {}
         for c, code in enumerate(found.formats, start=1):
             if code != _drill.DATE_FORMAT or not found.rows:
                 continue
-            # the form of three or more of its last five cells, or of all of them where fewer
-            # (f_months_*, f_times, f_date, t_off_axis: 29 columns), as Excel extends formats
-            last_five = found.rows[-5:]
-            timed = sum(_has_time(row[c - 1]) for row in last_five)
-            plain = len(last_five) - timed
-            most = max(timed, plain)
-            if timed and plain and (most < 3 or timed == plain):
+            forms = [
+                None if not isinstance(row[c - 1], dt.datetime)
+                else _drill.DATE_TIME_FORMAT if _has_time(row[c - 1]) else code
+                for row in found.rows
+            ]  # fmt: skip
+            for form, of in itertools.groupby(enumerate(forms, start=2), key=lambda x: x[1]):
+                run = [r for r, _ in of]
+                if form is not None:
+                    sheet.format(f"{address(run[0], c)}:{address(run[-1], c)}", number_format=form)
+            last_five = forms[-5:]
+            shown = next((f for f in (code, _drill.DATE_TIME_FORMAT)
+                          if last_five.count(f) >= min(3, len(last_five))), None)  # fmt: skip
+            if shown is None:
                 continue
-            number, shown = (19, code) if plain > timed else (27, _drill.DATE_TIME_FORMAT)
+            number = 19 if shown == code else 27
             text = xlformat.builtin_format(shown, platform=self._workbook.platform)
             assert text is not None
             dxf = xlio.DifferentialFormat(
@@ -4055,7 +4101,7 @@ class Sheet:
         def kept(source: Mapping[str, Sequence[Any]], named: Collection[str]) -> list[bool]:
             try:
                 return _pivots.kept_records(
-                    table, self._read_part(data, table.part), source, named, timelines=mine,
+                    table, source, named, timelines=mine,
                     date1904=self._workbook.date1904, platform=self._workbook.platform,
                 )  # fmt: skip
             except (ValueError, xlrecalc.UnsupportedError) as exc:
@@ -4069,10 +4115,9 @@ class Sheet:
     def _fit_details(self, width: int, last: int) -> None:
         """Fit a Show Details table's columns as Excel does (capture ``pivot_drill``).
 
-        Every column is fitted to its header, bold with its filter button, and to its values
-        (marked best fit) when a header calls for it (xlformat's ``show_details_widths``), when a
-        text among the values is wider than its column by itself, or a date with its padding (it
-        would show ``####``); otherwise only a column whose header needs more is widened to that.
+        Either every column, to its header, bold with its filter button, and to its values, marked
+        best fit, or only those whose header needs more than the sheet's default width: which, and
+        each width, by xlformat's ``show_details_widths``.
         """
         layout = self._layout()
         views = self.cells(f"A1:{address(last, width)}")
@@ -4080,49 +4125,30 @@ class Sheet:
         # the sheet's default width (a column past the table's: entering the values may have
         # widened a date's column already)
         default = layout.column_points(width + 1)
-        kept = layout.file_width(layout.column_dialog_width(width + 1))
-
-        def points(view: CellView) -> float | None:
-            return layout.fit_width([(_autofit_text(view, self._workbook), view._raw, None, False)])
-
-        def is_date(view: CellView) -> bool:
-            code = view._raw.number_format or xlformat.builtin_format(
-                view._raw.number_format_id, platform=self._workbook.platform
-            )
-            return xlformat.NumberFormat.parse(code or "General").is_date
-
-        def stored(found: float) -> float:
-            return min(layout.file_width_from_points(found), layout.file_width(MAX_WIDTH))
-
-        def overflows(view: CellView) -> bool:
-            if isinstance(view.value, str):
-                return stored(layout.text_points(view.value, view._raw)) > kept
-            # a General number shrinks to its column
-            found = points(view) if is_date(view) else None
-            return found is not None and stored(found) > kept
-
-        headers = [str(view.value or "") for view in views[0]]
-        asked = layout.details_widths(headers, default)
-        fits = asked.fits_table or any(overflows(v) for row in views[1:] for v in row)
-        for c, header in enumerate(headers, start=1):
-            if fits:
-                own = asked.widths[c - 1] if asked.fits_table else layout.header_width(header)
-                measured = [own, default + layout.device_unit()]  # never below (item 121)
-                # a General number shows shrunk to the default column, under that floor
-                measured += [
-                    points(row[c - 1]) for row in views[1:]
-                    if not _plain_number(row[c - 1].value) or is_date(row[c - 1])
-                ]  # fmt: skip
-            else:
-                measured = [asked.widths[c - 1]]
-            sizes = [f for f in measured if f is not None]
-            if not sizes:
+        values = []
+        for c in builtins_range(width):
+            column = [row[c] for row in views[1:]]
+            codes = [
+                v._raw.number_format
+                or xlformat.builtin_format(
+                    v._raw.number_format_id, platform=self._workbook.platform
+                )
+                for v in column
+            ]
+            values.append([(_measured(v.value), n) for v, n in zip(column, codes, strict=True)])
+        layout.estimates()
+        asked = layout.details_widths([str(v.value or "") for v in views[0]], values, default)
+        estimates = layout.estimates()
+        for c, points in enumerate(asked.widths, start=1):
+            if points is None:
                 continue
-            fitted = stored(max(sizes))
+            fitted = min(layout.file_width_from_points(points), layout.file_width(MAX_WIDTH))
             self._note_widths(c, c, fitted, layout)
+            self._note_estimates(estimates)
             sheet.set_columns(
-                c, c, xlio.edit.ColumnChange(width=fitted, best_fit=fits, custom_width=True)
-            )
+                c, c,
+                xlio.edit.ColumnChange(width=fitted, best_fit=asked.fits_table, custom_width=True),
+            )  # fmt: skip
 
     def refresh_pivot(self, name: str) -> str:
         """Refresh the pivot table ``name`` from its source, as PivotTable Analyze > Refresh.
@@ -4197,11 +4223,10 @@ class Sheet:
             RefusedError: ``pivot.filter``: what Excel refuses: a second label or date filter, or
                 a second value filter; a label filter on a field of dates; a date filter on a
                 field without dates. ``protection.sheet``: the sheet is protected.
-            UnsupportedError: ``pivot.filter``: a filter no capture settles (a value filter on a
-                column field, one on a grouped field), a Top 10 sum below 0 (Excel saves a file it
-                does not open), or a date filter beside the field's timeline, or a value filter that
-                leaves a column without data, which Excel keeps; what :meth:`refresh_pivot` refuses
-                of the table. Nothing is changed.
+            UnsupportedError: ``pivot.filter``: a filter no capture settles (one on a grouped
+                field), a Top 10 sum below 0 (Excel saves a file it does not open), or a date filter
+                beside the field's timeline; what :meth:`refresh_pivot` refuses of the table.
+                Nothing is changed.
         """
         self._guard("sheet")
         given = list(filters)
@@ -4233,6 +4258,133 @@ class Sheet:
         for sheet, _ in plans:
             sheet._guard("sheet")
         return self._workbook._edit_pivot_filters(plans)
+
+    def set_calculated_field(
+        self, table: str, name: str, formula: str, *, add_to_values: bool = True
+    ) -> str:
+        """Add a calculated field to a pivot table, or change its formula.
+
+        Route: PivotTable Analyze > Fields, Items, & Sets > Calculated Field, Add or Modify (xlio's
+        capture ``pivot_calc_edits``, Windows). The field belongs to the pivot cache: every pivot
+        table on it gains it, or is computed anew with the new formula. All are computed over the
+        records the cache holds, as of the last refresh, not the source's cells changed since.
+
+        Args:
+            table: The pivot table's name.
+            name: The field's name; one a calculated field has (case aside) changes that one, in
+                its place.
+            formula: Its formula over the fields' sums, with or without a leading ``=``
+                (``"=Amount/Units"``).
+            add_to_values: Put a new field among this table's values too, last (``Sum of Price``),
+                as the dialog does; with two values or more Σ Values goes last on the columns,
+                unless it is on an axis. A change never adds it again.
+
+        Returns:
+            The table's range now.
+
+        Raises:
+            KeyError: The sheet has no pivot table of that name (case aside).
+            ValueError: No name or no formula, or a name another field has.
+            RefusedError: ``pivot.calculated``: a formula that names no field, or the field itself
+                (capture ``pivot_solve_order``: Excel refuses it); ``protection.sheet``: the sheet
+                of a pivot table on the cache is protected.
+            UnsupportedError: What :meth:`refresh_pivot` refuses of a table on the cache; a
+                formula xlrecalc does not compute (``pivot.calculated``). Nothing is changed.
+        """
+        return _pivot_calculated.set_field(
+            self._workbook, self._name, table, name, formula, add_to_values
+        )
+
+    def delete_calculated_field(self, table: str, name: str) -> str:
+        """Delete a calculated field of a pivot table, as the dialog's Delete does.
+
+        It leaves every pivot table on the cache, with the values that summarize it (xlio's capture
+        ``pivot_calc_edits``, Windows).
+
+        Returns:
+            The table's range now.
+
+        Raises:
+            KeyError: The sheet has no pivot table of that name.
+            ValueError: The table has no calculated field of that name.
+            RefusedError: As :meth:`set_calculated_field`.
+            UnsupportedError: ``pivot.calculated``: another calculated field's formula names it
+                (Excel rewrites that formula to ``#NAME?``, not written yet), and what no capture
+                settles: a table it leaves without values, or one filtered or sorted by values; as
+                :meth:`set_calculated_field`.
+        """
+        return _pivot_calculated.delete_field(self._workbook, self._name, table, name)
+
+    def set_calculated_item(self, table: str, field: str, name: str, formula: str) -> str:
+        """Add a calculated item to a pivot table's field, or change its formula.
+
+        Route: PivotTable Analyze > Fields, Items, & Sets > Calculated Item, Add or Modify (xlio's
+        capture ``pivot_calc_edits``, Windows). The item belongs to the pivot cache: every pivot
+        table on it gains it, after the field's items (where its name sorts, in a sorted field),
+        last in the solve order; a slicer on the field that leaves items out leaves it out too.
+        The tables are computed over the records the cache holds, as :meth:`set_calculated_field`'s.
+
+        Args:
+            table: The pivot table's name.
+            field: The row or column field it is an item of, by its source column's name.
+            name: The item's name; one a calculated item of the field has (case aside) changes
+                that one, in its place.
+            formula: Its formula (:class:`CalculatedItem`).
+
+        Returns:
+            The table's range now.
+
+        Raises:
+            KeyError: The sheet has no pivot table of that name (case aside).
+            ValueError: The table has no such field, no name or no formula, or a name another item
+                of the field has.
+            RefusedError: As :meth:`set_calculated_field`.
+            UnsupportedError: ``pivot.calculated``: a table on the cache with what Excel refuses
+                beside calculated items (a value by average, standard deviation or variance, two
+                values of one field, subtotals by function, the field a report filter), with the
+                field on no axis or grouped; a formula naming no item, or one Excel does not open.
+                Nothing is changed.
+        """
+        return _pivot_calculated.set_item(self._workbook, self._name, table, field, name, formula)
+
+    def delete_calculated_item(self, table: str, field: str, name: str) -> str:
+        """Delete a calculated item of a pivot table's field, as the dialog's Delete does.
+
+        It leaves every pivot table on the cache (xlio's capture ``pivot_calc_edits``, Windows).
+
+        Returns:
+            The table's range now.
+
+        Raises:
+            KeyError: The sheet has no pivot table of that name.
+            ValueError: The table has no such field, or the field no calculated item of that name.
+            RefusedError: As :meth:`set_calculated_field`.
+            UnsupportedError: ``pivot.calculated``: another calculated item's formula names it; as
+                :meth:`set_calculated_item`.
+        """
+        return _pivot_calculated.delete_item(self._workbook, self._name, table, field, name)
+
+    def set_solve_order(self, table: str, items: Sequence[tuple[str, str]]) -> str:
+        """Set the order in which a pivot table's calculated items are computed.
+
+        Route: PivotTable Analyze > Fields, Items, & Sets > Solve Order. Where the items of two
+        fields meet in a cell, the later one's formula gives its value (xlrecalc's captures
+        ``pivot_citem`` and ``pivot_citem_build``, both platforms). The order is the pivot cache's,
+        and so every table's on it.
+
+        Args:
+            table: The pivot table's name.
+            items: Every calculated item, as ``(field, name)``, in the new order.
+
+        Returns:
+            The table's range now.
+
+        Raises:
+            KeyError: The sheet has no pivot table of that name.
+            ValueError: A calculated item missing, named twice or unknown.
+            RefusedError, UnsupportedError: As :meth:`set_calculated_item`.
+        """
+        return _pivot_calculated.set_order(self._workbook, self._name, table, items)
 
     def set_tab_color(self, color: Color | None) -> None:
         """Set the tab's color (``"#RRGGBB"`` or a :class:`ThemeColor`); ``None`` removes it.

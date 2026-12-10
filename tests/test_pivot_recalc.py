@@ -1,6 +1,7 @@
 """Pivot tables with calculated fields, items grouped by hand, items with no data shown and field
 filters, refreshed through xlcraft against Excel's refreshes (xlrecalc's captures ``pivot_calc``,
-``pivot_discrete``, ``pivot_show_all``, ``pivot_filter`` and ``pivot_whole_day``, both platforms).
+``pivot_discrete``, ``pivot_show_all``, ``pivot_filter``, ``pivot_whole_day``,
+``pivot_filter_axes`` and ``pivot_citem_dates``, both platforms).
 
 Each case's workbook (``tests/captures/xlrecalc/files/<suite>/``: a table Excel built with
 calculated fields written into it, or a copy Excel grouped by hand, changed in file form with the
@@ -35,6 +36,15 @@ REFUSED = {
     "h_rename": "pivot.source",
     # filters no capture settles (xlrecalc's test_pivot_filter.py, REFUSED)
     "neg2_toppct50": "pivot.filter",
+    # a filter after Σ Values, which takes one value field's columns
+    **dict.fromkeys(("c_values_first", "c_values_first_qty"), "pivot.filter"),
+    # filters on a report filter: Excel makes none, and those a file holds filter nothing
+    **dict.fromkeys(("p_label", "p_top", "p_gt", "p_date", "p_today"), "pivot.filter"),
+    # a label filter on dates, of which Excel makes none, beside calculated items
+    **dict.fromkeys(
+        (f"d_label{x}" for x in ("", "_12", "_2026", "_colon", "_less", "_not", "_slash")),
+        "pivot.calculated",
+    ),
 }
 # the Mac's order of symbols in a label comparison is not known
 MAC_REFUSED = {"sym_gt_hash", "sym_lt_under", "sym_gt_plus", "sym_lt_dash"}

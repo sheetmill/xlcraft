@@ -7,6 +7,7 @@ A column or row fitted beside an edit never stops it. Where the fit is what was 
 from __future__ import annotations
 
 import re
+import warnings
 import zipfile
 from collections.abc import Callable
 from pathlib import Path
@@ -255,3 +256,71 @@ def test_an_estimate_is_near_the_measure():
         across = measure._across(cell.column_width, normal, at, scale)
         small = xlformat.RowCell(cell.text, at, wrap=True, column_width=across)
         assert measure.height([small], at) * scale == pytest.approx(real, rel=0.1)
+
+
+def _notices(path: Path, platform: str, edit: Edit) -> list[xlcraft.Notice]:
+    with xlcraft.open(path, platform=platform) as book:
+        edit(book)
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", xlcraft.EditNoticeWarning)
+            return list(book.save(path.with_name("out.xlsx"), recalculate="off").notices)
+
+
+_WIDER: dict[str, Edit] = {
+    "typed": EDITS["enter_number"],
+    "autofit": FITS["autofit_columns"],
+}
+
+
+@pytest.mark.parametrize("platform", ["windows", "mac"])
+@pytest.mark.parametrize("edit", list(_WIDER))
+def test_a_width_fitted_in_another_face_is_reported(tmp_path, edit, platform):
+    """One notice, whatever the columns, naming the font and the face drawn in its place."""
+    (found,) = _notices(named(tmp_path / "in.xlsx", "substituted"), platform, _WIDER[edit])
+    face = {"windows": "Arial", "mac": "Times New Roman"}[platform]
+    assert (found.code, found.outcome, found.sheet) == ("font.fallback", "approximated", "Data")
+    assert found.context == {"fonts": "Open Sans", "drawn": face}
+    assert "Open Sans" in found.message
+
+
+def test_a_width_estimated_is_reported(tmp_path):
+    path = named(tmp_path / "in.xlsx", "geneva")
+    (found,) = _notices(path, "mac", EDITS["enter_number"])
+    assert (found.code, found.outcome) == ("font.no_metrics", "approximated")
+    assert found.context == {"fonts": "Geneva", "drawn": "Arial"}
+
+
+@pytest.mark.parametrize("edit", ["refresh", "show_details", "add_tabular"])
+def test_a_pivot_table_s_widths_are_reported(tmp_path, edit):
+    source, change = PIVOTS[edit]
+    path = _renamed(CAPTURES / _PIVOT_FILES[source], tmp_path / "in.xlsx", "substituted")
+    found = _notices(path, "windows", change)
+    assert [n.code for n in found] == ["font.fallback"]
+
+
+@pytest.mark.parametrize("edit", ["column_width", "enter_lines", "row_height", "insert_rows"])
+def test_no_width_fitted_no_notice(tmp_path, edit):
+    path = named(tmp_path / "in.xlsx", "substituted")
+    assert _notices(path, "windows", EDITS[edit]) == []
+    plain = write(tmp_path / "plain.xlsx", ROWS)
+    assert _notices(plain, "windows", FITS["autofit_columns"]) == []
+
+
+def test_a_font_beside_a_measured_one(tmp_path):
+    """The sheet's own font is measured; a cell's is not: the columns it is in alone name it."""
+    path = write(tmp_path / "in.xlsx", ROWS)
+    fonts = [("A2", "Open Sans"), ("B3", "Lato")]
+
+    def edit(columns: str | None) -> Edit:
+        def made(book: xlcraft.Workbook) -> None:
+            for at, name in fonts:
+                book["Data"].format(at, font=xlcraft.Font(name=name))
+            book["Data"].autofit_columns(columns)
+
+        return made
+
+    assert _notices(path, "windows", edit("C:C")) == []
+    (one,) = _notices(path, "windows", edit("A:A"))
+    (both,) = _notices(path, "windows", edit(None))
+    assert one.context["fonts"] == "Open Sans"
+    assert both.context["fonts"] == "Lato, Open Sans"

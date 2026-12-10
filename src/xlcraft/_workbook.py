@@ -1729,6 +1729,11 @@ class Workbook:
                 computed here keeps its value and is marked for Excel to recompute when it
                 opens the file, with a ``values.left_to_excel`` notice.
 
+        Columns fitted in another face than their font's own are reported, one notice a sheet and
+        code: ``font.fallback`` for a font measured in the face Excel draws where it is not
+        installed (where it is, Excel's widths differ), ``font.no_metrics`` for one xlformat does
+        not measure, estimated.
+
         Raises:
             ValueError: No ``path`` for a workbook made by :func:`xlcraft.new` or opened from a
                 file object, or ``recalculate`` is not one of the three.
@@ -1741,6 +1746,7 @@ class Workbook:
         report: xlrecalc.Report | None = None
         for sheet in self._sheets.values():
             sheet._refit()
+            sheet._report_estimates()
         if recalculate != "off":
             engine, edited = self._engine(recalculate)
             updates = engine.cached_updates()

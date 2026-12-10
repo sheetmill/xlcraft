@@ -20,7 +20,14 @@ from xlformat import BuiltinFormat
 from xlcraft import cf, dv, filters
 from xlcraft._errors import EditError, EditNoticeWarning, Notice, RefusedError, UnsupportedError
 from xlcraft._page import HeaderFooter, Margins
-from xlcraft._pivot_spec import PivotField, PivotFilter, PivotGroup, PivotSort, PivotValue
+from xlcraft._pivot_spec import (
+    CalculatedItem,
+    PivotField,
+    PivotFilter,
+    PivotGroup,
+    PivotSort,
+    PivotValue,
+)
 from xlcraft._read import (
     IndexedColor,
     ResolvedAlignment,
@@ -43,6 +50,7 @@ __all__ = [
     "Alignment",
     "Border",
     "BuiltinFormat",
+    "CalculatedItem",
     "CellView",
     "EditError",
     "EditNoticeWarning",

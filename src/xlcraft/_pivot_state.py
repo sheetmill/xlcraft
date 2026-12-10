@@ -18,12 +18,13 @@ from typing import TYPE_CHECKING, Any
 import xlio
 
 from xlcraft import _pivots
+from xlcraft._errors import UnsupportedError
 
 if TYPE_CHECKING:
     from xlcraft._sheet import Sheet
     from xlcraft._workbook import Workbook
 
-__all__ = ["PivotState", "connects"]
+__all__ = ["PivotState", "connects", "no_records"]
 
 Table = tuple[str, xlio.PivotTable]
 """A pivot table with its sheet's name."""
@@ -43,6 +44,13 @@ def connects(
 ) -> bool:
     """Whether a slicer's or timeline's cache filters ``table`` on ``sheet``."""
     return any(key(*at) == key(sheet, table.name) for at in cache.tables)
+
+
+def no_records(table: xlio.PivotTable) -> UnsupportedError:
+    return UnsupportedError(
+        "pivot.source", f"pivot table {table.name!r} was saved without its source data: refresh it "
+        "first; nothing was changed",
+    )  # fmt: skip
 
 
 class PivotState:
@@ -71,13 +79,18 @@ class PivotState:
         raise KeyError(f"the sheet {sheet!r} has no pivot table {name!r}")
 
     def records(self, table: xlio.PivotTable) -> list[tuple[Any, ...]]:
-        """The records ``table``'s cache holds."""
+        """The records ``table``'s cache holds.
+
+        Raises:
+            UnsupportedError: ``pivot.source``: none, of a cache saved without them ("Save source
+                data with file" off), of which Excel edits nothing before a refresh.
+        """
         with xlio.open(io.BytesIO(self.data)) as book:  # read from the open file
             for sheet in book:
                 for t in sheet.pivot_tables:
-                    if t.cache.part == table.cache.part:
-                        return list(t.cache.records())
-        return []
+                    if t.cache.part == table.cache.part and (held := list(t.cache.records())):
+                        return held
+        raise no_records(table)
 
     def beside(
         self, edited: Sequence[Table], slicers: Sequence[xlio.SlicerCache] | None = None
@@ -123,7 +136,7 @@ class PivotState:
             made = _pivots.plan(
                 name, table, values, codes, date1904=workbook.date1904,
                 author=workbook._author, now=now, custom_formats=self._custom,
-                platform=workbook.platform, part=part,
+                platform=workbook.platform,
                 slicers=[c for c in slicers if connects(c, name, table)],
                 timelines=[c for c in timelines if connects(c, name, table)],
                 records=records,

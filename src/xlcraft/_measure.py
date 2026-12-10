@@ -7,7 +7,9 @@ and scaled from a size that is measured. A column or row fitted beside an edit n
 edit so; where the fit is what the caller asked for (``strict``), a font Excel draws in a face
 xlformat does not know raises, before anything is written.
 
-The estimates are a known deviation (``CAPTURING.md``, "Known deviations").
+The estimates are a known deviation (``CAPTURING.md``, "Known deviations"). :meth:`Measure.taken`
+gives the fonts whose widths were not their own, which a save reports (``font.fallback``,
+``font.no_metrics``).
 """
 
 from __future__ import annotations
@@ -21,7 +23,11 @@ from typing import Any
 
 import xlformat
 
-__all__ = ["LARGEST", "Measure"]
+__all__ = ["FALLBACK", "LARGEST", "NO_METRICS", "Estimates", "Measure"]
+
+FALLBACK, NO_METRICS = "font.fallback", "font.no_metrics"
+Estimates = dict[str, dict[str, str]]
+"""By notice code, each font a width was not measured in, and the face that stood in."""
 
 _STAND_IN = "Arial"
 _SIZE = 11.0  # points: a size at which every face has every measure
@@ -65,6 +71,24 @@ class Measure:
         name = str(getattr(platform, "name", platform or "windows")).lower()
         self.unit = 1.0 if name == "mac" else 0.75
         """A device unit in points: a pixel on Windows, a point on the Mac."""
+        self._taken: Estimates = {}
+
+    def taken(self) -> Estimates:
+        """The stand-ins the widths measured since the last call took, and forget them."""
+        found, self._taken = self._taken, {}
+        return found
+
+    def _note(self, code: str, name: str, face: str) -> None:
+        self._taken.setdefault(code, {})[name] = face
+
+    def width_font(self, font: xlformat.Font | None) -> xlformat.Font | None:
+        """:meth:`font`, for a width: noted where it is not ``font``'s own face."""
+        found = self.font(font)
+        if font is not None and found is not None and found.name.casefold() != font.name.casefold():
+            known = _face(font, self.platform) is not None
+            name = font.name + (" italic" if font.italic and not known else "")
+            self._note(FALLBACK if known else NO_METRICS, name, found.name)
+        return found
 
     def font(self, font: xlformat.Font | None) -> xlformat.Font | None:
         """The font to measure ``font`` in."""
@@ -81,7 +105,7 @@ class Measure:
         self, text: str, font: xlformat.Font | None, normal: xlformat.Font, **options: Any
     ) -> float | None:
         """AutoFit's width of a text's widest line, in points; ``None`` for an empty one."""
-        font = self.font(font)
+        font = self.width_font(font)
         return max(
             (
                 xlformat.autofit_width(
@@ -96,7 +120,7 @@ class Measure:
         self, text: str, width: float, font: xlformat.Font | None, normal: xlformat.Font
     ) -> float | None:
         """AutoFit's width of a wrapped text's widest line, laid out at ``width`` dialog units."""
-        font = self.font(font)
+        font = self.width_font(font)
         text = "\n".join(re.split(r"\r\n|\r|\n", text.replace("\t", " ")))
 
         def lay(width: float, font: xlformat.Font | None, normal: xlformat.Font) -> float | None:
@@ -110,12 +134,14 @@ class Measure:
             return lay(width, font, normal)
         except LookupError:
             at, scale = self._scaled(font)
+            own = font or normal
+            self._note(NO_METRICS, f"{own.name} {own.size:g} pt", f"{at.name} {at.size:g} pt")
             found = lay(self._across(width, normal, at, scale), at, at)
             return None if found is None else found * scale
 
     def text(self, text: str, font: xlformat.Font | None) -> float:
         """A text's own width in points, its widest line, without the cell's padding."""
-        font = self.font(font)
+        font = self.width_font(font)
         return max(
             (xlformat.text_width(line, font, platform=self.platform) for line in _lines(text)),
             default=0.0,
@@ -126,7 +152,7 @@ class Measure:
         subtotal: bool,
     ) -> float:  # fmt: skip
         """AutoFit's width of a pivot table's label ``level`` levels down, its room included."""
-        font = self.font(font)
+        font = self.width_font(font)
 
         def wide(line: str, font: xlformat.Font | None, normal: xlformat.Font) -> float:
             return xlformat.pivot_label_width(
@@ -142,19 +168,44 @@ class Measure:
             known = xlformat.Font("Calibri", min(max(float(round(normal.size)), 8.0), LARGEST))
             bare = xlformat.autofit_width("x", known, normal_font=known, platform=self.platform)
             room = (wide("x", known, known) - bare) * normal.size / known.size
+            self._note(NO_METRICS, f"{normal.name} {normal.size:g} pt", "Calibri")
             return (self.autofit(text, font, normal) or 0.0) + room
 
+    def typed(
+        self, value: object, text: str, code: str, font: xlformat.Font | None,
+        normal: xlformat.Font, column: float,
+    ) -> float | None:  # fmt: skip
+        """The width a number typed in a column ``column`` points wide gives it, or ``None``.
+
+        Where xlformat has no rule for the format (``General`` within a longer one, under 10,000),
+        what AutoFit gives ``text``, the most the column could take.
+        """
+        font = self.width_font(font)
+        try:
+            return xlformat.typed_width(
+                value, code, font, column_points=column, normal_font=normal,
+                platform=self.platform,
+            )  # fmt: skip
+        except (LookupError, ValueError):
+            found = self.autofit(text, font, normal)
+            fits = found is None or found - 2 * self.unit < column
+            return None if fits else found
+
     def details(
-        self, headers: Sequence[str], normal: xlformat.Font, default: float
-    ) -> xlformat.ShowDetailsWidths:
-        """What Show Details makes of its table's columns for their headers, in points."""
-        longest = [
-            max(_lines(header), key=lambda line: self.text(line, normal), default="")
-            for header in headers
-        ]
+        self, headers: Sequence[str], values: Sequence[Sequence[tuple[object, str]]],
+        normal: xlformat.Font, default: float,
+    ) -> xlformat.ShowDetailsWidths:  # fmt: skip
+        """What Show Details makes of its table's columns for headers and values, in points."""
+
+        def longest(text: str) -> str:
+            return max(_lines(text), key=lambda line: self.text(line, normal), default="")
+
         return xlformat.show_details_widths(
-            longest, normal, default_width=default, platform=self.platform
-        )
+            [longest(header) for header in headers], normal, default_points=default,
+            values=[[(longest(v) if isinstance(v, str) else v, code) for v, code in column]
+                    for column in values],
+            platform=self.platform,
+        )  # fmt: skip
 
     def row(
         self, normal: xlformat.Font, cell_fonts: Iterable[xlformat.Font] = (), **marks: Any
