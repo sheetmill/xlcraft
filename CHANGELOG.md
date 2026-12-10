@@ -75,6 +75,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   makes it (capture `pivot_drill`, both platforms): label and date filters and timelines leave records
   out, value and Top 10 filters do not. Records come in Excel's order among equals and by the innermost
   row field first; a date with a time shows it; an error value in a record no longer stops it.
+- `Sheet.set_pivot_filters(table, field, filters)`, `PivotField(filters=)` and `PivotFilter`: label,
+  value, Top 10 and date filters set on a pivot table or given as it is built, as Excel's object model
+  sets them (captures `pivot_set_filters` and `pivot_two_filters`, Windows).
+  `add_pivot_table(allow_multiple_filters=)`: "Allow multiple filters per field".
 - A refresh writes a calculated item's formula in the form Excel saves (`East+West` as
   `Region[East]+Region[West]`), shows every item of a report filter whose slicer's only choice has
   left the source, and sorts by custom lists only where the table's option says so.

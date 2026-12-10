@@ -9,10 +9,10 @@ from __future__ import annotations
 
 import datetime as dt
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass, field
+from dataclasses import KW_ONLY, dataclass, field
 from typing import Any, Literal
 
-__all__ = ["PivotField", "PivotGroup", "PivotSort", "PivotValue"]
+__all__ = ["PivotField", "PivotFilter", "PivotGroup", "PivotSort", "PivotValue"]
 
 Item = str | float | int | bool | dt.datetime | None
 """An item of a field: a value its source column holds."""
@@ -36,6 +36,43 @@ class PivotSort:
 
     by: str
     descending: bool = False
+
+
+@dataclass(frozen=True, slots=True)
+class PivotFilter:
+    """A filter on a row or column field (its menu's Label, Value and Date Filters).
+
+    A field takes a label or a date filter and, beside it, a value filter: both apply, the label
+    or date filter first. Excel refuses a second one of either (the object model; its menus drop
+    the first, which xlcraft never does), a label filter on a field of dates and a date filter on
+    a field without any.
+
+    Args:
+        kind: What it compares, in xlrecalc's words. Labels: ``"label_equals"``,
+            ``"label_begins_with"``, ``"label_contains"``, ``"label_greater_than"``,
+            ``"label_between"``, ... Values: ``"value_greater_than"``, ``"value_between"``, ...,
+            and Top 10: ``"value_top_items"``, ``"value_top_percent"``, ``"value_top_sum"`` and
+            ``"value_bottom_..."``. Dates: ``"date_equals"``, ``"date_before"``,
+            ``"date_between"``, ..., or relative to the day it is applied, ``"date_today"``,
+            ``"date_this_week"``, ``"date_last_month"``, ``"date_year_to_date"``, ..., or in any
+            year ``"date_quarter_1"``, ``"date_january"``, ...
+        value1: What it compares with: a text (``*``, ``?`` and ``~`` as wildcards) or a number
+            for labels, a number for values (a Top 10's count, percentage or sum), a date for
+            dates; none for the relative ones.
+        value2: The second, for the ``between`` kinds.
+        by: For a value or Top 10 filter, the value field whose totals it compares, by the name
+            the table shows (``"Sum of Amount"``).
+        whole_day: The dialog's "Whole Days": dates compared without their times. Off, as the
+            dialog opens, ``"date_equals"`` keeps a day's midnight alone. Off is not
+            computed yet over dates with times, and refused there (``pivot.filter``).
+    """
+
+    kind: str
+    value1: str | float | dt.date | None = None
+    value2: str | float | dt.date | None = None
+    _: KW_ONLY
+    by: str | None = None
+    whole_day: bool = False
 
 
 @dataclass(frozen=True, slots=True)
@@ -124,6 +161,8 @@ class PivotField:
         number_format: Its items' number format, a code or a built-in id: a field of numbers
             or dates only (Excel refuses one on a field holding text: ``pivot.number_format``).
         page_items: A report filter's item shown, or several; ``None`` shows all.
+        filters: Its label, value and date filters (:class:`PivotFilter`), on a row or column
+            field.
     """
 
     name: str
@@ -139,3 +178,4 @@ class PivotField:
     show_items_with_no_data: bool = False
     number_format: str | int | None = None
     page_items: Item | Sequence[Item] | None = field(default=None)
+    filters: Sequence[PivotFilter] = ()

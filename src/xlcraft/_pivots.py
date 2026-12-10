@@ -21,8 +21,8 @@ import xlio.edit
 import xlrecalc
 from xlrecalc import pivot
 
-from xlcraft._errors import UnsupportedError
-from xlcraft._pivot_spec import PivotField, PivotGroup, PivotSort, PivotValue, several
+from xlcraft._errors import RefusedError, UnsupportedError
+from xlcraft._pivot_spec import PivotField, PivotFilter, PivotGroup, PivotSort, PivotValue, several
 from xlcraft._refs import address, area
 
 __all__ = ["Refresh", "check", "plan"]
@@ -40,6 +40,7 @@ class Refresh:
     formats: bool = False  # formats or conditional formats of the table's own
     # what else of the table xlio may refuse by its details, and the code that says so
     beyond: str | None = None
+    filters: tuple[xlio.PivotFilter, ...] = ()  # the table's, for an edit of them
 
 
 def _refuse(code: str, sheet: str, table: str, what: str) -> UnsupportedError:
@@ -371,6 +372,8 @@ def build(
     place: Mapping[str, Any] | None = None,
     calculated_fields: Mapping[str, str] | None = None,
     groups: Mapping[str, Group] | None = None,
+    filters: Mapping[str, Sequence[PivotFilter]] | None = None,
+    value_names: Sequence[str] = (),
     date1904: bool,
     author: str,
     now: dt.datetime | None,
@@ -427,7 +430,17 @@ def build(
             shared.update(result.shared_items)
         out_of = {n: {pivot.identity(_engine(v)) for v in vs} for n, vs in (hidden or {}).items()}
         shown = {n: {pivot.identity(_engine(v)) for v in vs} for n, vs in (chosen or {}).items()}
-        if out_of or shown:
+        rules: dict[str, tuple[pivot.Filter, ...]] = {}
+        for n, rule in (filters or {}).items():
+            if n not in source:  # a field grouping adds
+                raise UnsupportedError(
+                    "pivot.filter", f"a filter on {n!r}, which grouping adds: nothing was changed"
+                )
+            check_filters(n, rule, source[n])
+            rules[n] = tuple(_rule(f, names.index(n), value_names, source[n]) for f in rule)
+        if out_of or shown or rules:
+            for n, rule_of in rules.items():
+                settings[n] = dataclasses.replace(settings[n], filters=rule_of)
             for n in {**out_of, **shown}:
                 keep = shown.get(n)
                 items[n] = [
@@ -511,6 +524,11 @@ def value_spec(v: PivotValue) -> pivot.DataField:
     shown: Any = v.show_as
     item: Any = v.base_item
     return pivot.DataField(v.field, function, shown, v.base_field, item)
+
+
+def value_names(wanted: Sequence[PivotValue]) -> list[str]:
+    """The value fields' names as a build gives them."""
+    return [v.name or f"{_WORDS.get(v.function, v.function)} of {v.field}" for v in wanted]
 
 
 def _value_index(by: str, wanted: Sequence[PivotValue]) -> int:
@@ -615,8 +633,12 @@ def plan(
     part: bytes = b"",
     slicers: Sequence[xlio.SlicerCache] = (),
     timelines: Sequence[xlio.TimelineCache] = (),
+    records: Sequence[tuple[Any, ...]] | None = None,
 ) -> Refresh:
     """The refresh of ``table`` over its source's values now (header row first).
+
+    With ``records``, its cache's, over those instead, as an edit of the table recomputes it
+    (capture ``pivot_set_filters``, ``stale``); the source's values are not read then.
 
     ``codes`` gives each source cell its number format's code and id, by (row, column) offset
     from the source's top-left; ``custom_formats`` the workbook's number format codes by id;
@@ -630,6 +652,8 @@ def plan(
     names = [f.name for f in table.cache.fields]
     stored = [f.name for f in table.cache.fields if f.database_field]  # a grouping's are not
     header = list(source_values[0]) if source_values else []
+    if records is not None:
+        header = stored
     try:
         now_names = list(xlio.cache_field_names([str(h) for h in header]))
     except ValueError as exc:  # a column without a header: Excel makes no table of it
@@ -647,6 +671,9 @@ def plan(
         stored = now_names
     source: dict[str, list[Any]] = {n: [] for n in stored}
     ids: dict[str, set[int]] = {n: set() for n in stored}
+    if records is not None:
+        source_values = ()
+        source = {n: [_engine(r[k]) for r in records] for k, n in enumerate(stored)}
     for r, row in enumerate(source_values[1:], start=1):
         for c, n in enumerate(stored):
             code, fmt_id = codes.get((r, c), ("General", 0))
@@ -668,6 +695,11 @@ def plan(
         for p in table.page_fields
     ))  # fmt: skip
     sorts = _sorts(part, names)
+    timed = {t.source_name for t in timelines}
+    if any(f.id is None and f.filter_type not in _VALUE_TYPES and names[f.field] in timed
+           for f in table.filters):  # fmt: skip
+        raise _refuse("pivot.filter", sheet, table.name, "a date filter beside the timeline of "
+                      "its field")  # fmt: skip
     try:
         filters = _applied(table, names, axis, timelines, source, date1904)
     except ValueError as exc:
@@ -737,7 +769,7 @@ def plan(
         page_items={names[p.field]: p.item for p in table.page_fields},
     )
     unverified = tuple(f"line {r + 1}, column {c + 1}" for r, c, _ in sorted(result.unverified))
-    return Refresh(sheet, table.name, refresh, unverified, beyond=beyond)
+    return Refresh(sheet, table.name, refresh, unverified, beyond=beyond, filters=table.filters)
 
 
 def _bases(table: xlio.PivotTable, axis: Collection[int], counted: Collection[str]) -> list[int]:
@@ -1087,6 +1119,11 @@ def _data_field(names: Sequence[str], d: xlio.DataField) -> pivot.DataField:
 
 # the date filters that count from the day of the refresh (a quarter's or a month's do not)
 _RELATIVE = re.compile(r"date_(?:tomorrow|today|yesterday|next_|this_|last_|year_to_date)")
+# those by given dates
+_DATED = {
+    "date_equals", "date_does_not_equal", "date_before", "date_before_or_equal_to", "date_after",
+    "date_after_or_equal_to", "date_between", "date_not_between",
+}  # fmt: skip
 _TOP = {"count", "percent", "sum"}  # the Top 10 filters, as the file names them
 
 
@@ -1116,8 +1153,10 @@ def _filters(
         if kind == "date_between" and (name in timed or (name not in axes and name not in bases)):
             continue
         columns = f.auto_filter.columns if f.auto_filter is not None else ()
-        compared = [c.value or "" for column in columns for c in column.custom]
         given: list[Any] = [v for v in (f.value1, f.value2) if v is not None]
+        # the comparison decides; one not written yet (xlio_filter) has its values alone
+        compared = [c.value or "" for column in columns for c in column.custom]
+        dates = [(v - epoch) / dt.timedelta(days=1) for v in given if isinstance(v, dt.datetime)]
         if f.filter_type in _TOP:
             top = next((c.top10 for c in columns if c.top10 is not None), None)
             if top is None:
@@ -1128,7 +1167,7 @@ def _filters(
         elif kind.startswith("value_"):
             given = [float(v) for v in given or compared]
         elif kind.startswith("date_"):
-            serials = [float(v) for v in compared]
+            serials = [float(v) for v in compared] or dates
             if serials and not f.whole_day and _by_times(table, f.field, serials, source):
                 raise ValueError("a date filter that compares times of day, not whole days")
             try:
@@ -1159,6 +1198,124 @@ def _by_times(
     return any(v % 1 for v in serials) or any(
         isinstance(v, dt.datetime) and v.time() != dt.time() for v in values
     )
+
+
+_VALUE_TYPES = {f for f, ours in pivot.FILE_FILTER_KINDS.items() if ours.startswith("value_")}
+_TOP_FILES = {"items": "count", "percent": "percent", "sum": "sum"}
+_FILTER_FILE: dict[str, str] = {
+    ours: file for file, ours in pivot.FILE_FILTER_KINDS.items() if file not in _TOP
+}
+
+
+def _rule(
+    f: PivotFilter, field: int, value_names: Sequence[str], values: Sequence[Any]
+) -> pivot.Filter:
+    """A filter of a build as ``compute`` takes it.
+
+    Raises:
+        UnsupportedError: One by given dates with their times, over dates that have any.
+    """
+    made = xlio_filter(f, field, value_names)
+    given: list[Any] = [f.value1, f.value2]
+    if f.kind in _DATED:
+        given = [made.value1, made.value2]
+        timed = [v for v in (*given, *values)
+                 if isinstance(v, dt.datetime) and v.time() != dt.time()]  # fmt: skip
+        if timed and not f.whole_day:
+            raise UnsupportedError(
+                "pivot.filter", "a date filter that compares times of day, not whole days "
+                "(whole_day=True): nothing was changed",
+            )  # fmt: skip
+    kind: Any = f.kind
+    return pivot.Filter(kind, given[0], given[1], made.data_field)
+
+
+def _is_number(value: object) -> bool:
+    return isinstance(value, int | float) and not isinstance(value, bool)
+
+
+def xlio_filter(f: PivotFilter, field: int, names: Sequence[str]) -> xlio.PivotFilter:
+    """A filter of field ``field`` as xlio writes it; ``names``: the value fields' names.
+
+    Raises:
+        ValueError: A kind xlrecalc does not name, or values the kind does not take.
+        UnsupportedError: A Top 10 sum below 0, which Excel takes and saves in a file it does not
+            open again (capture ``pivot_set_filters``, ``negative_sum``).
+    """
+    top = re.fullmatch(r"value_(top|bottom)_(items|percent|sum)", f.kind)
+    if top is None and f.kind not in _FILTER_FILE:
+        known = sorted({*_FILTER_FILE, *pivot.FILE_FILTER_KINDS.values()})
+        raise ValueError(f"no filter kind {f.kind!r}: one of {known}")
+    family = f.kind.partition("_")[0]
+    plain = _RELATIVE.match(f.kind) is not None or (
+        family == "date" and f.kind not in _DATED
+    )  # a quarter or a month
+    wanted = 0 if plain else 2 if f.kind.endswith("between") else 1
+    values = [v for v in (f.value1, f.value2) if v is not None]
+    if len(values) != wanted or (f.value1 is None and f.value2 is not None):
+        raise ValueError(f"a {f.kind} filter takes {('no value', 'value1', 'two values')[wanted]}")
+    takes: Any = {
+        "label": lambda v: (isinstance(v, str) and v != "") or _is_number(v),
+        "value": _is_number, "date": lambda v: isinstance(v, dt.date),
+    }[family]  # fmt: skip
+    if bad := [v for v in values if not takes(v)]:
+        raise ValueError(f"a {f.kind} filter by {bad[0]!r}")
+    data_field = None
+    if family == "value":
+        if f.by is None:
+            raise ValueError(f"a {f.kind} filter names the value field it compares (by=)")
+        if f.by not in names:
+            raise ValueError(f"no value field {f.by!r} to filter by: one of {list(names)}")
+        data_field = list(names).index(f.by)
+    elif f.by is not None:
+        raise ValueError(f"a {f.kind} filter compares no value field (by=)")
+    if f.whole_day and (family != "date" or plain):
+        raise ValueError(f"a {f.kind} filter takes no whole_day: it is for given dates")
+    if f.whole_day and any(isinstance(v, dt.datetime) and v.time() != dt.time() for v in values):
+        raise ValueError(f"a {f.kind} filter of whole days by a date with a time")
+    if top is None:
+        first, second = (
+            dt.datetime(v.year, v.month, v.day)
+            if isinstance(v, dt.date) and not isinstance(v, dt.datetime) else v
+            for v in (f.value1, f.value2)
+        )  # fmt: skip
+        return xlio.PivotFilter(
+            field, _FILTER_FILE[f.kind], data_field=data_field, value1=first, value2=second,
+            whole_day=f.whole_day if family == "date" else None,
+        )  # fmt: skip
+    count: Any = f.value1
+    if top[2] == "items" and (count < 1 or count % 1):
+        raise ValueError(f"a {f.kind} filter keeps a whole number of items, not {count!r}")
+    if top[2] == "percent" and not 0 <= count <= 100:
+        raise ValueError(f"a {f.kind} filter by {count!r} percent")
+    if top[2] == "sum" and count < 0:
+        raise UnsupportedError(
+            "pivot.filter", "a Top 10 filter by a sum below 0: Excel does not open the file it "
+            "saves of one; nothing was changed",
+        )  # fmt: skip
+    rule = xlio.Top10(top[1] == "top", top[2] == "percent", float(count), float(count))
+    auto = xlio.AutoFilter("A1", (xlio.FilterColumn(0, top10=rule),))
+    return xlio.PivotFilter(field, _TOP_FILES[top[2]], data_field=data_field, auto_filter=auto)
+
+
+def check_filters(name: str, filters: Sequence[PivotFilter], values: Sequence[Any]) -> None:
+    """Refuse the filters Excel refuses on field ``name``, whose records hold ``values``.
+
+    Captures ``pivot_set_filters`` (``second_label``) and ``pivot_two_filters``.
+    """
+    families = [f.kind.partition("_")[0] for f in filters]
+    held = [isinstance(v, dt.datetime) for v in values if v is not None]
+    why = None
+    if families.count("value") > 1:
+        why = f"a second value filter on {name!r}"
+    elif len(families) - families.count("value") > 1:
+        why = f"a second label or date filter on {name!r}"
+    elif "label" in families and held and all(held):
+        why = f"a label filter on {name!r}, a field of dates"
+    elif "date" in families and not any(held):
+        why = f"a date filter on {name!r}, a field without dates"
+    if why is not None:
+        raise RefusedError("pivot.filter", f"Excel takes no such filter: {why}")
 
 
 _SCOPE = re.compile(rb"<autoSortScope>.*?</autoSortScope>", re.S)

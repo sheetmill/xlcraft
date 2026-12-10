@@ -40,7 +40,7 @@ from xlcraft._layout import (
 )
 from xlcraft._page import HeaderFooter, Margins, header_footer_code
 from xlcraft._pictures import fitted, natural_size, print_mark, read_image
-from xlcraft._pivot_spec import PivotField, PivotValue, several
+from xlcraft._pivot_spec import PivotField, PivotFilter, PivotValue, several
 from xlcraft._read import ResolvedFormat, resolved
 from xlcraft._refs import (
     MAX_COLUMN,
@@ -145,6 +145,18 @@ def _text(value: object, code: str, date1904: bool, platform: object) -> str:
         date1904=date1904,
         platform=platform,  # type: ignore[arg-type]
     ).full_text
+
+
+_PivotChange = Callable[[xlio.PivotTable, "list[tuple[Any, ...]]"], xlio.PivotTable]
+"""An edit of a pivot table: it, and its cache's records, to it as edited."""
+
+
+def _connects(
+    cache: xlio.SlicerCache | xlio.TimelineCache, sheet: str, table: xlio.PivotTable
+) -> bool:
+    """Whether a slicer's or timeline's cache filters ``table`` on ``sheet``."""
+    key = (sheet.casefold(), table.name.casefold())
+    return any((s.casefold(), t.casefold()) == key for s, t in cache.tables)
 
 
 def _has_time(value: object) -> bool:
@@ -3518,17 +3530,28 @@ class Sheet:
 
     # Pivot tables ------------------------------------------------------------------------------
 
-    def _pivot_plans(self, only: str | None = None) -> list[tuple[Sheet, _pivots.Refresh]]:
+    def _pivot_plans(
+        self, only: str | None = None, change: _PivotChange | None = None
+    ) -> list[tuple[Sheet, _pivots.Refresh]]:
         """The refreshes of this sheet's pivot tables, each checked.
 
         With ``only``, that of the table named and of every other table on its cache, which Excel
-        refreshes with it.
+        refreshes with it. ``change``: an edit of the table named, which it gives as edited from
+        the table and its cache's records: its plan first, then those of the tables a slicer
+        connects it with, over those records.
         """
         engine, data = self._workbook._engine_snapshot()
         with xlio.open(io.BytesIO(data)) as book:
             found = [(sheet.name, t) for sheet in book for t in sheet.pivot_tables]
             custom = dict(book.styles.number_formats)
             slicers, timelines = book.slicer_caches, book.timeline_caches
+            records: list[tuple[Any, ...]] | None = None
+            if change is not None:
+                key = (self._name, (only or "").casefold())
+                records = next(
+                    (list(t.cache.records()) for n, t in found if (n, t.name.casefold()) == key),
+                    None,
+                )
         mine = [t for name, t in found if name == self._name]
         tables = [(self._name, t) for t in mine]
         if only is not None:
@@ -3536,25 +3559,39 @@ class Sheet:
             if not named:
                 raise KeyError(f"the sheet {self._name!r} has no pivot table {only!r}")
             tables = [(n, t) for n, t in found if t.cache.part == named[0].cache.part]
+        if change is not None and records is not None:
+            own = (self._name, named[0])
+            beside = {
+                (s.casefold(), t.casefold())
+                for c in slicers
+                if _connects(c, *own)
+                for s, t in c.tables
+            }
+            tables = [(self._name, change(named[0], records)), *(
+                (n, t) for n, t in tables
+                if (n, t.name) != (self._name, named[0].name)
+                and (n.casefold(), t.name.casefold()) in beside
+            )]  # fmt: skip
         plans = []
         for name, table in tables:
             sheet = self._workbook[name]
             part = self._read_part(data, table.part)
             _pivots.check(name, table, self._read_part(data, table.cache.part))
-            source_sheet, ref = _pivots.source_box(table)
-            values, codes = self._workbook[source_sheet]._pivot_source(ref, engine, data)
-            key = (name.casefold(), table.name.casefold())
-
-            def drives(cache: Any, key: tuple[str, str] = key) -> bool:
-                return any((s.casefold(), t.casefold()) == key for s, t in cache.tables)
-
+            values: list[list[Any]] = []
+            codes: dict[tuple[int, int], tuple[str, int]] = {}
+            if records is None:
+                source_sheet, ref = _pivots.source_box(table)
+                values, codes = self._workbook[source_sheet]._pivot_source(ref, engine, data)
             now = self._workbook._now
+            if records is not None and now is None:
+                now = dt.datetime.now()  # one day for the computation and the file
             made = _pivots.plan(
                 name, table, values, codes, date1904=self._workbook.date1904,
                 author=self._workbook._author, now=now, custom_formats=custom,
                 platform=self._workbook.platform, part=part,
-                slicers=[c for c in slicers if drives(c)],
-                timelines=[c for c in timelines if drives(c)],
+                slicers=[c for c in slicers if _connects(c, name, table)],
+                timelines=[c for c in timelines if _connects(c, name, table)],
+                records=records,
             )  # fmt: skip
             head = re.search(
                 rb"<(?:\w+:)?pivotTableDefinition\b[^>]*>", self._read_part(data, table.part)
@@ -3605,6 +3642,7 @@ class Sheet:
         merge_labels: bool = False,
         style: str | None = None,
         calculated_fields: Mapping[str, str] | None = None,
+        allow_multiple_filters: bool = False,
         name: str | None = None,
     ) -> str:
         """Make a pivot table of a range at ``cell`` on this sheet, as Insert > PivotTable does.
@@ -3657,6 +3695,11 @@ class Sheet:
             style: The PivotTable style; ``None`` for the workbook's default.
             calculated_fields: Calculated fields, each a formula by its name
                 (``{"Price": "Amount/Units"}``), to name among ``values``.
+            allow_multiple_filters: "Allow multiple filters per field" (the PivotTable Options
+                dialog). It changes only what Excel's menus do later (capture
+                ``pivot_two_filters``, Windows): off, a second filter set there on a field
+                replaces its first; on, a value filter stays beside a label or date filter. The
+                filters given here do not depend on it.
             name: The table's name; ``None`` for the first ``PivotTableN`` the workbook does
                 not hold.
 
@@ -3674,13 +3717,14 @@ class Sheet:
                 would be asked whether to replace the cells, xlcraft refuses rather than
                 change them unasked); ``pivot.number_format``: a number format on a field
                 holding text (capture ``pivot_field_formats``: Excel refuses it);
+                ``pivot.filter``: a filter Excel refuses (:meth:`set_pivot_filters`);
                 ``protection.sheet``.
             UnsupportedError: ``pivot.grouped``: a grouping not written yet (values other than
                 the dates or numbers it takes, a grouped field sorted descending or given a
                 number format, a field it adds whose name the source holds);
                 ``pivot.layout``: outline form with Σ Values on the rows, or compact and tabular
-                fields mixed; ``pivot.function``: a value xlrecalc does not compute. Nothing is
-                changed.
+                fields mixed; ``pivot.function``: a value xlrecalc does not compute;
+                ``pivot.filter``: as :meth:`set_pivot_filters`. Nothing is changed.
         """
         self._guard("sheet")
         specs = {
@@ -3691,6 +3735,15 @@ class Sheet:
         for spec in (*specs["rows"], *specs["columns"]):
             if spec.page_items is not None:
                 raise ValueError(f"report filter items on {spec.name!r}, not a report filter")
+        for spec in specs["pages"]:
+            if spec.filters:
+                raise ValueError(f"filters on {spec.name!r}, a report filter")
+        for spec in (*specs["rows"], *specs["columns"]):
+            if spec.filters and spec.group is not None:
+                raise UnsupportedError(
+                    "pivot.filter", f"a filter on {spec.name!r}, a grouped field, is not written "
+                    "yet: nothing was changed", sheet=self._name,
+                )  # fmt: skip
         source_sheet, ref = split_sheet(source)
         if source_sheet is None:
             raise ValueError(f"the source names its sheet: {source!r}")
@@ -3722,6 +3775,8 @@ class Sheet:
                     "pivot.number_format", f"Excel gives no number format to {spec.name!r}, a "
                     "field holding text", sheet=self._name,
                 )  # fmt: skip
+        filters = {f.name: f.filters for f in placed if f.filters}
+        value_names = _pivots.value_names(wanted)
         refresh = _pivots.build(
             table, codes,
             rows=[f.name for f in specs["rows"]], columns=[f.name for f in specs["columns"]],
@@ -3735,6 +3790,7 @@ class Sheet:
             grand_totals_for_columns=grand_totals_for_columns,
             place={"values_axis": values_axis, "values_position": values_position},
             calculated_fields=calculated_fields, groups=groups,
+            filters=filters, value_names=value_names,
             date1904=self._workbook.date1904, author=self._workbook._author,
             now=self._workbook._now, platform=_platform_name(self._workbook.platform),
         )  # fmt: skip
@@ -3759,6 +3815,9 @@ class Sheet:
                 empty_text=empty_text, show_empty=show_empty, error_text=error_text,
                 merge_labels=merge_labels, style=style,
                 calculated_fields=calculated_fields, name=name,
+                filters=[_pivots.xlio_filter(f, names.index(n), value_names)
+                         for n, given in filters.items() for f in given],
+                multiple_field_filters=allow_multiple_filters,
             )  # fmt: skip
         except ValueError as e:
             if str(e).startswith("a pivot table at "):
@@ -4162,6 +4221,69 @@ class Sheet:
         refs = self._workbook._refresh_pivots(plans)
         return next(ref for (sheet, table), ref in refs.items()
                     if sheet == self._name and table.casefold() == name.casefold())  # fmt: skip
+
+    def set_pivot_filters(self, table: str, field: str, filters: Sequence[PivotFilter]) -> str:
+        """Replace the label, value and date filters of one of a pivot table's fields.
+
+        Route: the object model's ``PivotField.PivotFilters`` (``Add2``, and ``Delete`` of those
+        there; capture ``pivot_set_filters``, Windows), which takes the same filters whatever the
+        table's "Allow multiple filters per field" (capture ``pivot_two_filters``). An empty
+        sequence clears the field's filters; those of other fields stay, and so do items hidden
+        one by one. The table is computed anew over the records its cache holds, as of its last
+        refresh, not the source's cells changed since, and the dates relative to a day count from
+        the workbook's ``now=``. Who refreshed the table and when stay as they were.
+
+        Args:
+            table: The pivot table's name.
+            field: A row or column field of it, by its source column's name.
+            filters: The field's filters now, in order.
+
+        Returns:
+            The table's range now.
+
+        Raises:
+            KeyError: The sheet has no pivot table of that name (case aside).
+            ValueError: The table has no such row or column field, or a filter's kind, values or
+                ``by`` are not ones it takes.
+            RefusedError: ``pivot.filter``: what Excel refuses: a second label or date filter, or
+                a second value filter; a label filter on a field of dates; a date filter on a
+                field without dates. ``protection.sheet``: the sheet is protected.
+            UnsupportedError: ``pivot.filter``: a filter no capture settles, one by given dates
+                over dates with times without ``whole_day``, a Top 10 sum below 0 (Excel saves a
+                file it does not open), or a date filter beside the field's timeline;
+                ``pivot.slicer``: a filter beside the field's slicer; what
+                :meth:`refresh_pivot` refuses of the table. Nothing is changed.
+        """
+        self._guard("sheet")
+        given = list(filters)
+
+        def changed(found: xlio.PivotTable, records: list[tuple[Any, ...]]) -> xlio.PivotTable:
+            names = [f.name for f in found.cache.fields]
+            on = [names[i] for i in (*found.row_fields, *found.column_fields) if i >= 0]
+            if field not in on:
+                raise ValueError(
+                    f"pivot table {found.name!r} has no row or column field {field!r}: {on}"
+                )
+            k = names.index(field)
+            base = found.cache.fields[k].group
+            if given and base is not None:
+                raise UnsupportedError(
+                    "pivot.filter", f"a filter on {field!r}, a grouped field, is not written yet: "
+                    "nothing was changed", sheet=self._name,
+                )  # fmt: skip
+            stored = [n for n, f in enumerate(found.cache.fields) if f.database_field]
+            held = [r[stored.index(k)] for r in records] if given else []
+            _pivots.check_filters(field, given, held)
+            values = [d.name for d in found.data_fields]
+            mine = [_pivots.xlio_filter(f, k, values) for f in given]
+            return dataclasses.replace(
+                found, filters=(*(f for f in found.filters if f.field != k), *mine)
+            )
+
+        plans = self._pivot_plans(table, changed)
+        for sheet, _ in plans:
+            sheet._guard("sheet")
+        return self._workbook._edit_pivot_filters(plans)
 
     def set_tab_color(self, color: Color | None) -> None:
         """Set the tab's color (``"#RRGGBB"`` or a :class:`ThemeColor`); ``None`` removes it.

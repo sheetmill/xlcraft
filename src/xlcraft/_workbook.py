@@ -1414,9 +1414,26 @@ class Workbook:
         """
         if not plans:
             return {}
+        return self._written(plans, self._pkg.book.refresh_pivots)
+
+    def _edit_pivot_filters(self, plans: list[tuple[Sheet, _pivots.Refresh]]) -> str:
+        """Write the first plan's table with its plan's filters, and the others, in one call."""
+        sheet, plan = plans[0]
+        key = (sheet.name, plan.name)
+        refs = self._written(
+            plans, lambda given: self._pkg.book.set_pivot_filters(key, plan.filters, given)
+        )
+        return refs[key]
+
+    def _written(
+        self,
+        plans: list[tuple[Sheet, _pivots.Refresh]],
+        write: Callable[[dict[tuple[str, str], Any]], dict[tuple[str, str], str]],
+    ) -> dict[tuple[str, str], str]:
+        """What ``write``, a call of xlio's, makes of the plans (:meth:`_refresh_pivots`)."""
         given = {(sheet.name, p.name): p.refresh for sheet, p in plans}
         try:
-            refs = self._pkg.book.refresh_pivots(given)
+            refs = write(given)
         except ValueError as exc:
             beyond = [(sheet, p) for sheet, p in plans if p.beyond is not None]
             formatted = [(sheet, p) for sheet, p in plans if p.formats]
