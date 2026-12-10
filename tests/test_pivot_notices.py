@@ -10,7 +10,7 @@ import pytest
 from capture.pivot_add_values import BUILT, CASES, table
 
 import xlcraft
-from xlcraft import PivotField, PivotFilter, PivotSort, UnsupportedError
+from xlcraft import PivotField, PivotFilter, PivotSort, PivotValue, UnsupportedError
 
 ROWS = [
     ["Region", "Product", "Amount"],
@@ -185,3 +185,38 @@ def test_a_table_given_another_source_says_which_slicer_it_leaves():
         linked = [s for s in book.slicers if s.tables]
         lost = [n.context["lost"] for n in book.notices]
         assert lost == ([] if linked else ["its connection to the slicer 'Pick'"])
+
+
+def test_labels_of_dates_with_times_show_them():
+    """A date, a date with a time and a time of day, as Excel labels them (xlio's captures
+    ``pivot_refresh`` and ``pivot_old_headers``)."""
+    with xlcraft.new(platform="windows") as book:
+        data = book["Sheet1"]
+        data.set_values("A1", [["When", "What", "Amount"], [1.5, "a", 1], [45000, "b", 2],
+                               [0.6875, "a", 3]])  # fmt: skip
+        for cell, code in (("A2", "m/d/yyyy h:mm"), ("A3", "m/d/yyyy"), ("A4", "h:mm")):
+            data.format(cell, number_format=code)
+        sheet = book.create_sheet("P")
+        fields = [PivotField("When", subtotals_at="bottom"), "What"]
+        sheet.add_pivot_table(
+            "Sheet1!A1:C4", "A3", rows=fields, values=[("Amount", "sum")], form="tabular"
+        )
+        totals = [r[0].value for r in sheet.cells("A4:A10") if str(r[0].value).endswith("Total")]
+        assert totals == ["4:30:00 PM Total", "1/1/1900 12:00 Total", "3/15/2023 Total",
+                          "Grand Total"]  # fmt: skip
+
+
+def test_a_new_value_beside_a_calculated_one_needs_a_name():
+    with xlcraft.new(platform="windows") as book:
+        book["Sheet1"].set_values("A1", ROWS)
+        sheet = book.create_sheet("P")
+        sheet.add_pivot_table(
+            "Sheet1!A1:C5", "A3", rows=["Region"], values=[("Twice", "sum")], name="PT",
+            calculated_fields={"Twice": "=Amount*2"},
+        )  # fmt: skip
+        held = book.pivot_tables[0].values[0].name
+        with pytest.raises(UnsupportedError, match="give it one"):
+            sheet.change_pivot_table("PT", values=[held, ("Region", "count")])
+        added = PivotValue("Region", "count", name="Records")
+        sheet.change_pivot_table("PT", values=[held, added])
+        assert [v.name for v in book.pivot_tables[0].values] == [held, "Records"]

@@ -4337,6 +4337,12 @@ class Sheet:
         A value whose rule rests on one case of Excel's is written and reported (notice
         ``pivot.unverified``).
 
+        Changing the source's cells does not refresh the table, here or when Excel opens the file:
+        saved without a refresh, the table shows the old values there too. Excel for Windows then
+        refreshes it by itself at the next edit of a cell of its source where the table has Auto
+        Refresh on, as Insert > PivotTable and :meth:`add_pivot_table` make it; Excel for Mac only
+        when asked (capture ``pivot_auto_refresh``, both platforms).
+
         Returns:
             The table's range now (``"A3:F8"``; one cell when left as ``#SPILL!``).
 

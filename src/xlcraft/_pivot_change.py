@@ -120,8 +120,17 @@ def _data_fields(
 ) -> tuple[xlio.DataField, ...]:  # fmt: skip
     """The table's data fields: the ones kept as stored, the others as their settings say."""
     out = []
+    calculated = {k for k, f in enumerate(table.cache.fields) if f.formula is not None}
+    unnamed = any(v.name is None for v in values.specs)
     for spec, k in zip(values.specs, values.was, strict=True):
         old = None if k is None else table.data_fields[k]
+        if old is not None and not old.name:  # xlio would give it Excel's
+            raise _waits(
+                table, f"a change beside its value field over {spec.field!r} without a name"
+            )
+        if unnamed and spec.field in names and names.index(spec.field) in calculated:
+            raise _waits(table, "a new value field without a name beside a calculated field (give "
+                         "it one)")  # fmt: skip
         base_item = None
         if spec.base_item is not None and spec.base_item not in _pivots._PREVIOUS_NEXT:
             if spec.base_field is None or spec.base_field not in names:

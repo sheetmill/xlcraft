@@ -1694,18 +1694,27 @@ def _texts(
 ) -> list[str]:
     """A field's items as the pivot shows them, through xlformat.
 
-    In its number format's code, or the short date's for a date in a field without one
-    (``m/d/yyyy``, on the Mac ``m/d/yy``; xlio's ``PivotRefresh.item_texts`` and its captures
-    ``pivot_tabular_formats`` and ``pivot_label_formats``).
+    In its number format's code. In a field without one, a date in the short date's (``m/d/yyyy``,
+    on the Mac ``m/d/yy``), with a time in that and the time (built-in format 22), and a time of day
+    alone in ``h:mm:ss AM/PM`` (19): xlio's ``PivotRefresh.item_texts`` and its captures
+    ``pivot_tabular_formats``, ``pivot_label_formats`` and ``pivot_old_headers``.
     """
-    short = xlformat.builtin_format(14, platform=platform) or "General"  # type: ignore[arg-type]
     out = []
     for it in items:
         value = it.value
         if isinstance(value, str | xlrecalc.ErrorValue):
             out.append(value if isinstance(value, str) else value.text)
             continue
-        code = number_format or ("General" if not isinstance(value, dt.datetime) else short)
+        code = number_format or "General"
+        if not number_format and isinstance(value, dt.datetime):
+            alone = value.date() == dt.date(1899, 12, 30)
+            fmt_id = 19 if alone else 14 if value.time() == dt.time() else 22
+            code = xlformat.builtin_format(
+                fmt_id, platform=platform  # type: ignore[arg-type]
+            ) or "General"  # fmt: skip
+        if isinstance(value, dt.datetime):  # its serial, as the cache counts days before 1900
+            base = dt.datetime(1904, 1, 1) if date1904 else dt.datetime(1899, 12, 30)
+            value = (value - base) / dt.timedelta(days=1)
         out.append(xlformat.format_value(
             value, code, date1904=date1904, platform=platform  # type: ignore[arg-type]
         ))  # fmt: skip
