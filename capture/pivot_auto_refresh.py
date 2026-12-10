@@ -245,7 +245,7 @@ def mac() -> None:
 
     def tell(*lines: str) -> str:
         r = osascript('tell application "Microsoft Excel"\n' + "\n".join(lines) + "\nend tell")
-        out = r.stdout.strip()
+        out = r.stdout.strip("\n")  # the separators of a table's cells are white space to strip()
         return f"ok {out}" if r.returncode == 0 else f"error {' '.join(r.stderr.split())[:160]}"
 
     def person(*lines: str) -> str:
