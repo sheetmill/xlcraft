@@ -1,0 +1,40 @@
+# capture/pivot_share_cache.py mac; Excel for Mac 16.115 (16.115.26110837), the Data menu's PivotTable command through System Events, then save workbook as
+range	step	dialog	ok	
+range	step	dialog	ok	
+range	cache	3	Data!A1:E13	Item; Date; Num; Region; Amount	12	1
+range	table	PivotTable1	3
+range	table	PivotTable2	3
+range_one_cell	step	dialog	ok	
+range_one_cell	step	dialog	ok	
+range_one_cell	cache	7	Data!A1:E13	Item; Date; Num; Region; Amount	12	1
+range_one_cell	table	PivotTable3	7
+range_one_cell	table	PivotTable4	7
+other_range	step	dialog	ok	
+other_range	step	dialog	ok	
+other_range	cache	10	Data!A1:E13	Item; Date; Num; Region; Amount	12	1
+other_range	cache	13	Data!A1:E9	Item; Date; Num; Region; Amount	8	1
+other_range	table	PivotTable5	10
+other_range	table	PivotTable6	13
+changed	step	dialog	ok	
+changed	step	write	ok	
+changed	step	dialog	ok	
+changed	cache	17	Data!A1:E13	Item; Date; Num; Region; Amount	12	1
+changed	table	PivotTable7	17
+changed	table	PivotTable8	17
+table	step	dialog	ok	
+table	step	dialog	ok	
+table	cache	21	Sales	Item; Date; Num; Region; Amount	12	1
+table	table	PivotTable9	21
+table	table	PivotTable10	21
+table_changed	step	dialog	ok	
+table_changed	step	write	ok	
+table_changed	step	dialog	ok	
+table_changed	cache	25	Sales	Item; Date; Num; Region; Amount	12	1
+table_changed	table	PivotTable11	25
+table_changed	table	PivotTable12	25
+grouped	step	model	ok	
+grouped	step	group	ok	
+grouped	step	dialog	ok	
+grouped	cache	28	Data!A1:E13	Item; Date (grouped); Num; Region; Amount; Months (Date) (grouped)	12	1
+grouped	table	PivotTable13	28
+grouped	table	PT	28

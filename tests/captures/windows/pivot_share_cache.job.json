@@ -1,0 +1,655 @@
+{
+ "schema": 1,
+ "job_id": "xlcraft-20261210-121435-pivot-share-cache",
+ "package": "xlcraft",
+ "purpose": "xlcraft pivot tables: whether a second one over a source shares the cache",
+ "requires": {
+  "edition": "Microsoft 365"
+ },
+ "workbooks": [
+  {
+   "file": "range.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "range__1",
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A1:E13",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "n",
+      {
+       "wait": 1
+      },
+      "v",
+      {
+       "wait": 1
+      },
+      "t",
+      {
+       "wait": 3
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 4
+      }
+     ]
+    },
+    {
+     "id": "range__2",
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A1:E13",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "n",
+      {
+       "wait": 1
+      },
+      "v",
+      {
+       "wait": 1
+      },
+      "t",
+      {
+       "wait": 3
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 4
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "range.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "range_one_cell.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "range_one_cell__1",
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "B3",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "n",
+      {
+       "wait": 1
+      },
+      "v",
+      {
+       "wait": 1
+      },
+      "t",
+      {
+       "wait": 3
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 4
+      }
+     ]
+    },
+    {
+     "id": "range_one_cell__2",
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "D7",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "n",
+      {
+       "wait": 1
+      },
+      "v",
+      {
+       "wait": 1
+      },
+      "t",
+      {
+       "wait": 3
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 4
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "range_one_cell.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "other_range.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "other_range__1",
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A1:E13",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "n",
+      {
+       "wait": 1
+      },
+      "v",
+      {
+       "wait": 1
+      },
+      "t",
+      {
+       "wait": 3
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 4
+      }
+     ]
+    },
+    {
+     "id": "other_range__2",
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A1:E9",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "n",
+      {
+       "wait": 1
+      },
+      "v",
+      {
+       "wait": 1
+      },
+      "t",
+      {
+       "wait": 3
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 4
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "other_range.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "changed.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "changed__1",
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A1:E13",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "n",
+      {
+       "wait": 1
+      },
+      "v",
+      {
+       "wait": 1
+      },
+      "t",
+      {
+       "wait": 3
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 4
+      }
+     ]
+    },
+    {
+     "id": "changed__2",
+     "op": "write",
+     "range": "Data!E2",
+     "values": [
+      [
+       7777
+      ]
+     ]
+    },
+    {
+     "id": "changed__3",
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A1:E13",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "n",
+      {
+       "wait": 1
+      },
+      "v",
+      {
+       "wait": 1
+      },
+      "t",
+      {
+       "wait": 3
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 4
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "changed.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "table.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "table__1",
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "B3",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "n",
+      {
+       "wait": 1
+      },
+      "v",
+      {
+       "wait": 1
+      },
+      "t",
+      {
+       "wait": 3
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 4
+      }
+     ]
+    },
+    {
+     "id": "table__2",
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "D7",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "n",
+      {
+       "wait": 1
+      },
+      "v",
+      {
+       "wait": 1
+      },
+      "t",
+      {
+       "wait": 3
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 4
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "table.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "table_changed.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "table_changed__1",
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "B3",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "n",
+      {
+       "wait": 1
+      },
+      "v",
+      {
+       "wait": 1
+      },
+      "t",
+      {
+       "wait": 3
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 4
+      }
+     ]
+    },
+    {
+     "id": "table_changed__2",
+     "op": "write",
+     "range": "Data!E2",
+     "values": [
+      [
+       7777
+      ]
+     ]
+    },
+    {
+     "id": "table_changed__3",
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "D7",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "n",
+      {
+       "wait": 1
+      },
+      "v",
+      {
+       "wait": 1
+      },
+      "t",
+      {
+       "wait": 3
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 4
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "table_changed.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "grouped.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "grouped__1",
+     "op": "pivot_table",
+     "source": "Data!A1:E13",
+     "destination": "Pivot!A3",
+     "name": "PT1",
+     "rows": [
+      "Date"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "id": "grouped__2",
+     "op": "press_keys",
+     "sheet": "Pivot",
+     "select": "A4",
+     "keys": [
+      {
+       "chord": [
+        "alt",
+        "shift",
+        "right"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ]
+    },
+    {
+     "id": "grouped__3",
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A1:E13",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "n",
+      {
+       "wait": 1
+      },
+      "v",
+      {
+       "wait": 1
+      },
+      "t",
+      {
+       "wait": 3
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 4
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "grouped.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "model_twice.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "model_twice__1",
+     "op": "pivot_table",
+     "source": "Data!A1:E13",
+     "destination": "Pivot!A3",
+     "name": "PT1",
+     "rows": [
+      "Date"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "id": "model_twice__2",
+     "op": "pivot_table",
+     "source": "Data!A1:E13",
+     "destination": "Pivot!H3",
+     "name": "PT2",
+     "rows": [
+      "Date"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "model_twice.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  }
+ ]
+}

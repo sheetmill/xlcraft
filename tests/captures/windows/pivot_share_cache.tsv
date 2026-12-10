@@ -1,0 +1,46 @@
+# capture/pivot_share_cache.py job xlcraft-20261210-121435-pivot-share-cache (manifest_sha256 887db19c3aa386d6dd6dbc89571cd9014cec48df0718e69ed1e661463b781628); Excel 16.0.20527.20196
+range	step	dialog	ok	
+range	step	dialog	ok	
+range	cache	3	Data!A1:E13	Item; Date; Num; Region; Amount	12	1
+range	table	PivotTable1	3
+range	table	PivotTable2	3
+range_one_cell	step	dialog	ok	
+range_one_cell	step	dialog	ok	
+range_one_cell	cache	7	Data!A1:E13	Item; Date; Num; Region; Amount	12	1
+range_one_cell	table	PivotTable3	7
+range_one_cell	table	PivotTable4	7
+other_range	step	dialog	ok	
+other_range	step	dialog	ok	
+other_range	cache	10	Data!A1:E13	Item; Date; Num; Region; Amount	12	1
+other_range	cache	13	Data!A1:E9	Item; Date; Num; Region; Amount	8	1
+other_range	table	PivotTable5	10
+other_range	table	PivotTable6	13
+changed	step	dialog	ok	
+changed	step	write	ok	
+changed	step	dialog	ok	
+changed	cache	20	Data!A1:E13	Item; Date; Num; Region; Amount	12	7777
+changed	table	PivotTable7	20
+changed	table	PivotTable8	20
+table	step	dialog	ok	
+table	step	dialog	ok	
+table	cache	24	Sales	Item; Date; Num; Region; Amount	12	1
+table	table	PivotTable9	24
+table	table	PivotTable10	24
+table_changed	step	dialog	ok	
+table_changed	step	write	ok	
+table_changed	step	dialog	ok	
+table_changed	cache	31	Sales	Item; Date; Num; Region; Amount	12	7777
+table_changed	table	PivotTable11	31
+table_changed	table	PivotTable12	31
+grouped	step	model	ok	
+grouped	step	group	ok	
+grouped	step	dialog	ok	
+grouped	cache	37	Data!A1:E13	Item; Date (grouped); Num; Region; Amount; Months (Date) (grouped)	12	1
+grouped	table	PivotTable13	37
+grouped	table	PT1	37
+model_twice	step	model	ok	
+model_twice	step	model	ok	
+model_twice	cache	41	Data!A1:E13	Item; Date; Num; Region; Amount	12	1
+model_twice	cache	45	Data!A1:E13	Item; Date; Num; Region; Amount	12	1
+model_twice	table	PT2	45
+model_twice	table	PT1	41
