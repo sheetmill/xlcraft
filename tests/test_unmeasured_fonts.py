@@ -1,0 +1,189 @@
+"""Edits in workbooks whose fonts xlformat does not measure: finished, or nothing changed.
+
+A column or row fitted beside an edit never stops it. Where the fit is what was asked for
+(``autofit_columns``, ``autofit_rows``), a font without a measured face raises before any change.
+"""
+
+from __future__ import annotations
+
+import re
+import zipfile
+from collections.abc import Callable
+from pathlib import Path
+
+import pytest
+import xlformat
+
+import xlcraft
+from tests.workbooks import write
+
+# name, size, italic: one Excel draws in a measured face, two it draws in others (on the Mac; the
+# last on Windows too), and sizes beyond those measured, whole rows' and wrapped texts'
+FONTS = {
+    "substituted": ("Open Sans", 11, False),
+    "substituted_italic": ("Open Sans", 11, True),
+    "geneva": ("Geneva", 11, False),
+    "ms_sans_serif_italic": ("MS Sans Serif", 11, True),
+    "large": ("Calibri", 28, False),
+    "huge": ("Calibri", 200, False),
+    "tiny": ("Calibri", 1.5, False),
+}
+ROWS = "".join(
+    f'<row r="{r}">'
+    + "".join(f'<c r="{c}{r}" t="inlineStr"><is><t>{t}{r}</t></is></c>'
+              for c, t in (("A", "name"), ("B", "a longer text ")))
+    + f'<c r="C{r}"><v>{r * 1.5}</v></c></row>'
+    for r in range(1, 6)
+)  # fmt: skip
+PNG = bytes.fromhex(
+    "89504e470d0a1a0a0000000d4948445200000001000000010806000000"
+    "1f15c4890000000d49444154789c6360606060000000050001a5f64540"
+    "0000000049454e44ae426082"
+)
+Edit = Callable[[xlcraft.Workbook], object]
+EDITS: dict[str, Edit] = {
+    "enter_number": lambda w: w["Data"].enter("A1", "123456789012"),
+    "enter_lines": lambda w: w["Data"].enter("A2", "one\ntwo"),
+    "enter_tab": lambda w: w["Data"].set("A2", "one\ttwo\r\nthree"),
+    "wrap": lambda w: w["Data"].format("B2", alignment=xlcraft.Alignment(wrap_text=True)),
+    "turn": lambda w: w["Data"].format("B2", alignment=xlcraft.Alignment(text_rotation=45)),
+    "number_format": lambda w: w["Data"].format("C2", number_format="0.0000000000"),
+    "format_column": lambda w: w["Data"].format("B:B", font=xlcraft.Font(bold=True)),
+    "format_row": lambda w: w["Data"].format("2:2", font=xlcraft.Font(bold=True)),
+    "style_cells": lambda w: w["Data"].apply_style("B2:C3", "Heading 1"),
+    "column_width": lambda w: w["Data"].set_column_width("B", 20),
+    "default_width": lambda w: w["Data"].set_default_column_width(12),
+    "row_height": lambda w: w["Data"].set_row_height(2, 30),
+    "hide_columns": lambda w: w["Data"].hide_columns("B"),
+    "merge": lambda w: w["Data"].merge_cells("E1:F2"),
+    "note": lambda w: w["Data"].set_note("B2", "hello"),
+    "comment": lambda w: w["Data"].add_comment("B2", "hello", author="a"),
+    "picture": lambda w: w["Data"].insert_picture("F2", PNG),
+    "create_sheet": lambda w: w.create_sheet("New"),
+    "copy_sheet": lambda w: w.copy_sheet("Data", after="Data"),
+    "copy_range": lambda w: w["Data"].copy_range("A1:C3", "F1"),
+    "move_range": lambda w: w["Data"].move_range("A1:C3", "F1"),
+    "insert_rows": lambda w: w["Data"].insert_rows(2),
+    "insert_columns": lambda w: w["Data"].insert_columns("B"),
+    "delete_columns": lambda w: w["Data"].delete_columns("B"),
+    "add_table": lambda w: w["Data"].add_table("A1:C5"),
+    "replace_all": lambda w: w.replace_all("name", "other name"),
+}
+FITS: dict[str, Edit] = {
+    "autofit_columns": lambda w: w["Data"].autofit_columns(),
+    "autofit_rows": lambda w: w["Data"].autofit_rows(),
+}
+
+
+def named(path: Path, font: str, rows: str = ROWS) -> Path:
+    """A workbook whose every font, the Normal style's too, is ``FONTS[font]``."""
+    plain = write(path.with_suffix(".plain.xlsx"), rows)
+    name, size, italic = FONTS[font]
+    with zipfile.ZipFile(plain) as z, zipfile.ZipFile(path, "w") as made:
+        for info in z.infolist():
+            body = z.read(info)
+            if info.filename == "xl/styles.xml":
+                one = f'{"<i/>" if italic else ""}<sz val="{size}"/><name val="{name}"/>'
+                body, count = re.subn(rb"<font>.*?</font>", f"<font>{one}</font>".encode(), body)
+                assert count
+            made.writestr(info, body)
+    return path
+
+
+def parts(book: xlcraft.Workbook, path: Path) -> dict[str, bytes]:
+    book.save(path, recalculate="off")
+    with zipfile.ZipFile(path) as z:
+        return {n: z.read(n) for n in z.namelist() if not n.startswith("docProps/")}
+
+
+def drawn(font: str, platform: str) -> bool:
+    """Whether Excel draws the font in a face xlformat measures."""
+    name, size, italic = FONTS[font]
+    try:
+        xlformat.fallback_font(xlformat.Font(name, size, italic=italic), platform=platform)
+    except LookupError:
+        return False
+    return True
+
+
+def test_the_fonts_are_of_every_kind():
+    assert [f for f in FONTS if not drawn(f, "mac")] == [
+        "substituted_italic", "geneva", "ms_sans_serif_italic",
+    ]  # fmt: skip
+    assert [f for f in FONTS if not drawn(f, "windows")] == ["ms_sans_serif_italic"]
+
+
+@pytest.mark.parametrize("platform", ["windows", "mac"])
+@pytest.mark.parametrize("font", list(FONTS))
+@pytest.mark.parametrize("edit", list(EDITS))
+def test_an_edit_is_made_whatever_the_font(tmp_path, edit, font, platform):
+    path = named(tmp_path / "in.xlsx", font)
+    with xlcraft.open(path, platform=platform, on_notice="ignore") as book:
+        before = parts(book, tmp_path / "before.xlsx")
+    with xlcraft.open(path, platform=platform, on_notice="ignore") as book:
+        EDITS[edit](book)
+        assert parts(book, tmp_path / "after.xlsx") != before
+
+
+@pytest.mark.parametrize("platform", ["windows", "mac"])
+@pytest.mark.parametrize("font", list(FONTS))
+@pytest.mark.parametrize("fit", list(FITS))
+def test_a_fit_asked_for_is_made_or_changes_nothing(tmp_path, fit, font, platform):
+    path = named(tmp_path / "in.xlsx", font)
+    with xlcraft.open(path, platform=platform, on_notice="ignore") as book:
+        before = parts(book, tmp_path / "before.xlsx")
+        if drawn(font, platform):
+            FITS[fit](book)
+            assert parts(book, tmp_path / "after.xlsx") != before
+            return
+        with pytest.raises(LookupError):
+            FITS[fit](book)
+        assert parts(book, tmp_path / "after.xlsx") == before
+
+
+def test_a_fit_stopped_by_one_cell_changes_no_other(tmp_path):
+    """The last row's font alone has no measured face: the rows before it stay too."""
+    path = write(tmp_path / "in.xlsx", ROWS)
+    with xlcraft.open(path, platform="mac", on_notice="ignore", refit_rows=False) as book:
+        book["Data"].format("A1", font=xlcraft.Font(size=30))
+        book["Data"].format("A5", font=xlcraft.Font(name="Geneva"))
+        before = parts(book, tmp_path / "before.xlsx")
+        for fit in FITS.values():
+            with pytest.raises(LookupError):
+                fit(book)
+            assert parts(book, tmp_path / "after.xlsx") == before
+
+
+@pytest.mark.parametrize("platform", ["windows", "mac"])
+def test_a_substituted_font_takes_the_widths_of_the_face_drawn(tmp_path, platform):
+    """Open Sans is drawn as Arial on Windows and Times New Roman on the Mac."""
+    face = {"windows": "Arial", "mac": "Times New Roman"}[platform]
+    found = []
+    for font in ("Open Sans", face):
+        FONTS["_"] = (font, 11, False)
+        try:
+            path = named(tmp_path / "in.xlsx", "_")
+        finally:
+            del FONTS["_"]
+        with xlcraft.open(path, platform=platform, on_notice="ignore") as book:
+            book["Data"].autofit_columns()
+            book["Data"].autofit_rows()
+            found.append(parts(book, tmp_path / "out.xlsx")["xl/worksheets/sheet1.xml"])
+    assert found[0] == found[1]
+
+
+def test_an_estimate_is_near_the_measure():
+    """Where a size is measured, the estimate used beyond is within a tenth of it."""
+    from xlcraft._measure import Measure
+
+    for platform in ("windows", "mac"):
+        measure = Measure(platform)
+        normal = xlformat.Font("Calibri", 11.0)
+        cell = xlformat.RowCell("some words to wrap in it", xlformat.Font("Calibri", 22.0),
+                                wrap=True, column_width=20.0)  # fmt: skip
+        assert cell.column_width is not None
+        real = measure.height([cell], normal)
+        at, scale = measure._scaled(xlformat.Font("Calibri", 22.0))
+        across = measure._across(cell.column_width, normal, at, scale)
+        small = xlformat.RowCell(cell.text, at, wrap=True, column_width=across)
+        assert measure.height([small], at) * scale == pytest.approx(real, rel=0.1)

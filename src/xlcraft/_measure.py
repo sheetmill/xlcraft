@@ -1,0 +1,207 @@
+"""xlformat's measures for every font a workbook may name (private module).
+
+xlformat measures the faces and sizes Excel was captured drawing, and raises ``LookupError`` for
+the others. Here each measure has an answer: the face Excel draws in the font's place
+(``xlformat.fallback_font``), else an estimate. An estimate is taken in Arial, in the font's style,
+and scaled from a size that is measured. A column or row fitted beside an edit never stops the
+edit so; where the fit is what the caller asked for (``strict``), a font Excel draws in a face
+xlformat does not know raises, before anything is written.
+
+The estimates are a known deviation (``CAPTURING.md``, "Known deviations").
+"""
+
+from __future__ import annotations
+
+import dataclasses
+import functools
+import math
+import re
+from collections.abc import Iterable, Sequence
+from typing import Any
+
+import xlformat
+
+__all__ = ["LARGEST", "Measure"]
+
+_STAND_IN = "Arial"
+_SIZE = 11.0  # points: a size at which every face has every measure
+LARGEST = 72.0  # points: the largest whose row heights are captured
+_MOST = 409.5  # points: a row's greatest height
+
+
+@functools.lru_cache(maxsize=4096)
+def _face(font: xlformat.Font, platform: Any) -> xlformat.Font | None:
+    """The measured face Excel draws for ``font``; ``None`` where xlformat knows none."""
+    try:
+        return xlformat.fallback_font(font, platform=platform)
+    except LookupError:
+        return None
+
+
+def _lines(text: str) -> list[str]:
+    """A text's lines as the measures take them (a tab as a space: not captured)."""
+    return [line for line in re.split(r"\r\n|\r|\n", text.replace("\t", " ")) if line]
+
+
+def _whole(font: Any) -> xlformat.Font | None:
+    """A cell's font as a ``Font``."""
+    return font if font is None or isinstance(font, xlformat.Font) else xlformat.Font(*font)
+
+
+def _at(font: xlformat.Font, size: float) -> xlformat.Font:
+    return dataclasses.replace(font, size=size)
+
+
+class Measure:
+    """xlformat's measures on ``platform``, each with an answer.
+
+    With ``strict``, :meth:`font` raises ``LookupError`` for a font Excel draws in a face that is
+    not measured, where it otherwise gives a stand-in.
+    """
+
+    def __init__(self, platform: Any, *, strict: bool = False) -> None:
+        self.platform = platform
+        self.strict = strict
+        name = str(getattr(platform, "name", platform or "windows")).lower()
+        self.unit = 1.0 if name == "mac" else 0.75
+        """A device unit in points: a pixel on Windows, a point on the Mac."""
+
+    def font(self, font: xlformat.Font | None) -> xlformat.Font | None:
+        """The font to measure ``font`` in."""
+        if font is None:
+            return None
+        found = _face(font, self.platform)
+        if found is None:
+            if self.strict:
+                xlformat.fallback_font(font, platform=self.platform)  # its LookupError
+            found = dataclasses.replace(font, name=_STAND_IN)
+        return found
+
+    def autofit(
+        self, text: str, font: xlformat.Font | None, normal: xlformat.Font, **options: Any
+    ) -> float | None:
+        """AutoFit's width of a text's widest line, in points; ``None`` for an empty one."""
+        font = self.font(font)
+        return max(
+            (
+                xlformat.autofit_width(
+                    line, font, normal_font=normal, platform=self.platform, **options
+                )
+                for line in _lines(text)
+            ),
+            default=None,
+        )
+
+    def wrapped(
+        self, text: str, width: float, font: xlformat.Font | None, normal: xlformat.Font
+    ) -> float | None:
+        """AutoFit's width of a wrapped text's widest line, laid out at ``width`` dialog units."""
+        font = self.font(font)
+        text = "\n".join(re.split(r"\r\n|\r|\n", text.replace("\t", " ")))
+
+        def lay(width: float, font: xlformat.Font | None, normal: xlformat.Font) -> float | None:
+            lines = xlformat.wrap_lines(
+                text, max(width, 0.01), font, normal_font=normal, platform=self.platform,
+                autofit=True,
+            )  # fmt: skip
+            return max((line.width for line in lines if line.text), default=None)
+
+        try:
+            return lay(width, font, normal)
+        except LookupError:
+            at, scale = self._scaled(font)
+            found = lay(self._across(width, normal, at, scale), at, at)
+            return None if found is None else found * scale
+
+    def row(
+        self, normal: xlformat.Font, cell_fonts: Iterable[xlformat.Font] = (), **marks: Any
+    ) -> tuple[float, float]:
+        """The height of a row of one line, in points, and the descent Excel writes on it.
+
+        ``marks``: ``row_metrics``' ``row_font``, ``thick_top`` and ``thick_bottom``.
+        """
+        fonts = [f for font in cell_fonts if (f := self.font(font)) is not None]
+        if marks.get("row_font") is not None:
+            marks["row_font"] = self.font(marks["row_font"])
+        row_font = marks.get("row_font")
+        largest = max(f.size for f in (normal, *fonts, *([row_font] if row_font else [])))
+        if largest > LARGEST:
+            # the largest font decides a row's height: the others' sizes cut off there
+            normal = _at(normal, min(normal.size, LARGEST))
+            fonts = [_at(f, min(f.size, LARGEST)) for f in fonts]
+            if row_font is not None:
+                marks["row_font"] = _at(row_font, min(row_font.size, LARGEST))
+        found = xlformat.row_metrics(normal, cell_fonts=fonts, platform=self.platform, **marks)
+        scale = max(largest / LARGEST, 1.0)
+        return min(found.height * scale, _MOST), found.file_descent * scale
+
+    def height(
+        self, cells: Sequence[xlformat.RowCell], normal: xlformat.Font, **marks: Any
+    ) -> float:
+        """AutoFit's height of a row holding ``cells``, in points (``marks``: as :meth:`row`'s)."""
+        fonts = [self.font(_whole(c.font)) for c in cells]
+        cells = [
+            dataclasses.replace(
+                c, font=font, text=c.text.replace("\t", " ").replace("\r\n", "\n")
+                .replace("\r", "\n"),
+            )
+            for c, font in zip(cells, fonts, strict=True)
+        ]  # fmt: skip
+        if marks.get("row_font") is not None:
+            marks["row_font"] = self.font(marks["row_font"])
+
+        def fit(cells: Sequence[xlformat.RowCell]) -> float:
+            return xlformat.autofit_height(
+                tuple(cells), normal_font=normal, platform=self.platform, **marks
+            )
+
+        try:
+            return fit(cells)
+        except LookupError:
+            pass
+        edges = self.unit * sum(bool(marks.get(k)) for k in ("thick_top", "thick_bottom"))
+        tallest = self.row(normal, [f for f in fonts if f is not None], **marks)[0]
+        for cell, font in zip(cells, fonts, strict=True):
+            try:
+                tallest = max(tallest, fit([cell]))
+                continue
+            except LookupError:
+                at, scale = self._scaled(font or normal)
+            width = cell.column_width
+            if width is not None:
+                width = self._across(width, normal, at, scale)
+            small = dataclasses.replace(cell, font=at, column_width=width)
+            tallest = max(tallest, self._turned(small, at) * scale + edges)
+        return min(tallest, _MOST)
+
+    def _turned(self, cell: xlformat.RowCell, normal: xlformat.Font) -> float:
+        """The height of a row holding ``cell``, between those of its text level and upright."""
+
+        def at(degrees: float) -> float:
+            return xlformat.autofit_height(
+                (dataclasses.replace(cell, rotation=degrees),), normal_font=normal,
+                platform=self.platform,
+            )  # fmt: skip
+
+        if cell.rotation in (0, 90, -90):
+            return at(cell.rotation)
+        angle = math.radians(abs(cell.rotation))
+        return at(90.0) * math.sin(angle) + at(0.0) * math.cos(angle)
+
+    def _scaled(self, font: xlformat.Font | None) -> tuple[xlformat.Font, float]:
+        """``font`` in the stand-in face at a size that is measured, and its size against that."""
+        font = font or xlformat.Font("Calibri", _SIZE)
+        found = dataclasses.replace(font, size=_SIZE)
+        try:
+            xlformat.wrap_lines("a", 10.0, found, platform=self.platform, autofit=True)
+        except LookupError:
+            found = dataclasses.replace(found, name=_STAND_IN)
+        return found, font.size / _SIZE
+
+    def _across(
+        self, width: float, normal: xlformat.Font, at: xlformat.Font, scale: float
+    ) -> float:
+        """``width``, in dialog units of ``normal``, in those of ``at``, ``scale`` times less."""
+        points = xlformat.column_metrics(width, normal, platform=self.platform).points / scale
+        found = xlformat.column_metrics_from_points(points, at, platform=self.platform)
+        return max(found.width, 0.01)

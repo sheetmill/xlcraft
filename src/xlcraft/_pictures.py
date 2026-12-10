@@ -190,7 +190,11 @@ def natural_size(data: bytes, platform: PlatformName) -> tuple[int, int]:
     # 40 points, not 39)
     across = Fraction(round(dpi_x) if dpi_x else _MAC_DEFAULT_DPI)
     down = Fraction(round(dpi_y) if dpi_y else _MAC_DEFAULT_DPI)
-    return _floor_points(Fraction(width) * 72 / across), _floor_points(Fraction(height) * 72 / down)
+    # at least a point: what Excel makes of a picture of less is not captured
+    return (
+        max(_floor_points(Fraction(width) * 72 / across), EMU_PER_POINT),
+        max(_floor_points(Fraction(height) * 72 / down), EMU_PER_POINT),
+    )
 
 
 def fitted(natural: tuple[int, int], width: float | None, height: float | None) -> tuple[int, int]:

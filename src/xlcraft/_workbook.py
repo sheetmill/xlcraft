@@ -267,7 +267,7 @@ class Workbook:
         sheet = self._pkg.book.create_sheet(
             name,
             position=position,
-            sheet_format=sheet_format(self._layout_units().normal, self._platform),
+            sheet_format=sheet_format(self._layout_units()),
         )
         if activate:
             self._pkg.book.set_active_sheet(sheet.name)

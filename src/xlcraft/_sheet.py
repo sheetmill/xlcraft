@@ -1335,12 +1335,10 @@ class Sheet:
                 for span in book.sheet(self._name).columns
                 if span.style and (f := font_spec(formats[span.style].font)) is not None
             ]
-        metrics = xlformat.row_metrics(layout.normal, cell_fonts=fonts, platform=layout.platform)
-        if metrics.height != layout.default_height:
+        height, descent = layout.measure.row(layout.normal, fonts)
+        if height != layout.default_height:
             self._xlio().set_sheet_format(
-                xlio.edit.SheetFormat(
-                    default_row_height=metrics.height, descent=metrics.file_descent
-                )
+                xlio.edit.SheetFormat(default_row_height=height, descent=descent)
             )
 
     def apply_style(self, range: str, name: str) -> None:
@@ -1401,11 +1399,11 @@ class Sheet:
 
     # Layout ----------------------------------------------------------------------------------
 
-    def _layout(self) -> Layout:
+    def _layout(self, *, strict: bool = False) -> Layout:
         """The sheet's columns, rows and merges as the edits so far leave them."""
         buffer = io.BytesIO()
         self._workbook._pkg.save_to(buffer)
-        return Layout(buffer.getvalue(), self._name, self._workbook.platform)
+        return Layout(buffer.getvalue(), self._name, self._workbook.platform, strict=strict)
 
     def set_column_width(self, columns: Line | tuple[Line, Line], width: float) -> None:
         """Set columns' width (``"B"``, ``"B:D"``, ``(2, 4)``), in Excel's Column Width units.
@@ -1533,8 +1531,15 @@ class Sheet:
         column's width, or at the width its row was last fitted at when that is wider. Merged
         cells and hidden rows do not count, and a column with nothing to show, or hidden, keeps
         its width.
+
+        A font Excel does not have is measured in the face it draws instead
+        (``xlformat.fallback_font``); a size xlformat does not measure is estimated.
+
+        Raises:
+            LookupError: Excel draws a font of these cells, or the workbook's Normal font, in a
+                face xlformat does not measure. Nothing is changed.
         """
-        layout = self._layout()
+        layout = self._layout(strict=True)
         bounds = self._fit_bounds(range, layout)
         if bounds is None:
             return
@@ -1580,24 +1585,35 @@ class Sheet:
         tallest displayed cell, every column of the row counted, as xlformat measures Excel's
         fit; a cell merged across rows does not count, one merged across columns counts its
         font only, and a hidden column's cell not at all. Hidden rows keep their height.
+
+        A font Excel does not have is measured in the face it draws instead
+        (``xlformat.fallback_font``); a size xlformat does not measure is estimated.
+
+        Raises:
+            LookupError: Excel draws a font of these cells, or the workbook's Normal font, in a
+                face xlformat does not measure. Nothing is changed.
         """
-        layout = self._layout()
+        layout = self._layout(strict=True)
         bounds = self._fit_bounds(range, layout)
         if bounds is None:
             return
         r1, _, r2, _ = bounds
+        fitted = {}
         for row in builtins_range(r1, r2 + 1):
             found = layout.rows.get(row)
             if found is not None and found.hidden:
                 continue
-            self._fit_row(row, layout, always=True)
+            fitted[row] = self._row_fit(row, layout, always=True)
+        for row, fit in fitted.items():  # every row measured before any is changed
+            if fit is not None:
+                self._xlio().set_rows(row, row, fit)
         self._note_row_fits(builtins_range(r1, r2 + 1))
         self._workbook._edited()
 
-    def _fit_row(
+    def _row_fit(
         self, row: int, layout: Layout, *, always: bool, widths: dict[int, float] | None = None
-    ) -> None:
-        """Give ``row`` the height Excel fits it to; with ``always`` false, only if it changes.
+    ) -> xlio.edit.RowChange | None:
+        """The height Excel fits ``row`` to; with ``always`` false, ``None`` if it is the same.
 
         ``widths``: columns' widths in dialog units where they are not the current ones.
         """
@@ -1622,10 +1638,10 @@ class Sheet:
             cells.append((c, view.text, view._raw))
         height = layout.fit_height(cells, widths)
         if always or abs(height - layout.current_height(row)) > 0.001:
-            change = xlio.edit.RowChange(
+            return xlio.edit.RowChange(
                 height=height, custom_height=False, descent=layout.fit_descent(cells)
             )
-            self._xlio().set_rows(row, row, change)
+        return None
 
     def _fit_bounds(self, range: str | None, layout: Layout) -> tuple[int, int, int, int] | None:
         """The range to fit, cut to the sheet's last cell; ``None`` when nothing is there."""
@@ -1669,7 +1685,9 @@ class Sheet:
             for row in sorted(self.fit_rows):
                 if not layout.row_is_custom(row):
                     widths = self._fitted_widths(row, layout)
-                    self._fit_row(row, layout, always=False, widths=widths)
+                    fit = self._row_fit(row, layout, always=False, widths=widths)
+                    if fit is not None:
+                        self._xlio().set_rows(row, row, fit)
         self.widen_cells.clear()
         self.fit_rows.clear()
 

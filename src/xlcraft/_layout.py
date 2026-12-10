@@ -15,6 +15,7 @@ from decimal import ROUND_FLOOR, ROUND_HALF_UP, Decimal
 import xlformat
 import xlio
 
+from xlcraft._measure import Measure
 from xlcraft._refs import Line, PlatformName, area, column_number, row_number
 
 __all__ = ["Layout", "column_span", "font_spec", "row_span"]
@@ -112,15 +113,20 @@ class _Column:
 class Layout:
     """A sheet's columns, rows, merges and defaults as the edited package holds them."""
 
-    def __init__(self, data: bytes, sheet: str, platform: PlatformName) -> None:
+    def __init__(
+        self, data: bytes, sheet: str, platform: PlatformName, *, strict: bool = False
+    ) -> None:
+        """``strict``: a fit asked for, which a font without a measured face stops (_measure)."""
         self.platform = platform
+        self.measure = Measure(platform, strict=strict)
         with xlio.open(io.BytesIO(data)) as book:
             styles = book.styles
             normal = next((s for s in styles.cell_styles if s.builtin_id == 0), None)
             xf = normal.xf_id if normal is not None else 0
             style_formats = styles.cell_style_formats
             font = style_formats[xf].font if xf < len(style_formats) else None
-            self.normal = font_spec(font) or xlformat.Font("Calibri", 11.0)
+            named = font_spec(font) or xlformat.Font("Calibri", 11.0)
+            self.normal = self.measure.font(named) or named  # the face Excel draws for it
             s = book.sheet(sheet)
             fmt = s.format
             self.base_width = float(fmt.base_col_width)
@@ -239,33 +245,17 @@ class Layout:
             font = font_spec(fmt.font)
             alignment = fmt.alignment
             if wrap_width is not None and alignment is not None and alignment.wrap_text:
-                lines = xlformat.wrap_lines(
-                    text,
-                    max(wrap_width, 0.01),
-                    font,
-                    normal_font=self.normal,
-                    platform=self.platform,
-                    autofit=True,
-                )
-                widths = [line.width for line in lines if line.text]
+                width = self.measure.wrapped(text, wrap_width, font, self.normal)
             else:
-                widths = [
-                    xlformat.autofit_width(
-                        line, font, normal_font=self.normal, platform=self.platform
-                    )
-                    for line in text.split("\n")
-                    if line
-                ]
-            for width in widths:
+                width = self.measure.autofit(text, font, self.normal)
+            if width is not None:
                 widest = width if widest is None else max(widest, width)
         return widest
 
     def fit_descent(self, cells: Iterable[tuple[int, str, xlio.CellFormat]]) -> float:
         """The ``x14ac:dyDescent`` Excel writes on a row holding ``cells`` (xlformat)."""
         fonts = [f for _, _, fmt in cells if (f := font_spec(fmt.font)) is not None]
-        return xlformat.row_metrics(
-            self.normal, cell_fonts=fonts, platform=self.platform
-        ).file_descent
+        return self.measure.row(self.normal, fonts)[1]
 
     def fit_height(
         self,
@@ -300,25 +290,27 @@ class Layout:
                     else None,
                 )
             )
-        return xlformat.autofit_height(
-            row_cells,
-            normal_font=self.normal,
-            platform=self.platform,
-        )
+        return self.measure.height(row_cells, self.normal)
+
+    def drawn_row_height(self) -> float:
+        """The height of a row without one of its own, in points."""
+        if self.default_height is not None:
+            return self.default_height
+        return self.measure.row(self.normal)[0]
 
 
-def sheet_format(normal: xlformat.Font, platform: PlatformName) -> xlio.edit.SheetFormat:
-    """A new sheet's defaults, as Excel writes them from the Normal font on ``platform``.
+def sheet_format(layout: Layout) -> xlio.edit.SheetFormat:
+    """A new sheet's defaults, as Excel writes them from the Normal font on its platform.
 
     The row height and descent of a row in the Normal font alone (xlformat's ``row_metrics``),
     and on the Mac a base width of 10 (captures ``book_ops`` in xlio and ``new_workbook``).
     """
-    metrics = xlformat.row_metrics(normal, platform=platform)
-    mac = _platform_name(platform) == "mac"
+    height, descent = layout.measure.row(layout.normal)
+    mac = _platform_name(layout.platform) == "mac"
     return xlio.edit.SheetFormat(
         base_column_width=10 if mac else None,
-        default_row_height=metrics.height,
-        descent=metrics.file_descent,
+        default_row_height=height,
+        descent=descent,
     )
 
 
@@ -345,7 +337,7 @@ def note_box(layout: Layout, row: int, column: int) -> xlio.edit.NoteBox:
         hidden_rows=hidden_rows,
         base_col_width=layout.base_width,
         default_col_width=layout.default_width,
-        default_row_height=layout.default_height,
+        default_row_height=layout.drawn_row_height(),
         normal_font=layout.normal,
         platform=layout.platform,
     )
@@ -372,7 +364,7 @@ def picture_box(
         hidden_rows=[r for r, info in layout.rows.items() if info.hidden],
         base_col_width=layout.base_width,
         default_col_width=layout.default_width,
-        default_row_height=layout.default_height,
+        default_row_height=layout.drawn_row_height(),
         normal_font=layout.normal,
         platform=layout.platform,
     )

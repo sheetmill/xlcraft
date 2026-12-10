@@ -678,6 +678,15 @@ total row and its first two levels of outer row labels in bold (`PivotStyleLight
 
 What xlcraft writes differently from Excel, each with its evidence:
 
+- **Widths and heights of text xlformat does not measure are estimates.** A font Excel does not have
+  is measured in the face it draws in its place (`xlformat.fallback_font`, from xlformat's captures).
+  Where that face is not measured (on the Mac an italic of a font Excel does not have, Geneva), where
+  a row's font is above 72 points, and for wrapped or turned text on Windows outside about 8 to 24
+  points, or turned by other angles than 90 degrees, a column or row fitted beside an edit takes an
+  estimate: Arial's width, or a measured size's scaled, or between the level and the upright
+  text's. Excel fits it exactly when it is next fitted there. `autofit_columns` and `autofit_rows`
+  raise `LookupError` for a font drawn in a face that is not measured, and change nothing.
+
 - **A font made on the Mac keeps its family.** Excel for Mac's object model writes a font it
   adds (bold, italic, a size, on whole columns or rows) without `<family val="2"/>`, where the
   font it starts from has one (`whole_lines_mac.tsv`); xlio's format keeps the family, as Excel

@@ -28,6 +28,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   clearing the formats of formatted lines.
 
 ### Fixed
+- Workbooks whose fonts xlformat does not measure can be edited. A column or row fitted beside an edit
+  no longer stops it, or the save, with a `LookupError`: it is measured in the face Excel draws in the
+  font's place, or estimated. So are wrapped text above 24 points on Windows, text turned by
+  angles other than 90 degrees, and fonts above 72 points, which raised at the save in any font.
+- `autofit_rows` measures every row before it changes any.
+- A tab or a carriage return in a cell no longer stops fitting its column.
 - A width given to columns that span a column hidden in the same session shows it, as Excel
   shows a hidden line given a size (capture `hide_then_size`, both platforms).
 - `clear` on whole columns or rows raised `ValueError`.

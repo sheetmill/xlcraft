@@ -20,6 +20,8 @@ import xlio
 from xlrecalc import structure
 
 from xlcraft._errors import RefusedError, UnsupportedError
+from xlcraft._layout import Layout
+from xlcraft._measure import LARGEST
 from xlcraft._refs import area
 
 # A sheet's relationships, by the last segment of their type, for an edit of its rows or columns.
@@ -296,11 +298,26 @@ class Plan:
              if not ext and _kind(k) == "styles"),
             None,
         )  # fmt: skip
-        return structure.sheet_sizes(
-            self._pkg.read(self.sheets[sheet]),
-            self._pkg.read(styles) if styles is not None else None,
-            platform=platform,
-        )
+        xml = self._pkg.read(self.sheets[sheet])
+        given = self._pkg.read(styles) if styles is not None else None
+        try:
+            return structure.sheet_sizes(xml, given, platform=platform)
+        except LookupError:  # a Normal font that is not measured: the face to measure it in
+            buffer = io.BytesIO()
+            self._pkg.save_to(buffer)
+            layout = Layout(buffer.getvalue(), sheet, platform)  # type: ignore[arg-type]
+            size = layout.normal.size
+            if layout.default_height is None:  # its rows are measured too
+                size = min(size, LARGEST)
+            drawn = (
+                '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
+                f'<fonts><font><sz val="{size:g}"/><name val="{layout.normal.name}"/></font>'
+                "</fonts>"
+                '<cellStyleXfs><xf fontId="0"/></cellStyleXfs><cellXfs><xf fontId="0" xfId="0"/>'
+                '</cellXfs><cellStyles><cellStyle name="Normal" xfId="0" builtinId="0"/>'
+                "</cellStyles></styleSheet>"
+            )
+            return structure.sheet_sizes(xml, drawn.encode(), platform=platform)
 
     def _move_objects(self, sheet: str, made: structure.Edit, sizes: structure.Sizes) -> None:
         """The edited sheet's drawing anchors and pivot tables, moved with its rows and columns."""
