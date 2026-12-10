@@ -16,8 +16,11 @@ cases (``GROUPED``) were refreshed from Windows' grouped copies themselves (the 
 ``g_<case>``) after ``Next`` was copied over ``Data``. Its capture ``pivot_show_all``
 (``capture/pivot_show_all_probe.py``, 22 cases) refreshes tables with "Show items with no data"
 on and grouped fields sorted descending, and its capture ``pivot_filter``
-(``capture/pivot_filter_probe.py``) tables with label, value, Top 10 and date filters. Each
-records every cell of sheet ``Pivot`` of the refreshed copy, among other rows.
+(``capture/pivot_filter_probe.py``) tables with label, value, Top 10 and date filters. Its
+capture ``pivot_whole_day`` (``capture/pivot_whole_day_probe.py``, 135 cases) refreshes tables with
+date filters by whole days and by the moment, over dates with times; a case ``made:<name>`` is
+the file ``made-<name>``. Each records every cell of sheet ``Pivot`` of the refreshed copy, among
+other rows.
 
 ``build`` runs xlrecalc's own ``case_file`` or ``refresh_file`` for every case in xlrecalc's
 own environment (``uv run --locked`` in XLRECALC, an archive of xlrecalc's main), writes each
@@ -49,23 +52,27 @@ from pathlib import Path
 from capture.pivot_import import _steady, _unnamed
 
 TARGET = Path(__file__).resolve().parents[1] / "tests" / "captures" / "xlrecalc"
-SUITES = ("pivot_calc", "pivot_discrete", "pivot_show_all", "pivot_filter")
+SUITES = (
+    "pivot_calc", "pivot_discrete", "pivot_show_all", "pivot_filter", "pivot_whole_day"
+)  # fmt: skip
 GROUPED = ("t_mid", "n_mid", "tc_cols", "t_rename")  # xlrecalc's pivot_discrete GROUPED
 _NS = {"m": "http://schemas.openxmlformats.org/spreadsheetml/2006/main"}
 _BUILD = """
 import sys
 from pathlib import Path
-from capture import pivot_calc_probe, pivot_discrete_probe, pivot_filter_probe, pivot_show_all_probe
+from capture import pivot_calc_probe, pivot_discrete_probe, pivot_filter_probe
+from capture import pivot_show_all_probe, pivot_whole_day_probe
 out = Path(sys.argv[1])
 for suite, cases, make in (
     ("pivot_calc", pivot_calc_probe.CASES, pivot_calc_probe.case_file),
     ("pivot_discrete", pivot_discrete_probe.REFRESHES, pivot_discrete_probe.refresh_file),
     ("pivot_show_all", pivot_show_all_probe.CASES, pivot_show_all_probe.case_file),
     ("pivot_filter", pivot_filter_probe.CASES, pivot_filter_probe.case_file),
+    ("pivot_whole_day", pivot_whole_day_probe.CASES, pivot_whole_day_probe.case_file),
 ):
     (out / suite).mkdir(parents=True, exist_ok=True)
     for case in cases:
-        make(case, out / suite / f"{case}.xlsx")
+        make(case, out / suite / f"{case.replace(':', '-')}.xlsx")
 """
 
 
