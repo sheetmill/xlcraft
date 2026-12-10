@@ -39,7 +39,8 @@ through xlcraft (:data:`CASES`, :func:`base`), sheet ``Pivot`` made the active o
   a long Units header (``h_units_long``);
 - tables whose items are filtered, hidden or calculated, refreshed first (:data:`TABLES`, each
   the base of a refresh capture): under label, value, Top 10 and date filters (``f_*``: xlrecalc's
-  ``pivot_filter``; ``f_week``'s counts from the day of the run, which the recording's header
+  ``pivot_filter``, ``f_times`` with other names and dates; ``f_periods``: ``dates`` with a date
+  filter written into it; ``f_week``'s counts from the day of the run, which the recording's header
   names), with items hidden on the rows, the columns and a report filter (``h_*``: xlio's
   ``pivot_filters``), filtered by a slicer or a timeline (``s_*``, ``t_*``: xlio's
   ``pivot_slicers``), and with calculated items (``c_*``: xlio's ``pivot_calc_items``; a cell of
@@ -49,7 +50,8 @@ Windows: the job format's ``drill_down`` (``Range.ShowDetail = True``; runner 0.
 ``.xlsx`` copy saved. Mac: AppleScript's ``show detail`` of the range set true, then the copy
 saved. Recorded per case: each step's status; the copy's sheets in order and the active one; for
 each sheet the case's workbook lacked, its cells (value, type and number format), columns, sheet
-view and the table parts it relates, whole; the workbook's defined names.
+view and the table parts it relates, whole, with the format each table column names; the
+workbook's defined names.
 """
 
 from __future__ import annotations
@@ -118,6 +120,12 @@ TABLES: dict[str, tuple[str, tuple[str, ...]]] = {
     "c_hidden_item": (f"{_CALCULATED}/a_hide", ("B6",)),
     "c_hidden_grand": (f"{_CALCULATED}/a_hide", ("B7",)),
 }
+# dates by years, quarters and months under a filter of some of their days: a year, a quarter, two
+# months, the grand total
+TABLES["f_periods"] = ("xlio/files/pivot_group/dates_ymq.grouped", ("B4", "B5", "B6", "B9", "B11"))
+# names whose dates are with and without a time of day, scattered over the records: 1 of 5 without
+# one, 2 of 4, 2 of 5, 1 of 3 and none of 3; then every record
+TABLES["f_times"] = (f"{_FILTER}/n_date_between", ("B4", "B5", "B6", "B7", "B8", "B9"))
 FILES |= {name: ROOT / f"tests/captures/{name}.xlsx" for name, _ in TABLES.values()}
 # case -> (base, the change made to it, the cells drilled in turn, refreshed first)
 CASES: dict[str, tuple[str, str | None, tuple[str, ...], bool]] = {
@@ -149,7 +157,10 @@ CASES: dict[str, tuple[str, str | None, tuple[str, ...], bool]] = {
     "c_num_long": ("dates", "c_num_long", ("B8",), True),
     "b_long_row": ("basic", "b_long", ("E7",), True),
     "h_units_long": ("basic", "h_units_long", ("E5",), True),
-    **{case: (name, None, cells, True) for case, (name, cells) in TABLES.items()},
+    **{
+        case: (name, case if case in ("f_periods", "f_times") else None, cells, True)
+        for case, (name, cells) in TABLES.items()
+    },
 }
 _D = dt.datetime
 # the source's cells each width case sets before its refresh
@@ -170,6 +181,24 @@ EDITS |= {
     "c_num_long": {**EDITS["d_short"], "B1": "Number of units sold"},
     "h_units_long": {"D1": "Units in stock each"},
 }
+
+
+_NAMES = "PQRPSTRQPRSTQRPSTQRP"  # f_times: each record's name, and whether its date has a time
+_TIMES = "..|||||||..||.|||.||"
+EDITS["f_times"] = {
+    **{f"B{k}": f"name {n}" for k, n in enumerate(_NAMES, start=2)},
+    **{f"D{k}": _D(2026, 3, k, 9 if t == "|" else 0, 0) for k, t in enumerate(_TIMES, start=2)},
+}
+# February to June 2024, of whole days, as Excel writes it
+_PERIODS = (
+    b'<filters count="1"><filter fld="0" type="dateBetween" evalOrder="-1" id="1">'
+    b'<autoFilter ref="A1"><filterColumn colId="0"><customFilters and="1">'
+    b'<customFilter operator="greaterThanOrEqual" val="45323"/>'
+    b'<customFilter operator="lessThanOrEqual" val="45473"/></customFilters></filterColumn>'
+    b'</autoFilter><extLst><ext uri="{0605FD5F-26C8-4aeb-8148-2DB25E43C511}" '
+    b'xmlns:x15="http://schemas.microsoft.com/office/spreadsheetml/2010/11/main">'
+    b'<x15:pivotFilter useWholeDay="1"/></ext></extLst></filter></filters>'
+)
 
 
 def _parts(data: bytes, change: Any) -> bytes:
@@ -228,6 +257,16 @@ def base(path: Path, case: str) -> None:
             return body
 
         data = _parts(data, down)
+    elif change == "f_periods":
+
+        def filtered(part: str, body: bytes) -> bytes:
+            if re.fullmatch(r"xl/pivotTables/pivotTable\d+\.xml", part):
+                body, n = re.subn(rb"<pivotTableStyleInfo\b[^>]*/>",
+                                  lambda m: m[0] + _PERIODS, body)  # fmt: skip
+                assert n == 1
+            return body
+
+        data = _parts(data, filtered)
     elif change == "cache_formats":
 
         def formatted(part: str, body: bytes) -> bytes:
@@ -343,6 +382,7 @@ def records(data: bytes, before: list[str]) -> list[str]:
         out.append(f"active\t{sheets[int(active[1]) if active else 0][0]}")
         names = re.search(r"<definedNames>.*?</definedNames>", book, re.S)
         out.append(f"names\t{_one_line(names[0]) if names else ''}")
+        dxfs = re.findall(r"<dxf>.*?</dxf>", z.read("xl/styles.xml").decode(), re.S)
         for name, part in sheets:
             if name in before:
                 continue
@@ -355,7 +395,13 @@ def records(data: bytes, before: list[str]) -> list[str]:
             rels = z.read(rels_name).decode() if rels_name in z.namelist() else ""
             for target in re.findall(r'Target="([^"]*tables/table\d+\.xml)"', rels):
                 table = "xl/" + re.sub(r"^(\.\./|/xl/)", "", target)
-                out.append(f"sheet\t{name}\ttable\t{_one_line(z.read(table).decode())}")
+                body = z.read(table).decode()
+                out.append(f"sheet\t{name}\ttable\t{_one_line(body)}")
+                for column in re.findall(r"<tableColumn\b[^>]*>", body):
+                    of = re.search(r'\sname="([^"]*)"', column)
+                    dxf = re.search(r'\sdataDxfId="(\d+)"', column)
+                    if of is not None and dxf is not None:
+                        out.append(f"sheet\t{name}\tdxf\t{of[1]}\t{dxfs[int(dxf[1])]}")
     with xlio.open(io.BytesIO(data)) as read:
         styles = read.styles
         for name in [n for n, _ in sheets if n not in before]:
