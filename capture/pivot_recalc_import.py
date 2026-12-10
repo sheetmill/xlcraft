@@ -19,14 +19,19 @@ on and grouped fields sorted descending, and its capture ``pivot_filter``
 (``capture/pivot_filter_probe.py``) tables with label, value, Top 10 and date filters. Its
 capture ``pivot_whole_day`` (``capture/pivot_whole_day_probe.py``, 135 cases) refreshes tables with
 date filters by whole days and by the moment, over dates with times; a case ``made:<name>`` is
-the file ``made-<name>``. Each records every cell of sheet ``Pivot`` of the refreshed copy, among
+the file ``made-<name>``. Its capture ``pivot_filter_axes`` (``capture/pivot_filter_axes_probe.py``,
+82 cases) refreshes tables with filters on column fields and beside calculated items, its capture
+``pivot_citem_dates`` (``capture/pivot_citem_dates_probe.py``, 47 cases) tables with date filters
+beside calculated items. Each records every cell of sheet ``Pivot`` of the refreshed copy, among
 other rows.
 
 ``build`` runs xlrecalc's own ``case_file`` or ``refresh_file`` for every case in xlrecalc's
 own environment (``uv run --locked`` in XLRECALC, an archive of xlrecalc's main), writes each
 workbook with its times fixed and without the document's names (``pivot_import``'s ``_steady``
 and ``_unnamed``) into ``tests/captures/xlrecalc/files/<suite>/<case>.xlsx``, copies the four
-grouped templates byte for byte into ``tests/captures/xlrecalc/files/pivot_discrete/``, and both
+grouped templates byte for byte into ``tests/captures/xlrecalc/files/pivot_discrete/``, the ten
+tables to which xlrecalc's capture ``pivot_citem_build`` (``capture/pivot_citem_build_probe.py``, 18
+cases) adds calculated items, written the same way, into ``files/pivot_citem_build/``, and both
 platforms' recordings and the Windows jobs byte for byte. :func:`cells` is the record step's
 reading of sheet ``Pivot``'s cells (xlrecalc's ``capture/pivot_probe.py``, ``_value``), so a
 workbook xlcraft refreshes is read the way Excel's copies were.
@@ -53,8 +58,10 @@ from capture.pivot_import import _steady, _unnamed
 
 TARGET = Path(__file__).resolve().parents[1] / "tests" / "captures" / "xlrecalc"
 SUITES = (
-    "pivot_calc", "pivot_discrete", "pivot_show_all", "pivot_filter", "pivot_whole_day"
+    "pivot_calc", "pivot_discrete", "pivot_show_all", "pivot_filter", "pivot_whole_day",
+    "pivot_filter_axes", "pivot_citem_dates",
 )  # fmt: skip
+ADDED = "pivot_citem_build"  # tables as built, to which each case adds calculated items
 GROUPED = ("t_mid", "n_mid", "tc_cols", "t_rename")  # xlrecalc's pivot_discrete GROUPED
 _NS = {"m": "http://schemas.openxmlformats.org/spreadsheetml/2006/main"}
 _BUILD = """
@@ -62,6 +69,7 @@ import sys
 from pathlib import Path
 from capture import pivot_calc_probe, pivot_discrete_probe, pivot_filter_probe
 from capture import pivot_show_all_probe, pivot_whole_day_probe
+from capture import pivot_citem_dates_probe, pivot_filter_axes_probe
 out = Path(sys.argv[1])
 for suite, cases, make in (
     ("pivot_calc", pivot_calc_probe.CASES, pivot_calc_probe.case_file),
@@ -69,6 +77,8 @@ for suite, cases, make in (
     ("pivot_show_all", pivot_show_all_probe.CASES, pivot_show_all_probe.case_file),
     ("pivot_filter", pivot_filter_probe.CASES, pivot_filter_probe.case_file),
     ("pivot_whole_day", pivot_whole_day_probe.CASES, pivot_whole_day_probe.case_file),
+    ("pivot_filter_axes", pivot_filter_axes_probe.CASES, pivot_filter_axes_probe.case_file),
+    ("pivot_citem_dates", pivot_citem_dates_probe.CASES, pivot_citem_dates_probe.case_file),
 ):
     (out / suite).mkdir(parents=True, exist_ok=True)
     for case in cases:
@@ -93,8 +103,13 @@ def build(xlrecalc: Path) -> list[Path]:
         name = f"g_{case}.xlsx"
         source = captures / "pivot_discrete_templates" / name
         made.append(Path(shutil.copyfile(source, TARGET / "files" / "pivot_discrete" / name)))
+    tables = TARGET / "files" / ADDED
+    tables.mkdir(parents=True, exist_ok=True)
+    for source in sorted((captures / f"{ADDED}_templates").glob("*.xlsx")):
+        (tables / source.name).write_bytes(_unnamed(_steady(source.read_bytes())))
+        made.append(tables / source.name)
     (TARGET / "windows").mkdir(parents=True, exist_ok=True)
-    for suite in SUITES:
+    for suite in (*SUITES, ADDED):
         for name in (f"{suite}_mac.tsv", f"windows/{suite}.tsv", f"windows/{suite}.job.json"):
             made.append(Path(shutil.copyfile(captures / name, TARGET / name)))
     return made

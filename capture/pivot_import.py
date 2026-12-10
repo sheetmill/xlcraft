@@ -322,9 +322,10 @@ for suite in sys.argv[2:]:
 
 
 FORMS = ("pivot_header_labels", "pivot_three_fields")
-# slicers and timelines added, removed and connected, and beside other filters (Windows alone:
-# Excel for Mac's AppleScript reaches no slicer)
-SLICED = ("pivot_slicer_edits", "pivot_slicer_filters")
+# slicers and timelines added, removed and connected, and beside other filters; calculated fields
+# and items added, changed and deleted (Windows alone: Excel for Mac's AppleScript reaches neither
+# a slicer nor the two dialogs)
+SLICED = ("pivot_slicer_edits", "pivot_slicer_filters", "pivot_calc_edits")
 
 
 def driven(xlio: Path, suites: tuple[str, ...] = DRIVEN) -> list[Path]:
