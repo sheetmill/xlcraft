@@ -13,7 +13,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from types import TracebackType
-from typing import Any, BinaryIO, Literal, Self
+from typing import Any, BinaryIO, Literal, Self, TypeVar
 
 import xlio
 import xlio.edit
@@ -51,6 +51,7 @@ def _kind_of(rel_type: str) -> str:
     return rel_type.rsplit("/", 1)[-1]
 
 
+_T = TypeVar("_T")
 Recalculate = Literal["excel", "full", "off"]
 """How formulas are recomputed when saving: ``"excel"`` what Excel would recompute after the
 same edits, ``"full"`` every formula (Excel's Calculate Full), ``"off"`` none."""
@@ -113,6 +114,10 @@ class Workbook:
         self.refit_columns = refit_columns
         self.fill_table_columns = fill_table_columns
         self._units: Layout | None = None
+        self._spread: dict[tuple[str, int, int], str] = {}
+        """Formulas written out of a shared one since the package was read (:meth:`_unshare`)."""
+        self._base: bytes | None = None
+        """The bytes the package edits, where it is not the file opened."""
         self._reads_source = isinstance(source, str | os.PathLike)
         """Whether the package reads its parts from the file opened, by its path."""
         self._closing = closing
@@ -142,7 +147,7 @@ class Workbook:
     def date1904(self) -> bool:
         """Whether the workbook counts dates from 1904."""
         if self._date1904 is None:
-            with self._pkg.workbook() as book:
+            with self._unshared(self._pkg.workbook) as book:
                 self._date1904 = bool(book.properties.date1904)
         return self._date1904
 
@@ -169,7 +174,7 @@ class Workbook:
     def _format_info(self) -> dict[int, tuple[int | str, bool]]:
         """Each cell format's number format (a built-in id or a code) and quote prefix."""
         if self._number_formats is None:
-            with self._pkg.workbook() as book:
+            with self._unshared(self._pkg.workbook) as book:
                 self._number_formats = {
                     i: (f.number_format or f.number_format_id, f.quote_prefix)
                     for i, f in enumerate(book.styles.cell_formats)
@@ -208,7 +213,7 @@ class Workbook:
         """A layout of the first sheet, for its Normal font's units (read once)."""
         if self._units is None:
             buffer = io.BytesIO()
-            self._pkg.save_to(buffer)
+            self._write_to(buffer)
             name = self._pkg.sheet_names[0]
             self._units = Layout(buffer.getvalue(), name, self._platform)
         return self._units
@@ -278,7 +283,7 @@ class Workbook:
 
     def _tabs(self) -> tuple[list[str], str, dict[str, str]]:
         """Every sheet's name in tab order, the active sheet's, and each one's state."""
-        with self._pkg.workbook() as book:
+        with self._unshared(self._pkg.workbook) as book:
             names = [s.name for s in book.sheets]
             states = {s.name: str(s.state) for s in book.sheets}
             views = book.views
@@ -313,14 +318,89 @@ class Workbook:
         for sheet in self._sheets.values():
             sheet._refit()
         buffer = io.BytesIO()
-        self._pkg.save_to(buffer)
+        self._write_to(buffer)
         return self._reopen(buffer.getvalue())
+
+    def _write_to(self, buffer: io.BytesIO) -> None:
+        """Write the package, its pending edits in it, to ``buffer``, empty so far."""
+
+        def write() -> None:
+            buffer.seek(0)
+            buffer.truncate()
+            self._pkg.save_to(buffer)
+
+        self._unshared(write)
+
+    def _unshared(self, write: Callable[[], _T]) -> _T:
+        """Do ``write``, a write of the package, with no shared formula left without its first cell.
+
+        A formula filled down is kept once, in its first cell, and the others point there. Where
+        an edit replaces that cell the others are written out, each with its own formula, the one
+        it had. xlio says as it writes which cell still points to it.
+        """
+        while True:
+            try:
+                return write()
+            except xlio.PackageError as exc:
+                found = _SHARED_LEFT.match(str(exc))
+                if found is None:
+                    raise
+                self._unshare(found[1], int(found[2]), found[3])
+
+    def _unshared_under(self, data: bytes, sheet: str, boxes: Sequence[Box]) -> bytes:
+        """The package ``data``, just read, once no shared formula's first cell is in ``boxes``.
+
+        A paste over the first cell would leave the others of its group pointing nowhere.
+        """
+        with xlio.open(io.BytesIO(data), limits=_io_limits(self._limits)) as book:
+            groups = {
+                f.formula.si for f in book.sheet(sheet).formulas()
+                if f.formula.si is not None and f.formula.text is not None
+                and any(b[0] <= f.row <= b[2] and b[1] <= f.column <= b[3] for b in boxes)
+            }  # fmt: skip
+        if not groups:
+            return data
+        for group in groups:
+            self._unshare(self._pkg.sheet(sheet).part, group, None)
+        return self._rebase()
+
+    def _unshare(self, part: str, group: int, named: str | None) -> None:
+        """Write out the cells of a shared formula's group, but those an edit replaced.
+
+        ``named``: one xlio names, which no edit replaced; ``None``: none did.
+        """
+        name = next(n for n in self._pkg.sheet_names
+                    if self._pkg.sheet(n).part.lstrip("/") == part.lstrip("/"))  # fmt: skip
+        data = self._base if self._base is not None else _bytes_of(self._source)
+        with xlio.open(io.BytesIO(data), limits=_io_limits(self._limits)) as book:
+            sheet = book.sheet(name)
+            group_cells = {(f.row, f.column) for f in sheet.formulas() if f.formula.si == group}
+            cells = {
+                (c.row, c.column): c.value
+                for c in sheet.cells()
+                if (c.row, c.column) in group_cells
+            }
+        engine = xlrecalc.load(
+            io.BytesIO(data), limits=self._limits, recalc_on_load="off",
+            platform=self._platform,
+        )  # fmt: skip
+        writer, edited = self._pkg.sheet(name), self[name].edited
+        for at, value in cells.items():
+            if named is not None and at in edited and address(*at) != named:
+                continue
+            text = engine.formula(f"{_quoted(name)}!{address(*at)}")
+            if text is not None:
+                formula = xlrecalc.file_formula(text)
+                writer.set_formula(*at, formula, value=value)
+                self._spread[name, *at] = formula
 
     def _reopen(self, data: bytes) -> bytes:
         """Edit the package ``data`` from now on (xlio reads the sheets' list on opening)."""
         if self._closing is None:
             self._closing = contextlib.ExitStack()
         self._reads_source = False
+        self._base = data
+        self._spread = {}
         self._package = self._closing.enter_context(
             xlio.edit.open(
                 io.BytesIO(data), limits=_io_limits(self._limits), platform=self._platform
@@ -409,7 +489,7 @@ class Workbook:
         if self._pkg.exists("xl/calcChain.xml"):
             self._pkg.remove("xl/calcChain.xml")  # its cells have moved
         buffer = io.BytesIO()
-        self._pkg.save_to(buffer)
+        self._write_to(buffer)
         after = self._formula_cells(self._reopen(buffer.getvalue()))
         self._after_structural(
             made, before, after, sheet=sheet, lines=lines, renamed=renamed, deleted=deleted
@@ -451,14 +531,14 @@ class Workbook:
         before = self._formula_cells(data)
         plan.apply(made, cells, moved, edited=sheet, platform=self._platform)
         buffer = io.BytesIO()
-        self._pkg.save_to(buffer)
+        self._write_to(buffer)
         after = self._formula_cells(self._reopen(buffer.getvalue()))
         self._after_structural(
             made, before, after, sheet=sheet, lines=None, renamed=None, deleted=None
         )
         held = self._sheets.get(sheet)
         if held is not None:
-            held.edited.update(_cell_places(cells))
+            held.marked.update(_cell_places(cells))
 
     def _paste(self, kind: str, sheet: str, box: Box, to_sheet: str, target: Box) -> None:
         """Copy (``kind`` ``"copy"``) or move the cells of ``box`` onto ``target``, as Excel pastes.
@@ -478,7 +558,7 @@ class Workbook:
              to[0] + (i + 1) * rows - 1, to[1] + (j + 1) * columns - 1)
             for i in range(repeat[0]) for j in range(repeat[1])
         ]  # fmt: skip
-        data = self._rebase()
+        data = self._unshared_under(self._rebase(), to_sheet, tiles)
         plan = Plan(self._pkg, data)
         if to[0] + rows - 1 > MAX_ROW or to[1] + columns - 1 > MAX_COLUMN:
             raise RefusedError(
@@ -519,13 +599,13 @@ class Workbook:
         if self._pkg.exists("xl/calcChain.xml"):
             self._pkg.remove("xl/calcChain.xml")  # its cells have moved
         buffer = io.BytesIO()
-        self._pkg.save_to(buffer)
+        self._write_to(buffer)
         after = self._formula_cells(self._reopen(buffer.getvalue()))
         for name, held in self._sheets.items():
             held._after_paste(made, kind, box, sheet, to_sheet, tiles, here=name)
         for name, cells_of in after.items():
             # cells written or moved: any formula may read them (a whole column, a name)
-            self[name].edited.update(cells_of)
+            self[name].marked.update(cells_of)
         self._number_formats = None
         self._edited()
 
@@ -586,7 +666,7 @@ class Workbook:
             held = self[name]
             if everything:
                 # cells moved or deleted: any formula may read them (a whole column, a name)
-                held.edited.update(cells)
+                held.marked.update(cells)
                 continue
             old_name = renamed[0] if renamed is not None and name == renamed[1] else name
             old_cells = before.get(old_name, {})
@@ -596,7 +676,7 @@ class Workbook:
             }  # fmt: skip
             for at, (text, group) in cells.items():
                 if old_cells.get(at) != (text, group) or group in changed_groups:
-                    held.edited.add(at)
+                    held.marked.add(at)
         self._number_formats = None
         self._edited()
 
@@ -635,7 +715,7 @@ class Workbook:
         """The sheet holding the table ``table_name`` (in any case: names are the workbook's)."""
         self._rebase()
         wanted = str(table_name).casefold()
-        with self._pkg.workbook() as book:
+        with self._unshared(self._pkg.workbook) as book:
             for sheet in book.sheets:
                 if sheet.kind == "worksheet" and any(
                     t.name.casefold() == wanted for t in sheet.tables
@@ -841,12 +921,12 @@ class Workbook:
             structure.edit_workbook(book, made, relationship=workbook_rel),
         )
         buffer = io.BytesIO()
-        self._pkg.save_to(buffer)
+        self._write_to(buffer)
         self._reopen(buffer.getvalue())
         if activate:
             self._pkg.book.set_active_sheet(new)
         copy = self[new]
-        copy.edited.update(self._formula_cells(buffer.getvalue()).get(new, {}))
+        copy.marked.update(self._formula_cells(buffer.getvalue()).get(new, {}))
         self._number_formats = None
         self._edited()
         return copy
@@ -1121,7 +1201,7 @@ class Workbook:
         The engine is told which cells the edits changed.
         """
         buffer = io.BytesIO()
-        self._pkg.save_to(buffer)
+        self._write_to(buffer)
         buffer.seek(0)
         engine = xlrecalc.load(
             buffer,
@@ -1132,7 +1212,7 @@ class Workbook:
         changed = [
             f"{_quoted(sheet.name)}!{address(row, column)}"
             for sheet in self._sheets.values()
-            for row, column in sorted(sheet.edited)
+            for row, column in sorted(sheet.edited | sheet.marked)
             if (row, column) not in sheet.entered
         ]
         if changed:
@@ -1169,7 +1249,6 @@ class Workbook:
         if path is None and not isinstance(self._source, str | os.PathLike):
             raise ValueError("this workbook has no file of its own: give a path to save to")
         target = Path(path if path is not None else self._source)  # type: ignore[arg-type]
-        package = self._pkg
         report: xlrecalc.Report | None = None
         for sheet in self._sheets.values():
             sheet._refit()
@@ -1184,10 +1263,11 @@ class Workbook:
         if self._reads_source and target.exists() and os.path.samefile(target, self._source):  # type: ignore[arg-type]
             # the file is replaced, and xlio would read the parts of later saves from the new one
             buffer = io.BytesIO()
-            package.save_to(buffer)
+            self._write_to(buffer)
             self._reopen(buffer.getvalue())
-            package = self._pkg
-        package.save(target, full_calc_on_load=True if recalculate == "off" else None)
+        self._unshared(
+            lambda: self._pkg.save(target, full_calc_on_load=True if recalculate == "off" else None)
+        )
         notices = self.notices
         if notices and self._on_notice is None and any(n.outcome != "kept" for n in notices):
             warnings.warn(
@@ -1277,7 +1357,12 @@ class Workbook:
             sheet = package.sheet(name)
             for row, column in formulas[name]:
                 value = lookup(row, column)
-                if value is not None:
+                spread = (name, row, column) in self._spread and (
+                    (row, column) not in self[name].edited
+                )
+                if value is not None and spread:
+                    sheet.set_formula(row, column, self._spread[name, row, column], value=value)
+                elif value is not None:
                     sheet.set_cached(row, column, value)
         for name, fills in updates.fills.items():
             for fill in fills:
@@ -1333,6 +1418,24 @@ def _row_styles(
             for c in book.sheet(sheet).cells(f"A{row}:XFD{row}")
             if every or (c.style and c.style < len(formats) and formats[c.style] != plain)
         }
+
+
+def _bytes_of(source: str | os.PathLike[str] | BinaryIO | None) -> bytes:
+    """The file a workbook was opened from, whole; a file object is left where it was."""
+    assert source is not None
+    if isinstance(source, str | os.PathLike):
+        return Path(source).read_bytes()
+    at = source.tell()
+    source.seek(0)
+    try:
+        return source.read()
+    finally:
+        source.seek(at)
+
+
+_SHARED_LEFT = re.compile(
+    r"(\S+): the master of shared formula (\d+) is replaced while ([A-Z]+\d+) keeps it"
+)
 
 
 _SHEET_NAME_CHARACTERS = set("\\/?*[]:")

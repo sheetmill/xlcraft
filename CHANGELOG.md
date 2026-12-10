@@ -28,6 +28,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   clearing the formats of formatted lines.
 
 ### Fixed
+- The first cell of a formula filled down can be edited. Excel's files keep such a formula once, in that
+  cell, and in 0.1.0 setting, clearing or pasting over it made the next read or save fail with a
+  `PackageError` ("the master of shared formula 0 is replaced"). **Copying or cutting cells onto it saved
+  a file in which the other cells had lost their formulas, without a message**: check files made so
+  with 0.1.0. The other cells keep their formulas now.
 - Saving a second time over the file a workbook was opened from works: after the first save it failed
   with `BadZipFile`, in 0.1.0, whenever the edits had changed the file's layout. Nothing was written
   wrong: the file kept what the first save wrote.

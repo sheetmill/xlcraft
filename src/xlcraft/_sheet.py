@@ -297,6 +297,8 @@ class Sheet:
         self._workbook = workbook
         self._name = name
         self.edited: set[tuple[int, int]] = set()
+        # cells to compute again that no edit wrote: those a structural edit moved or may reach
+        self.marked: set[tuple[int, int]] = set()
         """The cells whose content this workbook's edits changed (for the recalculation)."""
         self._cells: dict[tuple[int, int], tuple[int, bool]] | None = None
         self._formulas: set[tuple[int, int]] | None = None
@@ -328,7 +330,7 @@ class Sheet:
         the sheet's cells.
         """
         if self._cells is None:
-            with self._workbook._pkg.workbook() as book:
+            with self._workbook._unshared(self._workbook._pkg.workbook) as book:
                 self._cells = {
                     (c.row, c.column): (self._styled.get((c.row, c.column), c.style), False)
                     for c in book.sheet(self._name).cells()
@@ -342,7 +344,7 @@ class Sheet:
     def _formula_cells(self) -> set[tuple[int, int]]:
         """The cells holding a formula, read once (xlio's formulas-only pass), kept current."""
         if self._formulas is None:
-            with self._workbook._pkg.workbook() as book:
+            with self._workbook._unshared(self._workbook._pkg.workbook) as book:
                 self._formulas = {(f.row, f.column) for f in book.sheet(self._name).formulas()}
         return self._formulas
 
@@ -428,6 +430,7 @@ class Sheet:
             return {at: new for at, new in moved.items() if new is not None}
 
         self.edited = set(cells(self.edited).values())
+        self.marked = set(cells(self.marked).values())
         self.widen_cells = set(cells(self.widen_cells).values())
         self.entered = {new: self.entered[at] for at, new in cells(self.entered).items()}
         self._styled = {new: self._styled[at] for at, new in cells(self._styled).items()}
@@ -713,7 +716,7 @@ class Sheet:
         self.entered.pop((row, column), None)
         self.edited.add((row, column))
         buffer = io.BytesIO()
-        package.save_to(buffer)
+        workbook._write_to(buffer)
         workbook._reopen(buffer.getvalue())
         self._cells = None
         self._formulas = None
@@ -1236,7 +1239,7 @@ class Sheet:
             raise refuse("borders on whole lines other than a column's outline are not captured")
         workbook = self._workbook
         workbook._rebase()  # the lines' formats go in at once, before the cells read here
-        with workbook._pkg.workbook() as book:
+        with workbook._unshared(workbook._pkg.workbook) as book:
             read = book.sheet(self._name)
             row_styles = {r: f.style for r, f in read.rows.items() if f.custom_format and f.style}
             column_styles = {
@@ -1317,7 +1320,7 @@ class Sheet:
         columns, rows = (r1, r2) == (1, MAX_ROW), (c1, c2) == (1, MAX_COLUMN)
         if not (columns or rows):
             return False
-        with self._workbook._pkg.workbook() as book:
+        with self._workbook._unshared(self._workbook._pkg.workbook) as book:
             read = book.sheet(self._name)
             if columns and any(s.style and s.min <= c2 and s.max >= c1 for s in read.columns):
                 return True
@@ -1328,7 +1331,7 @@ class Sheet:
     def _raise_default_height(self) -> None:
         """The sheet's default row height for its columns' fonts, as Excel sets it (whole_lines)."""
         layout = self._layout()
-        with self._workbook._pkg.workbook() as book:
+        with self._workbook._unshared(self._workbook._pkg.workbook) as book:
             formats = book.styles.cell_formats
             fonts = [
                 f
@@ -1402,7 +1405,7 @@ class Sheet:
     def _layout(self, *, strict: bool = False) -> Layout:
         """The sheet's columns, rows and merges as the edits so far leave them."""
         buffer = io.BytesIO()
-        self._workbook._pkg.save_to(buffer)
+        self._workbook._write_to(buffer)
         return Layout(buffer.getvalue(), self._name, self._workbook.platform, strict=strict)
 
     def set_column_width(self, columns: Line | tuple[Line, Line], width: float) -> None:
@@ -2276,6 +2279,7 @@ class Sheet:
             return {at: new for at, new in got.items() if new is not None}
 
         self.edited = set(moved(self.edited).values())
+        self.marked = set(moved(self.marked).values())
         self.widen_cells = set(moved(self.widen_cells).values())
         self.entered = {new: self.entered[at] for at, new in moved(self.entered).items()}
         self._styled = {new: self._styled[at] for at, new in moved(self._styled).items()}
@@ -2397,7 +2401,7 @@ class Sheet:
         """A note's author and box, as its comments part and its notes drawing hold them."""
         package = self._workbook._pkg
         part = package.sheet(self._name).part
-        with package.workbook() as book:
+        with self._workbook._unshared(package.workbook) as book:
             author = next(
                 (c.author or "" for c in book.sheet(self._name).comments
                  if cell_position(c.ref) == (row, column)),
@@ -2431,7 +2435,7 @@ class Sheet:
 
     def _notes_and_threads(self) -> tuple[Cells, Cells]:
         """The cells holding a note (a thread's placeholder among them), and a thread."""
-        with self._workbook._pkg.workbook() as book:
+        with self._workbook._unshared(self._workbook._pkg.workbook) as book:
             sheet = book.sheet(self._name)
             notes = {cell_position(c.ref) for c in sheet.comments}
             threads = {cell_position(c.ref) for c in sheet.threaded_comments}
@@ -2599,7 +2603,7 @@ class Sheet:
     def _convert_to_range(self, table_name: str) -> None:
         """:meth:`Workbook.convert_to_range` for a table on this sheet."""
         self._workbook._rebase()
-        with self._workbook._pkg.workbook() as book:
+        with self._workbook._unshared(self._workbook._pkg.workbook) as book:
             sheet = book.sheet(self._name)
             table = next(
                 (t for t in sheet.tables if t.name.casefold() == str(table_name).casefold()), None
@@ -2647,7 +2651,7 @@ class Sheet:
     def _table_named(self, table_name: str) -> str:
         """The name of the sheet's table ``table_name`` (in any case), as the table spells it."""
         self._workbook._rebase()
-        with self._workbook._pkg.workbook() as book:
+        with self._workbook._unshared(self._workbook._pkg.workbook) as book:
             for table in book.sheet(self._name).tables:
                 if table.name.casefold() == str(table_name).casefold():
                     return table.name
