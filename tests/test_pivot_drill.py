@@ -52,7 +52,7 @@ def _plain(lines: list[str]) -> list[str]:
 # xlcraft rebuilds a grouped cache's fields): their widths shaped the rule
 RENAMED = {"o_num_short", "o_num_long", "c_num_long"}
 # a filter on dates several fields group: xlrecalc computes no refresh of it
-FILTERED_PERIODS = {"f_periods"}
+FILTERED_PERIODS = {"f_periods", "f_periods_cut"}
 REFUSED = RENAMED | FILTERED_PERIODS
 DAY = dt.datetime(2026, 12, 9, 12)  # the day f_week's counts from (the recordings' headers)
 
@@ -145,3 +145,16 @@ def test_the_order_records_are_gathered_in():
     assert order(".x.x.x.x") == "hbfd"
     assert order("...x") == "d"
     assert order(".x") == "b"
+
+
+def test_the_period_that_stands_for_its_dates_filter():
+    """The finest one a date is grouped by (``f_periods_cut``, ``f_months*``), no coarser one."""
+    from xlcraft._drill import _filtered_by
+
+    with xlio.open(CAPTURES / "xlio/files/pivot_group/dates_ymq.grouped.xlsx") as book:
+        (table,) = book["Pivot"].pivot_tables
+        names = [f.name for f in table.cache.fields]
+        assert {n: _filtered_by(table.cache, k) for k, n in enumerate(names)} == {
+            "Date": 0, "Num": 1, "Amount": 2, "Months (Date)": 0, "Quarters (Date)": None,
+            "Years (Date)": None,
+        }  # fmt: skip

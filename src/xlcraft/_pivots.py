@@ -886,10 +886,7 @@ def kept_records(
     ``source``: the records, by field. Capture ``pivot_drill`` (``f_*``, ``t_*``): the label and
     date filters and the timelines' selections; a value or Top 10 filter is left out, so a total
     under one gives records the table does not add up. ``named``: the fields the cell names an
-    item of, or of their groups, which stands in their filters' place (``f_months``: a month's
-    records whole under a filter of some of its days). Not so where several fields group the
-    dates (``f_periods``: a year's records are the filtered ones): refused.
-    As of its last refresh: its own hidden items count, which a slicer's choice is by then.
+    item of, which stands in their filters' place (``_drill._filtered_by``).
 
     Raises:
         ValueError: As :func:`_filters`; a filter counting from the day of the last refresh,
@@ -907,13 +904,6 @@ def kept_records(
         raise ValueError("a timeline over the grouped dates the cell names one of (not captured)")
     pages = [p.field for p in table.page_fields]
     axis = [i for i in (*table.row_fields, *table.column_fields, *pages) if i >= 0]
-    periods = [
-        names[table.cache.fields[i].group.base]  # type: ignore[union-attr, index]
-        for i in axis
-        if (g := table.cache.fields[i].group) is not None and g.base is not None
-    ]
-    if any(periods.count(names[f.field]) > 1 and names[f.field] in named for f in table.filters):
-        raise ValueError("a filter over dates grouped by several periods the cell names one of")
     filters = {
         n: rest
         for n, given in _applied(table, names, axis, timelines, date1904).items()

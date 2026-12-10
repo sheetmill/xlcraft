@@ -20,6 +20,7 @@ import xlio
 import xlrecalc
 from xlrecalc import pivot
 
+from xlcraft._pivots import _PERIODS
 from xlcraft._refs import area
 
 __all__ = ["DATE_FORMAT", "Details", "details"]
@@ -96,6 +97,26 @@ def _group_of(
     return out
 
 
+def _filtered_by(cache: xlio.PivotCache, k: int) -> int | None:
+    """The field whose filters an item of field ``k`` named by a cell stands in place of.
+
+    Its own; for the finest period a date is grouped by, the date's (``f_periods_cut``: February
+    gives its every record, its quarter and its year the filtered ones; months alone,
+    ``f_months*``); for a coarser one, none.
+    """
+    group = cache.fields[k].group
+    if group is None or group.base is None or group.base == k:
+        return k
+    if group.range is None or group.range.group_by not in _PERIODS:
+        return None
+    periods = [
+        _PERIODS.index(f.group.range.group_by) for f in cache.fields
+        if f.group is not None and f.group.range is not None and f.group.base == group.base
+        and f.group.range.group_by in _PERIODS
+    ]  # fmt: skip
+    return group.base if _PERIODS.index(group.range.group_by) == min(periods) else None
+
+
 def _gathered(records: Sequence[Any], wanted: Sequence[bool]) -> list[Any]:
     """The records wanted, in the order Excel gathers them.
 
@@ -127,7 +148,7 @@ def details(
     """The records behind the cell at (``row``, ``column``) of ``table``.
 
     ``kept`` gives whether the table's filters keep each of the cache's records, given by field,
-    with the fields the cell names an item of (a group's: the field grouped).
+    with the fields the cell names an item of (:func:`_filtered_by`).
 
     Raises:
         ValueError: The cell is not one of the table's value or total cells.
@@ -186,8 +207,7 @@ def details(
     }
     passing: Sequence[bool] = [True] * len(records)
     if kept is not None:
-        groups_of = ((k, cache.fields[k].group) for k, _ in wanted)
-        bases = {k if g is None or g.base is None else g.base for k, g in groups_of}
+        bases = {b for k, _ in wanted if (b := _filtered_by(cache, k)) is not None}
         passing = kept(
             {
                 cache.fields[k].name: [_engine(r[position[k]]) for r in records]

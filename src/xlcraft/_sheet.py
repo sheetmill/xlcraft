@@ -3953,14 +3953,14 @@ class Sheet:
         those the cell's row and column items name, under the report filters' chosen items, without
         hidden items (a slicer's too) and those that label and date filters and timelines leave out.
         Value and Top 10 filters do not count, as in Excel: a total under one gives more records
-        than it adds up. A cell that names a period of filtered dates, grouped by that period alone,
-        gives the period's every record. A calculated item has no records, and a total over one
-        gives the other items'. Every source column is there in the cache's order (calculated fields
-        left out), the records ordered by the row fields' items, the innermost first, then the
-        column fields', as the table shows them. They become a table (the first ``TableN`` the
-        workbook does not hold, in its default table style); a cell with no records gives the
-        headers over one empty row. A date shows as ``m/d/yyyy``, with its time if it has one, and a
-        column whose header (with its filter button) or values are wider than it is widened to fit.
+        than it adds up. A cell that names the finest period filtered dates are grouped by gives the
+        period's every record. A calculated item has no records, and a total over one gives the
+        other items'. Every source column is there in the cache's order (calculated fields left
+        out), the records ordered by the row fields' items, the innermost first, then the column
+        fields', as the table shows them. They become a table (the first ``TableN`` the workbook
+        does not hold, in its default table style); a cell with no records gives the headers over
+        one empty row. A date shows as ``m/d/yyyy``, with its time if it has one, and a column whose
+        header (with its filter button) or values are wider than it is widened to fit.
 
         Returns:
             The new sheet's name.
@@ -3970,8 +3970,8 @@ class Sheet:
             RefusedError: ``pivot.drill_disabled``: the table's Enable show details is off
                 (``enableDrill="0"``); Excel refuses too.
             UnsupportedError: ``pivot.filter``: the table has a filter no capture settles: one over
-                dates grouped by several periods, or one by dates relative to the day of a last
-                refresh the file does not say.
+                dates grouped by several periods, but in a cell of the finest, or one by dates
+                relative to the day of a last refresh the file does not say.
         """
         from xlcraft import _drill
 
@@ -4007,10 +4007,11 @@ class Sheet:
         for c, code in enumerate(found.formats, start=1):
             if code != _drill.DATE_FORMAT or not found.rows:
                 continue
-            # the form of all its cells, or of most of them, three or more; else none (f_date,
-            # f_times, t_off_axis)
-            timed = sum(_has_time(row[c - 1]) for row in found.rows)
-            plain = len(found.rows) - timed
+            # the form of three or more of its last five cells, or of all of them where fewer
+            # (f_months_*, f_times, f_date, t_off_axis: 29 columns), as Excel extends formats
+            last_five = found.rows[-5:]
+            timed = sum(_has_time(row[c - 1]) for row in last_five)
+            plain = len(last_five) - timed
             most = max(timed, plain)
             if timed and plain and (most < 3 or timed == plain):
                 continue
