@@ -11,6 +11,7 @@
     uv run python -m capture.pivot_import areas XLIO     # AREAS_BUILT built, AREAS_COPIED copied
     uv run python -m capture.pivot_import build-options XLIO  # pivot_build_options' builds, bases
     uv run python -m capture.pivot_import source-change XLIO  # pivot_source_change's bases
+    uv run python -m capture.pivot_import source XLIO    # pivot_source's bases, built in XLIO
 
 Nothing is driven here. xlio's captures ``pivot_refresh`` and ``pivot_spill`` (Excel for Windows by
 a job, Excel for Mac by AppleScript) keep each case's workbook before the refresh, Excel's
@@ -529,6 +530,7 @@ def main() -> None:
             "group",
             "areas",
             "build-options",
+            "source",
             "source-change",
             "driven",
             "forms",
@@ -547,6 +549,7 @@ def main() -> None:
         "group": lambda xlio: copied(xlio, "pivot_group") + autogroup(xlio),
         "areas": areas,
         "build-options": build_options,
+        "source": lambda xlio: options(xlio, "pivot_source"),
         "source-change": lambda xlio: options(xlio, "pivot_source_change"),
         "driven": driven,
         "forms": lambda xlio: options(xlio, "pivot_outline") + driven(xlio, FORMS),
