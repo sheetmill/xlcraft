@@ -3975,7 +3975,7 @@ class Sheet:
         rests: dict[int, Estimates] = {}
         for c in builtins_range(fit.first, c2 + 1):
             wanted[c], rests[c] = widest(c), layout.estimates()
-        if fit.header is not None:
+        if fit.header is not None and fit.header[0][1] <= c2:  # none over no columns
             (row, c), every = fit.header
             found = points(row, c, bold=row in bold_rows, buttons=fit.buttons[row, c])
             own = layout.estimates()
@@ -4578,6 +4578,9 @@ class Sheet:
         recomputed at the next read or save. xlcraft's own records of the sheet (typed formulas,
         refits waiting for the save) move with their cells.
 
+        The new columns take the format and the width of the column at their left, and its cells'
+        formats; before column A, none (capture ``insert_formats``, both platforms).
+
         Raises:
             RefusedError: Excel refuses it: ``columns.legacy_array``, ``columns.off_grid``,
                 ``columns.pivot_table``, as for :meth:`insert_rows`.
@@ -4627,7 +4630,8 @@ class Sheet:
         (captures ``structure_accept`` and ``structure_more``, both platforms): a merge the shift
         cuts is unmerged. Whole rows or columns go through :meth:`insert_rows` and
         :meth:`insert_columns`. References move as for :meth:`insert_rows`, and rows whose cells
-        moved refit, as in Excel.
+        moved refit, as in Excel. The new cells take the formats of those above (shifted down) or
+        at their left (shifted right), as Excel gives them (capture ``insert_formats``).
 
         Inside a table, the cells insert table rows (shifted down), as Insert Table Rows Above
         does, or table columns (shifted right), as Insert Table Columns to the Left does on

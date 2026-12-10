@@ -389,6 +389,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Saving a second time over the file a workbook was opened from works: after the first save it failed
   with `BadZipFile`, in 0.1.0, whenever the edits had changed the file's layout. Nothing was written
   wrong: the file kept what the first save wrote.
+- Inserted columns take the format, the width and the cells' formats of the column at their left, and
+  inserted cells the formats of those above or at their left, as Excel gives them (capture
+  `insert_formats`, both platforms); 0.1.0 left them bare. Inserted rows take the style of the row
+  above as a row's, where its cells took it one by one.
+- Refreshing a pivot table whose columns are all filtered out no longer raises an `IndexError`.
 - `autofit_columns` fits a text with line breaks as Excel does (xlformat's captures `line_breaks`,
   `wrap_fit` and `wrap_numbers`, both platforms): in a cell without Wrap Text the whole text is one
   line, where 0.1.0 took its widest line and left the column too narrow; a tab counts its own width,

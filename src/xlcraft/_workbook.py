@@ -467,24 +467,8 @@ class Workbook:
             for part in gone:
                 if self._pkg.exists(part):
                     self._pkg.remove(part)
-        inserted = lines is not None and lines.whole and lines.rows and lines.count > 0
-        if inserted and sheet is not None and lines is not None and lines.at > 1:
-            # inserted rows take the formats of the row above's cells (their custom height is
-            # edit_sheet's); a merge they extend holds a cell in each of them, with its first
-            # cell's format (capture structure_notes)
-            layout = Layout(data, sheet, self._platform)
-            last = lines.at + lines.count - 1
-            writer = self._pkg.sheet(sheet)
-            styles = _row_styles(data, sheet, lines.at - 1, self._limits)
-            for column, style in styles.items():
-                for row in range(lines.at, last + 1):
-                    writer.set_style(row, column, style)
-            for r1, c1, r2, c2 in layout.merges:
-                if r1 < lines.at <= r2:
-                    first = _row_styles(data, sheet, r1, self._limits, every=True).get(c1, 0)
-                    for column in range(c1, c2 + 1):
-                        for row in range(lines.at, last + 1):
-                            writer.set(row, column, None, style=first)
+        if sheet is not None and lines is not None and lines.count > 0:
+            self._take_formats(data, sheet, lines)
         if self._pkg.exists("xl/calcChain.xml"):
             self._pkg.remove("xl/calcChain.xml")  # its cells have moved
         buffer = io.BytesIO()
@@ -494,6 +478,95 @@ class Workbook:
             made, before, after, sheet=sheet, lines=lines, renamed=renamed, deleted=deleted
         )
         if deleted is not None or (lines is not None and lines.count < 0):
+
+    def _take_formats(self, data: bytes, sheet: str, lines: Lines) -> None:
+        """Give inserted rows, columns or cells the formats of those before them.
+
+        As Excel gives them (capture ``insert_formats``, both platforms): rows take the row above's
+        style and its cells' formats (its custom height is ``edit_sheet``'s); columns the column at
+        the left's style, its width if it is of its own and the column shows, and its cells'
+        formats; cells those of the cells above, or at their left. The first row or column takes
+        none. A merge that whole rows or columns extend holds a cell in each of them, with its
+        first cell's format (capture ``structure_notes``). Cells inserted in a table are its own
+        edit's. ``data``: the workbook before the edit.
+        """
+        source = lines.at - 1
+        if source < 1:
+            return
+        layout = Layout(data, sheet, self._platform)
+        with xlio.open(io.BytesIO(data), limits=_io_limits(self._limits)) as book:
+            held = book.sheet(sheet)
+            stored = {(c.row, c.column): c.style for c in held.cells()}
+            boxes = [area(t.ref) for t in held.tables]
+            columns = {
+                n: c for c in held.columns for n in range(c.min, min(c.max, layout.last_column) + 1)
+            }
+            columns |= {c.min: c for c in held.columns if c.min > layout.last_column}
+            beside = next((c for c in held.columns if c.min <= source <= c.max), None)
+            rows = dict(held.rows)
+            formats = book.styles.cell_formats
+
+        def own(row: int, column: int) -> int:
+            """The style a cell without a record shows there: its row's, else its column's."""
+            line = rows.get(row)
+            if line is not None and line.style is not None:
+                return line.style
+            found = columns.get(column)
+            return found.style or 0 if found is not None else 0
+
+        def differ(one: int, other: int) -> bool:
+            """Whether two styles are two formats (a file may hold one format twice)."""
+            return one != other and (
+                max(one, other) >= len(formats) or formats[one] != formats[other]
+            )
+
+        writer = self._pkg.sheet(sheet)
+        new = range(lines.at, lines.at + lines.count)
+        if not lines.whole:
+            assert lines.span is not None
+            lo, hi = lines.span
+            for r1, c1, r2, c2 in boxes:
+                along = (c1, c2) if lines.rows else (r1, r2)
+                across = (r1, r2) if lines.rows else (c1, c2)
+                if along[0] <= hi and lo <= along[1] and across[0] <= lines.at <= across[1] + 1:
+                    return
+            for k in range(lo, hi + 1):
+                at = (source, k) if lines.rows else (k, source)
+                style = stored.get(at, own(*at))
+                for n in new:
+                    # what the place shows now: its row and column stay
+                    to = (n, k) if lines.rows else (k, n)
+                    if differ(style, own(*to)):
+                        writer.set_style(*to, style)
+            return
+        if lines.rows:
+            line = rows.get(source)
+            if line is not None and line.style is not None:
+                writer.set_rows(new[0], new[-1], xlio.edit.RowChange(style=line.style))
+        elif beside is not None:
+            wide = beside.custom_width and not beside.hidden and beside.raw_width is not None
+            if wide or beside.style:
+                # without a width of its own, the sheet's default one, as Excel writes it
+                default = layout.file_width(layout.dialog_width_of(None))
+                writer.set_columns(new[0], new[-1], xlio.edit.ColumnChange(
+                    width=float(beside.raw_width or 0) if wide else default, custom_width=wide,
+                    style=beside.style or None,
+                ))  # fmt: skip
+        for (row, column), style in stored.items():
+            if (row if lines.rows else column) != source:
+                continue
+            # the new line shows what the one before it would, its style taken with the rest
+            plain = own(row, column)
+            if differ(style, plain):
+                for n in new:
+                    writer.set_style(*((n, column) if lines.rows else (row, n)), style)
+        for r1, c1, r2, c2 in layout.merges:
+            if (r1 if lines.rows else c1) < lines.at <= (r2 if lines.rows else c2):
+                first = stored.get((r1, c1), 0)
+                cut = range(c1, c2 + 1) if lines.rows else range(r1, r2 + 1)
+                for n in new:
+                    for k in cut:
+                        writer.set(*((n, k) if lines.rows else (k, n)), None, style=first)
 
     def _sort(
         self,
@@ -1937,38 +2010,6 @@ class Workbook:
         tb: TracebackType | None,
     ) -> None:
         self.close()
-
-
-def _row_styles(
-    data: bytes, sheet: str, row: int, limits: xlrecalc.ReadLimits | None, *, every: bool = False
-) -> dict[int, int]:
-    """The formats of a row's cells that differ from the default one (``every``: all), by column."""
-    with xlio.open(io.BytesIO(data), limits=_io_limits(limits)) as book:
-        formats = book.styles.cell_formats
-        plain = formats[0] if formats else None
-        return {
-            c.column: c.style
-            for c in book.sheet(sheet).cells(f"A{row}:XFD{row}")
-            if every or (c.style and c.style < len(formats) and formats[c.style] != plain)
-        }
-
-
-def _bytes_of(source: str | os.PathLike[str] | BinaryIO | None) -> bytes:
-    """The file a workbook was opened from, whole; a file object is left where it was."""
-    assert source is not None
-    if isinstance(source, str | os.PathLike):
-        return Path(source).read_bytes()
-    at = source.tell()
-    source.seek(0)
-    try:
-        return source.read()
-    finally:
-        source.seek(at)
-
-
-_SHARED_LEFT = re.compile(
-    r"(\S+): the master of shared formula (\d+) is replaced while ([A-Z]+\d+) keeps it"
-)
 
 
 _SHEET_NAME_CHARACTERS = set("\\/?*[]:")

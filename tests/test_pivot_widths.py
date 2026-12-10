@@ -196,3 +196,18 @@ def test_add_pivot_table_refusals_and_functions(tmp_path):
         assert sheet.value("I3") == "Average of Amount"
         assert book["Pivot"].refresh_pivot(name).startswith("H3")
         book.save(tmp_path / "out.xlsx")
+
+
+def test_a_refresh_that_leaves_no_column():
+    """Every record on an item filtered out of the columns: no columns to fit, and no error."""
+    with xlcraft.new() as book:
+        data = book["Sheet1"]
+        data.set_values("A1", [["Item", "Year", "Units"], ["a", 2023, 10], ["b", 2024, 20]])
+        year = xlcraft.PivotField("Year", hidden_items=2024)
+        sheet = book.create_sheet("P")
+        sheet.add_pivot_table(
+            "Sheet1!A1:C3", "A3", rows=["Item"], columns=[year], values=[("Units", "sum")],
+            form="tabular", grand_totals_for_rows=False, name="PT",
+        )  # fmt: skip
+        data.set("B2", 2024)
+        assert sheet.refresh_pivot("PT") == "A3:A5"
