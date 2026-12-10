@@ -23,7 +23,7 @@ CREATORS = {b"", b"openpyxl"}
 # id Excel gives a threaded comment's note (``tc={...}``), which names no one.
 AUTHOR = re.compile(rb"<author>([^<]*)</author>|<person [^>]*displayName=\"([^\"]*)\"")
 # made-up authors: ours, and those of the bases built by xlio's copy captures
-AUTHORS = {b"Author", b"Ann", b"Bob"}
+AUTHORS = {b"Author", b"Ann", b"Bob", b"user"}
 THREAD = re.compile(rb"tc=\{[0-9A-F-]{36}\}")
 
 
