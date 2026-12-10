@@ -1,0 +1,127 @@
+{
+ "schema": 1,
+ "job_id": "xlcraft-20261210-123709-pivot-headers",
+ "package": "xlcraft",
+ "purpose": "xlcraft pivot tables: the names of fields whose headers are no texts",
+ "requires": {
+  "edition": "Microsoft 365"
+ },
+ "workbooks": [
+  {
+   "file": "plain.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "pivot_table",
+     "id": "table",
+     "source": "Data!A1:T3",
+     "destination": "Pivot!A3",
+     "name": "PT",
+     "rows": [
+      "Item"
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "built.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "refresh",
+     "pivot": "PT"
+    },
+    {
+     "op": "save_as",
+     "name": "again.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "formats.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "pivot_table",
+     "id": "table",
+     "source": "Data!A1:T3",
+     "destination": "Pivot!A3",
+     "name": "PT",
+     "rows": [
+      "Item"
+     ]
+    },
+    {
+     "op": "format",
+     "range": "Data!B1",
+     "number_format": "0.0"
+    },
+    {
+     "op": "format",
+     "range": "Data!D1",
+     "number_format": "0.00"
+    },
+    {
+     "op": "format",
+     "range": "Data!F1",
+     "number_format": "d-mmm-yy"
+    },
+    {
+     "op": "format",
+     "range": "Data!I1",
+     "number_format": "m/d/yyyy"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "refresh",
+     "pivot": "PT"
+    },
+    {
+     "op": "save_as",
+     "name": "formatted.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "error.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "pivot_table",
+     "id": "table",
+     "source": "Data!A1:B3",
+     "destination": "Pivot!A3",
+     "name": "PT",
+     "rows": [
+      "Item"
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "error.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  }
+ ]
+}
