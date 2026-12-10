@@ -123,6 +123,12 @@ TABLES: dict[str, tuple[str, tuple[str, ...]]] = {
 # dates by years, quarters and months under a filter of some of their days: a year, a quarter, two
 # months, the grand total
 TABLES["f_periods"] = ("xlio/files/pivot_group/dates_ymq.grouped", ("B4", "B5", "B6", "B9", "B11"))
+# the same, the filter from February 15 and a record of February 2: a month kept in part
+TABLES["f_periods_cut"] = (
+    "xlio/files/pivot_group/dates_ymq.grouped", ("B4", "B5", "B6", "B7", "B11"))  # fmt: skip
+# months alone, whose date filters leave part of December out beside whole months, or cut it short
+TABLES["f_months_not"] = ("xlrecalc/files/pivot_whole_day/g_ne_off", ("B4", "B12", "B13"))
+TABLES["f_months_before"] = ("xlrecalc/files/pivot_whole_day/g_before_off", ("B4", "B11", "B12"))
 # names whose dates are with and without a time of day, scattered over the records: 1 of 5 without
 # one, 2 of 4, 2 of 5, 1 of 3 and none of 3; then every record
 TABLES["f_times"] = (f"{_FILTER}/n_date_between", ("B4", "B5", "B6", "B7", "B8", "B9"))
@@ -158,7 +164,12 @@ CASES: dict[str, tuple[str, str | None, tuple[str, ...], bool]] = {
     "b_long_row": ("basic", "b_long", ("E7",), True),
     "h_units_long": ("basic", "h_units_long", ("E5",), True),
     **{
-        case: (name, case if case in ("f_periods", "f_times") else None, cells, True)
+        case: (
+            name,
+            case if case in ("f_periods", "f_periods_cut", "f_times") else None,
+            cells,
+            True,
+        )
         for case, (name, cells) in TABLES.items()
     },
 }
@@ -189,6 +200,7 @@ EDITS["f_times"] = {
     **{f"B{k}": f"name {n}" for k, n in enumerate(_NAMES, start=2)},
     **{f"D{k}": _D(2026, 3, k, 9 if t == "|" else 0, 0) for k, t in enumerate(_TIMES, start=2)},
 }
+EDITS["f_periods_cut"] = {"A3": _D(2024, 2, 2)}
 # February to June 2024, of whole days, as Excel writes it
 _PERIODS = (
     b'<filters count="1"><filter fld="0" type="dateBetween" evalOrder="-1" id="1">'
@@ -257,12 +269,15 @@ def base(path: Path, case: str) -> None:
             return body
 
         data = _parts(data, down)
-    elif change == "f_periods":
+    elif change in ("f_periods", "f_periods_cut"):
+        dates = _PERIODS
+        if change == "f_periods_cut":
+            dates = dates.replace(b"45323", b"45337")
 
         def filtered(part: str, body: bytes) -> bytes:
             if re.fullmatch(r"xl/pivotTables/pivotTable\d+\.xml", part):
                 body, n = re.subn(rb"<pivotTableStyleInfo\b[^>]*/>",
-                                  lambda m: m[0] + _PERIODS, body)  # fmt: skip
+                                  lambda m: m[0] + dates, body)  # fmt: skip
                 assert n == 1
             return body
 
