@@ -10,8 +10,8 @@ Excel is driven only by the job and the ``mac`` action. ``Data`` holds two recor
 of :data:`HEADERS`: numbers, dates and logicals in several number formats, one in a column too
 narrow for it; an error heads the second column of a source of its own (``error``). On Windows
 Excel builds a pivot table of them (the job format's ``pivot_table``: the first field on the rows)
-and saves a copy (``built``); refreshes it (``again``); then, in a copy of its own, the number formats of some headers are changed
-(:data:`FORMATS`) and the table refreshed (``formatted``). On the Mac the table Windows built
+and saves a copy (``built``); refreshes it (``again``); then, in a copy of its own, the number
+formats of some headers are changed (:data:`FORMATS`) and the table refreshed (``formatted``). On the Mac the table Windows built
 (``tests/captures/windows/pivot_headers/built.xlsx``) is refreshed through AppleScript, as it is and
 with the formats changed. Operations listed at
 https://github.com/sheetmill/sheetmill/blob/3b92c772590905bd98f84481257353b149fd211a/docs/capture-jobs.md.

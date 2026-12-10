@@ -1,0 +1,818 @@
+# capture/insert_formats.py mac; Excel for Mac 16.115 (16.115.26110837), AppleScript's insert into range, then save workbook as
+column_after_formats	step	ok
+column_after_formats	column	2:3	20.6640625		0 FFFFFF00
+column_after_formats	column	5:5	0	hidden	0
+column_after_formats	column	6:6	9.1640625		0 italic
+column_after_formats	row	3	None	0 italic
+column_after_formats	row	4	30.0	
+column_after_formats	cell	1,1	11.0	0
+column_after_formats	cell	1,2	12.0	0 FFFFFF00
+column_after_formats	cell	1,4	13.0	0
+column_after_formats	cell	1,5	14.0	0
+column_after_formats	cell	1,6	15.0	0 italic
+column_after_formats	cell	1,7	16.0	0
+column_after_formats	cell	2,1	21.0	0
+column_after_formats	cell	2,2	22.0	yyyy\-mm\-dd FFFFFF00
+column_after_formats	cell	2,3	None	yyyy\-mm\-dd FFFFFF00
+column_after_formats	cell	2,4	23.0	2
+column_after_formats	cell	2,5	24.0	0
+column_after_formats	cell	2,6	25.0	0 italic
+column_after_formats	cell	2,7	26.0	0 FFFF0000 wrap
+column_after_formats	cell	3,1	31.0	0 italic
+column_after_formats	cell	3,2	32.0	yyyy\-mm\-dd italic FFFFFF00
+column_after_formats	cell	3,3	None	yyyy\-mm\-dd italic FFFFFF00
+column_after_formats	cell	3,4	33.0	2 italic
+column_after_formats	cell	3,5	34.0	0 italic
+column_after_formats	cell	3,6	35.0	0 italic
+column_after_formats	cell	3,7	36.0	0 italic
+column_after_formats	cell	4,1	41.0	0
+column_after_formats	cell	4,2	42.0	yyyy\-mm\-dd FFFFFF00
+column_after_formats	cell	4,3	None	yyyy\-mm\-dd FFFFFF00
+column_after_formats	cell	4,4	43.0	2
+column_after_formats	cell	4,5	44.0	0
+column_after_formats	cell	4,6	45.0	0 italic
+column_after_formats	cell	4,7	46.0	0
+column_after_formats	cell	5,1	51.0	0
+column_after_formats	cell	5,2	52.0	0 bold FFFFFF00
+column_after_formats	cell	5,3	None	0 bold FFFFFF00
+column_after_formats	cell	5,4	53.0	0
+column_after_formats	cell	5,5	54.0	0
+column_after_formats	cell	5,6	55.0	0 italic
+column_after_formats	cell	5,7	56.0	0
+column_after_formats	cell	6,1	61.0	0
+column_after_formats	cell	6,2	62.0	0 FFFFFF00
+column_after_formats	cell	6,3	None	0 FFFFFF00
+column_after_formats	cell	6,4	None	0 FFFFFF00
+column_after_formats	cell	6,5	64.0	0
+column_after_formats	cell	6,6	65.0	0 italic
+column_after_formats	cell	6,7	66.0	0
+column_after_formats	merges	B6:D6
+two_columns	step	ok
+two_columns	column	2:4	20.6640625		0 FFFFFF00
+two_columns	column	6:6	0	hidden	0
+two_columns	column	7:7	9.1640625		0 italic
+two_columns	row	3	None	0 italic
+two_columns	row	4	30.0	
+two_columns	cell	1,1	11.0	0
+two_columns	cell	1,2	12.0	0 FFFFFF00
+two_columns	cell	1,5	13.0	0
+two_columns	cell	1,6	14.0	0
+two_columns	cell	1,7	15.0	0 italic
+two_columns	cell	1,8	16.0	0
+two_columns	cell	2,1	21.0	0
+two_columns	cell	2,2	22.0	yyyy\-mm\-dd FFFFFF00
+two_columns	cell	2,3	None	yyyy\-mm\-dd FFFFFF00
+two_columns	cell	2,4	None	yyyy\-mm\-dd FFFFFF00
+two_columns	cell	2,5	23.0	2
+two_columns	cell	2,6	24.0	0
+two_columns	cell	2,7	25.0	0 italic
+two_columns	cell	2,8	26.0	0 FFFF0000 wrap
+two_columns	cell	3,1	31.0	0 italic
+two_columns	cell	3,2	32.0	yyyy\-mm\-dd italic FFFFFF00
+two_columns	cell	3,3	None	yyyy\-mm\-dd italic FFFFFF00
+two_columns	cell	3,4	None	yyyy\-mm\-dd italic FFFFFF00
+two_columns	cell	3,5	33.0	2 italic
+two_columns	cell	3,6	34.0	0 italic
+two_columns	cell	3,7	35.0	0 italic
+two_columns	cell	3,8	36.0	0 italic
+two_columns	cell	4,1	41.0	0
+two_columns	cell	4,2	42.0	yyyy\-mm\-dd FFFFFF00
+two_columns	cell	4,3	None	yyyy\-mm\-dd FFFFFF00
+two_columns	cell	4,4	None	yyyy\-mm\-dd FFFFFF00
+two_columns	cell	4,5	43.0	2
+two_columns	cell	4,6	44.0	0
+two_columns	cell	4,7	45.0	0 italic
+two_columns	cell	4,8	46.0	0
+two_columns	cell	5,1	51.0	0
+two_columns	cell	5,2	52.0	0 bold FFFFFF00
+two_columns	cell	5,3	None	0 bold FFFFFF00
+two_columns	cell	5,4	None	0 bold FFFFFF00
+two_columns	cell	5,5	53.0	0
+two_columns	cell	5,6	54.0	0
+two_columns	cell	5,7	55.0	0 italic
+two_columns	cell	5,8	56.0	0
+two_columns	cell	6,1	61.0	0
+two_columns	cell	6,2	62.0	0 FFFFFF00
+two_columns	cell	6,3	None	0 FFFFFF00
+two_columns	cell	6,4	None	0 FFFFFF00
+two_columns	cell	6,5	None	0 FFFFFF00
+two_columns	cell	6,6	64.0	0
+two_columns	cell	6,7	65.0	0 italic
+two_columns	cell	6,8	66.0	0
+two_columns	merges	B6:E6
+column_first	step	ok
+column_first	column	3:3	20.6640625		0 FFFFFF00
+column_first	column	5:5	0	hidden	0
+column_first	column	6:6	9.1640625		0 italic
+column_first	row	3	None	0 italic
+column_first	row	4	30.0	
+column_first	cell	1,2	11.0	0
+column_first	cell	1,3	12.0	0 FFFFFF00
+column_first	cell	1,4	13.0	0
+column_first	cell	1,5	14.0	0
+column_first	cell	1,6	15.0	0 italic
+column_first	cell	1,7	16.0	0
+column_first	cell	2,2	21.0	0
+column_first	cell	2,3	22.0	yyyy\-mm\-dd FFFFFF00
+column_first	cell	2,4	23.0	2
+column_first	cell	2,5	24.0	0
+column_first	cell	2,6	25.0	0 italic
+column_first	cell	2,7	26.0	0 FFFF0000 wrap
+column_first	cell	3,2	31.0	0 italic
+column_first	cell	3,3	32.0	yyyy\-mm\-dd italic FFFFFF00
+column_first	cell	3,4	33.0	2 italic
+column_first	cell	3,5	34.0	0 italic
+column_first	cell	3,6	35.0	0 italic
+column_first	cell	3,7	36.0	0 italic
+column_first	cell	4,2	41.0	0
+column_first	cell	4,3	42.0	yyyy\-mm\-dd FFFFFF00
+column_first	cell	4,4	43.0	2
+column_first	cell	4,5	44.0	0
+column_first	cell	4,6	45.0	0 italic
+column_first	cell	4,7	46.0	0
+column_first	cell	5,2	51.0	0
+column_first	cell	5,3	52.0	0 bold FFFFFF00
+column_first	cell	5,4	53.0	0
+column_first	cell	5,5	54.0	0
+column_first	cell	5,6	55.0	0 italic
+column_first	cell	5,7	56.0	0
+column_first	cell	6,2	61.0	0
+column_first	cell	6,3	62.0	0 FFFFFF00
+column_first	cell	6,4	None	0 FFFFFF00
+column_first	cell	6,5	64.0	0
+column_first	cell	6,6	65.0	0 italic
+column_first	cell	6,7	66.0	0
+column_first	merges	C6:D6
+column_after_plain	step	ok
+column_after_plain	column	3:3	20.6640625		0 FFFFFF00
+column_after_plain	column	5:5	0	hidden	0
+column_after_plain	column	6:6	9.1640625		0 italic
+column_after_plain	row	3	None	0 italic
+column_after_plain	row	4	30.0	
+column_after_plain	cell	1,1	11.0	0
+column_after_plain	cell	1,3	12.0	0 FFFFFF00
+column_after_plain	cell	1,4	13.0	0
+column_after_plain	cell	1,5	14.0	0
+column_after_plain	cell	1,6	15.0	0 italic
+column_after_plain	cell	1,7	16.0	0
+column_after_plain	cell	2,1	21.0	0
+column_after_plain	cell	2,3	22.0	yyyy\-mm\-dd FFFFFF00
+column_after_plain	cell	2,4	23.0	2
+column_after_plain	cell	2,5	24.0	0
+column_after_plain	cell	2,6	25.0	0 italic
+column_after_plain	cell	2,7	26.0	0 FFFF0000 wrap
+column_after_plain	cell	3,1	31.0	0 italic
+column_after_plain	cell	3,3	32.0	yyyy\-mm\-dd italic FFFFFF00
+column_after_plain	cell	3,4	33.0	2 italic
+column_after_plain	cell	3,5	34.0	0 italic
+column_after_plain	cell	3,6	35.0	0 italic
+column_after_plain	cell	3,7	36.0	0 italic
+column_after_plain	cell	4,1	41.0	0
+column_after_plain	cell	4,3	42.0	yyyy\-mm\-dd FFFFFF00
+column_after_plain	cell	4,4	43.0	2
+column_after_plain	cell	4,5	44.0	0
+column_after_plain	cell	4,6	45.0	0 italic
+column_after_plain	cell	4,7	46.0	0
+column_after_plain	cell	5,1	51.0	0
+column_after_plain	cell	5,3	52.0	0 bold FFFFFF00
+column_after_plain	cell	5,4	53.0	0
+column_after_plain	cell	5,5	54.0	0
+column_after_plain	cell	5,6	55.0	0 italic
+column_after_plain	cell	5,7	56.0	0
+column_after_plain	cell	6,1	61.0	0
+column_after_plain	cell	6,3	62.0	0 FFFFFF00
+column_after_plain	cell	6,4	None	0 FFFFFF00
+column_after_plain	cell	6,5	64.0	0
+column_after_plain	cell	6,6	65.0	0 italic
+column_after_plain	cell	6,7	66.0	0
+column_after_plain	merges	C6:D6
+column_after_hidden	step	ok
+column_after_hidden	column	2:2	20.6640625		0 FFFFFF00
+column_after_hidden	column	4:4	0	hidden	0
+column_after_hidden	column	6:6	9.1640625		0 italic
+column_after_hidden	row	3	None	0 italic
+column_after_hidden	row	4	30.0	
+column_after_hidden	cell	1,1	11.0	0
+column_after_hidden	cell	1,2	12.0	0 FFFFFF00
+column_after_hidden	cell	1,3	13.0	0
+column_after_hidden	cell	1,4	14.0	0
+column_after_hidden	cell	1,6	15.0	0 italic
+column_after_hidden	cell	1,7	16.0	0
+column_after_hidden	cell	2,1	21.0	0
+column_after_hidden	cell	2,2	22.0	yyyy\-mm\-dd FFFFFF00
+column_after_hidden	cell	2,3	23.0	2
+column_after_hidden	cell	2,4	24.0	0
+column_after_hidden	cell	2,6	25.0	0 italic
+column_after_hidden	cell	2,7	26.0	0 FFFF0000 wrap
+column_after_hidden	cell	3,1	31.0	0 italic
+column_after_hidden	cell	3,2	32.0	yyyy\-mm\-dd italic FFFFFF00
+column_after_hidden	cell	3,3	33.0	2 italic
+column_after_hidden	cell	3,4	34.0	0 italic
+column_after_hidden	cell	3,6	35.0	0 italic
+column_after_hidden	cell	3,7	36.0	0 italic
+column_after_hidden	cell	4,1	41.0	0
+column_after_hidden	cell	4,2	42.0	yyyy\-mm\-dd FFFFFF00
+column_after_hidden	cell	4,3	43.0	2
+column_after_hidden	cell	4,4	44.0	0
+column_after_hidden	cell	4,6	45.0	0 italic
+column_after_hidden	cell	4,7	46.0	0
+column_after_hidden	cell	5,1	51.0	0
+column_after_hidden	cell	5,2	52.0	0 bold FFFFFF00
+column_after_hidden	cell	5,3	53.0	0
+column_after_hidden	cell	5,4	54.0	0
+column_after_hidden	cell	5,6	55.0	0 italic
+column_after_hidden	cell	5,7	56.0	0
+column_after_hidden	cell	6,1	61.0	0
+column_after_hidden	cell	6,2	62.0	0 FFFFFF00
+column_after_hidden	cell	6,3	None	0 FFFFFF00
+column_after_hidden	cell	6,4	64.0	0
+column_after_hidden	cell	6,6	65.0	0 italic
+column_after_hidden	cell	6,7	66.0	0
+column_after_hidden	merges	B6:C6
+column_after_italic	step	ok
+column_after_italic	column	2:2	20.6640625		0 FFFFFF00
+column_after_italic	column	4:4	0	hidden	0
+column_after_italic	column	5:5	9.1640625		0 italic
+column_after_italic	column	6:6	8.83203125		0 italic
+column_after_italic	row	3	None	0 italic
+column_after_italic	row	4	30.0	
+column_after_italic	cell	1,1	11.0	0
+column_after_italic	cell	1,2	12.0	0 FFFFFF00
+column_after_italic	cell	1,3	13.0	0
+column_after_italic	cell	1,4	14.0	0
+column_after_italic	cell	1,5	15.0	0 italic
+column_after_italic	cell	1,7	16.0	0
+column_after_italic	cell	2,1	21.0	0
+column_after_italic	cell	2,2	22.0	yyyy\-mm\-dd FFFFFF00
+column_after_italic	cell	2,3	23.0	2
+column_after_italic	cell	2,4	24.0	0
+column_after_italic	cell	2,5	25.0	0 italic
+column_after_italic	cell	2,7	26.0	0 FFFF0000 wrap
+column_after_italic	cell	3,1	31.0	0 italic
+column_after_italic	cell	3,2	32.0	yyyy\-mm\-dd italic FFFFFF00
+column_after_italic	cell	3,3	33.0	2 italic
+column_after_italic	cell	3,4	34.0	0 italic
+column_after_italic	cell	3,5	35.0	0 italic
+column_after_italic	cell	3,7	36.0	0 italic
+column_after_italic	cell	4,1	41.0	0
+column_after_italic	cell	4,2	42.0	yyyy\-mm\-dd FFFFFF00
+column_after_italic	cell	4,3	43.0	2
+column_after_italic	cell	4,4	44.0	0
+column_after_italic	cell	4,5	45.0	0 italic
+column_after_italic	cell	4,7	46.0	0
+column_after_italic	cell	5,1	51.0	0
+column_after_italic	cell	5,2	52.0	0 bold FFFFFF00
+column_after_italic	cell	5,3	53.0	0
+column_after_italic	cell	5,4	54.0	0
+column_after_italic	cell	5,5	55.0	0 italic
+column_after_italic	cell	5,7	56.0	0
+column_after_italic	cell	6,1	61.0	0
+column_after_italic	cell	6,2	62.0	0 FFFFFF00
+column_after_italic	cell	6,3	None	0 FFFFFF00
+column_after_italic	cell	6,4	64.0	0
+column_after_italic	cell	6,5	65.0	0 italic
+column_after_italic	cell	6,7	66.0	0
+column_after_italic	merges	B6:C6
+column_after_filled	step	ok
+column_after_filled	column	2:2	20.6640625		0 FFFFFF00
+column_after_filled	column	4:4	0	hidden	0
+column_after_filled	column	5:5	9.1640625		0 italic
+column_after_filled	row	3	None	0 italic
+column_after_filled	row	4	30.0	
+column_after_filled	cell	1,1	11.0	0
+column_after_filled	cell	1,2	12.0	0 FFFFFF00
+column_after_filled	cell	1,3	13.0	0
+column_after_filled	cell	1,4	14.0	0
+column_after_filled	cell	1,5	15.0	0 italic
+column_after_filled	cell	1,6	16.0	0
+column_after_filled	cell	2,1	21.0	0
+column_after_filled	cell	2,2	22.0	yyyy\-mm\-dd FFFFFF00
+column_after_filled	cell	2,3	23.0	2
+column_after_filled	cell	2,4	24.0	0
+column_after_filled	cell	2,5	25.0	0 italic
+column_after_filled	cell	2,6	26.0	0 FFFF0000 wrap
+column_after_filled	cell	2,7	None	0 FFFF0000 wrap
+column_after_filled	cell	3,1	31.0	0 italic
+column_after_filled	cell	3,2	32.0	yyyy\-mm\-dd italic FFFFFF00
+column_after_filled	cell	3,3	33.0	2 italic
+column_after_filled	cell	3,4	34.0	0 italic
+column_after_filled	cell	3,5	35.0	0 italic
+column_after_filled	cell	3,6	36.0	0 italic
+column_after_filled	cell	4,1	41.0	0
+column_after_filled	cell	4,2	42.0	yyyy\-mm\-dd FFFFFF00
+column_after_filled	cell	4,3	43.0	2
+column_after_filled	cell	4,4	44.0	0
+column_after_filled	cell	4,5	45.0	0 italic
+column_after_filled	cell	4,6	46.0	0
+column_after_filled	cell	5,1	51.0	0
+column_after_filled	cell	5,2	52.0	0 bold FFFFFF00
+column_after_filled	cell	5,3	53.0	0
+column_after_filled	cell	5,4	54.0	0
+column_after_filled	cell	5,5	55.0	0 italic
+column_after_filled	cell	5,6	56.0	0
+column_after_filled	cell	6,1	61.0	0
+column_after_filled	cell	6,2	62.0	0 FFFFFF00
+column_after_filled	cell	6,3	None	0 FFFFFF00
+column_after_filled	cell	6,4	64.0	0
+column_after_filled	cell	6,5	65.0	0 italic
+column_after_filled	cell	6,6	66.0	0
+column_after_filled	merges	B6:C6
+column_beyond	step	ok
+column_beyond	column	2:2	20.6640625		0 FFFFFF00
+column_beyond	column	4:4	0	hidden	0
+column_beyond	column	5:5	9.1640625		0 italic
+column_beyond	row	3	None	0 italic
+column_beyond	row	4	30.0	
+column_beyond	cell	1,1	11.0	0
+column_beyond	cell	1,2	12.0	0 FFFFFF00
+column_beyond	cell	1,3	13.0	0
+column_beyond	cell	1,4	14.0	0
+column_beyond	cell	1,5	15.0	0 italic
+column_beyond	cell	1,6	16.0	0
+column_beyond	cell	2,1	21.0	0
+column_beyond	cell	2,2	22.0	yyyy\-mm\-dd FFFFFF00
+column_beyond	cell	2,3	23.0	2
+column_beyond	cell	2,4	24.0	0
+column_beyond	cell	2,5	25.0	0 italic
+column_beyond	cell	2,6	26.0	0 FFFF0000 wrap
+column_beyond	cell	3,1	31.0	0 italic
+column_beyond	cell	3,2	32.0	yyyy\-mm\-dd italic FFFFFF00
+column_beyond	cell	3,3	33.0	2 italic
+column_beyond	cell	3,4	34.0	0 italic
+column_beyond	cell	3,5	35.0	0 italic
+column_beyond	cell	3,6	36.0	0 italic
+column_beyond	cell	4,1	41.0	0
+column_beyond	cell	4,2	42.0	yyyy\-mm\-dd FFFFFF00
+column_beyond	cell	4,3	43.0	2
+column_beyond	cell	4,4	44.0	0
+column_beyond	cell	4,5	45.0	0 italic
+column_beyond	cell	4,6	46.0	0
+column_beyond	cell	5,1	51.0	0
+column_beyond	cell	5,2	52.0	0 bold FFFFFF00
+column_beyond	cell	5,3	53.0	0
+column_beyond	cell	5,4	54.0	0
+column_beyond	cell	5,5	55.0	0 italic
+column_beyond	cell	5,6	56.0	0
+column_beyond	cell	6,1	61.0	0
+column_beyond	cell	6,2	62.0	0 FFFFFF00
+column_beyond	cell	6,3	None	0 FFFFFF00
+column_beyond	cell	6,4	64.0	0
+column_beyond	cell	6,5	65.0	0 italic
+column_beyond	cell	6,6	66.0	0
+column_beyond	merges	B6:C6
+row_after_italic	step	ok
+row_after_italic	column	2:2	20.6640625		0 FFFFFF00
+row_after_italic	column	4:4	0	hidden	0
+row_after_italic	column	5:5	9.1640625		0 italic
+row_after_italic	row	3	None	0 italic
+row_after_italic	row	4	None	0 italic
+row_after_italic	row	5	30.0	
+row_after_italic	cell	1,1	11.0	0
+row_after_italic	cell	1,2	12.0	0 FFFFFF00
+row_after_italic	cell	1,3	13.0	0
+row_after_italic	cell	1,4	14.0	0
+row_after_italic	cell	1,5	15.0	0 italic
+row_after_italic	cell	1,6	16.0	0
+row_after_italic	cell	2,1	21.0	0
+row_after_italic	cell	2,2	22.0	yyyy\-mm\-dd FFFFFF00
+row_after_italic	cell	2,3	23.0	2
+row_after_italic	cell	2,4	24.0	0
+row_after_italic	cell	2,5	25.0	0 italic
+row_after_italic	cell	2,6	26.0	0 FFFF0000 wrap
+row_after_italic	cell	3,1	31.0	0 italic
+row_after_italic	cell	3,2	32.0	yyyy\-mm\-dd italic FFFFFF00
+row_after_italic	cell	3,3	33.0	2 italic
+row_after_italic	cell	3,4	34.0	0 italic
+row_after_italic	cell	3,5	35.0	0 italic
+row_after_italic	cell	3,6	36.0	0 italic
+row_after_italic	cell	4,2	None	yyyy\-mm\-dd italic FFFFFF00
+row_after_italic	cell	4,3	None	2 italic
+row_after_italic	cell	5,1	41.0	0
+row_after_italic	cell	5,2	42.0	yyyy\-mm\-dd FFFFFF00
+row_after_italic	cell	5,3	43.0	2
+row_after_italic	cell	5,4	44.0	0
+row_after_italic	cell	5,5	45.0	0 italic
+row_after_italic	cell	5,6	46.0	0
+row_after_italic	cell	6,1	51.0	0
+row_after_italic	cell	6,2	52.0	0 bold FFFFFF00
+row_after_italic	cell	6,3	53.0	0
+row_after_italic	cell	6,4	54.0	0
+row_after_italic	cell	6,5	55.0	0 italic
+row_after_italic	cell	6,6	56.0	0
+row_after_italic	cell	7,1	61.0	0
+row_after_italic	cell	7,2	62.0	0 FFFFFF00
+row_after_italic	cell	7,3	None	0 FFFFFF00
+row_after_italic	cell	7,4	64.0	0
+row_after_italic	cell	7,5	65.0	0 italic
+row_after_italic	cell	7,6	66.0	0
+row_after_italic	merges	B7:C7
+row_after_tall	step	ok
+row_after_tall	column	2:2	20.6640625		0 FFFFFF00
+row_after_tall	column	4:4	0	hidden	0
+row_after_tall	column	5:5	9.1640625		0 italic
+row_after_tall	row	3	None	0 italic
+row_after_tall	row	4	30.0	
+row_after_tall	row	5	30.0	
+row_after_tall	cell	1,1	11.0	0
+row_after_tall	cell	1,2	12.0	0 FFFFFF00
+row_after_tall	cell	1,3	13.0	0
+row_after_tall	cell	1,4	14.0	0
+row_after_tall	cell	1,5	15.0	0 italic
+row_after_tall	cell	1,6	16.0	0
+row_after_tall	cell	2,1	21.0	0
+row_after_tall	cell	2,2	22.0	yyyy\-mm\-dd FFFFFF00
+row_after_tall	cell	2,3	23.0	2
+row_after_tall	cell	2,4	24.0	0
+row_after_tall	cell	2,5	25.0	0 italic
+row_after_tall	cell	2,6	26.0	0 FFFF0000 wrap
+row_after_tall	cell	3,1	31.0	0 italic
+row_after_tall	cell	3,2	32.0	yyyy\-mm\-dd italic FFFFFF00
+row_after_tall	cell	3,3	33.0	2 italic
+row_after_tall	cell	3,4	34.0	0 italic
+row_after_tall	cell	3,5	35.0	0 italic
+row_after_tall	cell	3,6	36.0	0 italic
+row_after_tall	cell	4,1	41.0	0
+row_after_tall	cell	4,2	42.0	yyyy\-mm\-dd FFFFFF00
+row_after_tall	cell	4,3	43.0	2
+row_after_tall	cell	4,4	44.0	0
+row_after_tall	cell	4,5	45.0	0 italic
+row_after_tall	cell	4,6	46.0	0
+row_after_tall	cell	5,2	None	yyyy\-mm\-dd FFFFFF00
+row_after_tall	cell	5,3	None	2
+row_after_tall	cell	6,1	51.0	0
+row_after_tall	cell	6,2	52.0	0 bold FFFFFF00
+row_after_tall	cell	6,3	53.0	0
+row_after_tall	cell	6,4	54.0	0
+row_after_tall	cell	6,5	55.0	0 italic
+row_after_tall	cell	6,6	56.0	0
+row_after_tall	cell	7,1	61.0	0
+row_after_tall	cell	7,2	62.0	0 FFFFFF00
+row_after_tall	cell	7,3	None	0 FFFFFF00
+row_after_tall	cell	7,4	64.0	0
+row_after_tall	cell	7,5	65.0	0 italic
+row_after_tall	cell	7,6	66.0	0
+row_after_tall	merges	B7:C7
+row_first	step	ok
+row_first	column	2:2	20.6640625		0 FFFFFF00
+row_first	column	4:4	0	hidden	0
+row_first	column	5:5	9.1640625		0 italic
+row_first	row	4	None	0 italic
+row_first	row	5	30.0	
+row_first	cell	2,1	11.0	0
+row_first	cell	2,2	12.0	0 FFFFFF00
+row_first	cell	2,3	13.0	0
+row_first	cell	2,4	14.0	0
+row_first	cell	2,5	15.0	0 italic
+row_first	cell	2,6	16.0	0
+row_first	cell	3,1	21.0	0
+row_first	cell	3,2	22.0	yyyy\-mm\-dd FFFFFF00
+row_first	cell	3,3	23.0	2
+row_first	cell	3,4	24.0	0
+row_first	cell	3,5	25.0	0 italic
+row_first	cell	3,6	26.0	0 FFFF0000 wrap
+row_first	cell	4,1	31.0	0 italic
+row_first	cell	4,2	32.0	yyyy\-mm\-dd italic FFFFFF00
+row_first	cell	4,3	33.0	2 italic
+row_first	cell	4,4	34.0	0 italic
+row_first	cell	4,5	35.0	0 italic
+row_first	cell	4,6	36.0	0 italic
+row_first	cell	5,1	41.0	0
+row_first	cell	5,2	42.0	yyyy\-mm\-dd FFFFFF00
+row_first	cell	5,3	43.0	2
+row_first	cell	5,4	44.0	0
+row_first	cell	5,5	45.0	0 italic
+row_first	cell	5,6	46.0	0
+row_first	cell	6,1	51.0	0
+row_first	cell	6,2	52.0	0 bold FFFFFF00
+row_first	cell	6,3	53.0	0
+row_first	cell	6,4	54.0	0
+row_first	cell	6,5	55.0	0 italic
+row_first	cell	6,6	56.0	0
+row_first	cell	7,1	61.0	0
+row_first	cell	7,2	62.0	0 FFFFFF00
+row_first	cell	7,3	None	0 FFFFFF00
+row_first	cell	7,4	64.0	0
+row_first	cell	7,5	65.0	0 italic
+row_first	cell	7,6	66.0	0
+row_first	merges	B7:C7
+two_rows	step	ok
+two_rows	column	2:2	20.6640625		0 FFFFFF00
+two_rows	column	4:4	0	hidden	0
+two_rows	column	5:5	9.1640625		0 italic
+two_rows	row	5	None	0 italic
+two_rows	row	6	30.0	
+two_rows	cell	1,1	11.0	0
+two_rows	cell	1,2	12.0	0 FFFFFF00
+two_rows	cell	1,3	13.0	0
+two_rows	cell	1,4	14.0	0
+two_rows	cell	1,5	15.0	0 italic
+two_rows	cell	1,6	16.0	0
+two_rows	cell	2,1	21.0	0
+two_rows	cell	2,2	22.0	yyyy\-mm\-dd FFFFFF00
+two_rows	cell	2,3	23.0	2
+two_rows	cell	2,4	24.0	0
+two_rows	cell	2,5	25.0	0 italic
+two_rows	cell	2,6	26.0	0 FFFF0000 wrap
+two_rows	cell	3,2	None	yyyy\-mm\-dd FFFFFF00
+two_rows	cell	3,3	None	2
+two_rows	cell	3,6	None	0 FFFF0000 wrap
+two_rows	cell	4,2	None	yyyy\-mm\-dd FFFFFF00
+two_rows	cell	4,3	None	2
+two_rows	cell	4,6	None	0 FFFF0000 wrap
+two_rows	cell	5,1	31.0	0 italic
+two_rows	cell	5,2	32.0	yyyy\-mm\-dd italic FFFFFF00
+two_rows	cell	5,3	33.0	2 italic
+two_rows	cell	5,4	34.0	0 italic
+two_rows	cell	5,5	35.0	0 italic
+two_rows	cell	5,6	36.0	0 italic
+two_rows	cell	6,1	41.0	0
+two_rows	cell	6,2	42.0	yyyy\-mm\-dd FFFFFF00
+two_rows	cell	6,3	43.0	2
+two_rows	cell	6,4	44.0	0
+two_rows	cell	6,5	45.0	0 italic
+two_rows	cell	6,6	46.0	0
+two_rows	cell	7,1	51.0	0
+two_rows	cell	7,2	52.0	0 bold FFFFFF00
+two_rows	cell	7,3	53.0	0
+two_rows	cell	7,4	54.0	0
+two_rows	cell	7,5	55.0	0 italic
+two_rows	cell	7,6	56.0	0
+two_rows	cell	8,1	61.0	0
+two_rows	cell	8,2	62.0	0 FFFFFF00
+two_rows	cell	8,3	None	0 FFFFFF00
+two_rows	cell	8,4	64.0	0
+two_rows	cell	8,5	65.0	0 italic
+two_rows	cell	8,6	66.0	0
+two_rows	merges	B8:C8
+cells_right	step	ok
+cells_right	column	2:2	20.6640625		0 FFFFFF00
+cells_right	column	4:4	0	hidden	0
+cells_right	column	5:5	9.1640625		0 italic
+cells_right	row	3	None	0 italic
+cells_right	row	4	30.0	
+cells_right	cell	1,1	11.0	0
+cells_right	cell	1,2	12.0	0 FFFFFF00
+cells_right	cell	1,3	13.0	0
+cells_right	cell	1,4	14.0	0
+cells_right	cell	1,5	15.0	0 italic
+cells_right	cell	1,6	16.0	0
+cells_right	cell	2,1	21.0	0
+cells_right	cell	2,2	22.0	yyyy\-mm\-dd FFFFFF00
+cells_right	cell	2,3	None	yyyy\-mm\-dd FFFFFF00
+cells_right	cell	2,4	23.0	2
+cells_right	cell	2,5	24.0	0
+cells_right	cell	2,6	25.0	0 italic
+cells_right	cell	2,7	26.0	0 FFFF0000 wrap
+cells_right	cell	3,1	31.0	0 italic
+cells_right	cell	3,2	32.0	yyyy\-mm\-dd italic FFFFFF00
+cells_right	cell	3,3	None	yyyy\-mm\-dd italic FFFFFF00
+cells_right	cell	3,4	33.0	2 italic
+cells_right	cell	3,5	34.0	0 italic
+cells_right	cell	3,6	35.0	0 italic
+cells_right	cell	3,7	36.0	0 italic
+cells_right	cell	4,1	41.0	0
+cells_right	cell	4,2	42.0	yyyy\-mm\-dd FFFFFF00
+cells_right	cell	4,3	43.0	2
+cells_right	cell	4,4	44.0	0
+cells_right	cell	4,5	45.0	0 italic
+cells_right	cell	4,6	46.0	0
+cells_right	cell	5,1	51.0	0
+cells_right	cell	5,2	52.0	0 bold FFFFFF00
+cells_right	cell	5,3	53.0	0
+cells_right	cell	5,4	54.0	0
+cells_right	cell	5,5	55.0	0 italic
+cells_right	cell	5,6	56.0	0
+cells_right	cell	6,1	61.0	0
+cells_right	cell	6,2	62.0	0 FFFFFF00
+cells_right	cell	6,3	None	0 FFFFFF00
+cells_right	cell	6,4	64.0	0
+cells_right	cell	6,5	65.0	0 italic
+cells_right	cell	6,6	66.0	0
+cells_right	merges	B6:C6
+cells_right_first	step	ok
+cells_right_first	column	2:2	20.6640625		0 FFFFFF00
+cells_right_first	column	4:4	0	hidden	0
+cells_right_first	column	5:5	9.1640625		0 italic
+cells_right_first	row	3	None	0 italic
+cells_right_first	row	4	30.0	
+cells_right_first	cell	1,1	11.0	0
+cells_right_first	cell	1,2	12.0	0 FFFFFF00
+cells_right_first	cell	1,3	13.0	0
+cells_right_first	cell	1,4	14.0	0
+cells_right_first	cell	1,5	15.0	0 italic
+cells_right_first	cell	1,6	16.0	0
+cells_right_first	cell	2,2	21.0	0
+cells_right_first	cell	2,3	22.0	yyyy\-mm\-dd FFFFFF00
+cells_right_first	cell	2,4	23.0	2
+cells_right_first	cell	2,5	24.0	0
+cells_right_first	cell	2,6	25.0	0 italic
+cells_right_first	cell	2,7	26.0	0 FFFF0000 wrap
+cells_right_first	cell	3,2	31.0	0 italic
+cells_right_first	cell	3,3	32.0	yyyy\-mm\-dd italic FFFFFF00
+cells_right_first	cell	3,4	33.0	2 italic
+cells_right_first	cell	3,5	34.0	0 italic
+cells_right_first	cell	3,6	35.0	0 italic
+cells_right_first	cell	3,7	36.0	0 italic
+cells_right_first	cell	4,1	41.0	0
+cells_right_first	cell	4,2	42.0	yyyy\-mm\-dd FFFFFF00
+cells_right_first	cell	4,3	43.0	2
+cells_right_first	cell	4,4	44.0	0
+cells_right_first	cell	4,5	45.0	0 italic
+cells_right_first	cell	4,6	46.0	0
+cells_right_first	cell	5,1	51.0	0
+cells_right_first	cell	5,2	52.0	0 bold FFFFFF00
+cells_right_first	cell	5,3	53.0	0
+cells_right_first	cell	5,4	54.0	0
+cells_right_first	cell	5,5	55.0	0 italic
+cells_right_first	cell	5,6	56.0	0
+cells_right_first	cell	6,1	61.0	0
+cells_right_first	cell	6,2	62.0	0 FFFFFF00
+cells_right_first	cell	6,3	None	0 FFFFFF00
+cells_right_first	cell	6,4	64.0	0
+cells_right_first	cell	6,5	65.0	0 italic
+cells_right_first	cell	6,6	66.0	0
+cells_right_first	merges	B6:C6
+cells_right_two	step	ok
+cells_right_two	column	2:2	20.6640625		0 FFFFFF00
+cells_right_two	column	4:4	0	hidden	0
+cells_right_two	column	5:5	9.1640625		0 italic
+cells_right_two	row	3	None	0 italic
+cells_right_two	row	4	30.0	
+cells_right_two	cell	1,1	11.0	0
+cells_right_two	cell	1,2	12.0	0 FFFFFF00
+cells_right_two	cell	1,3	13.0	0
+cells_right_two	cell	1,4	14.0	0
+cells_right_two	cell	1,5	15.0	0 italic
+cells_right_two	cell	1,6	16.0	0
+cells_right_two	cell	2,1	21.0	0
+cells_right_two	cell	2,2	22.0	yyyy\-mm\-dd FFFFFF00
+cells_right_two	cell	2,3	None	yyyy\-mm\-dd FFFFFF00
+cells_right_two	cell	2,4	None	yyyy\-mm\-dd FFFFFF00
+cells_right_two	cell	2,5	23.0	2
+cells_right_two	cell	2,6	24.0	0
+cells_right_two	cell	2,7	25.0	0 italic
+cells_right_two	cell	2,8	26.0	0 FFFF0000 wrap
+cells_right_two	cell	3,1	31.0	0 italic
+cells_right_two	cell	3,2	32.0	yyyy\-mm\-dd italic FFFFFF00
+cells_right_two	cell	3,3	None	yyyy\-mm\-dd italic FFFFFF00
+cells_right_two	cell	3,4	None	yyyy\-mm\-dd italic FFFFFF00
+cells_right_two	cell	3,5	33.0	2 italic
+cells_right_two	cell	3,6	34.0	0 italic
+cells_right_two	cell	3,7	35.0	0 italic
+cells_right_two	cell	3,8	36.0	0 italic
+cells_right_two	cell	4,1	41.0	0
+cells_right_two	cell	4,2	42.0	yyyy\-mm\-dd FFFFFF00
+cells_right_two	cell	4,3	None	yyyy\-mm\-dd FFFFFF00
+cells_right_two	cell	4,4	None	yyyy\-mm\-dd FFFFFF00
+cells_right_two	cell	4,5	43.0	2
+cells_right_two	cell	4,6	44.0	0
+cells_right_two	cell	4,7	45.0	0 italic
+cells_right_two	cell	4,8	46.0	0
+cells_right_two	cell	5,1	51.0	0
+cells_right_two	cell	5,2	52.0	0 bold FFFFFF00
+cells_right_two	cell	5,3	53.0	0
+cells_right_two	cell	5,4	54.0	0
+cells_right_two	cell	5,5	55.0	0 italic
+cells_right_two	cell	5,6	56.0	0
+cells_right_two	cell	6,1	61.0	0
+cells_right_two	cell	6,2	62.0	0 FFFFFF00
+cells_right_two	cell	6,3	None	0 FFFFFF00
+cells_right_two	cell	6,4	64.0	0
+cells_right_two	cell	6,5	65.0	0 italic
+cells_right_two	cell	6,6	66.0	0
+cells_right_two	merges	B6:C6
+cells_down	step	ok
+cells_down	column	2:2	20.6640625		0 FFFFFF00
+cells_down	column	4:4	0	hidden	0
+cells_down	column	5:5	9.1640625		0 italic
+cells_down	row	3	None	0 italic
+cells_down	row	4	30.0	
+cells_down	cell	1,1	11.0	0
+cells_down	cell	1,2	12.0	0 FFFFFF00
+cells_down	cell	1,3	13.0	0
+cells_down	cell	1,4	14.0	0
+cells_down	cell	1,5	15.0	0 italic
+cells_down	cell	1,6	16.0	0
+cells_down	cell	2,1	21.0	0
+cells_down	cell	2,2	22.0	yyyy\-mm\-dd FFFFFF00
+cells_down	cell	2,3	23.0	2
+cells_down	cell	2,4	24.0	0
+cells_down	cell	2,5	25.0	0 italic
+cells_down	cell	2,6	26.0	0 FFFF0000 wrap
+cells_down	cell	3,1	31.0	0 italic
+cells_down	cell	3,2	32.0	yyyy\-mm\-dd italic FFFFFF00
+cells_down	cell	3,3	None	2
+cells_down	cell	3,4	34.0	0 italic
+cells_down	cell	3,5	35.0	0 italic
+cells_down	cell	3,6	36.0	0 italic
+cells_down	cell	4,1	41.0	0
+cells_down	cell	4,2	42.0	yyyy\-mm\-dd FFFFFF00
+cells_down	cell	4,3	None	2
+cells_down	cell	4,4	44.0	0
+cells_down	cell	4,5	45.0	0 italic
+cells_down	cell	4,6	46.0	0
+cells_down	cell	5,1	51.0	0
+cells_down	cell	5,2	52.0	0 bold FFFFFF00
+cells_down	cell	5,3	33.0	2 italic
+cells_down	cell	5,4	54.0	0
+cells_down	cell	5,5	55.0	0 italic
+cells_down	cell	5,6	56.0	0
+cells_down	cell	6,1	61.0	0
+cells_down	cell	6,2	62.0	0 FFFFFF00
+cells_down	cell	6,3	43.0	2
+cells_down	cell	6,4	64.0	0
+cells_down	cell	6,5	65.0	0 italic
+cells_down	cell	6,6	66.0	0
+cells_down	cell	7,3	53.0	0
+cells_down	cell	8,3	None	0 FFFFFF00
+cells_down	merges	
+cells_down_two	step	ok
+cells_down_two	column	2:2	20.6640625		0 FFFFFF00
+cells_down_two	column	4:4	0	hidden	0
+cells_down_two	column	5:5	9.1640625		0 italic
+cells_down_two	row	3	None	0 italic
+cells_down_two	row	4	30.0	
+cells_down_two	cell	1,1	11.0	0
+cells_down_two	cell	1,2	12.0	0 FFFFFF00
+cells_down_two	cell	1,3	13.0	0
+cells_down_two	cell	1,4	14.0	0
+cells_down_two	cell	1,5	15.0	0 italic
+cells_down_two	cell	1,6	16.0	0
+cells_down_two	cell	2,1	21.0	0
+cells_down_two	cell	2,2	22.0	yyyy\-mm\-dd FFFFFF00
+cells_down_two	cell	2,3	23.0	2
+cells_down_two	cell	2,4	24.0	0
+cells_down_two	cell	2,5	25.0	0 italic
+cells_down_two	cell	2,6	26.0	0 FFFF0000 wrap
+cells_down_two	cell	3,1	31.0	0 italic
+cells_down_two	cell	3,2	None	yyyy\-mm\-dd FFFFFF00
+cells_down_two	cell	3,3	None	2
+cells_down_two	cell	3,4	34.0	0 italic
+cells_down_two	cell	3,5	35.0	0 italic
+cells_down_two	cell	3,6	36.0	0 italic
+cells_down_two	cell	4,1	41.0	0
+cells_down_two	cell	4,2	None	yyyy\-mm\-dd FFFFFF00
+cells_down_two	cell	4,3	None	2
+cells_down_two	cell	4,4	44.0	0
+cells_down_two	cell	4,5	45.0	0 italic
+cells_down_two	cell	4,6	46.0	0
+cells_down_two	cell	5,1	51.0	0
+cells_down_two	cell	5,2	32.0	yyyy\-mm\-dd italic FFFFFF00
+cells_down_two	cell	5,3	33.0	2 italic
+cells_down_two	cell	5,4	54.0	0
+cells_down_two	cell	5,5	55.0	0 italic
+cells_down_two	cell	5,6	56.0	0
+cells_down_two	cell	6,1	61.0	0
+cells_down_two	cell	6,2	42.0	yyyy\-mm\-dd FFFFFF00
+cells_down_two	cell	6,3	43.0	2
+cells_down_two	cell	6,4	64.0	0
+cells_down_two	cell	6,5	65.0	0 italic
+cells_down_two	cell	6,6	66.0	0
+cells_down_two	cell	7,2	52.0	0 bold FFFFFF00
+cells_down_two	cell	7,3	53.0	0
+cells_down_two	cell	8,2	62.0	0 FFFFFF00
+cells_down_two	cell	8,3	None	0 FFFFFF00
+cells_down_two	merges	B8:C8
+cells_down_first	step	ok
+cells_down_first	column	2:2	20.6640625		0 FFFFFF00
+cells_down_first	column	4:4	0	hidden	0
+cells_down_first	column	5:5	9.1640625		0 italic
+cells_down_first	row	3	None	0 italic
+cells_down_first	row	4	30.0	
+cells_down_first	cell	1,1	11.0	0
+cells_down_first	cell	1,4	14.0	0
+cells_down_first	cell	1,5	15.0	0 italic
+cells_down_first	cell	1,6	16.0	0
+cells_down_first	cell	2,1	21.0	0
+cells_down_first	cell	2,2	12.0	0 FFFFFF00
+cells_down_first	cell	2,3	13.0	0
+cells_down_first	cell	2,4	24.0	0
+cells_down_first	cell	2,5	25.0	0 italic
+cells_down_first	cell	2,6	26.0	0 FFFF0000 wrap
+cells_down_first	cell	3,1	31.0	0 italic
+cells_down_first	cell	3,2	22.0	yyyy\-mm\-dd FFFFFF00
+cells_down_first	cell	3,3	23.0	2
+cells_down_first	cell	3,4	34.0	0 italic
+cells_down_first	cell	3,5	35.0	0 italic
+cells_down_first	cell	3,6	36.0	0 italic
+cells_down_first	cell	4,1	41.0	0
+cells_down_first	cell	4,2	32.0	yyyy\-mm\-dd italic FFFFFF00
+cells_down_first	cell	4,3	33.0	2 italic
+cells_down_first	cell	4,4	44.0	0
+cells_down_first	cell	4,5	45.0	0 italic
+cells_down_first	cell	4,6	46.0	0
+cells_down_first	cell	5,1	51.0	0
+cells_down_first	cell	5,2	42.0	yyyy\-mm\-dd FFFFFF00
+cells_down_first	cell	5,3	43.0	2
+cells_down_first	cell	5,4	54.0	0
+cells_down_first	cell	5,5	55.0	0 italic
+cells_down_first	cell	5,6	56.0	0
+cells_down_first	cell	6,1	61.0	0
+cells_down_first	cell	6,2	52.0	0 bold FFFFFF00
+cells_down_first	cell	6,3	53.0	0
+cells_down_first	cell	6,4	64.0	0
+cells_down_first	cell	6,5	65.0	0 italic
+cells_down_first	cell	6,6	66.0	0
+cells_down_first	cell	7,2	62.0	0 FFFFFF00
+cells_down_first	cell	7,3	None	0 FFFFFF00
+cells_down_first	merges	B7:C7
