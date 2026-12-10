@@ -27,7 +27,7 @@ from xlcraft._pivot_spec import (
     PivotValue,
 )
 
-__all__ = ["PivotTableView", "views"]
+__all__ = ["PivotTableView", "view_of", "views"]
 
 Form = Literal["compact", "outline", "tabular"]
 
@@ -239,10 +239,11 @@ def _pages(table: xlio.PivotTable, k: int) -> Any:
     return None if len(shown) == len(items) else tuple(_value(i) for i in shown)
 
 
-def _view(
+def view_of(
     sheet: str, table: xlio.PivotTable, part: bytes, custom: Mapping[int, str], date1904: bool,
     platform: object,
 ) -> PivotTableView:  # fmt: skip
+    """A table read; ``part``: its part, ``custom``: the workbook's number formats by id."""
     names = [f.name for f in table.cache.fields]
     values = [d.name for d in table.data_fields]
     options = _options(part)
@@ -358,7 +359,7 @@ def views(data: bytes, *, date1904: bool, platform: object) -> tuple[PivotTableV
     with zipfile.ZipFile(io.BytesIO(data)) as z, xlio.open(io.BytesIO(data)) as book:
         custom = dict(book.styles.number_formats)
         return tuple(
-            _view(sheet.name, table, z.read(table.part.lstrip("/")), custom, date1904, platform)
+            view_of(sheet.name, table, z.read(table.part.lstrip("/")), custom, date1904, platform)
             for sheet in book
             for table in sheet.pivot_tables
         )

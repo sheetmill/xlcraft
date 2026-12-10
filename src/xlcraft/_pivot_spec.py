@@ -8,11 +8,39 @@ takes a ``str`` as one value and only a list or tuple as several.
 from __future__ import annotations
 
 import datetime as dt
+import enum
 from collections.abc import Mapping, Sequence
 from dataclasses import KW_ONLY, dataclass, field
-from typing import Any, Literal
+from typing import Any, Final, Literal
 
-__all__ = ["CalculatedItem", "PivotField", "PivotFilter", "PivotGroup", "PivotSort", "PivotValue"]
+__all__ = [
+    "UNCHANGED",
+    "CalculatedItem",
+    "PivotField",
+    "PivotFilter",
+    "PivotGroup",
+    "PivotSort",
+    "PivotValue",
+    "Unchanged",
+]
+
+
+class Unchanged(enum.Enum):
+    """The type of :data:`xlcraft.UNCHANGED`."""
+
+    UNCHANGED = "UNCHANGED"
+
+    def __repr__(self) -> str:
+        return "UNCHANGED"
+
+    def __bool__(self) -> Literal[False]:
+        """False, so that ``new or UNCHANGED`` passes what there is to change."""
+        return False
+
+
+UNCHANGED: Final = Unchanged.UNCHANGED
+"""A setting left as the pivot table has it: the default of every one of
+:meth:`xlcraft.Sheet.change_pivot_table`'s, to give on purpose (``style=new or UNCHANGED``)."""
 
 Item = str | float | int | bool | dt.datetime | None
 """An item of a field: a value its source column holds."""
@@ -173,6 +201,12 @@ class PivotValue:
 @dataclass(frozen=True, slots=True)
 class PivotField:
     """A row, column or report-filter field with its settings (Field Settings).
+
+    It gives the field's whole settings. Given to :meth:`xlcraft.Sheet.change_pivot_table` for a
+    field the table has, ``PivotField("Product", subtotals=False)`` also shows Product's hidden
+    items again and drops its sort: what is not given is as a new field has it. To change one
+    setting, use :meth:`xlcraft.Sheet.change_pivot_field`; to keep them all, give the field's name
+    alone.
 
     Args:
         name: The source column (or a field grouping adds).

@@ -14,7 +14,6 @@ from xlcraft._refs import area
 
 CAPTURES = Path(__file__).parent / "captures"
 RECORDED = {"windows": "windows/insert_formats.tsv", "mac": "insert_formats_mac.tsv"}
-PLATFORMS = [p for p in ("windows", "mac") if (CAPTURES / RECORDED[p]).exists()]
 # the cells shifted down cut the merge, whose second cell Excel keeps, filled and empty
 APART = {"cells_down": {"cell\t8,3\tNone\t0 FFFFFF00"}}
 
@@ -40,7 +39,7 @@ def _plain(lines: list[str]) -> list[str]:
     return sorted(out)
 
 
-@pytest.mark.parametrize("platform", PLATFORMS)
+@pytest.mark.parametrize("platform", list(RECORDED))
 @pytest.mark.parametrize("case", list(CASES))
 def test_inserted_lines_and_cells_take_formats(tmp_path, case, platform):
     ref, shift = CASES[case]

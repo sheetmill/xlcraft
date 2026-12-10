@@ -81,7 +81,10 @@ _VALUES = [("Amount", "sum")]
 PIVOTS: dict[str, tuple[str, Edit]] = {
     "refresh": ("basic", lambda w: w["Pivot"].refresh_pivot("PT")),
     "refresh_levels": ("levels", lambda w: w["Pivot"].refresh_pivot("PT")),
-    "set_filters": ("levels", lambda w: w["Pivot"].set_pivot_filters("PT", "Name", [])),
+    "set_filters": ("levels", lambda w: w["Pivot"].change_pivot_field("PT", "Name", filters=[])),
+    "change_table": ("levels", lambda w: w["Pivot"].change_pivot_table("PT", form="tabular")),
+    "change_value": ("basic", lambda w: w["Pivot"].change_pivot_value(
+        "PT", w.pivot_tables[0].values[0].name, function="max")),
     "show_details": ("basic", lambda w: w["Pivot"].show_details("E8")),
     **{
         f"add_{form}": ("basic", lambda w, form=form: w["Pivot"].add_pivot_table(

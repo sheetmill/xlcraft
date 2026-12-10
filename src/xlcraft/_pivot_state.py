@@ -116,8 +116,11 @@ class PivotState:
         records: Sequence[tuple[Any, ...]] | None = None,
         slicers: Sequence[xlio.SlicerCache] | None = None,
         timelines: Sequence[xlio.TimelineCache] | None = None,
+        source: tuple[str, str] | None = None,
     ) -> list[tuple[Sheet, _pivots.Refresh]]:
         """Each table's refresh, checked: over its source, or over ``records``, its cache's.
+
+        ``source``: another sheet and range the tables read from now on.
 
         ``slicers``, ``timelines``: the caches as an edit leaves them.
         """
@@ -140,7 +143,7 @@ class PivotState:
             codes: dict[tuple[int, int], tuple[str, int]] = {}
             now = workbook._now
             if records is None:
-                found = self._sources.get(table.cache.part)
+                found = source or self._sources.get(table.cache.part)
                 if found is None:
                     raise UnsupportedError(
                         "pivot.source", f"pivot table {table.name!r} has a source that is no range "

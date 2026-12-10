@@ -64,4 +64,7 @@ intersphinx_mapping.update(
 
 # xlio's published documentation does not yet describe xlio.edit, which Workbook's constructor
 # names.
-nitpick_ignore = [("py:class", "xlio.edit.Package")]
+nitpick_ignore = [
+    ("py:class", "xlio.edit.Package"),
+    ("py:class", "xlcraft._pivot_spec.Unchanged"),  # the type of xlcraft.UNCHANGED
+]

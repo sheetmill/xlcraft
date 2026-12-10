@@ -1629,14 +1629,15 @@ class Workbook:
             return {}
         return self._written(plans, self._pkg.book.refresh_pivots)
 
-    def _edit_pivot_filters(self, plans: list[tuple[Sheet, _pivots.Refresh]]) -> str:
-        """Write the first plan's table with its plan's filters, and the others, in one call."""
+    def _change_pivot(
+        self, plans: list[tuple[Sheet, _pivots.Refresh]], wanted: xlio.PivotTable
+    ) -> str:
+        """Write the first plan's table as ``wanted``, and the others, in one call."""
         sheet, plan = plans[0]
         key = (sheet.name, plan.name)
-        refs = self._written(
-            plans, lambda given: self._pkg.book.set_pivot_filters(key, plan.filters, given)
-        )
-        return refs[key]
+        return self._written(
+            plans, lambda given: self._pkg.book.set_pivot_table(key, wanted, given)
+        )[key]
 
     def _written(
         self,

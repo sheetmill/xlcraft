@@ -53,6 +53,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `PivotField(group=PivotGroup(...))`: items grouped as Group Selection groups them (capture
   `pivot_group_build`, both platforms): dates by one period or several, or by a number of days;
   numbers in steps; items by hand (`by="discrete"`, `groups={"Name": [...]}`).
+- `Sheet.change_pivot_table`, `change_pivot_field` and `change_pivot_value` change a pivot table that
+  exists: its report layout, totals, texts, style and source, its value fields, and the settings,
+  items and filters of its fields, computed from the records its cache holds as Excel computes them
+  (xlio's capture `pivot_changes`, both platforms: 102 changes, each part and cell as Excel's). What
+  is left out stays (`xlcraft.UNCHANGED`); a field given by its name keeps its settings, a
+  `PivotField` gives them all. Not written yet (`pivot.change`): fields moved, added or taken off,
+  grouping, the table moved or renamed.
 - `Workbook.pivot_tables`: every pivot table as a `PivotTableView`, its fields, values and options in
   `add_pivot_table`'s words (so one can be edited and given back), with each field's `items` and
   what grouped fields are grouped by (`groups`). Read for every table of the captures, and made again
@@ -83,7 +90,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   makes it (capture `pivot_drill`, both platforms): label and date filters and timelines leave records
   out, value and Top 10 filters do not. Records come in Excel's order among equals and by the innermost
   row field first; a date with a time shows it; an error value in a record no longer stops it.
-- `Sheet.set_pivot_filters(table, field, filters)`, `PivotField(filters=)` and `PivotFilter`: label,
+- `Sheet.change_pivot_field(table, field, filters=)`, `PivotField(filters=)` and `PivotFilter`: label,
   value, Top 10 and date filters set on a pivot table or given as it is built, as Excel's object model
   sets them (captures `pivot_set_filters` and `pivot_two_filters`, Windows).
   `add_pivot_table(allow_multiple_filters=)`: "Allow multiple filters per field".
@@ -126,7 +133,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   platforms).
 - Tables with filters on dates grouped by several periods, on ranges and on groups by hand are
   refreshed, and Show Details works on them (xlrecalc's capture `pivot_group_filters`, both
-  platforms); `set_pivot_filters` and `PivotField(filters=, group=)` set them. A date filter given
+  platforms); `change_pivot_field` and `PivotField(filters=, group=)` set them. A date filter given
   to a field of periods goes to the dates, as in Excel.
 - Columns fitted in another face than their font's own are reported when the workbook is saved, one
   notice a sheet and code naming the fonts: `font.fallback` (measured in the face Excel draws where
@@ -389,6 +396,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Saving a second time over the file a workbook was opened from works: after the first save it failed
   with `BadZipFile`, in 0.1.0, whenever the edits had changed the file's layout. Nothing was written
   wrong: the file kept what the first save wrote.
+- A pivot table's field headed by a number, a date or a logical is named by the text the header shows,
+  as Excel names it (`2023`, `2024.00`, `Apr`; capture `pivot_headers`, both platforms). It was named
+  `2023.0`, so that a build did not find the field by its name.
 - Inserted columns take the format, the width and the cells' formats of the column at their left, and
   inserted cells the formats of those above or at their left, as Excel gives them (capture
   `insert_formats`, both platforms); 0.1.0 left them bare. Inserted rows take the style of the row

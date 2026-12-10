@@ -23,7 +23,15 @@ import xlio.edit
 import xlrecalc
 from xlrecalc import structure
 
-from xlcraft import _filter, _pivot_calculated, _pivots, dv, filters
+from xlcraft import (
+    _filter,
+    _pivot_calculated,
+    _pivot_change,
+    _pivot_view,
+    _pivots,
+    dv,
+    filters,
+)
 from xlcraft._convert import change, file_value
 from xlcraft._errors import Notice, RefusedError, UnsupportedError
 from xlcraft._frames import frame_cells
@@ -43,7 +51,19 @@ from xlcraft._layout import (
 from xlcraft._measure import FALLBACK, NO_METRICS, Estimates
 from xlcraft._page import HeaderFooter, Margins, header_footer_code
 from xlcraft._pictures import fitted, natural_size, print_mark, read_image
-from xlcraft._pivot_spec import CalculatedItem, PivotField, PivotFilter, PivotValue
+from xlcraft._pivot_spec import (
+    UNCHANGED,
+    CalculatedItem,
+    Item,
+    PivotField,
+    PivotFilter,
+    PivotGroup,
+    PivotSort,
+    PivotValue,
+    Unchanged,
+)
+from xlcraft._pivot_state import PivotState
+from xlcraft._pivot_view import PivotTableView
 from xlcraft._read import ResolvedFormat, resolved
 from xlcraft._refs import (
     MAX_COLUMN,
@@ -3587,7 +3607,10 @@ class Sheet:
     def _pivot_source(
         self, ref: str, engine: Any, data: bytes
     ) -> tuple[list[list[Any]], dict[tuple[int, int], tuple[str, int]]]:
-        """A pivot's source range on this sheet: its values, and each cell's number format."""
+        """A pivot's source range on this sheet: its values, and each cell's number format.
+
+        The headers are the texts they show.
+        """
         values = engine.values(self._ref(ref))
         formats, _ = self._formats(data, ref)
         r1, c1, _, _ = area(ref)
@@ -3600,7 +3623,16 @@ class Sheet:
                     fmt.number_format_id, platform=platform
                 )
                 codes[r, c] = (code, fmt.number_format_id)
-        return [list(row) for row in values], codes
+        found = [list(row) for row in values]
+        # a field is named by the text its header shows, a number's, a date's or an error's too
+        # (capture pivot_headers, both platforms)
+        for c, header in enumerate(found[0] if found else ()):
+            if header is not None and not isinstance(header, str):
+                found[0][c] = xlformat.format_cell(
+                    _measured(header), codes[0, c][0], date1904=self._workbook.date1904,
+                    platform=platform,
+                ).text  # fmt: skip
+        return found, codes
 
     def add_pivot_table(
         self,
@@ -3709,14 +3741,14 @@ class Sheet:
                 would be asked whether to replace the cells, xlcraft refuses rather than
                 change them unasked); ``pivot.number_format``: a number format on a field
                 holding text (capture ``pivot_field_formats``: Excel refuses it);
-                ``pivot.filter``: a filter Excel refuses (:meth:`set_pivot_filters`);
+                ``pivot.filter``: a filter Excel refuses (:meth:`change_pivot_field`);
                 ``protection.sheet``.
             UnsupportedError: ``pivot.grouped``: a grouping not written yet (values other than
                 the dates or numbers it takes, a grouped field given a
                 number format, a field it adds whose name the source holds);
                 ``pivot.layout``: compact and tabular fields mixed; ``pivot.function``: a value
                 xlrecalc does not compute;
-                ``pivot.filter``: as :meth:`set_pivot_filters`; ``pivot.calculated``: calculated
+                ``pivot.filter``: as :meth:`change_pivot_field`; ``pivot.calculated``: calculated
                 items beside what :meth:`set_calculated_item` refuses. Nothing is changed.
         """
         self._guard("sheet")
@@ -4226,8 +4258,7 @@ class Sheet:
                 filters alone), ``pivot.function`` (a value shown relative to a
                 column field with subtotals beside two values, which xlrecalc does not compute),
                 ``pivot.grouped`` (a text, a logical or an error among numbers grouped over
-                blanks, which Excel saves in a file it may not open; a change of a grouped
-                column's kinds of values not written yet),
+                blanks, which Excel saves in a file it may not open),
                 ``pivot.shape`` (Σ Values twice; a table
                 without values with fields, or elsewhere than the location Insert > PivotTable gives
                 an empty one), ``pivot.slicer`` (a slicer on a grouped
@@ -4279,85 +4310,301 @@ class Sheet:
         self._cells = None
         self._formulas = None
 
-    def set_pivot_filters(self, table: str, field: str, filters: Sequence[PivotFilter]) -> str:
-        """Replace the label, value and date filters of one of a pivot table's fields.
+    def _changed_pivot(
+        self, name: str, settings: Callable[[PivotTableView], Mapping[str, Any]]
+    ) -> str:
+        """Change a pivot table by the settings ``settings`` gives of its view; its new range."""
+        self._guard("sheet")
+        self._workbook._rebase()
+        state = self._workbook._pivot_state()
+        named = state.table(self._name, name)
+        with xlio.open(io.BytesIO(state.data)) as book:
+            custom = dict(book.styles.number_formats)
+            default = book.styles.table_styles.default_pivot_style or "PivotStyleLight16"
+        view = _pivot_view.view_of(
+            self._name, named, self._read_part(state.data, named.part), custom,
+            self._workbook.date1904, self._workbook.platform,
+        )  # fmt: skip
+        given = dict(settings(view))
+        source = given.pop("source", None)
+        records = state.records(named)
+        wanted = _pivot_change.changed(
+            named, view, records, given, self._workbook._pkg.styles, default,
+            _pivots.own_names(named, custom, self._workbook.date1904, self._workbook.platform),
+        )  # fmt: skip
+        if source is None:
+            beside = state.beside([(self._name, named)])
+            plans = state.plans([(self._name, wanted), *beside], records=records)
+        else:
+            wanted, plans = self._pivot_repointed(state, wanted, source)
+        for sheet, _ in plans:
+            sheet._guard("sheet")
+        first, plan = plans[0]
+        plans[0] = (first, dataclasses.replace(plan, beyond=plan.beyond or "pivot.change"))
+        return self._workbook._change_pivot(plans, wanted)
 
-        Route: the object model's ``PivotField.PivotFilters`` (``Add2``, and ``Delete`` of those
-        there; capture ``pivot_set_filters``, Windows), which takes the same filters whatever the
-        table's "Allow multiple filters per field" (capture ``pivot_two_filters``). An empty
-        sequence clears the field's filters; those of other fields stay, and so do items hidden
-        one by one. The table is computed anew over the records its cache holds, as of its last
-        refresh, not the source's cells changed since, and the dates relative to a day count from
-        the workbook's ``now=``. Who refreshed the table and when stay as they were.
+    def _pivot_repointed(
+        self, state: PivotState, table: xlio.PivotTable, source: str
+    ) -> tuple[xlio.PivotTable, list[tuple[Sheet, _pivots.Refresh]]]:
+        """``table`` over another source, as Change Data Source points it, and its refresh."""
+        sheet, ref = split_sheet(source)
+        if sheet is None:
+            with xlio.open(io.BytesIO(state.data)) as book:
+                found = _pivots.named_source(source, book)
+            if found is None:
+                raise ValueError(f"the source {source!r} is no range with its sheet, nor a table "
+                                 "with headers or a defined name of one range")  # fmt: skip
+            at, box = xlio.PivotSource("worksheet", name=source), found
+        else:
+            r1, c1, r2, c2 = area(ref)
+            box = (self._workbook[sheet].name, f"{address(r1, c1)}:{address(r2, c2)}")
+            at = xlio.PivotSource("worksheet", *box)
+        wanted = dataclasses.replace(table, cache=dataclasses.replace(table.cache, source=at))
+        return wanted, state.plans([(self._name, wanted)], source=box)
+
+    def change_pivot_table(
+        self,
+        table: str,
+        *,
+        source: str | Unchanged = UNCHANGED,
+        cell: str | Unchanged = UNCHANGED,
+        rows: Sequence[str | PivotField] | Unchanged = UNCHANGED,
+        columns: Sequence[str | PivotField] | Unchanged = UNCHANGED,
+        values: Sequence[str | tuple[str, str] | PivotValue] | Unchanged = UNCHANGED,
+        pages: Sequence[str | PivotField] | Unchanged = UNCHANGED,
+        form: Literal["compact", "outline", "tabular"] | Unchanged = UNCHANGED,
+        subtotals_at: Literal["top", "bottom"] | Unchanged = UNCHANGED,
+        values_axis: Literal["columns", "rows"] | Unchanged = UNCHANGED,
+        values_position: int | Unchanged | None = UNCHANGED,
+        grand_totals_for_rows: bool | Unchanged = UNCHANGED,
+        grand_totals_for_columns: bool | Unchanged = UNCHANGED,
+        empty_text: str | Unchanged | None = UNCHANGED,
+        show_empty: bool | Unchanged = UNCHANGED,
+        error_text: str | Unchanged | None = UNCHANGED,
+        merge_labels: bool | Unchanged = UNCHANGED,
+        style: str | Unchanged | None = UNCHANGED,
+        allow_multiple_filters: bool | Unchanged = UNCHANGED,
+        name: str | Unchanged = UNCHANGED,
+    ) -> str:
+        """Change a pivot table: its fields, its values, its options, its source.
+
+        As the object model and the PivotTable tabs change one (xlio's capture ``pivot_changes``,
+        both platforms). Every argument means what it means to :meth:`add_pivot_table`; one left out
+        (:data:`xlcraft.UNCHANGED`) leaves that as it is. The table is computed from the records its
+        cache holds, as Excel computes a change: values changed in the source since the last refresh
+        show after :meth:`refresh_pivot`. Every change is made, or none.
+
+        A field or a value field given by its name alone keeps all its settings, and
+        ``rows=["Region", "Product"]`` changes none of them. A :class:`PivotField` or a
+        :class:`PivotValue` gives them all: ``PivotField("Product", subtotals=False)`` also shows
+        Product's hidden items again. :meth:`change_pivot_field` and :meth:`change_pivot_value`
+        change some settings of one.
 
         Args:
-            table: The pivot table's name.
-            field: A row or column field of it, by its source column's name, or one grouping
-                added (``"Months (Date)"``), or the dates such a field groups. A field of
-                periods has the dates' filters too: Excel keeps a date filter given to it on the
-                dates, where it filters the records, and a value filter on the field itself, by its
-                groups' totals (xlrecalc's capture ``pivot_group_filters``). A value filter on
-                dates off the axes is kept and filters nothing.
-            filters: The field's filters now, in order.
+            table: The pivot table's name, case aside.
+            source: Another range with its header row, a table or a defined name (Change Data
+                Source): read at once. A table that shares its cache takes one of its own, and
+                leaves the slicers that filter others too.
+            cell: Not written yet.
+            rows: The row fields, outermost first. Fields moved, added or taken off are not
+                written yet.
+            columns: The column fields, likewise.
+            values: The value fields in order: one the table has by the name it shows (``"Sum of
+                Amount"``), a new one as ``(field, function)`` or a :class:`PivotValue`. One left
+                out goes, with the sorts and filters by it.
+            pages: The report filters, likewise.
+            form: The Report Layout: every field takes it but those given a form of their own.
+            subtotals_at: Where the subtotals go, likewise.
+            values_axis: Where Σ Values goes.
+            values_position: Its place among that axis's fields; ``None`` for last.
+            grand_totals_for_rows: The Grand Total column at the right.
+            grand_totals_for_columns: The Grand Total row at the bottom.
+            empty_text: The text shown in empty cells; ``None`` for none.
+            show_empty: "For empty cells show" on.
+            error_text: The text shown for error values; ``None`` shows the errors.
+            merge_labels: Merge and center cells with labels.
+            style: The PivotTable style; ``None`` for the workbook's default, ``""`` for none.
+            allow_multiple_filters: "Allow multiple filters per field".
+            name: Not written yet.
 
         Returns:
             The table's range now.
 
         Raises:
-            KeyError: The sheet has no pivot table of that name (case aside).
-            ValueError: The table has no such row or column field, or a filter's kind, values or
-                ``by`` are not ones it takes.
-            RefusedError: ``pivot.filter``: what Excel refuses: a second label or date filter, or
-                a second value filter; a label filter on a field of dates, or grouped by periods or
-                ranges; a date filter on a field without dates. ``protection.sheet``: the sheet is
-                protected.
-            UnsupportedError: ``pivot.filter``: a filter no capture settles, a Top 10 sum below 0
-                (Excel saves a file it does not open), or a date filter beside the field's
-                timeline; what :meth:`refresh_pivot` refuses of the table. Nothing is changed.
+            KeyError: The sheet has no pivot table of that name.
+            TypeError: ``None`` for an argument it means nothing to.
+            ValueError: A setting that names a field, a value or an item the table has not, or that
+                contradicts another.
+            RefusedError: ``pivot.filter``: a filter Excel refuses. ``protection.sheet``.
+            UnsupportedError: ``pivot.change``: a field moved, grouped or ungrouped, the table moved
+                or renamed, or another change not written yet; ``pivot.source``: a cache saved
+                without its records; what :meth:`refresh_pivot` refuses. Nothing is changed.
         """
-        self._guard("sheet")
-        given = list(filters)
+        given = {
+            k: v for k, v in (
+                ("source", source), ("cell", cell), ("rows", rows), ("columns", columns),
+                ("values", values), ("pages", pages), ("form", form),
+                ("subtotals_at", subtotals_at), ("values_axis", values_axis),
+                ("values_position", values_position),
+                ("grand_totals_for_rows", grand_totals_for_rows),
+                ("grand_totals_for_columns", grand_totals_for_columns),
+                ("empty_text", empty_text), ("show_empty", show_empty), ("error_text", error_text),
+                ("merge_labels", merge_labels), ("style", style),
+                ("allow_multiple_filters", allow_multiple_filters), ("name", name),
+            ) if v is not UNCHANGED
+        }  # fmt: skip
+        nullable = {"values_position", "empty_text", "error_text", "style"}
+        if bad := [k for k, v in given.items() if v is None and k not in nullable]:
+            raise TypeError(f"{bad[0]}=None: leave it out to keep it as it is")
+        for k in ("cell", "name"):
+            if k in given:
+                raise UnsupportedError(
+                    "pivot.change", f"change_pivot_table({k}=) is not written yet: nothing was "
+                    "changed", sheet=self._name,
+                )  # fmt: skip
+        return self._changed_pivot(table, lambda _: given)
 
-        def changed(found: xlio.PivotTable, records: list[tuple[Any, ...]]) -> xlio.PivotTable:
-            fields = found.cache.fields
-            names = [f.name for f in fields]
-            on = [names[i] for i in (*found.row_fields, *found.column_fields) if i >= 0]
-            of = {n: f.group for n, f in zip(names, fields, strict=True)}
-            dates = [
-                names[g.base] for n in on
-                if (g := of[n]) is not None and g.range is not None and g.base is not None
-            ]  # fmt: skip
-            if field not in (*on, *dates):
-                raise ValueError(
-                    f"pivot table {found.name!r} has no row or column field {field!r}: {on}"
-                )
-            k = names.index(field)
-            group = of[field]
-            grouping = None
-            if group is not None and (group.range is not None or group.discrete):
-                by = "discrete" if group.range is None else group.range.group_by
-                grouping = (names[k if group.base is None else group.base], by)
-            homes = _pivots.filter_homes(field, given, grouping)
-            stored = [n for n, f in enumerate(fields) if f.database_field]
-            values = [d.name for d in found.data_fields]
-            mine = []
-            for home, own in homes.items():
-                at = names.index(home)
-                held = [r[stored.index(at)] for r in records] if at in stored else None
-                _pivots.check_filters(home, own, held)
-                mine += [_pivots.xlio_filter(f, at, values) for f in own]
-            left = [
-                f for f in found.filters
-                if names[f.field] not in homes
-                # the dates' own value filters stay beside the filters of a field of their groups
-                or (names[f.field] != field and f.filter_type in _pivots._VALUE_TYPES)
-            ]  # fmt: skip
-            return dataclasses.replace(found, filters=(*left, *mine))
+    def change_pivot_field(
+        self,
+        table: str,
+        field: str,
+        *,
+        caption: str | Unchanged | None = UNCHANGED,
+        subtotals: bool | str | Sequence[str] | Unchanged = UNCHANGED,
+        subtotals_at: Literal["top", "bottom"] | Unchanged | None = UNCHANGED,
+        sort: Literal["ascending", "descending"] | PivotSort | Unchanged | None = UNCHANGED,
+        hidden_items: Any = UNCHANGED,
+        group: PivotGroup | Unchanged | None = UNCHANGED,
+        repeat_labels: bool | Unchanged = UNCHANGED,
+        blank_line: bool | Unchanged = UNCHANGED,
+        form: Literal["compact", "outline", "tabular"] | Unchanged | None = UNCHANGED,
+        show_items_with_no_data: bool | Unchanged = UNCHANGED,
+        number_format: str | int | Unchanged | None = UNCHANGED,
+        page_items: Any = UNCHANGED,
+        filters: Sequence[PivotFilter] | Unchanged = UNCHANGED,
+        collapsed_items: Any = UNCHANGED,
+        item_captions: Mapping[Item, str] | Unchanged = UNCHANGED,
+        item_order: Sequence[Item] | Unchanged = UNCHANGED,
+    ) -> str:
+        """Change settings of one field of a pivot table (Field Settings, the field's menu).
 
-        plans = self._pivot_plans(table, changed)
-        for sheet, _ in plans:
-            sheet._guard("sheet")
-        return self._workbook._edit_pivot_filters(plans)
+        Each argument is :class:`PivotField`'s; those left out (:data:`xlcraft.UNCHANGED`) stay. The
+        table is computed from the records its cache holds (:meth:`change_pivot_table`)::
+
+            sheet.change_pivot_field("PT", "Region", page_items="East")   # a report filter's item
+            sheet.change_pivot_field("PT", "Product", hidden_items=["Pears"])
+            sheet.change_pivot_field("PT", "Product", filters=[PivotFilter("label_contains", "a")])
+
+        ``filters`` replaces the field's label, value and date filters, as the object model's
+        ``PivotFilters`` sets them (capture ``pivot_set_filters``, both platforms); ``[]`` clears
+        them. A field takes a label or a date filter and a value filter beside it. On a field of
+        grouped dates, a date filter filters the dates, whichever of their fields it is given to,
+        and the dates' own field may be named though it is not on the table.
+
+        Args:
+            table: The pivot table's name, case aside.
+            field: The field, by its source column's name or the one grouping gave it.
+            caption: As :class:`PivotField`'s, like every argument below.
+            subtotals: Likewise.
+            subtotals_at: Likewise; ``None`` for the table's.
+            sort: Likewise; ``None`` leaves the items in the order they are in.
+            hidden_items: Likewise: these are hidden, and any other shown.
+            group: Not written yet.
+            repeat_labels: Likewise.
+            blank_line: Likewise.
+            form: Likewise; ``None`` for the table's.
+            show_items_with_no_data: Likewise.
+            number_format: Likewise.
+            page_items: Likewise; ``None`` shows all.
+            filters: Likewise.
+            collapsed_items: Likewise.
+            item_captions: Likewise: an item not named goes by its own name again.
+            item_order: Likewise; it takes a sort away.
+
+        Returns:
+            The table's range now.
+
+        Raises:
+            KeyError: The sheet has no pivot table of that name.
+            ValueError: A field the table does not show, or an item, a value or a function it has
+                not; filters on a report filter, or report filter items elsewhere.
+            RefusedError: ``pivot.filter``: a filter Excel refuses: a second label or date filter,
+                or a second value filter; a label filter on a field of dates, or grouped by periods
+                or ranges; a date filter on a field without dates. ``protection.sheet``.
+            UnsupportedError: ``pivot.change``: grouping; ``pivot.filter``: a filter no capture
+                settles, a Top 10 sum below 0 (Excel saves a file it does not open), or a date
+                filter beside the field's timeline; what :meth:`change_pivot_table` refuses. Nothing
+                is changed.
+        """
+        given = {
+            k: v for k, v in (
+                ("caption", caption), ("subtotals", subtotals), ("subtotals_at", subtotals_at),
+                ("sort", sort), ("hidden_items", hidden_items), ("group", group),
+                ("repeat_labels", repeat_labels), ("blank_line", blank_line), ("form", form),
+                ("show_items_with_no_data", show_items_with_no_data),
+                ("number_format", number_format), ("page_items", page_items),
+                ("filters", filters), ("collapsed_items", collapsed_items),
+                ("item_captions", item_captions), ("item_order", item_order),
+            ) if v is not UNCHANGED
+        }  # fmt: skip
+        if "item_order" in given:
+            given.setdefault("sort", None)
+        return self._changed_pivot(
+            table, lambda view: _pivot_change.field_settings(view, field, given)
+        )
+
+    def change_pivot_value(
+        self,
+        table: str,
+        value: str,
+        *,
+        field: str | Unchanged = UNCHANGED,
+        function: str | Unchanged = UNCHANGED,
+        show_as: str | Unchanged = UNCHANGED,
+        base_field: str | Unchanged | None = UNCHANGED,
+        base_item: Any = UNCHANGED,
+        name: str | Unchanged | None = UNCHANGED,
+        number_format: str | int | Unchanged | None = UNCHANGED,
+    ) -> str:
+        """Change settings of one value field of a pivot table (Value Field Settings).
+
+        Each argument is :class:`PivotValue`'s; those left out (:data:`xlcraft.UNCHANGED`) stay. As
+        in Excel, a name it gave follows the function (``Sum of Amount`` becomes ``Average of
+        Amount``), and a value shown as a percentage takes ``0.00%`` (xlio's capture
+        ``pivot_changes``). The table is computed from the records its cache holds
+        (:meth:`change_pivot_table`)::
+
+            sheet.change_pivot_value("PT", "Sum of Amount", function="average")
+
+        Args:
+            table: The pivot table's name, case aside.
+            value: The value field, by the name the table shows.
+            field: As :class:`PivotValue`'s, like every argument below.
+            function: Likewise.
+            show_as: Likewise.
+            base_field: Likewise.
+            base_item: Likewise.
+            name: Likewise; ``None`` for the name Excel gives.
+            number_format: Likewise; ``None`` for the one Excel gives.
+
+        Returns:
+            The table's range now.
+
+        Raises:
+            KeyError: The sheet has no pivot table of that name.
+            ValueError: A value field the table has not, or a field, an item or a function unknown.
+            UnsupportedError: What :meth:`change_pivot_table` refuses. Nothing is changed.
+        """
+        given = {
+            k: v for k, v in (
+                ("field", field), ("function", function), ("show_as", show_as),
+                ("base_field", base_field), ("base_item", base_item), ("name", name),
+                ("number_format", number_format),
+            ) if v is not UNCHANGED
+        }  # fmt: skip
+        return self._changed_pivot(
+            table, lambda view: _pivot_change.value_settings(view, value, given)
+        )
 
     def set_calculated_field(
         self, table: str, name: str, formula: str, *, add_to_values: bool = True

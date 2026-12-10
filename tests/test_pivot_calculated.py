@@ -326,7 +326,7 @@ def test_a_cache_saved_without_its_records():
             made.writestr(name, body)
     label = xlcraft.PivotFilter("label_equals", "East")
     for edit in (
-        TWICE, EW_ADDED, lambda s: s.set_pivot_filters("PT", "Region", [label]),
+        TWICE, EW_ADDED, lambda s: s.change_pivot_field("PT", "Region", filters=[label]),
         lambda s: s.show_details("B4"),
     ):  # fmt: skip
         with xlcraft.open(io.BytesIO(held.getvalue()), on_notice="ignore") as book:

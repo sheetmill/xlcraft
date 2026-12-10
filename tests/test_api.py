@@ -8,6 +8,7 @@ import xlcraft
 def test_public_names():
     assert sorted(xlcraft.__all__) == sorted(
         [
+            "UNCHANGED",
             "Alignment", "Border", "BuiltinFormat", "CalculatedItem", "CellView", "EditError",
             "EditNoticeWarning", "Fill", "Font", "HeaderFooter", "IndexedColor", "Margins",
             "Notice", "Quirks", "ResolvedAlignment", "ResolvedBorder",

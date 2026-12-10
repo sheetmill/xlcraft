@@ -22,6 +22,7 @@ from xlcraft import cf, dv, filters
 from xlcraft._errors import EditError, EditNoticeWarning, Notice, RefusedError, UnsupportedError
 from xlcraft._page import HeaderFooter, Margins
 from xlcraft._pivot_spec import (
+    UNCHANGED,
     CalculatedItem,
     PivotField,
     PivotFilter,
@@ -49,6 +50,7 @@ from xlcraft._workbook import SaveReport, Workbook, new, open  # noqa: A004 - as
 __version__ = "0.1.0"
 
 __all__ = [
+    "UNCHANGED",
     "Alignment",
     "Border",
     "BuiltinFormat",

@@ -113,9 +113,9 @@ def _set() -> dict[str, list[str]]:
             pivot = book["Pivot"]
             for case, (rows, filters) in CASES.items():
                 for field in rows:
-                    pivot.set_pivot_filters(case, field, [])
+                    pivot.change_pivot_field(case, field, filters=[])
                 for field, given in _by_field(filters).items():
-                    pivot.set_pivot_filters(case, field, given)
+                    pivot.change_pivot_field(case, field, filters=given)
             book.save(out, recalculate="off")
         return tables(out)
 
@@ -173,7 +173,7 @@ def _apart(case: str, tmp_path: Path, filters: dict[str, list[xlcraft.PivotFilte
         if case == "stale":
             book["Data"].set("E2", 90000)
         for field, given in filters.items():
-            book["Pivot"].set_pivot_filters(case, field, given)
+            book["Pivot"].change_pivot_field(case, field, filters=given)
         book.save(tmp_path / "out.xlsx", recalculate="off")
     return [line for line in tables(tmp_path / "out.xlsx")[case] if not line.startswith("table")]
 
@@ -204,7 +204,7 @@ def test_filters_refused_change_nothing(case, field, filters, error, code):
     with xlcraft.open(CAPTURES / f"{SUITE}.xlsx", platform="windows", now=_day()) as book:
         before = book["Pivot"].values("A1:D60")
         with pytest.raises(error) as caught:
-            book["Pivot"].set_pivot_filters(case, field, filters)
+            book["Pivot"].change_pivot_field(case, field, filters=filters)
         assert caught.value.code == code
         assert book["Pivot"].values("A1:D60") == before
 
@@ -228,15 +228,15 @@ def test_filters_that_contradict_themselves(filters, match):
         xlcraft.open(CAPTURES / f"{SUITE}.xlsx", platform="windows", now=_day()) as book,
         pytest.raises(ValueError, match=match),
     ):
-        book["Pivot"].set_pivot_filters("l_equals", "Item", filters)
+        book["Pivot"].change_pivot_field("l_equals", "Item", filters=filters)
 
 
 def test_no_such_table_or_field():
     with xlcraft.open(CAPTURES / f"{SUITE}.xlsx", platform="windows", now=_day()) as book:
         with pytest.raises(KeyError):
-            book["Pivot"].set_pivot_filters("none", "Item", [])
-        with pytest.raises(ValueError, match="no row or column field 'Region'"):
-            book["Pivot"].set_pivot_filters("l_equals", "Region", [])
+            book["Pivot"].change_pivot_field("none", "Item", filters=[])
+        with pytest.raises(ValueError, match="shows no field 'Region'"):
+            book["Pivot"].change_pivot_field("l_equals", "Region", filters=[])
 
 
 @pytest.mark.parametrize(("whole", "kept"), [(False, [[50], [50]]),
@@ -248,7 +248,7 @@ def test_a_day_whole_or_its_midnight(whole, kept):
     given = [_F("date_equals", dt.date(2026, 12, 9), whole_day=whole)]
     with xlcraft.open(files / "d_eq.xlsx", platform="windows", on_notice="ignore") as book:
         pivot = book["Pivot"]
-        pivot.set_pivot_filters("PT", "Date", given)
+        pivot.change_pivot_field("PT", "Date", filters=given)
         assert pivot.values(f"B4:B{3 + len(kept)}") == kept
         assert pivot.values(f"B{4 + len(kept)}") == [[None]]
         field = xlcraft.PivotField("Date", filters=given)
@@ -265,7 +265,7 @@ def test_beside_a_timeline():
         with xlcraft.open(path, platform="windows", on_notice="ignore") as book:
             before = book["Pivot"].values("A1:D12")
             with pytest.raises(xlcraft.UnsupportedError) as caught:
-                book["Pivot"].set_pivot_filters("PT", field, [given])
+                book["Pivot"].change_pivot_field("PT", field, filters=[given])
             assert caught.value.code == code
             assert book["Pivot"].values("A1:D12") == before
 
@@ -317,10 +317,10 @@ def test_set_beside_a_slicer_as_excel_sets_it(tmp_path, path):
     assert filters
     with xlcraft.open(path, platform="windows", on_notice="ignore", now=_day()) as book:
         for field, _ in filters:
-            book["Pivot"].set_pivot_filters("PT", field, [])
+            book["Pivot"].change_pivot_field("PT", field, filters=[])
         for field in dict.fromkeys(n for n, _ in filters):
             given = [f for n, f in filters if n == field]
-            book["Pivot"].set_pivot_filters("PT", field, given)
+            book["Pivot"].change_pivot_field("PT", field, filters=given)
         book.save(tmp_path / "out.xlsx", recalculate="off")
     ours = driven_records((tmp_path / "out.xlsx").read_bytes())
     assert _plain(ours) == _plain(driven_records(path.read_bytes()))
@@ -333,9 +333,9 @@ def test_a_column_left_without_data_is_kept(tmp_path):
     with xlcraft.open(path, platform="windows", now=_day()) as book:
         pivot = book["Pivot"]
         before = pivot.values("A1:H12")
-        pivot.set_pivot_filters("PT", "Region", [])
+        pivot.change_pivot_field("PT", "Region", filters=[])
         assert pivot.values("A1:H12") != before
-        pivot.set_pivot_filters("PT", "Region", [top])
+        pivot.change_pivot_field("PT", "Region", filters=[top])
         assert pivot.values("A1:H12") == before
         whole = pivot.add_pivot_table("Data!A1:E12", "K3", rows=["Region"], columns=["Product"],
                                       values=[("Amount", "sum")])  # fmt: skip
@@ -376,8 +376,8 @@ def test_set_on_a_grouped_field_as_excel_sets_it(tmp_path, path):
         given = _as_given(one, table)
     with xlcraft.open(path, platform="windows", on_notice="ignore", now=_day()) as book:
         pivot = book["Pivot"]
-        pivot.set_pivot_filters("PT", _asked(path.stem), [])
-        pivot.set_pivot_filters("PT", _asked(path.stem), [given])
+        pivot.change_pivot_field("PT", _asked(path.stem), filters=[])
+        pivot.change_pivot_field("PT", _asked(path.stem), filters=[given])
         book.save(tmp_path / "out.xlsx", recalculate="off")
     ours = _plain(driven_records((tmp_path / "out.xlsx").read_bytes()))
     excel = _plain(driven_records(path.read_bytes()))
@@ -397,7 +397,7 @@ def test_what_excel_refuses_on_a_grouped_field(table, field, kind):
     with xlcraft.open(_GROUPED / f"{table}.xlsx", platform="windows", now=_day()) as book:
         before = book["Pivot"].values("A1:H30")
         with pytest.raises(xlcraft.RefusedError) as caught:
-            book["Pivot"].set_pivot_filters("PT", field, [rule])
+            book["Pivot"].change_pivot_field("PT", field, filters=[rule])
         assert caught.value.code == "pivot.filter"
         assert book["Pivot"].values("A1:H30") == before
 
@@ -424,7 +424,7 @@ def test_a_build_filters_a_grouped_field_as_set_after(name, rule):
                 rows=[xlcraft.PivotField("Date", group=group, filters=first)],
             )  # fmt: skip
             if then:
-                sheet.set_pivot_filters(made, "Months (Date)", then)
+                sheet.change_pivot_field(made, "Months (Date)", filters=then)
             shown.append(sheet.values("A3:B30"))
     assert shown[0] == shown[1]
     assert sum(row[0] is not None for row in shown[0]) > 2
@@ -466,7 +466,7 @@ def _labels(rule: xlcraft.PivotFilter, number_format: str | None, values: list[o
                 values=[("Amount", "sum")],
             )  # fmt: skip
             if not built:
-                sheet.set_pivot_filters(made, "Key", [rule])
+                sheet.change_pivot_field(made, "Key", filters=[rule])
             for _ in range(3):
                 shown = [v for (v,) in sheet.values("A4:A12") if v not in (None, "Grand Total")]
                 found.append(shown)

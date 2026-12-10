@@ -50,7 +50,6 @@ class Refresh:
     formats: bool = False  # formats or conditional formats of the table's own
     # what else of the table xlio may refuse by its details, and the code that says so
     beyond: str | None = None
-    filters: tuple[xlio.PivotFilter, ...] = ()  # the table's, for an edit of them
 
 
 def _refuse(code: str, sheet: str, table: str, what: str) -> UnsupportedError:
@@ -945,7 +944,6 @@ def plan(
         beyond = beyond or "pivot.grouped"
     return Refresh(
         sheet, table.name, refresh, unverified, result.ungrouped, beyond=beyond,
-        filters=table.filters,
     )  # fmt: skip
 
 
@@ -1683,6 +1681,20 @@ def _texts(
         out.append(xlformat.format_value(
             value, code, date1904=date1904, platform=platform  # type: ignore[arg-type]
         ))  # fmt: skip
+    return out
+
+
+def own_names(
+    table: xlio.PivotTable, custom: Mapping[int, str], date1904: bool, platform: object
+) -> dict[str, dict[int, str]]:
+    """The text each renamed item would show by its own value, by field and shared item."""
+    out: dict[str, dict[int, str]] = {}
+    for f in table.fields:
+        named = [i for i in f.items if i.type == "data" and i.caption is not None]
+        values = [dataclasses.replace(i, value=_engine(i.value)) for i in named]
+        texts = _texts(_code(f.number_format, custom, platform), values, date1904, platform)
+        if named:
+            out[f.name] = {i.index or 0: t for i, t in zip(named, texts, strict=True)}
     return out
 
 

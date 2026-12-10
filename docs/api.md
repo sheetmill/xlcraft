@@ -104,6 +104,9 @@ format as it is. `Sheet.cell_format` returns the cell's whole format as a read-o
 
 .. autoclass:: xlcraft.PivotTableView
 
+.. autodata:: xlcraft.UNCHANGED
+   :no-value:
+
 .. autoclass:: xlcraft.PivotSort
 
 .. autoclass:: xlcraft.PivotFilter

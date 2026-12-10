@@ -44,10 +44,6 @@ REFUSED = {
     **dict.fromkeys(("numbers_e", "numbers_l", "numbers_t", "numbers_te", "numbers_tt",
                      "numbers_xe", "numbers_xl", "numbers_xt", "numbers_xte"),
                     "pivot.grouped"),
-    # changes of a grouped column's kinds of values xlio does not write yet
-    **dict.fromkeys(("days_e", "days_xe", "months_e", "months_l", "months_n", "months_t",
-                     "months_xe", "months_xl", "months_xn", "numbers_d", "numbers_xd"),
-                    "pivot.grouped"),
 }  # fmt: skip
 # the Mac's order of symbols in a label comparison is not known
 MAC_REFUSED = {
