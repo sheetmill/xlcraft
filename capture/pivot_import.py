@@ -15,6 +15,7 @@
     uv run python -m capture.pivot_import layouts XLIO   # the bases of LAID, built in XLIO
     uv run python -m capture.pivot_import gone XLIO      # the bases of GONE, built in XLIO
     uv run python -m capture.pivot_import changes XLIO   # pivot_changes' bases, built in XLIO
+    uv run python -m capture.pivot_import moved XLIO     # pivot_moved's bases, built in XLIO
     uv run python -m capture.pivot_import remove XLIO    # pivot_remove's bases, built in XLIO
     uv run python -m capture.pivot_import source XLIO    # pivot_source's bases, built in XLIO
 
@@ -574,6 +575,7 @@ def main() -> None:
             "layouts",
             "gone",
             "changes",
+            "moved",
             "remove",
             "source",
             "source-change",
@@ -597,6 +599,7 @@ def main() -> None:
         "layouts": lambda xlio: [p for s in LAID for p in options(xlio, s)],
         "gone": lambda xlio: [p for s in GONE for p in options(xlio, s)],
         "changes": changes,
+        "moved": lambda xlio: options(xlio, "pivot_moved"),
         "group-changes": lambda xlio: options(xlio, "pivot_group_changes"),
         "remove": lambda xlio: options(xlio, "pivot_remove"),
         "source": lambda xlio: options(xlio, "pivot_source"),
