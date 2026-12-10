@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "job_id": "xlcraft-20261209-173800-pivot-drill",
+ "job_id": "xlcraft-20261209-195529-pivot-drill",
  "package": "xlcraft",
  "purpose": "xlcraft pivot tables: Show Details, the sheet of records behind a value",
  "requires": {
@@ -1691,6 +1691,124 @@
     {
      "op": "save_as",
      "name": "f_periods.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "f_periods_cut.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "PT"
+    },
+    {
+     "op": "drill_down",
+     "id": "f_periods_cut__1",
+     "range": "Pivot!B4"
+    },
+    {
+     "op": "drill_down",
+     "id": "f_periods_cut__2",
+     "range": "Pivot!B5"
+    },
+    {
+     "op": "drill_down",
+     "id": "f_periods_cut__3",
+     "range": "Pivot!B6"
+    },
+    {
+     "op": "drill_down",
+     "id": "f_periods_cut__4",
+     "range": "Pivot!B7"
+    },
+    {
+     "op": "drill_down",
+     "id": "f_periods_cut__5",
+     "range": "Pivot!B11"
+    },
+    {
+     "op": "save_as",
+     "name": "f_periods_cut.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "f_months_not.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "PT"
+    },
+    {
+     "op": "drill_down",
+     "id": "f_months_not__1",
+     "range": "Pivot!B4"
+    },
+    {
+     "op": "drill_down",
+     "id": "f_months_not__2",
+     "range": "Pivot!B12"
+    },
+    {
+     "op": "drill_down",
+     "id": "f_months_not__3",
+     "range": "Pivot!B13"
+    },
+    {
+     "op": "save_as",
+     "name": "f_months_not.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "f_months_before.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "PT"
+    },
+    {
+     "op": "drill_down",
+     "id": "f_months_before__1",
+     "range": "Pivot!B4"
+    },
+    {
+     "op": "drill_down",
+     "id": "f_months_before__2",
+     "range": "Pivot!B11"
+    },
+    {
+     "op": "drill_down",
+     "id": "f_months_before__3",
+     "range": "Pivot!B12"
+    },
+    {
+     "op": "save_as",
+     "name": "f_months_before.win.xlsx",
      "format": "xlsx"
     },
     {
