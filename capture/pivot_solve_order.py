@@ -7,9 +7,10 @@
 Excel is driven only by the job. Each case starts from a workbook xlio's capture
 ``pivot_calc_edits`` kept (``tests/captures/xlio/files/pivot_calc_edits/``: a pivot table ``PT`` of
 the sum of Amount at ``Pivot!A3``), makes its edits in a person's dialogs by key presses
-(``press_keys``: Calculated Field, Calculated Item and Calculated Item Solve Order, each opened by
-its name in the search box, Alt+Q), and saves a copy, not refreshed. Each series of keys ends with
-Escape twice, which closes a dialog Excel keeps open after a message. Operations listed at
+(``press_keys``: Calculated Field and Calculated Item, each opened by its name in the search box,
+Alt+Q, and Calculated Item Solve Order, by its key tips, Alt, J, T, J, S), and saves a copy, not
+refreshed. Each series of keys ends with Escape twice, which closes a dialog Excel keeps open after
+a message. Operations listed at
 https://github.com/sheetmill/sheetmill/blob/3b92c772590905bd98f84481257353b149fd211a/docs/capture-jobs.md.
 Windows only: Excel for Mac's AppleScript reaches none of the three dialogs.
 
@@ -62,7 +63,9 @@ def _item(name: str, formula: str | None, button: str | None = None, cell: str =
 
 def _order(down: int, button: str, cell: str = "A4") -> Any:
     """The Solve Order dialog: the item ``down`` places below the first moved, and closed."""
-    keys = [*_open("Solve Order"), {"key": "home"}, *[{"key": "down"}] * down, {"wait": 1},
+    opened = [{"wait": 2}, {"key": "alt"}, {"wait": 1}, "JT", {"wait": 2}, "J", {"wait": 2}, "S",
+              {"wait": 3}]  # fmt: skip
+    keys = [*opened, {"key": "home"}, *[{"key": "down"}] * down, {"wait": 1},
             {"chord": ["alt", button]}, {"wait": 1}, *_ESCAPE]  # fmt: skip
     return {"op": "press_keys", "sheet": "Pivot", "select": f"Pivot!{cell}", "keys": keys}
 

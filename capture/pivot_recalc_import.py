@@ -22,7 +22,10 @@ date filters by whole days and by the moment, over dates with times; a case ``ma
 the file ``made-<name>``. Its capture ``pivot_filter_axes`` (``capture/pivot_filter_axes_probe.py``,
 82 cases) refreshes tables with filters on column fields and beside calculated items, its capture
 ``pivot_citem_dates`` (``capture/pivot_citem_dates_probe.py``, 47 cases) tables with date filters
-beside calculated items. Each records every cell of sheet ``Pivot`` of the refreshed copy, among
+beside calculated items, and its capture ``pivot_group_filters``
+(``capture/pivot_group_filters_probe.py``, 64 cases) tables with filters on grouped fields: 52 set
+by Excel for Windows itself (``PivotFilters.Add2``), whose copies are those cases' workbooks. Each
+records every cell of sheet ``Pivot`` of the refreshed copy, among
 other rows.
 
 ``build`` runs xlrecalc's own ``case_file`` or ``refresh_file`` for every case in xlrecalc's
@@ -59,7 +62,7 @@ from capture.pivot_import import _steady, _unnamed
 TARGET = Path(__file__).resolve().parents[1] / "tests" / "captures" / "xlrecalc"
 SUITES = (
     "pivot_calc", "pivot_discrete", "pivot_show_all", "pivot_filter", "pivot_whole_day",
-    "pivot_filter_axes", "pivot_citem_dates",
+    "pivot_filter_axes", "pivot_citem_dates", "pivot_group_filters",
 )  # fmt: skip
 ADDED = "pivot_citem_build"  # tables as built, to which each case adds calculated items
 GROUPED = ("t_mid", "n_mid", "tc_cols", "t_rename")  # xlrecalc's pivot_discrete GROUPED
@@ -69,7 +72,7 @@ import sys
 from pathlib import Path
 from capture import pivot_calc_probe, pivot_discrete_probe, pivot_filter_probe
 from capture import pivot_show_all_probe, pivot_whole_day_probe
-from capture import pivot_citem_dates_probe, pivot_filter_axes_probe
+from capture import pivot_citem_dates_probe, pivot_filter_axes_probe, pivot_group_filters_probe
 out = Path(sys.argv[1])
 for suite, cases, make in (
     ("pivot_calc", pivot_calc_probe.CASES, pivot_calc_probe.case_file),
@@ -79,6 +82,7 @@ for suite, cases, make in (
     ("pivot_whole_day", pivot_whole_day_probe.CASES, pivot_whole_day_probe.case_file),
     ("pivot_filter_axes", pivot_filter_axes_probe.CASES, pivot_filter_axes_probe.case_file),
     ("pivot_citem_dates", pivot_citem_dates_probe.CASES, pivot_citem_dates_probe.case_file),
+    ("pivot_group_filters", pivot_group_filters_probe.CASES, pivot_group_filters_probe.case_file),
 ):
     (out / suite).mkdir(parents=True, exist_ok=True)
     for case in cases:

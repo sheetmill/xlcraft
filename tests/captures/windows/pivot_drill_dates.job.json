@@ -1,0 +1,479 @@
+{
+ "schema": 1,
+ "job_id": "xlcraft-20261209-215416-pivot-drill-dates",
+ "package": "xlcraft",
+ "purpose": "xlcraft pivot tables: the format Show Details gives its table's date column",
+ "requires": {
+  "edition": "Microsoft 365"
+ },
+ "workbooks": [
+  {
+   "file": "book0.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "PT"
+    },
+    {
+     "op": "drill_down",
+     "range": "Pivot!B5"
+    },
+    {
+     "op": "drill_down",
+     "range": "Pivot!B6"
+    },
+    {
+     "op": "drill_down",
+     "range": "Pivot!B7"
+    },
+    {
+     "op": "drill_down",
+     "range": "Pivot!B8"
+    },
+    {
+     "op": "drill_down",
+     "range": "Pivot!B9"
+    },
+    {
+     "op": "drill_down",
+     "range": "Pivot!B10"
+    },
+    {
+     "op": "drill_down",
+     "range": "Pivot!B11"
+    },
+    {
+     "op": "drill_down",
+     "range": "Pivot!B12"
+    },
+    {
+     "op": "drill_down",
+     "range": "Pivot!B13"
+    },
+    {
+     "op": "drill_down",
+     "range": "Pivot!B14"
+    },
+    {
+     "op": "drill_down",
+     "range": "Pivot!B15"
+    },
+    {
+     "op": "drill_down",
+     "range": "Pivot!B16"
+    },
+    {
+     "op": "drill_down",
+     "range": "Pivot!B17"
+    },
+    {
+     "op": "drill_down",
+     "range": "Pivot!B18"
+    },
+    {
+     "op": "drill_down",
+     "range": "Pivot!B19"
+    },
+    {
+     "op": "drill_down",
+     "range": "Pivot!B20"
+    },
+    {
+     "op": "drill_down",
+     "range": "Pivot!B21"
+    },
+    {
+     "op": "drill_down",
+     "range": "Pivot!B22"
+    },
+    {
+     "op": "drill_down",
+     "range": "Pivot!B23"
+    },
+    {
+     "op": "drill_down",
+     "range": "Pivot!B24"
+    },
+    {
+     "op": "drill_down",
+     "range": "Pivot!B25"
+    },
+    {
+     "op": "drill_down",
+     "range": "Pivot!B26"
+    },
+    {
+     "op": "drill_down",
+     "range": "Pivot!B27"
+    },
+    {
+     "op": "drill_down",
+     "range": "Pivot!B28"
+    },
+    {
+     "op": "save_as",
+     "name": "book0.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "book1.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "PT"
+    },
+    {
+     "op": "drill_down",
+     "range": "Pivot!B5"
+    },
+    {
+     "op": "drill_down",
+     "range": "Pivot!B6"
+    },
+    {
+     "op": "drill_down",
+     "range": "Pivot!B7"
+    },
+    {
+     "op": "drill_down",
+     "range": "Pivot!B8"
+    },
+    {
+     "op": "drill_down",
+     "range": "Pivot!B9"
+    },
+    {
+     "op": "drill_down",
+     "range": "Pivot!B10"
+    },
+    {
+     "op": "drill_down",
+     "range": "Pivot!B11"
+    },
+    {
+     "op": "drill_down",
+     "range": "Pivot!B12"
+    },
+    {
+     "op": "drill_down",
+     "range": "Pivot!B13"
+    },
+    {
+     "op": "drill_down",
+     "range": "Pivot!B14"
+    },
+    {
+     "op": "drill_down",
+     "range": "Pivot!B15"
+    },
+    {
+     "op": "drill_down",
+     "range": "Pivot!B16"
+    },
+    {
+     "op": "drill_down",
+     "range": "Pivot!B17"
+    },
+    {
+     "op": "drill_down",
+     "range": "Pivot!B18"
+    },
+    {
+     "op": "drill_down",
+     "range": "Pivot!B19"
+    },
+    {
+     "op": "drill_down",
+     "range": "Pivot!B20"
+    },
+    {
+     "op": "drill_down",
+     "range": "Pivot!B21"
+    },
+    {
+     "op": "drill_down",
+     "range": "Pivot!B22"
+    },
+    {
+     "op": "drill_down",
+     "range": "Pivot!B23"
+    },
+    {
+     "op": "drill_down",
+     "range": "Pivot!B24"
+    },
+    {
+     "op": "drill_down",
+     "range": "Pivot!B25"
+    },
+    {
+     "op": "drill_down",
+     "range": "Pivot!B26"
+    },
+    {
+     "op": "drill_down",
+     "range": "Pivot!B27"
+    },
+    {
+     "op": "drill_down",
+     "range": "Pivot!B28"
+    },
+    {
+     "op": "save_as",
+     "name": "book1.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "book2.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "PT"
+    },
+    {
+     "op": "drill_down",
+     "range": "Pivot!B5"
+    },
+    {
+     "op": "drill_down",
+     "range": "Pivot!B6"
+    },
+    {
+     "op": "drill_down",
+     "range": "Pivot!B7"
+    },
+    {
+     "op": "drill_down",
+     "range": "Pivot!B8"
+    },
+    {
+     "op": "drill_down",
+     "range": "Pivot!B9"
+    },
+    {
+     "op": "drill_down",
+     "range": "Pivot!B10"
+    },
+    {
+     "op": "drill_down",
+     "range": "Pivot!B11"
+    },
+    {
+     "op": "drill_down",
+     "range": "Pivot!B12"
+    },
+    {
+     "op": "drill_down",
+     "range": "Pivot!B13"
+    },
+    {
+     "op": "drill_down",
+     "range": "Pivot!B14"
+    },
+    {
+     "op": "drill_down",
+     "range": "Pivot!B15"
+    },
+    {
+     "op": "drill_down",
+     "range": "Pivot!B16"
+    },
+    {
+     "op": "drill_down",
+     "range": "Pivot!B17"
+    },
+    {
+     "op": "drill_down",
+     "range": "Pivot!B18"
+    },
+    {
+     "op": "drill_down",
+     "range": "Pivot!B19"
+    },
+    {
+     "op": "drill_down",
+     "range": "Pivot!B20"
+    },
+    {
+     "op": "drill_down",
+     "range": "Pivot!B21"
+    },
+    {
+     "op": "drill_down",
+     "range": "Pivot!B22"
+    },
+    {
+     "op": "drill_down",
+     "range": "Pivot!B23"
+    },
+    {
+     "op": "drill_down",
+     "range": "Pivot!B24"
+    },
+    {
+     "op": "drill_down",
+     "range": "Pivot!B25"
+    },
+    {
+     "op": "drill_down",
+     "range": "Pivot!B26"
+    },
+    {
+     "op": "drill_down",
+     "range": "Pivot!B27"
+    },
+    {
+     "op": "drill_down",
+     "range": "Pivot!B28"
+    },
+    {
+     "op": "save_as",
+     "name": "book2.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "book3.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "PT"
+    },
+    {
+     "op": "drill_down",
+     "range": "Pivot!B5"
+    },
+    {
+     "op": "drill_down",
+     "range": "Pivot!B6"
+    },
+    {
+     "op": "drill_down",
+     "range": "Pivot!B7"
+    },
+    {
+     "op": "drill_down",
+     "range": "Pivot!B8"
+    },
+    {
+     "op": "drill_down",
+     "range": "Pivot!B9"
+    },
+    {
+     "op": "drill_down",
+     "range": "Pivot!B10"
+    },
+    {
+     "op": "drill_down",
+     "range": "Pivot!B11"
+    },
+    {
+     "op": "drill_down",
+     "range": "Pivot!B12"
+    },
+    {
+     "op": "drill_down",
+     "range": "Pivot!B13"
+    },
+    {
+     "op": "drill_down",
+     "range": "Pivot!B14"
+    },
+    {
+     "op": "drill_down",
+     "range": "Pivot!B15"
+    },
+    {
+     "op": "drill_down",
+     "range": "Pivot!B16"
+    },
+    {
+     "op": "drill_down",
+     "range": "Pivot!B17"
+    },
+    {
+     "op": "drill_down",
+     "range": "Pivot!B18"
+    },
+    {
+     "op": "drill_down",
+     "range": "Pivot!B19"
+    },
+    {
+     "op": "drill_down",
+     "range": "Pivot!B20"
+    },
+    {
+     "op": "drill_down",
+     "range": "Pivot!B21"
+    },
+    {
+     "op": "drill_down",
+     "range": "Pivot!B22"
+    },
+    {
+     "op": "drill_down",
+     "range": "Pivot!B23"
+    },
+    {
+     "op": "drill_down",
+     "range": "Pivot!B24"
+    },
+    {
+     "op": "drill_down",
+     "range": "Pivot!B25"
+    },
+    {
+     "op": "drill_down",
+     "range": "Pivot!B26"
+    },
+    {
+     "op": "drill_down",
+     "range": "Pivot!B27"
+    },
+    {
+     "op": "drill_down",
+     "range": "Pivot!B28"
+    },
+    {
+     "op": "save_as",
+     "name": "book3.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  }
+ ]
+}
