@@ -1,0 +1,2683 @@
+{
+ "schema": 1,
+ "job_id": "xlcraft-20261209-163349-pivot-two-filters",
+ "package": "xlcraft",
+ "purpose": "xlcraft pivot tables: two filters on a field, by menu and object model",
+ "requires": {
+  "edition": "Microsoft 365"
+ },
+ "workbooks": [
+  {
+   "file": "model_off_label_label.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:E13",
+     "destination": "Pivot!A3",
+     "name": "model_off_label_label",
+     "rows": [
+      "Item"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_filter",
+     "pivot": "model_off_label_label",
+     "field": "Item",
+     "clear": "all",
+     "allow_multiple": false
+    },
+    {
+     "op": "pivot_filter",
+     "id": "model_off_label_label__1",
+     "pivot": "model_off_label_label",
+     "field": "Item",
+     "type": "caption_contains",
+     "value1": "e"
+    },
+    {
+     "op": "pivot_filter",
+     "id": "model_off_label_label__2",
+     "pivot": "model_off_label_label",
+     "field": "Item",
+     "type": "caption_contains",
+     "value1": "a"
+    },
+    {
+     "op": "save_as",
+     "name": "model_off_label_label.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "model_off_label_value.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:E13",
+     "destination": "Pivot!A3",
+     "name": "model_off_label_value",
+     "rows": [
+      "Item"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_filter",
+     "pivot": "model_off_label_value",
+     "field": "Item",
+     "clear": "all",
+     "allow_multiple": false
+    },
+    {
+     "op": "pivot_filter",
+     "id": "model_off_label_value__1",
+     "pivot": "model_off_label_value",
+     "field": "Item",
+     "type": "caption_contains",
+     "value1": "e"
+    },
+    {
+     "op": "pivot_filter",
+     "id": "model_off_label_value__2",
+     "pivot": "model_off_label_value",
+     "field": "Item",
+     "type": "value_is_greater_than",
+     "value1": 300,
+     "data_field": "Sum of Amount"
+    },
+    {
+     "op": "save_as",
+     "name": "model_off_label_value.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "model_off_value_label.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:E13",
+     "destination": "Pivot!A3",
+     "name": "model_off_value_label",
+     "rows": [
+      "Item"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_filter",
+     "pivot": "model_off_value_label",
+     "field": "Item",
+     "clear": "all",
+     "allow_multiple": false
+    },
+    {
+     "op": "pivot_filter",
+     "id": "model_off_value_label__1",
+     "pivot": "model_off_value_label",
+     "field": "Item",
+     "type": "value_is_greater_than",
+     "value1": 300,
+     "data_field": "Sum of Amount"
+    },
+    {
+     "op": "pivot_filter",
+     "id": "model_off_value_label__2",
+     "pivot": "model_off_value_label",
+     "field": "Item",
+     "type": "caption_contains",
+     "value1": "e"
+    },
+    {
+     "op": "save_as",
+     "name": "model_off_value_label.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "model_off_value_value.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:E13",
+     "destination": "Pivot!A3",
+     "name": "model_off_value_value",
+     "rows": [
+      "Item"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_filter",
+     "pivot": "model_off_value_value",
+     "field": "Item",
+     "clear": "all",
+     "allow_multiple": false
+    },
+    {
+     "op": "pivot_filter",
+     "id": "model_off_value_value__1",
+     "pivot": "model_off_value_value",
+     "field": "Item",
+     "type": "value_is_greater_than",
+     "value1": 64,
+     "data_field": "Sum of Amount"
+    },
+    {
+     "op": "pivot_filter",
+     "id": "model_off_value_value__2",
+     "pivot": "model_off_value_value",
+     "field": "Item",
+     "type": "value_is_greater_than",
+     "value1": 300,
+     "data_field": "Sum of Amount"
+    },
+    {
+     "op": "save_as",
+     "name": "model_off_value_value.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "model_off_date_date.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:E13",
+     "destination": "Pivot!A3",
+     "name": "model_off_date_date",
+     "rows": [
+      "Date"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_filter",
+     "pivot": "model_off_date_date",
+     "field": "Date",
+     "clear": "all",
+     "allow_multiple": false
+    },
+    {
+     "op": "pivot_filter",
+     "id": "model_off_date_date__1",
+     "pivot": "model_off_date_date",
+     "field": "Date",
+     "type": "after",
+     "value1": "2024-01-05",
+     "whole_day": true
+    },
+    {
+     "op": "pivot_filter",
+     "id": "model_off_date_date__2",
+     "pivot": "model_off_date_date",
+     "field": "Date",
+     "type": "after",
+     "value1": "2024-07-04",
+     "whole_day": true
+    },
+    {
+     "op": "save_as",
+     "name": "model_off_date_date.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "model_off_date_value.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:E13",
+     "destination": "Pivot!A3",
+     "name": "model_off_date_value",
+     "rows": [
+      "Date"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_filter",
+     "pivot": "model_off_date_value",
+     "field": "Date",
+     "clear": "all",
+     "allow_multiple": false
+    },
+    {
+     "op": "pivot_filter",
+     "id": "model_off_date_value__1",
+     "pivot": "model_off_date_value",
+     "field": "Date",
+     "type": "after",
+     "value1": "2024-01-05",
+     "whole_day": true
+    },
+    {
+     "op": "pivot_filter",
+     "id": "model_off_date_value__2",
+     "pivot": "model_off_date_value",
+     "field": "Date",
+     "type": "value_is_greater_than",
+     "value1": 64,
+     "data_field": "Sum of Amount"
+    },
+    {
+     "op": "save_as",
+     "name": "model_off_date_value.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "model_off_value_date.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:E13",
+     "destination": "Pivot!A3",
+     "name": "model_off_value_date",
+     "rows": [
+      "Date"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_filter",
+     "pivot": "model_off_value_date",
+     "field": "Date",
+     "clear": "all",
+     "allow_multiple": false
+    },
+    {
+     "op": "pivot_filter",
+     "id": "model_off_value_date__1",
+     "pivot": "model_off_value_date",
+     "field": "Date",
+     "type": "value_is_greater_than",
+     "value1": 64,
+     "data_field": "Sum of Amount"
+    },
+    {
+     "op": "pivot_filter",
+     "id": "model_off_value_date__2",
+     "pivot": "model_off_value_date",
+     "field": "Date",
+     "type": "after",
+     "value1": "2024-01-05",
+     "whole_day": true
+    },
+    {
+     "op": "save_as",
+     "name": "model_off_value_date.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "model_off_date_label.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:E13",
+     "destination": "Pivot!A3",
+     "name": "model_off_date_label",
+     "rows": [
+      "Date"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_filter",
+     "pivot": "model_off_date_label",
+     "field": "Date",
+     "clear": "all",
+     "allow_multiple": false
+    },
+    {
+     "op": "pivot_filter",
+     "id": "model_off_date_label__1",
+     "pivot": "model_off_date_label",
+     "field": "Date",
+     "type": "after",
+     "value1": "2024-01-05",
+     "whole_day": true
+    },
+    {
+     "op": "pivot_filter",
+     "id": "model_off_date_label__2",
+     "pivot": "model_off_date_label",
+     "field": "Date",
+     "type": "caption_contains",
+     "value1": "a"
+    },
+    {
+     "op": "save_as",
+     "name": "model_off_date_label.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "model_off_label_date.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:E13",
+     "destination": "Pivot!A3",
+     "name": "model_off_label_date",
+     "rows": [
+      "Date"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_filter",
+     "pivot": "model_off_label_date",
+     "field": "Date",
+     "clear": "all",
+     "allow_multiple": false
+    },
+    {
+     "op": "pivot_filter",
+     "id": "model_off_label_date__1",
+     "pivot": "model_off_label_date",
+     "field": "Date",
+     "type": "caption_contains",
+     "value1": "a"
+    },
+    {
+     "op": "pivot_filter",
+     "id": "model_off_label_date__2",
+     "pivot": "model_off_label_date",
+     "field": "Date",
+     "type": "after",
+     "value1": "2024-01-05",
+     "whole_day": true
+    },
+    {
+     "op": "save_as",
+     "name": "model_off_label_date.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "model_on_label_label.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:E13",
+     "destination": "Pivot!A3",
+     "name": "model_on_label_label",
+     "rows": [
+      "Item"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_filter",
+     "pivot": "model_on_label_label",
+     "field": "Item",
+     "clear": "all",
+     "allow_multiple": true
+    },
+    {
+     "op": "pivot_filter",
+     "id": "model_on_label_label__1",
+     "pivot": "model_on_label_label",
+     "field": "Item",
+     "type": "caption_contains",
+     "value1": "e"
+    },
+    {
+     "op": "pivot_filter",
+     "id": "model_on_label_label__2",
+     "pivot": "model_on_label_label",
+     "field": "Item",
+     "type": "caption_contains",
+     "value1": "a"
+    },
+    {
+     "op": "save_as",
+     "name": "model_on_label_label.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "model_on_label_value.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:E13",
+     "destination": "Pivot!A3",
+     "name": "model_on_label_value",
+     "rows": [
+      "Item"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_filter",
+     "pivot": "model_on_label_value",
+     "field": "Item",
+     "clear": "all",
+     "allow_multiple": true
+    },
+    {
+     "op": "pivot_filter",
+     "id": "model_on_label_value__1",
+     "pivot": "model_on_label_value",
+     "field": "Item",
+     "type": "caption_contains",
+     "value1": "e"
+    },
+    {
+     "op": "pivot_filter",
+     "id": "model_on_label_value__2",
+     "pivot": "model_on_label_value",
+     "field": "Item",
+     "type": "value_is_greater_than",
+     "value1": 300,
+     "data_field": "Sum of Amount"
+    },
+    {
+     "op": "save_as",
+     "name": "model_on_label_value.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "model_on_value_label.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:E13",
+     "destination": "Pivot!A3",
+     "name": "model_on_value_label",
+     "rows": [
+      "Item"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_filter",
+     "pivot": "model_on_value_label",
+     "field": "Item",
+     "clear": "all",
+     "allow_multiple": true
+    },
+    {
+     "op": "pivot_filter",
+     "id": "model_on_value_label__1",
+     "pivot": "model_on_value_label",
+     "field": "Item",
+     "type": "value_is_greater_than",
+     "value1": 300,
+     "data_field": "Sum of Amount"
+    },
+    {
+     "op": "pivot_filter",
+     "id": "model_on_value_label__2",
+     "pivot": "model_on_value_label",
+     "field": "Item",
+     "type": "caption_contains",
+     "value1": "e"
+    },
+    {
+     "op": "save_as",
+     "name": "model_on_value_label.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "model_on_value_value.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:E13",
+     "destination": "Pivot!A3",
+     "name": "model_on_value_value",
+     "rows": [
+      "Item"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_filter",
+     "pivot": "model_on_value_value",
+     "field": "Item",
+     "clear": "all",
+     "allow_multiple": true
+    },
+    {
+     "op": "pivot_filter",
+     "id": "model_on_value_value__1",
+     "pivot": "model_on_value_value",
+     "field": "Item",
+     "type": "value_is_greater_than",
+     "value1": 64,
+     "data_field": "Sum of Amount"
+    },
+    {
+     "op": "pivot_filter",
+     "id": "model_on_value_value__2",
+     "pivot": "model_on_value_value",
+     "field": "Item",
+     "type": "value_is_greater_than",
+     "value1": 300,
+     "data_field": "Sum of Amount"
+    },
+    {
+     "op": "save_as",
+     "name": "model_on_value_value.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "model_on_date_date.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:E13",
+     "destination": "Pivot!A3",
+     "name": "model_on_date_date",
+     "rows": [
+      "Date"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_filter",
+     "pivot": "model_on_date_date",
+     "field": "Date",
+     "clear": "all",
+     "allow_multiple": true
+    },
+    {
+     "op": "pivot_filter",
+     "id": "model_on_date_date__1",
+     "pivot": "model_on_date_date",
+     "field": "Date",
+     "type": "after",
+     "value1": "2024-01-05",
+     "whole_day": true
+    },
+    {
+     "op": "pivot_filter",
+     "id": "model_on_date_date__2",
+     "pivot": "model_on_date_date",
+     "field": "Date",
+     "type": "after",
+     "value1": "2024-07-04",
+     "whole_day": true
+    },
+    {
+     "op": "save_as",
+     "name": "model_on_date_date.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "model_on_date_value.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:E13",
+     "destination": "Pivot!A3",
+     "name": "model_on_date_value",
+     "rows": [
+      "Date"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_filter",
+     "pivot": "model_on_date_value",
+     "field": "Date",
+     "clear": "all",
+     "allow_multiple": true
+    },
+    {
+     "op": "pivot_filter",
+     "id": "model_on_date_value__1",
+     "pivot": "model_on_date_value",
+     "field": "Date",
+     "type": "after",
+     "value1": "2024-01-05",
+     "whole_day": true
+    },
+    {
+     "op": "pivot_filter",
+     "id": "model_on_date_value__2",
+     "pivot": "model_on_date_value",
+     "field": "Date",
+     "type": "value_is_greater_than",
+     "value1": 64,
+     "data_field": "Sum of Amount"
+    },
+    {
+     "op": "save_as",
+     "name": "model_on_date_value.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "model_on_value_date.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:E13",
+     "destination": "Pivot!A3",
+     "name": "model_on_value_date",
+     "rows": [
+      "Date"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_filter",
+     "pivot": "model_on_value_date",
+     "field": "Date",
+     "clear": "all",
+     "allow_multiple": true
+    },
+    {
+     "op": "pivot_filter",
+     "id": "model_on_value_date__1",
+     "pivot": "model_on_value_date",
+     "field": "Date",
+     "type": "value_is_greater_than",
+     "value1": 64,
+     "data_field": "Sum of Amount"
+    },
+    {
+     "op": "pivot_filter",
+     "id": "model_on_value_date__2",
+     "pivot": "model_on_value_date",
+     "field": "Date",
+     "type": "after",
+     "value1": "2024-01-05",
+     "whole_day": true
+    },
+    {
+     "op": "save_as",
+     "name": "model_on_value_date.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "model_on_date_label.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:E13",
+     "destination": "Pivot!A3",
+     "name": "model_on_date_label",
+     "rows": [
+      "Date"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_filter",
+     "pivot": "model_on_date_label",
+     "field": "Date",
+     "clear": "all",
+     "allow_multiple": true
+    },
+    {
+     "op": "pivot_filter",
+     "id": "model_on_date_label__1",
+     "pivot": "model_on_date_label",
+     "field": "Date",
+     "type": "after",
+     "value1": "2024-01-05",
+     "whole_day": true
+    },
+    {
+     "op": "pivot_filter",
+     "id": "model_on_date_label__2",
+     "pivot": "model_on_date_label",
+     "field": "Date",
+     "type": "caption_contains",
+     "value1": "a"
+    },
+    {
+     "op": "save_as",
+     "name": "model_on_date_label.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "model_on_label_date.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:E13",
+     "destination": "Pivot!A3",
+     "name": "model_on_label_date",
+     "rows": [
+      "Date"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_filter",
+     "pivot": "model_on_label_date",
+     "field": "Date",
+     "clear": "all",
+     "allow_multiple": true
+    },
+    {
+     "op": "pivot_filter",
+     "id": "model_on_label_date__1",
+     "pivot": "model_on_label_date",
+     "field": "Date",
+     "type": "caption_contains",
+     "value1": "a"
+    },
+    {
+     "op": "pivot_filter",
+     "id": "model_on_label_date__2",
+     "pivot": "model_on_label_date",
+     "field": "Date",
+     "type": "after",
+     "value1": "2024-01-05",
+     "whole_day": true
+    },
+    {
+     "op": "save_as",
+     "name": "model_on_label_date.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "menu_off_label_label.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:E13",
+     "destination": "Pivot!A3",
+     "name": "menu_off_label_label",
+     "rows": [
+      "Item"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_filter",
+     "pivot": "menu_off_label_label",
+     "field": "Item",
+     "clear": "all",
+     "allow_multiple": false
+    },
+    {
+     "op": "press_keys",
+     "id": "menu_off_label_label__1",
+     "sheet": "Pivot",
+     "select": "A3",
+     "keys": [
+      {
+       "chord": [
+        "alt",
+        "down"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "L",
+      {
+       "wait": 1
+      },
+      "A",
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "ctrl",
+        "a"
+       ]
+      },
+      "e",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "menu_off_label_label__2",
+     "sheet": "Pivot",
+     "select": "A3",
+     "keys": [
+      {
+       "chord": [
+        "alt",
+        "down"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "L",
+      {
+       "wait": 1
+      },
+      "A",
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "ctrl",
+        "a"
+       ]
+      },
+      "a",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "menu_off_label_label.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "menu_off_label_value.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:E13",
+     "destination": "Pivot!A3",
+     "name": "menu_off_label_value",
+     "rows": [
+      "Item"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_filter",
+     "pivot": "menu_off_label_value",
+     "field": "Item",
+     "clear": "all",
+     "allow_multiple": false
+    },
+    {
+     "op": "press_keys",
+     "id": "menu_off_label_value__1",
+     "sheet": "Pivot",
+     "select": "A3",
+     "keys": [
+      {
+       "chord": [
+        "alt",
+        "down"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "L",
+      {
+       "wait": 1
+      },
+      "A",
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "ctrl",
+        "a"
+       ]
+      },
+      "e",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "menu_off_label_value__2",
+     "sheet": "Pivot",
+     "select": "A3",
+     "keys": [
+      {
+       "chord": [
+        "alt",
+        "down"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "V",
+      {
+       "wait": 1
+      },
+      "G",
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "ctrl",
+        "a"
+       ]
+      },
+      "300",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "menu_off_label_value.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "menu_off_value_label.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:E13",
+     "destination": "Pivot!A3",
+     "name": "menu_off_value_label",
+     "rows": [
+      "Item"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_filter",
+     "pivot": "menu_off_value_label",
+     "field": "Item",
+     "clear": "all",
+     "allow_multiple": false
+    },
+    {
+     "op": "press_keys",
+     "id": "menu_off_value_label__1",
+     "sheet": "Pivot",
+     "select": "A3",
+     "keys": [
+      {
+       "chord": [
+        "alt",
+        "down"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "V",
+      {
+       "wait": 1
+      },
+      "G",
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "ctrl",
+        "a"
+       ]
+      },
+      "300",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "menu_off_value_label__2",
+     "sheet": "Pivot",
+     "select": "A3",
+     "keys": [
+      {
+       "chord": [
+        "alt",
+        "down"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "L",
+      {
+       "wait": 1
+      },
+      "A",
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "ctrl",
+        "a"
+       ]
+      },
+      "e",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "menu_off_value_label.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "menu_off_value_value.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:E13",
+     "destination": "Pivot!A3",
+     "name": "menu_off_value_value",
+     "rows": [
+      "Item"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_filter",
+     "pivot": "menu_off_value_value",
+     "field": "Item",
+     "clear": "all",
+     "allow_multiple": false
+    },
+    {
+     "op": "press_keys",
+     "id": "menu_off_value_value__1",
+     "sheet": "Pivot",
+     "select": "A3",
+     "keys": [
+      {
+       "chord": [
+        "alt",
+        "down"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "V",
+      {
+       "wait": 1
+      },
+      "G",
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "ctrl",
+        "a"
+       ]
+      },
+      "64",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "menu_off_value_value__2",
+     "sheet": "Pivot",
+     "select": "A3",
+     "keys": [
+      {
+       "chord": [
+        "alt",
+        "down"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "V",
+      {
+       "wait": 1
+      },
+      "G",
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "ctrl",
+        "a"
+       ]
+      },
+      "300",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "menu_off_value_value.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "menu_off_date_date.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:E13",
+     "destination": "Pivot!A3",
+     "name": "menu_off_date_date",
+     "rows": [
+      "Date"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_filter",
+     "pivot": "menu_off_date_date",
+     "field": "Date",
+     "clear": "all",
+     "allow_multiple": false
+    },
+    {
+     "op": "press_keys",
+     "id": "menu_off_date_date__1",
+     "sheet": "Pivot",
+     "select": "A3",
+     "keys": [
+      {
+       "chord": [
+        "alt",
+        "down"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "D",
+      {
+       "wait": 1
+      },
+      "A",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "ctrl",
+        "a"
+       ]
+      },
+      "1/5/2024",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "menu_off_date_date__2",
+     "sheet": "Pivot",
+     "select": "A3",
+     "keys": [
+      {
+       "chord": [
+        "alt",
+        "down"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "D",
+      {
+       "wait": 1
+      },
+      "A",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "ctrl",
+        "a"
+       ]
+      },
+      "7/4/2024",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "menu_off_date_date.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "menu_off_date_value.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:E13",
+     "destination": "Pivot!A3",
+     "name": "menu_off_date_value",
+     "rows": [
+      "Date"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_filter",
+     "pivot": "menu_off_date_value",
+     "field": "Date",
+     "clear": "all",
+     "allow_multiple": false
+    },
+    {
+     "op": "press_keys",
+     "id": "menu_off_date_value__1",
+     "sheet": "Pivot",
+     "select": "A3",
+     "keys": [
+      {
+       "chord": [
+        "alt",
+        "down"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "D",
+      {
+       "wait": 1
+      },
+      "A",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "ctrl",
+        "a"
+       ]
+      },
+      "1/5/2024",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "menu_off_date_value__2",
+     "sheet": "Pivot",
+     "select": "A3",
+     "keys": [
+      {
+       "chord": [
+        "alt",
+        "down"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "V",
+      {
+       "wait": 1
+      },
+      "G",
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "ctrl",
+        "a"
+       ]
+      },
+      "64",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "menu_off_date_value.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "menu_off_value_date.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:E13",
+     "destination": "Pivot!A3",
+     "name": "menu_off_value_date",
+     "rows": [
+      "Date"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_filter",
+     "pivot": "menu_off_value_date",
+     "field": "Date",
+     "clear": "all",
+     "allow_multiple": false
+    },
+    {
+     "op": "press_keys",
+     "id": "menu_off_value_date__1",
+     "sheet": "Pivot",
+     "select": "A3",
+     "keys": [
+      {
+       "chord": [
+        "alt",
+        "down"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "V",
+      {
+       "wait": 1
+      },
+      "G",
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "ctrl",
+        "a"
+       ]
+      },
+      "64",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "menu_off_value_date__2",
+     "sheet": "Pivot",
+     "select": "A3",
+     "keys": [
+      {
+       "chord": [
+        "alt",
+        "down"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "D",
+      {
+       "wait": 1
+      },
+      "A",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "ctrl",
+        "a"
+       ]
+      },
+      "1/5/2024",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "menu_off_value_date.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "menu_on_label_label.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:E13",
+     "destination": "Pivot!A3",
+     "name": "menu_on_label_label",
+     "rows": [
+      "Item"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_filter",
+     "pivot": "menu_on_label_label",
+     "field": "Item",
+     "clear": "all",
+     "allow_multiple": true
+    },
+    {
+     "op": "press_keys",
+     "id": "menu_on_label_label__1",
+     "sheet": "Pivot",
+     "select": "A3",
+     "keys": [
+      {
+       "chord": [
+        "alt",
+        "down"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "L",
+      {
+       "wait": 1
+      },
+      "A",
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "ctrl",
+        "a"
+       ]
+      },
+      "e",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "menu_on_label_label__2",
+     "sheet": "Pivot",
+     "select": "A3",
+     "keys": [
+      {
+       "chord": [
+        "alt",
+        "down"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "L",
+      {
+       "wait": 1
+      },
+      "A",
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "ctrl",
+        "a"
+       ]
+      },
+      "a",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "menu_on_label_label.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "menu_on_label_value.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:E13",
+     "destination": "Pivot!A3",
+     "name": "menu_on_label_value",
+     "rows": [
+      "Item"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_filter",
+     "pivot": "menu_on_label_value",
+     "field": "Item",
+     "clear": "all",
+     "allow_multiple": true
+    },
+    {
+     "op": "press_keys",
+     "id": "menu_on_label_value__1",
+     "sheet": "Pivot",
+     "select": "A3",
+     "keys": [
+      {
+       "chord": [
+        "alt",
+        "down"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "L",
+      {
+       "wait": 1
+      },
+      "A",
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "ctrl",
+        "a"
+       ]
+      },
+      "e",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "menu_on_label_value__2",
+     "sheet": "Pivot",
+     "select": "A3",
+     "keys": [
+      {
+       "chord": [
+        "alt",
+        "down"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "V",
+      {
+       "wait": 1
+      },
+      "G",
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "ctrl",
+        "a"
+       ]
+      },
+      "300",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "menu_on_label_value.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "menu_on_value_label.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:E13",
+     "destination": "Pivot!A3",
+     "name": "menu_on_value_label",
+     "rows": [
+      "Item"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_filter",
+     "pivot": "menu_on_value_label",
+     "field": "Item",
+     "clear": "all",
+     "allow_multiple": true
+    },
+    {
+     "op": "press_keys",
+     "id": "menu_on_value_label__1",
+     "sheet": "Pivot",
+     "select": "A3",
+     "keys": [
+      {
+       "chord": [
+        "alt",
+        "down"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "V",
+      {
+       "wait": 1
+      },
+      "G",
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "ctrl",
+        "a"
+       ]
+      },
+      "300",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "menu_on_value_label__2",
+     "sheet": "Pivot",
+     "select": "A3",
+     "keys": [
+      {
+       "chord": [
+        "alt",
+        "down"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "L",
+      {
+       "wait": 1
+      },
+      "A",
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "ctrl",
+        "a"
+       ]
+      },
+      "e",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "menu_on_value_label.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "menu_on_value_value.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:E13",
+     "destination": "Pivot!A3",
+     "name": "menu_on_value_value",
+     "rows": [
+      "Item"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_filter",
+     "pivot": "menu_on_value_value",
+     "field": "Item",
+     "clear": "all",
+     "allow_multiple": true
+    },
+    {
+     "op": "press_keys",
+     "id": "menu_on_value_value__1",
+     "sheet": "Pivot",
+     "select": "A3",
+     "keys": [
+      {
+       "chord": [
+        "alt",
+        "down"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "V",
+      {
+       "wait": 1
+      },
+      "G",
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "ctrl",
+        "a"
+       ]
+      },
+      "64",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "menu_on_value_value__2",
+     "sheet": "Pivot",
+     "select": "A3",
+     "keys": [
+      {
+       "chord": [
+        "alt",
+        "down"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "V",
+      {
+       "wait": 1
+      },
+      "G",
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "ctrl",
+        "a"
+       ]
+      },
+      "300",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "menu_on_value_value.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "menu_on_date_date.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:E13",
+     "destination": "Pivot!A3",
+     "name": "menu_on_date_date",
+     "rows": [
+      "Date"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_filter",
+     "pivot": "menu_on_date_date",
+     "field": "Date",
+     "clear": "all",
+     "allow_multiple": true
+    },
+    {
+     "op": "press_keys",
+     "id": "menu_on_date_date__1",
+     "sheet": "Pivot",
+     "select": "A3",
+     "keys": [
+      {
+       "chord": [
+        "alt",
+        "down"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "D",
+      {
+       "wait": 1
+      },
+      "A",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "ctrl",
+        "a"
+       ]
+      },
+      "1/5/2024",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "menu_on_date_date__2",
+     "sheet": "Pivot",
+     "select": "A3",
+     "keys": [
+      {
+       "chord": [
+        "alt",
+        "down"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "D",
+      {
+       "wait": 1
+      },
+      "A",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "ctrl",
+        "a"
+       ]
+      },
+      "7/4/2024",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "menu_on_date_date.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "menu_on_date_value.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:E13",
+     "destination": "Pivot!A3",
+     "name": "menu_on_date_value",
+     "rows": [
+      "Date"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_filter",
+     "pivot": "menu_on_date_value",
+     "field": "Date",
+     "clear": "all",
+     "allow_multiple": true
+    },
+    {
+     "op": "press_keys",
+     "id": "menu_on_date_value__1",
+     "sheet": "Pivot",
+     "select": "A3",
+     "keys": [
+      {
+       "chord": [
+        "alt",
+        "down"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "D",
+      {
+       "wait": 1
+      },
+      "A",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "ctrl",
+        "a"
+       ]
+      },
+      "1/5/2024",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "menu_on_date_value__2",
+     "sheet": "Pivot",
+     "select": "A3",
+     "keys": [
+      {
+       "chord": [
+        "alt",
+        "down"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "V",
+      {
+       "wait": 1
+      },
+      "G",
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "ctrl",
+        "a"
+       ]
+      },
+      "64",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "menu_on_date_value.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "menu_on_value_date.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:E13",
+     "destination": "Pivot!A3",
+     "name": "menu_on_value_date",
+     "rows": [
+      "Date"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "pivot_filter",
+     "pivot": "menu_on_value_date",
+     "field": "Date",
+     "clear": "all",
+     "allow_multiple": true
+    },
+    {
+     "op": "press_keys",
+     "id": "menu_on_value_date__1",
+     "sheet": "Pivot",
+     "select": "A3",
+     "keys": [
+      {
+       "chord": [
+        "alt",
+        "down"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "V",
+      {
+       "wait": 1
+      },
+      "G",
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "ctrl",
+        "a"
+       ]
+      },
+      "64",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "menu_on_value_date__2",
+     "sheet": "Pivot",
+     "select": "A3",
+     "keys": [
+      {
+       "chord": [
+        "alt",
+        "down"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "D",
+      {
+       "wait": 1
+      },
+      "A",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "ctrl",
+        "a"
+       ]
+      },
+      "1/5/2024",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "menu_on_value_date.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  }
+ ]
+}
