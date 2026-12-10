@@ -11,7 +11,6 @@ from __future__ import annotations
 import dataclasses
 import datetime as dt
 import re
-import xml.etree.ElementTree as ET
 from collections.abc import Collection, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
@@ -690,11 +689,12 @@ def plan(
     }
     sorts = _sorts(part, names)
     try:
-        filters = _filters(part, names, {names[i] for i in axis}, table.cache, date1904)
+        timed = {t.source_name for t in timelines}
+        filters = _filters(table, names, {names[i] for i in axis}, timed, source, date1904)
     except ValueError as exc:
         raise _refuse("pivot.filter", sheet, table.name, str(exc)) from exc
     for t in timelines:  # its selection is the filter
-        rest = [f for f in filters.pop(t.source_name, []) if f.kind != "date_between"]
+        rest = filters.pop(t.source_name, [])
         if t.selection is not None:
             rest.append(pivot.Filter("date_between", *t.selection))
         if rest:
@@ -805,7 +805,7 @@ def _rebuilt(
     if any(f.group is not None or f.formula is not None for f in table.cache.fields):
         raise _refuse("pivot.source", sheet, name, "grouped or calculated fields over a source "
                       "whose headers changed")  # fmt: skip
-    if _FILTERS.search(part):
+    if table.filters:
         raise _refuse("pivot.source", sheet, name, "field filters over a source whose headers "
                       "changed")  # fmt: skip
     if _sorts(part, names) or re.search(rb"<(?:\w+:)?calculatedItems\b", part):
@@ -987,65 +987,78 @@ def _data_field(names: Sequence[str], d: xlio.DataField) -> pivot.DataField:
     return pivot.DataField(names[d.field], pivot.FILE_DATA_FUNCTIONS[d.function], shown, base, item)
 
 
-# to the last closing tag: an equals filter holds a ``filters`` of its own, as Excel saves it
-_FILTERS = re.compile(rb"<(?:\w+:)?filters\b.*</(?:\w+:)?filters>", re.S)
 _TOP = {"count", "percent", "sum"}  # the Top 10 filters, as the file names them
 
 
 def _filters(
-    part: bytes, names: Sequence[str], axes: Collection[str], cache: xlio.PivotCache,
-    date1904: bool,
+    table: xlio.PivotTable, names: Sequence[str], axes: Collection[str],
+    timed: Collection[str], source: Mapping[str, Sequence[Any]], date1904: bool,
 ) -> dict[str, list[pivot.Filter]]:  # fmt: skip
     """Each field's label, value and date filters, in the file's order (capture ``pivot_filter``).
 
-    Read from the table's part: xlio's reader leaves out the data field a value filter tests
-    (``iMeasureFld``). A ``dateBetween`` on a field on no axis, and no base of a grouping, is left
-    out: only a timeline's applies there.
+    A ``dateBetween`` on a field on no axis, and no base of a grouping, is left out: only a
+    timeline's applies there. So is one on a field of ``timed``, the fields with a timeline,
+    whose cache's selection counts (``plan``).
 
     Raises:
-        ValueError: A filter of a type xlrecalc does not name, or without its values.
+        ValueError: A filter of a type xlrecalc does not name, or without its values; one with
+            given dates compared by their times too (:func:`_by_times`).
     """
-    block = _FILTERS.search(part)
-    if block is None:
-        return {}
+    cache = table.cache
     bases = {names[f.group.base] for f in cache.fields if f.group and f.group.base is not None}
     epoch = dt.datetime(1904, 1, 1) if date1904 else dt.datetime(1899, 12, 30)
-    # the prefixes its extensions use are declared on the part's root: the elements alone
-    text = re.sub(rb"<(?:\w+:)?extLst\b.*?</(?:\w+:)?extLst>", b"", block[0], flags=re.S)
-    root = ET.fromstring(re.sub(rb"(</?)\w+:", rb"\1", text))
     out: dict[str, list[pivot.Filter]] = {}
-    for element in root.findall("filter"):
-        kind_of = element.get("type", "")
-        name = names[int(element.get("fld", "-1"))] if kind_of else ""
-        kind: Any = pivot.FILE_FILTER_KINDS.get(kind_of)
-        if kind is None:
-            raise ValueError(f"a filter of type {kind_of!r}")
-        if kind == "date_between" and name not in axes and name not in bases:
+    for f in table.filters:
+        kind: Any = pivot.FILE_FILTER_KINDS.get(f.filter_type)
+        if kind is None or not 0 <= f.field < len(names):
+            raise ValueError(f"a filter of type {f.filter_type!r}")
+        name = names[f.field]
+        if kind == "date_between" and (name in timed or (name not in axes and name not in bases)):
             continue
-        given: list[Any] = [
-            v for a in ("stringValue1", "stringValue2") if (v := element.get(a)) is not None
-        ]
-        compared = [str(c.get("val")) for c in element.iter("customFilter")]
-        if kind_of in _TOP:
-            top = element.find(".//top10")
+        columns = f.auto_filter.columns if f.auto_filter is not None else ()
+        compared = [c.value or "" for column in columns for c in column.custom]
+        given: list[Any] = [v for v in (f.value1, f.value2) if v is not None]
+        if f.filter_type in _TOP:
+            top = next((c.top10 for c in columns if c.top10 is not None), None)
             if top is None:
                 raise ValueError("a Top 10 filter without its count")
-            given = [float(top.get("val", "nan"))]
-            if top.get("top") in ("0", "false"):
+            given = [top.value]
+            if not top.top:
                 kind = kind.replace("_top_", "_bottom_")
         elif kind.startswith("value_"):
             given = [float(v) for v in given or compared]
         elif kind.startswith("date_"):
-            given = [epoch + dt.timedelta(days=int(float(v))) for v in compared]
+            serials = [float(v) for v in compared]
+            if serials and not f.whole_day and _by_times(table, f.field, serials, source):
+                raise ValueError("a date filter that compares times of day, not whole days")
+            try:
+                given = [epoch + dt.timedelta(days=int(v)) for v in serials]
+            except OverflowError as exc:
+                raise ValueError("a date filter outside the calendar") from exc
         elif not given:
             raise ValueError("a label filter without its text")
-        measure = element.get("iMeasureFld")
         out.setdefault(name, []).append(pivot.Filter(
             kind, given[0] if given else None,
-            given[1] if len(given) > 1 and "between" in kind else None,
-            int(measure) if measure is not None else None,
+            given[1] if len(given) > 1 and "between" in kind else None, f.data_field,
         ))  # fmt: skip
     return out
+
+
+def _by_times(
+    table: xlio.PivotTable, k: int, serials: Sequence[float], source: Mapping[str, Sequence[Any]]
+) -> bool:
+    """Whether a filter of field ``k`` by given dates, not marked whole-day, turns on a time.
+
+    Without the mark (``useWholeDay``) the dates are compared with their times, where ``compute``
+    compares whole days: the same where neither the filter nor the dates hold a time. Filters
+    set from Excel's menus have no mark (capture ``pivot_two_filters``).
+    """
+    group = table.cache.fields[k].group
+    base = k if group is None or group.base is None else group.base
+    values = source.get(table.cache.fields[base].name, ())
+    return any(v % 1 for v in serials) or any(
+        isinstance(v, dt.datetime) and v.time() != dt.time() for v in values
+    )
 
 
 _SCOPE = re.compile(rb"<autoSortScope>.*?</autoSortScope>", re.S)
@@ -1190,8 +1203,3 @@ def fit_of(table: xlio.PivotTable, merged: bool) -> Fit:
                 if line.type == "data" and depth < len(columns) - 1 and columns[depth] >= 0:
                     rooms[top + 1 + depth, beside + k] = (0, False)
     return Fit(first, buttons, rooms, bold, header)
-
-
-def filtered(part: bytes) -> bool:
-    """Whether a table's part holds field filters (label, value or date)."""
-    return _FILTERS.search(part) is not None

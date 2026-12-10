@@ -64,7 +64,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `pivot_show_all`).
 - A refresh applies a table's label, value, Top 10 and date filters, as Excel's does (xlrecalc's
   capture `pivot_filter`, both platforms); it ignored them, and wrote every item. `pivot.filter`
-  where no capture settles Excel's result, and for Show Details on a filtered table.
+  where no capture settles Excel's result, for Show Details on a filtered table, and for a filter by
+  given dates that compares their times (one without the file's whole-day mark, over dates with times).
 - Pivot tables that slicers and timelines filter, tables with calculated items and tables sharing
   a cache are refreshed (xlio's captures `pivot_slicers`, `pivot_slicer_states` and
   `pivot_calc_items`, both platforms). Refreshing a table refreshes every table on its cache, as

@@ -3993,7 +3993,7 @@ class Sheet:
                 f"pivot table {table.name!r} has Enable show details turned off",
                 sheet=self._name, cells=(cell,),
             )  # fmt: skip
-        if _pivots.filtered(self._read_part(data, table.part)):
+        if table.filters:
             raise UnsupportedError(
                 "pivot.filter", f"pivot table {table.name!r} has field filters, whose records "
                 "Show Details does not sort out yet: nothing was changed",
@@ -4127,10 +4127,11 @@ class Sheet:
                 field, or beside a label, value or other date filter), ``pivot.calculated`` (a
                 calculated item xlrecalc does not compute, beside what Excel refuses, or with a
                 formula not in the form Excel saves: ``East+West`` for
-                ``Region[East]+Region[West]``), ``pivot.filter`` (a filter no capture settles),
-                ``pivot.formats`` (formats of the table's own that xlio does not lay out:
-                conditional formats, format records of shapes not captured, a format setting such
-                as a gradient fill). Nothing is changed.
+                ``Region[East]+Region[West]``), ``pivot.filter`` (a filter no capture settles,
+                or one by given dates that compares their times of day too), ``pivot.formats``
+                (formats of the table's own that xlio does not lay out: conditional formats, format
+                records of shapes not captured, a format setting such as a gradient fill). Nothing
+                is changed.
             RefusedError: ``protection.sheet``: the sheet is protected (Excel refuses it).
         """
         self._guard("sheet")
