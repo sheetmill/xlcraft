@@ -1,0 +1,413 @@
+{
+ "schema": 1,
+ "job_id": "xlcraft-20261210-124752-insert-formats",
+ "package": "xlcraft",
+ "purpose": "xlcraft: the formats and sizes inserted rows, columns and cells take",
+ "requires": {
+  "edition": "Microsoft 365"
+ },
+ "workbooks": [
+  {
+   "file": "base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "insert",
+     "id": "column_after_formats",
+     "range": "Data!C:C"
+    },
+    {
+     "op": "save_as",
+     "name": "column_after_formats.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "insert",
+     "id": "two_columns",
+     "range": "Data!C:D"
+    },
+    {
+     "op": "save_as",
+     "name": "two_columns.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "insert",
+     "id": "column_first",
+     "range": "Data!A:A"
+    },
+    {
+     "op": "save_as",
+     "name": "column_first.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "insert",
+     "id": "column_after_plain",
+     "range": "Data!B:B"
+    },
+    {
+     "op": "save_as",
+     "name": "column_after_plain.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "insert",
+     "id": "column_after_hidden",
+     "range": "Data!E:E"
+    },
+    {
+     "op": "save_as",
+     "name": "column_after_hidden.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "insert",
+     "id": "column_after_italic",
+     "range": "Data!F:F"
+    },
+    {
+     "op": "save_as",
+     "name": "column_after_italic.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "insert",
+     "id": "column_after_filled",
+     "range": "Data!G:G"
+    },
+    {
+     "op": "save_as",
+     "name": "column_after_filled.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "insert",
+     "id": "column_beyond",
+     "range": "Data!I:I"
+    },
+    {
+     "op": "save_as",
+     "name": "column_beyond.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "insert",
+     "id": "row_after_italic",
+     "range": "Data!4:4"
+    },
+    {
+     "op": "save_as",
+     "name": "row_after_italic.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "insert",
+     "id": "row_after_tall",
+     "range": "Data!5:5"
+    },
+    {
+     "op": "save_as",
+     "name": "row_after_tall.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "insert",
+     "id": "row_first",
+     "range": "Data!1:1"
+    },
+    {
+     "op": "save_as",
+     "name": "row_first.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "insert",
+     "id": "two_rows",
+     "range": "Data!3:4"
+    },
+    {
+     "op": "save_as",
+     "name": "two_rows.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "insert",
+     "id": "cells_right",
+     "range": "Data!C2:C3",
+     "shift": "right"
+    },
+    {
+     "op": "save_as",
+     "name": "cells_right.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "insert",
+     "id": "cells_right_first",
+     "range": "Data!A2:A3",
+     "shift": "right"
+    },
+    {
+     "op": "save_as",
+     "name": "cells_right_first.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "insert",
+     "id": "cells_right_two",
+     "range": "Data!C2:D4",
+     "shift": "right"
+    },
+    {
+     "op": "save_as",
+     "name": "cells_right_two.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "insert",
+     "id": "cells_down",
+     "range": "Data!C3:C4",
+     "shift": "down"
+    },
+    {
+     "op": "save_as",
+     "name": "cells_down.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "insert",
+     "id": "cells_down_two",
+     "range": "Data!B3:C4",
+     "shift": "down"
+    },
+    {
+     "op": "save_as",
+     "name": "cells_down_two.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "insert",
+     "id": "cells_down_first",
+     "range": "Data!B1:C1",
+     "shift": "down"
+    },
+    {
+     "op": "save_as",
+     "name": "cells_down_first.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  }
+ ]
+}
