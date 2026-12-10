@@ -20,6 +20,7 @@ from typing import TYPE_CHECKING, Any, Literal
 import xlformat
 import xlio
 import xlio.edit
+import xlio.presets
 import xlrecalc
 from xlrecalc import structure
 
@@ -399,6 +400,13 @@ class CellView:
     """The cell's format, every part resolved, in snake case."""
     _raw: xlio.CellFormat = field(repr=False, compare=False)
     """xlio's record of the format, in the file's spellings (for this package's measuring)."""
+
+
+def _bold(fmt: xlio.CellFormat) -> xlio.CellFormat:
+    """``fmt`` in bold."""
+    if fmt.font is None:
+        return fmt
+    return dataclasses.replace(fmt, font=dataclasses.replace(fmt.font, bold=True))
 
 
 def _general_number(view: CellView) -> bool:
@@ -2016,9 +2024,11 @@ class Sheet:
         of its widest displayed text in the range, measured in the cell's font. A text with line
         breaks is one line in a cell without Wrap Text, as Excel shows it there, so it takes the
         width of all its lines end to end; a wrapped cell gives its widest line as it wraps at
-        the column's width, or at the width its row was last fitted at when that is wider. Merged
-        cells and hidden rows do not count, and a column with nothing to show, or hidden, keeps
-        its width.
+        the column's width, or at the width its row was last fitted at when that is wider. A
+        header with a filter button, an AutoFilter's or a table's, makes room for the button
+        (unless it is a number or a date), and a table's header is measured in bold where its
+        style draws it so. Merged cells and hidden rows do not count, and a column with nothing to
+        show, or hidden, keeps its width.
 
         A font Excel does not have is measured in the face it draws instead
         (``xlformat.fallback_font``); a size xlformat does not measure is estimated.
@@ -2034,13 +2044,15 @@ class Sheet:
             return
         r1, c1, r2, c2 = bounds
         views = self.cells(f"{address(r1, c1)}:{address(r2, c2)}")
+        buttons, bold = self._header_cells()
         sheet = self._xlio()
         fitted: list[tuple[int, float, Estimates]] = []
         for c in builtins_range(c1, c2 + 1):
             if layout.column_dialog_width(c) == 0:
                 continue
             layout.estimates()
-            cells = []
+            cells: list[tuple[str, xlio.CellFormat, float | None, bool]] = []
+            headers: list[tuple[str, xlio.CellFormat, float | None, bool]] = []
             for r, row in enumerate(views):
                 at = (r1 + r, c)
                 found = layout.rows.get(at[0])
@@ -2061,8 +2073,13 @@ class Sheet:
                 one_line = not general and not isinstance(
                     view.value, str | bool | xlrecalc.ErrorValue
                 )
-                cells.append((text, view._raw, None if one_line else wrap, general))
-            points = layout.fit_width(cells)
+                fmt = _bold(view._raw) if at in bold else view._raw
+                # a number or a date makes no room for the button (capture wrap_buttons there)
+                buttoned = at in buttons and isinstance(view.value, str)
+                found_cell = (text, fmt, None if one_line else wrap, general)
+                (headers if buttoned else cells).append(found_cell)
+            fits = (layout.fit_width(cells), layout.fit_width(headers, drop_down=True))
+            points = max((p for p in fits if p is not None), default=None)
             if points is None:
                 continue
             width = min(layout.file_width_from_points(points), layout.file_width(MAX_WIDTH))
@@ -2074,6 +2091,39 @@ class Sheet:
             self._note_estimates(estimates)
             sheet.set_columns(c, c, xlio.edit.ColumnChange(width=width, best_fit=True))
         self._workbook._edited()
+
+    def _header_cells(self) -> tuple[frozenset[tuple[int, int]], frozenset[tuple[int, int]]]:
+        """The cells that draw a filter button, and those a table's style draws in bold.
+
+        An AutoFilter's and a table's headers, but for the columns whose button is hidden.
+        """
+        _, data = self._workbook._engine_snapshot()
+        buttons: list[tuple[int, int]] = []
+        bold: list[tuple[int, int]] = []
+        with xlio.open(io.BytesIO(data)) as book:
+            sheet = book.sheet(self._name)
+            own = {s.name: s for s in book.styles.table_styles.styles}
+            for found in (sheet.autofilter, *(t.autofilter for t in sheet.tables)):
+                if found is None or found.ref is None:
+                    continue
+                r1, c1, _, c2 = area(found.ref)
+                hidden = {
+                    f.column_id for f in found.columns if f.hidden_button or not f.show_button
+                }
+                buttons += [
+                    (r1, c) for c in builtins_range(c1, c2 + 1) if c - c1 not in hidden
+                ]  # fmt: skip
+            for t in sheet.tables:
+                name = None if t.style is None else t.style.name
+                style = None if name is None else own.get(name) or xlio.presets.table_style(name)
+                header = None if style is None else style.element("headerRow")
+                dxf = None if header is None else header.dxf
+                if t.header_row_count and dxf is not None and dxf.font is not None and (
+                    dxf.font.bold
+                ):  # fmt: skip
+                    r1, c1, _, c2 = area(t.ref)
+                    bold += [(r1, c) for c in builtins_range(c1, c2 + 1)]
+        return frozenset(buttons), frozenset(bold)
 
     def autofit_rows(self, range: str | None = None) -> None:
         """Fit rows' heights to their contents, as a double-click on the row border does.
@@ -3979,8 +4029,8 @@ class Sheet:
         ) -> float | None:
             view = views[row - r1][c - c1]
             fmt = view._raw
-            if bold and fmt.font is not None:
-                fmt = dataclasses.replace(fmt, font=dataclasses.replace(fmt.font, bold=True))
+            if bold:
+                fmt = _bold(fmt)
             text = _autofit_text(view, self._workbook)
             if room is not None and text:
                 return layout.label_width(text, fmt, room[0], subtotal=room[1])

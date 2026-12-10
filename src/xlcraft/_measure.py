@@ -117,29 +117,35 @@ class Measure:
 
     def wrapped(
         self, text: str, width: float, font: xlformat.Font | None, normal: xlformat.Font,
-        *, general_number: bool = False,
+        *, general_number: bool = False, drop_down: bool = False,
     ) -> float | None:  # fmt: skip
         """AutoFit's width of a wrapped cell: its widest line, laid out at ``width`` dialog units.
 
         ``general_number``: a number under the plain General format, which never wraps.
+        ``drop_down``: the cell draws a filter button, whose room is the same under every font.
         """
         if not text.strip("\r\n"):
             return None
         font = self.width_font(font)
 
-        def lay(width: float, font: xlformat.Font | None, normal: xlformat.Font) -> float:
+        def lay(
+            width: float, font: xlformat.Font | None, normal: xlformat.Font, button: bool = False
+        ) -> float:
             return xlformat.autofit_width(
                 text, font, normal_font=normal, platform=self.platform,
-                wrap_at=max(width, 0.01), general_number=general_number,
+                wrap_at=max(width, 0.01), general_number=general_number, drop_down=button,
             )  # fmt: skip
 
         try:
-            return lay(width, font, normal)
+            return lay(width, font, normal, drop_down)
         except LookupError:
             at, scale = self._scaled(font)
             own = font or normal
             self._note(NO_METRICS, f"{own.name} {own.size:g} pt", f"{at.name} {at.size:g} pt")
-            return lay(self._across(width, normal, at, scale), at, at) * scale
+            across = self._across(width, normal, at, scale)
+            found = lay(across, at, at)
+            room = lay(across, at, at, True) - found if drop_down else 0.0
+            return found * scale + room
 
     def text(self, text: str, font: xlformat.Font | None) -> float:
         """A text's own width in points, its widest line, without the cell's padding."""

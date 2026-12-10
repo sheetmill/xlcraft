@@ -302,7 +302,12 @@ class Layout:
             alignment = fmt.alignment
             if wrap_width is not None and alignment is not None and alignment.wrap_text:
                 width = self.measure.wrapped(
-                    text, wrap_width, font, self.normal, general_number=general
+                    text,
+                    wrap_width,
+                    font,
+                    self.normal,
+                    general_number=general,
+                    drop_down=drop_down,
                 )
             else:
                 width = self.measure.autofit(

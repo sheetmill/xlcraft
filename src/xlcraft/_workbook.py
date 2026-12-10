@@ -469,6 +469,8 @@ class Workbook:
                     self._pkg.remove(part)
         if sheet is not None and lines is not None and lines.count > 0:
             self._take_formats(data, sheet, lines)
+        if sheet is not None and lines is not None and not lines.whole:
+            self._keep_covered_formats(data, sheet, lines)
         if self._pkg.exists("xl/calcChain.xml"):
             self._pkg.remove("xl/calcChain.xml")  # its cells have moved
         buffer = io.BytesIO()
@@ -478,6 +480,41 @@ class Workbook:
             made, before, after, sheet=sheet, lines=lines, renamed=renamed, deleted=deleted
         )
         if deleted is not None or (lines is not None and lines.count < 0):
+
+    def _keep_covered_formats(self, data: bytes, sheet: str, lines: Lines) -> None:
+        """Write again the formatted empty cells of merges that shifted cells cut.
+
+        Unmerged, each cell the merge covered keeps its format, where it went (capture
+        ``insert_formats``, ``cells_down``, both platforms); xlrecalc leaves the empty ones out.
+        """
+        merges = Layout(data, sheet, self._platform).merges
+        if not merges:
+            return
+        with xlio.open(io.BytesIO(data), limits=_io_limits(self._limits)) as book:
+            formats = book.styles.cell_formats
+            stored = {
+                (c.row, c.column): c.style for c in book.sheet(sheet).cells()
+                if c.style and c.style < len(formats) and formats[c.style] != formats[0]
+            }  # fmt: skip
+        kept = {
+            at: style for (row, column), style in stored.items()
+            if (at := lines.cell(row, column)) not in (None, (row, column)) and any(
+                r1 <= row <= r2 and c1 <= column <= c2 and (row, column) != (r1, c1)
+                for r1, c1, r2, c2 in merges
+            )
+        }  # fmt: skip
+        if not kept:
+            return
+        buffer = io.BytesIO()
+        self._pkg.save_to(buffer)
+        rows = [r for r, _ in kept]
+        with xlio.open(buffer, limits=_io_limits(self._limits)) as book:
+            cells = book.sheet(sheet).cells(f"A{min(rows)}:XFD{max(rows)}")
+            held = {(c.row, c.column) for c in cells}
+        writer = self._pkg.sheet(sheet)
+        for (row, column), style in kept.items():
+            if (row, column) not in held:
+                writer.set_style(row, column, style)
 
     def _take_formats(self, data: bytes, sheet: str, lines: Lines) -> None:
         """Give inserted rows, columns or cells the formats of those before them.

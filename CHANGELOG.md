@@ -403,6 +403,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   inserted cells the formats of those above or at their left, as Excel gives them (capture
   `insert_formats`, both platforms); 0.1.0 left them bare. Inserted rows take the style of the row
   above as a row's, where its cells took it one by one.
+- `autofit_columns` makes room for filter buttons, an AutoFilter's and a table's, as Excel does, and
+  measures a table's header in bold where its style draws it so (xlformat's captures `drop_down`,
+  `table_buttons` and `wrap_buttons`, both platforms). In 0.1.0 such columns came out too narrow.
+- A cell that shifted cells cut out of a merge keeps its fill and its other formats, as in Excel
+  (capture `insert_formats`, both platforms); 0.1.0 lost them.
 - Refreshing a pivot table whose columns are all filtered out no longer raises an `IndexError`.
 - `autofit_columns` fits a text with line breaks as Excel does (xlformat's captures `line_breaks`,
   `wrap_fit` and `wrap_numbers`, both platforms): in a cell without Wrap Text the whole text is one

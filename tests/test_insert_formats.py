@@ -14,8 +14,6 @@ from xlcraft._refs import area
 
 CAPTURES = Path(__file__).parent / "captures"
 RECORDED = {"windows": "windows/insert_formats.tsv", "mac": "insert_formats_mac.tsv"}
-# the cells shifted down cut the merge, whose second cell Excel keeps, filled and empty
-APART = {"cells_down": {"cell\t8,3\tNone\t0 FFFFFF00"}}
 
 
 def _recorded(platform: str, case: str) -> list[str]:
@@ -55,4 +53,4 @@ def test_inserted_lines_and_cells_take_formats(tmp_path, case, platform):
             sheet.insert_columns(first, c2 - c1 + 1)
         book.save(tmp_path / "out.xlsx")
     ours = _plain(sheet_lines(tmp_path / "out.xlsx"))
-    assert ours == [x for x in _plain(_recorded(platform, case)) if x not in APART.get(case, ())]
+    assert ours == _plain(_recorded(platform, case))
