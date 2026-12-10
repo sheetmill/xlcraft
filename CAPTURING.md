@@ -793,14 +793,6 @@ column out of the first test (`h_units_long`).
 
 What xlcraft writes differently from Excel, each with its evidence:
 
-- **The room on a pivot table's labels.** xlcraft takes it from a table of whole units for the
-  eight Normal fonts of `pivot_label_widths` (another font takes Calibri 11's by its size): under
-  those fonts a column whose widest text is such a label comes out 1 to 3 units narrow or wide in
-  a few cases, most under Verdana, whose bold labels take more room.
-- **Long General numbers.** AutoFit counts the decimal point as wide as a digit; xlcraft counts
-  the point's own width, so a column fitted to a number such as `33.33333333` comes out 3 pixels
-  narrow under Calibri 11 (`pivot_label_widths`, the `g_` cases, in a pivot table and in a cell of
-  its own).
 - **A cell-color filter names its color twice.** Excel's own record for a cell-color filter
   holds the color as the fill's foreground with a white background (`windows/autofilter_match.tsv`,
   `o_cellcolor`); Excel reading such a record back reads the background, white, as No Fill

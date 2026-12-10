@@ -34,28 +34,8 @@ from capture.pivot_label_widths import (
 import xlcraft
 
 CAPTURES = Path(__file__).parent / "captures"
-# numbers AutoFit itself fits wider than xlformat measures them (the decimal point a digit wide):
-# a cell of its own takes the same width in the capture (``plain``)
 NUMBERS = [c for c in CASES if c.startswith("g_")]
 LABELS = [c for c in CASES if c not in NUMBERS]
-# the room on a label's left, 1 to 3 units apart: the table in _layout.py is whole units measured
-# by one label, the same for a bold one (xlformat's to measure)
-_VERDANA = {"c2_outer", "c3_middle", "t1_columns_two", "t1_columns_second", "t1_columns_outer",
-            "c1_columns_outer", "m1_columns", "c2_merged"}  # fmt: skip
-_BOTH = {("c2_inner_20", "calibri11"), ("c2_inner_20", "aptos11"), ("c3_middle", "arial12"),
-         *((c, "verdana10") for c in _VERDANA)}  # fmt: skip
-ROOM = {
-    "windows": _BOTH,
-    "mac": {(c, "verdana10") for c in ("c2_inner_20", "c2_inner_36", "c3_middle")},
-    "built": _BOTH | {("o3_middle", "arial12"), ("t3_middle", "arial12")}
-    | {(c, "verdana10") for c in ("o2_outer", "o3_middle", "t2_outer", "t2_outer_bare",
-                                  "t2_outer_plain", "t3_middle", "m2_outer", "m2_outer_bare")},
-}  # fmt: skip
-
-
-def _apart(request: pytest.FixtureRequest, known: bool, why: str) -> None:
-    if known:
-        request.applymarker(pytest.mark.xfail(strict=True, reason=why))
 
 
 @functools.cache
@@ -86,8 +66,7 @@ def _refreshed(platform: Any, font: str) -> dict[str, list[str]]:
 @pytest.mark.parametrize("platform", ["windows", "mac"])
 @pytest.mark.parametrize("font", list(FONTS))
 @pytest.mark.parametrize("case", LABELS)
-def test_a_refresh_fits_the_columns_excel_fits(case, font, platform, request):
-    _apart(request, (case, font) in ROOM[platform], "a label's room")
+def test_a_refresh_fits_the_columns_excel_fits(case, font, platform):
     assert _refreshed(platform, font)[case] == _recorded(platform, "widened")[font, case]
 
 
@@ -136,8 +115,7 @@ def _three(case: str) -> bool:
 
 @pytest.mark.parametrize("font", list(FONTS))
 @pytest.mark.parametrize("case", LABELS)
-def test_a_build_fits_the_columns_excel_fits(case, font, request):
-    _apart(request, (case, font) in ROOM["built"], "a label's room")
+def test_a_build_fits_the_columns_excel_fits(case, font):
     ours, excel = _built(font)[case], _recorded("windows", "built")[font, case]
     if _three(case):
         ours, excel = ours[:2], excel[:2]
@@ -154,10 +132,8 @@ def test_the_tables_stand_apart():
 
 @pytest.mark.parametrize("platform", ["windows", "mac"])
 @pytest.mark.parametrize("case", NUMBERS)
-def test_long_numbers_are_fitted_as_autofit_fits_them(case, platform, request):
+def test_long_numbers_are_fitted_as_autofit_fits_them(case, platform):
     """Excel gives the table's column the width AutoFit gives the number in a cell of its own."""
-    whole = case in ("g_ten_digits", "g_eleven_digits")
-    _apart(request, not whole, "the decimal point a digit wide (xlformat)")
     excel = _recorded(platform, "widened")["calibri11", case]
     assert excel[1].split("\t")[1] == excel[7].split("\t")[1]
     assert _refreshed(platform, "calibri11")[case][1] == excel[1]

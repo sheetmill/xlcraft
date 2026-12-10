@@ -364,6 +364,16 @@ class CellView:
     """xlio's record of the format, in the file's spellings (for this package's measuring)."""
 
 
+def _general_number(view: CellView) -> bool:
+    """Whether the cell shows a number under the plain General format."""
+    fmt = view._raw
+    return (
+        _plain_number(view.value)
+        and fmt.number_format_id == 0
+        and fmt.number_format in (None, "General")
+    )
+
+
 def _plain_number(value: object) -> bool:
     return isinstance(value, int | float) and not isinstance(value, bool)
 
@@ -1985,7 +1995,8 @@ class Sheet:
                     layout.column_dialog_width(c),
                     self._width_at(c, self._row_fitted.get(at[0], 0), layout),
                 )
-                cells.append((_autofit_text(view, self._workbook), view._raw, wrap))
+                text = _autofit_text(view, self._workbook)
+                cells.append((text, view._raw, wrap, _general_number(view)))
             points = layout.fit_width(cells)
             if points is None:
                 continue
@@ -2147,14 +2158,14 @@ class Sheet:
             if "." in text and "E" not in text.upper():
                 # General rounds the decimals to fit, keeping one (capture layout_accept:
                 # 1234567.891 widens to 9 characters on Windows, fits the Mac's default)
-                return layout.general_width(len(text.split(".")[0]) + 2)
-            return layout.general_width(len(text))
+                return layout.general_width(text.split(".")[0] + ".0")
+            return layout.general_width(text)
         code = fmt.number_format or xlformat.builtin_format(
             fmt.number_format_id,
             platform=self._workbook.platform,
         )
         text = _autofit_text(view, self._workbook, code)
-        return layout.fit_width([(text, fmt, None)]) or 0.0
+        return layout.fit_width([(text, fmt, None, False)]) or 0.0
 
     def hide_columns(self, columns: Line | tuple[Line, Line]) -> None:
         """Hide columns (``"C"``, ``"C:E"``, ``(3, 5)``); each keeps its width.
@@ -3848,13 +3859,13 @@ class Sheet:
             fmt = view._raw
             if bold and fmt.font is not None:
                 fmt = dataclasses.replace(fmt, font=dataclasses.replace(fmt.font, bold=True))
+            text = _autofit_text(view, self._workbook)
+            if room is not None and text:
+                return layout.label_width(text, fmt, room[0], subtotal=room[1])
             found = layout.fit_width(
-                [(_autofit_text(view, self._workbook), fmt, None)], drop_down=buttons > 0
+                [(text, fmt, None, _general_number(view))], drop_down=buttons > 0
             )
-            if found is None:
-                return None
-            found += button * max(buttons - 1, 0)
-            return found if room is None else found + layout.label_room(room[0], subtotal=room[1])
+            return None if found is None else found + button * max(buttons - 1, 0)
 
         def widest(c: int) -> float | None:
             return max(
@@ -3906,7 +3917,7 @@ class Sheet:
         normal = views[0][0]._raw
         if normal.font is not None:
             normal = dataclasses.replace(normal, font=dataclasses.replace(normal.font, bold=True))
-        found = [layout.fit_width([(title, normal, None)], drop_down=True)]
+        found = [layout.fit_width([(title, normal, None, False)], drop_down=True)]
         inner = len(table.row_fields) - 1
         for k, line in enumerate(table.row_items):
             if line.type == "grand":
@@ -4049,29 +4060,23 @@ class Sheet:
     def _fit_details(self, width: int, last: int) -> None:
         """Fit a Show Details table's columns as Excel does (capture ``pivot_drill``).
 
-        When a text is wider than its column by itself, or a date with its padding (it would
-        show ``####``),
-        every column is fitted to its header with its filter button and its values (marked
-        best fit); otherwise only a column whose header with its button is wider than it is
-        widened to that (on Windows the bold header's, less a pixel). Excel for Mac leaves a
-        header in the last column out of the first test (case ``h_units_long``).
+        Every column is fitted to its header, bold with its filter button, and to its values
+        (marked best fit) when a header calls for it (xlformat's ``show_details_widths``), when a
+        text among the values is wider than its column by itself, or a date with its padding (it
+        would show ``####``); otherwise only a column whose header needs more is widened to that.
         """
         layout = self._layout()
         views = self.cells(f"A1:{address(last, width)}")
         sheet = self._xlio()
-        mac = self._workbook.platform == "mac"
+        # the sheet's default width (a column past the table's: entering the values may have
+        # widened a date's column already)
+        default = layout.column_points(width + 1)
+        kept = layout.file_width(layout.column_dialog_width(width + 1))
 
-        def points(k: int, c: int, button: bool, bold: bool = False) -> float | None:
-            view = views[k][c - 1]
-            fmt = view._raw
-            if bold and fmt.font is not None:  # the header row as the table style draws it
-                fmt = dataclasses.replace(fmt, font=dataclasses.replace(fmt.font, bold=True))
-            return layout.fit_width(
-                [(_autofit_text(view, self._workbook), fmt, None)], drop_down=button
-            )
+        def points(view: CellView) -> float | None:
+            return layout.fit_width([(_autofit_text(view, self._workbook), view._raw, None, False)])
 
-        def is_date(k: int, c: int) -> bool:
-            view = views[k][c - 1]
+        def is_date(view: CellView) -> bool:
             code = view._raw.number_format or xlformat.builtin_format(
                 view._raw.number_format_id, platform=self._workbook.platform
             )
@@ -4080,55 +4085,34 @@ class Sheet:
         def stored(found: float) -> float:
             return min(layout.file_width_from_points(found), layout.file_width(MAX_WIDTH))
 
-        # the sheet's default width (a column past the table's: entering the values may have
-        # widened a date's column already)
-        default = dict.fromkeys(
-            builtins_range(1, width + 1),
-            layout.file_width(layout.column_dialog_width(width + 1)),
-        )
-
-        def overflows(k: int, c: int) -> bool:
-            """A text wider than its column by itself, a date wider with its padding (####)."""
-            view = views[k][c - 1]
+        def overflows(view: CellView) -> bool:
             if isinstance(view.value, str):
-                own = layout.text_points(view.value, view._raw)
-                return stored(own) > default[c]
-            if k == 0 or not is_date(k, c):
-                return False  # a General number shrinks to its column
-            found = points(k, c, False)
-            return found is not None and stored(found) > default[c]
+                return stored(layout.text_points(view.value, view._raw)) > kept
+            # a General number shrinks to its column
+            found = points(view) if is_date(view) else None
+            return found is not None and stored(found) > kept
 
-        overflow = any(
-            overflows(k, c)
-            for k in builtins_range(len(views))
-            for c in builtins_range(1, width + 1)
-            if not (mac and k == 0 and c == width)
-        )
-        for c in builtins_range(1, width + 1):
-            # the header as the table style draws it, bold (xlformat's item 121); the header
-            # pass measures it in its own font on the Mac (capture pivot_drill), and in bold
-            # less a pixel on Windows (xlformat's item 122)
-            measured = [points(0, c, True, bold=overflow or not mac)]
-            if not overflow and not mac and measured[0] is not None:
-                measured[0] -= layout.device_unit()
-            if overflow:
-                # a General number shows shrunk to the default column, under the floor below
+        headers = [str(view.value or "") for view in views[0]]
+        asked = layout.details_widths(headers, default)
+        fits = asked.fits_table or any(overflows(v) for row in views[1:] for v in row)
+        for c, header in enumerate(headers, start=1):
+            if fits:
+                own = asked.widths[c - 1] if asked.fits_table else layout.header_width(header)
+                measured = [own, default + layout.device_unit()]  # never below (item 121)
+                # a General number shows shrunk to the default column, under that floor
                 measured += [
-                    points(k, c, False)
-                    for k in builtins_range(1, len(views))
-                    if not _plain_number(views[k][c - 1].value) or is_date(k, c)
-                ]
-                # never below the default width and a device unit (xlformat's item 121)
-                measured.append(layout.column_points(width + 1) + layout.device_unit())
+                    points(row[c - 1]) for row in views[1:]
+                    if not _plain_number(row[c - 1].value) or is_date(row[c - 1])
+                ]  # fmt: skip
+            else:
+                measured = [asked.widths[c - 1]]
             sizes = [f for f in measured if f is not None]
             if not sizes:
                 continue
             fitted = stored(max(sizes))
-            if not overflow and fitted <= default[c]:
-                continue
             self._note_widths(c, c, fitted, layout)
             sheet.set_columns(
-                c, c, xlio.edit.ColumnChange(width=fitted, best_fit=overflow, custom_width=True)
+                c, c, xlio.edit.ColumnChange(width=fitted, best_fit=fits, custom_width=True)
             )
 
     def refresh_pivot(self, name: str) -> str:

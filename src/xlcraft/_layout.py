@@ -6,9 +6,10 @@ the fitting come from xlformat, in the workbook's Normal font for the workbook's
 
 from __future__ import annotations
 
+import dataclasses
 import io
 import math
-from collections.abc import Iterable, Mapping
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from decimal import ROUND_FLOOR, ROUND_HALF_UP, Decimal
 
@@ -110,25 +111,6 @@ class _Column:
     hidden: bool
 
 
-# The room Excel leaves on the left of a pivot table's label, by the Normal font, in device units:
-# a label's at the outermost level and the next three, and a subtotal's at the second (its indent).
-# Capture pivot_label_widths; a font not in it takes Calibri 11's, by its size.
-_ROOMS: dict[str, dict[tuple[str, float], tuple[tuple[int, int, int, int], int]]] = {
-    "windows": {
-        ("Calibri", 11): ((13, 26, 39, 52), 10), ("Arial", 10): ((14, 31, 48, 66), 12),
-        ("Calibri", 14): ((18, 36, 54, 72), 12), ("Aptos Narrow", 11): ((13, 26, 39, 52), 10),
-        ("Aptos Narrow", 12): ((13, 26, 39, 52), 9), ("Arial", 12): ((16, 33, 50, 68), 13),
-        ("Times New Roman", 11): ((14, 31, 48, 66), 12), ("Verdana", 10): ((14, 34, 54, 75), 16),
-    },
-    "mac": {
-        ("Calibri", 11): ((12, 22, 33, 43), 7), ("Arial", 10): ((11, 23, 36, 48), 10),
-        ("Calibri", 14): ((14, 28, 43, 57), 9), ("Aptos Narrow", 11): ((12, 22, 33, 43), 7),
-        ("Aptos Narrow", 12): ((12, 22, 33, 43), 7), ("Arial", 12): ((13, 26, 40, 53), 10),
-        ("Times New Roman", 11): ((12, 25, 39, 52), 10), ("Verdana", 10): ((12, 29, 45, 61), 13),
-    },
-}  # fmt: skip
-
-
 class Layout:
     """A sheet's columns, rows, merges and defaults as the edited package holds them."""
 
@@ -209,36 +191,40 @@ class Layout:
         """A device unit in points: a pixel on Windows, a point on the Mac."""
         return 0.75 if _platform_name(self.platform) == "windows" else 1.0
 
-    def label_room(self, level: int, *, subtotal: bool = False) -> float:
-        """The points Excel leaves beside a pivot table's label ``level`` levels down.
+    def label_width(
+        self, text: str, fmt: xlio.CellFormat, level: int, *, subtotal: bool = False
+    ) -> float:
+        """The points Excel fits a column to for a pivot table's label ``level`` levels down.
 
-        With ``subtotal``, beside a subtotal at the bottom of its group: the indent alone.
+        With the room beside it; ``subtotal``: a subtotal's at the bottom of its group.
         """
-        known = _ROOMS[_platform_name(self.platform)]
-        size = float(self.normal.size)
-        found = known.get((self.normal.name, size))
-        scale = 1.0
-        if found is None:
-            found, scale = known["Calibri", 11], size / 11
-        levels, indent = found
-        if subtotal:
-            units = float(indent * level)
-        elif level < len(levels):
-            units = levels[level]
-        else:
-            units = levels[-1] + (levels[-1] - levels[0]) / 3 * (level - 3)
-        return math.floor(units * scale) * self.device_unit()
+        return xlformat.pivot_label_width(
+            text, font_spec(fmt.font), level=level, subtotal=subtotal, normal_font=self.normal,
+            platform=self.platform,
+        )  # fmt: skip
 
-    def general_width(self, characters: int) -> float:
-        """The points Excel widens a column to for a General number ``characters`` long.
+    def details_widths(self, headers: Sequence[str], default: float) -> xlformat.ShowDetailsWidths:
+        """What Show Details makes of its table's columns for their headers, in points."""
+        return xlformat.show_details_widths(
+            headers, self.normal, default_width=default, platform=self.platform
+        )
 
-        Every character counts as a digit of the Normal font, with autofit's padding
-        (``2 * ceil(d / 4) + 3`` device units): captures ``layout_accept`` (Mac: 10 characters
-        11.16 wide, ``1.23457E+11`` 12.16) and ``enter_accept`` (Windows: 12).
+    def header_width(self, header: str) -> float:
+        """The points a table's header is fitted to: bold, with its filter button."""
+        return xlformat.autofit_width(
+            header, dataclasses.replace(self.normal, bold=True), normal_font=self.normal,
+            platform=self.platform, drop_down=True,
+        )  # fmt: skip
+
+    def general_width(self, text: str) -> float:
+        """The points Excel widens a column to for a General number typed, shown as ``text``.
+
+        In the Normal font (captures ``layout_accept``, Mac, and ``enter_accept``, Windows).
         """
-        unit = self.device_unit()
-        digit = round(self._metrics(1).digit_width / unit)
-        return (characters * digit + 2 * math.ceil(digit / 4) + 3) * unit
+        return xlformat.autofit_width(
+            text, self.normal, normal_font=self.normal, platform=self.platform,
+            general_number=True,
+        )  # fmt: skip
 
     def sized_by_hand(self, column: int) -> bool:
         """A width set by hand (``customWidth`` without ``bestFit``), which typing never widens."""
@@ -290,19 +276,20 @@ class Layout:
 
     def fit_width(
         self,
-        cells: Iterable[tuple[str, xlio.CellFormat, float | None]],
+        cells: Iterable[tuple[str, xlio.CellFormat, float | None, bool]],
         *,
         drop_down: bool = False,
     ) -> float | None:
         """The points autofit gives a column holding ``cells``; ``None``: nothing to show.
 
-        Each cell is its text, its format and, for a wrapped cell, the width in dialog units its
-        lines are laid out at (``None`` measures each line of the text whole). A wrapped cell
+        Each cell is its text, its format, for a wrapped cell the width in dialog units its
+        lines are laid out at (``None`` measures each line of the text whole), and whether it is
+        a number under the plain General format, whose point counts as a digit. A wrapped cell
         gives its widest line as xlformat's ``wrap_lines`` lays it out for AutoFit.
         ``drop_down``: the cells draw a drop-down button, which xlformat adds to each line.
         """
         widest: float | None = None
-        for text, fmt, wrap_width in cells:
+        for text, fmt, wrap_width, general in cells:
             if not text:
                 continue
             font = font_spec(fmt.font)
@@ -317,6 +304,7 @@ class Layout:
                         normal_font=self.normal,
                         platform=self.platform,
                         drop_down=drop_down,
+                        general_number=general,
                     )
                     for line in text.split("\n")
                     if line
@@ -496,7 +484,7 @@ class LineSizes:
 
 def picture_box(
     layout: Layout, row: int, column: int, width: int, height: int
-) -> xlio.edit.PictureBox:
+) -> xlio.edit.DrawingBox:
     """Where Excel puts a picture it inserts at a cell, ``width`` by ``height`` EMUs.
 
     A two-cell anchor, ``edit_as="oneCell"``, from the cell's top-left corner (captures
@@ -508,4 +496,4 @@ def picture_box(
     anchor = xlio.Anchor(
         "twoCell", from_=xlio.Marker(*found.from_), to=xlio.Marker(*found.to), edit_as="oneCell"
     )
-    return xlio.edit.PictureBox(anchor, found.left, found.top, found.width, found.height)
+    return xlio.edit.DrawingBox(anchor, found.left, found.top, found.width, found.height)

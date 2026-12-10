@@ -83,6 +83,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   platforms, eight Normal fonts), in a build and a refresh: the room beside labels by their depth,
   bold outer labels, each header's button (twice its room under merged labels), and in outline and
   tabular form only the innermost row field's column and those after it.
+- A column fitted to a long General number counts its decimal point as a digit, as Excel does.
 - Pivot tables in outline form, with outline, tabular and compact fields mixed, with three fields
   on an axis and with fields but no values are refreshed, and outline form is built beside column
   fields (xlio's captures `pivot_outline`, `pivot_header_labels` and `pivot_three_fields`, both
