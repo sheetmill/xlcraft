@@ -4222,6 +4222,39 @@ class Sheet:
         return next(ref for (sheet, table), ref in refs.items()
                     if sheet == self._name and table.casefold() == name.casefold())  # fmt: skip
 
+    def delete_pivot_table(self, name: str) -> None:
+        """Delete a pivot table, as Clear All over its whole range does.
+
+        Route: the whole table selected, its report filters too, then Home > Clear > Clear All
+        (xlio's capture ``pivot_remove``, both platforms). Its cells are emptied, with their
+        formats, merged labels, notes, links, validations and conditional formats, and its cache
+        goes unless another pivot table, a slicer or a timeline reads it. A slicer or
+        timeline connected to it stays on its sheet, connected to the other tables it filters or to
+        none;
+        :meth:`Workbook.delete_slicer` and :meth:`Workbook.delete_timeline` delete them.
+
+        Raises:
+            KeyError: The sheet has no pivot table of that name (case aside).
+            RefusedError: ``protection.sheet``: the sheet is protected.
+            UnsupportedError: ``pivot.chart``: the table has a PivotChart. Nothing is changed.
+        """
+        self._guard("sheet")
+        self._workbook._rebase()
+        found = self._workbook._pivot_state().table(self._name, name)
+        try:
+            self._xlio().remove_pivot_table(found.name)
+        except ValueError as exc:
+            if "PivotChart" not in str(exc):
+                raise
+            raise UnsupportedError(
+                "pivot.chart", f"pivot table {found.name!r} has a PivotChart, which xlcraft does "
+                "not change: nothing was changed", sheet=self._name,
+            ) from exc  # fmt: skip
+        self._workbook._edited()
+        self._workbook._rebase()  # its parts gone, for the next edit to find
+        self._cells = None
+        self._formulas = None
+
     def set_pivot_filters(self, table: str, field: str, filters: Sequence[PivotFilter]) -> str:
         """Replace the label, value and date filters of one of a pivot table's fields.
 

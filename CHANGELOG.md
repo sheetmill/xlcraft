@@ -98,6 +98,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A date filter a file holds on a report filter filters nothing, as in Excel.
 - A pivot table whose source is a table or a defined name is refreshed, from where that is now, and
   `add_pivot_table(source="Sales")` makes one (xlio's capture `pivot_source`, both platforms).
+- `Sheet.delete_pivot_table(name)`, as Clear All over the whole table (xlio's capture `pivot_remove`,
+  both platforms). `pivot.chart` for a table with a PivotChart.
 - A label filter tests the text the pivot table shows, in the field's own number format and by an
   item's new name, with the criterion its column holds; one held as a list of one text matches that
   text whole (xlrecalc's capture `pivot_number_format`, both platforms). It kept the wrong rows on a
