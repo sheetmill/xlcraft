@@ -196,16 +196,9 @@ class Measure:
         normal: xlformat.Font, default: float,
     ) -> xlformat.ShowDetailsWidths:  # fmt: skip
         """What Show Details makes of its table's columns for headers and values, in points."""
-
-        def longest(text: str) -> str:
-            return max(_lines(text), key=lambda line: self.text(line, normal), default="")
-
         return xlformat.show_details_widths(
-            [longest(header) for header in headers], normal, default_points=default,
-            values=[[(longest(v) if isinstance(v, str) else v, code) for v, code in column]
-                    for column in values],
-            platform=self.platform,
-        )  # fmt: skip
+            headers, normal, default_points=default, values=values, platform=self.platform
+        )
 
     def row(
         self, normal: xlformat.Font, cell_fonts: Iterable[xlformat.Font] = (), **marks: Any

@@ -598,7 +598,7 @@ def _subtotals(given: bool | str | Sequence[str]) -> Any:
 
 
 def field_spec(
-    f: PivotField, form: str, subtotals_at: str, wanted: Sequence[PivotValue]
+    f: PivotField, form: str, subtotals_at: str, wanted: Sequence[PivotValue], platform: object
 ) -> pivot.Field:
     """A placed field's settings as ``compute`` takes them."""
     sort: Any = "manual"
@@ -614,6 +614,7 @@ def field_spec(
         subtotals=_subtotals(f.subtotals), subtotal_top=(f.subtotals_at or subtotals_at) == "top",
         form=f.form or form, sort=sort, sort_by=sort_by,  # type: ignore[arg-type]
         show_items_with_no_data=f.show_items_with_no_data,
+        number_format=_code(f.number_format, {}, platform),
     )  # fmt: skip
 
 
@@ -759,11 +760,27 @@ def plan(
             place = {"values_axis": on, "values_position": None if at == len(along) - 1 else at}
     try:
         result = _compute(
-            table, source, names, items, axis, bases, sorts, place, date1904, platform, filters, now
+            table,
+            source,
+            names,
+            items,
+            axis,
+            bases,
+            sorts,
+            place,
+            date1904,
+            platform,
+            filters,
+            now,
+            custom_formats or {},
         )
     except xlrecalc.UnsupportedError as exc:  # a value xlrecalc does not compute (pivot_options)
         code = calculated or ("pivot.filter" if filters else "pivot.function")
         raise _refuse(code, sheet, table.name, str(exc)) from exc
+    if result.ungrouped:  # Excel takes the grouping away (xlrecalc's capture pivot_group_breaks)
+        fields = ", ".join(map(repr, result.ungrouped))
+        raise _refuse("pivot.grouped", sheet, table.name, "a value its grouping does not take in "
+                      f"{fields}, whose groups Excel removes")  # fmt: skip
     if -2 in table.row_fields and any(line.function for line in result.row_lines):
         # subtotal lines by function beside the values on the rows: not laid out by xlio yet
         raise _refuse("pivot.shape", sheet, table.name, "its values on the rows beside subtotals "
@@ -922,6 +939,7 @@ def _applied(
 def kept_records(
     table: xlio.PivotTable, source: Mapping[str, Sequence[Any]], named: Collection[str], *,
     timelines: Sequence[xlio.TimelineCache], date1904: bool, platform: object,
+    custom: Mapping[int, str],
 ) -> list[bool]:  # fmt: skip
     """Whether the filters Show Details applies keep each of the table's cache's records.
 
@@ -964,7 +982,7 @@ def kept_records(
     bases = _bases(table, axis, {*hidden, *(t.source_name for t in timelines)})
     result = _compute(
         table, source, names, _items(table, names, (*axis, *bases), {}), axis, bases,
-        _sorts(table, names), {}, date1904, platform, filters, now,
+        _sorts(table, names), {}, date1904, platform, filters, now, custom,
     )  # fmt: skip
     flags = [own for n, own in result.kept_records.items() if n not in named]
     return [all(own) for own in zip(*flags, strict=True)] or every
@@ -1043,11 +1061,18 @@ def _compute(
     items: Mapping[str, Sequence[pivot.Item]], axis: Sequence[int], bases: Sequence[int],
     sorts: Mapping[str, tuple[int, dict[str, int]]], place: Mapping[str, Any], date1904: bool,
     platform: object, filters: Mapping[str, list[pivot.Filter]], now: dt.datetime | None,
+    custom: Mapping[int, str],
 ) -> pivot.PivotResult:  # fmt: skip
     """``compute`` over the source, the table's settings mapped by xlrecalc's ``FILE_*``."""
     cache = table.cache
     fields = {
-        names[i]: _field(table.fields[i], sorts.get(names[i]), _grouping(cache, i)) for i in axis
+        names[i]: _field(
+            table.fields[i],
+            sorts.get(names[i]),
+            _grouping(cache, i),
+            _code(table.fields[i].number_format, custom, platform),
+        )
+        for i in axis
     }
     for name, given in filters.items():
         fields[name] = dataclasses.replace(fields.get(name, pivot.Field()), filters=tuple(given))
@@ -1167,9 +1192,21 @@ def _groups(
     return out
 
 
+def _code(
+    number_format: int | str | None, custom: Mapping[int, str], platform: object
+) -> str | None:
+    """A field's number format code, by its id; ``None``: it has none."""
+    if number_format is None or isinstance(number_format, str):
+        return number_format
+    return custom.get(number_format) or xlformat.builtin_format(
+        number_format, platform=platform  # type: ignore[arg-type]
+    )  # fmt: skip
+
+
 def _field(
-    pf: xlio.PivotField, sort: tuple[int, dict[str, int]] | None, grouping: Any = None
-) -> pivot.Field:
+    pf: xlio.PivotField, sort: tuple[int, dict[str, int]] | None, grouping: Any = None,
+    number_format: str | None = None,
+) -> pivot.Field:  # fmt: skip
     """An axis field's layout, subtotals and order as ``compute`` takes them."""
     form: Any = "tabular" if not pf.outline else "compact" if pf.compact else "outline"
     functions = [f for f in pf.subtotals if f != "default"]
@@ -1179,7 +1216,7 @@ def _field(
     return pivot.Field(
         subtotals=subtotals, subtotal_top=pf.subtotal_top, form=form, sort=pf.sort_type,
         sort_by=sort[0] if sort else None, sort_at=(sort[1] or None) if sort else None,
-        grouping=grouping, show_items_with_no_data=bool(pf.show_all),
+        grouping=grouping, show_items_with_no_data=bool(pf.show_all), number_format=number_format,
     )  # fmt: skip
 
 
@@ -1231,6 +1268,9 @@ def _filters(
         name = names[f.field]
         if kind == "date_between" and (name in timed or (name not in axes and name not in bases)):
             continue
+        if kind.startswith("label_"):
+            out.setdefault(name, []).append(_label_filter(f, kind))
+            continue
         columns = f.auto_filter.columns if f.auto_filter is not None else ()
         given: list[Any] = [v for v in (f.value1, f.value2) if v is not None]
         # the comparison decides; one not written yet (xlio_filter) has its values alone
@@ -1251,8 +1291,6 @@ def _filters(
                 given = [epoch + dt.timedelta(milliseconds=round(v * 86_400_000)) for v in serials]
             except OverflowError as exc:
                 raise ValueError("a date filter outside the calendar") from exc
-        elif not given:
-            raise ValueError("a label filter without its text")
         out.setdefault(name, []).append(pivot.Filter(
             kind, given[0] if given else None,
             given[1] if len(given) > 1 and "between" in kind else None, f.data_field,
@@ -1268,9 +1306,49 @@ _FILTER_FILE: dict[str, str] = {
 }
 
 
+_WILD = re.compile(r"(?<!~)(?:~~)*[*?]")
+
+
+def _literal(text: str) -> str | None:
+    """``text`` without its escapes, ``None`` where it has wildcards."""
+    return None if _WILD.search(text) else re.sub(r"~([*?~])", r"\1", text)
+
+
+def _label_filter(f: xlio.PivotFilter, kind: Any) -> pivot.Filter:
+    """A label filter as ``compute`` takes it (xlrecalc's capture ``pivot_number_format``).
+
+    Excel applies the criterion of the filter's column, not ``stringValue1``: a list of one text
+    matches the text shown whole, a comparison by value, the pattern's own ``*`` apart. One not
+    written yet is written as Excel's object model writes it (capture ``pivot_set_filters``): an
+    equals without wildcards as such a list.
+    """
+    columns = f.auto_filter.columns if f.auto_filter is not None else ()
+    listed = [v for c in columns for v in c.values]
+    if listed:
+        if len(listed) > 1 or kind != "label_equals":
+            raise ValueError("a label filter by a list of texts")
+        return pivot.Filter(kind, listed[0], match_shown_text=True)
+    given: list[Any] = [c.value or "" for column in columns for c in column.custom]
+    if given:
+        if "end" in kind or "contain" in kind:
+            given[0] = given[0].removeprefix("*")
+        if "begin" in kind or "contain" in kind:
+            given[0] = given[0].removesuffix("*")
+    else:
+        given = [v for v in (f.value1, f.value2) if v is not None]
+        if not given:
+            raise ValueError("a label filter without its text")
+        text = given[0] if isinstance(given[0], str) else f"{float(given[0]):.15g}"
+        if kind == "label_equals" and (literal := _literal(text)) is not None:
+            return pivot.Filter(kind, literal, match_shown_text=True)
+    return pivot.Filter(kind, given[0], given[1] if len(given) > 1 else None)
+
+
 def _rule(f: PivotFilter, field: int, value_names: Sequence[str]) -> pivot.Filter:
     """A filter of a build as ``compute`` takes it."""
     made = xlio_filter(f, field, value_names)
+    if f.kind.startswith("label_"):
+        return _label_filter(made, f.kind)
     given: list[Any] = [f.value1, f.value2]
     if f.kind in _DATED:
         given = [made.value1, made.value2]
@@ -1457,7 +1535,16 @@ def source_box(table: xlio.PivotTable, book: xlio.Workbook) -> tuple[str, str] |
             return None
         r1, c1, r2, c2 = area(src.ref)
         return src.sheet, f"{address(r1, c1)}:{address(r2, c2)}"
-    name = (src.name or "").casefold()
+    return named_source(src.name or "", book)
+
+
+def named_source(wanted: str, book: xlio.Workbook) -> tuple[str, str] | None:
+    """The sheet and range of a table (its totals row left out) or a workbook's defined name.
+
+    ``None``: the workbook has none of that name with a header row and one range.
+    """
+    sheets = {s.name for s in book}
+    name = wanted.casefold()
     for sheet in book:
         for t in sheet.tables:
             if t.display_name.casefold() == name and t.header_row_count > 0:

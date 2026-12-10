@@ -433,3 +433,23 @@ def test_a_build_filters_a_grouped_field_as_set_after(name, rule):
             shown.append(sheet.values("A3:B30"))
     assert shown[0] == shown[1]
     assert sum(row[0] is not None for row in shown[0]) > 2
+
+
+def test_a_label_filter_tests_the_text_a_formatted_field_shows():
+    """Built and refreshed alike: ``50%`` is what the table shows of 0.5 (xlrecalc's capture
+    ``pivot_number_format``); an equals is written as Excel's object model writes it."""
+    with xlcraft.new(platform="windows", on_notice="ignore") as book:
+        data = book.sheets[0]
+        data.set_values("A1", [["Rate", "Amount"], [0.5, 1], [0.25, 2], [0.1234, 4], [0.5, 8]])
+        source = f"'{data.name}'!A1:B5"
+        for kind, text, total in (
+            ("label_equals", "50%", 9), ("label_ends_with", "5%", 2), ("label_equals", "0.5", None),
+            ("label_does_not_contain", "0%", 6),
+        ):  # fmt: skip
+            sheet = book.create_sheet(f"{kind} {text}".replace("label_", ""))
+            rate = xlcraft.PivotField("Rate", number_format="0%", filters=[_F(kind, text)])
+            made = sheet.add_pivot_table(source, "A3", rows=[rate], values=[("Amount", "sum")])
+            for _ in range(2):
+                shown = [v for (v,) in sheet.values("B4:B9") if v is not None]
+                assert (shown[-1] if shown else None) == total, (kind, text)
+                sheet.refresh_pivot(made)

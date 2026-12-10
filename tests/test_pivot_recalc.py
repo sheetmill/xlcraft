@@ -1,7 +1,8 @@
 """Pivot tables with calculated fields, items grouped by hand, items with no data shown and field
 filters, refreshed through xlcraft against Excel's refreshes (xlrecalc's captures ``pivot_calc``,
 ``pivot_discrete``, ``pivot_show_all``, ``pivot_filter``, ``pivot_whole_day``,
-``pivot_filter_axes``, ``pivot_citem_dates`` and ``pivot_group_filters``, both platforms).
+``pivot_filter_axes``, ``pivot_citem_dates``, ``pivot_group_filters``, ``pivot_number_format``,
+``pivot_rest`` and ``pivot_group_breaks``, both platforms).
 
 Each case's workbook (``tests/captures/xlrecalc/files/<suite>/``: a table Excel built with
 calculated fields written into it, or a copy Excel grouped by hand, changed in file form with the
@@ -40,15 +41,23 @@ REFUSED = {
     **dict.fromkeys(("c_values_first", "c_values_first_qty"), "pivot.filter"),
     # filters on a report filter: Excel makes none, and those a file holds filter nothing
     **dict.fromkeys(("p_label", "p_top", "p_gt", "p_date", "p_today"), "pivot.filter"),
+    "dde_mai": "pivot.filter",  # a month named in German, which xlrecalc does not read
     "w_num_label": "pivot.filter",  # a label filter on ranges, of which Excel makes none
-    # a label filter on dates, of which Excel makes none, beside calculated items
-    **dict.fromkeys(
-        (f"d_label{x}" for x in ("", "_12", "_2026", "_colon", "_not", "_slash")),
-        "pivot.calculated",
-    ),
 }
 # the Mac's order of symbols in a label comparison is not known
-MAC_REFUSED = {"sym_gt_hash", "sym_lt_under", "sym_gt_plus", "sym_lt_dash"}
+MAC_REFUSED = {
+    "t_lt_paren",
+    "t_gt_paren",
+    "t_gt_op",
+    "sym_gt_hash",
+    "sym_lt_under",
+    "sym_gt_plus",
+    "sym_lt_dash",
+}
+# a value its grouping does not take: Excel removes the field's groups (not written yet)
+UNGROUPED = {
+    p.stem for p in (CAPTURES / "files" / "pivot_group_breaks").glob("*.xlsx")
+} - {"g_my_range_number"}  # fmt: skip
 # Excel opens none of these: a Top 10 sum below 0
 UNOPENED = {"neg_botsum_m30", "neg_botsum_m100", "neg_topsum_m10"}
 # the day the recordings' relative dates count from
@@ -79,6 +88,11 @@ def test_calculated_fields_and_groups_by_hand_refresh_as_excel_s(tmp_path, suite
         if copied:  # a grouped copy: the changed records copied over Data
             assert recorded in GROUPED
             book["Next"].copy_range("A1:D13", "Data!A1")
+        if case in UNGROUPED:
+            with pytest.raises(xlcraft.UnsupportedError, match="whose groups Excel removes") as why:
+                book["Pivot"].refresh_pivot("PT")
+            assert why.value.code == "pivot.grouped"
+            return
         if case in REFUSED or (case in MAC_REFUSED and platform == "mac"):
             with pytest.raises(xlcraft.UnsupportedError) as caught:
                 book["Pivot"].refresh_pivot("PT")

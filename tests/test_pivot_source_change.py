@@ -13,9 +13,11 @@ compared with Excel's recordings, read as ``test_pivot_options`` reads them.
 from __future__ import annotations
 
 import shutil
+from pathlib import Path
 from typing import Any
 
 import pytest
+import xlio
 from capture.pivot_import import format_records, records
 
 import xlcraft
@@ -64,3 +66,34 @@ def test_a_source_changed_refreshes_as_excel_s(tmp_path, case, platform):
         book.save(tmp_path / "out.xlsx")
     data = (tmp_path / "out.xlsx").read_bytes()
     assert _plain(records(data) + format_records(data)) == _plain(_rows(platform, SUITE, case))
+
+
+def _source(book: xlcraft.Workbook, path: Path) -> str | None:
+    book.save(path, recalculate="off")
+    with xlio.open(path) as read:
+        source = read["Pivot"].pivot_tables[0].cache.source
+        assert source is not None
+        return source.ref
+
+
+def test_a_line_inserted_in_the_source_grows_it_at_once(tmp_path):
+    """At the insert, not at the refresh, which then reads the new column and row."""
+    path = CAPTURES / "files" / SUITE / "ins_mid.xlsx"
+    out = tmp_path / "out.xlsx"
+    with xlcraft.open(path, platform="windows", on_notice="ignore") as book:
+        data, pivot = book["Data"], book["Pivot"]
+        assert _source(book, out) == "A1:D9"
+        data.insert_columns("C")
+        assert _source(book, out) == "A1:E9"
+        data.insert_rows(5)
+        assert _source(book, out) == "A1:E10"
+        data.set_values("C1", [["Color"], *[["Red"]] * 9])
+        data.set_values("A5", [["East", "Apples", "Red", 1000, 1]])
+        before = max(v for row in pivot.values("A1:H20") for v in row if isinstance(v, float))
+        pivot.refresh_pivot("PT")
+        after = max(v for row in pivot.values("A1:H20") for v in row if isinstance(v, float))
+        assert after == before + 1000
+        book.save(out)
+    with xlio.open(out) as read:
+        fields = read["Pivot"].pivot_tables[0].cache.fields
+        assert "Color" in [f.name for f in fields]

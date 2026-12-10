@@ -3646,8 +3646,10 @@ class Sheet:
         ========================  =========================  ============================
 
         Args:
-            source: The range with its header row, sheet-qualified (``"Data!A1:D9"``); the
-                header texts are the fields' names.
+            source: The range with its header row, sheet-qualified (``"Data!A1:D9"``), or the name
+                of a table or of a defined name of one range (``"Sales"``), which the pivot table
+                then follows as it grows (xlio's capture ``pivot_source``, both platforms; a
+                table's totals row is left out). The header texts are the fields' names.
             cell: The table's top-left cell on this sheet (``"A3"``), below its report filters.
             rows: The row fields, outermost first: a name, or a :class:`PivotField` with its
                 settings.
@@ -3689,7 +3691,8 @@ class Sheet:
 
         Raises:
             KeyError: No sheet of the source's name.
-            ValueError: A source not sheet-qualified or without records, a field its header
+            ValueError: A source that is neither a range with its sheet nor such a name, or is
+                without records, a field its header
                 lacks, a function or a form xlrecalc does not name, a report filter's items on
                 another field, or a name this sheet's pivot tables hold.
             RefusedError: ``pivot.destination``: the table would cover a value, a table,
@@ -3727,11 +3730,21 @@ class Sheet:
                 "nothing was changed", sheet=self._name,
             )  # fmt: skip
         source_sheet, ref = split_sheet(source)
-        if source_sheet is None:
-            raise ValueError(f"the source names its sheet: {source!r}")
-        held = self._workbook[source_sheet]
-        self._workbook._rebase()  # pending cells and merges in, where xlio looks for them
+        self._workbook._rebase()  # pending cells, names and merges in, where xlio looks for them
         engine, data = self._workbook._engine_snapshot()
+        if source_sheet is None:
+            with xlio.open(io.BytesIO(data)) as book:
+                found = _pivots.named_source(source, book)
+            if found is None:
+                raise ValueError(
+                    f"the source {source!r} is no range with its sheet, nor a table with headers "
+                    "or a defined name of one range"
+                )
+            source_sheet, ref = found
+            qualified = source
+        else:
+            qualified = f"'{source_sheet.replace(chr(39), chr(39) * 2)}'!{ref}"
+        held = self._workbook[source_sheet]
         table, codes = held._pivot_source(ref, engine, data)
         if len(table) < 2:
             raise ValueError(f"the source has no records under its header: {source!r}")
@@ -3777,7 +3790,12 @@ class Sheet:
             rows=[f.name for f in specs["rows"]], columns=[f.name for f in specs["columns"]],
             pages=[f.name for f in specs["pages"]],
             values=[_pivots.value_spec(v) for v in wanted],
-            fields={f.name: _pivots.field_spec(f, form, subtotals_at, wanted) for f in placed},
+            fields={
+                f.name: _pivots.field_spec(
+                    f, form, subtotals_at, wanted, self._workbook.platform
+                )
+                for f in placed
+            },
             hidden={f.name: several(f.hidden_items) for f in placed if several(f.hidden_items)},
             chosen={f.name: several(f.page_items) for f in specs["pages"]
                     if f.page_items is not None},
@@ -3792,7 +3810,6 @@ class Sheet:
         styles = self._workbook._pkg.styles
         names = [*header, *added, *(calculated_fields or {})]
         row, column = cell_position(cell)
-        qualified = f"'{held.name.replace(chr(39), chr(39) * 2)}'!{ref}"
         if style is None:
             with xlio.open(io.BytesIO(data)) as book:
                 style = book.styles.table_styles.default_pivot_style or "PivotStyleLight16"
@@ -4035,7 +4052,10 @@ class Sheet:
         _, data = self._workbook._engine_snapshot()
         with xlio.open(io.BytesIO(data)) as book:
             tables = list(book.sheet(self._name).pivot_tables)
-            found = self._details(data, tables, list(book.timeline_caches), cell, row, column)
+            custom = dict(book.styles.number_formats)
+            found = self._details(
+                data, tables, list(book.timeline_caches), custom, cell, row, column
+            )
         sheet = self._workbook.create_sheet(before=self._name)
         width = len(found.names)
         sheet.set_values("A1", [found.names, *found.rows] if found.rows else [found.names])
@@ -4078,7 +4098,7 @@ class Sheet:
 
     def _details(
         self, data: bytes, tables: list[xlio.PivotTable], timelines: list[xlio.TimelineCache],
-        cell: str, row: int, column: int,
+        custom: Mapping[int, str], cell: str, row: int, column: int,
     ) -> Any:  # fmt: skip
         """The records behind ``cell`` (``_drill.details``), its table found and checked."""
         from xlcraft import _drill
@@ -4105,6 +4125,7 @@ class Sheet:
                 return _pivots.kept_records(
                     table, source, named, timelines=mine,
                     date1904=self._workbook.date1904, platform=self._workbook.platform,
+                    custom=custom,
                 )  # fmt: skip
             except (ValueError, xlrecalc.UnsupportedError) as exc:
                 raise UnsupportedError(

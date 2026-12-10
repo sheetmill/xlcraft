@@ -55,3 +55,56 @@ def test_a_name_gone_is_refused():
         with pytest.raises(xlcraft.UnsupportedError) as caught:
             book["Pivot"].refresh_pivot("PT")
     assert caught.value.code == "pivot.source"
+
+
+# Built on a table or a name ----------------------------------------------------------------------
+
+_OPTIONS = {"rows": ["Region"], "columns": ["Product"], "values": [("Amount", "sum")]}
+
+
+def _built(tmp_path: Path, case: str, source: str) -> xlio.PivotTable:
+    with xlcraft.open(FILES / f"{case}.xlsx", on_notice="ignore") as book:
+        made = book.create_sheet("New").add_pivot_table(source, "A3", **_OPTIONS)
+        book["New"].refresh_pivot(made)
+        book.save(tmp_path / f"{case}.xlsx")
+    with xlio.open(tmp_path / f"{case}.xlsx") as read:
+        (table,) = read["New"].pivot_tables
+        list(read["New"].cells())
+        return table
+
+
+@pytest.mark.parametrize(
+    ("case", "given", "written"),
+    [("table", "sales", "Sales"), ("name", "Src", "Src")],
+)
+def test_built_on_a_table_or_a_name(tmp_path, case, given, written):
+    """The table built on its range, but for the source, which is the name."""
+    named = _built(tmp_path, case, given)
+    ranged = _built(tmp_path, case, "Data!A1:D9")
+    assert named.cache.source is not None
+    assert (named.cache.source.name, named.cache.source.ref) == (written, None)
+    assert named.row_items == ranged.row_items
+    assert named.column_items == ranged.column_items
+    assert named.fields == ranged.fields
+    assert named.cache.fields == ranged.cache.fields
+    assert named.location == ranged.location
+
+
+def test_built_on_a_name_made_just_before():
+    with xlcraft.open(FILES / "table.xlsx", on_notice="ignore") as book:
+        book.define_name("Some", "=Data!$A$1:$D$5")
+        sheet = book.create_sheet("New")
+        sheet.add_pivot_table("Some", "A3", rows=["Region"], values=[("Amount", "count")])
+        assert sheet.value("B3") == "Count of Amount"
+        ref = sheet.refresh_pivot("PivotTable1")
+        assert sheet.values(ref)[-1][-1] == 4
+
+
+@pytest.mark.parametrize("source", ["Nothing", "A1:D9", "Formula"])
+def test_a_source_that_is_no_range(source):
+    with xlcraft.open(FILES / "name.xlsx", on_notice="ignore") as book:
+        book.define_name("Formula", "=SUM(Data!$A$1:$D$9)")
+        sheet = book.create_sheet("New")
+        with pytest.raises(ValueError, match="is no range with its sheet"):
+            sheet.add_pivot_table(source, "A3", **_OPTIONS)
+        assert sheet.value("A3") is None
