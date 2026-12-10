@@ -448,3 +448,48 @@ def test_a_label_filter_tests_the_text_a_formatted_field_shows():
                 shown = [v for (v,) in sheet.values("B4:B9") if v is not None]
                 assert (shown[-1] if shown else None) == total, (kind, text)
                 sheet.refresh_pivot(made)
+
+
+def _labels(rule: xlcraft.PivotFilter, number_format: str | None, values: list[object]) -> list:
+    """The rows a label filter leaves, as it is built, refreshed twice, and set on a plain table."""
+    found = []
+    for built in (True, False):
+        with xlcraft.new(platform="windows", on_notice="ignore") as book:
+            data = book.sheets[0]
+            data.set_values("A1", [["Key", "Amount"], *[[v, 1] for v in values]])
+            sheet = book.create_sheet("New")
+            key = xlcraft.PivotField(
+                "Key", number_format=number_format, filters=[rule] if built else ()
+            )
+            made = sheet.add_pivot_table(
+                f"'{data.name}'!A1:B{len(values) + 1}", "A3", rows=[key],
+                values=[("Amount", "sum")],
+            )  # fmt: skip
+            if not built:
+                sheet.set_pivot_filters(made, "Key", [rule])
+            for _ in range(3):
+                shown = [v for (v,) in sheet.values("A4:A12") if v not in (None, "Grand Total")]
+                found.append(shown)
+                sheet.refresh_pivot(made)
+    assert all(f == found[0] for f in found)
+    return found[0]
+
+
+def test_the_type_decides_what_a_label_filter_compares():
+    """A text the text shown, a number the value (xlrecalc's capture ``pivot_number_format``,
+    ``model_pct_eq`` and ``menu_pct_eq``)."""
+    rates = [0.5, 0.501, 0.25]
+    assert _labels(_F("label_equals", "50%"), "0%", rates) == [0.5, 0.501]
+    assert _labels(_F("label_equals", 0.5), "0%", rates) == [0.5]
+    assert _labels(_F("label_equals", "0.5"), "0%", rates) == []
+    assert _labels(_F("label_does_not_equal", 0.5), "0%", rates) == [0.25, 0.501]
+    # no form of the file compares a does not equal with the text shown
+    assert _labels(_F("label_does_not_equal", "50%"), "0%", rates) == [0.25, 0.501]
+
+
+def test_a_label_filter_by_a_date_compares_the_day():
+    day = dt.datetime(2024, 5, 1)
+    values = [day, dt.datetime(2024, 11, 20), "pear"]
+    serial = (day - dt.datetime(1899, 12, 30)).days
+    assert _labels(_F("label_equals", dt.date(2024, 5, 1)), None, values) == [serial]
+    assert len(_labels(_F("label_does_not_equal", dt.date(2024, 5, 1)), None, values)) == 2

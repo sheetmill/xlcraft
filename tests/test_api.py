@@ -10,7 +10,7 @@ def test_public_names():
         [
             "Alignment", "Border", "BuiltinFormat", "CalculatedItem", "CellView", "EditError",
             "EditNoticeWarning", "Fill", "Font", "HeaderFooter", "IndexedColor", "Margins",
-            "Notice", "ResolvedAlignment", "ResolvedBorder",
+            "Notice", "Quirks", "ResolvedAlignment", "ResolvedBorder",
             "ResolvedFill", "ResolvedFont", "ResolvedFormat", "ResolvedProtection", "ResolvedSide",
             "PivotField", "PivotFilter", "PivotGroup", "PivotSort", "PivotValue", "Protection",
             "RefusedError",

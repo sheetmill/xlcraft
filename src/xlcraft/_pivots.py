@@ -420,6 +420,7 @@ def build(
     author: str,
     now: dt.datetime | None,
     platform: object,
+    quirks: xlrecalc.Quirks | None = None,
 ) -> xlio.edit.PivotRefresh:
     """A new table's computation over its source's values (header row first), as Excel builds it.
 
@@ -446,7 +447,7 @@ def build(
             settings[n] = dataclasses.replace(settings[n], grouping=_range_grouping(g))
     given: dict[str, Any] = {
         "rows": list(rows), "columns": list(columns), "values": list(values),
-        "date1904": date1904, "platform": platform, "fields": settings,
+        "date1904": date1904, "platform": platform, "fields": settings, "quirks": quirks,
         "grand_totals_for_rows": grand_totals_for_rows,
         "grand_totals_for_columns": grand_totals_for_columns, **(place or {}),
     }  # fmt: skip
@@ -683,6 +684,7 @@ def plan(
     slicers: Sequence[xlio.SlicerCache] = (),
     timelines: Sequence[xlio.TimelineCache] = (),
     records: Sequence[tuple[Any, ...]] | None = None,
+    quirks: xlrecalc.Quirks | None = None,
 ) -> Refresh:
     """The refresh of ``table`` over its source's values now (header row first).
 
@@ -770,6 +772,7 @@ def plan(
             filters,
             now,
             custom_formats or {},
+            quirks,
         )
     except xlrecalc.UnsupportedError as exc:  # a value xlrecalc does not compute (pivot_options)
         code = calculated or ("pivot.filter" if filters else "pivot.function")
@@ -942,7 +945,7 @@ def _applied(
 def kept_records(
     table: xlio.PivotTable, source: Mapping[str, Sequence[Any]], named: Collection[str], *,
     timelines: Sequence[xlio.TimelineCache], date1904: bool, platform: object,
-    custom: Mapping[int, str],
+    custom: Mapping[int, str], quirks: xlrecalc.Quirks | None = None,
 ) -> list[bool]:  # fmt: skip
     """Whether the filters Show Details applies keep each of the table's cache's records.
 
@@ -985,7 +988,7 @@ def kept_records(
     bases = _bases(table, axis, {*hidden, *(t.source_name for t in timelines)})
     result = _compute(
         table, source, names, _items(table, names, (*axis, *bases), {}), axis, bases,
-        _sorts(table, names), {}, date1904, platform, filters, now, custom,
+        _sorts(table, names), {}, date1904, platform, filters, now, custom, quirks,
     )  # fmt: skip
     flags = [own for n, own in result.kept_records.items() if n not in named]
     return [all(own) for own in zip(*flags, strict=True)] or every
@@ -1064,7 +1067,7 @@ def _compute(
     items: Mapping[str, Sequence[pivot.Item]], axis: Sequence[int], bases: Sequence[int],
     sorts: Mapping[str, tuple[int, dict[str, int]]], place: Mapping[str, Any], date1904: bool,
     platform: object, filters: Mapping[str, list[pivot.Filter]], now: dt.datetime | None,
-    custom: Mapping[int, str],
+    custom: Mapping[int, str], quirks: xlrecalc.Quirks | None,
 ) -> pivot.PivotResult:  # fmt: skip
     """``compute`` over the source, the table's settings mapped by xlrecalc's ``FILE_*``."""
     cache = table.cache
@@ -1103,6 +1106,7 @@ def _compute(
         grand_totals_for_rows=table.column_grand_totals,
         grand_totals_for_columns=table.row_grand_totals,
         sort_using_custom_lists=table.custom_list_sort,
+        quirks=quirks,
         **place,
     )
 
@@ -1342,6 +1346,35 @@ def _is_number(value: object) -> bool:
     return isinstance(value, int | float) and not isinstance(value, bool)
 
 
+def _criterion(value: Any) -> str:
+    """A number or a date as a comparison's text holds it, which reads as that value."""
+    if not isinstance(value, dt.date):
+        return f"{float(value):.15g}"
+    day = f"{value.month}/{value.day}/{value.year}"
+    if not isinstance(value, dt.datetime) or value.time() == dt.time():
+        return day
+    return f"{day} {value.hour}:{value.minute:02d}:{value.second:02d}"
+
+
+def _label(f: PivotFilter, field: int) -> xlio.PivotFilter:
+    """A label filter as xlio writes it.
+
+    An equals by a text as Excel's object model writes one, a list of one text, which matches the
+    text shown; by a number or a date as Excel's dialog writes a number typed, a comparison by value
+    (xlrecalc's capture ``pivot_number_format``, ``menu_*`` and ``model_*``).
+    """
+    first, second = (
+        v if v is None or isinstance(v, str) else _criterion(v) for v in (f.value1, f.value2)
+    )
+    auto = None
+    if f.kind == "label_equals" and first is not None and not isinstance(f.value1, str):
+        rule = xlio.CustomFilter("equal", first)
+        auto = xlio.AutoFilter("A1", (xlio.FilterColumn(0, custom=(rule,)),))
+    return xlio.PivotFilter(
+        field, _FILTER_FILE[f.kind], value1=first, value2=second, auto_filter=auto
+    )
+
+
 def xlio_filter(f: PivotFilter, field: int, names: Sequence[str]) -> xlio.PivotFilter:
     """A filter of field ``field`` as xlio writes it; ``names``: the value fields' names.
 
@@ -1363,7 +1396,8 @@ def xlio_filter(f: PivotFilter, field: int, names: Sequence[str]) -> xlio.PivotF
     if len(values) != wanted or (f.value1 is None and f.value2 is not None):
         raise ValueError(f"a {f.kind} filter takes {('no value', 'value1', 'two values')[wanted]}")
     takes: Any = {
-        "label": lambda v: (isinstance(v, str) and v != "") or _is_number(v),
+        "label": lambda v: (isinstance(v, str) and v != "") or _is_number(v)
+        or isinstance(v, dt.date),
         "value": _is_number, "date": lambda v: isinstance(v, dt.date),
     }[family]  # fmt: skip
     if bad := [v for v in values if not takes(v)]:
@@ -1381,6 +1415,8 @@ def xlio_filter(f: PivotFilter, field: int, names: Sequence[str]) -> xlio.PivotF
         raise ValueError(f"a {f.kind} filter takes no whole_day: it is for given dates")
     if f.whole_day and any(isinstance(v, dt.datetime) and v.time() != dt.time() for v in values):
         raise ValueError(f"a {f.kind} filter of whole days by a date with a time")
+    if family == "label":
+        return _label(f, field)
     if top is None:
         first, second = (
             dt.datetime(v.year, v.month, v.day)

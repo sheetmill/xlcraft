@@ -157,6 +157,9 @@ re-exported: `sheet.format("A1", number_format=xlcraft.BuiltinFormat.DECIMAL_2)`
 
 .. autoexception:: xlcraft.UnsupportedError
 
+.. autoclass:: xlcraft.Quirks
+   :members:
+
 .. autoclass:: xlcraft.Notice
    :members:
 

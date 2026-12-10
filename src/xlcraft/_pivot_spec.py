@@ -56,10 +56,17 @@ class PivotFilter:
             ``"date_between"``, ..., or relative to the day it is applied, ``"date_today"``,
             ``"date_this_week"``, ``"date_last_month"``, ``"date_year_to_date"``, ..., or in any
             year ``"date_quarter_1"``, ``"date_january"``, ...
-        value1: What it compares with: a text (``*``, ``?`` and ``~`` as wildcards) or a number
-            for labels, a number for values (a Top 10's count, percentage or sum), a date for
+        value1: What it compares with: a text (``*``, ``?`` and ``~`` as wildcards), a number or a
+            date for labels, a number for values (a Top 10's count, percentage or sum), a date for
             dates; none for the relative ones.
         value2: The second, for the ``between`` kinds.
+
+            For ``"label_equals"`` the type decides what is compared, a choice Excel's menu guesses
+            from what is typed: a text matches the text the table shows (``"50%"`` every item shown
+            so), a number or a date the item's value, however it is shown (``0.5``). A
+            ``"label_does_not_equal"`` by a number or a date compares values too; by a text, Excel's
+            files hold one form alone, which compares by value a text that reads as one (``"50%"``
+            as 0.5) and by the text shown any other.
         by: For a value or Top 10 filter, the value field whose totals it compares, by the name
             the table shows (``"Sum of Amount"``).
         whole_day: The dialog's "Whole Days": a record's time of day ignored. Off, as the dialog

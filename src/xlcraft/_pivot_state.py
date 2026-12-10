@@ -149,7 +149,7 @@ class PivotState:
                 platform=workbook.platform,
                 slicers=[c for c in slicers if connects(c, name, table)],
                 timelines=[c for c in timelines if connects(c, name, table)],
-                records=records,
+                records=records, quirks=workbook._quirks,
             )  # fmt: skip
             head = _HEAD.search(part)
             autofit = head is not None and _AUTOFIT.search(head[0]) is not None

@@ -16,6 +16,7 @@ it::
 from __future__ import annotations
 
 from xlformat import BuiltinFormat
+from xlrecalc import Quirks
 
 from xlcraft import cf, dv, filters
 from xlcraft._errors import EditError, EditNoticeWarning, Notice, RefusedError, UnsupportedError
@@ -66,6 +67,7 @@ __all__ = [
     "PivotSort",
     "PivotValue",
     "Protection",
+    "Quirks",
     "RefusedError",
     "ResolvedAlignment",
     "ResolvedBorder",

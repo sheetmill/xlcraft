@@ -100,6 +100,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `add_pivot_table(source="Sales")` makes one (xlio's capture `pivot_source`, both platforms).
 - `Sheet.delete_pivot_table(name)`, as Clear All over the whole table (xlio's capture `pivot_remove`,
   both platforms). `pivot.chart` for a table with a PivotChart.
+- `open(quirks=)` and `new(quirks=)`, with `xlcraft.Quirks` (xlrecalc's): which of Excel's quirks
+  recalculation and pivot tables reproduce; all by default. `pivot_wrong_subtotals` is the one that
+  gives Excel's wrong totals of subtotals by function.
+- `PivotFilter("label_equals", ...)` by a text matches the text shown, by a number or a date compares
+  the value; label filters take dates.
 - A label filter tests the text the pivot table shows, in the field's own number format and by an
   item's new name, with the criterion its column holds; one held as a list of one text matches that
   text whole (xlrecalc's capture `pivot_number_format`, both platforms). It kept the wrong rows on a

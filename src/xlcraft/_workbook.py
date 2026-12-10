@@ -164,6 +164,7 @@ class Workbook:
         *,
         platform: PlatformName = None,
         limits: xlrecalc.ReadLimits | None = None,
+        quirks: xlrecalc.Quirks | None = None,
         on_notice: OnNotice = None,
         closing: contextlib.ExitStack | None = None,
         author: str = "",
@@ -189,6 +190,7 @@ class Workbook:
         self._source = source
         self._platform = platform
         self._limits = limits
+        self._quirks = quirks
         self._on_notice = on_notice
         self._notices: list[Notice] = []
         self._sheets: dict[str, Sheet] = {}
@@ -1693,6 +1695,7 @@ class Workbook:
         engine = xlrecalc.load(
             buffer,
             limits=self._limits,
+            quirks=self._quirks,
             recalc_on_load="full" if recalculate == "full" else "excel",
             platform=self._platform,
             now=self._now,
@@ -2006,6 +2009,7 @@ def open(  # noqa: A001 - the module's verb, as xlio.open
     *,
     platform: PlatformName = None,
     limits: xlrecalc.ReadLimits | None = None,
+    quirks: xlrecalc.Quirks | None = None,
     on_notice: OnNotice = None,
     refit_rows: bool = True,
     refit_columns: bool = True,
@@ -2020,6 +2024,10 @@ def open(  # noqa: A001 - the module's verb, as xlio.open
         platform: Which Excel the edits follow: ``"windows"`` (the default) or ``"mac"``.
         limits: What reading and recomputing the file may cost; ``ReadLimits.UNTRUSTED`` for
             files from people you do not trust.
+        quirks: Which of Excel's quirks recalculation, the values read and pivot tables reproduce
+            (:class:`Quirks`); ``None`` (the default): all, the values Excel gives.
+            ``Quirks(pivot_wrong_subtotals=False)`` gives the right figure where Excel's pivot
+            tables give a wrong one.
         on_notice: Called with each notice; ``"ignore"`` drops them; ``None`` collects them in
             :attr:`Workbook.notices`.
         refit_rows: Refit a row without a height set by hand when a line break is typed into
@@ -2061,6 +2069,7 @@ def open(  # noqa: A001 - the module's verb, as xlio.open
         source,
         platform=platform,
         limits=limits,
+        quirks=quirks,
         on_notice=on_notice,
         closing=closing,
         author=author,
@@ -2074,6 +2083,7 @@ def open(  # noqa: A001 - the module's verb, as xlio.open
 def new(
     *,
     platform: PlatformName = None,
+    quirks: xlrecalc.Quirks | None = None,
     on_notice: OnNotice = None,
     refit_rows: bool = True,
     refit_columns: bool = True,
@@ -2104,6 +2114,7 @@ def new(
         package,
         None,
         platform=platform,
+        quirks=quirks,
         on_notice=on_notice,
         closing=closing,
         author=author,

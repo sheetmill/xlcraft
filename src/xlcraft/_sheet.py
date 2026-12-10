@@ -3806,6 +3806,7 @@ class Sheet:
             filters=filters, value_names=value_names,
             date1904=self._workbook.date1904, author=self._workbook._author,
             now=self._workbook._now, platform=_platform_name(self._workbook.platform),
+            quirks=self._workbook._quirks,
         )  # fmt: skip
         styles = self._workbook._pkg.styles
         names = [*header, *added, *(calculated_fields or {})]
@@ -4139,7 +4140,7 @@ class Sheet:
                 return _pivots.kept_records(
                     table, source, named, timelines=mine,
                     date1904=self._workbook.date1904, platform=self._workbook.platform,
-                    custom=custom,
+                    custom=custom, quirks=self._workbook._quirks,
                 )  # fmt: skip
             except (ValueError, xlrecalc.UnsupportedError) as exc:
                 raise UnsupportedError(
