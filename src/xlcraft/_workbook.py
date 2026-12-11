@@ -87,9 +87,6 @@ def _table_body(xml: bytes, ref: Box) -> Box:
     return (top, ref[1], bottom, ref[3])
 
 
-_WORKSHEET_SOURCE = re.compile(rb"<worksheetSource\b[^>]*/>")
-
-
 def _new_guid() -> bytes:
     return b"{" + str(uuid.uuid4()).upper().encode() + b"}"
 
@@ -444,54 +441,25 @@ class Workbook:
                     raise
                 self._unshare(found[1], int(found[2]), found[3])
 
-    def _unshared_under(self, data: bytes, sheet: str, boxes: Sequence[Box]) -> bytes:
-        """The package ``data``, just read, once no shared formula's first cell is in ``boxes``.
+    def _unshared_in(self, sheet: str, box: Box) -> None:
+        """Write out the formulas of the cells of ``box`` that share one with other cells.
 
-        A paste over the first cell would leave the others of its group pointing nowhere.
+        For a merge, which xlio makes over no cell of a shared formula: the whole range's formulas
+        where its first cell is inside, else those of the cells inside.
         """
-        with xlio.open(io.BytesIO(data), limits=_io_limits(self._limits)) as book:
-            groups = {
-                f.formula.si for f in book.sheet(sheet).formulas()
-                if f.formula.si is not None and f.formula.text is not None
-                and any(b[0] <= f.row <= b[2] and b[1] <= f.column <= b[3] for b in boxes)
-            }  # fmt: skip
-        if not groups:
-            return data
-        for group in groups:
-            self._unshare(self._pkg.sheet(sheet).part, group, None)
-        return self._rebase()
-
-    def _unshared_from(
-        self, data: bytes, sheet: str, box: Box, kind: Literal["copy", "move", "all"]
-    ) -> bytes:
-        """The package ``data``, just read, once the cells of ``box`` can be pasted or merged.
-
-        A cell pasted without its shared formula's first cell would point nowhere, as would those
-        a moved first cell leaves behind: their formulas are written out. ``"all"``: those of every
-        cell, for a move to another sheet, whose formulas then name this one, and for a merge, which
-        xlio makes over no cell of a shared formula.
-        """
+        data = self._rebase()
         with xlio.open(io.BytesIO(data), limits=_io_limits(self._limits)) as book:
             groups: dict[int, dict[tuple[int, int], bool]] = {}
             for f in book.sheet(sheet).formulas():
-                if f.formula.si is not None:
+                inside = box[0] <= f.row <= box[2] and box[1] <= f.column <= box[3]
+                if f.formula.si is not None and inside:
                     cells = groups.setdefault(f.formula.si, {})
                     cells[f.row, f.column] = f.formula.text is not None
-        done = False
         for group, cells in groups.items():
-            inside = {
-                at for at in cells
-                if box[0] <= at[0] <= box[2] and box[1] <= at[1] <= box[3]
-            }  # fmt: skip
-            first = any(cells[at] for at in inside)
-            whole = first and (kind == "copy" or len(inside) == len(cells))
-            if not inside or (whole and kind != "all"):  # a paste takes the group along
-                continue
-            self._unshare(
-                self._pkg.sheet(sheet).part, group, None, only=None if first else inside
-            )  # fmt: skip
-            done = True
-        return self._rebase() if done else data
+            only = None if any(cells.values()) else cells
+            self._unshare(self._pkg.sheet(sheet).part, group, None, only=only)
+        if groups:
+            self._rebase()
 
     def _unshare(
         self, part: str, group: int, named: str | None, *,
@@ -894,11 +862,7 @@ class Workbook:
              to[0] + (i + 1) * rows - 1, to[1] + (j + 1) * columns - 1)
             for i in range(repeat[0]) for j in range(repeat[1])
         ]  # fmt: skip
-        data = self._unshared_under(self._rebase(), to_sheet, tiles)
-        data = self._unshared_from(
-            data, sheet, box,
-            "copy" if kind == "copy" else "move" if to_sheet == sheet else "all",
-        )  # fmt: skip
+        data = self._rebase()
         plan = Plan(self._pkg, data)
         if to[0] + rows - 1 > MAX_ROW or to[1] + columns - 1 > MAX_COLUMN:
             raise RefusedError(
@@ -1792,20 +1756,6 @@ class Workbook:
         """The rows of a pivot source a cache keeps (``_pivots.read_box``), as edited so far."""
         held = self._sheets.get(box[0])
         return _pivots.read_box(box, book, name, () if held is None else held.entered)
-
-    def _reads(self, part: str, source: bytes) -> bytes:
-        """Write the cache ``part``'s ``worksheetSource`` as ``source``, and return what it was.
-
-        xlio builds a table only over as many rows as it is given records. Where Excel keeps fewer
-        (``_pivots.read_box``) it is given the rows kept, and the source is written as asked after.
-        """
-        self._rebase()
-        data = self._pkg.read(part)
-        found = _WORKSHEET_SOURCE.search(data)
-        assert found is not None
-        self._pkg.set(part, data[: found.start()] + source + data[found.end() :])
-        self._rebase()
-        return found[0]
 
     def _pivot_state(self) -> PivotState:
         """The workbook's pivot tables, slicers and timelines as the edits so far leave them."""

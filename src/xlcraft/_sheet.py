@@ -2378,8 +2378,7 @@ class Sheet:
                 cells=tuple(address(*at) for at in covered[:1000]),
             )
         if any(c.formula is not None and c.formula.si is not None for c in cells):
-            workbook = self._workbook
-            workbook._unshared_from(workbook._rebase(), self._name, (r1, c1, r2, c2), "all")
+            self._workbook._unshared_in(self._name, (r1, c1, r2, c2))
         if center:  # the whole range: xlio's merge copies the top-left format as stored
             self.format(range, alignment=Alignment(horizontal="center"))
         for at in covered:
@@ -3892,25 +3891,13 @@ class Sheet:
                         "headers or a defined name of one range"
                     )
                 whole, qualified = found, source
-                names_held = [t.display_name for s in book for t in s.tables]
-                names_held += [n.name for n in book.defined_names]
-                held_as = next(n for n in names_held if n.casefold() == source.casefold())
-                written = b'<worksheetSource name="%s"/>' % _xml_attr(held_as)
             else:
                 r1, c1, r2, c2 = area(ref)  # whole columns too, as Excel writes them
                 whole = self._workbook[source_sheet].name, f"{address(r1, c1)}:{address(r2, c2)}"
                 qualified = f"'{whole[0].replace(chr(39), chr(39) * 2)}'!{whole[1]}"
-                written = b'<worksheetSource ref="%s" sheet="%s"/>' % (
-                    whole[1].encode(), _xml_attr(whole[0]),
-                )  # fmt: skip
             source_sheet, ref = self._workbook._read_box(
                 whole, book, source if source == qualified else None
             )
-        cut = (source_sheet, ref) != whole  # rows left out: xlio is given those kept
-        kept_rows = f"'{source_sheet.replace(chr(39), chr(39) * 2)}'!{ref}" if cut else qualified
-        kept_as = b'<worksheetSource ref="%s" sheet="%s"/>' % (
-            ref.encode(), _xml_attr(source_sheet),
-        )  # fmt: skip
         held = self._workbook[source_sheet]
         table, codes = held._pivot_source(ref, engine, data)
         if len(table) < 2:
@@ -4009,7 +3996,7 @@ class Sheet:
             formulas: Mapping[str, str] | None, shared: tuple[str, str] | None,
         ) -> str:  # fmt: skip
             return self._xlio().add_pivot_table(
-                kept_rows, refresh, row=row, column=column,
+                qualified, refresh, row=row, column=column,
                 rows=[f.name for f in specs["rows"]], columns=[f.name for f in specs["columns"]],
                 pages=[f.name for f in specs["pages"]],
                 values=[_pivots.data_field(v, names, refresh, styles) for v in wanted],
@@ -4025,7 +4012,9 @@ class Sheet:
                 filters=[_pivots.xlio_filter(f, names.index(n), value_names)
                          for n, given in filters.items() for f in given],
                 multiple_field_filters=allow_multiple_filters,
-                auto_refresh=auto_refresh, share_cache_with=shared,
+                auto_refresh=auto_refresh, refresh_on_load=refresh_on_open,
+                save_data=save_source_data, missing_items_limit=missing_items_limit,
+                share_cache_with=shared,
             )  # fmt: skip
 
         made = None
@@ -4038,19 +4027,11 @@ class Sheet:
             )  # fmt: skip
             formulas = {f.name: f.formula for f in cache.fields if f.formula is not None}
             # a copy xlio joins no table to (one that lists items gone, say): its own then
-            before = self._workbook._reads(cache.part, kept_as) if cut else None
             with contextlib.suppress(ValueError):
                 made = add(over, [f.name for f in cache.fields], formulas, key)
-            if before is not None:
-                self._workbook._reads(cache.part, before)
         try:
             if made is None:
                 made = add(refresh, names, calculated_fields, None)
-                if cut:
-                    with xlio.open(io.BytesIO(self._workbook._rebase())) as book:
-                        made_here = book.sheet(self._name).pivot_tables
-                        own = next(t.cache.part for t in made_here if t.name == made)
-                    self._workbook._reads(own, written)
         except ValueError as e:
             if str(e).startswith("a pivot table at "):
                 raise RefusedError(
@@ -4061,11 +4042,6 @@ class Sheet:
         self._workbook._sources_read[self, made.casefold()] = read
         self._workbook._edited()
         self._fit_new_pivot(made)
-        if options:  # the copy's own: a shared one has them already
-            view = next(v for v in self._workbook.pivot_tables
-                        if v.sheet == self._name and v.name == made)  # fmt: skip
-            if any(getattr(view, k) != v for k, v in options.items()):
-                self._changed_pivot(made, lambda _: options)
         return made
 
     def _joinable(
