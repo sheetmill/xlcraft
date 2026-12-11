@@ -29,6 +29,7 @@ with xlcraft.open("q3-sales.xlsx") as workbook:
 api
 keeping
 differs
+oddities
 frames
 pictures
 changelog

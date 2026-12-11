@@ -4,7 +4,8 @@ xlcraft makes an edit as Excel makes it, unless something below says otherwise. 
 front of it, who sees the result, answers a question or presses Undo; a script has none of these. So
 xlcraft refuses, or says what happened, where Excel asks or stays silent, and a call's result does
 not depend on what is selected or on another object it never named. What it cannot keep as Excel
-keeps it is another list, under "Known deviations" in {doc}`keeping`.
+keeps it is another list, under "Known deviations" in {doc}`keeping`; and what looks wrong in Excel
+itself, and is the same here, is in {doc}`oddities`.
 
 ## A new pivot table shows what the call asks for
 

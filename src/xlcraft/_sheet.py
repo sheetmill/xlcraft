@@ -4142,6 +4142,8 @@ class Sheet:
                     context={"table": plan.name, "fields": fields},
                 )
             )
+        for chosen_of, item in plan.unchosen.items():
+            self._note_unchosen(plan.name, chosen_of, item)
         if plan.gone:
             self._note_lost(plan.name, [
                 f"{n!r} from the table, which its source no longer has" for n in plan.gone
@@ -4158,6 +4160,24 @@ class Sheet:
                 )
             )
         return str(ref)
+
+    def _note_unchosen(self, name: str, field: str, item: Any) -> None:
+        """Report a report filter whose one item left the source, and what it shows since."""
+        view = next(v for v in self._workbook.pivot_tables
+                    if v.name == name and v.sheet == self._name)  # fmt: skip
+        now = next((f.page_items for f in view.pages if f.name == field), None)
+        shows = "every item" if now is None else repr(now)
+        self._workbook._notice(
+            Notice(
+                "pivot.lost",
+                "changed",
+                f"pivot table {name!r}: the report filter {field!r} showed {item!r}, which its "
+                f"source no longer has, and shows {shows} now, as Excel chooses without a message",
+                sheet=self._name,
+                count=1,
+                context={"table": name, "lost": f"{field}: {item}"},
+            )
+        )
 
     def _note_blocked(self, name: str, ref: str) -> None:
         """Report a table left as one ``#SPILL!`` cell, and the filled cells in its way."""

@@ -218,3 +218,23 @@ def test_a_new_value_beside_a_calculated_one():
         assert [v.name for v in book.pivot_tables[0].values] == [
             held, "Count of Region", "Records",
         ]  # fmt: skip
+
+
+@pytest.mark.parametrize(("gone", "now"), [("North", "West"), ("West", "East")])
+def test_a_report_filter_whose_item_left_the_source_is_named(gone, now):
+    """Excel shows the next item with records (xlrecalc's capture ``pivot_gone``, Windows)."""
+    with xlcraft.new() as book:
+        sheet = book["Sheet1"]
+        sheet.set_values("A1", [["Region", "Amount"], ["East", 1], ["North", 2], ["West", 3]])
+        book.create_sheet("P")
+        pages = [PivotField("Region", page_items=gone)]
+        book["P"].add_pivot_table("Sheet1!A1:B4", "A3", values=[("Amount", "sum")], pages=pages)
+        book.refresh_pivots()
+        assert book.notices == ()
+        sheet.set("A3" if gone == "North" else "A4", "East")
+        book.refresh_pivots()
+        (notice,) = book.notices
+        assert (notice.code, notice.outcome) == ("pivot.lost", "changed")
+        assert f"showed {gone!r}" in notice.message
+        assert f"shows {now!r} now" in notice.message
+        assert book.pivot_tables[0].pages[0].page_items == now

@@ -92,7 +92,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (xlio's capture `pivot_mixed_forms`, both platforms); `pivot.layout` is gone.
 - `Quirks(pivot_incomplete_totals=False)`: every row counted in the totals of a pivot table that shows a
   maximum, a minimum or a product, where Excel leaves some out.
-- The documentation lists where xlcraft differs from Excel on purpose.
+- The documentation lists where xlcraft differs from Excel on purpose, and where Excel itself does
+  something that looks wrong and xlcraft does the same.
+- A refresh names the report filter whose item left the source, and what it shows now (notice `pivot.lost`).
 - `Workbook.pivot_tables`: every pivot table as a `PivotTableView`, its fields, values and options in
   `add_pivot_table`'s words (so one can be edited and given back), with each field's `items` and
   what grouped fields are grouped by (`groups`). Read for every table of the captures, and made again

@@ -48,6 +48,8 @@ class Refresh:
     unverified: tuple[str, ...]
     ungrouped: tuple[str, ...] = ()  # fields whose grouping Excel removes
     gone: tuple[str, ...] = ()  # fields of the table the source no longer has
+    unchosen: Mapping[str, Any] = dataclasses.field(default_factory=dict)
+    """The item each report filter showed that the source no longer has, by its field."""
     autofit: bool = False  # "Autofit column widths on update" (useAutoFormatting)
     read: tuple[str, str] | None = None  # the source it read: a sheet and its range
     formats: bool = False  # formats or conditional formats of the table's own
@@ -834,6 +836,7 @@ def plan(
             ids[n].add(_builtin_id(code, fmt_id, platform))
     if records is None and table.cache.missing_items_limit == 0:
         table = _without_gone(table, source, items_held)
+    unchosen = {} if records is not None else _unchosen(table, source)
     pages = [p.field for p in table.page_fields]
     axis = [i for i in (*table.row_fields, *table.column_fields, *pages) if i >= 0]
     chosen = _chosen(table, slicers, source)
@@ -948,7 +951,7 @@ def plan(
     if result.ungrouped or any(f.group is not None for f in table.cache.fields):
         beyond = beyond or "pivot.grouped"
     return Refresh(
-        sheet, table.name, refresh, unverified, result.ungrouped, gone, beyond=beyond,
+        sheet, table.name, refresh, unverified, result.ungrouped, gone, unchosen, beyond=beyond,
     )  # fmt: skip
 
 
@@ -1876,6 +1879,24 @@ def items_named(
         if c.group is not None:
             named |= {k, k if c.group.base is None else c.group.base}
     return {fields[k].name for k in named if 0 <= k < len(fields)} | set(driving)
+
+
+def _unchosen(
+    table: xlio.PivotTable, source: Mapping[str, Sequence[Any]]
+) -> dict[str, xlio.CacheValue]:
+    """The one item each report filter shows that ``source`` no longer holds, by its field."""
+    out = {}
+    for p in table.page_fields:
+        field = table.cache.fields[p.field]
+        items = table.fields[p.field].items
+        if p.item is None or not 0 <= p.item < len(items) or field.name not in source:
+            continue
+        value = items[p.item].value
+        if field.group is None and pivot.identity(_engine(value)) not in {
+            pivot.identity(v) for v in source[field.name]
+        }:
+            out[field.name] = value
+    return out
 
 
 def _without_gone(
