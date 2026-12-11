@@ -1,0 +1,2577 @@
+{
+ "schema": 1,
+ "job_id": "xlcraft-20261210-233738-slicer-settings",
+ "package": "xlcraft",
+ "purpose": "xlcraft slicers: the Slicer Settings dialog turned over and back, and with the pivot table's or the slicer's sheet protected",
+ "requires": {
+  "edition": "Microsoft 365"
+ },
+ "workbooks": [
+  {
+   "file": "marks_again.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "marks_again__1",
+     "op": "press_keys",
+     "sheet": "Pivot",
+     "select": "A1",
+     "alerts": true,
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "g"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "alt",
+        "s"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "b",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "shift_f10"
+      },
+      {
+       "wait": 1
+      },
+      "e",
+      {
+       "wait": 2
+      },
+      {
+       "picture": "marks_again_1_before"
+      },
+      {
+       "chord": [
+        "alt",
+        "v"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "picture": "marks_again_1"
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "marks_again__1.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "id": "marks_again__2",
+     "op": "press_keys",
+     "sheet": "Pivot",
+     "select": "A1",
+     "alerts": true,
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "g"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "alt",
+        "s"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "b",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "shift_f10"
+      },
+      {
+       "wait": 1
+      },
+      "e",
+      {
+       "wait": 2
+      },
+      {
+       "picture": "marks_again_2_before"
+      },
+      {
+       "chord": [
+        "alt",
+        "v"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "picture": "marks_again_2"
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "marks_again__2.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "marks_again_reopened.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "marks_again_reopened__1",
+     "op": "press_keys",
+     "sheet": "Pivot",
+     "select": "A1",
+     "alerts": true,
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "g"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "alt",
+        "s"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "b",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "shift_f10"
+      },
+      {
+       "wait": 1
+      },
+      "e",
+      {
+       "wait": 2
+      },
+      {
+       "picture": "marks_again_reopened_1_before"
+      },
+      {
+       "chord": [
+        "alt",
+        "v"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "picture": "marks_again_reopened_1"
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "marks_again_reopened__1.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "id": "marks_again_reopened__2",
+     "op": "reopen",
+     "name": "marks_again_reopened__1.xlsx"
+    },
+    {
+     "op": "save_as",
+     "name": "marks_again_reopened__2.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "id": "marks_again_reopened__3",
+     "op": "press_keys",
+     "sheet": "Pivot",
+     "select": "A1",
+     "alerts": true,
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "g"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "alt",
+        "s"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "b",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "shift_f10"
+      },
+      {
+       "wait": 1
+      },
+      "e",
+      {
+       "wait": 2
+      },
+      {
+       "picture": "marks_again_reopened_3_before"
+      },
+      {
+       "chord": [
+        "alt",
+        "v"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "picture": "marks_again_reopened_3"
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "marks_again_reopened__3.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "in_place_again.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "in_place_again__1",
+     "op": "press_keys",
+     "sheet": "Pivot",
+     "select": "A1",
+     "alerts": true,
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "g"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "alt",
+        "s"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "b",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "shift_f10"
+      },
+      {
+       "wait": 1
+      },
+      "e",
+      {
+       "wait": 2
+      },
+      {
+       "picture": "in_place_again_1_before"
+      },
+      {
+       "chord": [
+        "alt",
+        "i"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "picture": "in_place_again_1"
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "in_place_again__1.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "id": "in_place_again__2",
+     "op": "press_keys",
+     "sheet": "Pivot",
+     "select": "A1",
+     "alerts": true,
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "g"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "alt",
+        "s"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "b",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "shift_f10"
+      },
+      {
+       "wait": 1
+      },
+      "e",
+      {
+       "wait": 2
+      },
+      {
+       "picture": "in_place_again_2_before"
+      },
+      {
+       "chord": [
+        "alt",
+        "v"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "picture": "in_place_again_2"
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "in_place_again__2.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "id": "in_place_again__3",
+     "op": "press_keys",
+     "sheet": "Pivot",
+     "select": "A1",
+     "alerts": true,
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "g"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "alt",
+        "s"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "b",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "shift_f10"
+      },
+      {
+       "wait": 1
+      },
+      "e",
+      {
+       "wait": 2
+      },
+      {
+       "picture": "in_place_again_3_before"
+      },
+      {
+       "chord": [
+        "alt",
+        "v"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "picture": "in_place_again_3"
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "in_place_again__3.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "in_place_again_reopened.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "in_place_again_reopened__1",
+     "op": "press_keys",
+     "sheet": "Pivot",
+     "select": "A1",
+     "alerts": true,
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "g"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "alt",
+        "s"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "b",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "shift_f10"
+      },
+      {
+       "wait": 1
+      },
+      "e",
+      {
+       "wait": 2
+      },
+      {
+       "picture": "in_place_again_reopened_1_before"
+      },
+      {
+       "chord": [
+        "alt",
+        "i"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "picture": "in_place_again_reopened_1"
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "in_place_again_reopened__1.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "id": "in_place_again_reopened__2",
+     "op": "press_keys",
+     "sheet": "Pivot",
+     "select": "A1",
+     "alerts": true,
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "g"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "alt",
+        "s"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "b",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "shift_f10"
+      },
+      {
+       "wait": 1
+      },
+      "e",
+      {
+       "wait": 2
+      },
+      {
+       "picture": "in_place_again_reopened_2_before"
+      },
+      {
+       "chord": [
+        "alt",
+        "v"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "picture": "in_place_again_reopened_2"
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "in_place_again_reopened__2.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "id": "in_place_again_reopened__3",
+     "op": "reopen",
+     "name": "in_place_again_reopened__2.xlsx"
+    },
+    {
+     "op": "save_as",
+     "name": "in_place_again_reopened__3.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "id": "in_place_again_reopened__4",
+     "op": "press_keys",
+     "sheet": "Pivot",
+     "select": "A1",
+     "alerts": true,
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "g"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "alt",
+        "s"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "b",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "shift_f10"
+      },
+      {
+       "wait": 1
+      },
+      "e",
+      {
+       "wait": 2
+      },
+      {
+       "picture": "in_place_again_reopened_4_before"
+      },
+      {
+       "chord": [
+        "alt",
+        "v"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "picture": "in_place_again_reopened_4"
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "in_place_again_reopened__4.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "in_place_one_dialog.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "in_place_one_dialog__1",
+     "op": "press_keys",
+     "sheet": "Pivot",
+     "select": "A1",
+     "alerts": true,
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "g"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "alt",
+        "s"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "b",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "shift_f10"
+      },
+      {
+       "wait": 1
+      },
+      "e",
+      {
+       "wait": 2
+      },
+      {
+       "picture": "in_place_one_dialog_1_before"
+      },
+      {
+       "chord": [
+        "alt",
+        "i"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "picture": "in_place_one_dialog_1"
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "in_place_one_dialog__1.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "id": "in_place_one_dialog__2",
+     "op": "press_keys",
+     "sheet": "Pivot",
+     "select": "A1",
+     "alerts": true,
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "g"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "alt",
+        "s"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "b",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "shift_f10"
+      },
+      {
+       "wait": 1
+      },
+      "e",
+      {
+       "wait": 2
+      },
+      {
+       "picture": "in_place_one_dialog_2_before"
+      },
+      {
+       "chord": [
+        "alt",
+        "v"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "alt",
+        "v"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "picture": "in_place_one_dialog_2"
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "in_place_one_dialog__2.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "hidden_again.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "hidden_again__1",
+     "op": "press_keys",
+     "sheet": "Pivot",
+     "select": "A1",
+     "alerts": true,
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "g"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "alt",
+        "s"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "b",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "shift_f10"
+      },
+      {
+       "wait": 1
+      },
+      "e",
+      {
+       "wait": 2
+      },
+      {
+       "picture": "hidden_again_1_before"
+      },
+      {
+       "chord": [
+        "alt",
+        "i"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "picture": "hidden_again_1"
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "hidden_again__1.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "id": "hidden_again__2",
+     "op": "press_keys",
+     "sheet": "Pivot",
+     "select": "A1",
+     "alerts": true,
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "g"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "alt",
+        "s"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "b",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "shift_f10"
+      },
+      {
+       "wait": 1
+      },
+      "e",
+      {
+       "wait": 2
+      },
+      {
+       "picture": "hidden_again_2_before"
+      },
+      {
+       "chord": [
+        "alt",
+        "h"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "picture": "hidden_again_2"
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "hidden_again__2.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "id": "hidden_again__3",
+     "op": "press_keys",
+     "sheet": "Pivot",
+     "select": "A1",
+     "alerts": true,
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "g"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "alt",
+        "s"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "b",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "shift_f10"
+      },
+      {
+       "wait": 1
+      },
+      "e",
+      {
+       "wait": 2
+      },
+      {
+       "picture": "hidden_again_3_before"
+      },
+      {
+       "chord": [
+        "alt",
+        "h"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "picture": "hidden_again_3"
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "hidden_again__3.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "unmarked_hidden.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "unmarked_hidden__1",
+     "op": "press_keys",
+     "sheet": "Pivot",
+     "select": "A1",
+     "alerts": true,
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "g"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "alt",
+        "s"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "b",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "shift_f10"
+      },
+      {
+       "wait": 1
+      },
+      "e",
+      {
+       "wait": 2
+      },
+      {
+       "picture": "unmarked_hidden_1_before"
+      },
+      {
+       "chord": [
+        "alt",
+        "v"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "picture": "unmarked_hidden_1"
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "unmarked_hidden__1.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "id": "unmarked_hidden__2",
+     "op": "press_keys",
+     "sheet": "Pivot",
+     "select": "A1",
+     "alerts": true,
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "g"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "alt",
+        "s"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "b",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "shift_f10"
+      },
+      {
+       "wait": 1
+      },
+      "e",
+      {
+       "wait": 2
+      },
+      {
+       "picture": "unmarked_hidden_2_before"
+      },
+      {
+       "chord": [
+        "alt",
+        "h"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "picture": "unmarked_hidden_2"
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "unmarked_hidden__2.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "id": "unmarked_hidden__3",
+     "op": "reopen",
+     "name": "unmarked_hidden__2.xlsx"
+    },
+    {
+     "op": "save_as",
+     "name": "unmarked_hidden__3.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "id": "unmarked_hidden__4",
+     "op": "press_keys",
+     "sheet": "Pivot",
+     "select": "A1",
+     "alerts": true,
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "g"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "alt",
+        "s"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "b",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "shift_f10"
+      },
+      {
+       "wait": 1
+      },
+      "e",
+      {
+       "wait": 2
+      },
+      {
+       "picture": "unmarked_hidden_4_before"
+      },
+      {
+       "chord": [
+        "alt",
+        "h"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "picture": "unmarked_hidden_4"
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "unmarked_hidden__4.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "hidden_unmarked.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "hidden_unmarked__1",
+     "op": "press_keys",
+     "sheet": "Pivot",
+     "select": "A1",
+     "alerts": true,
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "g"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "alt",
+        "s"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "b",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "shift_f10"
+      },
+      {
+       "wait": 1
+      },
+      "e",
+      {
+       "wait": 2
+      },
+      {
+       "picture": "hidden_unmarked_1_before"
+      },
+      {
+       "chord": [
+        "alt",
+        "h"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "picture": "hidden_unmarked_1"
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "hidden_unmarked__1.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "id": "hidden_unmarked__2",
+     "op": "press_keys",
+     "sheet": "Pivot",
+     "select": "A1",
+     "alerts": true,
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "g"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "alt",
+        "s"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "b",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "shift_f10"
+      },
+      {
+       "wait": 1
+      },
+      "e",
+      {
+       "wait": 2
+      },
+      {
+       "picture": "hidden_unmarked_2_before"
+      },
+      {
+       "chord": [
+        "alt",
+        "v"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "picture": "hidden_unmarked_2"
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "hidden_unmarked__2.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "others.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "others__1",
+     "op": "press_keys",
+     "sheet": "Pivot",
+     "select": "A1",
+     "alerts": true,
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "g"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "alt",
+        "s"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "b",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "shift_f10"
+      },
+      {
+       "wait": 1
+      },
+      "e",
+      {
+       "wait": 2
+      },
+      {
+       "picture": "others_1_before"
+      },
+      {
+       "chord": [
+        "alt",
+        "g"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "picture": "others_1"
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "others__1.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "id": "others__2",
+     "op": "press_keys",
+     "sheet": "Pivot",
+     "select": "A1",
+     "alerts": true,
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "g"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "alt",
+        "s"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "b",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "shift_f10"
+      },
+      {
+       "wait": 1
+      },
+      "e",
+      {
+       "wait": 2
+      },
+      {
+       "picture": "others_2_before"
+      },
+      {
+       "chord": [
+        "alt",
+        "m"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "picture": "others_2"
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "others__2.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "id": "others__3",
+     "op": "press_keys",
+     "sheet": "Pivot",
+     "select": "A1",
+     "alerts": true,
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "g"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "alt",
+        "s"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "b",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "shift_f10"
+      },
+      {
+       "wait": 1
+      },
+      "e",
+      {
+       "wait": 2
+      },
+      {
+       "picture": "others_3_before"
+      },
+      {
+       "chord": [
+        "alt",
+        "o"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "picture": "others_3"
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "others__3.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "protected_sort.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "protected_sort__1",
+     "op": "slicer",
+     "pivot": "PT",
+     "field": "Region",
+     "sheet": "Data"
+    },
+    {
+     "op": "save_as",
+     "name": "protected_sort__1.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "id": "protected_sort__2",
+     "op": "protect",
+     "sheet": "Pivot"
+    },
+    {
+     "op": "save_as",
+     "name": "protected_sort__2.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "id": "protected_sort__3",
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A1",
+     "alerts": true,
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "g"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "alt",
+        "s"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "b",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "shift_f10"
+      },
+      {
+       "wait": 1
+      },
+      "e",
+      {
+       "wait": 2
+      },
+      {
+       "picture": "protected_sort_3_before"
+      },
+      {
+       "chord": [
+        "alt",
+        "g"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "picture": "protected_sort_3"
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "protected_sort__3.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "protected_marks.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "protected_marks__1",
+     "op": "slicer",
+     "pivot": "PT",
+     "field": "Region",
+     "sheet": "Data"
+    },
+    {
+     "op": "save_as",
+     "name": "protected_marks__1.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "id": "protected_marks__2",
+     "op": "protect",
+     "sheet": "Pivot"
+    },
+    {
+     "op": "save_as",
+     "name": "protected_marks__2.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "id": "protected_marks__3",
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A1",
+     "alerts": true,
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "g"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "alt",
+        "s"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "b",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "shift_f10"
+      },
+      {
+       "wait": 1
+      },
+      "e",
+      {
+       "wait": 2
+      },
+      {
+       "picture": "protected_marks_3_before"
+      },
+      {
+       "chord": [
+        "alt",
+        "v"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "picture": "protected_marks_3"
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "protected_marks__3.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "protected_hide.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "protected_hide__1",
+     "op": "slicer",
+     "pivot": "PT",
+     "field": "Region",
+     "sheet": "Data"
+    },
+    {
+     "op": "save_as",
+     "name": "protected_hide__1.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "id": "protected_hide__2",
+     "op": "protect",
+     "sheet": "Pivot"
+    },
+    {
+     "op": "save_as",
+     "name": "protected_hide__2.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "id": "protected_hide__3",
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A1",
+     "alerts": true,
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "g"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "alt",
+        "s"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "b",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "shift_f10"
+      },
+      {
+       "wait": 1
+      },
+      "e",
+      {
+       "wait": 2
+      },
+      {
+       "picture": "protected_hide_3_before"
+      },
+      {
+       "chord": [
+        "alt",
+        "h"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "picture": "protected_hide_3"
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "protected_hide__3.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "protected_deleted.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "protected_deleted__1",
+     "op": "slicer",
+     "pivot": "PT",
+     "field": "Region",
+     "sheet": "Data"
+    },
+    {
+     "op": "save_as",
+     "name": "protected_deleted__1.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "id": "protected_deleted__2",
+     "op": "protect",
+     "sheet": "Pivot"
+    },
+    {
+     "op": "save_as",
+     "name": "protected_deleted__2.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "id": "protected_deleted__3",
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A1",
+     "alerts": true,
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "g"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "alt",
+        "s"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "b",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "shift_f10"
+      },
+      {
+       "wait": 1
+      },
+      "e",
+      {
+       "wait": 2
+      },
+      {
+       "picture": "protected_deleted_3_before"
+      },
+      {
+       "chord": [
+        "alt",
+        "o"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "picture": "protected_deleted_3"
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "protected_deleted__3.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "protected_pivots_allowed.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "protected_pivots_allowed__1",
+     "op": "slicer",
+     "pivot": "PT",
+     "field": "Region",
+     "sheet": "Data"
+    },
+    {
+     "op": "save_as",
+     "name": "protected_pivots_allowed__1.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "id": "protected_pivots_allowed__2",
+     "op": "protect",
+     "sheet": "Pivot",
+     "allow_using_pivot_tables": true
+    },
+    {
+     "op": "save_as",
+     "name": "protected_pivots_allowed__2.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "id": "protected_pivots_allowed__3",
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A1",
+     "alerts": true,
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "g"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "alt",
+        "s"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "b",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "shift_f10"
+      },
+      {
+       "wait": 1
+      },
+      "e",
+      {
+       "wait": 2
+      },
+      {
+       "picture": "protected_pivots_allowed_3_before"
+      },
+      {
+       "chord": [
+        "alt",
+        "g"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "picture": "protected_pivots_allowed_3"
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "protected_pivots_allowed__3.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "protected_choice.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "protected_choice__1",
+     "op": "slicer",
+     "pivot": "PT",
+     "field": "Region",
+     "sheet": "Data"
+    },
+    {
+     "op": "save_as",
+     "name": "protected_choice__1.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "id": "protected_choice__2",
+     "op": "protect",
+     "sheet": "Pivot"
+    },
+    {
+     "op": "save_as",
+     "name": "protected_choice__2.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "id": "protected_choice__3",
+     "op": "slicer_select",
+     "cache": "Slicer_Region",
+     "selected": [
+      "North"
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "protected_choice__3.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "own_sheet.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "own_sheet__1",
+     "op": "slicer",
+     "pivot": "PT",
+     "field": "Region",
+     "sheet": "Data"
+    },
+    {
+     "op": "save_as",
+     "name": "own_sheet__1.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "id": "own_sheet__2",
+     "op": "protect",
+     "sheet": "Data"
+    },
+    {
+     "op": "save_as",
+     "name": "own_sheet__2.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "id": "own_sheet__3",
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A1",
+     "alerts": true,
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "5"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "picture": "own_sheet_3"
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 1
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "own_sheet__3.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "own_sheet_objects_allowed.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "own_sheet_objects_allowed__1",
+     "op": "slicer",
+     "pivot": "PT",
+     "field": "Region",
+     "sheet": "Data"
+    },
+    {
+     "op": "save_as",
+     "name": "own_sheet_objects_allowed__1.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "id": "own_sheet_objects_allowed__2",
+     "op": "protect",
+     "sheet": "Data",
+     "drawing_objects": false
+    },
+    {
+     "op": "save_as",
+     "name": "own_sheet_objects_allowed__2.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "id": "own_sheet_objects_allowed__3",
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A1",
+     "alerts": true,
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "5"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "shift_f10"
+      },
+      {
+       "wait": 1
+      },
+      "e",
+      {
+       "wait": 2
+      },
+      {
+       "picture": "own_sheet_objects_allowed_3_before"
+      },
+      {
+       "chord": [
+        "alt",
+        "g"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "picture": "own_sheet_objects_allowed_3"
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "own_sheet_objects_allowed__3.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  }
+ ]
+}

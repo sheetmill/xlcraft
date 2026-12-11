@@ -1,0 +1,231 @@
+# capture/slicer_settings.py mac; Excel for Mac 16.115 (16.115.26110837), the Slicer Settings dialog through System Events, then save workbook as
+marks_again	1	dialog Pivot v	step	ok | ok clicked | v ok clicked | ok clicked | ok slicer_settings_marks_again | ok Display header=1; Show items with no data last=1; Visually indicate items with no data=0; Hide items with no data=0; Use Custom Lists when sorting=1; Show items deleted from the data source=1;
+marks_again	1	dialog Pivot v	cache	Slicer_Product	crossFilter="none"	1 s, 2 s, 4 s, 0 s, 3 s
+marks_again	1	dialog Pivot v	slicer	cache="Slicer_Product" caption="Product" name="Product" rowHeight="241300"
+marks_again	1	dialog Pivot v	cells	3,1=Row Labels; 3,2=Sum of Amount; 4,1=North; 4,2=30.0; 5,1=45356.0; 5,2=17.0; 6,1=45474.0; 6,2=13.0; 7,1=South; 7,2=36.0; 8,1=45626.0; 8,2=15.0; 9,1=45657.604166666664; 9,2=21.0; 10,1=West; 10,2=11.0; 11,1=45356.0; 11,2=11.0; 12,1=Grand Total; 12,2=77.0
+marks_again	2	dialog Pivot v	step	ok | ok clicked | v ok clicked | ok clicked | ok slicer_settings_marks_again_1.mac | ok Display header=1; Show items with no data last=0; Visually indicate items with no data=1; Hide items with no data=0; Use Custom Lists when sorting=1; Show items deleted from the data source=1;
+marks_again	2	dialog Pivot v	cache	Slicer_Product	crossFilter="showItemsWithNoData"	1 s, 2 s, 4 s nd, 0 s, 3 s
+marks_again	2	dialog Pivot v	slicer	cache="Slicer_Product" caption="Product" name="Product" rowHeight="241300"
+marks_again	2	dialog Pivot v	cells	3,1=Row Labels; 3,2=Sum of Amount; 4,1=North; 4,2=30.0; 5,1=45356.0; 5,2=17.0; 6,1=45474.0; 6,2=13.0; 7,1=South; 7,2=36.0; 8,1=45626.0; 8,2=15.0; 9,1=45657.604166666664; 9,2=21.0; 10,1=West; 10,2=11.0; 11,1=45356.0; 11,2=11.0; 12,1=Grand Total; 12,2=77.0
+marks_again_reopened	1	dialog Pivot v	step	ok | ok clicked | v ok clicked | ok clicked | ok slicer_settings_marks_again_reopened | ok Display header=1; Show items with no data last=1; Visually indicate items with no data=0; Hide items with no data=0; Use Custom Lists when sorting=1; Show items deleted from the data source=1;
+marks_again_reopened	1	dialog Pivot v	cache	Slicer_Product	crossFilter="none"	1 s, 2 s, 4 s, 0 s, 3 s
+marks_again_reopened	1	dialog Pivot v	slicer	cache="Slicer_Product" caption="Product" name="Product" rowHeight="241300"
+marks_again_reopened	1	dialog Pivot v	cells	3,1=Row Labels; 3,2=Sum of Amount; 4,1=North; 4,2=30.0; 5,1=45356.0; 5,2=17.0; 6,1=45474.0; 6,2=13.0; 7,1=South; 7,2=36.0; 8,1=45626.0; 8,2=15.0; 9,1=45657.604166666664; 9,2=21.0; 10,1=West; 10,2=11.0; 11,1=45356.0; 11,2=11.0; 12,1=Grand Total; 12,2=77.0
+marks_again_reopened	2	reopen	step	ok workbook slicer_settings_marks_again_reopened_1.mac.xlsx
+marks_again_reopened	2	reopen	cache	Slicer_Product	crossFilter="none"	1 s, 2 s, 4 s, 0 s, 3 s
+marks_again_reopened	2	reopen	slicer	cache="Slicer_Product" caption="Product" name="Product" rowHeight="241300"
+marks_again_reopened	2	reopen	cells	3,1=Row Labels; 3,2=Sum of Amount; 4,1=North; 4,2=30.0; 5,1=45356.0; 5,2=17.0; 6,1=45474.0; 6,2=13.0; 7,1=South; 7,2=36.0; 8,1=45626.0; 8,2=15.0; 9,1=45657.604166666664; 9,2=21.0; 10,1=West; 10,2=11.0; 11,1=45356.0; 11,2=11.0; 12,1=Grand Total; 12,2=77.0
+marks_again_reopened	3	dialog Pivot v	step	ok | ok clicked | v ok clicked | ok clicked | ok slicer_settings_marks_again_reopened_2.mac | ok Display header=1; Show items with no data last=0; Visually indicate items with no data=1; Hide items with no data=0; Use Custom Lists when sorting=1; Show items deleted from the data source=1;
+marks_again_reopened	3	dialog Pivot v	cache	Slicer_Product	crossFilter="showItemsWithNoData"	1 s, 2 s, 4 s nd, 0 s, 3 s
+marks_again_reopened	3	dialog Pivot v	slicer	cache="Slicer_Product" caption="Product" name="Product" rowHeight="241300"
+marks_again_reopened	3	dialog Pivot v	cells	3,1=Row Labels; 3,2=Sum of Amount; 4,1=North; 4,2=30.0; 5,1=45356.0; 5,2=17.0; 6,1=45474.0; 6,2=13.0; 7,1=South; 7,2=36.0; 8,1=45626.0; 8,2=15.0; 9,1=45657.604166666664; 9,2=21.0; 10,1=West; 10,2=11.0; 11,1=45356.0; 11,2=11.0; 12,1=Grand Total; 12,2=77.0
+in_place_again	1	dialog Pivot i	step	ok | ok clicked | i ok clicked | ok clicked | ok slicer_settings_in_place_again | ok Display header=1; Show items with no data last=0; Visually indicate items with no data=1; Hide items with no data=0; Use Custom Lists when sorting=1; Show items deleted from the data source=1;
+in_place_again	1	dialog Pivot i	cache	Slicer_Product	crossFilter="showItemsWithNoData"	1 s, 2 s, 4 s nd, 0 s, 3 s
+in_place_again	1	dialog Pivot i	slicer	cache="Slicer_Product" caption="Product" name="Product" rowHeight="241300"
+in_place_again	1	dialog Pivot i	cells	3,1=Row Labels; 3,2=Sum of Amount; 4,1=North; 4,2=30.0; 5,1=45356.0; 5,2=17.0; 6,1=45474.0; 6,2=13.0; 7,1=South; 7,2=36.0; 8,1=45626.0; 8,2=15.0; 9,1=45657.604166666664; 9,2=21.0; 10,1=West; 10,2=11.0; 11,1=45356.0; 11,2=11.0; 12,1=Grand Total; 12,2=77.0
+in_place_again	2	dialog Pivot v	step	ok | ok clicked | v ok clicked | ok clicked | ok slicer_settings_in_place_again_1.mac | ok Display header=1; Show items with no data last=0; Visually indicate items with no data=0; Hide items with no data=0; Use Custom Lists when sorting=1; Show items deleted from the data source=1;
+in_place_again	2	dialog Pivot v	cache	Slicer_Product	crossFilter="none"	1 s, 2 s, 4 s, 0 s, 3 s
+in_place_again	2	dialog Pivot v	slicer	cache="Slicer_Product" caption="Product" name="Product" rowHeight="241300"
+in_place_again	2	dialog Pivot v	cells	3,1=Row Labels; 3,2=Sum of Amount; 4,1=North; 4,2=30.0; 5,1=45356.0; 5,2=17.0; 6,1=45474.0; 6,2=13.0; 7,1=South; 7,2=36.0; 8,1=45626.0; 8,2=15.0; 9,1=45657.604166666664; 9,2=21.0; 10,1=West; 10,2=11.0; 11,1=45356.0; 11,2=11.0; 12,1=Grand Total; 12,2=77.0
+in_place_again	3	dialog Pivot v	step	ok | ok clicked | v ok clicked | ok clicked | ok slicer_settings_in_place_again_2.mac | ok Display header=1; Show items with no data last=0; Visually indicate items with no data=1; Hide items with no data=0; Use Custom Lists when sorting=1; Show items deleted from the data source=1;
+in_place_again	3	dialog Pivot v	cache	Slicer_Product	crossFilter="showItemsWithNoData"	1 s, 2 s, 4 s nd, 0 s, 3 s
+in_place_again	3	dialog Pivot v	slicer	cache="Slicer_Product" caption="Product" name="Product" rowHeight="241300"
+in_place_again	3	dialog Pivot v	cells	3,1=Row Labels; 3,2=Sum of Amount; 4,1=North; 4,2=30.0; 5,1=45356.0; 5,2=17.0; 6,1=45474.0; 6,2=13.0; 7,1=South; 7,2=36.0; 8,1=45626.0; 8,2=15.0; 9,1=45657.604166666664; 9,2=21.0; 10,1=West; 10,2=11.0; 11,1=45356.0; 11,2=11.0; 12,1=Grand Total; 12,2=77.0
+in_place_again_reopened	1	dialog Pivot i	step	ok | ok clicked | i ok clicked | ok clicked | ok slicer_settings_in_place_again_reopened | ok Display header=1; Show items with no data last=0; Visually indicate items with no data=1; Hide items with no data=0; Use Custom Lists when sorting=1; Show items deleted from the data source=1;
+in_place_again_reopened	1	dialog Pivot i	cache	Slicer_Product	crossFilter="showItemsWithNoData"	1 s, 2 s, 4 s nd, 0 s, 3 s
+in_place_again_reopened	1	dialog Pivot i	slicer	cache="Slicer_Product" caption="Product" name="Product" rowHeight="241300"
+in_place_again_reopened	1	dialog Pivot i	cells	3,1=Row Labels; 3,2=Sum of Amount; 4,1=North; 4,2=30.0; 5,1=45356.0; 5,2=17.0; 6,1=45474.0; 6,2=13.0; 7,1=South; 7,2=36.0; 8,1=45626.0; 8,2=15.0; 9,1=45657.604166666664; 9,2=21.0; 10,1=West; 10,2=11.0; 11,1=45356.0; 11,2=11.0; 12,1=Grand Total; 12,2=77.0
+in_place_again_reopened	2	dialog Pivot v	step	ok | ok clicked | v ok clicked | ok clicked | ok slicer_settings_in_place_again_reopened_1.mac | ok Display header=1; Show items with no data last=0; Visually indicate items with no data=0; Hide items with no data=0; Use Custom Lists when sorting=1; Show items deleted from the data source=1;
+in_place_again_reopened	2	dialog Pivot v	cache	Slicer_Product	crossFilter="none"	1 s, 2 s, 4 s, 0 s, 3 s
+in_place_again_reopened	2	dialog Pivot v	slicer	cache="Slicer_Product" caption="Product" name="Product" rowHeight="241300"
+in_place_again_reopened	2	dialog Pivot v	cells	3,1=Row Labels; 3,2=Sum of Amount; 4,1=North; 4,2=30.0; 5,1=45356.0; 5,2=17.0; 6,1=45474.0; 6,2=13.0; 7,1=South; 7,2=36.0; 8,1=45626.0; 8,2=15.0; 9,1=45657.604166666664; 9,2=21.0; 10,1=West; 10,2=11.0; 11,1=45356.0; 11,2=11.0; 12,1=Grand Total; 12,2=77.0
+in_place_again_reopened	3	reopen	step	ok workbook slicer_settings_in_place_again_reopened_2.mac.xlsx
+in_place_again_reopened	3	reopen	cache	Slicer_Product	crossFilter="none"	1 s, 2 s, 4 s, 0 s, 3 s
+in_place_again_reopened	3	reopen	slicer	cache="Slicer_Product" caption="Product" name="Product" rowHeight="241300"
+in_place_again_reopened	3	reopen	cells	3,1=Row Labels; 3,2=Sum of Amount; 4,1=North; 4,2=30.0; 5,1=45356.0; 5,2=17.0; 6,1=45474.0; 6,2=13.0; 7,1=South; 7,2=36.0; 8,1=45626.0; 8,2=15.0; 9,1=45657.604166666664; 9,2=21.0; 10,1=West; 10,2=11.0; 11,1=45356.0; 11,2=11.0; 12,1=Grand Total; 12,2=77.0
+in_place_again_reopened	4	dialog Pivot v	step	ok | ok clicked | v ok clicked | ok clicked | ok slicer_settings_in_place_again_reopened_3.mac | ok Display header=1; Show items with no data last=0; Visually indicate items with no data=1; Hide items with no data=0; Use Custom Lists when sorting=1; Show items deleted from the data source=1;
+in_place_again_reopened	4	dialog Pivot v	cache	Slicer_Product	crossFilter="showItemsWithNoData"	1 s, 2 s, 4 s nd, 0 s, 3 s
+in_place_again_reopened	4	dialog Pivot v	slicer	cache="Slicer_Product" caption="Product" name="Product" rowHeight="241300"
+in_place_again_reopened	4	dialog Pivot v	cells	3,1=Row Labels; 3,2=Sum of Amount; 4,1=North; 4,2=30.0; 5,1=45356.0; 5,2=17.0; 6,1=45474.0; 6,2=13.0; 7,1=South; 7,2=36.0; 8,1=45626.0; 8,2=15.0; 9,1=45657.604166666664; 9,2=21.0; 10,1=West; 10,2=11.0; 11,1=45356.0; 11,2=11.0; 12,1=Grand Total; 12,2=77.0
+in_place_one_dialog	1	dialog Pivot i	step	ok | ok clicked | i ok clicked | ok clicked | ok slicer_settings_in_place_one_dialog | ok Display header=1; Show items with no data last=0; Visually indicate items with no data=1; Hide items with no data=0; Use Custom Lists when sorting=1; Show items deleted from the data source=1;
+in_place_one_dialog	1	dialog Pivot i	cache	Slicer_Product	crossFilter="showItemsWithNoData"	1 s, 2 s, 4 s nd, 0 s, 3 s
+in_place_one_dialog	1	dialog Pivot i	slicer	cache="Slicer_Product" caption="Product" name="Product" rowHeight="241300"
+in_place_one_dialog	1	dialog Pivot i	cells	3,1=Row Labels; 3,2=Sum of Amount; 4,1=North; 4,2=30.0; 5,1=45356.0; 5,2=17.0; 6,1=45474.0; 6,2=13.0; 7,1=South; 7,2=36.0; 8,1=45626.0; 8,2=15.0; 9,1=45657.604166666664; 9,2=21.0; 10,1=West; 10,2=11.0; 11,1=45356.0; 11,2=11.0; 12,1=Grand Total; 12,2=77.0
+in_place_one_dialog	2	dialog Pivot vv	step	ok | ok clicked | v ok clicked | v ok clicked | ok clicked | ok slicer_settings_in_place_one_dialog_1.mac | ok Display header=1; Show items with no data last=0; Visually indicate items with no data=1; Hide items with no data=0; Use Custom Lists when sorting=1; Show items deleted from the data source=1;
+in_place_one_dialog	2	dialog Pivot vv	cache	Slicer_Product	crossFilter="showItemsWithNoData"	1 s, 2 s, 4 s nd, 0 s, 3 s
+in_place_one_dialog	2	dialog Pivot vv	slicer	cache="Slicer_Product" caption="Product" name="Product" rowHeight="241300"
+in_place_one_dialog	2	dialog Pivot vv	cells	3,1=Row Labels; 3,2=Sum of Amount; 4,1=North; 4,2=30.0; 5,1=45356.0; 5,2=17.0; 6,1=45474.0; 6,2=13.0; 7,1=South; 7,2=36.0; 8,1=45626.0; 8,2=15.0; 9,1=45657.604166666664; 9,2=21.0; 10,1=West; 10,2=11.0; 11,1=45356.0; 11,2=11.0; 12,1=Grand Total; 12,2=77.0
+hidden_again	1	dialog Pivot i	step	ok | ok clicked | i ok clicked | ok clicked | ok slicer_settings_hidden_again | ok Display header=1; Show items with no data last=0; Visually indicate items with no data=1; Hide items with no data=0; Use Custom Lists when sorting=1; Show items deleted from the data source=1;
+hidden_again	1	dialog Pivot i	cache	Slicer_Product	crossFilter="showItemsWithNoData"	1 s, 2 s, 4 s nd, 0 s, 3 s
+hidden_again	1	dialog Pivot i	slicer	cache="Slicer_Product" caption="Product" name="Product" rowHeight="241300"
+hidden_again	1	dialog Pivot i	cells	3,1=Row Labels; 3,2=Sum of Amount; 4,1=North; 4,2=30.0; 5,1=45356.0; 5,2=17.0; 6,1=45474.0; 6,2=13.0; 7,1=South; 7,2=36.0; 8,1=45626.0; 8,2=15.0; 9,1=45657.604166666664; 9,2=21.0; 10,1=West; 10,2=11.0; 11,1=45356.0; 11,2=11.0; 12,1=Grand Total; 12,2=77.0
+hidden_again	2	dialog Pivot h	step	ok | ok clicked | h ok clicked | ok clicked | ok slicer_settings_hidden_again_1.mac | ok Display header=1; Show items with no data last=0; Visually indicate items with no data=1; Hide items with no data=1; Use Custom Lists when sorting=1; Show items deleted from the data source=1;
+hidden_again	2	dialog Pivot h	cache	Slicer_Product	hidden	1 s, 2 s, 0 s, 3 s, 4 s nd
+hidden_again	2	dialog Pivot h	slicer	cache="Slicer_Product" caption="Product" name="Product" rowHeight="241300"
+hidden_again	2	dialog Pivot h	cells	3,1=Row Labels; 3,2=Sum of Amount; 4,1=North; 4,2=30.0; 5,1=45356.0; 5,2=17.0; 6,1=45474.0; 6,2=13.0; 7,1=South; 7,2=36.0; 8,1=45626.0; 8,2=15.0; 9,1=45657.604166666664; 9,2=21.0; 10,1=West; 10,2=11.0; 11,1=45356.0; 11,2=11.0; 12,1=Grand Total; 12,2=77.0
+hidden_again	3	dialog Pivot h	step	ok | ok clicked | h ok clicked | ok clicked | ok slicer_settings_hidden_again_2.mac | ok Display header=1; Show items with no data last=1; Visually indicate items with no data=1; Hide items with no data=0; Use Custom Lists when sorting=1; Show items deleted from the data source=1;
+hidden_again	3	dialog Pivot h	cache	Slicer_Product	-	1 s, 2 s, 0 s, 3 s, 4 s nd
+hidden_again	3	dialog Pivot h	slicer	cache="Slicer_Product" caption="Product" name="Product" rowHeight="241300"
+hidden_again	3	dialog Pivot h	cells	3,1=Row Labels; 3,2=Sum of Amount; 4,1=North; 4,2=30.0; 5,1=45356.0; 5,2=17.0; 6,1=45474.0; 6,2=13.0; 7,1=South; 7,2=36.0; 8,1=45626.0; 8,2=15.0; 9,1=45657.604166666664; 9,2=21.0; 10,1=West; 10,2=11.0; 11,1=45356.0; 11,2=11.0; 12,1=Grand Total; 12,2=77.0
+unmarked_hidden	1	dialog Pivot v	step	ok | ok clicked | v ok clicked | ok clicked | ok slicer_settings_unmarked_hidden | ok Display header=1; Show items with no data last=1; Visually indicate items with no data=0; Hide items with no data=0; Use Custom Lists when sorting=1; Show items deleted from the data source=1;
+unmarked_hidden	1	dialog Pivot v	cache	Slicer_Product	crossFilter="none"	1 s, 2 s, 4 s, 0 s, 3 s
+unmarked_hidden	1	dialog Pivot v	slicer	cache="Slicer_Product" caption="Product" name="Product" rowHeight="241300"
+unmarked_hidden	1	dialog Pivot v	cells	3,1=Row Labels; 3,2=Sum of Amount; 4,1=North; 4,2=30.0; 5,1=45356.0; 5,2=17.0; 6,1=45474.0; 6,2=13.0; 7,1=South; 7,2=36.0; 8,1=45626.0; 8,2=15.0; 9,1=45657.604166666664; 9,2=21.0; 10,1=West; 10,2=11.0; 11,1=45356.0; 11,2=11.0; 12,1=Grand Total; 12,2=77.0
+unmarked_hidden	2	dialog Pivot h	step	ok | ok clicked | h ok clicked | ok clicked | ok slicer_settings_unmarked_hidden_1.mac | ok Display header=1; Show items with no data last=0; Visually indicate items with no data=0; Hide items with no data=1; Use Custom Lists when sorting=1; Show items deleted from the data source=1;
+unmarked_hidden	2	dialog Pivot h	cache	Slicer_Product	hidden	1 s, 2 s, 0 s, 3 s, 4 s nd
+unmarked_hidden	2	dialog Pivot h	slicer	cache="Slicer_Product" caption="Product" name="Product" rowHeight="241300"
+unmarked_hidden	2	dialog Pivot h	cells	3,1=Row Labels; 3,2=Sum of Amount; 4,1=North; 4,2=30.0; 5,1=45356.0; 5,2=17.0; 6,1=45474.0; 6,2=13.0; 7,1=South; 7,2=36.0; 8,1=45626.0; 8,2=15.0; 9,1=45657.604166666664; 9,2=21.0; 10,1=West; 10,2=11.0; 11,1=45356.0; 11,2=11.0; 12,1=Grand Total; 12,2=77.0
+unmarked_hidden	3	reopen	step	ok workbook slicer_settings_unmarked_hidden_2.mac.xlsx
+unmarked_hidden	3	reopen	cache	Slicer_Product	hidden	1 s, 2 s, 0 s, 3 s, 4 s nd
+unmarked_hidden	3	reopen	slicer	cache="Slicer_Product" caption="Product" name="Product" rowHeight="241300"
+unmarked_hidden	3	reopen	cells	3,1=Row Labels; 3,2=Sum of Amount; 4,1=North; 4,2=30.0; 5,1=45356.0; 5,2=17.0; 6,1=45474.0; 6,2=13.0; 7,1=South; 7,2=36.0; 8,1=45626.0; 8,2=15.0; 9,1=45657.604166666664; 9,2=21.0; 10,1=West; 10,2=11.0; 11,1=45356.0; 11,2=11.0; 12,1=Grand Total; 12,2=77.0
+unmarked_hidden	4	dialog Pivot h	step	ok | ok clicked | h ok clicked | ok clicked | ok slicer_settings_unmarked_hidden_3.mac | ok Display header=1; Show items with no data last=1; Visually indicate items with no data=1; Hide items with no data=0; Use Custom Lists when sorting=1; Show items deleted from the data source=1;
+unmarked_hidden	4	dialog Pivot h	cache	Slicer_Product	-	1 s, 2 s, 0 s, 3 s, 4 s nd
+unmarked_hidden	4	dialog Pivot h	slicer	cache="Slicer_Product" caption="Product" name="Product" rowHeight="241300"
+unmarked_hidden	4	dialog Pivot h	cells	3,1=Row Labels; 3,2=Sum of Amount; 4,1=North; 4,2=30.0; 5,1=45356.0; 5,2=17.0; 6,1=45474.0; 6,2=13.0; 7,1=South; 7,2=36.0; 8,1=45626.0; 8,2=15.0; 9,1=45657.604166666664; 9,2=21.0; 10,1=West; 10,2=11.0; 11,1=45356.0; 11,2=11.0; 12,1=Grand Total; 12,2=77.0
+hidden_unmarked	1	dialog Pivot h	step	ok | ok clicked | h ok clicked | ok clicked | ok slicer_settings_hidden_unmarked | ok Display header=1; Show items with no data last=1; Visually indicate items with no data=1; Hide items with no data=1; Use Custom Lists when sorting=1; Show items deleted from the data source=1;
+hidden_unmarked	1	dialog Pivot h	cache	Slicer_Product	hidden	1 s, 2 s, 0 s, 3 s, 4 s nd
+hidden_unmarked	1	dialog Pivot h	slicer	cache="Slicer_Product" caption="Product" name="Product" rowHeight="241300"
+hidden_unmarked	1	dialog Pivot h	cells	3,1=Row Labels; 3,2=Sum of Amount; 4,1=North; 4,2=30.0; 5,1=45356.0; 5,2=17.0; 6,1=45474.0; 6,2=13.0; 7,1=South; 7,2=36.0; 8,1=45626.0; 8,2=15.0; 9,1=45657.604166666664; 9,2=21.0; 10,1=West; 10,2=11.0; 11,1=45356.0; 11,2=11.0; 12,1=Grand Total; 12,2=77.0
+hidden_unmarked	2	dialog Pivot v	step	ok | ok clicked | v ok disabled | ok clicked | ok slicer_settings_hidden_unmarked_1.mac | ok Display header=1; Show items with no data last=1; Visually indicate items with no data=1; Hide items with no data=1; Use Custom Lists when sorting=1; Show items deleted from the data source=1;
+hidden_unmarked	2	dialog Pivot v	cache	Slicer_Product	hidden	1 s, 2 s, 0 s, 3 s, 4 s nd
+hidden_unmarked	2	dialog Pivot v	slicer	cache="Slicer_Product" caption="Product" name="Product" rowHeight="241300"
+hidden_unmarked	2	dialog Pivot v	cells	3,1=Row Labels; 3,2=Sum of Amount; 4,1=North; 4,2=30.0; 5,1=45356.0; 5,2=17.0; 6,1=45474.0; 6,2=13.0; 7,1=South; 7,2=36.0; 8,1=45626.0; 8,2=15.0; 9,1=45657.604166666664; 9,2=21.0; 10,1=West; 10,2=11.0; 11,1=45356.0; 11,2=11.0; 12,1=Grand Total; 12,2=77.0
+others	1	dialog Pivot g	step	ok | ok clicked | g ok clicked | ok clicked | ok slicer_settings_others | ok Display header=1; Show items with no data last=1; Visually indicate items with no data=1; Hide items with no data=0; Use Custom Lists when sorting=1; Show items deleted from the data source=1;
+others	1	dialog Pivot g	cache	Slicer_Product	sortOrder="descending"	3 s, 0 s, 2 s, 1 s, 4 s nd
+others	1	dialog Pivot g	slicer	cache="Slicer_Product" caption="Product" name="Product" rowHeight="241300"
+others	1	dialog Pivot g	cells	3,1=Row Labels; 3,2=Sum of Amount; 4,1=North; 4,2=30.0; 5,1=45356.0; 5,2=17.0; 6,1=45474.0; 6,2=13.0; 7,1=South; 7,2=36.0; 8,1=45626.0; 8,2=15.0; 9,1=45657.604166666664; 9,2=21.0; 10,1=West; 10,2=11.0; 11,1=45356.0; 11,2=11.0; 12,1=Grand Total; 12,2=77.0
+others	2	dialog Pivot m	step	ok | ok clicked | m ok clicked | ok clicked | ok slicer_settings_others_1.mac | ok Display header=1; Show items with no data last=1; Visually indicate items with no data=1; Hide items with no data=0; Use Custom Lists when sorting=0; Show items deleted from the data source=1;
+others	2	dialog Pivot m	cache	Slicer_Product	customListSort="0" sortOrder="descending"	3 s, 0 s, 2 s, 1 s, 4 s nd
+others	2	dialog Pivot m	slicer	cache="Slicer_Product" caption="Product" name="Product" rowHeight="241300"
+others	2	dialog Pivot m	cells	3,1=Row Labels; 3,2=Sum of Amount; 4,1=North; 4,2=30.0; 5,1=45356.0; 5,2=17.0; 6,1=45474.0; 6,2=13.0; 7,1=South; 7,2=36.0; 8,1=45626.0; 8,2=15.0; 9,1=45657.604166666664; 9,2=21.0; 10,1=West; 10,2=11.0; 11,1=45356.0; 11,2=11.0; 12,1=Grand Total; 12,2=77.0
+others	3	dialog Pivot o	step	ok | ok clicked | o ok clicked | ok clicked | ok slicer_settings_others_2.mac | ok Display header=1; Show items with no data last=1; Visually indicate items with no data=1; Hide items with no data=0; Use Custom Lists when sorting=0; Show items deleted from the data source=0;
+others	3	dialog Pivot o	cache	Slicer_Product	customListSort="0" showMissing="0" sortOrder="descending"	3 s, 0 s, 2 s, 1 s, 4 s nd
+others	3	dialog Pivot o	slicer	cache="Slicer_Product" caption="Product" name="Product" rowHeight="241300"
+others	3	dialog Pivot o	cells	3,1=Row Labels; 3,2=Sum of Amount; 4,1=North; 4,2=30.0; 5,1=45356.0; 5,2=17.0; 6,1=45474.0; 6,2=13.0; 7,1=South; 7,2=36.0; 8,1=45626.0; 8,2=15.0; 9,1=45657.604166666664; 9,2=21.0; 10,1=West; 10,2=11.0; 11,1=45356.0; 11,2=11.0; 12,1=Grand Total; 12,2=77.0
+protected_sort	1	slicer Region Data	step	ok in the workbook opened
+protected_sort	1	slicer Region Data	cache	Slicer_Product	-	1 s, 2 s, 0 s, 3 s, 4 s nd
+protected_sort	1	slicer Region Data	cache	Slicer_Region	-	2 s, 3 s, 0 s, 1 s nd
+protected_sort	1	slicer Region Data	slicer	cache="Slicer_Region" caption="Region" name="Region" rowHeight="241300"
+protected_sort	1	slicer Region Data	slicer	cache="Slicer_Product" caption="Product" name="Product" rowHeight="241300"
+protected_sort	1	slicer Region Data	cells	3,1=Row Labels; 3,2=Sum of Amount; 4,1=North; 4,2=30.0; 5,1=45356.0; 5,2=17.0; 6,1=45474.0; 6,2=13.0; 7,1=South; 7,2=36.0; 8,1=45626.0; 8,2=15.0; 9,1=45657.604166666664; 9,2=21.0; 10,1=West; 10,2=11.0; 11,1=45356.0; 11,2=11.0; 12,1=Grand Total; 12,2=77.0
+protected_sort	2	protect Pivot {}	step	ok
+protected_sort	2	protect Pivot {}	cache	Slicer_Product	-	1 s, 2 s, 0 s, 3 s, 4 s nd
+protected_sort	2	protect Pivot {}	cache	Slicer_Region	-	2 s, 3 s, 0 s, 1 s nd
+protected_sort	2	protect Pivot {}	slicer	cache="Slicer_Region" caption="Region" name="Region" rowHeight="241300"
+protected_sort	2	protect Pivot {}	slicer	cache="Slicer_Product" caption="Product" name="Product" rowHeight="241300"
+protected_sort	2	protect Pivot {}	cells	3,1=Row Labels; 3,2=Sum of Amount; 4,1=North; 4,2=30.0; 5,1=45356.0; 5,2=17.0; 6,1=45474.0; 6,2=13.0; 7,1=South; 7,2=36.0; 8,1=45626.0; 8,2=15.0; 9,1=45657.604166666664; 9,2=21.0; 10,1=West; 10,2=11.0; 11,1=45356.0; 11,2=11.0; 12,1=Grand Total; 12,2=77.0
+protected_sort	3	dialog Data g	step	ok | ok clicked | g ok clicked | ok clicked | ok slicer_settings_protected_sort_2.mac | ok Display header=1; Show items with no data last=1; Visually indicate items with no data=1; Hide items with no data=0; Use Custom Lists when sorting=1; Show items deleted from the data source=1;
+protected_sort	3	dialog Data g	cache	Slicer_Product	-	1 s, 2 s, 0 s, 3 s, 4 s nd
+protected_sort	3	dialog Data g	cache	Slicer_Region	sortOrder="descending"	0 s, 3 s, 2 s, 1 s nd
+protected_sort	3	dialog Data g	slicer	cache="Slicer_Region" caption="Region" name="Region" rowHeight="241300"
+protected_sort	3	dialog Data g	slicer	cache="Slicer_Product" caption="Product" name="Product" rowHeight="241300"
+protected_sort	3	dialog Data g	cells	3,1=Row Labels; 3,2=Sum of Amount; 4,1=North; 4,2=30.0; 5,1=45356.0; 5,2=17.0; 6,1=45474.0; 6,2=13.0; 7,1=South; 7,2=36.0; 8,1=45626.0; 8,2=15.0; 9,1=45657.604166666664; 9,2=21.0; 10,1=West; 10,2=11.0; 11,1=45356.0; 11,2=11.0; 12,1=Grand Total; 12,2=77.0
+protected_marks	1	slicer Region Data	step	ok in the workbook opened
+protected_marks	1	slicer Region Data	cache	Slicer_Product	-	1 s, 2 s, 0 s, 3 s, 4 s nd
+protected_marks	1	slicer Region Data	cache	Slicer_Region	-	2 s, 3 s, 0 s, 1 s nd
+protected_marks	1	slicer Region Data	slicer	cache="Slicer_Region" caption="Region" name="Region" rowHeight="241300"
+protected_marks	1	slicer Region Data	slicer	cache="Slicer_Product" caption="Product" name="Product" rowHeight="241300"
+protected_marks	1	slicer Region Data	cells	3,1=Row Labels; 3,2=Sum of Amount; 4,1=North; 4,2=30.0; 5,1=45356.0; 5,2=17.0; 6,1=45474.0; 6,2=13.0; 7,1=South; 7,2=36.0; 8,1=45626.0; 8,2=15.0; 9,1=45657.604166666664; 9,2=21.0; 10,1=West; 10,2=11.0; 11,1=45356.0; 11,2=11.0; 12,1=Grand Total; 12,2=77.0
+protected_marks	2	protect Pivot {}	step	ok
+protected_marks	2	protect Pivot {}	cache	Slicer_Product	-	1 s, 2 s, 0 s, 3 s, 4 s nd
+protected_marks	2	protect Pivot {}	cache	Slicer_Region	-	2 s, 3 s, 0 s, 1 s nd
+protected_marks	2	protect Pivot {}	slicer	cache="Slicer_Region" caption="Region" name="Region" rowHeight="241300"
+protected_marks	2	protect Pivot {}	slicer	cache="Slicer_Product" caption="Product" name="Product" rowHeight="241300"
+protected_marks	2	protect Pivot {}	cells	3,1=Row Labels; 3,2=Sum of Amount; 4,1=North; 4,2=30.0; 5,1=45356.0; 5,2=17.0; 6,1=45474.0; 6,2=13.0; 7,1=South; 7,2=36.0; 8,1=45626.0; 8,2=15.0; 9,1=45657.604166666664; 9,2=21.0; 10,1=West; 10,2=11.0; 11,1=45356.0; 11,2=11.0; 12,1=Grand Total; 12,2=77.0
+protected_marks	3	dialog Data v	step	ok | ok clicked | v ok clicked | ok clicked | ok slicer_settings_protected_marks_2.mac | ok Display header=1; Show items with no data last=1; Visually indicate items with no data=0; Hide items with no data=0; Use Custom Lists when sorting=1; Show items deleted from the data source=1;
+protected_marks	3	dialog Data v	cache	Slicer_Product	-	1 s, 2 s, 0 s, 3 s, 4 s nd
+protected_marks	3	dialog Data v	cache	Slicer_Region	crossFilter="none"	1 s, 2 s, 3 s, 0 s
+protected_marks	3	dialog Data v	slicer	cache="Slicer_Region" caption="Region" name="Region" rowHeight="241300"
+protected_marks	3	dialog Data v	slicer	cache="Slicer_Product" caption="Product" name="Product" rowHeight="241300"
+protected_marks	3	dialog Data v	cells	3,1=Row Labels; 3,2=Sum of Amount; 4,1=North; 4,2=30.0; 5,1=45356.0; 5,2=17.0; 6,1=45474.0; 6,2=13.0; 7,1=South; 7,2=36.0; 8,1=45626.0; 8,2=15.0; 9,1=45657.604166666664; 9,2=21.0; 10,1=West; 10,2=11.0; 11,1=45356.0; 11,2=11.0; 12,1=Grand Total; 12,2=77.0
+protected_hide	1	slicer Region Data	step	ok in the workbook opened
+protected_hide	1	slicer Region Data	cache	Slicer_Product	-	1 s, 2 s, 0 s, 3 s, 4 s nd
+protected_hide	1	slicer Region Data	cache	Slicer_Region	-	2 s, 3 s, 0 s, 1 s nd
+protected_hide	1	slicer Region Data	slicer	cache="Slicer_Region" caption="Region" name="Region" rowHeight="241300"
+protected_hide	1	slicer Region Data	slicer	cache="Slicer_Product" caption="Product" name="Product" rowHeight="241300"
+protected_hide	1	slicer Region Data	cells	3,1=Row Labels; 3,2=Sum of Amount; 4,1=North; 4,2=30.0; 5,1=45356.0; 5,2=17.0; 6,1=45474.0; 6,2=13.0; 7,1=South; 7,2=36.0; 8,1=45626.0; 8,2=15.0; 9,1=45657.604166666664; 9,2=21.0; 10,1=West; 10,2=11.0; 11,1=45356.0; 11,2=11.0; 12,1=Grand Total; 12,2=77.0
+protected_hide	2	protect Pivot {}	step	ok
+protected_hide	2	protect Pivot {}	cache	Slicer_Product	-	1 s, 2 s, 0 s, 3 s, 4 s nd
+protected_hide	2	protect Pivot {}	cache	Slicer_Region	-	2 s, 3 s, 0 s, 1 s nd
+protected_hide	2	protect Pivot {}	slicer	cache="Slicer_Region" caption="Region" name="Region" rowHeight="241300"
+protected_hide	2	protect Pivot {}	slicer	cache="Slicer_Product" caption="Product" name="Product" rowHeight="241300"
+protected_hide	2	protect Pivot {}	cells	3,1=Row Labels; 3,2=Sum of Amount; 4,1=North; 4,2=30.0; 5,1=45356.0; 5,2=17.0; 6,1=45474.0; 6,2=13.0; 7,1=South; 7,2=36.0; 8,1=45626.0; 8,2=15.0; 9,1=45657.604166666664; 9,2=21.0; 10,1=West; 10,2=11.0; 11,1=45356.0; 11,2=11.0; 12,1=Grand Total; 12,2=77.0
+protected_hide	3	dialog Data h	step	ok | ok clicked | h ok clicked | ok clicked | ok slicer_settings_protected_hide_2.mac | ok Display header=1; Show items with no data last=1; Visually indicate items with no data=1; Hide items with no data=1; Use Custom Lists when sorting=1; Show items deleted from the data source=1;
+protected_hide	3	dialog Data h	cache	Slicer_Product	-	1 s, 2 s, 0 s, 3 s, 4 s nd
+protected_hide	3	dialog Data h	cache	Slicer_Region	hidden	2 s, 3 s, 0 s, 1 s nd
+protected_hide	3	dialog Data h	slicer	cache="Slicer_Region" caption="Region" name="Region" rowHeight="241300"
+protected_hide	3	dialog Data h	slicer	cache="Slicer_Product" caption="Product" name="Product" rowHeight="241300"
+protected_hide	3	dialog Data h	cells	3,1=Row Labels; 3,2=Sum of Amount; 4,1=North; 4,2=30.0; 5,1=45356.0; 5,2=17.0; 6,1=45474.0; 6,2=13.0; 7,1=South; 7,2=36.0; 8,1=45626.0; 8,2=15.0; 9,1=45657.604166666664; 9,2=21.0; 10,1=West; 10,2=11.0; 11,1=45356.0; 11,2=11.0; 12,1=Grand Total; 12,2=77.0
+protected_deleted	1	slicer Region Data	step	ok in the workbook opened
+protected_deleted	1	slicer Region Data	cache	Slicer_Product	-	1 s, 2 s, 0 s, 3 s, 4 s nd
+protected_deleted	1	slicer Region Data	cache	Slicer_Region	-	2 s, 3 s, 0 s, 1 s nd
+protected_deleted	1	slicer Region Data	slicer	cache="Slicer_Region" caption="Region" name="Region" rowHeight="241300"
+protected_deleted	1	slicer Region Data	slicer	cache="Slicer_Product" caption="Product" name="Product" rowHeight="241300"
+protected_deleted	1	slicer Region Data	cells	3,1=Row Labels; 3,2=Sum of Amount; 4,1=North; 4,2=30.0; 5,1=45356.0; 5,2=17.0; 6,1=45474.0; 6,2=13.0; 7,1=South; 7,2=36.0; 8,1=45626.0; 8,2=15.0; 9,1=45657.604166666664; 9,2=21.0; 10,1=West; 10,2=11.0; 11,1=45356.0; 11,2=11.0; 12,1=Grand Total; 12,2=77.0
+protected_deleted	2	protect Pivot {}	step	ok
+protected_deleted	2	protect Pivot {}	cache	Slicer_Product	-	1 s, 2 s, 0 s, 3 s, 4 s nd
+protected_deleted	2	protect Pivot {}	cache	Slicer_Region	-	2 s, 3 s, 0 s, 1 s nd
+protected_deleted	2	protect Pivot {}	slicer	cache="Slicer_Region" caption="Region" name="Region" rowHeight="241300"
+protected_deleted	2	protect Pivot {}	slicer	cache="Slicer_Product" caption="Product" name="Product" rowHeight="241300"
+protected_deleted	2	protect Pivot {}	cells	3,1=Row Labels; 3,2=Sum of Amount; 4,1=North; 4,2=30.0; 5,1=45356.0; 5,2=17.0; 6,1=45474.0; 6,2=13.0; 7,1=South; 7,2=36.0; 8,1=45626.0; 8,2=15.0; 9,1=45657.604166666664; 9,2=21.0; 10,1=West; 10,2=11.0; 11,1=45356.0; 11,2=11.0; 12,1=Grand Total; 12,2=77.0
+protected_deleted	3	dialog Data o	step	ok | ok clicked | o ok clicked | ok clicked | ok slicer_settings_protected_deleted_2.mac | ok Display header=1; Show items with no data last=1; Visually indicate items with no data=1; Hide items with no data=0; Use Custom Lists when sorting=1; Show items deleted from the data source=0;
+protected_deleted	3	dialog Data o	cache	Slicer_Product	-	1 s, 2 s, 0 s, 3 s, 4 s nd
+protected_deleted	3	dialog Data o	cache	Slicer_Region	showMissing="0"	2 s, 3 s, 0 s, 1 s nd
+protected_deleted	3	dialog Data o	slicer	cache="Slicer_Region" caption="Region" name="Region" rowHeight="241300"
+protected_deleted	3	dialog Data o	slicer	cache="Slicer_Product" caption="Product" name="Product" rowHeight="241300"
+protected_deleted	3	dialog Data o	cells	3,1=Row Labels; 3,2=Sum of Amount; 4,1=North; 4,2=30.0; 5,1=45356.0; 5,2=17.0; 6,1=45474.0; 6,2=13.0; 7,1=South; 7,2=36.0; 8,1=45626.0; 8,2=15.0; 9,1=45657.604166666664; 9,2=21.0; 10,1=West; 10,2=11.0; 11,1=45356.0; 11,2=11.0; 12,1=Grand Total; 12,2=77.0
+protected_pivots_allowed	1	slicer Region Data	step	ok in the workbook opened
+protected_pivots_allowed	1	slicer Region Data	cache	Slicer_Product	-	1 s, 2 s, 0 s, 3 s, 4 s nd
+protected_pivots_allowed	1	slicer Region Data	cache	Slicer_Region	-	2 s, 3 s, 0 s, 1 s nd
+protected_pivots_allowed	1	slicer Region Data	slicer	cache="Slicer_Region" caption="Region" name="Region" rowHeight="241300"
+protected_pivots_allowed	1	slicer Region Data	slicer	cache="Slicer_Product" caption="Product" name="Product" rowHeight="241300"
+protected_pivots_allowed	1	slicer Region Data	cells	3,1=Row Labels; 3,2=Sum of Amount; 4,1=North; 4,2=30.0; 5,1=45356.0; 5,2=17.0; 6,1=45474.0; 6,2=13.0; 7,1=South; 7,2=36.0; 8,1=45626.0; 8,2=15.0; 9,1=45657.604166666664; 9,2=21.0; 10,1=West; 10,2=11.0; 11,1=45356.0; 11,2=11.0; 12,1=Grand Total; 12,2=77.0
+protected_pivots_allowed	2	protect Pivot {'allow_using_pivot_tables': True}	step	ok
+protected_pivots_allowed	2	protect Pivot {'allow_using_pivot_tables': True}	cache	Slicer_Product	-	1 s, 2 s, 0 s, 3 s, 4 s nd
+protected_pivots_allowed	2	protect Pivot {'allow_using_pivot_tables': True}	cache	Slicer_Region	-	2 s, 3 s, 0 s, 1 s nd
+protected_pivots_allowed	2	protect Pivot {'allow_using_pivot_tables': True}	slicer	cache="Slicer_Region" caption="Region" name="Region" rowHeight="241300"
+protected_pivots_allowed	2	protect Pivot {'allow_using_pivot_tables': True}	slicer	cache="Slicer_Product" caption="Product" name="Product" rowHeight="241300"
+protected_pivots_allowed	2	protect Pivot {'allow_using_pivot_tables': True}	cells	3,1=Row Labels; 3,2=Sum of Amount; 4,1=North; 4,2=30.0; 5,1=45356.0; 5,2=17.0; 6,1=45474.0; 6,2=13.0; 7,1=South; 7,2=36.0; 8,1=45626.0; 8,2=15.0; 9,1=45657.604166666664; 9,2=21.0; 10,1=West; 10,2=11.0; 11,1=45356.0; 11,2=11.0; 12,1=Grand Total; 12,2=77.0
+protected_pivots_allowed	3	dialog Data g	step	ok | ok clicked | g ok clicked | ok clicked | ok slicer_settings_protected_pivots_allowed_2.mac | ok Display header=1; Show items with no data last=1; Visually indicate items with no data=1; Hide items with no data=0; Use Custom Lists when sorting=1; Show items deleted from the data source=1;
+protected_pivots_allowed	3	dialog Data g	cache	Slicer_Product	-	1 s, 2 s, 0 s, 3 s, 4 s nd
+protected_pivots_allowed	3	dialog Data g	cache	Slicer_Region	sortOrder="descending"	0 s, 3 s, 2 s, 1 s nd
+protected_pivots_allowed	3	dialog Data g	slicer	cache="Slicer_Region" caption="Region" name="Region" rowHeight="241300"
+protected_pivots_allowed	3	dialog Data g	slicer	cache="Slicer_Product" caption="Product" name="Product" rowHeight="241300"
+protected_pivots_allowed	3	dialog Data g	cells	3,1=Row Labels; 3,2=Sum of Amount; 4,1=North; 4,2=30.0; 5,1=45356.0; 5,2=17.0; 6,1=45474.0; 6,2=13.0; 7,1=South; 7,2=36.0; 8,1=45626.0; 8,2=15.0; 9,1=45657.604166666664; 9,2=21.0; 10,1=West; 10,2=11.0; 11,1=45356.0; 11,2=11.0; 12,1=Grand Total; 12,2=77.0
+own_sheet	1	slicer Region Data	step	ok in the workbook opened
+own_sheet	1	slicer Region Data	cache	Slicer_Product	-	1 s, 2 s, 0 s, 3 s, 4 s nd
+own_sheet	1	slicer Region Data	cache	Slicer_Region	-	2 s, 3 s, 0 s, 1 s nd
+own_sheet	1	slicer Region Data	slicer	cache="Slicer_Region" caption="Region" name="Region" rowHeight="241300"
+own_sheet	1	slicer Region Data	slicer	cache="Slicer_Product" caption="Product" name="Product" rowHeight="241300"
+own_sheet	1	slicer Region Data	cells	3,1=Row Labels; 3,2=Sum of Amount; 4,1=North; 4,2=30.0; 5,1=45356.0; 5,2=17.0; 6,1=45474.0; 6,2=13.0; 7,1=South; 7,2=36.0; 8,1=45626.0; 8,2=15.0; 9,1=45657.604166666664; 9,2=21.0; 10,1=West; 10,2=11.0; 11,1=45356.0; 11,2=11.0; 12,1=Grand Total; 12,2=77.0
+own_sheet	2	protect Data {}	step	ok
+own_sheet	2	protect Data {}	cache	Slicer_Product	-	1 s, 2 s, 0 s, 3 s, 4 s nd
+own_sheet	2	protect Data {}	cache	Slicer_Region	-	2 s, 3 s, 0 s, 1 s nd
+own_sheet	2	protect Data {}	slicer	cache="Slicer_Region" caption="Region" name="Region" rowHeight="241300"
+own_sheet	2	protect Data {}	slicer	cache="Slicer_Product" caption="Product" name="Product" rowHeight="241300"
+own_sheet	2	protect Data {}	cells	3,1=Row Labels; 3,2=Sum of Amount; 4,1=North; 4,2=30.0; 5,1=45356.0; 5,2=17.0; 6,1=45474.0; 6,2=13.0; 7,1=South; 7,2=36.0; 8,1=45626.0; 8,2=15.0; 9,1=45657.604166666664; 9,2=21.0; 10,1=West; 10,2=11.0; 11,1=45356.0; 11,2=11.0; 12,1=Grand Total; 12,2=77.0
+own_sheet	3	look Data	step	ok | ok Home;Insert;Draw;Page Layout;Formulas;Data;Review;View;Automate;
+own_sheet	3	look Data	cache	Slicer_Product	-	1 s, 2 s, 0 s, 3 s, 4 s nd
+own_sheet	3	look Data	cache	Slicer_Region	-	2 s, 3 s, 0 s, 1 s nd
+own_sheet	3	look Data	slicer	cache="Slicer_Region" caption="Region" name="Region" rowHeight="241300"
+own_sheet	3	look Data	slicer	cache="Slicer_Product" caption="Product" name="Product" rowHeight="241300"
+own_sheet	3	look Data	cells	3,1=Row Labels; 3,2=Sum of Amount; 4,1=North; 4,2=30.0; 5,1=45356.0; 5,2=17.0; 6,1=45474.0; 6,2=13.0; 7,1=South; 7,2=36.0; 8,1=45626.0; 8,2=15.0; 9,1=45657.604166666664; 9,2=21.0; 10,1=West; 10,2=11.0; 11,1=45356.0; 11,2=11.0; 12,1=Grand Total; 12,2=77.0
+own_sheet_objects_allowed	1	slicer Region Data	step	ok in the workbook opened
+own_sheet_objects_allowed	1	slicer Region Data	cache	Slicer_Product	-	1 s, 2 s, 0 s, 3 s, 4 s nd
+own_sheet_objects_allowed	1	slicer Region Data	cache	Slicer_Region	-	2 s, 3 s, 0 s, 1 s nd
+own_sheet_objects_allowed	1	slicer Region Data	slicer	cache="Slicer_Region" caption="Region" name="Region" rowHeight="241300"
+own_sheet_objects_allowed	1	slicer Region Data	slicer	cache="Slicer_Product" caption="Product" name="Product" rowHeight="241300"
+own_sheet_objects_allowed	1	slicer Region Data	cells	3,1=Row Labels; 3,2=Sum of Amount; 4,1=North; 4,2=30.0; 5,1=45356.0; 5,2=17.0; 6,1=45474.0; 6,2=13.0; 7,1=South; 7,2=36.0; 8,1=45626.0; 8,2=15.0; 9,1=45657.604166666664; 9,2=21.0; 10,1=West; 10,2=11.0; 11,1=45356.0; 11,2=11.0; 12,1=Grand Total; 12,2=77.0
+own_sheet_objects_allowed	2	protect Data {'drawing_objects': False}	step	ok
+own_sheet_objects_allowed	2	protect Data {'drawing_objects': False}	cache	Slicer_Product	-	1 s, 2 s, 0 s, 3 s, 4 s nd
+own_sheet_objects_allowed	2	protect Data {'drawing_objects': False}	cache	Slicer_Region	-	2 s, 3 s, 0 s, 1 s nd
+own_sheet_objects_allowed	2	protect Data {'drawing_objects': False}	slicer	cache="Slicer_Region" caption="Region" name="Region" rowHeight="241300"
+own_sheet_objects_allowed	2	protect Data {'drawing_objects': False}	slicer	cache="Slicer_Product" caption="Product" name="Product" rowHeight="241300"
+own_sheet_objects_allowed	2	protect Data {'drawing_objects': False}	cells	3,1=Row Labels; 3,2=Sum of Amount; 4,1=North; 4,2=30.0; 5,1=45356.0; 5,2=17.0; 6,1=45474.0; 6,2=13.0; 7,1=South; 7,2=36.0; 8,1=45626.0; 8,2=15.0; 9,1=45657.604166666664; 9,2=21.0; 10,1=West; 10,2=11.0; 11,1=45356.0; 11,2=11.0; 12,1=Grand Total; 12,2=77.0
+own_sheet_objects_allowed	3	look_dialog Data g	step	ok | ok clicked | g ok clicked | ok clicked | ok slicer_settings_own_sheet_objects_allowed_2.mac | ok Display header=1; Show items with no data last=1; Visually indicate items with no data=1; Hide items with no data=0; Use Custom Lists when sorting=1; Show items deleted from the data source=1;
+own_sheet_objects_allowed	3	look_dialog Data g	cache	Slicer_Product	-	1 s, 2 s, 0 s, 3 s, 4 s nd
+own_sheet_objects_allowed	3	look_dialog Data g	cache	Slicer_Region	sortOrder="descending"	0 s, 3 s, 2 s, 1 s nd
+own_sheet_objects_allowed	3	look_dialog Data g	slicer	cache="Slicer_Region" caption="Region" name="Region" rowHeight="241300"
+own_sheet_objects_allowed	3	look_dialog Data g	slicer	cache="Slicer_Product" caption="Product" name="Product" rowHeight="241300"
+own_sheet_objects_allowed	3	look_dialog Data g	cells	3,1=Row Labels; 3,2=Sum of Amount; 4,1=North; 4,2=30.0; 5,1=45356.0; 5,2=17.0; 6,1=45474.0; 6,2=13.0; 7,1=South; 7,2=36.0; 8,1=45626.0; 8,2=15.0; 9,1=45657.604166666664; 9,2=21.0; 10,1=West; 10,2=11.0; 11,1=45356.0; 11,2=11.0; 12,1=Grand Total; 12,2=77.0

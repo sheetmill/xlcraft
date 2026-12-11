@@ -1,0 +1,249 @@
+# capture/slicer_settings.py job xlcraft-20261210-233738-slicer-settings (manifest_sha256 681a5410e7f2126266253790c02287965836a4a60b757014d5a9e1cf19f5ed37); Excel 16.0.20527.20196
+marks_again	1	dialog Pivot v	step	ok	selected None
+marks_again	1	dialog Pivot v	cache	Slicer_Product	crossFilter="none"	1 s, 2 s, 4 s, 0 s, 3 s
+marks_again	1	dialog Pivot v	slicer	cache="Slicer_Product" caption="Product" name="Product" rowHeight="241300"
+marks_again	1	dialog Pivot v	cells	3,1=Row Labels; 3,2=Sum of Amount; 4,1=North; 4,2=30.0; 5,1=45356.0; 5,2=17.0; 6,1=45474.0; 6,2=13.0; 7,1=South; 7,2=36.0; 8,1=45626.0; 8,2=15.0; 9,1=45657.604166666664; 9,2=21.0; 10,1=West; 10,2=11.0; 11,1=45356.0; 11,2=11.0; 12,1=Grand Total; 12,2=77.0
+marks_again	2	dialog Pivot v	step	ok	selected None
+marks_again	2	dialog Pivot v	cache	Slicer_Product	crossFilter="showItemsWithNoData"	1 s, 2 s, 4 s nd, 0 s, 3 s
+marks_again	2	dialog Pivot v	slicer	cache="Slicer_Product" caption="Product" name="Product" rowHeight="241300"
+marks_again	2	dialog Pivot v	cells	3,1=Row Labels; 3,2=Sum of Amount; 4,1=North; 4,2=30.0; 5,1=45356.0; 5,2=17.0; 6,1=45474.0; 6,2=13.0; 7,1=South; 7,2=36.0; 8,1=45626.0; 8,2=15.0; 9,1=45657.604166666664; 9,2=21.0; 10,1=West; 10,2=11.0; 11,1=45356.0; 11,2=11.0; 12,1=Grand Total; 12,2=77.0
+marks_again_reopened	1	dialog Pivot v	step	ok	selected None
+marks_again_reopened	1	dialog Pivot v	cache	Slicer_Product	crossFilter="none"	1 s, 2 s, 4 s, 0 s, 3 s
+marks_again_reopened	1	dialog Pivot v	slicer	cache="Slicer_Product" caption="Product" name="Product" rowHeight="241300"
+marks_again_reopened	1	dialog Pivot v	cells	3,1=Row Labels; 3,2=Sum of Amount; 4,1=North; 4,2=30.0; 5,1=45356.0; 5,2=17.0; 6,1=45474.0; 6,2=13.0; 7,1=South; 7,2=36.0; 8,1=45626.0; 8,2=15.0; 9,1=45657.604166666664; 9,2=21.0; 10,1=West; 10,2=11.0; 11,1=45356.0; 11,2=11.0; 12,1=Grand Total; 12,2=77.0
+marks_again_reopened	2	reopen	step	ok
+marks_again_reopened	2	reopen	cache	Slicer_Product	crossFilter="none"	1 s, 2 s, 4 s, 0 s, 3 s
+marks_again_reopened	2	reopen	slicer	cache="Slicer_Product" caption="Product" name="Product" rowHeight="241300"
+marks_again_reopened	2	reopen	cells	3,1=Row Labels; 3,2=Sum of Amount; 4,1=North; 4,2=30.0; 5,1=45356.0; 5,2=17.0; 6,1=45474.0; 6,2=13.0; 7,1=South; 7,2=36.0; 8,1=45626.0; 8,2=15.0; 9,1=45657.604166666664; 9,2=21.0; 10,1=West; 10,2=11.0; 11,1=45356.0; 11,2=11.0; 12,1=Grand Total; 12,2=77.0
+marks_again_reopened	3	dialog Pivot v	step	ok	selected None
+marks_again_reopened	3	dialog Pivot v	cache	Slicer_Product	crossFilter="showItemsWithNoData"	1 s, 2 s, 4 s nd, 0 s, 3 s
+marks_again_reopened	3	dialog Pivot v	slicer	cache="Slicer_Product" caption="Product" name="Product" rowHeight="241300"
+marks_again_reopened	3	dialog Pivot v	cells	3,1=Row Labels; 3,2=Sum of Amount; 4,1=North; 4,2=30.0; 5,1=45356.0; 5,2=17.0; 6,1=45474.0; 6,2=13.0; 7,1=South; 7,2=36.0; 8,1=45626.0; 8,2=15.0; 9,1=45657.604166666664; 9,2=21.0; 10,1=West; 10,2=11.0; 11,1=45356.0; 11,2=11.0; 12,1=Grand Total; 12,2=77.0
+in_place_again	1	dialog Pivot i	step	ok	selected None
+in_place_again	1	dialog Pivot i	cache	Slicer_Product	crossFilter="showItemsWithNoData"	1 s, 2 s, 4 s nd, 0 s, 3 s
+in_place_again	1	dialog Pivot i	slicer	cache="Slicer_Product" caption="Product" name="Product" rowHeight="241300"
+in_place_again	1	dialog Pivot i	cells	3,1=Row Labels; 3,2=Sum of Amount; 4,1=North; 4,2=30.0; 5,1=45356.0; 5,2=17.0; 6,1=45474.0; 6,2=13.0; 7,1=South; 7,2=36.0; 8,1=45626.0; 8,2=15.0; 9,1=45657.604166666664; 9,2=21.0; 10,1=West; 10,2=11.0; 11,1=45356.0; 11,2=11.0; 12,1=Grand Total; 12,2=77.0
+in_place_again	2	dialog Pivot v	step	ok	selected None
+in_place_again	2	dialog Pivot v	cache	Slicer_Product	crossFilter="none"	1 s, 2 s, 4 s, 0 s, 3 s
+in_place_again	2	dialog Pivot v	slicer	cache="Slicer_Product" caption="Product" name="Product" rowHeight="241300"
+in_place_again	2	dialog Pivot v	cells	3,1=Row Labels; 3,2=Sum of Amount; 4,1=North; 4,2=30.0; 5,1=45356.0; 5,2=17.0; 6,1=45474.0; 6,2=13.0; 7,1=South; 7,2=36.0; 8,1=45626.0; 8,2=15.0; 9,1=45657.604166666664; 9,2=21.0; 10,1=West; 10,2=11.0; 11,1=45356.0; 11,2=11.0; 12,1=Grand Total; 12,2=77.0
+in_place_again	3	dialog Pivot v	step	ok	selected None
+in_place_again	3	dialog Pivot v	cache	Slicer_Product	crossFilter="showItemsWithNoData"	1 s, 2 s, 4 s nd, 0 s, 3 s
+in_place_again	3	dialog Pivot v	slicer	cache="Slicer_Product" caption="Product" name="Product" rowHeight="241300"
+in_place_again	3	dialog Pivot v	cells	3,1=Row Labels; 3,2=Sum of Amount; 4,1=North; 4,2=30.0; 5,1=45356.0; 5,2=17.0; 6,1=45474.0; 6,2=13.0; 7,1=South; 7,2=36.0; 8,1=45626.0; 8,2=15.0; 9,1=45657.604166666664; 9,2=21.0; 10,1=West; 10,2=11.0; 11,1=45356.0; 11,2=11.0; 12,1=Grand Total; 12,2=77.0
+in_place_again_reopened	1	dialog Pivot i	step	ok	selected None
+in_place_again_reopened	1	dialog Pivot i	cache	Slicer_Product	crossFilter="showItemsWithNoData"	1 s, 2 s, 4 s nd, 0 s, 3 s
+in_place_again_reopened	1	dialog Pivot i	slicer	cache="Slicer_Product" caption="Product" name="Product" rowHeight="241300"
+in_place_again_reopened	1	dialog Pivot i	cells	3,1=Row Labels; 3,2=Sum of Amount; 4,1=North; 4,2=30.0; 5,1=45356.0; 5,2=17.0; 6,1=45474.0; 6,2=13.0; 7,1=South; 7,2=36.0; 8,1=45626.0; 8,2=15.0; 9,1=45657.604166666664; 9,2=21.0; 10,1=West; 10,2=11.0; 11,1=45356.0; 11,2=11.0; 12,1=Grand Total; 12,2=77.0
+in_place_again_reopened	2	dialog Pivot v	step	ok	selected None
+in_place_again_reopened	2	dialog Pivot v	cache	Slicer_Product	crossFilter="none"	1 s, 2 s, 4 s, 0 s, 3 s
+in_place_again_reopened	2	dialog Pivot v	slicer	cache="Slicer_Product" caption="Product" name="Product" rowHeight="241300"
+in_place_again_reopened	2	dialog Pivot v	cells	3,1=Row Labels; 3,2=Sum of Amount; 4,1=North; 4,2=30.0; 5,1=45356.0; 5,2=17.0; 6,1=45474.0; 6,2=13.0; 7,1=South; 7,2=36.0; 8,1=45626.0; 8,2=15.0; 9,1=45657.604166666664; 9,2=21.0; 10,1=West; 10,2=11.0; 11,1=45356.0; 11,2=11.0; 12,1=Grand Total; 12,2=77.0
+in_place_again_reopened	3	reopen	step	ok
+in_place_again_reopened	3	reopen	cache	Slicer_Product	crossFilter="none"	1 s, 2 s, 4 s, 0 s, 3 s
+in_place_again_reopened	3	reopen	slicer	cache="Slicer_Product" caption="Product" name="Product" rowHeight="241300"
+in_place_again_reopened	3	reopen	cells	3,1=Row Labels; 3,2=Sum of Amount; 4,1=North; 4,2=30.0; 5,1=45356.0; 5,2=17.0; 6,1=45474.0; 6,2=13.0; 7,1=South; 7,2=36.0; 8,1=45626.0; 8,2=15.0; 9,1=45657.604166666664; 9,2=21.0; 10,1=West; 10,2=11.0; 11,1=45356.0; 11,2=11.0; 12,1=Grand Total; 12,2=77.0
+in_place_again_reopened	4	dialog Pivot v	step	ok	selected None
+in_place_again_reopened	4	dialog Pivot v	cache	Slicer_Product	crossFilter="showItemsWithNoData"	1 s, 2 s, 4 s nd, 0 s, 3 s
+in_place_again_reopened	4	dialog Pivot v	slicer	cache="Slicer_Product" caption="Product" name="Product" rowHeight="241300"
+in_place_again_reopened	4	dialog Pivot v	cells	3,1=Row Labels; 3,2=Sum of Amount; 4,1=North; 4,2=30.0; 5,1=45356.0; 5,2=17.0; 6,1=45474.0; 6,2=13.0; 7,1=South; 7,2=36.0; 8,1=45626.0; 8,2=15.0; 9,1=45657.604166666664; 9,2=21.0; 10,1=West; 10,2=11.0; 11,1=45356.0; 11,2=11.0; 12,1=Grand Total; 12,2=77.0
+in_place_one_dialog	1	dialog Pivot i	step	ok	selected None
+in_place_one_dialog	1	dialog Pivot i	cache	Slicer_Product	crossFilter="showItemsWithNoData"	1 s, 2 s, 4 s nd, 0 s, 3 s
+in_place_one_dialog	1	dialog Pivot i	slicer	cache="Slicer_Product" caption="Product" name="Product" rowHeight="241300"
+in_place_one_dialog	1	dialog Pivot i	cells	3,1=Row Labels; 3,2=Sum of Amount; 4,1=North; 4,2=30.0; 5,1=45356.0; 5,2=17.0; 6,1=45474.0; 6,2=13.0; 7,1=South; 7,2=36.0; 8,1=45626.0; 8,2=15.0; 9,1=45657.604166666664; 9,2=21.0; 10,1=West; 10,2=11.0; 11,1=45356.0; 11,2=11.0; 12,1=Grand Total; 12,2=77.0
+in_place_one_dialog	2	dialog Pivot vv	step	ok	selected None
+in_place_one_dialog	2	dialog Pivot vv	cache	Slicer_Product	crossFilter="showItemsWithNoData"	1 s, 2 s, 4 s nd, 0 s, 3 s
+in_place_one_dialog	2	dialog Pivot vv	slicer	cache="Slicer_Product" caption="Product" name="Product" rowHeight="241300"
+in_place_one_dialog	2	dialog Pivot vv	cells	3,1=Row Labels; 3,2=Sum of Amount; 4,1=North; 4,2=30.0; 5,1=45356.0; 5,2=17.0; 6,1=45474.0; 6,2=13.0; 7,1=South; 7,2=36.0; 8,1=45626.0; 8,2=15.0; 9,1=45657.604166666664; 9,2=21.0; 10,1=West; 10,2=11.0; 11,1=45356.0; 11,2=11.0; 12,1=Grand Total; 12,2=77.0
+hidden_again	1	dialog Pivot i	step	ok	selected None
+hidden_again	1	dialog Pivot i	cache	Slicer_Product	crossFilter="showItemsWithNoData"	1 s, 2 s, 4 s nd, 0 s, 3 s
+hidden_again	1	dialog Pivot i	slicer	cache="Slicer_Product" caption="Product" name="Product" rowHeight="241300"
+hidden_again	1	dialog Pivot i	cells	3,1=Row Labels; 3,2=Sum of Amount; 4,1=North; 4,2=30.0; 5,1=45356.0; 5,2=17.0; 6,1=45474.0; 6,2=13.0; 7,1=South; 7,2=36.0; 8,1=45626.0; 8,2=15.0; 9,1=45657.604166666664; 9,2=21.0; 10,1=West; 10,2=11.0; 11,1=45356.0; 11,2=11.0; 12,1=Grand Total; 12,2=77.0
+hidden_again	2	dialog Pivot h	step	ok	selected None
+hidden_again	2	dialog Pivot h	cache	Slicer_Product	hidden	1 s, 2 s, 0 s, 3 s, 4 s nd
+hidden_again	2	dialog Pivot h	slicer	cache="Slicer_Product" caption="Product" name="Product" rowHeight="241300"
+hidden_again	2	dialog Pivot h	cells	3,1=Row Labels; 3,2=Sum of Amount; 4,1=North; 4,2=30.0; 5,1=45356.0; 5,2=17.0; 6,1=45474.0; 6,2=13.0; 7,1=South; 7,2=36.0; 8,1=45626.0; 8,2=15.0; 9,1=45657.604166666664; 9,2=21.0; 10,1=West; 10,2=11.0; 11,1=45356.0; 11,2=11.0; 12,1=Grand Total; 12,2=77.0
+hidden_again	3	dialog Pivot h	step	ok	selected None
+hidden_again	3	dialog Pivot h	cache	Slicer_Product	-	1 s, 2 s, 0 s, 3 s, 4 s nd
+hidden_again	3	dialog Pivot h	slicer	cache="Slicer_Product" caption="Product" name="Product" rowHeight="241300"
+hidden_again	3	dialog Pivot h	cells	3,1=Row Labels; 3,2=Sum of Amount; 4,1=North; 4,2=30.0; 5,1=45356.0; 5,2=17.0; 6,1=45474.0; 6,2=13.0; 7,1=South; 7,2=36.0; 8,1=45626.0; 8,2=15.0; 9,1=45657.604166666664; 9,2=21.0; 10,1=West; 10,2=11.0; 11,1=45356.0; 11,2=11.0; 12,1=Grand Total; 12,2=77.0
+unmarked_hidden	1	dialog Pivot v	step	ok	selected None
+unmarked_hidden	1	dialog Pivot v	cache	Slicer_Product	crossFilter="none"	1 s, 2 s, 4 s, 0 s, 3 s
+unmarked_hidden	1	dialog Pivot v	slicer	cache="Slicer_Product" caption="Product" name="Product" rowHeight="241300"
+unmarked_hidden	1	dialog Pivot v	cells	3,1=Row Labels; 3,2=Sum of Amount; 4,1=North; 4,2=30.0; 5,1=45356.0; 5,2=17.0; 6,1=45474.0; 6,2=13.0; 7,1=South; 7,2=36.0; 8,1=45626.0; 8,2=15.0; 9,1=45657.604166666664; 9,2=21.0; 10,1=West; 10,2=11.0; 11,1=45356.0; 11,2=11.0; 12,1=Grand Total; 12,2=77.0
+unmarked_hidden	2	dialog Pivot h	step	ok	selected None
+unmarked_hidden	2	dialog Pivot h	cache	Slicer_Product	hidden	1 s, 2 s, 0 s, 3 s, 4 s nd
+unmarked_hidden	2	dialog Pivot h	slicer	cache="Slicer_Product" caption="Product" name="Product" rowHeight="241300"
+unmarked_hidden	2	dialog Pivot h	cells	3,1=Row Labels; 3,2=Sum of Amount; 4,1=North; 4,2=30.0; 5,1=45356.0; 5,2=17.0; 6,1=45474.0; 6,2=13.0; 7,1=South; 7,2=36.0; 8,1=45626.0; 8,2=15.0; 9,1=45657.604166666664; 9,2=21.0; 10,1=West; 10,2=11.0; 11,1=45356.0; 11,2=11.0; 12,1=Grand Total; 12,2=77.0
+unmarked_hidden	3	reopen	step	ok
+unmarked_hidden	3	reopen	cache	Slicer_Product	hidden	1 s, 2 s, 0 s, 3 s, 4 s nd
+unmarked_hidden	3	reopen	slicer	cache="Slicer_Product" caption="Product" name="Product" rowHeight="241300"
+unmarked_hidden	3	reopen	cells	3,1=Row Labels; 3,2=Sum of Amount; 4,1=North; 4,2=30.0; 5,1=45356.0; 5,2=17.0; 6,1=45474.0; 6,2=13.0; 7,1=South; 7,2=36.0; 8,1=45626.0; 8,2=15.0; 9,1=45657.604166666664; 9,2=21.0; 10,1=West; 10,2=11.0; 11,1=45356.0; 11,2=11.0; 12,1=Grand Total; 12,2=77.0
+unmarked_hidden	4	dialog Pivot h	step	ok	selected None
+unmarked_hidden	4	dialog Pivot h	cache	Slicer_Product	-	1 s, 2 s, 0 s, 3 s, 4 s nd
+unmarked_hidden	4	dialog Pivot h	slicer	cache="Slicer_Product" caption="Product" name="Product" rowHeight="241300"
+unmarked_hidden	4	dialog Pivot h	cells	3,1=Row Labels; 3,2=Sum of Amount; 4,1=North; 4,2=30.0; 5,1=45356.0; 5,2=17.0; 6,1=45474.0; 6,2=13.0; 7,1=South; 7,2=36.0; 8,1=45626.0; 8,2=15.0; 9,1=45657.604166666664; 9,2=21.0; 10,1=West; 10,2=11.0; 11,1=45356.0; 11,2=11.0; 12,1=Grand Total; 12,2=77.0
+hidden_unmarked	1	dialog Pivot h	step	ok	selected None
+hidden_unmarked	1	dialog Pivot h	cache	Slicer_Product	hidden	1 s, 2 s, 0 s, 3 s, 4 s nd
+hidden_unmarked	1	dialog Pivot h	slicer	cache="Slicer_Product" caption="Product" name="Product" rowHeight="241300"
+hidden_unmarked	1	dialog Pivot h	cells	3,1=Row Labels; 3,2=Sum of Amount; 4,1=North; 4,2=30.0; 5,1=45356.0; 5,2=17.0; 6,1=45474.0; 6,2=13.0; 7,1=South; 7,2=36.0; 8,1=45626.0; 8,2=15.0; 9,1=45657.604166666664; 9,2=21.0; 10,1=West; 10,2=11.0; 11,1=45356.0; 11,2=11.0; 12,1=Grand Total; 12,2=77.0
+hidden_unmarked	2	dialog Pivot v	step	ok	selected None
+hidden_unmarked	2	dialog Pivot v	cache	Slicer_Product	hidden	1 s, 2 s, 0 s, 3 s, 4 s nd
+hidden_unmarked	2	dialog Pivot v	slicer	cache="Slicer_Product" caption="Product" name="Product" rowHeight="241300"
+hidden_unmarked	2	dialog Pivot v	cells	3,1=Row Labels; 3,2=Sum of Amount; 4,1=North; 4,2=30.0; 5,1=45356.0; 5,2=17.0; 6,1=45474.0; 6,2=13.0; 7,1=South; 7,2=36.0; 8,1=45626.0; 8,2=15.0; 9,1=45657.604166666664; 9,2=21.0; 10,1=West; 10,2=11.0; 11,1=45356.0; 11,2=11.0; 12,1=Grand Total; 12,2=77.0
+others	1	dialog Pivot g	step	ok	selected None
+others	1	dialog Pivot g	cache	Slicer_Product	sortOrder="descending"	3 s, 0 s, 2 s, 1 s, 4 s nd
+others	1	dialog Pivot g	slicer	cache="Slicer_Product" caption="Product" name="Product" rowHeight="241300"
+others	1	dialog Pivot g	cells	3,1=Row Labels; 3,2=Sum of Amount; 4,1=North; 4,2=30.0; 5,1=45356.0; 5,2=17.0; 6,1=45474.0; 6,2=13.0; 7,1=South; 7,2=36.0; 8,1=45626.0; 8,2=15.0; 9,1=45657.604166666664; 9,2=21.0; 10,1=West; 10,2=11.0; 11,1=45356.0; 11,2=11.0; 12,1=Grand Total; 12,2=77.0
+others	2	dialog Pivot m	step	ok	selected None
+others	2	dialog Pivot m	cache	Slicer_Product	customListSort="0" sortOrder="descending"	3 s, 0 s, 2 s, 1 s, 4 s nd
+others	2	dialog Pivot m	slicer	cache="Slicer_Product" caption="Product" name="Product" rowHeight="241300"
+others	2	dialog Pivot m	cells	3,1=Row Labels; 3,2=Sum of Amount; 4,1=North; 4,2=30.0; 5,1=45356.0; 5,2=17.0; 6,1=45474.0; 6,2=13.0; 7,1=South; 7,2=36.0; 8,1=45626.0; 8,2=15.0; 9,1=45657.604166666664; 9,2=21.0; 10,1=West; 10,2=11.0; 11,1=45356.0; 11,2=11.0; 12,1=Grand Total; 12,2=77.0
+others	3	dialog Pivot o	step	ok	selected None
+others	3	dialog Pivot o	cache	Slicer_Product	customListSort="0" showMissing="0" sortOrder="descending"	3 s, 0 s, 2 s, 1 s, 4 s nd
+others	3	dialog Pivot o	slicer	cache="Slicer_Product" caption="Product" name="Product" rowHeight="241300"
+others	3	dialog Pivot o	cells	3,1=Row Labels; 3,2=Sum of Amount; 4,1=North; 4,2=30.0; 5,1=45356.0; 5,2=17.0; 6,1=45474.0; 6,2=13.0; 7,1=South; 7,2=36.0; 8,1=45626.0; 8,2=15.0; 9,1=45657.604166666664; 9,2=21.0; 10,1=West; 10,2=11.0; 11,1=45356.0; 11,2=11.0; 12,1=Grand Total; 12,2=77.0
+protected_sort	1	slicer Region Data	step	ok
+protected_sort	1	slicer Region Data	cache	Slicer_Product	-	1 s, 2 s, 0 s, 3 s, 4 s nd
+protected_sort	1	slicer Region Data	cache	Slicer_Region	-	2 s, 3 s, 0 s, 1 s nd
+protected_sort	1	slicer Region Data	slicer	cache="Slicer_Region" caption="Region" name="Region" rowHeight="241300"
+protected_sort	1	slicer Region Data	slicer	cache="Slicer_Product" caption="Product" name="Product" rowHeight="241300"
+protected_sort	1	slicer Region Data	cells	3,1=Row Labels; 3,2=Sum of Amount; 4,1=North; 4,2=30.0; 5,1=45356.0; 5,2=17.0; 6,1=45474.0; 6,2=13.0; 7,1=South; 7,2=36.0; 8,1=45626.0; 8,2=15.0; 9,1=45657.604166666664; 9,2=21.0; 10,1=West; 10,2=11.0; 11,1=45356.0; 11,2=11.0; 12,1=Grand Total; 12,2=77.0
+protected_sort	2	protect Pivot {}	step	ok
+protected_sort	2	protect Pivot {}	cache	Slicer_Product	-	1 s, 2 s, 0 s, 3 s, 4 s nd
+protected_sort	2	protect Pivot {}	cache	Slicer_Region	-	2 s, 3 s, 0 s, 1 s nd
+protected_sort	2	protect Pivot {}	slicer	cache="Slicer_Region" caption="Region" name="Region" rowHeight="241300"
+protected_sort	2	protect Pivot {}	slicer	cache="Slicer_Product" caption="Product" name="Product" rowHeight="241300"
+protected_sort	2	protect Pivot {}	cells	3,1=Row Labels; 3,2=Sum of Amount; 4,1=North; 4,2=30.0; 5,1=45356.0; 5,2=17.0; 6,1=45474.0; 6,2=13.0; 7,1=South; 7,2=36.0; 8,1=45626.0; 8,2=15.0; 9,1=45657.604166666664; 9,2=21.0; 10,1=West; 10,2=11.0; 11,1=45356.0; 11,2=11.0; 12,1=Grand Total; 12,2=77.0
+protected_sort	3	dialog Data g	step	ok	selected None
+protected_sort	3	dialog Data g	cache	Slicer_Product	-	1 s, 2 s, 0 s, 3 s, 4 s nd
+protected_sort	3	dialog Data g	cache	Slicer_Region	sortOrder="descending"	0 s, 3 s, 2 s, 1 s nd
+protected_sort	3	dialog Data g	slicer	cache="Slicer_Region" caption="Region" name="Region" rowHeight="241300"
+protected_sort	3	dialog Data g	slicer	cache="Slicer_Product" caption="Product" name="Product" rowHeight="241300"
+protected_sort	3	dialog Data g	cells	3,1=Row Labels; 3,2=Sum of Amount; 4,1=North; 4,2=30.0; 5,1=45356.0; 5,2=17.0; 6,1=45474.0; 6,2=13.0; 7,1=South; 7,2=36.0; 8,1=45626.0; 8,2=15.0; 9,1=45657.604166666664; 9,2=21.0; 10,1=West; 10,2=11.0; 11,1=45356.0; 11,2=11.0; 12,1=Grand Total; 12,2=77.0
+protected_marks	1	slicer Region Data	step	ok
+protected_marks	1	slicer Region Data	cache	Slicer_Product	-	1 s, 2 s, 0 s, 3 s, 4 s nd
+protected_marks	1	slicer Region Data	cache	Slicer_Region	-	2 s, 3 s, 0 s, 1 s nd
+protected_marks	1	slicer Region Data	slicer	cache="Slicer_Region" caption="Region" name="Region" rowHeight="241300"
+protected_marks	1	slicer Region Data	slicer	cache="Slicer_Product" caption="Product" name="Product" rowHeight="241300"
+protected_marks	1	slicer Region Data	cells	3,1=Row Labels; 3,2=Sum of Amount; 4,1=North; 4,2=30.0; 5,1=45356.0; 5,2=17.0; 6,1=45474.0; 6,2=13.0; 7,1=South; 7,2=36.0; 8,1=45626.0; 8,2=15.0; 9,1=45657.604166666664; 9,2=21.0; 10,1=West; 10,2=11.0; 11,1=45356.0; 11,2=11.0; 12,1=Grand Total; 12,2=77.0
+protected_marks	2	protect Pivot {}	step	ok
+protected_marks	2	protect Pivot {}	cache	Slicer_Product	-	1 s, 2 s, 0 s, 3 s, 4 s nd
+protected_marks	2	protect Pivot {}	cache	Slicer_Region	-	2 s, 3 s, 0 s, 1 s nd
+protected_marks	2	protect Pivot {}	slicer	cache="Slicer_Region" caption="Region" name="Region" rowHeight="241300"
+protected_marks	2	protect Pivot {}	slicer	cache="Slicer_Product" caption="Product" name="Product" rowHeight="241300"
+protected_marks	2	protect Pivot {}	cells	3,1=Row Labels; 3,2=Sum of Amount; 4,1=North; 4,2=30.0; 5,1=45356.0; 5,2=17.0; 6,1=45474.0; 6,2=13.0; 7,1=South; 7,2=36.0; 8,1=45626.0; 8,2=15.0; 9,1=45657.604166666664; 9,2=21.0; 10,1=West; 10,2=11.0; 11,1=45356.0; 11,2=11.0; 12,1=Grand Total; 12,2=77.0
+protected_marks	3	dialog Data v	step	ok	selected None
+protected_marks	3	dialog Data v	cache	Slicer_Product	-	1 s, 2 s, 0 s, 3 s, 4 s nd
+protected_marks	3	dialog Data v	cache	Slicer_Region	crossFilter="none"	1 s, 2 s, 3 s, 0 s
+protected_marks	3	dialog Data v	slicer	cache="Slicer_Region" caption="Region" name="Region" rowHeight="241300"
+protected_marks	3	dialog Data v	slicer	cache="Slicer_Product" caption="Product" name="Product" rowHeight="241300"
+protected_marks	3	dialog Data v	cells	3,1=Row Labels; 3,2=Sum of Amount; 4,1=North; 4,2=30.0; 5,1=45356.0; 5,2=17.0; 6,1=45474.0; 6,2=13.0; 7,1=South; 7,2=36.0; 8,1=45626.0; 8,2=15.0; 9,1=45657.604166666664; 9,2=21.0; 10,1=West; 10,2=11.0; 11,1=45356.0; 11,2=11.0; 12,1=Grand Total; 12,2=77.0
+protected_hide	1	slicer Region Data	step	ok
+protected_hide	1	slicer Region Data	cache	Slicer_Product	-	1 s, 2 s, 0 s, 3 s, 4 s nd
+protected_hide	1	slicer Region Data	cache	Slicer_Region	-	2 s, 3 s, 0 s, 1 s nd
+protected_hide	1	slicer Region Data	slicer	cache="Slicer_Region" caption="Region" name="Region" rowHeight="241300"
+protected_hide	1	slicer Region Data	slicer	cache="Slicer_Product" caption="Product" name="Product" rowHeight="241300"
+protected_hide	1	slicer Region Data	cells	3,1=Row Labels; 3,2=Sum of Amount; 4,1=North; 4,2=30.0; 5,1=45356.0; 5,2=17.0; 6,1=45474.0; 6,2=13.0; 7,1=South; 7,2=36.0; 8,1=45626.0; 8,2=15.0; 9,1=45657.604166666664; 9,2=21.0; 10,1=West; 10,2=11.0; 11,1=45356.0; 11,2=11.0; 12,1=Grand Total; 12,2=77.0
+protected_hide	2	protect Pivot {}	step	ok
+protected_hide	2	protect Pivot {}	cache	Slicer_Product	-	1 s, 2 s, 0 s, 3 s, 4 s nd
+protected_hide	2	protect Pivot {}	cache	Slicer_Region	-	2 s, 3 s, 0 s, 1 s nd
+protected_hide	2	protect Pivot {}	slicer	cache="Slicer_Region" caption="Region" name="Region" rowHeight="241300"
+protected_hide	2	protect Pivot {}	slicer	cache="Slicer_Product" caption="Product" name="Product" rowHeight="241300"
+protected_hide	2	protect Pivot {}	cells	3,1=Row Labels; 3,2=Sum of Amount; 4,1=North; 4,2=30.0; 5,1=45356.0; 5,2=17.0; 6,1=45474.0; 6,2=13.0; 7,1=South; 7,2=36.0; 8,1=45626.0; 8,2=15.0; 9,1=45657.604166666664; 9,2=21.0; 10,1=West; 10,2=11.0; 11,1=45356.0; 11,2=11.0; 12,1=Grand Total; 12,2=77.0
+protected_hide	3	dialog Data h	step	ok	selected None
+protected_hide	3	dialog Data h	cache	Slicer_Product	-	1 s, 2 s, 0 s, 3 s, 4 s nd
+protected_hide	3	dialog Data h	cache	Slicer_Region	hidden	2 s, 3 s, 0 s, 1 s nd
+protected_hide	3	dialog Data h	slicer	cache="Slicer_Region" caption="Region" name="Region" rowHeight="241300"
+protected_hide	3	dialog Data h	slicer	cache="Slicer_Product" caption="Product" name="Product" rowHeight="241300"
+protected_hide	3	dialog Data h	cells	3,1=Row Labels; 3,2=Sum of Amount; 4,1=North; 4,2=30.0; 5,1=45356.0; 5,2=17.0; 6,1=45474.0; 6,2=13.0; 7,1=South; 7,2=36.0; 8,1=45626.0; 8,2=15.0; 9,1=45657.604166666664; 9,2=21.0; 10,1=West; 10,2=11.0; 11,1=45356.0; 11,2=11.0; 12,1=Grand Total; 12,2=77.0
+protected_deleted	1	slicer Region Data	step	ok
+protected_deleted	1	slicer Region Data	cache	Slicer_Product	-	1 s, 2 s, 0 s, 3 s, 4 s nd
+protected_deleted	1	slicer Region Data	cache	Slicer_Region	-	2 s, 3 s, 0 s, 1 s nd
+protected_deleted	1	slicer Region Data	slicer	cache="Slicer_Region" caption="Region" name="Region" rowHeight="241300"
+protected_deleted	1	slicer Region Data	slicer	cache="Slicer_Product" caption="Product" name="Product" rowHeight="241300"
+protected_deleted	1	slicer Region Data	cells	3,1=Row Labels; 3,2=Sum of Amount; 4,1=North; 4,2=30.0; 5,1=45356.0; 5,2=17.0; 6,1=45474.0; 6,2=13.0; 7,1=South; 7,2=36.0; 8,1=45626.0; 8,2=15.0; 9,1=45657.604166666664; 9,2=21.0; 10,1=West; 10,2=11.0; 11,1=45356.0; 11,2=11.0; 12,1=Grand Total; 12,2=77.0
+protected_deleted	2	protect Pivot {}	step	ok
+protected_deleted	2	protect Pivot {}	cache	Slicer_Product	-	1 s, 2 s, 0 s, 3 s, 4 s nd
+protected_deleted	2	protect Pivot {}	cache	Slicer_Region	-	2 s, 3 s, 0 s, 1 s nd
+protected_deleted	2	protect Pivot {}	slicer	cache="Slicer_Region" caption="Region" name="Region" rowHeight="241300"
+protected_deleted	2	protect Pivot {}	slicer	cache="Slicer_Product" caption="Product" name="Product" rowHeight="241300"
+protected_deleted	2	protect Pivot {}	cells	3,1=Row Labels; 3,2=Sum of Amount; 4,1=North; 4,2=30.0; 5,1=45356.0; 5,2=17.0; 6,1=45474.0; 6,2=13.0; 7,1=South; 7,2=36.0; 8,1=45626.0; 8,2=15.0; 9,1=45657.604166666664; 9,2=21.0; 10,1=West; 10,2=11.0; 11,1=45356.0; 11,2=11.0; 12,1=Grand Total; 12,2=77.0
+protected_deleted	3	dialog Data o	step	ok	selected None
+protected_deleted	3	dialog Data o	cache	Slicer_Product	-	1 s, 2 s, 0 s, 3 s, 4 s nd
+protected_deleted	3	dialog Data o	cache	Slicer_Region	showMissing="0"	2 s, 3 s, 0 s, 1 s nd
+protected_deleted	3	dialog Data o	slicer	cache="Slicer_Region" caption="Region" name="Region" rowHeight="241300"
+protected_deleted	3	dialog Data o	slicer	cache="Slicer_Product" caption="Product" name="Product" rowHeight="241300"
+protected_deleted	3	dialog Data o	cells	3,1=Row Labels; 3,2=Sum of Amount; 4,1=North; 4,2=30.0; 5,1=45356.0; 5,2=17.0; 6,1=45474.0; 6,2=13.0; 7,1=South; 7,2=36.0; 8,1=45626.0; 8,2=15.0; 9,1=45657.604166666664; 9,2=21.0; 10,1=West; 10,2=11.0; 11,1=45356.0; 11,2=11.0; 12,1=Grand Total; 12,2=77.0
+protected_pivots_allowed	1	slicer Region Data	step	ok
+protected_pivots_allowed	1	slicer Region Data	cache	Slicer_Product	-	1 s, 2 s, 0 s, 3 s, 4 s nd
+protected_pivots_allowed	1	slicer Region Data	cache	Slicer_Region	-	2 s, 3 s, 0 s, 1 s nd
+protected_pivots_allowed	1	slicer Region Data	slicer	cache="Slicer_Region" caption="Region" name="Region" rowHeight="241300"
+protected_pivots_allowed	1	slicer Region Data	slicer	cache="Slicer_Product" caption="Product" name="Product" rowHeight="241300"
+protected_pivots_allowed	1	slicer Region Data	cells	3,1=Row Labels; 3,2=Sum of Amount; 4,1=North; 4,2=30.0; 5,1=45356.0; 5,2=17.0; 6,1=45474.0; 6,2=13.0; 7,1=South; 7,2=36.0; 8,1=45626.0; 8,2=15.0; 9,1=45657.604166666664; 9,2=21.0; 10,1=West; 10,2=11.0; 11,1=45356.0; 11,2=11.0; 12,1=Grand Total; 12,2=77.0
+protected_pivots_allowed	2	protect Pivot {'allow_using_pivot_tables': True}	step	ok
+protected_pivots_allowed	2	protect Pivot {'allow_using_pivot_tables': True}	cache	Slicer_Product	-	1 s, 2 s, 0 s, 3 s, 4 s nd
+protected_pivots_allowed	2	protect Pivot {'allow_using_pivot_tables': True}	cache	Slicer_Region	-	2 s, 3 s, 0 s, 1 s nd
+protected_pivots_allowed	2	protect Pivot {'allow_using_pivot_tables': True}	slicer	cache="Slicer_Region" caption="Region" name="Region" rowHeight="241300"
+protected_pivots_allowed	2	protect Pivot {'allow_using_pivot_tables': True}	slicer	cache="Slicer_Product" caption="Product" name="Product" rowHeight="241300"
+protected_pivots_allowed	2	protect Pivot {'allow_using_pivot_tables': True}	cells	3,1=Row Labels; 3,2=Sum of Amount; 4,1=North; 4,2=30.0; 5,1=45356.0; 5,2=17.0; 6,1=45474.0; 6,2=13.0; 7,1=South; 7,2=36.0; 8,1=45626.0; 8,2=15.0; 9,1=45657.604166666664; 9,2=21.0; 10,1=West; 10,2=11.0; 11,1=45356.0; 11,2=11.0; 12,1=Grand Total; 12,2=77.0
+protected_pivots_allowed	3	dialog Data g	step	ok	selected None
+protected_pivots_allowed	3	dialog Data g	cache	Slicer_Product	-	1 s, 2 s, 0 s, 3 s, 4 s nd
+protected_pivots_allowed	3	dialog Data g	cache	Slicer_Region	sortOrder="descending"	0 s, 3 s, 2 s, 1 s nd
+protected_pivots_allowed	3	dialog Data g	slicer	cache="Slicer_Region" caption="Region" name="Region" rowHeight="241300"
+protected_pivots_allowed	3	dialog Data g	slicer	cache="Slicer_Product" caption="Product" name="Product" rowHeight="241300"
+protected_pivots_allowed	3	dialog Data g	cells	3,1=Row Labels; 3,2=Sum of Amount; 4,1=North; 4,2=30.0; 5,1=45356.0; 5,2=17.0; 6,1=45474.0; 6,2=13.0; 7,1=South; 7,2=36.0; 8,1=45626.0; 8,2=15.0; 9,1=45657.604166666664; 9,2=21.0; 10,1=West; 10,2=11.0; 11,1=45356.0; 11,2=11.0; 12,1=Grand Total; 12,2=77.0
+protected_choice	1	slicer Region Data	step	ok
+protected_choice	1	slicer Region Data	cache	Slicer_Product	-	1 s, 2 s, 0 s, 3 s, 4 s nd
+protected_choice	1	slicer Region Data	cache	Slicer_Region	-	2 s, 3 s, 0 s, 1 s nd
+protected_choice	1	slicer Region Data	slicer	cache="Slicer_Region" caption="Region" name="Region" rowHeight="241300"
+protected_choice	1	slicer Region Data	slicer	cache="Slicer_Product" caption="Product" name="Product" rowHeight="241300"
+protected_choice	1	slicer Region Data	cells	3,1=Row Labels; 3,2=Sum of Amount; 4,1=North; 4,2=30.0; 5,1=45356.0; 5,2=17.0; 6,1=45474.0; 6,2=13.0; 7,1=South; 7,2=36.0; 8,1=45626.0; 8,2=15.0; 9,1=45657.604166666664; 9,2=21.0; 10,1=West; 10,2=11.0; 11,1=45356.0; 11,2=11.0; 12,1=Grand Total; 12,2=77.0
+protected_choice	2	protect Pivot {}	step	ok
+protected_choice	2	protect Pivot {}	cache	Slicer_Product	-	1 s, 2 s, 0 s, 3 s, 4 s nd
+protected_choice	2	protect Pivot {}	cache	Slicer_Region	-	2 s, 3 s, 0 s, 1 s nd
+protected_choice	2	protect Pivot {}	slicer	cache="Slicer_Region" caption="Region" name="Region" rowHeight="241300"
+protected_choice	2	protect Pivot {}	slicer	cache="Slicer_Product" caption="Product" name="Product" rowHeight="241300"
+protected_choice	2	protect Pivot {}	cells	3,1=Row Labels; 3,2=Sum of Amount; 4,1=North; 4,2=30.0; 5,1=45356.0; 5,2=17.0; 6,1=45474.0; 6,2=13.0; 7,1=South; 7,2=36.0; 8,1=45626.0; 8,2=15.0; 9,1=45657.604166666664; 9,2=21.0; 10,1=West; 10,2=11.0; 11,1=45356.0; 11,2=11.0; 12,1=Grand Total; 12,2=77.0
+protected_choice	3	choose Slicer_Region North	step	refused	Cannot edit PivotTable on protected sheet.
+protected_choice	3	choose Slicer_Region North	cache	Slicer_Product	-	1 s, 2 s, 0 s, 3 s, 4 s nd
+protected_choice	3	choose Slicer_Region North	cache	Slicer_Region	-	2 s, 3 s, 0 s, 1 s nd
+protected_choice	3	choose Slicer_Region North	slicer	cache="Slicer_Region" caption="Region" name="Region" rowHeight="241300"
+protected_choice	3	choose Slicer_Region North	slicer	cache="Slicer_Product" caption="Product" name="Product" rowHeight="241300"
+protected_choice	3	choose Slicer_Region North	cells	3,1=Row Labels; 3,2=Sum of Amount; 4,1=North; 4,2=30.0; 5,1=45356.0; 5,2=17.0; 6,1=45474.0; 6,2=13.0; 7,1=South; 7,2=36.0; 8,1=45626.0; 8,2=15.0; 9,1=45657.604166666664; 9,2=21.0; 10,1=West; 10,2=11.0; 11,1=45356.0; 11,2=11.0; 12,1=Grand Total; 12,2=77.0
+own_sheet	1	slicer Region Data	step	ok
+own_sheet	1	slicer Region Data	cache	Slicer_Product	-	1 s, 2 s, 0 s, 3 s, 4 s nd
+own_sheet	1	slicer Region Data	cache	Slicer_Region	-	2 s, 3 s, 0 s, 1 s nd
+own_sheet	1	slicer Region Data	slicer	cache="Slicer_Region" caption="Region" name="Region" rowHeight="241300"
+own_sheet	1	slicer Region Data	slicer	cache="Slicer_Product" caption="Product" name="Product" rowHeight="241300"
+own_sheet	1	slicer Region Data	cells	3,1=Row Labels; 3,2=Sum of Amount; 4,1=North; 4,2=30.0; 5,1=45356.0; 5,2=17.0; 6,1=45474.0; 6,2=13.0; 7,1=South; 7,2=36.0; 8,1=45626.0; 8,2=15.0; 9,1=45657.604166666664; 9,2=21.0; 10,1=West; 10,2=11.0; 11,1=45356.0; 11,2=11.0; 12,1=Grand Total; 12,2=77.0
+own_sheet	2	protect Data {}	step	ok
+own_sheet	2	protect Data {}	cache	Slicer_Product	-	1 s, 2 s, 0 s, 3 s, 4 s nd
+own_sheet	2	protect Data {}	cache	Slicer_Region	-	2 s, 3 s, 0 s, 1 s nd
+own_sheet	2	protect Data {}	slicer	cache="Slicer_Region" caption="Region" name="Region" rowHeight="241300"
+own_sheet	2	protect Data {}	slicer	cache="Slicer_Product" caption="Product" name="Product" rowHeight="241300"
+own_sheet	2	protect Data {}	cells	3,1=Row Labels; 3,2=Sum of Amount; 4,1=North; 4,2=30.0; 5,1=45356.0; 5,2=17.0; 6,1=45474.0; 6,2=13.0; 7,1=South; 7,2=36.0; 8,1=45626.0; 8,2=15.0; 9,1=45657.604166666664; 9,2=21.0; 10,1=West; 10,2=11.0; 11,1=45356.0; 11,2=11.0; 12,1=Grand Total; 12,2=77.0
+own_sheet	3	look Data	step	ok	selected A1
+own_sheet	3	look Data	cache	Slicer_Product	-	1 s, 2 s, 0 s, 3 s, 4 s nd
+own_sheet	3	look Data	cache	Slicer_Region	-	2 s, 3 s, 0 s, 1 s nd
+own_sheet	3	look Data	slicer	cache="Slicer_Region" caption="Region" name="Region" rowHeight="241300"
+own_sheet	3	look Data	slicer	cache="Slicer_Product" caption="Product" name="Product" rowHeight="241300"
+own_sheet	3	look Data	cells	3,1=Row Labels; 3,2=Sum of Amount; 4,1=North; 4,2=30.0; 5,1=45356.0; 5,2=17.0; 6,1=45474.0; 6,2=13.0; 7,1=South; 7,2=36.0; 8,1=45626.0; 8,2=15.0; 9,1=45657.604166666664; 9,2=21.0; 10,1=West; 10,2=11.0; 11,1=45356.0; 11,2=11.0; 12,1=Grand Total; 12,2=77.0
+own_sheet_objects_allowed	1	slicer Region Data	step	ok
+own_sheet_objects_allowed	1	slicer Region Data	cache	Slicer_Product	-	1 s, 2 s, 0 s, 3 s, 4 s nd
+own_sheet_objects_allowed	1	slicer Region Data	cache	Slicer_Region	-	2 s, 3 s, 0 s, 1 s nd
+own_sheet_objects_allowed	1	slicer Region Data	slicer	cache="Slicer_Region" caption="Region" name="Region" rowHeight="241300"
+own_sheet_objects_allowed	1	slicer Region Data	slicer	cache="Slicer_Product" caption="Product" name="Product" rowHeight="241300"
+own_sheet_objects_allowed	1	slicer Region Data	cells	3,1=Row Labels; 3,2=Sum of Amount; 4,1=North; 4,2=30.0; 5,1=45356.0; 5,2=17.0; 6,1=45474.0; 6,2=13.0; 7,1=South; 7,2=36.0; 8,1=45626.0; 8,2=15.0; 9,1=45657.604166666664; 9,2=21.0; 10,1=West; 10,2=11.0; 11,1=45356.0; 11,2=11.0; 12,1=Grand Total; 12,2=77.0
+own_sheet_objects_allowed	2	protect Data {'drawing_objects': False}	step	ok
+own_sheet_objects_allowed	2	protect Data {'drawing_objects': False}	cache	Slicer_Product	-	1 s, 2 s, 0 s, 3 s, 4 s nd
+own_sheet_objects_allowed	2	protect Data {'drawing_objects': False}	cache	Slicer_Region	-	2 s, 3 s, 0 s, 1 s nd
+own_sheet_objects_allowed	2	protect Data {'drawing_objects': False}	slicer	cache="Slicer_Region" caption="Region" name="Region" rowHeight="241300"
+own_sheet_objects_allowed	2	protect Data {'drawing_objects': False}	slicer	cache="Slicer_Product" caption="Product" name="Product" rowHeight="241300"
+own_sheet_objects_allowed	2	protect Data {'drawing_objects': False}	cells	3,1=Row Labels; 3,2=Sum of Amount; 4,1=North; 4,2=30.0; 5,1=45356.0; 5,2=17.0; 6,1=45474.0; 6,2=13.0; 7,1=South; 7,2=36.0; 8,1=45626.0; 8,2=15.0; 9,1=45657.604166666664; 9,2=21.0; 10,1=West; 10,2=11.0; 11,1=45356.0; 11,2=11.0; 12,1=Grand Total; 12,2=77.0
+own_sheet_objects_allowed	3	look_dialog Data g	step	ok	selected None
+own_sheet_objects_allowed	3	look_dialog Data g	cache	Slicer_Product	-	1 s, 2 s, 0 s, 3 s, 4 s nd
+own_sheet_objects_allowed	3	look_dialog Data g	cache	Slicer_Region	sortOrder="descending"	0 s, 3 s, 2 s, 1 s nd
+own_sheet_objects_allowed	3	look_dialog Data g	slicer	cache="Slicer_Region" caption="Region" name="Region" rowHeight="241300"
+own_sheet_objects_allowed	3	look_dialog Data g	slicer	cache="Slicer_Product" caption="Product" name="Product" rowHeight="241300"
+own_sheet_objects_allowed	3	look_dialog Data g	cells	3,1=Row Labels; 3,2=Sum of Amount; 4,1=North; 4,2=30.0; 5,1=45356.0; 5,2=17.0; 6,1=45474.0; 6,2=13.0; 7,1=South; 7,2=36.0; 8,1=45626.0; 8,2=15.0; 9,1=45657.604166666664; 9,2=21.0; 10,1=West; 10,2=11.0; 11,1=45356.0; 11,2=11.0; 12,1=Grand Total; 12,2=77.0
