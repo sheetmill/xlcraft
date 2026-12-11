@@ -22,6 +22,7 @@
     uv run python -m capture.pivot_import source XLIO    # pivot_source's bases, built in XLIO
     uv run python -m capture.pivot_import slicer-settings XLIO  # pivot_slicer_settings, copied
     uv run python -m capture.pivot_import grouped-slicers XLIO  # pivot_grouped_slicers, copied
+    uv run python -m capture.pivot_import conditions XLIO  # pivot_conditions, copied
 
 Nothing is driven here. xlio's captures ``pivot_refresh`` and ``pivot_spill`` (Excel for Windows by
 a job, Excel for Mac by AppleScript) keep each case's workbook before the refresh, Excel's
@@ -635,6 +636,7 @@ def main() -> None:
             "sliced",
             "slicer-settings",
             "grouped-slicers",
+            "conditions",
         ],
     )
     parser.add_argument("xlio", help="an xlio checkout (tabular: an archive of its main)")
@@ -664,6 +666,7 @@ def main() -> None:
         "sliced": lambda xlio: driven(xlio, SLICED),
         "slicer-settings": slicer_settings,
         "grouped-slicers": lambda xlio: copied(xlio, "pivot_grouped_slicers"),
+        "conditions": lambda xlio: copied(xlio, "pivot_conditions"),
     }[args.action]
     for path in archives.settled(run(Path(args.xlio))):
         print(path)

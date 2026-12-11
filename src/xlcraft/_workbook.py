@@ -26,7 +26,16 @@ from xlcraft._frames import frame_cells, new_sheet_name
 from xlcraft._layout import Layout, sheet_format
 from xlcraft._refs import MAX_COLUMN, MAX_ROW, PlatformName, address, cell_position
 from xlcraft._sheet import Sheet
-from xlcraft._structure import _PIVOT_CACHE, Box, Lines, Paste, Plan, _mentions, shape_block
+from xlcraft._structure import (
+    _PIVOT_CACHE,
+    Box,
+    Lines,
+    Paste,
+    Plan,
+    _mentions,
+    edit_sheet,
+    shape_block,
+)
 from xlcraft._styles import SheetState, file_spelling
 
 __all__ = ["Recalculate", "SaveReport", "Workbook", "new", "open"]
@@ -931,7 +940,7 @@ class Workbook:
         made = structure.Edit.copy_sheet(actual, new, order)
         # The copy's part: the source's XML given for the copy's name, its formulas reading the
         # copy, its ignored errors dropped, as Excel's copy writes it (xlrecalc's call order).
-        xml = structure.edit_sheet(self._pkg.read(part), made, sheet=new, edited=False)
+        xml = edit_sheet(self._pkg.read(part), made, sheet=new, edited=False)
         xml = re.sub(rb'\stabSelected="(?:1|true)"', b"", xml)
         target_part = self._pkg.free_name("xl/worksheets/sheet{}.xml")
         self._pkg.add(target_part, b"", _WORKSHEET_TYPE)
