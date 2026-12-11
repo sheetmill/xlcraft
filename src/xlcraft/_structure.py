@@ -109,32 +109,6 @@ _REMOVABLE = {
 }
 
 
-_UNPLACED = re.compile(
-    rb"<((?:[\w.-]+:)?)conditionalFormatting\b(?![^>]*\ssqref=\"[^\"])[^>]*>.*?"
-    rb"</\1conditionalFormatting>",
-    re.S,
-)
-_HELD = re.compile(rb"<!--held (\d+)-->")
-
-
-def edit_sheet(data: bytes, edit: structure.Edit, **given: Any) -> bytes:
-    """``structure.edit_sheet``, the conditional formats that cover no cell left as they are.
-
-    Excel keeps a pivot table's rule whose items have left the table, with no range (xlio's capture
-    ``pivot_conditions``), for when they come back.
-    """
-    held: list[bytes] = []
-
-    def out(m: re.Match[bytes]) -> bytes:
-        if b"sqref>" in m[0]:  # an extension's, its range in an element
-            return m[0]
-        held.append(m[0])
-        return b"<!--held %d-->" % (len(held) - 1)
-
-    made = structure.edit_sheet(_UNPLACED.sub(out, data), edit, **given)
-    return _HELD.sub(lambda m: held[int(m[1])], made) if held else made
-
-
 @dataclass(frozen=True, slots=True)
 class Lines:
     """Where a row or column edit moves a cell: ``count`` signed (negative: deleted)."""
@@ -384,7 +358,7 @@ class Plan:
                 continue  # its part goes
             here = name == edited
             old = self._pkg.read(part)
-            new = edit_sheet(
+            new = structure.edit_sheet(
                 old, made, sheet=name, edited=here, cells=cells if here else None,
                 sizes=sizes if here else None,
             )  # fmt: skip
@@ -701,7 +675,7 @@ class Paste:
         for name, part in plan.sheets.items():
             old = package.read(part)
             here = name == self.sheet
-            new = edit_sheet(
+            new = structure.edit_sheet(
                 old, made, sheet=name, edited=here, cells=cells if here else None,
                 source=source if self.across and name == self.to_sheet else None,
             )  # fmt: skip

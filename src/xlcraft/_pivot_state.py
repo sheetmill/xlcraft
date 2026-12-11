@@ -111,6 +111,19 @@ class PivotState:
                         return held
         raise no_records(table)
 
+    def _unlisted(self, table: xlio.PivotTable) -> set[str]:
+        """The fields the file has on the table without listing their items."""
+        for _, held in self.tables:
+            if held.part == table.part:
+                pages = (p.field for p in held.page_fields)
+                placed = {*held.row_fields, *held.column_fields, *pages} - {-2}
+                names = [f.name for f in held.cache.fields]
+                return {
+                    names[i] for i in placed
+                    if not any(item.type == "data" for item in held.fields[i].items)
+                }  # fmt: skip
+        return set()
+
     def _items_held(self, table: xlio.PivotTable) -> set[str]:
         """The fields a table on ``table``'s cache names an item of (``_pivots.items_named``)."""
         out: set[str] = set()
@@ -190,6 +203,7 @@ class PivotState:
                 slicers=[c for c in slicers if connects(c, name, table)],
                 timelines=[c for c in timelines if connects(c, name, table)],
                 records=records, quirks=workbook._quirks, items_held=self._items_held(table),
+                unlisted=self._unlisted(table),
             )  # fmt: skip
             head = _HEAD.search(part)
             autofit = head is not None and _AUTOFIT.search(head[0]) is not None

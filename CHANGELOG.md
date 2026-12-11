@@ -60,6 +60,11 @@ of each method which way of working in Excel it follows, and what it refuses.
 - Setting, clearing or typing into the first cell of a formula filled down works: in 0.1.0 the next read
   or save failed with a `PackageError` ("the master of shared formula 0 is replaced"), and nothing was
   saved. So does merging cells that hold part of such a formula, which failed too.
+- **Conditional formats and data validations keep their formulas and places through every inserted, deleted, copied or
+  moved row, column, cell or sheet** (xlrecalc's fix, its capture `structure_rules`). In 0.1.0 such an edit could
+  turn a rule that reads a cell above or at the left of its own into `#REF!`, move or delete the validation next to one
+  that only shows a message, and leave a copied cell without its validation. To check a file, look for `#REF!` in
+  Conditional Formatting > Manage Rules and in Data > Data Validation.
 - Saving a second time over the file a workbook was opened from works: it failed with `BadZipFile` whenever
   the edits had changed the file's layout. Nothing was written wrong: the file kept what the first save wrote.
 - Inserted columns take the format and width of the column at their left, and inserted cells the formats of

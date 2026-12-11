@@ -788,6 +788,7 @@ def plan(
     records: Sequence[tuple[Any, ...]] | None = None,
     quirks: xlrecalc.Quirks | None = None,
     items_held: Collection[str] = (),
+    unlisted: Collection[str] = (),
 ) -> Refresh:
     """The refresh of ``table`` over its source's values now (header row first).
 
@@ -795,7 +796,10 @@ def plan(
     (capture ``pivot_set_filters``, ``stale``); the source's values are not read then.
 
     ``items_held``: the fields whose items gone from the source stay where the cache retains none
-    (:func:`items_named`), by any table on the cache.
+    (:func:`items_named`), by any table on the cache. ``unlisted``: the fields on the table for
+    which the file lists no items, as a program leaves a table it does not compute: their values
+    come as the source first shows them (xlrecalc's capture ``pivot_unlisted``), and those of a
+    field a change puts there, or ungroups, sorted.
 
     ``codes`` gives each source cell its number format's code and id, by (row, column) offset
     from the source's top-left; ``custom_formats`` the workbook's number format codes by id;
@@ -845,6 +849,8 @@ def plan(
     chosen = _chosen(table, slicers, source, date1904, platform)
     bases = _bases(table, axis, {*chosen, *(t.source_name for t in timelines)})
     items = _items(table, names, (*axis, *bases), chosen)
+    sorted_now = {names[i] for i in axis} - set(unlisted)  # in the table without items yet
+    items = {n: its for n, its in items.items() if its or n not in sorted_now}
     # a report filter's item its slicer chose, gone from the source: all shown, as the slicer
     # then shows (pivot_slicer_states, page_chosen_gone)
     table = dataclasses.replace(table, page_fields=tuple(
@@ -885,6 +891,7 @@ def plan(
             custom_formats or {},
             quirks,
             chosen,
+            timed,
         )
     except xlrecalc.UnsupportedError as exc:  # a value xlrecalc does not compute (pivot_options)
         code = calculated or ("pivot.filter" if filters else "pivot.function")
@@ -1192,6 +1199,7 @@ def kept_records(
     result = _compute(
         table, source, names, _items(table, names, (*axis, *bases), {}), axis, bases,
         _sorts(table, names), {}, date1904, platform, filters, now, custom, quirks, (),
+        {t.source_name for t in timelines},
     )  # fmt: skip
     flags = [own for n, own in result.kept_records.items() if n not in named]
     return [all(own) for own in zip(*flags, strict=True)] or every
@@ -1326,8 +1334,12 @@ def _compute(
     sorts: Mapping[str, tuple[int, dict[str, int]]], place: Mapping[str, Any], date1904: bool,
     platform: object, filters: Mapping[str, list[pivot.Filter]], now: dt.datetime | None,
     custom: Mapping[int, str], quirks: xlrecalc.Quirks | None, chosen: Collection[str],
+    timed: Collection[str],
 ) -> pivot.PivotResult:  # fmt: skip
-    """``compute`` over the source, the table's settings mapped by xlrecalc's ``FILE_*``."""
+    """``compute`` over the source, the table's settings mapped by xlrecalc's ``FILE_*``.
+
+    ``chosen`` and ``timed``: the fields a slicer and a timeline filter, in the table or off it.
+    """
     cache = table.cache
     # groups a slicer filters, their field on no axis: as a report filter's, which filter alike
     driven = [b for b in bases if names[b] in chosen and is_grouped(cache.fields[b])]
@@ -1342,6 +1354,8 @@ def _compute(
     }
     for name, given in filters.items():
         fields[name] = dataclasses.replace(fields.get(name, pivot.Field()), filters=tuple(given))
+    for name in {*chosen, *timed}:
+        fields[name] = dataclasses.replace(fields.get(name, pivot.Field()), hidden_by_slicer=True)
     # value filters apply in the order of the fields, the file's order of filters
     fields = {n: fields[n] for n in (*filters, *(n for n in fields if n not in filters))}
     return pivot.compute(

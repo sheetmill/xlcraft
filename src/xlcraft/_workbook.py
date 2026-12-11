@@ -46,7 +46,6 @@ from xlcraft._structure import (
     Paste,
     Plan,
     _mentions,
-    edit_sheet,
     shape_block,
 )
 from xlcraft._styles import SheetState, file_spelling
@@ -609,7 +608,7 @@ class Workbook:
         """Give inserted rows, columns or cells the formats of those before them.
 
         As Excel gives them (capture ``insert_formats``, both platforms): rows take the row above's
-        style and its cells' formats (its custom height is ``edit_sheet``'s); columns the column at
+        style and its cells' formats (its custom height is xlrecalc's); columns the column at
         the left's style, its width if it is of its own and the column shows, and its cells'
         formats; cells those of the cells above, or at their left. The first row or column takes
         none. A merge that whole rows or columns extend holds a cell in each of them, with its
@@ -1248,7 +1247,7 @@ class Workbook:
         made = structure.Edit.copy_sheet(actual, new, order, tables=renames)
         # The copy's part: the source's XML given for the copy's name, its formulas reading the
         # copy, its ignored errors dropped, as Excel's copy writes it (xlrecalc's call order).
-        xml = edit_sheet(self._pkg.read(part), made, sheet=new, edited=False)
+        xml = structure.edit_sheet(self._pkg.read(part), made, sheet=new, edited=False)
         xml = re.sub(rb'\stabSelected="(?:1|true)"', b"", xml)
         xml = re.sub(rb"<tableParts\b.*?</tableParts>|<tableParts\b[^>]*/>", b"", xml, flags=re.S)
         # a thread copied takes a new id, its placeholder note's author and id with it; every
