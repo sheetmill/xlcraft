@@ -88,6 +88,18 @@ below it has the setting on.
 
 **No switch. Capture:** xlio's `pivot_build`, Windows; {meth}`xlcraft.Sheet.autofit_columns` fits the columns.
 
+### A color scale that a refresh takes away
+
+Color the values of a pivot table with {meth}`xlcraft.Sheet.add_conditional_format`, then refresh it: the
+colors are gone from the values, and stay on any other cell the rule covered. Excel tells two kinds of rule
+apart. One of the table's fields, which its New Formatting Rule dialog makes when a cell of the table is
+selected, goes where the field's cells go, through every refresh and change, here too. One of the sheet does
+not belong on a table's values, and each refresh takes it off them. Excel says nothing; xlcraft reports it
+(notice `pivot.lost`).
+
+**No switch. Capture:** xlio's `pivot_conditions` and `pivot_conditions_more`. Add the rule after the last
+refresh, or make it once in Excel's dialog and keep it.
+
 ### Captions covered by merged labels
 
 A table with its labels merged (`merge_labels=True`), its field headers hidden (`show_field_headers=False`)
