@@ -1,0 +1,10 @@
+# capture/overwrites.py job xlcraft-20261211-092517-overwrites-old (manifest_sha256 a5009176e91f392164177539ec9afffff7030469130b2e6bffaef623d3428703); Excel 16.0.20527.20196; files/table_headers_0_1_0, made by xlcraft 0.1.0
+arraybody.xlsx	opened	refused	Open method of Workbooks class failed
+arrayhead.xlsx	opened	refused	Open method of Workbooks class failed
+clearT.xlsx	opened	refused	Open method of Workbooks class failed
+formula.xlsx	opened	ok
+good.xlsx	opened	ok
+numberT.xlsx	opened	refused	Open method of Workbooks class failed
+setT.xlsx	opened	refused	Open method of Workbooks class failed
+setformulaT.xlsx	opened	refused	Open method of Workbooks class failed
+spillbody.xlsx	opened	ok

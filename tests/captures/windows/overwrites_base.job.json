@@ -1,0 +1,46 @@
+{
+ "schema": 1,
+ "job_id": "xlcraft-20261211-084829-overwrites-base",
+ "package": "xlcraft",
+ "purpose": "xlcraft overwritten cells: the base workbook",
+ "requires": {
+  "edition": "Microsoft 365"
+ },
+ "workbooks": [
+  {
+   "file": "made.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "pivot_table",
+     "id": "pivot",
+     "source": "Data!A1:D7",
+     "destination": "Pivot!B4",
+     "name": "PT",
+     "rows": [
+      "Region"
+     ],
+     "columns": [
+      "Item"
+     ],
+     "filters": [
+      "Year"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "overwrites_base.xlsx",
+     "format": "xlsx"
+    }
+   ]
+  }
+ ]
+}

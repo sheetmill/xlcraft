@@ -1,0 +1,173 @@
+{
+ "schema": 1,
+ "job_id": "xlcraft-20261211-092517-overwrites-old",
+ "package": "xlcraft",
+ "purpose": "xlcraft overwritten cells: tables whose headers differ from their names",
+ "requires": {
+  "edition": "Microsoft 365"
+ },
+ "workbooks": [
+  {
+   "file": "arraybody.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "id": "open"
+    },
+    {
+     "op": "save_as",
+     "name": "arraybody.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "arrayhead.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "id": "open"
+    },
+    {
+     "op": "save_as",
+     "name": "arrayhead.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "clearT.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "id": "open"
+    },
+    {
+     "op": "save_as",
+     "name": "clearT.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "formula.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "id": "open"
+    },
+    {
+     "op": "save_as",
+     "name": "formula.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "good.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "id": "open"
+    },
+    {
+     "op": "save_as",
+     "name": "good.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "numberT.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "id": "open"
+    },
+    {
+     "op": "save_as",
+     "name": "numberT.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "setT.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "id": "open"
+    },
+    {
+     "op": "save_as",
+     "name": "setT.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "setformulaT.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "id": "open"
+    },
+    {
+     "op": "save_as",
+     "name": "setformulaT.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "spillbody.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "id": "open"
+    },
+    {
+     "op": "save_as",
+     "name": "spillbody.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  }
+ ]
+}

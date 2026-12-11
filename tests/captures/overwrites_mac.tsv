@@ -1,0 +1,1220 @@
+# capture/overwrites.py mac; Excel for Mac 16.115 (16.115.26110837); base overwrites_base.xlsx
+array_value_first	1	value Data!E2 5	ok
+array_value_inside	1	value Data!E3 5	ok
+array_value_empty	1	value Data!E3 	ok
+array_formula_inside	1	value Data!E3 =1+1	ok
+array_type_inside	1	type Data!E3 5	ok	box [] You can't change part of an array. <Cancel> <OK>
+array_type_first	1	type Data!E2 5	ok	box [] You can't change part of an array. <Cancel> <OK>
+array_delete_part	1	delete_key Data!E3	ok	box [] You can't change part of an array. <OK>
+array_delete_two	1	delete_key Data!E3:E5	ok	box [] You can't change part of an array. <OK>
+array_delete_whole	1	delete_key Data!E2:E4	ok
+array_delete_whole		- Data!E2 10.0
+array_delete_whole		- Data!N2 60.0
+array_delete_whole		- Data!E3 20.0
+array_delete_whole		- Data!E4 30.0
+array_delete_whole		- Data!E2 formula =D2:D4*10 t="array" ref="E2:E4"
+array_delete_whole		+ Data!N2 0.0
+array_delete_larger	1	delete_key Data!E1:F6	ok
+array_delete_larger		- Data!E1 'above'
+array_delete_larger		- Data!E2 10.0
+array_delete_larger		- Data!N2 60.0
+array_delete_larger		- Data!E3 20.0
+array_delete_larger		- Data!E4 30.0
+array_delete_larger		- Data!E5 'below'
+array_delete_larger		- Data!E2 formula =D2:D4*10 t="array" ref="E2:E4"
+array_delete_larger		+ Data!N2 0.0
+array_delete_one_and_part	1	delete_key Data!E2:G4	ok	box [] You can't change part of an array. <OK>
+array_contents_part	1	clear Data!E3 contents	ok
+array_contents_whole	1	clear Data!E2:E4 contents	ok
+array_contents_whole		- Data!E2 10.0
+array_contents_whole		- Data!N2 60.0
+array_contents_whole		- Data!E3 20.0
+array_contents_whole		- Data!E4 30.0
+array_contents_whole		- Data!E2 formula =D2:D4*10 t="array" ref="E2:E4"
+array_contents_whole		+ Data!N2 0.0
+array_contents_larger	1	clear Data!E1:F6 contents	ok
+array_contents_larger		- Data!E1 'above'
+array_contents_larger		- Data!E2 10.0
+array_contents_larger		- Data!N2 60.0
+array_contents_larger		- Data!E3 20.0
+array_contents_larger		- Data!E4 30.0
+array_contents_larger		- Data!E5 'below'
+array_contents_larger		- Data!E2 formula =D2:D4*10 t="array" ref="E2:E4"
+array_contents_larger		+ Data!N2 0.0
+array_all_part	1	clear Data!E3 all	ok
+array_all_whole	1	clear Data!E2:E4 all	ok
+array_all_whole		- Data!E2 10.0
+array_all_whole		- Data!N2 60.0
+array_all_whole		- Data!E3 20.0
+array_all_whole		- Data!E4 30.0
+array_all_whole		- Data!E2 formula =D2:D4*10 t="array" ref="E2:E4"
+array_all_whole		+ Data!N2 0.0
+array_formats_part	1	clear Data!E3 formats	ok
+array_paste_part	1	paste Data!E3 7	ok	box [] You can't change part of an array. <OK>
+array_paste_whole	1	paste Data!E2 7\n8\n9	ok
+array_paste_whole		- Data!E2 10.0
+array_paste_whole		- Data!N2 60.0
+array_paste_whole		- Data!E3 20.0
+array_paste_whole		- Data!E4 30.0
+array_paste_whole		- Data!E2 formula =D2:D4*10 t="array" ref="E2:E4"
+array_paste_whole		+ Data!E2 7.0
+array_paste_whole		+ Data!N2 24.0
+array_paste_whole		+ Data!E3 8.0
+array_paste_whole		+ Data!E4 9.0
+array_paste_larger	1	paste Data!E1 6\n7\n8\n9\n10	ok
+array_paste_larger		- Data!E1 'above'
+array_paste_larger		- Data!E2 10.0
+array_paste_larger		- Data!N2 60.0
+array_paste_larger		- Data!E3 20.0
+array_paste_larger		- Data!E4 30.0
+array_paste_larger		- Data!E5 'below'
+array_paste_larger		- Data!E2 formula =D2:D4*10 t="array" ref="E2:E4"
+array_paste_larger		+ Data!E1 6.0
+array_paste_larger		+ Data!E2 7.0
+array_paste_larger		+ Data!N2 24.0
+array_paste_larger		+ Data!E3 8.0
+array_paste_larger		+ Data!E4 9.0
+array_paste_larger		+ Data!E5 10.0
+array_copy_whole	1	copy Data!D2:D4 Data!E2	ok
+array_copy_whole		- Data!E2 10.0
+array_copy_whole		- Data!N2 60.0
+array_copy_whole		- Data!E3 20.0
+array_copy_whole		- Data!E4 30.0
+array_copy_whole		- Data!E2 formula =D2:D4*10 t="array" ref="E2:E4"
+array_copy_whole		+ Data!E2 1.0
+array_copy_whole		+ Data!N2 6.0
+array_copy_whole		+ Data!E3 2.0
+array_copy_whole		+ Data!E4 3.0
+array_copy_larger	1	copy Data!D1:D6 Data!E1	ok
+array_copy_larger		- Data!E1 'above'
+array_copy_larger		- Data!E2 10.0
+array_copy_larger		- Data!N2 60.0
+array_copy_larger		- Data!E3 20.0
+array_copy_larger		- Data!E4 30.0
+array_copy_larger		- Data!E5 'below'
+array_copy_larger		- Data!E2 formula =D2:D4*10 t="array" ref="E2:E4"
+array_copy_larger		+ Data!E1 'Amount'
+array_copy_larger		+ Data!E2 1.0
+array_copy_larger		+ Data!N2 6.0
+array_copy_larger		+ Data!E3 2.0
+array_copy_larger		+ Data!E4 3.0
+array_copy_larger		+ Data!E5 4.0
+array_copy_larger		+ Data!E6 5.0
+array_cut_whole	1	cut Data!D2:D4 Data!E2	ok
+array_cut_whole		- Data!D2 1.0
+array_cut_whole		- Data!E2 10.0
+array_cut_whole		- Data!N2 60.0
+array_cut_whole		- Data!D3 2.0
+array_cut_whole		- Data!E3 20.0
+array_cut_whole		- Data!D4 3.0
+array_cut_whole		- Data!E4 30.0
+array_cut_whole		- Data!E2 formula =D2:D4*10 t="array" ref="E2:E4"
+array_cut_whole		- Data!G2 formula =D2:D3*{1,2} t="array" ref="G2:H3"
+array_cut_whole		- Data!J2 formula =SUM(D2:D4*2) t="array" ref="J2"
+array_cut_whole		- Data!L2 formula =D2:D4*10 t="array" ref="L2:L4" cm
+array_cut_whole		- Data!N2 formula =SUM(E2:E4)
+array_cut_whole		+ Data!E2 1.0
+array_cut_whole		+ Data!N2 ErrorCode.REF
+array_cut_whole		+ Data!E3 2.0
+array_cut_whole		+ Data!E4 3.0
+array_cut_whole		+ Data!G2 formula =E2:E3*{1,2} t="array" ref="G2:H3"
+array_cut_whole		+ Data!J2 formula =SUM(E2:E4*2) t="array" ref="J2"
+array_cut_whole		+ Data!L2 formula =E2:E4*10 t="array" ref="L2:L4" cm
+array_cut_whole		+ Data!N2 formula =SUM(#REF!)
+array_fill_into	1	fill_down Data!E1:E3	ok	box [] You can't change part of an array. <OK>
+array_fill_over	1	fill_down Data!E1:E5	ok
+array_fill_over		- Data!E2 10.0
+array_fill_over		- Data!N2 60.0
+array_fill_over		- Data!E3 20.0
+array_fill_over		- Data!E4 30.0
+array_fill_over		- Data!E5 'below'
+array_fill_over		- Data!E2 formula =D2:D4*10 t="array" ref="E2:E4"
+array_fill_over		+ Data!E2 'above'
+array_fill_over		+ Data!N2 0.0
+array_fill_over		+ Data!E3 'above'
+array_fill_over		+ Data!E4 'above'
+array_fill_over		+ Data!E5 'above'
+array_again_part	1	array Data!E3:E5 =D2:D4	ok	box [] You can't change part of an array. <Cancel> <OK>
+array_again_whole	1	array Data!E2:E4 =D2:D4	ok
+array_again_whole		- Data!E2 10.0
+array_again_whole		- Data!N2 60.0
+array_again_whole		- Data!E3 20.0
+array_again_whole		- Data!E4 30.0
+array_again_whole		- Data!E2 formula =D2:D4*10 t="array" ref="E2:E4"
+array_again_whole		+ Data!E2 1.0
+array_again_whole		+ Data!N2 6.0
+array_again_whole		+ Data!E3 2.0
+array_again_whole		+ Data!E4 3.0
+array_again_whole		+ Data!E2 formula =D2:D4 t="array" ref="E2:E4"
+array_again_larger	1	array Data!E1:E5 =D2:D6	ok
+array_again_larger		- Data!E1 'above'
+array_again_larger		- Data!E2 10.0
+array_again_larger		- Data!N2 60.0
+array_again_larger		- Data!E3 20.0
+array_again_larger		- Data!E4 30.0
+array_again_larger		- Data!E5 'below'
+array_again_larger		- Data!E2 formula =D2:D4*10 t="array" ref="E2:E4"
+array_again_larger		+ Data!E1 1.0
+array_again_larger		+ Data!E2 2.0
+array_again_larger		+ Data!N2 9.0
+array_again_larger		+ Data!E3 3.0
+array_again_larger		+ Data!E4 4.0
+array_again_larger		+ Data!E5 5.0
+array_again_larger		+ Data!E1 formula =D2:D6 t="array" ref="E1:E5"
+array_again_inside	1	array Data!E3 =D2	ok
+array_again_inside		- Data!E2 10.0
+array_again_inside		- Data!N2 60.0
+array_again_inside		- Data!E3 20.0
+array_again_inside		- Data!E4 30.0
+array_again_inside		- Data!E2 formula =D2:D4*10 t="array" ref="E2:E4"
+array_again_inside		+ Data!E2 1.0
+array_again_inside		+ Data!N2 3.0
+array_again_inside		+ Data!E3 1.0
+array_again_inside		+ Data!E4 1.0
+array_again_inside		+ Data!E2 formula =D2 t="array" ref="E2:E4"
+array_table	1	table_keys Data!E1:E4	ok after [Create Table] Where is the data for your table? What is the name of your table? Create Table <missing value> <OK> <Cancel>	box [] Multi-cell array formulas aren't allowed in tables. <OK> [Create Table] Where is the data for your table? What is the name of your table? Create Table <missing value> <OK> <Cancel>
+array_link	1	link Data!E3	ok hyperlink 1 of cell E3 of worksheet Data of active workbook
+array_link		+ Data hyperlink E3
+array_one_cell	1	value Data!J2 5	ok
+array_one_cell		- Data!J2 12.0
+array_one_cell		- Data!J2 formula =SUM(D2:D4*2) t="array" ref="J2"
+array_one_cell		+ Data!J2 5.0
+array_one_cell_type	1	type Data!J2 5	ok
+array_one_cell_type		- Data!J2 12.0
+array_one_cell_type		- Data!J2 formula =SUM(D2:D4*2) t="array" ref="J2"
+array_one_cell_type		+ Data!J2 5.0
+array_one_cell_delete	1	delete_key Data!J2	ok
+array_one_cell_delete		- Data!J2 12.0
+array_one_cell_delete		- Data!J2 formula =SUM(D2:D4*2) t="array" ref="J2"
+spill_value_first	1	value Data!L2 5	ok
+spill_value_first		- Data!L2 10.0
+spill_value_first		- Data!L3 20.0
+spill_value_first		- Data!N3 60.0
+spill_value_first		- Data!L4 30.0
+spill_value_first		- Data!N4 60.0
+spill_value_first		- Data!L2 formula =D2:D4*10 t="array" ref="L2:L4" cm
+spill_value_first		+ Data!L2 5.0
+spill_value_first		+ Data!N3 5.0
+spill_value_first		+ Data!N4 ErrorCode.REF
+spill_value_inside	1	value Data!L3 5	ok
+spill_value_inside		- Data!L2 10.0
+spill_value_inside		- Data!L3 20.0
+spill_value_inside		- Data!N3 60.0
+spill_value_inside		- Data!L4 30.0
+spill_value_inside		- Data!N4 60.0
+spill_value_inside		- Data!L2 formula =D2:D4*10 t="array" ref="L2:L4" cm
+spill_value_inside		+ Data!L2 ErrorCode.SPILL
+spill_value_inside		+ Data!L3 5.0
+spill_value_inside		+ Data!N3 ErrorCode.SPILL
+spill_value_inside		+ Data!N4 ErrorCode.SPILL
+spill_value_inside		+ Data!L2 formula =D2:D4*10 t="array" ref="L2" cm
+spill_value_empty	1	value Data!L3 	ok
+spill_type_inside	1	type Data!L3 5	ok
+spill_type_inside		- Data!L2 10.0
+spill_type_inside		- Data!L3 20.0
+spill_type_inside		- Data!N3 60.0
+spill_type_inside		- Data!L4 30.0
+spill_type_inside		- Data!N4 60.0
+spill_type_inside		- Data!L2 formula =D2:D4*10 t="array" ref="L2:L4" cm
+spill_type_inside		+ Data!L2 ErrorCode.SPILL
+spill_type_inside		+ Data!L3 5.0
+spill_type_inside		+ Data!N3 ErrorCode.SPILL
+spill_type_inside		+ Data!N4 ErrorCode.SPILL
+spill_type_inside		+ Data!L2 formula =D2:D4*10 t="array" ref="L2" cm
+spill_delete_inside	1	delete_key Data!L3	ok
+spill_delete_first	1	delete_key Data!L2	ok
+spill_delete_first		- Data!L2 10.0
+spill_delete_first		- Data!L3 20.0
+spill_delete_first		- Data!N3 60.0
+spill_delete_first		- Data!L4 30.0
+spill_delete_first		- Data!N4 60.0
+spill_delete_first		- Data!L2 formula =D2:D4*10 t="array" ref="L2:L4" cm
+spill_delete_first		+ Data!N3 0.0
+spill_delete_first		+ Data!N4 ErrorCode.REF
+spill_delete_whole	1	delete_key Data!L2:L4	ok
+spill_delete_whole		- Data!L2 10.0
+spill_delete_whole		- Data!L3 20.0
+spill_delete_whole		- Data!N3 60.0
+spill_delete_whole		- Data!L4 30.0
+spill_delete_whole		- Data!N4 60.0
+spill_delete_whole		- Data!L2 formula =D2:D4*10 t="array" ref="L2:L4" cm
+spill_delete_whole		+ Data!N3 0.0
+spill_delete_whole		+ Data!N4 ErrorCode.REF
+spill_contents_inside	1	clear Data!L3 contents	ok
+spill_paste_inside	1	paste Data!L3 7	ok
+spill_paste_inside		- Data!L2 10.0
+spill_paste_inside		- Data!L3 20.0
+spill_paste_inside		- Data!N3 60.0
+spill_paste_inside		- Data!L4 30.0
+spill_paste_inside		- Data!N4 60.0
+spill_paste_inside		- Data!L2 formula =D2:D4*10 t="array" ref="L2:L4" cm
+spill_paste_inside		+ Data!L2 ErrorCode.SPILL
+spill_paste_inside		+ Data!L3 7.0
+spill_paste_inside		+ Data!N3 ErrorCode.SPILL
+spill_paste_inside		+ Data!N4 ErrorCode.SPILL
+spill_paste_inside		+ Data!L2 formula =D2:D4*10 t="array" ref="L2" cm
+spill_copy_inside	1	copy Data!D2 Data!L3	ok
+spill_copy_inside		- Data!L2 10.0
+spill_copy_inside		- Data!L3 20.0
+spill_copy_inside		- Data!N3 60.0
+spill_copy_inside		- Data!L4 30.0
+spill_copy_inside		- Data!N4 60.0
+spill_copy_inside		- Data!L2 formula =D2:D4*10 t="array" ref="L2:L4" cm
+spill_copy_inside		+ Data!L2 ErrorCode.SPILL
+spill_copy_inside		+ Data!L3 1.0
+spill_copy_inside		+ Data!N3 ErrorCode.SPILL
+spill_copy_inside		+ Data!N4 ErrorCode.SPILL
+spill_copy_inside		+ Data!L2 formula =D2:D4*10 t="array" ref="L2" cm
+spill_value_then_gone	1	value Data!L3 5	ok
+spill_value_then_gone	2	value Data!L3 	ok
+spill_table	1	table_keys Data!L1:L4	ok after [Create Table] Where is the data for your table? What is the name of your table? Create Table <missing value> <OK> <Cancel>
+spill_table		- Data!L2 10.0
+spill_table		- Data!L3 20.0
+spill_table		- Data!N3 60.0
+spill_table		- Data!L4 30.0
+spill_table		- Data!N4 60.0
+spill_table		- Data!L2 formula =D2:D4*10 t="array" ref="L2:L4" cm
+spill_table		- Data!N3 formula =SUM(L2:L4)
+spill_table		- Data!N4 formula =SUM(_xlfn.ANCHORARRAY(L2))
+spill_table		+ Data!L1 'Column1'
+spill_table		+ Data!L3 ErrorCode.SPILL
+spill_table		+ Data!N3 ErrorCode.SPILL
+spill_table		+ Data!N4 ErrorCode.SPILL
+spill_table		+ Data!L3 formula =D2:D4*10 t="array" ref="L3" cm
+spill_table		+ Data!N3 formula =SUM(L3:L5)
+spill_table		+ Data!N4 formula =SUM(_xlfn.ANCHORARRAY(L3))
+spill_table		+ table Table1 L1:L5 ['Column1']
+spill_array_inside	1	array Data!L3:L4 =D2:D3	ok
+spill_array_inside		- Data!L2 10.0
+spill_array_inside		- Data!L3 20.0
+spill_array_inside		- Data!N3 60.0
+spill_array_inside		- Data!L4 30.0
+spill_array_inside		- Data!N4 60.0
+spill_array_inside		- Data!L2 formula =D2:D4*10 t="array" ref="L2:L4" cm
+spill_array_inside		+ Data!L2 ErrorCode.SPILL
+spill_array_inside		+ Data!L3 1.0
+spill_array_inside		+ Data!N3 ErrorCode.SPILL
+spill_array_inside		+ Data!L4 2.0
+spill_array_inside		+ Data!N4 ErrorCode.SPILL
+spill_array_inside		+ Data!L2 formula =D2:D4*10 t="array" ref="L2" cm
+spill_array_inside		+ Data!L3 formula =D2:D3 t="array" ref="L3:L4"
+pivot_value_value	1	value Pivot!C6 5	ok
+pivot_value_same	1	value Pivot!C6 1	ok
+pivot_value_item	1	value Pivot!B6 Orient	ok
+pivot_value_item		- Pivot!B6 'East'
+pivot_value_item		- pivot table B4:E9 ['pivotTableDefinition name=PT', 'pivotTableDefinition dataCaption=Values', 'location ref=B4:E9', 'dataField name=Sum of Amount']
+pivot_value_item		+ Pivot!B6 'Orient'
+pivot_value_item		+ pivot table B4:E9 ['pivotTableDefinition name=PT', 'pivotTableDefinition dataCaption=Values', 'location ref=B4:E9', 'item n=Orient', 'dataField name=Sum of Amount']
+pivot_value_caption	1	value Pivot!B4 Total amount	ok
+pivot_value_caption		- Pivot!B4 'Sum of Amount'
+pivot_value_caption		- pivot table B4:E9 ['pivotTableDefinition name=PT', 'pivotTableDefinition dataCaption=Values', 'location ref=B4:E9', 'dataField name=Sum of Amount']
+pivot_value_caption		+ Pivot!B4 'Total amount'
+pivot_value_caption		+ pivot table B4:E9 ['pivotTableDefinition name=PT', 'pivotTableDefinition dataCaption=Values', 'location ref=B4:E9', 'dataField name=Total amount']
+pivot_value_header	1	value Pivot!B5 Regions	ok
+pivot_value_header		- Pivot!B5 'Row Labels'
+pivot_value_header		- pivot table B4:E9 ['pivotTableDefinition name=PT', 'pivotTableDefinition dataCaption=Values', 'location ref=B4:E9', 'dataField name=Sum of Amount']
+pivot_value_header		+ Pivot!B5 'Regions'
+pivot_value_header		+ pivot table B4:E9 ['pivotTableDefinition name=PT', 'pivotTableDefinition dataCaption=Values', 'pivotTableDefinition rowHeaderCaption=Regions', 'location ref=B4:E9', 'dataField name=Sum of Amount']
+pivot_value_total	1	value Pivot!B9 All	ok
+pivot_value_total		- Pivot!E5 'Grand Total'
+pivot_value_total		- Pivot!B9 'Grand Total'
+pivot_value_total		- pivot table B4:E9 ['pivotTableDefinition name=PT', 'pivotTableDefinition dataCaption=Values', 'location ref=B4:E9', 'dataField name=Sum of Amount']
+pivot_value_total		+ Pivot!E5 'All'
+pivot_value_total		+ Pivot!B9 'All'
+pivot_value_total		+ pivot table B4:E9 ['pivotTableDefinition name=PT', 'pivotTableDefinition dataCaption=Values', 'pivotTableDefinition grandTotalCaption=All', 'location ref=B4:E9', 'dataField name=Sum of Amount']
+pivot_value_corner	1	value Pivot!D4 x	ok
+pivot_value_filter	1	value Pivot!C2 2026	ok
+pivot_value_filter		- Pivot!C2 '(All)'
+pivot_value_filter		- Pivot!C5 'A'
+pivot_value_filter		- Pivot!D5 'B'
+pivot_value_filter		- Pivot!E5 'Grand Total'
+pivot_value_filter		- Pivot!C6 1.0
+pivot_value_filter		- Pivot!E6 3.0
+pivot_value_filter		- Pivot!C7 5.0
+pivot_value_filter		- Pivot!E7 11.0
+pivot_value_filter		- Pivot!C8 3.0
+pivot_value_filter		- Pivot!E8 7.0
+pivot_value_filter		- Pivot!C9 9.0
+pivot_value_filter		- Pivot!E9 21.0
+pivot_value_filter		- pivot table B4:E9 ['pivotTableDefinition name=PT', 'pivotTableDefinition dataCaption=Values', 'location ref=B4:E9', 'dataField name=Sum of Amount']
+pivot_value_filter		+ Pivot!C2 2026.0
+pivot_value_filter		+ Pivot!C5 'B'
+pivot_value_filter		+ Pivot!D5 'Grand Total'
+pivot_value_filter		+ Pivot!C6 2.0
+pivot_value_filter		+ Pivot!C7 6.0
+pivot_value_filter		+ Pivot!C8 4.0
+pivot_value_filter		+ Pivot!C9 12.0
+pivot_value_filter		+ pivot table B4:D9 ['pivotTableDefinition name=PT', 'pivotTableDefinition dataCaption=Values', 'location ref=B4:D9', 'pageField item=1', 'dataField name=Sum of Amount']
+pivot_value_filter_label	1	value Pivot!B2 Years	ok
+pivot_value_filter_label		- Pivot!B2 'Year'
+pivot_value_filter_label		+ Pivot!B2 'Years'
+pivot_value_between	1	value Pivot!B3 x	ok
+pivot_value_between		+ Pivot!B3 'x'
+pivot_value_beside_filter	1	value Pivot!D2 x	ok
+pivot_value_beside_filter		+ Pivot!D2 'x'
+pivot_value_empty	1	value Pivot!C6 	ok
+pivot_type_value	1	type Pivot!C6 5	ok
+pivot_type_item	1	type Pivot!B6 Orient	ok
+pivot_type_item		- Pivot!B6 'East'
+pivot_type_item		- pivot table B4:E9 ['pivotTableDefinition name=PT', 'pivotTableDefinition dataCaption=Values', 'location ref=B4:E9', 'dataField name=Sum of Amount']
+pivot_type_item		+ Pivot!B6 'Orient'
+pivot_type_item		+ pivot table B4:E9 ['pivotTableDefinition name=PT', 'pivotTableDefinition dataCaption=Values', 'location ref=B4:E9', 'item n=Orient', 'dataField name=Sum of Amount']
+pivot_type_other_item	1	type Pivot!B6 West	ok
+pivot_type_other_item		- Pivot!B6 'East'
+pivot_type_other_item		- Pivot!C6 1.0
+pivot_type_other_item		- Pivot!D6 2.0
+pivot_type_other_item		- Pivot!E6 3.0
+pivot_type_other_item		- Pivot!B7 'North'
+pivot_type_other_item		- Pivot!C7 5.0
+pivot_type_other_item		- Pivot!D7 6.0
+pivot_type_other_item		- Pivot!E7 11.0
+pivot_type_other_item		- Pivot!B8 'West'
+pivot_type_other_item		- Pivot!C8 3.0
+pivot_type_other_item		- Pivot!D8 4.0
+pivot_type_other_item		- Pivot!E8 7.0
+pivot_type_other_item		+ Pivot!B6 'West'
+pivot_type_other_item		+ Pivot!C6 3.0
+pivot_type_other_item		+ Pivot!D6 4.0
+pivot_type_other_item		+ Pivot!E6 7.0
+pivot_type_other_item		+ Pivot!B7 'East'
+pivot_type_other_item		+ Pivot!C7 1.0
+pivot_type_other_item		+ Pivot!D7 2.0
+pivot_type_other_item		+ Pivot!E7 3.0
+pivot_type_other_item		+ Pivot!B8 'North'
+pivot_type_other_item		+ Pivot!C8 5.0
+pivot_type_other_item		+ Pivot!D8 6.0
+pivot_type_other_item		+ Pivot!E8 11.0
+pivot_type_corner	1	type Pivot!D4 x	ok
+pivot_type_total	1	type Pivot!E6 5	ok
+pivot_delete_value	1	delete_key Pivot!C6	ok	box [] We can't make this change for the selected cells because it will affect a PivotTable. Use the field list to change the report. If you are trying to insert or delete cells, move the PivotTable and try again. <OK>
+pivot_delete_item	1	delete_key Pivot!B6	ok	box [] We can't make this change for the selected cells because it will affect a PivotTable. Use the field list to change the report. If you are trying to insert or delete cells, move the PivotTable and try again. <OK>
+pivot_delete_row	1	delete_key Pivot!B6:E6	ok	box [] We can't make this change for the selected cells because it will affect a PivotTable. Use the field list to change the report. If you are trying to insert or delete cells, move the PivotTable and try again. <OK>
+pivot_delete_body	1	delete_key Pivot!B4:E9	ok	box [] We can't make this change for the selected cells because it will affect a PivotTable. Use the field list to change the report. If you are trying to insert or delete cells, move the PivotTable and try again. <OK>
+pivot_delete_filters	1	delete_key Pivot!B2:C2	ok	box [] We can't make this change for the selected cells because it will affect a PivotTable. Use the field list to change the report. If you are trying to insert or delete cells, move the PivotTable and try again. <OK>
+pivot_delete_whole	1	delete_key Pivot!B2:E9	ok
+pivot_delete_whole		- Pivot!B2 'Year'
+pivot_delete_whole		- Pivot!C2 '(All)'
+pivot_delete_whole		- Pivot!B4 'Sum of Amount'
+pivot_delete_whole		- Pivot!C4 'Column Labels'
+pivot_delete_whole		- Pivot!B5 'Row Labels'
+pivot_delete_whole		- Pivot!C5 'A'
+pivot_delete_whole		- Pivot!D5 'B'
+pivot_delete_whole		- Pivot!E5 'Grand Total'
+pivot_delete_whole		- Pivot!B6 'East'
+pivot_delete_whole		- Pivot!C6 1.0
+pivot_delete_whole		- Pivot!D6 2.0
+pivot_delete_whole		- Pivot!E6 3.0
+pivot_delete_whole		- Pivot!B7 'North'
+pivot_delete_whole		- Pivot!C7 5.0
+pivot_delete_whole		- Pivot!D7 6.0
+pivot_delete_whole		- Pivot!E7 11.0
+pivot_delete_whole		- Pivot!B8 'West'
+pivot_delete_whole		- Pivot!C8 3.0
+pivot_delete_whole		- Pivot!D8 4.0
+pivot_delete_whole		- Pivot!E8 7.0
+pivot_delete_whole		- Pivot!B9 'Grand Total'
+pivot_delete_whole		- Pivot!C9 9.0
+pivot_delete_whole		- Pivot!D9 12.0
+pivot_delete_whole		- Pivot!E9 21.0
+pivot_delete_whole		- pivot table B4:E9 ['pivotTableDefinition name=PT', 'pivotTableDefinition dataCaption=Values', 'location ref=B4:E9', 'dataField name=Sum of Amount']
+pivot_delete_larger	1	delete_key Pivot!A1:G12	ok
+pivot_delete_larger		- Pivot!B2 'Year'
+pivot_delete_larger		- Pivot!C2 '(All)'
+pivot_delete_larger		- Pivot!B4 'Sum of Amount'
+pivot_delete_larger		- Pivot!C4 'Column Labels'
+pivot_delete_larger		- Pivot!B5 'Row Labels'
+pivot_delete_larger		- Pivot!C5 'A'
+pivot_delete_larger		- Pivot!D5 'B'
+pivot_delete_larger		- Pivot!E5 'Grand Total'
+pivot_delete_larger		- Pivot!B6 'East'
+pivot_delete_larger		- Pivot!C6 1.0
+pivot_delete_larger		- Pivot!D6 2.0
+pivot_delete_larger		- Pivot!E6 3.0
+pivot_delete_larger		- Pivot!B7 'North'
+pivot_delete_larger		- Pivot!C7 5.0
+pivot_delete_larger		- Pivot!D7 6.0
+pivot_delete_larger		- Pivot!E7 11.0
+pivot_delete_larger		- Pivot!B8 'West'
+pivot_delete_larger		- Pivot!C8 3.0
+pivot_delete_larger		- Pivot!D8 4.0
+pivot_delete_larger		- Pivot!E8 7.0
+pivot_delete_larger		- Pivot!B9 'Grand Total'
+pivot_delete_larger		- Pivot!C9 9.0
+pivot_delete_larger		- Pivot!D9 12.0
+pivot_delete_larger		- Pivot!E9 21.0
+pivot_delete_larger		- pivot table B4:E9 ['pivotTableDefinition name=PT', 'pivotTableDefinition dataCaption=Values', 'location ref=B4:E9', 'dataField name=Sum of Amount']
+pivot_contents_value	1	clear Pivot!C6 contents	ok
+pivot_contents_item	1	clear Pivot!B6 contents	ok
+pivot_contents_body	1	clear Pivot!B4:E9 contents	ok
+pivot_contents_whole	1	clear Pivot!B2:E9 contents	ok
+pivot_contents_whole		- Pivot!B2 'Year'
+pivot_contents_whole		- Pivot!C2 '(All)'
+pivot_contents_whole		- Pivot!B4 'Sum of Amount'
+pivot_contents_whole		- Pivot!C4 'Column Labels'
+pivot_contents_whole		- Pivot!B5 'Row Labels'
+pivot_contents_whole		- Pivot!C5 'A'
+pivot_contents_whole		- Pivot!D5 'B'
+pivot_contents_whole		- Pivot!E5 'Grand Total'
+pivot_contents_whole		- Pivot!B6 'East'
+pivot_contents_whole		- Pivot!C6 1.0
+pivot_contents_whole		- Pivot!D6 2.0
+pivot_contents_whole		- Pivot!E6 3.0
+pivot_contents_whole		- Pivot!B7 'North'
+pivot_contents_whole		- Pivot!C7 5.0
+pivot_contents_whole		- Pivot!D7 6.0
+pivot_contents_whole		- Pivot!E7 11.0
+pivot_contents_whole		- Pivot!B8 'West'
+pivot_contents_whole		- Pivot!C8 3.0
+pivot_contents_whole		- Pivot!D8 4.0
+pivot_contents_whole		- Pivot!E8 7.0
+pivot_contents_whole		- Pivot!B9 'Grand Total'
+pivot_contents_whole		- Pivot!C9 9.0
+pivot_contents_whole		- Pivot!D9 12.0
+pivot_contents_whole		- Pivot!E9 21.0
+pivot_contents_whole		- pivot table B4:E9 ['pivotTableDefinition name=PT', 'pivotTableDefinition dataCaption=Values', 'location ref=B4:E9', 'dataField name=Sum of Amount']
+pivot_contents_larger	1	clear Pivot!A1:G12 contents	ok
+pivot_contents_larger		- Pivot!B2 'Year'
+pivot_contents_larger		- Pivot!C2 '(All)'
+pivot_contents_larger		- Pivot!B4 'Sum of Amount'
+pivot_contents_larger		- Pivot!C4 'Column Labels'
+pivot_contents_larger		- Pivot!B5 'Row Labels'
+pivot_contents_larger		- Pivot!C5 'A'
+pivot_contents_larger		- Pivot!D5 'B'
+pivot_contents_larger		- Pivot!E5 'Grand Total'
+pivot_contents_larger		- Pivot!B6 'East'
+pivot_contents_larger		- Pivot!C6 1.0
+pivot_contents_larger		- Pivot!D6 2.0
+pivot_contents_larger		- Pivot!E6 3.0
+pivot_contents_larger		- Pivot!B7 'North'
+pivot_contents_larger		- Pivot!C7 5.0
+pivot_contents_larger		- Pivot!D7 6.0
+pivot_contents_larger		- Pivot!E7 11.0
+pivot_contents_larger		- Pivot!B8 'West'
+pivot_contents_larger		- Pivot!C8 3.0
+pivot_contents_larger		- Pivot!D8 4.0
+pivot_contents_larger		- Pivot!E8 7.0
+pivot_contents_larger		- Pivot!B9 'Grand Total'
+pivot_contents_larger		- Pivot!C9 9.0
+pivot_contents_larger		- Pivot!D9 12.0
+pivot_contents_larger		- Pivot!E9 21.0
+pivot_contents_larger		- pivot table B4:E9 ['pivotTableDefinition name=PT', 'pivotTableDefinition dataCaption=Values', 'location ref=B4:E9', 'dataField name=Sum of Amount']
+pivot_all_value	1	clear Pivot!C6 all	ok
+pivot_all_body	1	clear Pivot!B4:E9 all	ok
+pivot_all_whole	1	clear Pivot!B2:E9 all	ok
+pivot_all_whole		- Pivot!B2 'Year'
+pivot_all_whole		- Pivot!C2 '(All)'
+pivot_all_whole		- Pivot!B4 'Sum of Amount'
+pivot_all_whole		- Pivot!C4 'Column Labels'
+pivot_all_whole		- Pivot!B5 'Row Labels'
+pivot_all_whole		- Pivot!C5 'A'
+pivot_all_whole		- Pivot!D5 'B'
+pivot_all_whole		- Pivot!E5 'Grand Total'
+pivot_all_whole		- Pivot!B6 'East'
+pivot_all_whole		- Pivot!C6 1.0
+pivot_all_whole		- Pivot!D6 2.0
+pivot_all_whole		- Pivot!E6 3.0
+pivot_all_whole		- Pivot!B7 'North'
+pivot_all_whole		- Pivot!C7 5.0
+pivot_all_whole		- Pivot!D7 6.0
+pivot_all_whole		- Pivot!E7 11.0
+pivot_all_whole		- Pivot!B8 'West'
+pivot_all_whole		- Pivot!C8 3.0
+pivot_all_whole		- Pivot!D8 4.0
+pivot_all_whole		- Pivot!E8 7.0
+pivot_all_whole		- Pivot!B9 'Grand Total'
+pivot_all_whole		- Pivot!C9 9.0
+pivot_all_whole		- Pivot!D9 12.0
+pivot_all_whole		- Pivot!E9 21.0
+pivot_all_whole		- pivot table B4:E9 ['pivotTableDefinition name=PT', 'pivotTableDefinition dataCaption=Values', 'location ref=B4:E9', 'dataField name=Sum of Amount']
+pivot_all_larger	1	clear Pivot!A1:G12 all	ok
+pivot_all_larger		- Pivot!B2 'Year'
+pivot_all_larger		- Pivot!C2 '(All)'
+pivot_all_larger		- Pivot!B4 'Sum of Amount'
+pivot_all_larger		- Pivot!C4 'Column Labels'
+pivot_all_larger		- Pivot!B5 'Row Labels'
+pivot_all_larger		- Pivot!C5 'A'
+pivot_all_larger		- Pivot!D5 'B'
+pivot_all_larger		- Pivot!E5 'Grand Total'
+pivot_all_larger		- Pivot!B6 'East'
+pivot_all_larger		- Pivot!C6 1.0
+pivot_all_larger		- Pivot!D6 2.0
+pivot_all_larger		- Pivot!E6 3.0
+pivot_all_larger		- Pivot!B7 'North'
+pivot_all_larger		- Pivot!C7 5.0
+pivot_all_larger		- Pivot!D7 6.0
+pivot_all_larger		- Pivot!E7 11.0
+pivot_all_larger		- Pivot!B8 'West'
+pivot_all_larger		- Pivot!C8 3.0
+pivot_all_larger		- Pivot!D8 4.0
+pivot_all_larger		- Pivot!E8 7.0
+pivot_all_larger		- Pivot!B9 'Grand Total'
+pivot_all_larger		- Pivot!C9 9.0
+pivot_all_larger		- Pivot!D9 12.0
+pivot_all_larger		- Pivot!E9 21.0
+pivot_all_larger		- pivot table B4:E9 ['pivotTableDefinition name=PT', 'pivotTableDefinition dataCaption=Values', 'location ref=B4:E9', 'dataField name=Sum of Amount']
+pivot_formats_value	1	clear Pivot!C6 formats	ok
+pivot_paste_value	1	paste Pivot!C6 7	ok	box [] We can't make this change for the selected cells because it will affect a PivotTable. Use the field list to change the report. If you are trying to insert or delete cells, move the PivotTable and try again. <OK>
+pivot_paste_larger	1	paste Pivot!B8 7\t7\t7\t7\n7\t7\t7\t7\n7\t7\t7\t7	ok	box [] We can't make this change for the selected cells because it will affect a PivotTable. Use the field list to change the report. If you are trying to insert or delete cells, move the PivotTable and try again. <OK>
+pivot_copy_value	1	copy Data!D2 Pivot!C6	error 63:190: execution error: Microsoft Excel got an error: Parameter error. (-50)
+pivot_copy_whole	1	copy Data!A1:G12 Pivot!A1	ok
+pivot_copy_whole		- Pivot!B2 'Year'
+pivot_copy_whole		- Pivot!C2 '(All)'
+pivot_copy_whole		- Pivot!B4 'Sum of Amount'
+pivot_copy_whole		- Pivot!C4 'Column Labels'
+pivot_copy_whole		- Pivot!B5 'Row Labels'
+pivot_copy_whole		- Pivot!C5 'A'
+pivot_copy_whole		- Pivot!D5 'B'
+pivot_copy_whole		- Pivot!E5 'Grand Total'
+pivot_copy_whole		- Pivot!B6 'East'
+pivot_copy_whole		- Pivot!C6 1.0
+pivot_copy_whole		- Pivot!D6 2.0
+pivot_copy_whole		- Pivot!E6 3.0
+pivot_copy_whole		- Pivot!B7 'North'
+pivot_copy_whole		- Pivot!C7 5.0
+pivot_copy_whole		- Pivot!E7 11.0
+pivot_copy_whole		- Pivot!B8 'West'
+pivot_copy_whole		- Pivot!C8 3.0
+pivot_copy_whole		- Pivot!D8 4.0
+pivot_copy_whole		- Pivot!E8 7.0
+pivot_copy_whole		- Pivot!B9 'Grand Total'
+pivot_copy_whole		- Pivot!C9 9.0
+pivot_copy_whole		- Pivot!D9 12.0
+pivot_copy_whole		- Pivot!E9 21.0
+pivot_copy_whole		- pivot table B4:E9 ['pivotTableDefinition name=PT', 'pivotTableDefinition dataCaption=Values', 'location ref=B4:E9', 'dataField name=Sum of Amount']
+pivot_copy_whole		+ Pivot!A1 'Region'
+pivot_copy_whole		+ Pivot!B1 'Item'
+pivot_copy_whole		+ Pivot!C1 'Year'
+pivot_copy_whole		+ Pivot!D1 'Amount'
+pivot_copy_whole		+ Pivot!E1 'above'
+pivot_copy_whole		+ Pivot!A2 'East'
+pivot_copy_whole		+ Pivot!B2 'A'
+pivot_copy_whole		+ Pivot!C2 2025.0
+pivot_copy_whole		+ Pivot!D2 1.0
+pivot_copy_whole		+ Pivot!E2 10.0
+pivot_copy_whole		+ Pivot!G2 1.0
+pivot_copy_whole		+ Pivot!A3 'East'
+pivot_copy_whole		+ Pivot!B3 'B'
+pivot_copy_whole		+ Pivot!C3 2026.0
+pivot_copy_whole		+ Pivot!D3 2.0
+pivot_copy_whole		+ Pivot!E3 20.0
+pivot_copy_whole		+ Pivot!G3 2.0
+pivot_copy_whole		+ Pivot!A4 'West'
+pivot_copy_whole		+ Pivot!B4 'A'
+pivot_copy_whole		+ Pivot!C4 2025.0
+pivot_copy_whole		+ Pivot!D4 3.0
+pivot_copy_whole		+ Pivot!E4 30.0
+pivot_copy_whole		+ Pivot!A5 'West'
+pivot_copy_whole		+ Pivot!B5 'B'
+pivot_copy_whole		+ Pivot!C5 2026.0
+pivot_copy_whole		+ Pivot!D5 4.0
+pivot_copy_whole		+ Pivot!E5 'below'
+pivot_copy_whole		+ Pivot!A6 'North'
+pivot_copy_whole		+ Pivot!B6 'A'
+pivot_copy_whole		+ Pivot!C6 2025.0
+pivot_copy_whole		+ Pivot!D6 5.0
+pivot_copy_whole		+ Pivot!A7 'North'
+pivot_copy_whole		+ Pivot!B7 'B'
+pivot_copy_whole		+ Pivot!C7 2026.0
+pivot_copy_whole		+ Pivot!E2 formula =D2:D4*10 t="array" ref="E2:E4"
+pivot_copy_whole		+ Pivot!G2 formula =D2:D3*{1,2} t="array" ref="G2:G3"
+pivot_cut_value	1	cut Data!D2 Pivot!C6	ok
+pivot_cut_whole	1	cut Way!J1:P12 Pivot!A1	ok
+pivot_cut_whole		- Pivot!B2 'Year'
+pivot_cut_whole		- Pivot!C2 '(All)'
+pivot_cut_whole		- Pivot!B4 'Sum of Amount'
+pivot_cut_whole		- Pivot!C4 'Column Labels'
+pivot_cut_whole		- Pivot!B5 'Row Labels'
+pivot_cut_whole		- Pivot!C5 'A'
+pivot_cut_whole		- Pivot!D5 'B'
+pivot_cut_whole		- Pivot!E5 'Grand Total'
+pivot_cut_whole		- Pivot!B6 'East'
+pivot_cut_whole		- Pivot!C6 1.0
+pivot_cut_whole		- Pivot!D6 2.0
+pivot_cut_whole		- Pivot!E6 3.0
+pivot_cut_whole		- Pivot!B7 'North'
+pivot_cut_whole		- Pivot!C7 5.0
+pivot_cut_whole		- Pivot!D7 6.0
+pivot_cut_whole		- Pivot!E7 11.0
+pivot_cut_whole		- Pivot!B8 'West'
+pivot_cut_whole		- Pivot!C8 3.0
+pivot_cut_whole		- Pivot!D8 4.0
+pivot_cut_whole		- Pivot!E8 7.0
+pivot_cut_whole		- Pivot!B9 'Grand Total'
+pivot_cut_whole		- Pivot!C9 9.0
+pivot_cut_whole		- Pivot!D9 12.0
+pivot_cut_whole		- Pivot!E9 21.0
+pivot_cut_whole		- pivot table B4:E9 ['pivotTableDefinition name=PT', 'pivotTableDefinition dataCaption=Values', 'location ref=B4:E9', 'dataField name=Sum of Amount']
+pivot_fill	1	fill_down Pivot!C6:C7	ok	box [] We can't make this change for the selected cells because it will affect a PivotTable. Use the field list to change the report. If you are trying to insert or delete cells, move the PivotTable and try again. <OK>
+pivot_array	1	array Pivot!C6:C7 =1+1	ok	box [] We can't change this part of the PivotTable. <OK>
+pivot_table	1	table_keys Pivot!B5:E9	ok after 
+pivot_link	1	link Pivot!C6	error 63:211: execution error: Microsoft Excel got an error: Parameter error. (-50)
+header_table_keys	1	table_keys Heads!A1:G3	ok after [Create Table] Where is the data for your table? What is the name of your table? Create Table <missing value> <OK> <Cancel>	box [] Formulas or rich data types in the header row will be removed and converted to static text. Do you want to continue? <Yes> <No>
+header_formula_after	1	table_keys Way!D30:E32	ok after [Create Table] Where is the data for your table? What is the name of your table? Create Table <missing value> <OK> <Cancel>
+header_formula_after	2	value Way!E30 ="Am"&"ount"	ok
+header_formula_after		- Way!E30 'Qty'
+header_formula_after		+ Way!E30 '0'
+header_formula_after		+ table Table1 D30:E32 ['Key', '0']
+header_formula_typed	1	table_keys Way!D30:E32	ok after [Create Table] Where is the data for your table? What is the name of your table? Create Table <missing value> <OK> <Cancel>
+header_formula_typed	2	type Way!E30 ="Am"&"ount"	ok
+header_formula_typed		- Way!E30 'Qty'
+header_formula_typed		+ Way!E30 '0'
+header_formula_typed		+ table Table1 D30:E32 ['Key', '0']
+header_array	1	table_keys Heads!I1:J3	ok after [Create Table] Where is the data for your table? What is the name of your table? Create Table <missing value> <OK> <Cancel>	box [] Multi-cell array formulas aren't allowed in tables. <OK> [Create Table] Where is the data for your table? What is the name of your table? Create Table <missing value> <OK> <Cancel>
+header_spill	1	table_keys Heads!L1:M3	ok after [Create Table] Where is the data for your table? What is the name of your table? Create Table <missing value> <OK> <Cancel>	box [] Formulas or rich data types in the header row will be removed and converted to static text. Do you want to continue? <Yes> <No>
+cut_filled	1	cut Way!A1:B2 Way!D1	ok
+cut_filled		- Over!F6 6.0
+cut_filled		- Over!F7 12.0
+cut_filled		- Way!A1 1.0
+cut_filled		- Way!B1 2.0
+cut_filled		- Way!D1 5.0
+cut_filled		- Way!E1 6.0
+cut_filled		- Way!G1 13.0
+cut_filled		- Way!A2 'x'
+cut_filled		- Way!B2 4.0
+cut_filled		- Way!D2 7.0
+cut_filled		- Way!E2 8.0
+cut_filled		- Way!G5 26.0
+cut_filled		- Way!G13 5.0
+cut_filled		- Way!H13 6.0
+cut_filled		- Way!G14 7.0
+cut_filled		- Way!H14 8.0
+cut_filled		- Over!F6 formula =Way!D1+Way!A1
+cut_filled		- Way!B1 formula =A1*2
+cut_filled		- Way!G1 formula =D1+E2
+cut_filled		- Way!G9 formula =A1
+cut_filled		- Way!G13 formula =D1:E2*1 t="array" ref="G13:H14" cm
+cut_filled		- name Area =Way!$D$1:$E$2
+cut_filled		- name Dest =Way!$D$1
+cut_filled		+ Over!F6 ErrorCode.REF
+cut_filled		+ Over!F7 1.0
+cut_filled		+ Way!D1 1.0
+cut_filled		+ Way!E1 2.0
+cut_filled		+ Way!G1 ErrorCode.REF
+cut_filled		+ Way!D2 'x'
+cut_filled		+ Way!E2 4.0
+cut_filled		+ Way!G5 7.0
+cut_filled		+ Way!G13 ErrorCode.REF
+cut_filled		+ Over!F6 formula =Way!#REF!+Way!D1
+cut_filled		+ Way!E1 formula =D1*2
+cut_filled		+ Way!G1 formula =#REF!+#REF!
+cut_filled		+ Way!G9 formula =D1
+cut_filled		+ Way!G13 formula =#REF!*1 t="array" ref="G13" cm
+cut_filled		+ name Area =Way!#REF!
+cut_filled		+ name Dest =Way!#REF!
+cut_filled_keys	1	cut_keys Way!A1:B2 Way!D1	ok
+cut_filled_keys		- Over!F6 6.0
+cut_filled_keys		- Over!F7 12.0
+cut_filled_keys		- Way!A1 1.0
+cut_filled_keys		- Way!B1 2.0
+cut_filled_keys		- Way!D1 5.0
+cut_filled_keys		- Way!E1 6.0
+cut_filled_keys		- Way!G1 13.0
+cut_filled_keys		- Way!A2 'x'
+cut_filled_keys		- Way!B2 4.0
+cut_filled_keys		- Way!D2 7.0
+cut_filled_keys		- Way!E2 8.0
+cut_filled_keys		- Way!G5 26.0
+cut_filled_keys		- Way!G13 5.0
+cut_filled_keys		- Way!H13 6.0
+cut_filled_keys		- Way!G14 7.0
+cut_filled_keys		- Way!H14 8.0
+cut_filled_keys		- Over!F6 formula =Way!D1+Way!A1
+cut_filled_keys		- Way!B1 formula =A1*2
+cut_filled_keys		- Way!G1 formula =D1+E2
+cut_filled_keys		- Way!G9 formula =A1
+cut_filled_keys		- Way!G13 formula =D1:E2*1 t="array" ref="G13:H14" cm
+cut_filled_keys		- name Area =Way!$D$1:$E$2
+cut_filled_keys		- name Dest =Way!$D$1
+cut_filled_keys		+ Over!F6 ErrorCode.REF
+cut_filled_keys		+ Over!F7 1.0
+cut_filled_keys		+ Way!D1 1.0
+cut_filled_keys		+ Way!E1 2.0
+cut_filled_keys		+ Way!G1 ErrorCode.REF
+cut_filled_keys		+ Way!D2 'x'
+cut_filled_keys		+ Way!E2 4.0
+cut_filled_keys		+ Way!G5 7.0
+cut_filled_keys		+ Way!G13 ErrorCode.REF
+cut_filled_keys		+ Over!F6 formula =Way!#REF!+Way!D1
+cut_filled_keys		+ Way!E1 formula =D1*2
+cut_filled_keys		+ Way!G1 formula =#REF!+#REF!
+cut_filled_keys		+ Way!G9 formula =D1
+cut_filled_keys		+ Way!G13 formula =#REF!*1 t="array" ref="G13" cm
+cut_filled_keys		+ name Area =Way!#REF!
+cut_filled_keys		+ name Dest =Way!#REF!
+cut_empty	1	cut Way!A1:B2 Way!D6	ok
+cut_empty		- Way!A1 1.0
+cut_empty		- Way!B1 2.0
+cut_empty		- Way!A2 'x'
+cut_empty		- Way!B2 4.0
+cut_empty		- Way!G5 26.0
+cut_empty		- Over!F6 formula =Way!D1+Way!A1
+cut_empty		- Way!B1 formula =A1*2
+cut_empty		- Way!G9 formula =A1
+cut_empty		+ Way!G5 33.0
+cut_empty		+ Way!D6 1.0
+cut_empty		+ Way!E6 2.0
+cut_empty		+ Way!D7 'x'
+cut_empty		+ Way!E7 4.0
+cut_empty		+ Over!F6 formula =Way!D1+Way!D6
+cut_empty		+ Way!E6 formula =D6*2
+cut_empty		+ Way!G9 formula =D6
+cut_link	1	link Way!D6	ok hyperlink 1 of cell D6 of worksheet Way of active workbook
+cut_link	2	value Way!D6 	ok
+cut_link	3	cut Way!A1:B2 Way!D6	ok
+cut_link		- Way!A1 1.0
+cut_link		- Way!B1 2.0
+cut_link		- Way!A2 'x'
+cut_link		- Way!B2 4.0
+cut_link		- Way!G5 26.0
+cut_link		- Over!F6 formula =Way!D1+Way!A1
+cut_link		- Way!B1 formula =A1*2
+cut_link		- Way!G9 formula =A1
+cut_link		+ Way!G5 33.0
+cut_link		+ Way!D6 1.0
+cut_link		+ Way!E6 2.0
+cut_link		+ Way!D7 'x'
+cut_link		+ Way!E7 4.0
+cut_link		+ Over!F6 formula =Way!D1+Way!D6
+cut_link		+ Way!E6 formula =D6*2
+cut_link		+ Way!G9 formula =D6
+cut_table_header	1	cut Way!A1:B2 Way!D20	ok
+cut_table_header		- Way!A1 1.0
+cut_table_header		- Way!B1 2.0
+cut_table_header		- Way!A2 'x'
+cut_table_header		- Way!B2 4.0
+cut_table_header		- Way!G9 1.0
+cut_table_header		- Way!D20 'Key'
+cut_table_header		- Way!E20 'Qty'
+cut_table_header		- Way!G20 30.0
+cut_table_header		- Way!D21 1.0
+cut_table_header		- Way!E21 10.0
+cut_table_header		- Over!F6 formula =Way!D1+Way!A1
+cut_table_header		- Way!B1 formula =A1*2
+cut_table_header		- Way!G9 formula =A1
+cut_table_header		- Way!G20 formula =SUM(T[Qty])
+cut_table_header		- table T D20:E22 ['Key', 'Qty']
+cut_table_header		+ Way!G9 '1'
+cut_table_header		+ Way!D20 '1'
+cut_table_header		+ Way!E20 '2'
+cut_table_header		+ Way!G20 24.0
+cut_table_header		+ Way!D21 'x'
+cut_table_header		+ Way!E21 4.0
+cut_table_header		+ Over!F6 formula =Way!D1+Way!D20
+cut_table_header		+ Way!G9 formula =D20
+cut_table_header		+ Way!G20 formula =SUM(T[2])
+cut_table_header		+ table T D20:E22 ['1', '2']
+cut_table_body	1	cut Way!A1:B2 Way!D21	ok
+cut_table_body		- Way!A1 1.0
+cut_table_body		- Way!B1 2.0
+cut_table_body		- Way!A2 'x'
+cut_table_body		- Way!B2 4.0
+cut_table_body		- Way!G20 30.0
+cut_table_body		- Way!E21 10.0
+cut_table_body		- Way!D22 2.0
+cut_table_body		- Way!E22 20.0
+cut_table_body		- Over!F6 formula =Way!D1+Way!A1
+cut_table_body		- Way!B1 formula =A1*2
+cut_table_body		- Way!G9 formula =A1
+cut_table_body		+ Way!G20 6.0
+cut_table_body		+ Way!E21 2.0
+cut_table_body		+ Way!D22 'x'
+cut_table_body		+ Way!E22 4.0
+cut_table_body		+ Over!F6 formula =Way!D1+Way!D21
+cut_table_body		+ Way!G9 formula =D21
+cut_table_body		+ Way!E21 formula =D21*2
+cut_table_whole	1	cut Way!A10:B12 Way!D20	ok
+cut_table_whole		- Way!A10 'h1'
+cut_table_whole		- Way!B10 'h2'
+cut_table_whole		- Way!A11 1.0
+cut_table_whole		- Way!B11 2.0
+cut_table_whole		- Way!A12 3.0
+cut_table_whole		- Way!B12 4.0
+cut_table_whole		- Way!D20 'Key'
+cut_table_whole		- Way!E20 'Qty'
+cut_table_whole		- Way!G20 30.0
+cut_table_whole		- Way!E21 10.0
+cut_table_whole		- Way!D22 2.0
+cut_table_whole		- Way!E22 20.0
+cut_table_whole		- Way!G20 formula =SUM(T[Qty])
+cut_table_whole		- table T D20:E22 ['Key', 'Qty']
+cut_table_whole		+ Way!D20 'h1'
+cut_table_whole		+ Way!E20 'h2'
+cut_table_whole		+ Way!G20 6.0
+cut_table_whole		+ Way!E21 2.0
+cut_table_whole		+ Way!D22 3.0
+cut_table_whole		+ Way!E22 4.0
+cut_table_whole		+ Way!G20 formula =SUM(T[h2])
+cut_table_whole		+ table T D20:E22 ['h1', 'h2']
+cut_spill_inside	1	cut Way!A1 Data!L3	ok
+cut_spill_inside		- Data!L2 10.0
+cut_spill_inside		- Data!L3 20.0
+cut_spill_inside		- Data!N3 60.0
+cut_spill_inside		- Data!L4 30.0
+cut_spill_inside		- Data!N4 60.0
+cut_spill_inside		- Way!A1 1.0
+cut_spill_inside		- Data!L2 formula =D2:D4*10 t="array" ref="L2:L4" cm
+cut_spill_inside		- Over!F6 formula =Way!D1+Way!A1
+cut_spill_inside		- Way!B1 formula =A1*2
+cut_spill_inside		- Way!G9 formula =A1
+cut_spill_inside		+ Data!L2 ErrorCode.SPILL
+cut_spill_inside		+ Data!L3 1.0
+cut_spill_inside		+ Data!N3 ErrorCode.SPILL
+cut_spill_inside		+ Data!N4 ErrorCode.SPILL
+cut_spill_inside		+ Data!L2 formula =D2:D4*10 t="array" ref="L2" cm
+cut_spill_inside		+ Over!F6 formula =Way!D1+Data!L3
+cut_spill_inside		+ Way!B1 formula =Data!L3*2
+cut_spill_inside		+ Way!G9 formula =Data!L3
+cut_down	1	cut Over!B2:C3 Over!B3	ok
+cut_down		- Over!B2 1.0
+cut_down		- Over!C2 2.0
+cut_down		- Over!B3 3.0
+cut_down		- Over!C3 4.0
+cut_down		- Over!B4 20.0
+cut_down		- Over!C4 21.0
+cut_down		- Over!G4 20.0
+cut_down		- Over!H4 21.0
+cut_down		- Over!G2 formula = t="shared"
+cut_down		- Over!H2 formula = t="shared"
+cut_down		- Over!G3 formula = t="shared"
+cut_down		- Over!H3 formula = t="shared"
+cut_down		- Over!G4 formula = t="shared"
+cut_down		- Over!H4 formula = t="shared"
+cut_down		+ Over!B3 1.0
+cut_down		+ Over!C3 2.0
+cut_down		+ Over!B4 3.0
+cut_down		+ Over!C4 4.0
+cut_down		+ Over!G4 ErrorCode.REF
+cut_down		+ Over!H4 ErrorCode.REF
+cut_down		+ Over!G2 formula =B3
+cut_down		+ Over!H2 formula =C3
+cut_down		+ Over!G3 formula =B4
+cut_down		+ Over!H3 formula =C4
+cut_down		+ Over!G4 formula =#REF!
+cut_down		+ Over!H4 formula =#REF!
+cut_up	1	cut Over!B2:C3 Over!B1	ok
+cut_up		- Over!B1 12.0
+cut_up		- Over!C1 13.0
+cut_up		- Over!G1 12.0
+cut_up		- Over!H1 13.0
+cut_up		- Over!B2 1.0
+cut_up		- Over!C2 2.0
+cut_up		- Over!B3 3.0
+cut_up		- Over!C3 4.0
+cut_up		- Over!G1 formula = t="shared"
+cut_up		- Over!H1 formula = t="shared"
+cut_up		- Over!G2 formula = t="shared"
+cut_up		- Over!H2 formula = t="shared"
+cut_up		- Over!G3 formula = t="shared"
+cut_up		- Over!H3 formula = t="shared"
+cut_up		+ Over!B1 1.0
+cut_up		+ Over!C1 2.0
+cut_up		+ Over!G1 ErrorCode.REF
+cut_up		+ Over!H1 ErrorCode.REF
+cut_up		+ Over!B2 3.0
+cut_up		+ Over!C2 4.0
+cut_up		+ Over!G1 formula =#REF!
+cut_up		+ Over!H1 formula =#REF!
+cut_up		+ Over!G2 formula =B1
+cut_up		+ Over!H2 formula =C1
+cut_up		+ Over!G3 formula =B2
+cut_up		+ Over!H3 formula =C2
+cut_left	1	cut Over!B2:C3 Over!A2	ok
+cut_left		- Over!A2 15.0
+cut_left		- Over!B2 1.0
+cut_left		- Over!C2 2.0
+cut_left		- Over!F2 15.0
+cut_left		- Over!A3 17.0
+cut_left		- Over!B3 3.0
+cut_left		- Over!C3 4.0
+cut_left		- Over!F3 17.0
+cut_left		- Over!F2 formula = t="shared"
+cut_left		- Over!G2 formula = t="shared"
+cut_left		- Over!H2 formula = t="shared"
+cut_left		- Over!F3 formula = t="shared"
+cut_left		- Over!G3 formula = t="shared"
+cut_left		- Over!H3 formula = t="shared"
+cut_left		+ Over!A2 1.0
+cut_left		+ Over!B2 2.0
+cut_left		+ Over!F2 ErrorCode.REF
+cut_left		+ Over!A3 3.0
+cut_left		+ Over!B3 4.0
+cut_left		+ Over!F3 ErrorCode.REF
+cut_left		+ Over!F2 formula =#REF!
+cut_left		+ Over!G2 formula =A2
+cut_left		+ Over!H2 formula =B2
+cut_left		+ Over!F3 formula =#REF!
+cut_left		+ Over!G3 formula =A3
+cut_left		+ Over!H3 formula =B3
+cut_right	1	cut Over!B2:C3 Over!C2	ok
+cut_right		- Over!B2 1.0
+cut_right		- Over!C2 2.0
+cut_right		- Over!D2 16.0
+cut_right		- Over!I2 16.0
+cut_right		- Over!B3 3.0
+cut_right		- Over!C3 4.0
+cut_right		- Over!D3 18.0
+cut_right		- Over!I3 18.0
+cut_right		- Over!G2 formula = t="shared"
+cut_right		- Over!H2 formula = t="shared"
+cut_right		- Over!I2 formula = t="shared"
+cut_right		- Over!G3 formula = t="shared"
+cut_right		- Over!H3 formula = t="shared"
+cut_right		- Over!I3 formula = t="shared"
+cut_right		+ Over!C2 1.0
+cut_right		+ Over!D2 2.0
+cut_right		+ Over!I2 ErrorCode.REF
+cut_right		+ Over!C3 3.0
+cut_right		+ Over!D3 4.0
+cut_right		+ Over!I3 ErrorCode.REF
+cut_right		+ Over!G2 formula =C2
+cut_right		+ Over!H2 formula =D2
+cut_right		+ Over!I2 formula =#REF!
+cut_right		+ Over!G3 formula =C3
+cut_right		+ Over!H3 formula =D3
+cut_right		+ Over!I3 formula =#REF!
+cut_across	1	cut Over!B2:C3 Over!C3	ok
+cut_across		- Over!B2 1.0
+cut_across		- Over!C2 2.0
+cut_across		- Over!B3 3.0
+cut_across		- Over!C3 4.0
+cut_across		- Over!D3 18.0
+cut_across		- Over!I3 18.0
+cut_across		- Over!C4 21.0
+cut_across		- Over!D4 22.0
+cut_across		- Over!H4 21.0
+cut_across		- Over!I4 22.0
+cut_across		- Over!G2 formula = t="shared"
+cut_across		- Over!H2 formula = t="shared"
+cut_across		- Over!G3 formula = t="shared"
+cut_across		- Over!H3 formula = t="shared"
+cut_across		- Over!I3 formula = t="shared"
+cut_across		- Over!H4 formula = t="shared"
+cut_across		- Over!I4 formula = t="shared"
+cut_across		+ Over!C3 1.0
+cut_across		+ Over!D3 2.0
+cut_across		+ Over!I3 ErrorCode.REF
+cut_across		+ Over!C4 3.0
+cut_across		+ Over!D4 4.0
+cut_across		+ Over!H4 ErrorCode.REF
+cut_across		+ Over!I4 ErrorCode.REF
+cut_across		+ Over!G2 formula =C3
+cut_across		+ Over!H2 formula =D3
+cut_across		+ Over!G3 formula =C4
+cut_across		+ Over!H3 formula =D4
+cut_across		+ Over!I3 formula =#REF!
+cut_across		+ Over!H4 formula =#REF!
+cut_across		+ Over!I4 formula =#REF!
+cut_down_keys	1	cut_keys Over!B2:C3 Over!B3	ok
+cut_down_keys		- Over!B2 1.0
+cut_down_keys		- Over!C2 2.0
+cut_down_keys		- Over!B3 3.0
+cut_down_keys		- Over!C3 4.0
+cut_down_keys		- Over!B4 20.0
+cut_down_keys		- Over!C4 21.0
+cut_down_keys		- Over!G4 20.0
+cut_down_keys		- Over!H4 21.0
+cut_down_keys		- Over!G2 formula = t="shared"
+cut_down_keys		- Over!H2 formula = t="shared"
+cut_down_keys		- Over!G3 formula = t="shared"
+cut_down_keys		- Over!H3 formula = t="shared"
+cut_down_keys		- Over!G4 formula = t="shared"
+cut_down_keys		- Over!H4 formula = t="shared"
+cut_down_keys		+ Over!B3 1.0
+cut_down_keys		+ Over!C3 2.0
+cut_down_keys		+ Over!B4 3.0
+cut_down_keys		+ Over!C4 4.0
+cut_down_keys		+ Over!G4 ErrorCode.REF
+cut_down_keys		+ Over!H4 ErrorCode.REF
+cut_down_keys		+ Over!G2 formula =B3
+cut_down_keys		+ Over!H2 formula =C3
+cut_down_keys		+ Over!G3 formula =B4
+cut_down_keys		+ Over!H3 formula =C4
+cut_down_keys		+ Over!G4 formula =#REF!
+cut_down_keys		+ Over!H4 formula =#REF!
+lost_row	1	delete_lines Way!1:1	ok
+lost_row		- Over!F6 6.0
+lost_row		- Over!F7 12.0
+lost_row		- Way!A1 1.0
+lost_row		- Way!B1 2.0
+lost_row		- Way!D1 5.0
+lost_row		- Way!E1 6.0
+lost_row		- Way!G1 13.0
+lost_row		- Way!A2 'x'
+lost_row		- Way!B2 4.0
+lost_row		- Way!D2 7.0
+lost_row		- Way!E2 8.0
+lost_row		- Way!G5 26.0
+lost_row		- Way!G9 1.0
+lost_row		- Way!A10 'h1'
+lost_row		- Way!B10 'h2'
+lost_row		- Way!A11 1.0
+lost_row		- Way!B11 2.0
+lost_row		- Way!A12 3.0
+lost_row		- Way!B12 4.0
+lost_row		- Way!G13 5.0
+lost_row		- Way!H13 6.0
+lost_row		- Way!G14 7.0
+lost_row		- Way!H14 8.0
+lost_row		- Way!D20 'Key'
+lost_row		- Way!E20 'Qty'
+lost_row		- Way!G20 30.0
+lost_row		- Way!D21 1.0
+lost_row		- Way!E21 10.0
+lost_row		- Way!D22 2.0
+lost_row		- Way!E22 20.0
+lost_row		- Way!D30 'Key'
+lost_row		- Way!E30 'Qty'
+lost_row		- Way!D31 1.0
+lost_row		- Way!E31 10.0
+lost_row		- Way!D32 2.0
+lost_row		- Way!E32 20.0
+lost_row		- Over!F6 formula =Way!D1+Way!A1
+lost_row		- Over!F7 formula =SUM(Way!D1:D3)
+lost_row		- Way!B1 formula =A1*2
+lost_row		- Way!G1 formula =D1+E2
+lost_row		- Way!G5 formula =SUM(D1:E9)
+lost_row		- Way!G9 formula =A1
+lost_row		- Way!G13 formula =D1:E2*1 t="array" ref="G13:H14" cm
+lost_row		- Way!G20 formula =SUM(T[Qty])
+lost_row		- table T D20:E22 ['Key', 'Qty']
+lost_row		- name Area =Way!$D$1:$E$2
+lost_row		- name Dest =Way!$D$1
+lost_row		+ Over!F6 ErrorCode.REF
+lost_row		+ Over!F7 7.0
+lost_row		+ Way!A1 'x'
+lost_row		+ Way!B1 4.0
+lost_row		+ Way!D1 7.0
+lost_row		+ Way!E1 8.0
+lost_row		+ Way!G4 15.0
+lost_row		+ Way!G8 ErrorCode.REF
+lost_row		+ Way!A9 'h1'
+lost_row		+ Way!B9 'h2'
+lost_row		+ Way!A10 1.0
+lost_row		+ Way!B10 2.0
+lost_row		+ Way!A11 3.0
+lost_row		+ Way!B11 4.0
+lost_row		+ Way!G12 7.0
+lost_row		+ Way!H12 8.0
+lost_row		+ Way!D19 'Key'
+lost_row		+ Way!E19 'Qty'
+lost_row		+ Way!G19 30.0
+lost_row		+ Way!D20 1.0
+lost_row		+ Way!E20 10.0
+lost_row		+ Way!D21 2.0
+lost_row		+ Way!E21 20.0
+lost_row		+ Way!D29 'Key'
+lost_row		+ Way!E29 'Qty'
+lost_row		+ Way!D30 1.0
+lost_row		+ Way!E30 10.0
+lost_row		+ Way!D31 2.0
+lost_row		+ Way!E31 20.0
+lost_row		+ Over!F6 formula =Way!#REF!+Way!#REF!
+lost_row		+ Over!F7 formula =SUM(Way!D1:D2)
+lost_row		+ Way!G4 formula =SUM(D1:E8)
+lost_row		+ Way!G8 formula =#REF!
+lost_row		+ Way!G12 formula =D1:E1*1 t="array" ref="G12:H12" cm
+lost_row		+ Way!G19 formula =SUM(T[Qty])
+lost_row		+ table T D19:E21 ['Key', 'Qty']
+lost_row		+ name Area =Way!$D$1:$E$1
+lost_row		+ name Dest =Way!#REF!
+lost_column	1	delete_lines Way!D:D	ok
+lost_column		- Over!F6 6.0
+lost_column		- Over!F7 12.0
+lost_column		- Way!D1 5.0
+lost_column		- Way!E1 6.0
+lost_column		- Way!G1 13.0
+lost_column		- Way!D2 7.0
+lost_column		- Way!E2 8.0
+lost_column		- Way!G5 26.0
+lost_column		- Way!G9 1.0
+lost_column		- Way!G13 5.0
+lost_column		- Way!H13 6.0
+lost_column		- Way!G14 7.0
+lost_column		- Way!H14 8.0
+lost_column		- Way!D20 'Key'
+lost_column		- Way!E20 'Qty'
+lost_column		- Way!G20 30.0
+lost_column		- Way!D21 1.0
+lost_column		- Way!E21 10.0
+lost_column		- Way!D22 2.0
+lost_column		- Way!E22 20.0
+lost_column		- Way!D30 'Key'
+lost_column		- Way!E30 'Qty'
+lost_column		- Way!D31 1.0
+lost_column		- Way!E31 10.0
+lost_column		- Way!D32 2.0
+lost_column		- Way!E32 20.0
+lost_column		- Over!F6 formula =Way!D1+Way!A1
+lost_column		- Over!F7 formula =SUM(Way!D1:D3)
+lost_column		- Way!G1 formula =D1+E2
+lost_column		- Way!G5 formula =SUM(D1:E9)
+lost_column		- Way!G9 formula =A1
+lost_column		- Way!G13 formula =D1:E2*1 t="array" ref="G13:H14" cm
+lost_column		- Way!G20 formula =SUM(T[Qty])
+lost_column		- table T D20:E22 ['Key', 'Qty']
+lost_column		- name Area =Way!$D$1:$E$2
+lost_column		- name Dest =Way!$D$1
+lost_column		+ Over!F6 ErrorCode.REF
+lost_column		+ Over!F7 ErrorCode.REF
+lost_column		+ Way!D1 6.0
+lost_column		+ Way!F1 ErrorCode.REF
+lost_column		+ Way!D2 8.0
+lost_column		+ Way!F5 14.0
+lost_column		+ Way!F9 1.0
+lost_column		+ Way!F13 6.0
+lost_column		+ Way!F14 8.0
+lost_column		+ Way!D20 'Qty'
+lost_column		+ Way!F20 30.0
+lost_column		+ Way!D21 10.0
+lost_column		+ Way!D22 20.0
+lost_column		+ Way!D30 'Qty'
+lost_column		+ Way!D31 10.0
+lost_column		+ Way!D32 20.0
+lost_column		+ Over!F6 formula =Way!#REF!+Way!A1
+lost_column		+ Over!F7 formula =SUM(Way!#REF!)
+lost_column		+ Way!F1 formula =#REF!+D2
+lost_column		+ Way!F5 formula =SUM(D1:D9)
+lost_column		+ Way!F9 formula =A1
+lost_column		+ Way!F13 formula =D1:D2*1 t="array" ref="F13:F14" cm
+lost_column		+ Way!F20 formula =SUM(T[Qty])
+lost_column		+ table T D20:D22 ['Qty']
+lost_column		+ name Area =Way!$D$1:$D$2
+lost_column		+ name Dest =Way!#REF!
+lost_sheet	1	delete_sheet Way!A1	ok	box [] Microsoft Excel will permanently delete this sheet. Do you want to continue? <Cancel> <Delete>
+header_table_yes	1	table_yes Heads!A1:G3	ok after [Create Table] Where is the data for your table? What is the name of your table? Create Table <missing value> <OK> <Cancel> then [] Formulas or rich data types in the header row will be removed and converted to static text. Do you want to continue? <Yes> <No> ok Yes
+header_table_yes		- Heads!C1 2026.0
+header_table_yes		- Heads!D1 46024.0
+header_table_yes		- Heads!E1 ErrorCode.NA
+header_table_yes		- Heads!F1 'Name'
+header_table_yes		- Heads!G1 ''
+header_table_yes		- Heads!B1 formula ="Am"&amp;"ount"
+header_table_yes		- Heads!C1 formula =YEAR(DATE(2026,1,1))
+header_table_yes		- Heads!D1 formula =DATE(2026,1,2)
+header_table_yes		- Heads!E1 formula =NA()
+header_table_yes		- Heads!F1 formula =A1
+header_table_yes		- Heads!G1 formula =""
+header_table_yes		+ Heads!C1 '2026'
+header_table_yes		+ Heads!D1 '2-Jan-26'
+header_table_yes		+ Heads!E1 '#N/A'
+header_table_yes		+ Heads!F1 'Name2'
+header_table_yes		+ Heads!G1 'Column3'
+header_table_yes		+ table Table1 A1:G3 ['Name', 'Amount', '2026', '2-Jan-26', '#N/A', 'Name2', 'Column3']
+drag_filled	1	drag Way!A1:B2 Way!D1	ok dragged	box [] [] There's already data here. Do you want to replace it? <Cancel> <OK>
+drag_empty	1	drag Way!A1:B2 Way!D6	ok dragged
+drag_empty		- Way!A1 1.0
+drag_empty		- Way!B1 2.0
+drag_empty		- Way!A2 'x'
+drag_empty		- Way!B2 4.0
+drag_empty		- Way!G5 26.0
+drag_empty		- Over!F6 formula =Way!D1+Way!A1
+drag_empty		- Way!B1 formula =A1*2
+drag_empty		- Way!G9 formula =A1
+drag_empty		+ Way!G5 33.0
+drag_empty		+ Way!D6 1.0
+drag_empty		+ Way!E6 2.0
+drag_empty		+ Way!D7 'x'
+drag_empty		+ Way!E7 4.0
+drag_empty		+ Over!F6 formula =Way!D1+Way!D6
+drag_empty		+ Way!E6 formula =D6*2
+drag_empty		+ Way!G9 formula =D6
+drag_down	1	drag Over!B2:C3 Over!B3	ok dragged	box [] [] There's already data here. Do you want to replace it? <Cancel> <OK>

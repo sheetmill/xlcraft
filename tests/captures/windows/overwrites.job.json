@@ -1,0 +1,3778 @@
+{
+ "schema": 1,
+ "job_id": "xlcraft-20261211-093012-overwrites",
+ "package": "xlcraft",
+ "purpose": "xlcraft overwritten cells: one edit to each copy of a workbook",
+ "requires": {
+  "edition": "Microsoft 365"
+ },
+ "workbooks": [
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "array_value_first__1",
+     "op": "set_text",
+     "range": "Data!E2",
+     "text": [
+      [
+       "5"
+      ]
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "array_value_first.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "array_value_inside__1",
+     "op": "set_text",
+     "range": "Data!E3",
+     "text": [
+      [
+       "5"
+      ]
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "array_value_inside.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "array_value_empty__1",
+     "op": "set_text",
+     "range": "Data!E3",
+     "text": [
+      [
+       ""
+      ]
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "array_value_empty.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "array_formula_inside__1",
+     "op": "set_text",
+     "range": "Data!E3",
+     "text": [
+      [
+       "=1+1"
+      ]
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "array_formula_inside.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "array_type_inside__1",
+     "op": "type_keys",
+     "range": "Data!E3",
+     "text": [
+      "5",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "save_as",
+     "name": "array_type_inside.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "array_type_first__1",
+     "op": "type_keys",
+     "range": "Data!E2",
+     "text": [
+      "5",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "save_as",
+     "name": "array_type_first.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "array_delete_part__1",
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "E3",
+     "alerts": true,
+     "keys": [
+      {
+       "key": "delete"
+      },
+      {
+       "wait": 1
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "array_delete_part.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "array_delete_two__1",
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "E3:E5",
+     "alerts": true,
+     "keys": [
+      {
+       "key": "delete"
+      },
+      {
+       "wait": 1
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "array_delete_two.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "array_delete_whole__1",
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "E2:E4",
+     "alerts": true,
+     "keys": [
+      {
+       "key": "delete"
+      },
+      {
+       "wait": 1
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "array_delete_whole.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "array_delete_larger__1",
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "E1:F6",
+     "alerts": true,
+     "keys": [
+      {
+       "key": "delete"
+      },
+      {
+       "wait": 1
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "array_delete_larger.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "array_delete_one_and_part__1",
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "E2:G4",
+     "alerts": true,
+     "keys": [
+      {
+       "key": "delete"
+      },
+      {
+       "wait": 1
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "array_delete_one_and_part.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "array_contents_part__1",
+     "op": "clear",
+     "range": "Data!E3",
+     "what": "contents"
+    },
+    {
+     "op": "save_as",
+     "name": "array_contents_part.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "array_contents_whole__1",
+     "op": "clear",
+     "range": "Data!E2:E4",
+     "what": "contents"
+    },
+    {
+     "op": "save_as",
+     "name": "array_contents_whole.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "array_contents_larger__1",
+     "op": "clear",
+     "range": "Data!E1:F6",
+     "what": "contents"
+    },
+    {
+     "op": "save_as",
+     "name": "array_contents_larger.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "array_all_part__1",
+     "op": "clear",
+     "range": "Data!E3",
+     "what": "all"
+    },
+    {
+     "op": "save_as",
+     "name": "array_all_part.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "array_all_whole__1",
+     "op": "clear",
+     "range": "Data!E2:E4",
+     "what": "all"
+    },
+    {
+     "op": "save_as",
+     "name": "array_all_whole.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "array_formats_part__1",
+     "op": "clear",
+     "range": "Data!E3",
+     "what": "formats"
+    },
+    {
+     "op": "save_as",
+     "name": "array_formats_part.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "array_links_part__1",
+     "op": "clear",
+     "range": "Data!E3",
+     "what": "hyperlinks"
+    },
+    {
+     "op": "save_as",
+     "name": "array_links_part.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "array_paste_part__1",
+     "op": "paste_text",
+     "range": "Data!E3",
+     "text": "7"
+    },
+    {
+     "op": "save_as",
+     "name": "array_paste_part.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "array_paste_whole__1",
+     "op": "paste_text",
+     "range": "Data!E2",
+     "text": "7\n8\n9"
+    },
+    {
+     "op": "save_as",
+     "name": "array_paste_whole.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "array_paste_larger__1",
+     "op": "paste_text",
+     "range": "Data!E1",
+     "text": "6\n7\n8\n9\n10"
+    },
+    {
+     "op": "save_as",
+     "name": "array_paste_larger.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "array_copy_whole__1",
+     "op": "copy_range",
+     "range": "Data!D2:D4",
+     "destination": "Data!E2"
+    },
+    {
+     "op": "save_as",
+     "name": "array_copy_whole.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "array_copy_larger__1",
+     "op": "copy_range",
+     "range": "Data!D1:D6",
+     "destination": "Data!E1"
+    },
+    {
+     "op": "save_as",
+     "name": "array_copy_larger.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "array_cut_whole__1",
+     "op": "cut_range",
+     "range": "Data!D2:D4",
+     "destination": "Data!E2"
+    },
+    {
+     "op": "save_as",
+     "name": "array_cut_whole.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "array_fill_into__1",
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "E1:E3",
+     "alerts": true,
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "d"
+       ]
+      },
+      {
+       "wait": 1
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "array_fill_into.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "array_fill_over__1",
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "E1:E5",
+     "alerts": true,
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "d"
+       ]
+      },
+      {
+       "wait": 1
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "array_fill_over.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "array_again_part__1",
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "E3:E5",
+     "alerts": true,
+     "keys": [
+      "=D2:D4",
+      {
+       "chord": [
+        "ctrl",
+        "shift",
+        "enter"
+       ]
+      },
+      {
+       "wait": 1
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "array_again_part.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "array_again_whole__1",
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "E2:E4",
+     "alerts": true,
+     "keys": [
+      "=D2:D4",
+      {
+       "chord": [
+        "ctrl",
+        "shift",
+        "enter"
+       ]
+      },
+      {
+       "wait": 1
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "array_again_whole.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "array_again_larger__1",
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "E1:E5",
+     "alerts": true,
+     "keys": [
+      "=D2:D6",
+      {
+       "chord": [
+        "ctrl",
+        "shift",
+        "enter"
+       ]
+      },
+      {
+       "wait": 1
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "array_again_larger.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "array_again_inside__1",
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "E3",
+     "alerts": true,
+     "keys": [
+      "=D2",
+      {
+       "chord": [
+        "ctrl",
+        "shift",
+        "enter"
+       ]
+      },
+      {
+       "wait": 1
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "array_again_inside.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "array_merge_part__1",
+     "op": "merge",
+     "range": "Data!E4:E5"
+    },
+    {
+     "op": "save_as",
+     "name": "array_merge_part.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "array_merge_whole__1",
+     "op": "merge",
+     "range": "Data!E2:E4"
+    },
+    {
+     "op": "save_as",
+     "name": "array_merge_whole.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "array_table__1",
+     "op": "add_table",
+     "range": "Data!E1:E4",
+     "has_headers": true,
+     "name": "Made",
+     "style": ""
+    },
+    {
+     "op": "save_as",
+     "name": "array_table.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "array_table_part__1",
+     "op": "add_table",
+     "range": "Data!E3:E6",
+     "has_headers": true,
+     "name": "Made",
+     "style": ""
+    },
+    {
+     "op": "save_as",
+     "name": "array_table_part.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "array_link__1",
+     "op": "add_hyperlink",
+     "range": "Data!E3",
+     "address": "https://example.com/",
+     "text_to_display": "shown"
+    },
+    {
+     "op": "save_as",
+     "name": "array_link.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "array_note__1",
+     "op": "add_note",
+     "range": "Data!E3",
+     "text": "a note"
+    },
+    {
+     "op": "save_as",
+     "name": "array_note.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "array_one_cell__1",
+     "op": "set_text",
+     "range": "Data!J2",
+     "text": [
+      [
+       "5"
+      ]
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "array_one_cell.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "array_one_cell_type__1",
+     "op": "type_keys",
+     "range": "Data!J2",
+     "text": [
+      "5",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "save_as",
+     "name": "array_one_cell_type.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "array_one_cell_delete__1",
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "J2",
+     "alerts": true,
+     "keys": [
+      {
+       "key": "delete"
+      },
+      {
+       "wait": 1
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "array_one_cell_delete.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "spill_value_first__1",
+     "op": "set_text",
+     "range": "Data!L2",
+     "text": [
+      [
+       "5"
+      ]
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "spill_value_first.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "spill_value_inside__1",
+     "op": "set_text",
+     "range": "Data!L3",
+     "text": [
+      [
+       "5"
+      ]
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "spill_value_inside.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "spill_value_empty__1",
+     "op": "set_text",
+     "range": "Data!L3",
+     "text": [
+      [
+       ""
+      ]
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "spill_value_empty.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "spill_type_inside__1",
+     "op": "type_keys",
+     "range": "Data!L3",
+     "text": [
+      "5",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "save_as",
+     "name": "spill_type_inside.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "spill_delete_inside__1",
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "L3",
+     "alerts": true,
+     "keys": [
+      {
+       "key": "delete"
+      },
+      {
+       "wait": 1
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "spill_delete_inside.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "spill_delete_first__1",
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "L2",
+     "alerts": true,
+     "keys": [
+      {
+       "key": "delete"
+      },
+      {
+       "wait": 1
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "spill_delete_first.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "spill_delete_whole__1",
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "L2:L4",
+     "alerts": true,
+     "keys": [
+      {
+       "key": "delete"
+      },
+      {
+       "wait": 1
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "spill_delete_whole.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "spill_contents_inside__1",
+     "op": "clear",
+     "range": "Data!L3",
+     "what": "contents"
+    },
+    {
+     "op": "save_as",
+     "name": "spill_contents_inside.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "spill_paste_inside__1",
+     "op": "paste_text",
+     "range": "Data!L3",
+     "text": "7"
+    },
+    {
+     "op": "save_as",
+     "name": "spill_paste_inside.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "spill_copy_inside__1",
+     "op": "copy_range",
+     "range": "Data!D2",
+     "destination": "Data!L3"
+    },
+    {
+     "op": "save_as",
+     "name": "spill_copy_inside.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "spill_value_then_gone__1",
+     "op": "set_text",
+     "range": "Data!L3",
+     "text": [
+      [
+       "5"
+      ]
+     ]
+    },
+    {
+     "id": "spill_value_then_gone__2",
+     "op": "set_text",
+     "range": "Data!L3",
+     "text": [
+      [
+       ""
+      ]
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "spill_value_then_gone.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "spill_replace__1",
+     "op": "replace",
+     "range": "Data!L2:L4",
+     "what": "0",
+     "replacement": "9",
+     "look_at": "part"
+    },
+    {
+     "op": "save_as",
+     "name": "spill_replace.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "spill_table__1",
+     "op": "add_table",
+     "range": "Data!L1:L4",
+     "has_headers": true,
+     "name": "Made",
+     "style": ""
+    },
+    {
+     "op": "save_as",
+     "name": "spill_table.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "spill_merge_inside__1",
+     "op": "merge",
+     "range": "Data!L3:L4"
+    },
+    {
+     "op": "save_as",
+     "name": "spill_merge_inside.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "spill_merge_whole__1",
+     "op": "merge",
+     "range": "Data!L2:L4"
+    },
+    {
+     "op": "save_as",
+     "name": "spill_merge_whole.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "spill_array_inside__1",
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "L3:L4",
+     "alerts": true,
+     "keys": [
+      "=D2:D3",
+      {
+       "chord": [
+        "ctrl",
+        "shift",
+        "enter"
+       ]
+      },
+      {
+       "wait": 1
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "spill_array_inside.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "pivot_value_value__1",
+     "op": "set_text",
+     "range": "Pivot!C6",
+     "text": [
+      [
+       "5"
+      ]
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "pivot_value_value.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "pivot_value_same__1",
+     "op": "set_text",
+     "range": "Pivot!C6",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "pivot_value_same.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "pivot_value_item__1",
+     "op": "set_text",
+     "range": "Pivot!B6",
+     "text": [
+      [
+       "Orient"
+      ]
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "pivot_value_item.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "pivot_value_caption__1",
+     "op": "set_text",
+     "range": "Pivot!B4",
+     "text": [
+      [
+       "Total amount"
+      ]
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "pivot_value_caption.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "pivot_value_header__1",
+     "op": "set_text",
+     "range": "Pivot!B5",
+     "text": [
+      [
+       "Regions"
+      ]
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "pivot_value_header.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "pivot_value_total__1",
+     "op": "set_text",
+     "range": "Pivot!B9",
+     "text": [
+      [
+       "All"
+      ]
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "pivot_value_total.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "pivot_value_corner__1",
+     "op": "set_text",
+     "range": "Pivot!D4",
+     "text": [
+      [
+       "x"
+      ]
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "pivot_value_corner.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "pivot_value_filter__1",
+     "op": "set_text",
+     "range": "Pivot!C2",
+     "text": [
+      [
+       "2026"
+      ]
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "pivot_value_filter.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "pivot_value_filter_label__1",
+     "op": "set_text",
+     "range": "Pivot!B2",
+     "text": [
+      [
+       "Years"
+      ]
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "pivot_value_filter_label.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "pivot_value_between__1",
+     "op": "set_text",
+     "range": "Pivot!B3",
+     "text": [
+      [
+       "x"
+      ]
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "pivot_value_between.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "pivot_value_beside_filter__1",
+     "op": "set_text",
+     "range": "Pivot!D2",
+     "text": [
+      [
+       "x"
+      ]
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "pivot_value_beside_filter.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "pivot_value_empty__1",
+     "op": "set_text",
+     "range": "Pivot!C6",
+     "text": [
+      [
+       ""
+      ]
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "pivot_value_empty.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "pivot_type_value__1",
+     "op": "press_keys",
+     "sheet": "Pivot",
+     "select": "C6",
+     "alerts": true,
+     "keys": [
+      "5",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "pivot_type_value.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "pivot_type_item__1",
+     "op": "press_keys",
+     "sheet": "Pivot",
+     "select": "B6",
+     "alerts": true,
+     "keys": [
+      "Orient",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "pivot_type_item.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "pivot_type_other_item__1",
+     "op": "press_keys",
+     "sheet": "Pivot",
+     "select": "B6",
+     "alerts": true,
+     "keys": [
+      "West",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "pivot_type_other_item.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "pivot_type_corner__1",
+     "op": "press_keys",
+     "sheet": "Pivot",
+     "select": "D4",
+     "alerts": true,
+     "keys": [
+      "x",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "pivot_type_corner.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "pivot_type_total__1",
+     "op": "press_keys",
+     "sheet": "Pivot",
+     "select": "E6",
+     "alerts": true,
+     "keys": [
+      "5",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "pivot_type_total.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "pivot_delete_value__1",
+     "op": "press_keys",
+     "sheet": "Pivot",
+     "select": "C6",
+     "alerts": true,
+     "keys": [
+      {
+       "key": "delete"
+      },
+      {
+       "wait": 1
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "pivot_delete_value.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "pivot_delete_item__1",
+     "op": "press_keys",
+     "sheet": "Pivot",
+     "select": "B6",
+     "alerts": true,
+     "keys": [
+      {
+       "key": "delete"
+      },
+      {
+       "wait": 1
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "pivot_delete_item.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "pivot_delete_row__1",
+     "op": "press_keys",
+     "sheet": "Pivot",
+     "select": "B6:E6",
+     "alerts": true,
+     "keys": [
+      {
+       "key": "delete"
+      },
+      {
+       "wait": 1
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "pivot_delete_row.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "pivot_delete_body__1",
+     "op": "press_keys",
+     "sheet": "Pivot",
+     "select": "B4:E9",
+     "alerts": true,
+     "keys": [
+      {
+       "key": "delete"
+      },
+      {
+       "wait": 1
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "pivot_delete_body.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "pivot_delete_filters__1",
+     "op": "press_keys",
+     "sheet": "Pivot",
+     "select": "B2:C2",
+     "alerts": true,
+     "keys": [
+      {
+       "key": "delete"
+      },
+      {
+       "wait": 1
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "pivot_delete_filters.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "pivot_delete_whole__1",
+     "op": "press_keys",
+     "sheet": "Pivot",
+     "select": "B2:E9",
+     "alerts": true,
+     "keys": [
+      {
+       "key": "delete"
+      },
+      {
+       "wait": 1
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "pivot_delete_whole.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "pivot_delete_larger__1",
+     "op": "press_keys",
+     "sheet": "Pivot",
+     "select": "A1:G12",
+     "alerts": true,
+     "keys": [
+      {
+       "key": "delete"
+      },
+      {
+       "wait": 1
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "pivot_delete_larger.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "pivot_contents_value__1",
+     "op": "clear",
+     "range": "Pivot!C6",
+     "what": "contents"
+    },
+    {
+     "op": "save_as",
+     "name": "pivot_contents_value.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "pivot_contents_item__1",
+     "op": "clear",
+     "range": "Pivot!B6",
+     "what": "contents"
+    },
+    {
+     "op": "save_as",
+     "name": "pivot_contents_item.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "pivot_contents_body__1",
+     "op": "clear",
+     "range": "Pivot!B4:E9",
+     "what": "contents"
+    },
+    {
+     "op": "save_as",
+     "name": "pivot_contents_body.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "pivot_contents_whole__1",
+     "op": "clear",
+     "range": "Pivot!B2:E9",
+     "what": "contents"
+    },
+    {
+     "op": "save_as",
+     "name": "pivot_contents_whole.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "pivot_contents_larger__1",
+     "op": "clear",
+     "range": "Pivot!A1:G12",
+     "what": "contents"
+    },
+    {
+     "op": "save_as",
+     "name": "pivot_contents_larger.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "pivot_all_value__1",
+     "op": "clear",
+     "range": "Pivot!C6",
+     "what": "all"
+    },
+    {
+     "op": "save_as",
+     "name": "pivot_all_value.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "pivot_all_body__1",
+     "op": "clear",
+     "range": "Pivot!B4:E9",
+     "what": "all"
+    },
+    {
+     "op": "save_as",
+     "name": "pivot_all_body.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "pivot_all_whole__1",
+     "op": "clear",
+     "range": "Pivot!B2:E9",
+     "what": "all"
+    },
+    {
+     "op": "save_as",
+     "name": "pivot_all_whole.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "pivot_all_larger__1",
+     "op": "clear",
+     "range": "Pivot!A1:G12",
+     "what": "all"
+    },
+    {
+     "op": "save_as",
+     "name": "pivot_all_larger.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "pivot_formats_value__1",
+     "op": "clear",
+     "range": "Pivot!C6",
+     "what": "formats"
+    },
+    {
+     "op": "save_as",
+     "name": "pivot_formats_value.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "pivot_paste_value__1",
+     "op": "paste_text",
+     "range": "Pivot!C6",
+     "text": "7"
+    },
+    {
+     "op": "save_as",
+     "name": "pivot_paste_value.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "pivot_paste_larger__1",
+     "op": "paste_text",
+     "range": "Pivot!B8",
+     "text": "7\t7\t7\t7\n7\t7\t7\t7\n7\t7\t7\t7"
+    },
+    {
+     "op": "save_as",
+     "name": "pivot_paste_larger.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "pivot_copy_value__1",
+     "op": "copy_range",
+     "range": "Data!D2",
+     "destination": "Pivot!C6"
+    },
+    {
+     "op": "save_as",
+     "name": "pivot_copy_value.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "pivot_copy_whole__1",
+     "op": "copy_range",
+     "range": "Data!A1:G12",
+     "destination": "Pivot!A1"
+    },
+    {
+     "op": "save_as",
+     "name": "pivot_copy_whole.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "pivot_cut_value__1",
+     "op": "cut_range",
+     "range": "Data!D2",
+     "destination": "Pivot!C6"
+    },
+    {
+     "op": "save_as",
+     "name": "pivot_cut_value.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "pivot_cut_whole__1",
+     "op": "cut_range",
+     "range": "Way!J1:P12",
+     "destination": "Pivot!A1"
+    },
+    {
+     "op": "save_as",
+     "name": "pivot_cut_whole.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "pivot_replace__1",
+     "op": "replace",
+     "range": "Pivot!B4:E9",
+     "what": "1",
+     "replacement": "2",
+     "look_at": "part"
+    },
+    {
+     "op": "save_as",
+     "name": "pivot_replace.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "pivot_fill__1",
+     "op": "press_keys",
+     "sheet": "Pivot",
+     "select": "C6:C7",
+     "alerts": true,
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "d"
+       ]
+      },
+      {
+       "wait": 1
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "pivot_fill.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "pivot_array__1",
+     "op": "press_keys",
+     "sheet": "Pivot",
+     "select": "C6:C7",
+     "alerts": true,
+     "keys": [
+      "=1+1",
+      {
+       "chord": [
+        "ctrl",
+        "shift",
+        "enter"
+       ]
+      },
+      {
+       "wait": 1
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "pivot_array.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "pivot_merge__1",
+     "op": "merge",
+     "range": "Pivot!C6:C7"
+    },
+    {
+     "op": "save_as",
+     "name": "pivot_merge.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "pivot_table__1",
+     "op": "add_table",
+     "range": "Pivot!B5:E9",
+     "has_headers": true,
+     "name": "Made",
+     "style": ""
+    },
+    {
+     "op": "save_as",
+     "name": "pivot_table.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "pivot_table_larger__1",
+     "op": "add_table",
+     "range": "Pivot!A1:G12",
+     "has_headers": true,
+     "name": "Made",
+     "style": ""
+    },
+    {
+     "op": "save_as",
+     "name": "pivot_table_larger.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "pivot_link__1",
+     "op": "add_hyperlink",
+     "range": "Pivot!C6",
+     "address": "https://example.com/",
+     "text_to_display": "shown"
+    },
+    {
+     "op": "save_as",
+     "name": "pivot_link.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "pivot_note__1",
+     "op": "add_note",
+     "range": "Pivot!C6",
+     "text": "a note"
+    },
+    {
+     "op": "save_as",
+     "name": "pivot_note.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "header_table__1",
+     "op": "add_table",
+     "range": "Heads!A1:G3",
+     "has_headers": true,
+     "name": "Made",
+     "style": ""
+    },
+    {
+     "op": "save_as",
+     "name": "header_table.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "header_table_keys__1",
+     "op": "press_keys",
+     "sheet": "Heads",
+     "select": "A1:G3",
+     "alerts": true,
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "t"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "header_table_keys.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "header_formula_after__1",
+     "op": "add_table",
+     "range": "Way!D30:E32",
+     "has_headers": true,
+     "name": "Made",
+     "style": ""
+    },
+    {
+     "id": "header_formula_after__2",
+     "op": "set_text",
+     "range": "Way!E30",
+     "text": [
+      [
+       "=\"Am\"&\"ount\""
+      ]
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "header_formula_after.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "header_formula_typed__1",
+     "op": "add_table",
+     "range": "Way!D30:E32",
+     "has_headers": true,
+     "name": "Made",
+     "style": ""
+    },
+    {
+     "id": "header_formula_typed__2",
+     "op": "type_keys",
+     "range": "Way!E30",
+     "text": [
+      "=\"Am\"&\"ount\"",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "save_as",
+     "name": "header_formula_typed.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "header_array__1",
+     "op": "add_table",
+     "range": "Heads!I1:J3",
+     "has_headers": true,
+     "name": "Made",
+     "style": ""
+    },
+    {
+     "op": "save_as",
+     "name": "header_array.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "header_spill__1",
+     "op": "add_table",
+     "range": "Heads!L1:M3",
+     "has_headers": true,
+     "name": "Made",
+     "style": ""
+    },
+    {
+     "op": "save_as",
+     "name": "header_spill.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "header_no_row__1",
+     "op": "add_table",
+     "range": "Heads!A1:G3",
+     "has_headers": false,
+     "name": "Made",
+     "style": ""
+    },
+    {
+     "op": "save_as",
+     "name": "header_no_row.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "cut_filled__1",
+     "op": "cut_range",
+     "range": "Way!A1:B2",
+     "destination": "Way!D1"
+    },
+    {
+     "op": "save_as",
+     "name": "cut_filled.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "cut_filled_keys__1",
+     "op": "press_keys",
+     "sheet": "Way",
+     "select": "A1:B2",
+     "alerts": true,
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "x"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "ctrl",
+        "g"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "D1",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "ctrl",
+        "v"
+       ]
+      },
+      {
+       "wait": 1
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "cut_filled_keys.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "cut_empty__1",
+     "op": "cut_range",
+     "range": "Way!A1:B2",
+     "destination": "Way!D6"
+    },
+    {
+     "op": "save_as",
+     "name": "cut_empty.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "cut_note__1",
+     "op": "add_note",
+     "range": "Way!D6",
+     "text": "a note"
+    },
+    {
+     "id": "cut_note__2",
+     "op": "cut_range",
+     "range": "Way!A1:B2",
+     "destination": "Way!D6"
+    },
+    {
+     "op": "save_as",
+     "name": "cut_note.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "cut_comment__1",
+     "op": "add_threaded_comment",
+     "range": "Way!D6",
+     "text": "a comment"
+    },
+    {
+     "id": "cut_comment__2",
+     "op": "cut_range",
+     "range": "Way!A1:B2",
+     "destination": "Way!D6"
+    },
+    {
+     "op": "save_as",
+     "name": "cut_comment.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "cut_link__1",
+     "op": "add_hyperlink",
+     "range": "Way!D6",
+     "address": "https://example.com/",
+     "text_to_display": "shown"
+    },
+    {
+     "id": "cut_link__2",
+     "op": "set_text",
+     "range": "Way!D6",
+     "text": [
+      [
+       ""
+      ]
+     ]
+    },
+    {
+     "id": "cut_link__3",
+     "op": "cut_range",
+     "range": "Way!A1:B2",
+     "destination": "Way!D6"
+    },
+    {
+     "op": "save_as",
+     "name": "cut_link.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "cut_validation__1",
+     "op": "add_data_validation",
+     "range": "Way!D6:D8",
+     "type": "whole",
+     "operator": "greater",
+     "formula1": "0"
+    },
+    {
+     "id": "cut_validation__2",
+     "op": "cut_range",
+     "range": "Way!A1:B2",
+     "destination": "Way!D6"
+    },
+    {
+     "op": "save_as",
+     "name": "cut_validation.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "cut_condition__1",
+     "op": "add_conditional_format",
+     "range": "Way!D6:D8",
+     "type": "blanks",
+     "format": {
+      "interior": {
+       "color": 65535
+      }
+     }
+    },
+    {
+     "id": "cut_condition__2",
+     "op": "cut_range",
+     "range": "Way!A1:B2",
+     "destination": "Way!D6"
+    },
+    {
+     "op": "save_as",
+     "name": "cut_condition.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "cut_format__1",
+     "op": "format",
+     "range": "Way!D6:D8",
+     "interior": {
+      "color": 65535
+     }
+    },
+    {
+     "id": "cut_format__2",
+     "op": "cut_range",
+     "range": "Way!A1:B2",
+     "destination": "Way!D6"
+    },
+    {
+     "op": "save_as",
+     "name": "cut_format.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "cut_merge__1",
+     "op": "merge",
+     "range": "Way!D6:E7"
+    },
+    {
+     "id": "cut_merge__2",
+     "op": "cut_range",
+     "range": "Way!A1:B2",
+     "destination": "Way!D6"
+    },
+    {
+     "op": "save_as",
+     "name": "cut_merge.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "cut_table_header__1",
+     "op": "cut_range",
+     "range": "Way!A1:B2",
+     "destination": "Way!D20"
+    },
+    {
+     "op": "save_as",
+     "name": "cut_table_header.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "cut_table_body__1",
+     "op": "cut_range",
+     "range": "Way!A1:B2",
+     "destination": "Way!D21"
+    },
+    {
+     "op": "save_as",
+     "name": "cut_table_body.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "cut_table_whole__1",
+     "op": "cut_range",
+     "range": "Way!A10:B12",
+     "destination": "Way!D20"
+    },
+    {
+     "op": "save_as",
+     "name": "cut_table_whole.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "cut_spill_inside__1",
+     "op": "cut_range",
+     "range": "Way!A1",
+     "destination": "Data!L3"
+    },
+    {
+     "op": "save_as",
+     "name": "cut_spill_inside.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "cut_down__1",
+     "op": "cut_range",
+     "range": "Over!B2:C3",
+     "destination": "Over!B3"
+    },
+    {
+     "op": "save_as",
+     "name": "cut_down.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "cut_up__1",
+     "op": "cut_range",
+     "range": "Over!B2:C3",
+     "destination": "Over!B1"
+    },
+    {
+     "op": "save_as",
+     "name": "cut_up.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "cut_left__1",
+     "op": "cut_range",
+     "range": "Over!B2:C3",
+     "destination": "Over!A2"
+    },
+    {
+     "op": "save_as",
+     "name": "cut_left.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "cut_right__1",
+     "op": "cut_range",
+     "range": "Over!B2:C3",
+     "destination": "Over!C2"
+    },
+    {
+     "op": "save_as",
+     "name": "cut_right.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "cut_across__1",
+     "op": "cut_range",
+     "range": "Over!B2:C3",
+     "destination": "Over!C3"
+    },
+    {
+     "op": "save_as",
+     "name": "cut_across.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "cut_down_keys__1",
+     "op": "press_keys",
+     "sheet": "Over",
+     "select": "B2:C3",
+     "alerts": true,
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "x"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "ctrl",
+        "g"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "B3",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "ctrl",
+        "v"
+       ]
+      },
+      {
+       "wait": 1
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "cut_down_keys.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "lost_row__1",
+     "op": "press_keys",
+     "sheet": "Way",
+     "select": "A1",
+     "alerts": true,
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "h",
+      {
+       "wait": 1
+      },
+      "d",
+      {
+       "wait": 1
+      },
+      "r",
+      {
+       "wait": 1
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "lost_row.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "lost_column__1",
+     "op": "press_keys",
+     "sheet": "Way",
+     "select": "D1",
+     "alerts": true,
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "h",
+      {
+       "wait": 1
+      },
+      "d",
+      {
+       "wait": 1
+      },
+      "c",
+      {
+       "wait": 1
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "lost_column.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "lost_sheet__1",
+     "op": "press_keys",
+     "sheet": "Way",
+     "select": "A1",
+     "alerts": true,
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "h",
+      {
+       "wait": 1
+      },
+      "d",
+      {
+       "wait": 1
+      },
+      "s",
+      {
+       "wait": 1
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "lost_sheet.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  }
+ ]
+}

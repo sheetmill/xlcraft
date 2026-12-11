@@ -1,0 +1,121 @@
+# capture/overwrites.py job xlcraft-20261211-092517-overwrites-2 (manifest_sha256 978e1b73803114d831e60d5b89e1f8c450c59f62fc4f4e2e03085463207be522); Excel 16.0.20527.20196; base overwrites_base.xlsx
+name_text	1	value Way!E20 New	ok
+name_text		- Way!E20 'Qty'
+name_text		- Way!G20 formula =SUM(T[Qty])
+name_text		- table T D20:E22 ['Key', 'Qty']
+name_text		+ Way!E20 'New'
+name_text		+ Way!G20 formula =SUM(T[New])
+name_text		+ table T D20:E22 ['Key', 'New']
+name_typed	1	type Way!E20 New	ok
+name_typed		- Way!E20 'Qty'
+name_typed		- Way!G20 formula =SUM(T[Qty])
+name_typed		- table T D20:E22 ['Key', 'Qty']
+name_typed		+ Way!E20 'New'
+name_typed		+ Way!G20 formula =SUM(T[New])
+name_typed		+ table T D20:E22 ['Key', 'New']
+name_number	1	value Way!E20 5	ok
+name_number		- Way!E20 'Qty'
+name_number		- Way!G20 formula =SUM(T[Qty])
+name_number		- table T D20:E22 ['Key', 'Qty']
+name_number		+ Way!E20 '5'
+name_number		+ Way!G20 formula =SUM(T[5])
+name_number		+ table T D20:E22 ['Key', '5']
+name_date	1	value Way!E20 2026-01-02	ok
+name_date		- Way!E20 'Qty'
+name_date		- Way!G20 formula =SUM(T[Qty])
+name_date		- table T D20:E22 ['Key', 'Qty']
+name_date		+ Way!E20 '1/2/2026'
+name_date		+ Way!G20 formula =SUM(T[1/2/2026])
+name_date		+ table T D20:E22 ['Key', '1/2/2026']
+name_used	1	value Way!E20 key	ok
+name_used		- Way!E20 'Qty'
+name_used		- Way!G20 formula =SUM(T[Qty])
+name_used		- table T D20:E22 ['Key', 'Qty']
+name_used		+ Way!E20 'key2'
+name_used		+ Way!G20 formula =SUM(T[key2])
+name_used		+ table T D20:E22 ['Key', 'key2']
+name_empty	1	value Way!E20 	ok
+name_empty		- Way!E20 'Qty'
+name_empty		- Way!G20 formula =SUM(T[Qty])
+name_empty		- table T D20:E22 ['Key', 'Qty']
+name_empty		+ Way!E20 'Column1'
+name_empty		+ Way!G20 formula =SUM(T[Column1])
+name_empty		+ table T D20:E22 ['Key', 'Column1']
+name_deleted	1	delete_key Way!E20	ok
+name_deleted		- Way!E20 'Qty'
+name_deleted		- Way!G20 formula =SUM(T[Qty])
+name_deleted		- table T D20:E22 ['Key', 'Qty']
+name_deleted		+ Way!E20 'Column1'
+name_deleted		+ Way!G20 formula =SUM(T[Column1])
+name_deleted		+ table T D20:E22 ['Key', 'Column1']
+name_contents	1	clear Way!E20 contents	ok
+name_contents		- Way!E20 'Qty'
+name_contents		- Way!G20 formula =SUM(T[Qty])
+name_contents		- table T D20:E22 ['Key', 'Qty']
+name_contents		+ Way!E20 'Column1'
+name_contents		+ Way!G20 formula =SUM(T[Column1])
+name_contents		+ table T D20:E22 ['Key', 'Column1']
+name_both_deleted	1	delete_key Way!D20:E20	ok
+name_both_deleted		- Way!D20 'Key'
+name_both_deleted		- Way!E20 'Qty'
+name_both_deleted		- Way!G20 formula =SUM(T[Qty])
+name_both_deleted		- table T D20:E22 ['Key', 'Qty']
+name_both_deleted		+ Way!D20 'Column1'
+name_both_deleted		+ Way!E20 'Column2'
+name_both_deleted		+ Way!G20 formula =SUM(T[Column2])
+name_both_deleted		+ table T D20:E22 ['Column1', 'Column2']
+name_all	1	clear Way!E20 all	ok
+name_all		- Way!E20 'Qty'
+name_all		- Way!G20 formula =SUM(T[Qty])
+name_all		- table T D20:E22 ['Key', 'Qty']
+name_all		+ Way!E20 'Column1'
+name_all		+ Way!G20 formula =SUM(T[Column1])
+name_all		+ table T D20:E22 ['Key', 'Column1']
+name_formula	1	value Way!E20 ="Am"&"ount"	ok
+name_formula		- Way!E20 'Qty'
+name_formula		- Way!G20 formula =SUM(T[Qty])
+name_formula		- table T D20:E22 ['Key', 'Qty']
+name_formula		+ Way!E20 '0'
+name_formula		+ Way!G20 formula =SUM(T[0])
+name_formula		+ table T D20:E22 ['Key', '0']
+name_formula_typed	1	type Way!E20 ="Am"&"ount"	ok
+name_formula_typed		- Way!E20 'Qty'
+name_formula_typed		- Way!G20 formula =SUM(T[Qty])
+name_formula_typed		- table T D20:E22 ['Key', 'Qty']
+name_formula_typed		+ Way!E20 '0'
+name_formula_typed		+ Way!G20 formula =SUM(T[0])
+name_formula_typed		+ table T D20:E22 ['Key', '0']
+name_pasted	1	paste Way!D20 "A\tA"	ok
+name_pasted		- Way!D20 'Key'
+name_pasted		- Way!E20 'Qty'
+name_pasted		- Way!G20 formula =SUM(T[Qty])
+name_pasted		- table T D20:E22 ['Key', 'Qty']
+name_pasted		+ Way!D20 'A'
+name_pasted		+ Way!E20 'A2'
+name_pasted		+ Way!G20 formula =SUM(T[A2])
+name_pasted		+ table T D20:E22 ['A', 'A2']
+name_swapped	1	paste Way!D20 "Qty\tKey"	ok
+name_swapped		- Way!D20 'Key'
+name_swapped		- Way!E20 'Qty'
+name_swapped		- Way!G20 formula =SUM(T[Qty])
+name_swapped		- table T D20:E22 ['Key', 'Qty']
+name_swapped		+ Way!D20 'Qty'
+name_swapped		+ Way!E20 'Key'
+name_swapped		+ Way!G20 formula =SUM(T[Key])
+name_swapped		+ table T D20:E22 ['Qty', 'Key']
+name_copied	1	copy Way!A10:B10 Way!D20	ok
+name_copied		- Way!D20 'Key'
+name_copied		- Way!E20 'Qty'
+name_copied		- Way!G20 formula =SUM(T[Qty])
+name_copied		- table T D20:E22 ['Key', 'Qty']
+name_copied		+ Way!D20 'h1'
+name_copied		+ Way!E20 'h2'
+name_copied		+ Way!G20 formula =SUM(T[h2])
+name_copied		+ table T D20:E22 ['h1', 'h2']
+name_copied_formula	1	copy Heads!B1 Way!E20	ok
+name_copied_formula		- Way!E20 'Qty'
+name_copied_formula		- Way!G20 formula =SUM(T[Qty])
+name_copied_formula		- table T D20:E22 ['Key', 'Qty']
+name_copied_formula		+ Way!E20 'Amount'
+name_copied_formula		+ Way!G20 formula =SUM(T[Amount])
+name_copied_formula		+ table T D20:E22 ['Key', 'Amount']

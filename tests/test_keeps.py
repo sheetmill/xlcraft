@@ -27,6 +27,8 @@ WORKBOOKS = sorted(CAPTURES.rglob("*.xlsx")) + [
             "*.xlsx"
         )
     )
+    # made by xlcraft 0.1.0, not by Excel: its #SPILL! points to a second copy of the error
+    if book.name != "spillbody.xlsx"
 ]
 
 # The parts a save changes with no edit: the document's modified time, as Excel's save does.

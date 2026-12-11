@@ -1,0 +1,951 @@
+{
+ "schema": 1,
+ "job_id": "xlcraft-20261211-093319-overwrites-3",
+ "package": "xlcraft",
+ "purpose": "xlcraft overwritten cells: one edit to each copy of a workbook",
+ "requires": {
+  "edition": "Microsoft 365"
+ },
+ "workbooks": [
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "empty_mixed__1",
+     "op": "set_text",
+     "range": "Way!J2",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "empty_mixed__2",
+     "op": "set_text",
+     "range": "Way!K2",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "empty_mixed__3",
+     "op": "set_text",
+     "range": "Way!L2",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "empty_mixed__4",
+     "op": "set_text",
+     "range": "Way!M2",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "empty_mixed__5",
+     "op": "set_text",
+     "range": "Way!N2",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "empty_mixed__6",
+     "op": "set_text",
+     "range": "Way!J3",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "empty_mixed__7",
+     "op": "set_text",
+     "range": "Way!K3",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "empty_mixed__8",
+     "op": "set_text",
+     "range": "Way!L3",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "empty_mixed__9",
+     "op": "set_text",
+     "range": "Way!M3",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "empty_mixed__10",
+     "op": "set_text",
+     "range": "Way!N3",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "empty_mixed__11",
+     "op": "set_text",
+     "range": "Way!J1",
+     "text": [
+      [
+       "a"
+      ]
+     ]
+    },
+    {
+     "id": "empty_mixed__12",
+     "op": "set_text",
+     "range": "Way!L1",
+     "text": [
+      [
+       "b"
+      ]
+     ]
+    },
+    {
+     "id": "empty_mixed__13",
+     "op": "add_table",
+     "range": "Way!J1:N3",
+     "has_headers": true,
+     "name": "Made",
+     "style": ""
+    },
+    {
+     "op": "save_as",
+     "name": "empty_mixed.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "empty_last__1",
+     "op": "set_text",
+     "range": "Way!J2",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "empty_last__2",
+     "op": "set_text",
+     "range": "Way!K2",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "empty_last__3",
+     "op": "set_text",
+     "range": "Way!L2",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "empty_last__4",
+     "op": "set_text",
+     "range": "Way!M2",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "empty_last__5",
+     "op": "set_text",
+     "range": "Way!N2",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "empty_last__6",
+     "op": "set_text",
+     "range": "Way!J3",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "empty_last__7",
+     "op": "set_text",
+     "range": "Way!K3",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "empty_last__8",
+     "op": "set_text",
+     "range": "Way!L3",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "empty_last__9",
+     "op": "set_text",
+     "range": "Way!M3",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "empty_last__10",
+     "op": "set_text",
+     "range": "Way!N3",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "empty_last__11",
+     "op": "set_text",
+     "range": "Way!J1",
+     "text": [
+      [
+       "a"
+      ]
+     ]
+    },
+    {
+     "id": "empty_last__12",
+     "op": "set_text",
+     "range": "Way!K1",
+     "text": [
+      [
+       "b"
+      ]
+     ]
+    },
+    {
+     "id": "empty_last__13",
+     "op": "set_text",
+     "range": "Way!L1",
+     "text": [
+      [
+       "c"
+      ]
+     ]
+    },
+    {
+     "id": "empty_last__14",
+     "op": "add_table",
+     "range": "Way!J1:M3",
+     "has_headers": true,
+     "name": "Made",
+     "style": ""
+    },
+    {
+     "op": "save_as",
+     "name": "empty_last.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "empty_formula__1",
+     "op": "set_text",
+     "range": "Way!J2",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "empty_formula__2",
+     "op": "set_text",
+     "range": "Way!K2",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "empty_formula__3",
+     "op": "set_text",
+     "range": "Way!L2",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "empty_formula__4",
+     "op": "set_text",
+     "range": "Way!M2",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "empty_formula__5",
+     "op": "set_text",
+     "range": "Way!N2",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "empty_formula__6",
+     "op": "set_text",
+     "range": "Way!J3",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "empty_formula__7",
+     "op": "set_text",
+     "range": "Way!K3",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "empty_formula__8",
+     "op": "set_text",
+     "range": "Way!L3",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "empty_formula__9",
+     "op": "set_text",
+     "range": "Way!M3",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "empty_formula__10",
+     "op": "set_text",
+     "range": "Way!N3",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "empty_formula__11",
+     "op": "set_text",
+     "range": "Way!J1",
+     "text": [
+      [
+       "a"
+      ]
+     ]
+    },
+    {
+     "id": "empty_formula__12",
+     "op": "set_text",
+     "range": "Way!K1",
+     "text": [
+      [
+       "b"
+      ]
+     ]
+    },
+    {
+     "id": "empty_formula__13",
+     "op": "set_text",
+     "range": "Way!L1",
+     "text": [
+      [
+       "=\"\""
+      ]
+     ]
+    },
+    {
+     "id": "empty_formula__14",
+     "op": "add_table",
+     "range": "Way!J1:L3",
+     "has_headers": true,
+     "name": "Made",
+     "style": ""
+    },
+    {
+     "op": "save_as",
+     "name": "empty_formula.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "empty_formulas__1",
+     "op": "set_text",
+     "range": "Way!J2",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "empty_formulas__2",
+     "op": "set_text",
+     "range": "Way!K2",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "empty_formulas__3",
+     "op": "set_text",
+     "range": "Way!L2",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "empty_formulas__4",
+     "op": "set_text",
+     "range": "Way!M2",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "empty_formulas__5",
+     "op": "set_text",
+     "range": "Way!N2",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "empty_formulas__6",
+     "op": "set_text",
+     "range": "Way!J3",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "empty_formulas__7",
+     "op": "set_text",
+     "range": "Way!K3",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "empty_formulas__8",
+     "op": "set_text",
+     "range": "Way!L3",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "empty_formulas__9",
+     "op": "set_text",
+     "range": "Way!M3",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "empty_formulas__10",
+     "op": "set_text",
+     "range": "Way!N3",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "empty_formulas__11",
+     "op": "set_text",
+     "range": "Way!J1",
+     "text": [
+      [
+       "a"
+      ]
+     ]
+    },
+    {
+     "id": "empty_formulas__12",
+     "op": "set_text",
+     "range": "Way!K1",
+     "text": [
+      [
+       "=\"\""
+      ]
+     ]
+    },
+    {
+     "id": "empty_formulas__13",
+     "op": "set_text",
+     "range": "Way!L1",
+     "text": [
+      [
+       "b"
+      ]
+     ]
+    },
+    {
+     "id": "empty_formulas__14",
+     "op": "set_text",
+     "range": "Way!M1",
+     "text": [
+      [
+       "=\"\""
+      ]
+     ]
+    },
+    {
+     "id": "empty_formulas__15",
+     "op": "add_table",
+     "range": "Way!J1:N3",
+     "has_headers": true,
+     "name": "Made",
+     "style": ""
+    },
+    {
+     "op": "save_as",
+     "name": "empty_formulas.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "empty_used__1",
+     "op": "set_text",
+     "range": "Way!J2",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "empty_used__2",
+     "op": "set_text",
+     "range": "Way!K2",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "empty_used__3",
+     "op": "set_text",
+     "range": "Way!L2",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "empty_used__4",
+     "op": "set_text",
+     "range": "Way!M2",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "empty_used__5",
+     "op": "set_text",
+     "range": "Way!N2",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "empty_used__6",
+     "op": "set_text",
+     "range": "Way!J3",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "empty_used__7",
+     "op": "set_text",
+     "range": "Way!K3",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "empty_used__8",
+     "op": "set_text",
+     "range": "Way!L3",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "empty_used__9",
+     "op": "set_text",
+     "range": "Way!M3",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "empty_used__10",
+     "op": "set_text",
+     "range": "Way!N3",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "empty_used__11",
+     "op": "set_text",
+     "range": "Way!J1",
+     "text": [
+      [
+       "a"
+      ]
+     ]
+    },
+    {
+     "id": "empty_used__12",
+     "op": "set_text",
+     "range": "Way!K1",
+     "text": [
+      [
+       "Column1"
+      ]
+     ]
+    },
+    {
+     "id": "empty_used__13",
+     "op": "set_text",
+     "range": "Way!M1",
+     "text": [
+      [
+       "Column2"
+      ]
+     ]
+    },
+    {
+     "id": "empty_used__14",
+     "op": "add_table",
+     "range": "Way!J1:N3",
+     "has_headers": true,
+     "name": "Made",
+     "style": ""
+    },
+    {
+     "op": "save_as",
+     "name": "empty_used.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "empty_number__1",
+     "op": "set_text",
+     "range": "Way!J2",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "empty_number__2",
+     "op": "set_text",
+     "range": "Way!K2",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "empty_number__3",
+     "op": "set_text",
+     "range": "Way!L2",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "empty_number__4",
+     "op": "set_text",
+     "range": "Way!M2",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "empty_number__5",
+     "op": "set_text",
+     "range": "Way!N2",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "empty_number__6",
+     "op": "set_text",
+     "range": "Way!J3",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "empty_number__7",
+     "op": "set_text",
+     "range": "Way!K3",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "empty_number__8",
+     "op": "set_text",
+     "range": "Way!L3",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "empty_number__9",
+     "op": "set_text",
+     "range": "Way!M3",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "empty_number__10",
+     "op": "set_text",
+     "range": "Way!N3",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "empty_number__11",
+     "op": "set_text",
+     "range": "Way!J1",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "empty_number__12",
+     "op": "set_text",
+     "range": "Way!K1",
+     "text": [
+      [
+       "2"
+      ]
+     ]
+    },
+    {
+     "id": "empty_number__13",
+     "op": "set_text",
+     "range": "Way!M1",
+     "text": [
+      [
+       "4"
+      ]
+     ]
+    },
+    {
+     "id": "empty_number__14",
+     "op": "set_text",
+     "range": "Way!N1",
+     "text": [
+      [
+       "x"
+      ]
+     ]
+    },
+    {
+     "id": "empty_number__15",
+     "op": "add_table",
+     "range": "Way!J1:N3",
+     "has_headers": true,
+     "name": "Made",
+     "style": ""
+    },
+    {
+     "op": "save_as",
+     "name": "empty_number.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  }
+ ]
+}

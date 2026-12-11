@@ -1,0 +1,185 @@
+# capture/overwrites.py mac; Excel for Mac 16.115 (16.115.26110837); base overwrites_base.xlsx
+empty_mixed	1	value Way!J2 1	ok
+empty_mixed	2	value Way!K2 1	ok
+empty_mixed	3	value Way!L2 1	ok
+empty_mixed	4	value Way!M2 1	ok
+empty_mixed	5	value Way!N2 1	ok
+empty_mixed	6	value Way!J3 1	ok
+empty_mixed	7	value Way!K3 1	ok
+empty_mixed	8	value Way!L3 1	ok
+empty_mixed	9	value Way!M3 1	ok
+empty_mixed	10	value Way!N3 1	ok
+empty_mixed	11	value Way!J1 a	ok
+empty_mixed	12	value Way!L1 b	ok
+empty_mixed	13	table_yes Way!J1:N3	ok after [Create Table] Where is the data for your table? What is the name of your table? Create Table <missing value> <OK> <Cancel> then  ok
+empty_mixed		+ Way!J1 'Column1'
+empty_mixed		+ Way!K1 'Column2'
+empty_mixed		+ Way!L1 'Column3'
+empty_mixed		+ Way!M1 'Column4'
+empty_mixed		+ Way!N1 'Column5'
+empty_mixed		+ Way!J2 'a'
+empty_mixed		+ Way!L2 'b'
+empty_mixed		+ Way!J3 1.0
+empty_mixed		+ Way!K3 1.0
+empty_mixed		+ Way!L3 1.0
+empty_mixed		+ Way!M3 1.0
+empty_mixed		+ Way!N3 1.0
+empty_mixed		+ Way!J4 1.0
+empty_mixed		+ Way!K4 1.0
+empty_mixed		+ Way!L4 1.0
+empty_mixed		+ Way!M4 1.0
+empty_mixed		+ Way!N4 1.0
+empty_mixed		+ table Table1 J1:N4 ['Column1', 'Column2', 'Column3', 'Column4', 'Column5']
+empty_last	1	value Way!J2 1	ok
+empty_last	2	value Way!K2 1	ok
+empty_last	3	value Way!L2 1	ok
+empty_last	4	value Way!M2 1	ok
+empty_last	5	value Way!N2 1	ok
+empty_last	6	value Way!J3 1	ok
+empty_last	7	value Way!K3 1	ok
+empty_last	8	value Way!L3 1	ok
+empty_last	9	value Way!M3 1	ok
+empty_last	10	value Way!N3 1	ok
+empty_last	11	value Way!J1 a	ok
+empty_last	12	value Way!K1 b	ok
+empty_last	13	value Way!L1 c	ok
+empty_last	14	table_yes Way!J1:M3	ok after [Create Table] Where is the data for your table? What is the name of your table? Create Table <missing value> <OK> <Cancel> then  ok
+empty_last		+ Way!J1 'a'
+empty_last		+ Way!K1 'b'
+empty_last		+ Way!L1 'c'
+empty_last		+ Way!M1 'Column1'
+empty_last		+ Way!J2 1.0
+empty_last		+ Way!K2 1.0
+empty_last		+ Way!L2 1.0
+empty_last		+ Way!M2 1.0
+empty_last		+ Way!N2 1.0
+empty_last		+ Way!J3 1.0
+empty_last		+ Way!K3 1.0
+empty_last		+ Way!L3 1.0
+empty_last		+ Way!M3 1.0
+empty_last		+ Way!N3 1.0
+empty_last		+ table Table1 J1:M3 ['a', 'b', 'c', 'Column1']
+empty_formula	1	value Way!J2 1	ok
+empty_formula	2	value Way!K2 1	ok
+empty_formula	3	value Way!L2 1	ok
+empty_formula	4	value Way!M2 1	ok
+empty_formula	5	value Way!N2 1	ok
+empty_formula	6	value Way!J3 1	ok
+empty_formula	7	value Way!K3 1	ok
+empty_formula	8	value Way!L3 1	ok
+empty_formula	9	value Way!M3 1	ok
+empty_formula	10	value Way!N3 1	ok
+empty_formula	11	value Way!J1 a	ok
+empty_formula	12	value Way!K1 b	ok
+empty_formula	13	value Way!L1 =""	ok
+empty_formula	14	table_yes Way!J1:L3	ok after [Create Table] Where is the data for your table? What is the name of your table? Create Table <missing value> <OK> <Cancel> then [] Formulas or rich data types in the header row will be removed and converted to static text. Do you want to continue? <Yes> <No> ok Yes
+empty_formula		+ Way!J1 'a'
+empty_formula		+ Way!K1 'b'
+empty_formula		+ Way!L1 'Column1'
+empty_formula		+ Way!J2 1.0
+empty_formula		+ Way!K2 1.0
+empty_formula		+ Way!L2 1.0
+empty_formula		+ Way!M2 1.0
+empty_formula		+ Way!N2 1.0
+empty_formula		+ Way!J3 1.0
+empty_formula		+ Way!K3 1.0
+empty_formula		+ Way!L3 1.0
+empty_formula		+ Way!M3 1.0
+empty_formula		+ Way!N3 1.0
+empty_formula		+ table Table1 J1:L3 ['a', 'b', 'Column1']
+empty_formulas	1	value Way!J2 1	ok
+empty_formulas	2	value Way!K2 1	ok
+empty_formulas	3	value Way!L2 1	ok
+empty_formulas	4	value Way!M2 1	ok
+empty_formulas	5	value Way!N2 1	ok
+empty_formulas	6	value Way!J3 1	ok
+empty_formulas	7	value Way!K3 1	ok
+empty_formulas	8	value Way!L3 1	ok
+empty_formulas	9	value Way!M3 1	ok
+empty_formulas	10	value Way!N3 1	ok
+empty_formulas	11	value Way!J1 a	ok
+empty_formulas	12	value Way!K1 =""	ok
+empty_formulas	13	value Way!L1 b	ok
+empty_formulas	14	value Way!M1 =""	ok
+empty_formulas	15	table_yes Way!J1:N3	ok after [Create Table] Where is the data for your table? What is the name of your table? Create Table <missing value> <OK> <Cancel> then [] Formulas or rich data types in the header row will be removed and converted to static text. Do you want to continue? <Yes> <No> ok Yes
+empty_formulas		+ Way!J1 'a'
+empty_formulas		+ Way!K1 'Column1'
+empty_formulas		+ Way!L1 'b'
+empty_formulas		+ Way!M1 'Column2'
+empty_formulas		+ Way!N1 'Column3'
+empty_formulas		+ Way!J2 1.0
+empty_formulas		+ Way!K2 1.0
+empty_formulas		+ Way!L2 1.0
+empty_formulas		+ Way!M2 1.0
+empty_formulas		+ Way!N2 1.0
+empty_formulas		+ Way!J3 1.0
+empty_formulas		+ Way!K3 1.0
+empty_formulas		+ Way!L3 1.0
+empty_formulas		+ Way!M3 1.0
+empty_formulas		+ Way!N3 1.0
+empty_formulas		+ table Table1 J1:N3 ['a', 'Column1', 'b', 'Column2', 'Column3']
+empty_used	1	value Way!J2 1	ok
+empty_used	2	value Way!K2 1	ok
+empty_used	3	value Way!L2 1	ok
+empty_used	4	value Way!M2 1	ok
+empty_used	5	value Way!N2 1	ok
+empty_used	6	value Way!J3 1	ok
+empty_used	7	value Way!K3 1	ok
+empty_used	8	value Way!L3 1	ok
+empty_used	9	value Way!M3 1	ok
+empty_used	10	value Way!N3 1	ok
+empty_used	11	value Way!J1 a	ok
+empty_used	12	value Way!K1 Column1	ok
+empty_used	13	value Way!M1 Column2	ok
+empty_used	14	table_yes Way!J1:N3	ok after [Create Table] Where is the data for your table? What is the name of your table? Create Table <missing value> <OK> <Cancel> then  ok
+empty_used		+ Way!J1 'a'
+empty_used		+ Way!K1 'Column1'
+empty_used		+ Way!L1 'Column3'
+empty_used		+ Way!M1 'Column2'
+empty_used		+ Way!N1 'Column4'
+empty_used		+ Way!J2 1.0
+empty_used		+ Way!K2 1.0
+empty_used		+ Way!L2 1.0
+empty_used		+ Way!M2 1.0
+empty_used		+ Way!N2 1.0
+empty_used		+ Way!J3 1.0
+empty_used		+ Way!K3 1.0
+empty_used		+ Way!L3 1.0
+empty_used		+ Way!M3 1.0
+empty_used		+ Way!N3 1.0
+empty_used		+ table Table1 J1:N3 ['a', 'Column1', 'Column3', 'Column2', 'Column4']
+empty_number	1	value Way!J2 1	ok
+empty_number	2	value Way!K2 1	ok
+empty_number	3	value Way!L2 1	ok
+empty_number	4	value Way!M2 1	ok
+empty_number	5	value Way!N2 1	ok
+empty_number	6	value Way!J3 1	ok
+empty_number	7	value Way!K3 1	ok
+empty_number	8	value Way!L3 1	ok
+empty_number	9	value Way!M3 1	ok
+empty_number	10	value Way!N3 1	ok
+empty_number	11	value Way!J1 1	ok
+empty_number	12	value Way!K1 2	ok
+empty_number	13	value Way!M1 4	ok
+empty_number	14	value Way!N1 x	ok
+empty_number	15	table_yes Way!J1:N3	ok after [Create Table] Where is the data for your table? What is the name of your table? Create Table <missing value> <OK> <Cancel> then  ok
+empty_number		+ Way!J1 'Column1'
+empty_number		+ Way!K1 'Column2'
+empty_number		+ Way!L1 'Column3'
+empty_number		+ Way!M1 'Column4'
+empty_number		+ Way!N1 'Column5'
+empty_number		+ Way!J2 1.0
+empty_number		+ Way!K2 2.0
+empty_number		+ Way!M2 4.0
+empty_number		+ Way!N2 'x'
+empty_number		+ Way!J3 1.0
+empty_number		+ Way!K3 1.0
+empty_number		+ Way!L3 1.0
+empty_number		+ Way!M3 1.0
+empty_number		+ Way!N3 1.0
+empty_number		+ Way!J4 1.0
+empty_number		+ Way!K4 1.0
+empty_number		+ Way!L4 1.0
+empty_number		+ Way!M4 1.0
+empty_number		+ Way!N4 1.0
+empty_number		+ table Table1 J1:N4 ['Column1', 'Column2', 'Column3', 'Column4', 'Column5']

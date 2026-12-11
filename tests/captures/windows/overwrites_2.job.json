@@ -1,0 +1,433 @@
+{
+ "schema": 1,
+ "job_id": "xlcraft-20261211-092517-overwrites-2",
+ "package": "xlcraft",
+ "purpose": "xlcraft overwritten cells: one edit to each copy of a workbook",
+ "requires": {
+  "edition": "Microsoft 365"
+ },
+ "workbooks": [
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "name_text__1",
+     "op": "set_text",
+     "range": "Way!E20",
+     "text": [
+      [
+       "New"
+      ]
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "name_text.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "name_typed__1",
+     "op": "type_keys",
+     "range": "Way!E20",
+     "text": [
+      "New",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "save_as",
+     "name": "name_typed.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "name_number__1",
+     "op": "set_text",
+     "range": "Way!E20",
+     "text": [
+      [
+       "5"
+      ]
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "name_number.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "name_date__1",
+     "op": "set_text",
+     "range": "Way!E20",
+     "text": [
+      [
+       "2026-01-02"
+      ]
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "name_date.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "name_used__1",
+     "op": "set_text",
+     "range": "Way!E20",
+     "text": [
+      [
+       "key"
+      ]
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "name_used.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "name_empty__1",
+     "op": "set_text",
+     "range": "Way!E20",
+     "text": [
+      [
+       ""
+      ]
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "name_empty.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "name_deleted__1",
+     "op": "press_keys",
+     "sheet": "Way",
+     "select": "E20",
+     "alerts": true,
+     "keys": [
+      {
+       "key": "delete"
+      },
+      {
+       "wait": 1
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "name_deleted.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "name_contents__1",
+     "op": "clear",
+     "range": "Way!E20",
+     "what": "contents"
+    },
+    {
+     "op": "save_as",
+     "name": "name_contents.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "name_both_deleted__1",
+     "op": "press_keys",
+     "sheet": "Way",
+     "select": "D20:E20",
+     "alerts": true,
+     "keys": [
+      {
+       "key": "delete"
+      },
+      {
+       "wait": 1
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "name_both_deleted.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "name_all__1",
+     "op": "clear",
+     "range": "Way!E20",
+     "what": "all"
+    },
+    {
+     "op": "save_as",
+     "name": "name_all.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "name_formula__1",
+     "op": "set_text",
+     "range": "Way!E20",
+     "text": [
+      [
+       "=\"Am\"&\"ount\""
+      ]
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "name_formula.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "name_formula_typed__1",
+     "op": "type_keys",
+     "range": "Way!E20",
+     "text": [
+      "=\"Am\"&\"ount\"",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "save_as",
+     "name": "name_formula_typed.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "name_pasted__1",
+     "op": "paste_text",
+     "range": "Way!D20",
+     "text": "A\tA"
+    },
+    {
+     "op": "save_as",
+     "name": "name_pasted.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "name_swapped__1",
+     "op": "paste_text",
+     "range": "Way!D20",
+     "text": "Qty\tKey"
+    },
+    {
+     "op": "save_as",
+     "name": "name_swapped.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "name_copied__1",
+     "op": "copy_range",
+     "range": "Way!A10:B10",
+     "destination": "Way!D20"
+    },
+    {
+     "op": "save_as",
+     "name": "name_copied.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "name_copied_formula__1",
+     "op": "copy_range",
+     "range": "Heads!B1",
+     "destination": "Way!E20"
+    },
+    {
+     "op": "save_as",
+     "name": "name_copied_formula.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  }
+ ]
+}
