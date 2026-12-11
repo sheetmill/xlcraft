@@ -28,11 +28,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   clearing the formats of formatted lines.
 
 ### Fixed
-- The first cell of a formula filled down can be edited. Excel's files keep such a formula once, in that
-  cell, and in 0.1.0 setting, clearing or pasting over it made the next read or save fail with a
-  `PackageError` ("the master of shared formula 0 is replaced"). **Copying or cutting cells onto it saved
-  a file in which the other cells had lost their formulas, without a message**: check files made so
-  with 0.1.0. The other cells keep their formulas now.
+- **`copy_range` and `move_range` lost formulas in 0.1.0, without a message, when they touched a formula
+  filled down or across a range in Excel.** Excel's files keep such a formula once, in its first cell.
+  Three kinds of edit went wrong:
+  - copying or moving cells **onto the first cell**: the other cells of the filled range lost their
+    formulas and kept their last values;
+  - copying or moving **any of the other cells** without the first (`copy_range("B2", "B9")` in a column
+    filled from B1), or the whole range to another sheet: the pasted cells got the values and no
+    formulas;
+  - moving **the first cell away**: the other cells' formulas read `#REF!`.
+
+  Is a file of yours affected? Only if 0.1.0 saved it after one of these two calls, on a workbook Excel
+  had saved. Look at the cells pasted and at the rest of the filled range: where a formula should be,
+  `sheet.formula(cell)` gives `None`, or a formula with `#REF!`. Make the edit again from the original
+  file. Every cell keeps its formula now.
+- Setting, clearing or typing into the first cell of a formula filled down works: in 0.1.0 the next read
+  or save failed with a `PackageError` ("the master of shared formula 0 is replaced"), and nothing was
+  saved. So does merging cells that hold part of such a formula, which failed too.
 - Saving a second time over the file a workbook was opened from works: after the first save it failed
   with `BadZipFile`, in 0.1.0, whenever the edits had changed the file's layout. Nothing was written
   wrong: the file kept what the first save wrote.

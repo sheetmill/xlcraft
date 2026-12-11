@@ -1782,11 +1782,12 @@ class Sheet:
                 )
         _, data = self._workbook._engine_snapshot()
         with xlio.open(io.BytesIO(data)) as book:
-            covered = [
-                (c.row, c.column)
-                for c in book.sheet(self._name).cells(range)
-                if (c.value is not None or c.formula is not None) and (c.row, c.column) != (r1, c1)
-            ]
+            cells = list(book.sheet(self._name).cells(range))
+        covered = [
+            (c.row, c.column)
+            for c in cells
+            if (c.value is not None or c.formula is not None) and (c.row, c.column) != (r1, c1)
+        ]
         if covered and not discard:
             raise RefusedError(
                 "merge.discards_values",
@@ -1795,6 +1796,9 @@ class Sheet:
                 sheet=self._name,
                 cells=tuple(address(*at) for at in covered[:1000]),
             )
+        if any(c.formula is not None and c.formula.si is not None for c in cells):
+            workbook = self._workbook
+            workbook._unshared_from(workbook._rebase(), self._name, (r1, c1, r2, c2), "all")
         if center:  # the whole range: xlio's merge copies the top-left format as stored
             self.format(range, alignment=Alignment(horizontal="center"))
         for at in covered:

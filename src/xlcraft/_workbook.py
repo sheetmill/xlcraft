@@ -9,7 +9,7 @@ import io
 import os
 import re
 import warnings
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Collection, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from types import TracebackType
@@ -364,10 +364,46 @@ class Workbook:
             self._unshare(self._pkg.sheet(sheet).part, group, None)
         return self._rebase()
 
-    def _unshare(self, part: str, group: int, named: str | None) -> None:
+    def _unshared_from(
+        self, data: bytes, sheet: str, box: Box, kind: Literal["copy", "move", "all"]
+    ) -> bytes:
+        """The package ``data``, just read, once the cells of ``box`` can be pasted or merged.
+
+        A cell pasted without its shared formula's first cell would point nowhere, as would those
+        a moved first cell leaves behind: their formulas are written out. ``"all"``: those of every
+        cell, for a move to another sheet, whose formulas then name this one, and for a merge, which
+        xlio makes over no cell of a shared formula.
+        """
+        with xlio.open(io.BytesIO(data), limits=_io_limits(self._limits)) as book:
+            groups: dict[int, dict[tuple[int, int], bool]] = {}
+            for f in book.sheet(sheet).formulas():
+                if f.formula.si is not None:
+                    cells = groups.setdefault(f.formula.si, {})
+                    cells[f.row, f.column] = f.formula.text is not None
+        done = False
+        for group, cells in groups.items():
+            inside = {
+                at for at in cells
+                if box[0] <= at[0] <= box[2] and box[1] <= at[1] <= box[3]
+            }  # fmt: skip
+            first = any(cells[at] for at in inside)
+            whole = first and (kind == "copy" or len(inside) == len(cells))
+            if not inside or (whole and kind != "all"):  # a paste takes the group along
+                continue
+            self._unshare(
+                self._pkg.sheet(sheet).part, group, None, only=None if first else inside
+            )  # fmt: skip
+            done = True
+        return self._rebase() if done else data
+
+    def _unshare(
+        self, part: str, group: int, named: str | None, *,
+        only: Collection[tuple[int, int]] | None = None,
+    ) -> None:  # fmt: skip
         """Write out the cells of a shared formula's group, but those an edit replaced.
 
-        ``named``: one xlio names, which no edit replaced; ``None``: none did.
+        ``named``: one xlio names, which no edit replaced; ``None``: none did. ``only``: these of
+        them, the first not among them.
         """
         name = next(n for n in self._pkg.sheet_names
                     if self._pkg.sheet(n).part.lstrip("/") == part.lstrip("/"))  # fmt: skip
@@ -386,6 +422,8 @@ class Workbook:
         )  # fmt: skip
         writer, edited = self._pkg.sheet(name), self[name].edited
         for at, value in cells.items():
+            if only is not None and at not in only:
+                continue
             if named is not None and at in edited and address(*at) != named:
                 continue
             text = engine.formula(f"{_quoted(name)}!{address(*at)}")
@@ -559,6 +597,10 @@ class Workbook:
             for i in range(repeat[0]) for j in range(repeat[1])
         ]  # fmt: skip
         data = self._unshared_under(self._rebase(), to_sheet, tiles)
+        data = self._unshared_from(
+            data, sheet, box,
+            "copy" if kind == "copy" else "move" if to_sheet == sheet else "all",
+        )  # fmt: skip
         plan = Plan(self._pkg, data)
         if to[0] + rows - 1 > MAX_ROW or to[1] + columns - 1 > MAX_COLUMN:
             raise RefusedError(
