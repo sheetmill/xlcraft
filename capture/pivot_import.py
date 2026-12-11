@@ -20,6 +20,8 @@
     uv run python -m capture.pivot_import regroup XLIO   # pivot_regroup's workbooks, copied
     uv run python -m capture.pivot_import remove XLIO    # pivot_remove's bases, built in XLIO
     uv run python -m capture.pivot_import source XLIO    # pivot_source's bases, built in XLIO
+    uv run python -m capture.pivot_import slicer-settings XLIO  # pivot_slicer_settings, copied
+    uv run python -m capture.pivot_import grouped-slicers XLIO  # pivot_grouped_slicers, copied
 
 Nothing is driven here. xlio's captures ``pivot_refresh`` and ``pivot_spill`` (Excel for Windows by
 a job, Excel for Mac by AppleScript) keep each case's workbook before the refresh, Excel's
@@ -445,6 +447,15 @@ def autogroup(xlio: Path) -> list[Path]:
     return [Path(shutil.copyfile(xlio / "tests" / "captures" / n, TARGET / n)) for n in names]
 
 
+def slicer_settings(xlio: Path) -> list[Path]:
+    """Copy xlio's capture ``pivot_slicer_settings``, both platforms: the recordings and the job.
+
+    Its workbooks are ``pivot_slicers``', with settings written into their slicers."""
+    names = ("pivot_slicer_settings.tsv", "windows/pivot_slicer_settings.tsv",
+             "windows/pivot_slicer_settings.job.json")  # fmt: skip
+    return [Path(shutil.copyfile(xlio / "tests" / "captures" / n, TARGET / n)) for n in names]
+
+
 def _list(styles: str, name: str, tag: str) -> list[str]:
     m = re.search(rf"<{name}\b[^>]*?(?:/>|>(.*?)</{name}>)", styles, re.S)
     body = (m[1] or "") if m else ""
@@ -622,6 +633,8 @@ def main() -> None:
             "driven",
             "forms",
             "sliced",
+            "slicer-settings",
+            "grouped-slicers",
         ],
     )
     parser.add_argument("xlio", help="an xlio checkout (tabular: an archive of its main)")
@@ -649,6 +662,8 @@ def main() -> None:
         "driven": driven,
         "forms": lambda xlio: options(xlio, "pivot_outline") + driven(xlio, FORMS),
         "sliced": lambda xlio: driven(xlio, SLICED),
+        "slicer-settings": slicer_settings,
+        "grouped-slicers": lambda xlio: copied(xlio, "pivot_grouped_slicers"),
     }[args.action]
     for path in archives.settled(run(Path(args.xlio))):
         print(path)
