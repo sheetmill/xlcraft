@@ -139,8 +139,10 @@ of each method which way of working in Excel it follows, and what it refuses.
   reached (`pivot.shared`, `slicer.shared`), and the cells in the way of a table that grew
   (`pivot.blocked`). A notice's `outcome` may now be `changed` or `stale`.
 - A pivot table keeps its own formats and the conditional formats of its fields through a refresh and a
-  change, where their cells go. A conditional format added to its cells with `add_conditional_format` is
-  the sheet's, and a refresh takes it off the values, as Excel's does (`pivot.lost` says so).
+  change, where their cells go. A conditional format added with `add_conditional_format` over a table's
+  values alone is the table's own, as Excel's dialog makes it, and stays on them; over a group and its
+  subtotal it applies to the subtotal alone, as in Excel (`pivot.rule_cells` names the cells). One with a
+  cell beside the values is the sheet's, and a refresh takes it off the values, as Excel's does (`pivot.lost`).
 - What is not written is refused before anything changes: a source outside the workbook
   (`pivot.source`), PivotCharts (`pivot.chart`), tables of more than 5,000,000 value cells
   (`pivot.size`).

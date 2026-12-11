@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import io
+import re
+import zipfile
 from collections.abc import Callable, Iterator
 from pathlib import Path
 
@@ -116,6 +119,22 @@ def test_rules_and_sparklines(book: xlcraft.Workbook) -> None:
     sheet.delete_rows(8)  # the broken rules shrink: nothing more is lost
     context = dict(lost(book)[0].context)
     assert (context["conditional_formats"], context["data_validations"]) == (1, 1)
+
+
+def test_a_sparkline_kept_without_data(book: xlcraft.Workbook) -> None:
+    """Excel keeps it, without data (xlrecalc's capture ``structure_sparklines``): it is told."""
+    sheet = book["Read er"]
+    sheet.add_sparklines("E1", "Sheet1!A2:E2")
+    sheet.add_sparklines("F1", "Sheet1!A3:E3")
+    book["Sheet1"].delete_rows(2)
+    assert dict(lost(book)[0].context)["sparklines"] == 1
+    with zipfile.ZipFile(io.BytesIO(book._rebase())) as saved:
+        xml = "".join(saved.read(n).decode() for n in saved.namelist() if "worksheets/sheet" in n)
+    assert set(re.findall(r"<x14:sparkline>(.*?)</x14:sparkline>", xml)) == {
+        "<xm:sqref>E1</xm:sqref>", "<xm:f>Sheet1!A2:E2</xm:f><xm:sqref>F1</xm:sqref>",
+    }  # fmt: skip
+    book["Sheet1"].delete_rows(5)  # it reads nothing now: nothing more is lost
+    assert dict(lost(book)[0].context)["sparklines"] == 1
 
 
 def test_a_pivot_tables_source(book: xlcraft.Workbook) -> None:

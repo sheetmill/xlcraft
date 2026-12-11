@@ -8,6 +8,7 @@ platforms.
 
 from __future__ import annotations
 
+import io
 import re
 import zipfile
 from pathlib import Path
@@ -154,7 +155,10 @@ def test_kept_as_excel_keeps_them(tmp_path, platform, case):
 
 
 def test_a_rule_of_the_sheet_leaves_the_values_at_a_refresh():
-    """As Excel's does (xlio's capture ``pivot_conditions_more``, ``plain``), and it is said."""
+    """As Excel's does (xlio's capture ``pivot_conditions_more``, ``plain``), and it is said.
+
+    A rule over the values alone is the table's own (``pivot_conditions_selected``), and stays.
+    """
     with xlcraft.new(platform="windows") as book:
         book["Sheet1"].set_values("A1", [["Region", "Amount"], ["East", 1], ["West", 2]])
         sheet = book.create_sheet("P")
@@ -162,15 +166,73 @@ def test_a_rule_of_the_sheet_leaves_the_values_at_a_refresh():
                               name="PT")  # fmt: skip
         sheet.add_conditional_format("B4:B6", cf.ColorScale.two())
         sheet.add_conditional_format("B1:B4", cf.CellIs("greater_than", 1, font=Font(bold=True)))
+        sheet.add_conditional_format("A4:B4", cf.ColorScale.two())
         sheet.add_conditional_format("F1:F4", cf.ColorScale.two())
         assert book.notices == ()
         sheet.refresh_pivot("PT")
         (notice,) = book.notices
         assert (notice.code, notice.sheet, notice.count) == ("pivot.lost", "P", 2)
-        assert {"B4:B6", "B1:B4"} == set(notice.cells)
+        assert {"B1:B4", "A4:B4"} == set(notice.cells)
         assert "2 conditional formats of the sheet" in notice.message
         sheet.refresh_pivot("PT")  # none is there now
         assert book.notices == (notice,)
+        assert _kept(book) == {("B4:B6", True), ("B1:B3", False), ("A4", False), ("F1:F4", False)}
+
+
+def _kept(book: xlcraft.Workbook, sheet: str = "P") -> set[tuple[str, bool]]:
+    with xlio.open(io.BytesIO(book._rebase())) as saved:
+        return {(f.sqref, f.pivot) for f in saved.sheet(sheet).conditional_formats}
+
+
+def test_the_tables_own_rule_follows_its_values():
+    """Made over the values, it follows their items, and Clear Rules cuts it."""
+    with xlcraft.new(platform="windows") as book:
+        rows = [["Region", "Product", "Amount"], ["East", "a", 1], ["West", "a", 3]]
+        book["Sheet1"].set_values("A1", rows)
+        sheet = book.create_sheet("P")
+        sheet.add_pivot_table("Sheet1!A1:C5", "A3", rows=["Region"], values=[("Amount", "sum")],
+                              name="PT")  # fmt: skip
+        sheet.add_conditional_format("B4:B5", cf.CellIs("greater_than", 2, font=Font(bold=True)))
+        book["Sheet1"].set_values("A4", [["North", "b", 5], ["South", "b", 7]])
+        sheet.refresh_pivot("PT")  # the new items come after East and West
+        assert sheet.values("A4:A8") == [["East"], ["West"], ["North"], ["South"], ["Grand Total"]]
+        assert _kept(book) == {("B4:B5", True)}
+        sheet.change_pivot_field("PT", "Region", sort="ascending")
+        assert _kept(book) == {("B4 B7", True)}
+        sheet.change_pivot_table("PT", cell="D10")
+        assert _kept(book) == {("E11 E14", True)}
+        sheet.clear_conditional_formats("E14")
+        assert _kept(book) == {("E11", True)}
+        sheet.refresh_pivot("PT")
+        assert _kept(book) == {("E11", True)}
+        assert book.notices == ()
+
+
+def test_a_group_and_its_subtotal_give_the_subtotal_alone():
+    """As the dialog does (``pivot_conditions_selected``, ``B6:G8``), with a notice naming both."""
+    with xlcraft.new(platform="windows") as book:
+        rows = [["Region", "Product", "Amount"], ["East", "a", 1], ["East", "b", 2],
+                ["West", "a", 3], ["West", "b", 4]]  # fmt: skip
+        book["Sheet1"].set_values("A1", rows)
+        sheet = book.create_sheet("P")
+        sheet.add_pivot_table("Sheet1!A1:C5", "A3", columns=["Region", "Product"],
+                              values=[("Amount", "sum")], name="PT")  # fmt: skip
+        assert sheet.values("B4:D4") == [["East", None, "East Total"]]
+        sheet.add_conditional_format("B6:D6", cf.ColorScale.two())
+        (notice,) = book.notices
+        assert (notice.code, notice.outcome, notice.cells) == (
+            "pivot.rule_cells",
+            "changed",
+            ("D6",),
+        )
+        assert dict(notice.context) == {"given": "B6:D6", "applies": "D6"}
+        sheet.add_conditional_format("B6:C6", cf.ColorScale.two())  # the items alone: as given
+        assert book.notices == (notice,)
+        assert _kept(book) == {("D6", True), ("B6:C6", True)}
+        sheet.change_pivot_table("PT", columns=[], rows=["Region", "Product"])
+        assert sheet.values("A4:A6") == [["East"], ["a"], ["b"]]
+        sheet.add_conditional_format("B4:B6", cf.ColorScale.two())  # its subtotal above: all three
+        assert [n.code for n in book.notices] == ["pivot.rule_cells"]
 
 
 def _records(table: str) -> int:

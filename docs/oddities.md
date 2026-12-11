@@ -90,15 +90,26 @@ below it has the setting on.
 
 ### A color scale that a refresh takes away
 
-Color the values of a pivot table with {meth}`xlcraft.Sheet.add_conditional_format`, then refresh it: the
-colors are gone from the values, and stay on any other cell the rule covered. Excel tells two kinds of rule
-apart. One of the table's fields, which its New Formatting Rule dialog makes when a cell of the table is
-selected, goes where the field's cells go, through every refresh and change, here too. One of the sheet does
-not belong on a table's values, and each refresh takes it off them. Excel says nothing; xlcraft reports it
-(notice `pivot.lost`).
+Color a pivot table's values and the cells beside them with one rule
+({meth}`xlcraft.Sheet.add_conditional_format` over both), then refresh the table: the colors are gone from
+the values, and stay on the other cells. Excel tells two kinds of rule apart. One of the table's own, which its
+New Formatting Rule dialog makes over cells that are all the table's values, goes where those values go,
+through every refresh and change, here too. One of the sheet, over any cell beside, does not belong on a
+table's values, and each refresh takes it off them. Excel says nothing; xlcraft reports it (notice
+`pivot.lost`).
 
-**No switch. Capture:** xlio's `pivot_conditions` and `pivot_conditions_more`. Add the rule after the last
-refresh, or make it once in Excel's dialog and keep it.
+**No switch. Capture:** xlio's `pivot_conditions`, `pivot_conditions_more` and `pivot_conditions_selected`.
+Give the values a rule of their own, apart from the cells beside.
+
+### A rule over a group and its subtotal colors the subtotal alone
+
+Select a group's every item and its subtotal in a pivot table and add a rule: Excel puts it on the subtotal's
+cells alone, and the items stay uncolored. With the values on the rows, a rule over a subtotal reaches the
+group's lines of its data field too. xlcraft writes the rule where Excel does, and names the cells given and
+the cells it applies to (notice `pivot.rule_cells`).
+
+**No switch. Capture:** xlio's `pivot_conditions_selected`. Add a rule over the items and another over the
+subtotal.
 
 ### Captions covered by merged labels
 

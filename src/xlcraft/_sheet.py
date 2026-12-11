@@ -359,6 +359,20 @@ _NORMAL_MARGINS = {"left": 0.7, "right": 0.7, "top": 0.75, "bottom": 0.75, "head
                    "footer": 0.3}  # fmt: skip
 
 
+def _box_text(box: Sequence[int]) -> str:
+    """``B6:D6``, or ``D6`` for one cell."""
+    r1, c1, r2, c2 = box
+    one = address(r1, c1)
+    return one if (r1, c1) == (r2, c2) else f"{one}:{address(r2, c2)}"
+
+
+def _box_cells(boxes: Iterable[Sequence[int]]) -> set[tuple[int, int]]:
+    """The cells of ``boxes``, each ``(first_row, first_column, last_row, last_column)``."""
+    return {
+        (r, c) for r1, c1, r2, c2 in boxes for r in range(r1, r2 + 1) for c in range(c1, c2 + 1)
+    }
+
+
 def _quoted_sheet(name: str) -> str:
     """A sheet's name as a reference writes it, quoted where Excel quotes it."""
     if name.replace("_", "a").isalnum() and not name[0].isdigit():
@@ -4479,7 +4493,8 @@ class Sheet:
         """Report the sheet's conditional formats a pivot table laid out took off its values.
 
         ``data``: the workbook before. As Excel does (xlio's capture ``pivot_conditions_more``,
-        ``plain``): only a rule of the table's fields follows them.
+        ``plain``): only a rule of the table's own follows them. One added over a cell off the
+        values is the sheet's.
         """
         if not ref:  # its cells did not change
             return
@@ -4504,8 +4519,8 @@ class Sheet:
                 "changed",
                 f"pivot table {name!r}: {len(cut)} conditional format{'s' * (len(cut) > 1)} of the "
                 f"sheet over {over} no longer cover{'s' * (len(cut) == 1)} the table's values, as "
-                "in Excel, which keeps there only those of the table's fields: add such rules "
-                "again after the last refresh",
+                "in Excel, which keeps there only the table's own rules: a rule added over the "
+                "table's values alone is one",
                 sheet=self._name, cells=tuple(" ".join(dict.fromkeys(cut)).split()),
                 count=len(cut), context={"table": name, "lost": f"conditional formats over {over}"},
             )
@@ -6775,10 +6790,16 @@ class Sheet:
         dialog does; ``"last"`` below them, as the object model does. Formulas and values given
         as text are as typed into the dialog, relative to the range's top-left cell.
 
-        Over a pivot table's values the rule is the sheet's, where the dialog makes one of the
-        table's fields: it formats the cells as they are now, and the table's next refresh or change
-        takes it off them, as Excel's does, with a notice (``pivot.lost``). Add it after. The rules
-        Excel gave the table's fields are kept through both.
+        Over the values of one pivot table, every cell of the range one of its values (its totals
+        included), the rule is the table's, as the dialog makes one for selected cells (xlio's
+        capture ``pivot_conditions_selected``): it stays on those values through the table's
+        refreshes and changes, here and in Excel. Excel puts a rule over a group's every line and
+        its subtotal on the subtotal alone, and with the values on the rows a rule over a subtotal
+        on the group's lines of its data field too; so does this, and where the cells the rule
+        applies to are not the range given, a notice names both (``pivot.rule_cells``). A rule
+        with a cell off the values (a label, a cell beside, two tables) is the sheet's: a refresh
+        or change of the table takes it off the values, as Excel's does, with a notice
+        (``pivot.lost``).
 
         Raises:
             ValueError: Not one range; a value, point or setting the dialog refuses.
@@ -6796,8 +6817,23 @@ class Sheet:
             platform=_platform_name(self._workbook.platform),
             differential=self._workbook._pkg.styles.differential,
         )  # fmt: skip
-        self._xlio().add_conditional_format([(r1, c1, r2, c2)], made, position=position)
+        applies = self._xlio().add_conditional_format([(r1, c1, r2, c2)], made, position=position)
         self._workbook._edited()
+        if [tuple(b) for b in applies] != [(r1, c1, r2, c2)] and _box_cells(applies) != _box_cells(
+            [(r1, c1, r2, c2)]
+        ):
+            given = _box_text((r1, c1, r2, c2))
+            cells = tuple(_box_text(b) for b in applies)
+            self._workbook._notice(
+                Notice(
+                    "pivot.rule_cells", "changed",
+                    f"the conditional format over {given} applies to {' '.join(cells)}, the cells "
+                    "Excel's New Formatting Rule dialog gives a rule over those values of a pivot "
+                    "table",
+                    sheet=self._name, cells=cells, count=1,
+                    context={"given": given, "applies": " ".join(cells)},
+                )
+            )  # fmt: skip
 
     def clear_conditional_formats(self, range: str) -> None:
         """Take the range's cells out of every conditional format, as Clear Rules does.
