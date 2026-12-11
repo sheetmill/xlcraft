@@ -208,13 +208,26 @@ class Layout:
         return self.measure.unit
 
     def label_width(
-        self, text: str, fmt: xlio.CellFormat, level: int, *, subtotal: bool = False
-    ) -> float:
+        self, text: str, fmt: xlio.CellFormat, level: int, *, subtotal: bool = False,
+        indent: int = 1, buttons: bool = True,
+    ) -> float:  # fmt: skip
         """The points Excel fits a column to for a pivot table's label ``level`` levels down.
 
-        With the room beside it; ``subtotal``: a subtotal's at the bottom of its group.
+        With the room beside it; ``subtotal``: a subtotal's at the bottom of its group. ``indent``:
+        the table's, in characters a level; ``buttons``: its expand buttons shown (capture
+        ``pivot_display_widths``, both platforms): without them a label has its spaces alone, and
+        an indent of none or several has no half button a level beside its spaces.
         """
-        return self.measure.label(text, font_spec(fmt.font), self.normal, level, subtotal)
+        font = font_spec(fmt.font)
+        if subtotal or not buttons:
+            return self.measure.label(text, font, self.normal, level * indent, True)
+        if indent == 1:
+            return self.measure.label(text, font, self.normal, level, False)
+        outer, plain, spaced = (
+            self.measure.label(text, font, self.normal, n, own)
+            for n, own in ((0, False), (0, True), (level * indent, True))
+        )
+        return outer + spaced - plain
 
     def details_widths(
         self, headers: Sequence[str], values: Sequence[Sequence[tuple[object, str]]], default: float

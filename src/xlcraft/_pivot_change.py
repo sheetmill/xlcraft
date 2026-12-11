@@ -18,6 +18,8 @@ import xlio
 from xlcraft import _pivots
 from xlcraft._errors import RefusedError, UnsupportedError
 from xlcraft._pivot_spec import (
+    STYLE_BOXES,
+    TABLE_OPTIONS,
     PivotField,
     PivotFilter,
     PivotGroup,
@@ -649,7 +651,8 @@ def _field(
         change |= {"compact": form == "compact", "outline": form != "tabular", "subtotal_top": top}
     for ours, theirs in (("repeat_labels", "repeat_labels"), ("blank_line", "blank_line"),
                          ("show_items_with_no_data", "show_all"),
-                         ("include_new_items", "include_new_items")):  # fmt: skip
+                         ("include_new_items", "include_new_items"),
+                         ("page_break", "page_break")):  # fmt: skip
         if getattr(spec, ours) != getattr(old, ours):
             change[theirs] = bool(getattr(spec, ours))
     if spec.number_format != old.number_format:
@@ -692,26 +695,57 @@ def _values_placed(
     )
 
 
+def table_options(given: Mapping[str, Any]) -> dict[str, Any]:
+    """The table's own options of ``given``, as xlio takes them.
+
+    Raises:
+        ValueError: An order of report filters of another name, or a number out of its range.
+    """
+    out = {theirs: given[ours] for ours, theirs in TABLE_OPTIONS.items() if ours in given}
+    if "pages_order" in given:
+        if given["pages_order"] not in ("down_then_over", "over_then_down"):
+            raise ValueError(f"pages_order={given['pages_order']!r}: 'down_then_over' or "
+                             "'over_then_down'")  # fmt: skip
+        out["pages_over_then_down"] = given["pages_order"] == "over_then_down"
+    for name, last in (("compact_indent", 127), ("pages_per_line", None)):
+        value = given.get(name, 0)
+        if (
+            isinstance(value, bool)
+            or not isinstance(value, int)
+            or not 0 <= value <= (value if last is None else last)
+        ):
+            raise ValueError(f"{name}={value!r}: a whole number from 0"
+                             + ("" if last is None else f" to {last}"))  # fmt: skip
+    return out
+
+
+def laid_out(given: Mapping[str, Any]) -> Mapping[str, Any]:
+    """``given`` with what "Classic PivotTable layout" brings: every field in tabular form.
+
+    Raises:
+        ValueError: Another form beside it.
+    """
+    if not given.get("classic_layout"):
+        return given
+    if given.get("form", "tabular") != "tabular":
+        raise ValueError(f"form={given['form']!r} in the classic layout, which is tabular")
+    return {**given, "form": "tabular"}
+
+
 def _options(
     table: xlio.PivotTable, given: Mapping[str, Any], form: str, default_style: str
 ) -> xlio.PivotTable:
     """``table`` with the options of its own that are given."""
-    change: dict[str, Any] = {}
-    for ours, theirs in (
-        ("grand_totals_for_rows", "column_grand_totals"),  # the file's names, crossed
-        ("grand_totals_for_columns", "row_grand_totals"),
-        ("empty_text", "empty_text"), ("show_empty", "show_empty"), ("error_text", "error_text"),
-        ("merge_labels", "merge_labels"), ("allow_multiple_filters", "multiple_field_filters"),
-        ("show_values_row", "show_values_row"),
-    ):  # fmt: skip
-        if ours in given:
-            change[theirs] = given[ours]
+    change = table_options(given)
     if of_cache := {theirs: given[ours] for ours, theirs in CACHE_OPTIONS.items() if ours in given}:
         change["cache"] = dataclasses.replace(table.cache, **of_cache)
     if "form" in given:
         change |= {"compact": form == "compact", "outline": form == "outline"}
-    if "style" in given:
-        name = default_style if given["style"] is None else given["style"] or None
+    boxes = {theirs: given[ours] for ours, theirs in STYLE_BOXES.items() if ours in given}
+    if boxes or "style" in given:
         info = table.style or xlio.PivotStyleInfo(None, True, True, False, False, True)
-        change["style"] = dataclasses.replace(info, name=name)
+        if "style" in given:
+            name = default_style if given["style"] is None else given["style"] or None
+            info = dataclasses.replace(info, name=name)
+        change["style"] = dataclasses.replace(info, **boxes)
     return dataclasses.replace(table, **change)

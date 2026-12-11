@@ -3715,6 +3715,27 @@ class Sheet:
         allow_multiple_filters: bool = False,
         show_values_row: bool = False,
         share_cache: bool = True,
+        row_headers: bool = True,
+        column_headers: bool = True,
+        banded_rows: bool = False,
+        banded_columns: bool = False,
+        autofit_columns: bool = True,
+        preserve_formatting: bool = True,
+        compact_indent: int = 1,
+        pages_order: Literal["down_then_over", "over_then_down"] = "down_then_over",
+        pages_per_line: int = 0,
+        sort_using_custom_lists: bool = True,
+        show_field_headers: bool = True,
+        show_expand_buttons: bool = True,
+        show_tooltips: bool = True,
+        classic_layout: bool = False,
+        sort_field_list: bool = False,
+        print_expand_buttons: bool = False,
+        print_titles: bool = False,
+        repeat_labels_on_pages: bool = True,
+        enable_show_details: bool = True,
+        alt_title: str | None = None,
+        alt_text: str | None = None,
         auto_refresh: bool | None = None,
         refresh_on_open: bool | None = None,
         save_source_data: bool | None = None,
@@ -3814,6 +3835,34 @@ class Sheet:
                 another value since; after the source changed, :meth:`Workbook.refresh_pivots` first
                 brings the copy up to date, so that it can be shared. Otherwise, and with ``False``,
                 the table gets a copy of its own.
+            row_headers: Row Headers, of the PivotTable Style Options, as the next three.
+            column_headers: Column Headers.
+            banded_rows: Banded Rows.
+            banded_columns: Banded Columns.
+            autofit_columns: "Autofit column widths on update".
+            preserve_formatting: "Preserve cell formatting on update"; off, a refresh drops the
+                formats given to the table's cells.
+            compact_indent: "When in compact form indent row labels", in characters, 0 to 127.
+            pages_order: How the report filters are laid out: ``"down_then_over"`` or
+                ``"over_then_down"``, as :meth:`set_page_setup` says it of pages.
+            pages_per_line: "Report filter fields per column", per row where they go over first;
+                0 for all of them in one.
+            sort_using_custom_lists: "Use Custom Lists when sorting": days and months in their own
+                order, not the alphabet's.
+            show_field_headers: "Display field captions and filter drop downs".
+            show_expand_buttons: "Show expand/collapse buttons".
+            show_tooltips: "Show contextual tooltips".
+            classic_layout: "Classic PivotTable layout (enables dragging of fields in the grid)":
+                every field in tabular form, as Excel lays them out with it.
+            sort_field_list: The PivotTable Fields pane lists the fields from A to Z, not in the
+                source's order.
+            print_expand_buttons: "Print expand/collapse buttons when displayed on PivotTable".
+            print_titles: "Set print titles": the table's labels are the sheet's print titles.
+            repeat_labels_on_pages: "Repeat row labels on each printed page".
+            enable_show_details: "Enable show details"; off, :meth:`show_details` is refused, as
+                Excel refuses it.
+            alt_title: The alternative text's title; ``None`` for none.
+            alt_text: Its description; ``None`` for none.
             auto_refresh: Excel's Auto Refresh: Excel for Windows refreshes the table when a person
                 edits its source there. ``None``: as the shared copy has it, on for a new one, as
                 Insert > PivotTable makes it. The setting belongs to the copy of the source data, so
@@ -3861,6 +3910,19 @@ class Sheet:
                 items beside what :meth:`set_calculated_item` refuses. Nothing is changed.
         """
         self._guard("sheet")
+        if classic_layout:
+            form = "tabular"
+        chosen = _pivot_change.table_options({
+            "autofit_columns": autofit_columns, "preserve_formatting": preserve_formatting,
+            "compact_indent": compact_indent, "pages_order": pages_order,
+            "pages_per_line": pages_per_line, "sort_using_custom_lists": sort_using_custom_lists,
+            "show_field_headers": show_field_headers, "show_expand_buttons": show_expand_buttons,
+            "show_tooltips": show_tooltips, "classic_layout": classic_layout,
+            "sort_field_list": sort_field_list, "print_expand_buttons": print_expand_buttons,
+            "print_titles": print_titles, "repeat_labels_on_pages": repeat_labels_on_pages,
+            "enable_show_details": enable_show_details, "alt_title": alt_title,
+            "alt_text": alt_text,
+        })  # fmt: skip
         specs = {
             where: [f if isinstance(f, PivotField) else PivotField(str(f)) for f in given]
             for where, given in (("rows", rows), ("columns", columns), ("pages", pages))
@@ -3960,7 +4022,7 @@ class Sheet:
             filters=filters, value_names=value_names,
             date1904=self._workbook.date1904, author=self._workbook._author,
             now=self._workbook._now, platform=_platform_name(self._workbook.platform),
-            quirks=self._workbook._quirks,
+            quirks=self._workbook._quirks, sort_using_custom_lists=sort_using_custom_lists,
         )  # fmt: skip
         refresh = build(table)
         options = {
@@ -4007,7 +4069,11 @@ class Sheet:
                 row_grand_totals=grand_totals_for_columns,  # xlio's names are the file's
                 column_grand_totals=grand_totals_for_rows,
                 empty_text=empty_text, show_empty=show_empty, error_text=error_text,
-                merge_labels=merge_labels, style=style, show_values_row=show_values_row,
+                merge_labels=merge_labels, show_values_row=show_values_row,
+                style=xlio.PivotStyleInfo(
+                    style or None, row_headers, column_headers, banded_rows, banded_columns, True
+                ),
+                **chosen,
                 calculated_fields=formulas, name=name,
                 filters=[_pivots.xlio_filter(f, names.index(n), value_names)
                          for n, given in filters.items() for f in given],
@@ -4241,7 +4307,10 @@ class Sheet:
                 fmt = _bold(fmt)
             text = _autofit_text(view, self._workbook)
             if room is not None and text:
-                return layout.label_width(text, fmt, room[0], subtotal=room[1])
+                return layout.label_width(
+                    text, fmt, room[0], subtotal=room[1], indent=table.compact_indent,
+                    buttons=table.show_expand_buttons,
+                )  # fmt: skip
             found = layout.fit_width(
                 [(text, fmt, None, _general_number(view))], drop_down=buttons > 0
             )
@@ -4268,6 +4337,10 @@ class Sheet:
         if fit.header is not None and fit.header[0][1] <= c2:  # none over no columns
             (row, c), every = fit.header
             found = points(row, c, bold=row in bold_rows, buttons=fit.buttons[row, c])
+            if found is None and not table.show_field_headers:
+                # hidden, the header leaves its button's room (capture pivot_display_widths, the
+                # same under both its Normal fonts)
+                found = button + (4.5 if button == 12 else 4)
             own = layout.estimates()
             for each in every:
                 rests[each] = merged_estimates(rests[each], own)
@@ -4842,6 +4915,27 @@ class Sheet:
         style: str | Unchanged | None = UNCHANGED,
         allow_multiple_filters: bool | Unchanged = UNCHANGED,
         show_values_row: bool | Unchanged = UNCHANGED,
+        row_headers: bool | Unchanged = UNCHANGED,
+        column_headers: bool | Unchanged = UNCHANGED,
+        banded_rows: bool | Unchanged = UNCHANGED,
+        banded_columns: bool | Unchanged = UNCHANGED,
+        autofit_columns: bool | Unchanged = UNCHANGED,
+        preserve_formatting: bool | Unchanged = UNCHANGED,
+        compact_indent: int | Unchanged = UNCHANGED,
+        pages_order: Literal["down_then_over", "over_then_down"] | Unchanged = UNCHANGED,
+        pages_per_line: int | Unchanged = UNCHANGED,
+        sort_using_custom_lists: bool | Unchanged = UNCHANGED,
+        show_field_headers: bool | Unchanged = UNCHANGED,
+        show_expand_buttons: bool | Unchanged = UNCHANGED,
+        show_tooltips: bool | Unchanged = UNCHANGED,
+        classic_layout: bool | Unchanged = UNCHANGED,
+        sort_field_list: bool | Unchanged = UNCHANGED,
+        print_expand_buttons: bool | Unchanged = UNCHANGED,
+        print_titles: bool | Unchanged = UNCHANGED,
+        repeat_labels_on_pages: bool | Unchanged = UNCHANGED,
+        enable_show_details: bool | Unchanged = UNCHANGED,
+        alt_title: str | Unchanged | None = UNCHANGED,
+        alt_text: str | Unchanged | None = UNCHANGED,
         auto_refresh: bool | Unchanged = UNCHANGED,
         refresh_on_open: bool | Unchanged = UNCHANGED,
         save_source_data: bool | Unchanged = UNCHANGED,
@@ -4912,6 +5006,34 @@ class Sheet:
             style: The PivotTable style; ``None`` for the workbook's default, ``""`` for none.
             allow_multiple_filters: "Allow multiple filters per field".
             show_values_row: "Show the Values row".
+            row_headers: Row Headers, of the PivotTable Style Options, as the next three.
+            column_headers: Column Headers.
+            banded_rows: Banded Rows.
+            banded_columns: Banded Columns.
+            autofit_columns: "Autofit column widths on update".
+            preserve_formatting: "Preserve cell formatting on update"; off, a refresh drops the
+                formats given to the table's cells.
+            compact_indent: "When in compact form indent row labels", in characters, 0 to 127.
+            pages_order: How the report filters are laid out: ``"down_then_over"`` or
+                ``"over_then_down"``, as :meth:`set_page_setup` says it of pages.
+            pages_per_line: "Report filter fields per column", per row where they go over first;
+                0 for all of them in one.
+            sort_using_custom_lists: "Use Custom Lists when sorting": days and months in their own
+                order, not the alphabet's.
+            show_field_headers: "Display field captions and filter drop downs".
+            show_expand_buttons: "Show expand/collapse buttons".
+            show_tooltips: "Show contextual tooltips".
+            classic_layout: "Classic PivotTable layout (enables dragging of fields in the grid)":
+                every field in tabular form, as Excel lays them out with it.
+            sort_field_list: The PivotTable Fields pane lists the fields from A to Z, not in the
+                source's order.
+            print_expand_buttons: "Print expand/collapse buttons when displayed on PivotTable".
+            print_titles: "Set print titles": the table's labels are the sheet's print titles.
+            repeat_labels_on_pages: "Repeat row labels on each printed page".
+            enable_show_details: "Enable show details"; off, :meth:`show_details` is refused, as
+                Excel refuses it.
+            alt_title: The alternative text's title; ``None`` for none.
+            alt_text: Its description; ``None`` for none.
             auto_refresh: "Auto Refresh", of the copy of the source data: every pivot table that
                 shares it changes with this one, as with the next three.
             refresh_on_open: "Refresh data when opening the file".
@@ -4955,14 +5077,29 @@ class Sheet:
                 ("refresh_on_open", refresh_on_open), ("save_source_data", save_source_data),
                 ("missing_items_limit", missing_items_limit),
                 ("name", name),
+                ("row_headers", row_headers), ("column_headers", column_headers),
+                ("banded_rows", banded_rows), ("banded_columns", banded_columns),
+                ("autofit_columns", autofit_columns), ("preserve_formatting", preserve_formatting),
+                ("compact_indent", compact_indent), ("pages_order", pages_order),
+                ("pages_per_line", pages_per_line),
+                ("sort_using_custom_lists", sort_using_custom_lists),
+                ("show_field_headers", show_field_headers),
+                ("show_expand_buttons", show_expand_buttons), ("show_tooltips", show_tooltips),
+                ("classic_layout", classic_layout), ("sort_field_list", sort_field_list),
+                ("print_expand_buttons", print_expand_buttons), ("print_titles", print_titles),
+                ("repeat_labels_on_pages", repeat_labels_on_pages),
+                ("enable_show_details", enable_show_details), ("alt_title", alt_title),
+                ("alt_text", alt_text),
             ) if v is not UNCHANGED
         }  # fmt: skip
         nullable = {
             "values_position", "empty_text", "error_text", "style", "missing_items_limit",
+            "alt_title", "alt_text",
         }  # fmt: skip
         if bad := [k for k, v in given.items() if v is None and k not in nullable]:
             raise TypeError(f"{bad[0]}=None: leave it out to keep it as it is")
-        return self._changed_pivot(table, lambda _: given)
+        laid_out = _pivot_change.laid_out(given)
+        return self._changed_pivot(table, lambda _: laid_out)
 
     def change_pivot_field(
         self,
@@ -4986,6 +5123,7 @@ class Sheet:
         item_captions: Mapping[Item, str] | Unchanged = UNCHANGED,
         item_order: Sequence[Item] | Unchanged = UNCHANGED,
         include_new_items: bool | Unchanged = UNCHANGED,
+        page_break: bool | Unchanged = UNCHANGED,
     ) -> str:
         """Change settings of one field of a pivot table (Field Settings, the field's menu).
 
@@ -5032,6 +5170,7 @@ class Sheet:
             item_captions: Likewise: an item not named goes by its own name again.
             item_order: Likewise; it takes a sort away.
             include_new_items: Likewise.
+            page_break: Likewise.
 
         Returns:
             The table's range now.
@@ -5057,7 +5196,7 @@ class Sheet:
                 ("number_format", number_format), ("page_items", page_items),
                 ("filters", filters), ("collapsed_items", collapsed_items),
                 ("item_captions", item_captions), ("item_order", item_order),
-                ("include_new_items", include_new_items),
+                ("include_new_items", include_new_items), ("page_break", page_break),
             ) if v is not UNCHANGED
         }  # fmt: skip
         if "item_order" in given:

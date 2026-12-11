@@ -84,6 +84,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   data when opening the file", "Save source data with file" and "Number of items to retain per field",
   which belong to the copy of the source data. With a limit of 0 a refresh drops the items the source
   no longer has.
+- Every other option of Excel's PivotTable Options dialog, in `add_pivot_table`, `change_pivot_table` and
+  `PivotTableView` (xlio's capture `pivot_table_options`, both platforms): `autofit_columns`,
+  `preserve_formatting`, `compact_indent`, `pages_order`, `pages_per_line`, `sort_using_custom_lists`,
+  `show_field_headers`, `show_expand_buttons`, `show_tooltips`, `classic_layout`, `sort_field_list`,
+  `print_expand_buttons`, `print_titles`, `repeat_labels_on_pages`, `enable_show_details`, `alt_title` and
+  `alt_text`; the Style Options' boxes, `row_headers`, `column_headers`, `banded_rows` and
+  `banded_columns`; and `PivotField(page_break=)`.
 - A pivot table over whole columns (`add_pivot_table("Data!A:D", ...)`) or a range ending below its data
   keeps the records Excel keeps: those down to the last used cell of these columns, and one blank one,
   shown as `(blank)` (capture `pivot_whole_columns`, both platforms). Two columns over 20 rows took 12

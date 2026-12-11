@@ -10,7 +10,6 @@ import zipfile
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any, Literal
-from xml.sax.saxutils import unescape
 
 import xlio
 import xlrecalc
@@ -18,6 +17,8 @@ from xlrecalc import pivot
 
 from xlcraft import _pivots
 from xlcraft._pivot_spec import (
+    STYLE_BOXES,
+    TABLE_OPTIONS,
     CalculatedItem,
     Item,
     PivotField,
@@ -81,6 +82,28 @@ class PivotTableView:
         save_source_data: "Save source data with file".
         missing_items_limit: "Number of items to retain per field": ``None`` for Automatic, 0 for
             None, 1,048,576 for Max.
+        row_headers: Row Headers, of the PivotTable Style Options, as the next three.
+        column_headers: Column Headers.
+        banded_rows: Banded Rows.
+        banded_columns: Banded Columns.
+        autofit_columns: An option of the PivotTable Options dialog, as the rest are, each as
+            :meth:`xlcraft.Sheet.add_pivot_table` takes it.
+        preserve_formatting: Likewise.
+        compact_indent: Likewise.
+        pages_order: Likewise.
+        pages_per_line: Likewise.
+        sort_using_custom_lists: Likewise.
+        show_field_headers: Likewise.
+        show_expand_buttons: Likewise.
+        show_tooltips: Likewise.
+        classic_layout: Likewise.
+        sort_field_list: Likewise.
+        print_expand_buttons: Likewise.
+        print_titles: Likewise.
+        repeat_labels_on_pages: Likewise.
+        enable_show_details: Likewise.
+        alt_title: Likewise.
+        alt_text: Likewise.
     """
 
     name: str
@@ -112,27 +135,40 @@ class PivotTableView:
     refresh_on_open: bool
     save_source_data: bool
     missing_items_limit: int | None
+    row_headers: bool
+    column_headers: bool
+    banded_rows: bool
+    banded_columns: bool
+    autofit_columns: bool
+    preserve_formatting: bool
+    compact_indent: int
+    pages_order: Literal["down_then_over", "over_then_down"]
+    pages_per_line: int
+    sort_using_custom_lists: bool
+    show_field_headers: bool
+    show_expand_buttons: bool
+    show_tooltips: bool
+    classic_layout: bool
+    sort_field_list: bool
+    print_expand_buttons: bool
+    print_titles: bool
+    repeat_labels_on_pages: bool
+    enable_show_details: bool
+    alt_title: str | None
+    alt_text: str | None
 
 
 # the forms that name an item of the base field
 _ITEMED = {"percent_of", "difference_from", "percent_difference_from"}
-_HEAD = re.compile(rb"<(?:\w+:)?pivotTableDefinition\b[^>]*>")
-_ATTRIBUTE = re.compile(r'\s([\w:]+)="([^"]*)"')
 
 
-def _options(part: bytes) -> dict[str, str]:
-    """The attributes of the table's own element (those xlio's reader leaves out among them)."""
-    head = _HEAD.search(part)
-    if head is None:
-        return {}
-    quotes = {"&quot;": '"', "&apos;": "'", "&#10;": "\n", "&#xA;": "\n", "&#9;": "\t"}
-    return {k: unescape(v, quotes) for k, v in _ATTRIBUTE.findall(head[0].decode("utf-8"))}
+_POSITION = re.compile(rb'<(?:\w+:)?pivotTableDefinition\b[^>]*?\sdataPosition="(\d+)"')
 
 
 def position_of_values(part: bytes) -> int | None:
-    """Where the file keeps Σ Values' place, shown or not (``dataPosition``)."""
-    found = _options(part).get("dataPosition")
-    return int(found) if found is not None and found.isdigit() else None
+    """Where Σ Values last stood among its axis's fields, as a table's part keeps it."""
+    found = _POSITION.search(part)
+    return None if found is None else int(found[1])
 
 
 def _source(table: xlio.PivotTable) -> str | None:
@@ -263,7 +299,6 @@ def view_of(
     """A table read; ``part``: its part, ``custom``: the workbook's number formats by id."""
     names = [f.name for f in table.cache.fields]
     values = [d.name for d in table.data_fields]
-    options = _options(part)
     groups = _groups(table)
     filters = _filters(table, names, values, date1904)
     pages = [p.field for p in table.page_fields]
@@ -323,7 +358,7 @@ def view_of(
             () if page else tuple(filters.get(names[k], ())),
             tuple(_value(i) for i in items if not i.show_details),
             {_value(i): i.caption for i in items if i.caption is not None},
-            include_new_items=f.include_new_items,
+            include_new_items=f.include_new_items, page_break=f.page_break,
         )  # fmt: skip
 
     def value(d: xlio.DataField) -> PivotValue:
@@ -346,7 +381,10 @@ def view_of(
     along: Literal["columns", "rows"] = "rows" if -2 in table.row_fields else "columns"
     fields = table.row_fields if along == "rows" else table.column_fields
     last = -2 not in fields or fields[-1] == -2
-    shown = {"1", "true"}
+    boxes: dict[str, Any] = {
+        n: bool(getattr(table.style, of, False)) for n, of in STYLE_BOXES.items()
+    }
+    plain_options: dict[str, Any] = {n: getattr(table, of) for n, of in TABLE_OPTIONS.items()}
     return PivotTableView(
         name=table.name, sheet=sheet, range=table.location.ref, source=_source(table),
         rows=tuple(field(k) for k in table.row_fields if k >= 0),
@@ -355,23 +393,18 @@ def view_of(
         values=tuple(value(d) for d in table.data_fields),
         form=form, subtotals_at="top" if top else "bottom",
         values_axis=along, values_position=None if last else fields.index(-2),
-        grand_totals_for_rows=table.column_grand_totals,  # the file's names, crossed
-        grand_totals_for_columns=table.row_grand_totals,
-        empty_text=options.get("missingCaption"),
-        show_empty=options.get("showMissing", "1") in shown,
-        error_text=options.get("errorCaption", "") if options.get("showError") in shown else None,
-        merge_labels=options.get("mergeItem") in shown,
         style=(table.style.name if table.style is not None else None) or "",
         calculated_fields={f.name: f.formula for f in table.cache.fields if f.formula is not None},
         calculated_items=tuple(
             CalculatedItem(names[c.field], c.name, c.formula) for c in table.calculated_items
         ),
-        allow_multiple_filters=table.multiple_field_filters,
         items={names[k]: tuple(_value(i) for i in _data(table.fields[k])) for k in placed},
         groups={names[k]: g for k, g in groups.items()},
-        show_values_row=table.show_values_row, auto_refresh=table.cache.auto_refresh,
+        auto_refresh=table.cache.auto_refresh,
         refresh_on_open=table.cache.refresh_on_load, save_source_data=table.cache.save_data,
         missing_items_limit=table.cache.missing_items_limit,
+        pages_order="over_then_down" if table.pages_over_then_down else "down_then_over",
+        **boxes, **plain_options,
     )  # fmt: skip
 
 

@@ -239,6 +239,8 @@ class PivotField:
         include_new_items: "Include new items in manual filter" (Field Settings): an item new in
             the source is shown at a refresh though others are hidden by hand. Off, as Excel has
             it, such an item is hidden.
+        page_break: "Insert page break after each item" (Field Settings > Layout & Print), on an
+            outer row field: each group prints on a page of its own.
         item_order: Items in an order by hand, as dragging them sets it: these first, the others
             after them as they are. Not beside ``sort``, which orders them all.
     """
@@ -261,3 +263,27 @@ class PivotField:
     item_captions: Mapping[Item, str] = field(default_factory=dict)
     item_order: Sequence[Item] = ()
     include_new_items: bool = False
+    page_break: bool = False
+
+
+TABLE_OPTIONS = {
+    "grand_totals_for_rows": "column_grand_totals",  # the file's names, crossed
+    "grand_totals_for_columns": "row_grand_totals",
+    "empty_text": "empty_text", "show_empty": "show_empty", "error_text": "error_text",
+    "merge_labels": "merge_labels", "allow_multiple_filters": "multiple_field_filters",
+    "show_values_row": "show_values_row", "autofit_columns": "autofit_columns",
+    "preserve_formatting": "preserve_formatting", "show_field_headers": "show_field_headers",
+    "show_expand_buttons": "show_expand_buttons", "show_tooltips": "show_tooltips",
+    "classic_layout": "classic_layout", "enable_show_details": "enable_show_details",
+    "sort_field_list": "sort_field_list", "sort_using_custom_lists": "custom_list_sort",
+    "pages_per_line": "pages_per_line", "compact_indent": "compact_indent",
+    "print_expand_buttons": "print_expand_buttons", "print_titles": "print_titles",
+    "repeat_labels_on_pages": "repeat_labels_on_pages", "alt_title": "alt_title",
+    "alt_text": "alt_text",
+}  # fmt: skip
+"""A table's own options, by xlio's names for them; ``pages_order`` beside them."""
+STYLE_BOXES = {
+    "row_headers": "show_row_headers", "column_headers": "show_column_headers",
+    "banded_rows": "show_row_stripes", "banded_columns": "show_column_stripes",
+}  # fmt: skip
+"""The PivotTable Style Options' boxes, by xlio's names for them."""

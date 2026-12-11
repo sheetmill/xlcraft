@@ -412,7 +412,7 @@ def field_names(header: Sequence[Any]) -> list[str]:
 
 def _build_items(
     source: Mapping[str, Sequence[Any]], placed: Sequence[str], settings: Mapping[str, Any],
-    groups: Mapping[str, Group], date1904: bool, platform: object,
+    groups: Mapping[str, Group], date1904: bool, platform: object, custom_lists: bool,
 ) -> tuple[dict[str, list[pivot.Item]], dict[str, Sequence[Any]]]:  # fmt: skip
     """The items and shared items of each field placed or grouped, in a build's order."""
     by_hand = {n for n, g in groups.items() if g.by == "discrete"}
@@ -427,6 +427,7 @@ def _build_items(
         found = pivot.compute(
             source, rows=[n], columns=[], values=[count], fields=fields, order="build",
             date1904=date1904, platform=platform,  # type: ignore[arg-type]
+            sort_using_custom_lists=custom_lists,
         )  # fmt: skip
         items[n] = list(found.items[n])
         shared[n] = found.shared_items[n]
@@ -456,6 +457,7 @@ def build(
     now: dt.datetime | None,
     platform: object,
     quirks: xlrecalc.Quirks | None = None,
+    sort_using_custom_lists: bool = True,
 ) -> xlio.edit.PivotRefresh:
     """A new table's computation over its source's values (header row first), as Excel builds it.
 
@@ -488,6 +490,7 @@ def build(
         "date1904": date1904, "platform": platform, "fields": settings, "quirks": quirks,
         "grand_totals_for_rows": grand_totals_for_rows,
         "grand_totals_for_columns": grand_totals_for_columns, **(place or {}),
+        "sort_using_custom_lists": sort_using_custom_lists,
     }  # fmt: skip
     if calculated_fields:
         given["calculated_fields"] = dict(calculated_fields)
@@ -502,7 +505,7 @@ def build(
     try:
         if by_hand or groups:
             items, shared = _build_items(source, (*rows, *columns, *pages), settings, groups,
-                                         date1904, platform)  # fmt: skip
+                                         date1904, platform, sort_using_custom_lists)  # fmt: skip
             for n, g in by_hand.items():
                 grouping, items[n] = _by_hand(n, g, shared[g.base], items[g.base])
                 settings[n] = dataclasses.replace(settings[n], grouping=grouping)
@@ -764,7 +767,7 @@ def xlio_field(
         show_all=True if f.show_items_with_no_data else None,
         number_format=_format_id(f.number_format, styles), sort_type=sort_type,
         repeat_labels=f.repeat_labels, blank_line=f.blank_line, sort_by=scope,
-        include_new_items=f.include_new_items,
+        include_new_items=f.include_new_items, page_break=f.page_break,
         multiple_items=True if isinstance(f.page_items, list | tuple) else None,
     )  # fmt: skip
 

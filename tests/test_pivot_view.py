@@ -42,7 +42,11 @@ SETTINGS = (
     "grand_totals_for_columns", "empty_text", "show_empty", "error_text", "merge_labels",
     "calculated_fields", "calculated_items", "allow_multiple_filters", "name",
     "show_values_row", "auto_refresh", "refresh_on_open", "save_source_data",
-    "missing_items_limit",
+    "missing_items_limit", "row_headers", "column_headers", "banded_rows", "banded_columns",
+    "autofit_columns", "preserve_formatting", "compact_indent", "pages_order", "pages_per_line",
+    "sort_using_custom_lists", "show_field_headers", "show_expand_buttons", "show_tooltips",
+    "classic_layout", "sort_field_list", "print_expand_buttons", "print_titles",
+    "repeat_labels_on_pages", "enable_show_details", "alt_title", "alt_text",
 )  # fmt: skip
 
 
