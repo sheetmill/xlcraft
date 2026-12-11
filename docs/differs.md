@@ -73,9 +73,13 @@ what this edit broke, not what was broken before. {meth}`xlcraft.Sheet.delete_ro
   both platforms). **This differs from Excel** on purpose: the call named cells, not the table, its copy
   of the source and its slicers' connections, and no single call brings those back. To remove one, call
   {meth}`xlcraft.Sheet.delete_pivot_table`. A call that asks for everything on a sheet removes its
-  tables, each with the notice `pivot.lost`: {meth}`xlcraft.Sheet.clear` with `"all"` over the whole
-  sheet, and {meth}`xlcraft.Workbook.write_dataframe` with `if_sheet_exists="replace"`. Over part of a table Excel refuses too, except for its
+  tables, each with the notice `pivot.lost`: {meth}`xlcraft.Sheet.clear` over the whole sheet, and
+  {meth}`xlcraft.Workbook.write_dataframe` with `if_sheet_exists="replace"`. Over part of a table Excel refuses too, except for its
   labels: typing over one renames it, which is `item_captions=` and `caption=` here.
+- {meth}`xlcraft.Workbook.delete_sheet` of a sheet that holds a pivot table is refused
+  (`structure.pivotTable`), where Excel deletes the sheet and the table with it: xlcraft does not yet
+  remove a pivot table's parts with its sheet. Call {meth}`xlcraft.Sheet.delete_pivot_table` for each
+  of the sheet's tables first, then delete the sheet.
 
 - A second label, date or value filter on a pivot field is refused; Excel's menus put it in the first
   one's place.

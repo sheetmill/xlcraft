@@ -1198,15 +1198,16 @@ class Sheet:
                 array formula, which Excel refuses; ``range.pivot_table``, cells of a pivot table.
                 Excel refuses part of one, and removes the table where the range holds it whole,
                 its report filters too: call :meth:`delete_pivot_table` for that. Nothing is
-                changed. ``"all"`` over the whole sheet (``"A:XFD"``) asks for everything on it,
-                and deletes its pivot tables, with the notice ``pivot.lost`` for each.
+                changed. ``"contents"`` or ``"all"`` over the whole sheet (``"A:XFD"``) asks for
+                everything on it, and deletes its pivot tables, with the notice ``pivot.lost``
+                for each.
             ValueError: Not a range, or ``what`` is not one of the five.
             UnsupportedError: ``format.whole_lines``: ``"formats"`` or ``"all"`` on the whole
                 sheet over rows that have a format of their own (not captured yet): nothing is
                 changed. Whole columns and whole rows lose their own format, as Excel clears
                 them (captures ``whole_lines`` and ``clear_rows``), a row keeping its height.
         """
-        if what == "all" and area(range) == (1, 1, MAX_ROW, MAX_COLUMN):
+        if what in ("contents", "all") and area(range) == (1, 1, MAX_ROW, MAX_COLUMN):
             self._remove_pivots()  # the whole sheet asked for: its tables go with it
         if what in ("contents", "all"):
             self._guard_cells(range_of=range)

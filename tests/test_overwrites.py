@@ -235,6 +235,14 @@ def test_a_whole_sheet_asked_for_takes_its_pivot_tables() -> None:
         assert [t.name for t in book.pivot_tables] == []
         assert [n.code for n in book.notices] == ["pivot.lost"]
     with xlcraft.open(BASE) as book:
+        book["Pivot"].clear("A:XFD")  # the contents of the whole sheet: everything on it too
+        assert book.pivot_tables == ()
+    with xlcraft.open(BASE) as book:
+        with pytest.raises(xlcraft.UnsupportedError):
+            book.delete_sheet("Pivot")  # delete_pivot_table first (docs/differs.md)
+        book["Pivot"].delete_pivot_table("PT")
+        book.delete_sheet("Pivot")
+    with xlcraft.open(BASE) as book:
         book.write_dataframe(_frame(), "Pivot", if_sheet_exists="replace", index=False)
         assert book.pivot_tables == ()
         assert book["Pivot"].values("A1:B2") == [["a", "b"], [1.0, 2.0]]
