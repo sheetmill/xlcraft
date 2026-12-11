@@ -13,6 +13,11 @@
     uv run python -m capture.copy_accept job-dialog DIR      # Windows job: the dialog alone
     uv run python -m capture.copy_accept record windows ROUTE RESULTS_DIR   # ROUTE or "dialog"
 
+The committed job, ``windows/copy.job.json``, names its input ``copy_base2.xlsx``: the base's name
+when that job was written. To run it again, put ``windows/copy_base.xlsx`` (which ``base windows``
+writes) in the job folder's ``files/`` under that name; the ``job`` action writes a new manifest,
+which names ``copy_base.xlsx``. The job's own record of its input's SHA-256 was not kept.
+
 The base (``base``, made by xlcraft for each platform): sheet ``Data`` with numbers in A1:A6,
 formulas reading them by relative, absolute and mixed references (B1:B6, C1, D1), one reading
 another sheet (E1), a wrapped text (F2), a merge (H1:I2), a row and a column sized by hand (row 3,

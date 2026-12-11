@@ -648,7 +648,8 @@ Move or Copy Sheet... with `Other` active and only Create a copy ticked puts the
 (2)`, first among the sheets: before the first sheet the dialog lists.
 
 `windows/copy_script.tsv` and `windows/copy_keys.tsv` (job in `windows/copy.job.json`, on
-`windows/copy_base.xlsx`, Excel 16.0.20527): the same cases on Windows, by the object model
+`windows/copy_base.xlsx`, which that manifest names by its earlier name `copy_base2.xlsx`: put it in
+the job's `files/` under that name to run it again; Excel 16.0.20527): the same cases on Windows, by the object model
 (`Range.Copy` and `Range.Cut` with a destination, `Worksheet.Copy`) and by keys (Ctrl+C or Ctrl+X,
 Go To, Ctrl+V). They agree with the Mac's keys: a destination not a multiple of the block takes it
 once at its top-left, by both routes; a cell inside a merge selects the whole merge by keys, where
