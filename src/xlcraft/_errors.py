@@ -41,7 +41,7 @@ class UnsupportedError(EditError):
     """
 
 
-Outcome = Literal["left_to_excel", "kept", "approximated"]
+Outcome = Literal["left_to_excel", "kept", "approximated", "changed"]
 
 
 @dataclass(frozen=True, slots=True)
@@ -55,7 +55,8 @@ class Notice:
     """What it is about, a dotted name such as ``"values.left_to_excel"``."""
     outcome: Outcome
     """``left_to_excel`` (Excel does it when it opens the file), ``kept`` (kept as it was where
-    Excel would change it) or ``approximated``."""
+    Excel would change it), ``approximated``, or ``changed`` (something beside what was asked for
+    changed, as Excel changes it without a message)."""
     message: str
     """One line, complete by itself."""
     sheet: str | None = None

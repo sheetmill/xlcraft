@@ -14,12 +14,14 @@ from dataclasses import dataclass
 from pathlib import Path
 from types import TracebackType
 from typing import Any, BinaryIO, Literal, Self, TypeVar
+from xml.sax.saxutils import unescape
 
 import xlio
 import xlio.edit
 import xlrecalc
 from xlrecalc import structure
 
+from xlcraft import _held, _lost
 from xlcraft._blank import blank_workbook
 from xlcraft._errors import EditNoticeWarning, Notice, RefusedError, UnsupportedError
 from xlcraft._frames import frame_cells, new_sheet_name
@@ -32,7 +34,6 @@ from xlcraft._structure import (
     Lines,
     Paste,
     Plan,
-    _mentions,
     edit_sheet,
     shape_block,
 )
@@ -234,6 +235,10 @@ class Workbook:
         if self._on_notice is not None:
             self._on_notice(notice)
             return
+        for k, held in enumerate(self._notices):
+            if notice.code == _lost.CODE and (held.code, held.sheet) == (notice.code, notice.sheet):
+                self._notices[k] = _lost.joined(held, notice)
+                return
         self._notices.append(notice)
 
     # Sheets ----------------------------------------------------------------------------------
@@ -541,8 +546,37 @@ class Workbook:
         self._after_structural(
             made, before, after, sheet=sheet, lines=lines, renamed=renamed, deleted=deleted
         )
+        if deleted is not None or (lines is not None and lines.count < 0):
 
-    def _table_edit(self, edit: Any, sheet: str, table: str) -> None:
+            def place(name: str, at: tuple[int, int]) -> tuple[str, tuple[int, int]] | None:
+                if name == deleted:
+                    return None
+                to = lines.cell(*at) if lines is not None and name == sheet else at
+                return None if to is None else (name, to)
+
+            self._note_lost(data, buffer.getvalue(), before, after, place, deleted or sheet or "")
+
+    def _note_lost(
+        self,
+        data: bytes,
+        edited: bytes,
+        before: _lost.Formulas,
+        after: _lost.Formulas,
+        place: _lost.Place,
+        sheet: str,
+        *,
+        deleting: bool = True,
+    ) -> None:
+        """Report what the edit of ``sheet`` left reading cells that are gone."""
+        counts, cells = _lost.found(data, edited, before, after, place, deleting=deleting)
+        if any(counts.values()):
+            self._notice(_lost.notice(sheet, counts, cells))
+
+    def _check_table_names(self, sheet: str, table: str) -> None:
+        """Refuse where a part that names the table's columns cannot follow them yet."""
+        Plan(self._pkg, self._rebase()).check_naming(table, f"renaming a column of {sheet!r}'s")
+
+    def _table_edit(self, edit: Any, sheet: str, table: str, *, column: bool = False) -> None:
         """Convert or rename a table, or rename one of its columns, on every part it changes.
 
         Excel's refusals and the parts xlcraft does not rewrite for a table (a pivot cache, a
@@ -565,11 +599,13 @@ class Workbook:
         if reason is not None:
             raise RefusedError(reason.code, f"Excel makes no such edit: {reason}", sheet=sheet)
         plan.check_naming(table, "the table's edit")
-        for name in plan.names:
-            if _PIVOT_CACHE.fullmatch(name) and _mentions(self._pkg.read(name), table):
-                raise plan.unsupported(
-                    "structure.pivotCacheDefinition", sheet, f"the table's edit would change {name}"
-                )
+        if not column:  # a pivot table takes new names as it refreshes
+            for name in plan.names:
+                if _PIVOT_CACHE.fullmatch(name) and _built_from(self._pkg.read(name), table):
+                    raise plan.unsupported(
+                        "structure.pivotCacheDefinition", sheet,
+                        f"the table's edit would change {name}",
+                    )  # fmt: skip
         made, cells = structure.effective_edit(edit, [d for _, d in tables[sheet]])
         moved = [
             (target, xml, structure.edit_table(xml, made))
@@ -651,6 +687,7 @@ class Workbook:
             self._pkg.remove("xl/calcChain.xml")  # its cells have moved
         buffer = io.BytesIO()
         self._write_to(buffer)
+        before = self._formula_cells(data) if kind == "move" else {}
         after = self._formula_cells(self._reopen(buffer.getvalue()))
         for name, held in self._sheets.items():
             held._after_paste(made, kind, box, sheet, to_sheet, tiles, here=name)
@@ -659,6 +696,15 @@ class Workbook:
             self[name].marked.update(cells_of)
         self._number_formats = None
         self._edited()
+        if kind == "move":
+            down, right = to[0] - box[0], to[1] - box[1]
+
+            def place(name: str, at: tuple[int, int]) -> tuple[str, tuple[int, int]] | None:
+                if name == sheet and _within(at, box):
+                    return to_sheet, (at[0] + down, at[1] + right)
+                return None if name == to_sheet and _within(at, tiles[0]) else (name, at)
+
+            self._note_lost(data, buffer.getvalue(), before, after, place, to_sheet, deleting=False)
 
     def _copy_sizes(
         self, layout: Layout, box: Box, tiles: list[Box], to_sheet: str, rows: bool
@@ -858,6 +904,9 @@ class Workbook:
 
     def delete_sheet(self, name: str) -> None:
         """Delete a sheet, as Excel does; references to it become ``#REF!``.
+
+        Excel asks before it deletes a sheet, and says nothing of the formulas elsewhere that read
+        it. Here the notice ``references.lost`` counts them, as for :meth:`Sheet.delete_rows`.
 
         Route: Edit > Sheet > Delete Sheet (confirmed) and the object model's
         ``Worksheet.Delete`` give the same results (capture ``structure_ui``, both platforms).
@@ -1284,7 +1333,8 @@ class Workbook:
         """Write the workbook with its edits, atomically: a failure leaves the target as it was.
 
         Args:
-            path: Where to write; by default the file the workbook was opened from.
+            path: Where to write; by default the file the workbook was opened from. A file that
+                is there already is replaced without asking, as pandas and openpyxl replace it.
             recalculate: ``"excel"`` (the default) recomputes what Excel would recompute after
                 the same edits; ``"full"`` every formula; ``"off"`` none, asking Excel to
                 recompute every formula when it opens the file. A formula that cannot be
@@ -1307,6 +1357,12 @@ class Workbook:
             engine, edited = self._engine(recalculate)
             updates = engine.cached_updates()
             report = engine.recalculate()
+            if self._spilled_over_edits(updates):
+                # in one save xlio takes a cell's own edit, its emptying too, over the array's fill
+                self._rebase()
+                engine, edited = self._engine(recalculate)
+                updates = engine.cached_updates()
+                report = engine.recalculate()
             self._write_updates(updates, report, edited)
         elif any(sheet.entered for sheet in self._sheets.values()):
             self._write_entered()
@@ -1385,6 +1441,16 @@ class Workbook:
                 )
         if new != data:
             package.set(core, new)
+
+    def _spilled_over_edits(self, updates: Any) -> bool:
+        """Whether a formula's results spill over a cell edited, and so emptied, before."""
+        for name, fills in updates.fills.items():
+            spills = _held.Boxes((f.r1, f.c1, f.r2, f.c2) for f in fills)
+            for at in self._sheets[name].edited if spills and name in self._sheets else ():
+                box = spills.at(*at)
+                if box is not None and at != box[:2]:
+                    return True
+        return False
 
     def _write_updates(self, updates: Any, report: xlrecalc.Report, edited: io.BytesIO) -> None:
         package = self._pkg
@@ -1515,6 +1581,18 @@ def _xml_text(text: str) -> bytes:
 
 # A table part's name, on its opening tag.
 _TABLE_NAME = re.compile(rb"<(?:[\w.-]+:)?table\b[^>]*?\sname=\"([^\"]*)\"")
+
+
+def _built_from(cache: bytes, table: str) -> bool:
+    """Whether a pivot cache's source is the table, by its name."""
+    found = re.search(rb'<(?:\w+:)?worksheetSource\b[^>]*?\sname="([^"]*)"', cache)
+    return found is not None and unescape(
+        found[1].decode(), {"&quot;": '"', "&apos;": "'"}
+    ).casefold() == table.casefold()  # fmt: skip
+
+
+def _within(at: tuple[int, int], box: Box) -> bool:
+    return box[0] <= at[0] <= box[2] and box[1] <= at[1] <= box[3]
 
 
 def _cell_places(cells: dict[str, str | None]) -> set[tuple[int, int]]:

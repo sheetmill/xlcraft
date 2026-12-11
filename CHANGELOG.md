@@ -28,6 +28,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   clearing the formats of formatted lines.
 
 ### Fixed
+- **A value written into part of an array formula, or into a pivot table's cells, is refused**
+  (`range.legacy_array`, `range.pivot_table`), as Excel refuses it: by `set`, `enter`, `clear`, `set_values`,
+  `write_text`, `write_dataframe`, `copy_range` and every other way to write a cell. 0.1.0 took it without a
+  word, and the next computation or refresh put the old value back. Clearing or writing over a whole array
+  formula works, as in Excel.
+- **Cells that a formula spills into** follow Excel: a value there makes the formula `#SPILL!`, emptying one
+  changes nothing, and replacing the formula empties the cells it filled. 0.1.0 saved the value beside the old
+  results, left a hole, or left the old results behind as plain values.
+- **Writing into a header cell of a table renames its column**, as in Excel, and formulas such as
+  `=SUM(Sales[Qty])` follow. 0.1.0 changed the cell alone, by `set`, `enter`, `clear` and every other way to write a
+  cell, and **Excel does not open such a file without repairing it** (capture `overwrites_old`).
+  Is a file of yours affected? Only if 0.1.0 wrote into the first row of a table that was there already
+  (`rename_table_column` was always right). Make the edit again from the original file.
+- `add_table` over an array formula of several cells, or over a pivot table, is refused, as in Excel. 0.1.0 made the
+  table, and Excel does not open that file without repairing it either.
+- `add_table` over a header row that holds formulas writes the texts they show, as Excel does, and says so
+  (notice `table.header_formula`). 0.1.0 left a formula that shows a text in its cell; Excel opens those files
+  without repairing them, and the table works.
+- `add_table` names an empty header with the first number free, as Excel does: the second empty one of
+  `a, (empty), b, (empty)` is `Column2`, where 0.1.0 counted places and wrote `Column4`.
+- A total row that `add_table` refuses no longer leaves the header cells changed.
+- `rename_table`, `rename_table_column` and `convert_to_range` were refused in most workbooks with a pivot table, also where
+  it had nothing to do with the table.
 - **`copy_range` and `move_range` lost formulas in 0.1.0, without a message, when they touched a formula
   filled down or across a range in Excel.** Excel's files keep such a formula once, in its first cell.
   Three kinds of edit went wrong:
@@ -64,6 +87,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   a new sheet's row descent were written as Excel for Windows writes them.
 
 ### Changed
+- **`move_range` onto cells that hold a value or a formula is refused unless you pass `replace=True`**
+  (`move.replaces_cells`). 0.1.0 replaced them silently, and every formula that read them became `#REF!`. The
+  moved block's own cells don't count: `move_range("A1:B5", "A2")` works as before.
+- Deleting rows, columns, cells or a sheet, and a move with `replace=True`, report the formulas, names,
+  charts, rules, sparklines and pivot tables that lost the cells they read (notice `references.lost`). The edit itself is
+  the same.
 - The README, the package summary and the module's docstring describe what an edit keeps as
   "keeping what each edit does not concern" (was "losing nothing").
 

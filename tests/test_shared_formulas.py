@@ -103,7 +103,8 @@ def test_a_paste_over_the_first_cell_keeps_the_others(tmp_path, how, target):
         sheet.set_values("F1", [[70, 80], [90, 100]])
         sheet.set("B5", "mine")
         source = {"B1": "F1", "B1:B2": "F1:F2", "A1": "F1:G2"}[target]
-        getattr(sheet, how)(source, target.partition(":")[0])
+        replace = {"replace": True} if how == "move_range" else {}
+        getattr(sheet, how)(source, target.partition(":")[0], **replace)
         book.save(out)
     formulas, values = _column(out)
     assert formulas[0] == (80.0 if target == "A1" else 70.0)
@@ -163,7 +164,8 @@ def test_an_edit_leaves_the_formulas_written_out_ones_do(tmp_path, edit):
             if to is None:
                 book["Sheet1"].merge_cells(box, discard=True)
             else:
-                getattr(book["Sheet1"], method)(box, to)
+                replace = {"replace": True} if method == "move_range" else {}
+                getattr(book["Sheet1"], method)(box, to, **replace)
             book.save(out)
         with xlcraft.open(out) as book:
             cells = [f"{c}{r}" for c in "ABCDEFG" for r in range(1, 12)]

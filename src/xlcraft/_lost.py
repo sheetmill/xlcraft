@@ -1,0 +1,218 @@
+"""What an edit leaves reading cells that are gone, ``#REF!`` (private module).
+
+A workbook's bytes before and after an edit are compared: each formula, name, chart series, rule
+and sparkline that holds more ``#REF!`` than it did, and each pivot table whose source went. What
+held one before is not counted for it again, nor is what went with the cells.
+"""
+
+from __future__ import annotations
+
+import io
+import re
+import zipfile
+from collections.abc import Callable, Mapping, Sequence
+from dataclasses import dataclass
+from html import unescape
+
+from xlcraft._errors import Notice
+from xlcraft._refs import address, area
+
+Cell = tuple[int, int]
+Formulas = Mapping[str, Mapping[Cell, tuple[str | None, int | None]]]
+Place = Callable[[str, Cell], tuple[str, Cell] | None]
+"""Where a cell of a sheet is after the edit; ``None``: gone, or written over."""
+
+CODE = "references.lost"
+_REF = "#REF!"
+NAMED = 1000
+"""As many places as a notice lists."""
+_TEXT = re.compile(r'"(?:[^"]|"")*"')
+_CELL = re.compile(r"\$?[A-Za-z]{1,3}\$?\d{1,7}")
+_NAME = re.compile(r"<(?:\w+:)?definedName\b([^>]*)>([^<]*)<")
+_SERIES = re.compile(r"<(?:\w+:)?f>([^<]*)</(?:\w+:)?f>")
+_RULE = re.compile(r"<(?:\w+:)?(?:formula|formula1|formula2)>(?:<xm:f>)?([^<]*)<")
+_SPARKLINE = re.compile(r"<(?:\w+:)?sparkline>.*?<(?:\w+:)?sqref>([^<]*)<", re.S)
+_SOURCE = re.compile(r"<(?:\w+:)?worksheetSource\b([^>]*)>")
+_WHAT = {  # as a notice counts them
+    "formulas": ("formula", "formulas"),
+    "names": ("name", "names"),
+    "charts": ("chart", "charts"),
+    "rules": ("conditional format or validation rule", "conditional format or validation rules"),
+    "sparklines": ("sparkline", "sparklines"),
+    "pivot_tables": ("pivot table's source", "pivot tables' sources"),
+}
+
+
+def errors(text: str) -> int:
+    """How many ``#REF!`` a formula holds, its texts left out."""
+    return _TEXT.sub("", text).count(_REF)
+
+
+def _attr(attrs: str, name: str) -> str | None:
+    m = re.search(rf"""(?:^|\s){name}\s*=\s*(?:"([^"]*)"|'([^']*)')""", attrs)
+    return None if m is None else unescape(m[1] if m[1] is not None else m[2])
+
+
+def _counts(cells: Mapping[Cell, tuple[str | None, int | None]]) -> dict[Cell, int]:
+    """Each formula cell's ``#REF!``; a shared formula's cells have its first cell's."""
+    first = {group: errors(text) for text, group in cells.values() if text}
+    return {
+        at: errors(text) if text else first.get(group, 0) for at, (text, group) in cells.items()
+    }
+
+
+@dataclass(frozen=True)
+class _Parts:
+    """The parts of a workbook that hold references outside its cells."""
+
+    data: bytes
+
+    def texts(self, pattern: str, holding: bytes = b"") -> dict[str, str]:
+        """The parts whose names match ``pattern``, those alone that hold ``holding``."""
+        with zipfile.ZipFile(io.BytesIO(self.data)) as z:
+            found = ((n, z.read(n)) for n in z.namelist() if re.fullmatch(pattern, n))
+            return {n: data.decode("utf-8", "replace") for n, data in found if holding in data}
+
+    def names(self) -> dict[tuple[str, str | None], str]:
+        """Each defined name's text by name and, for a sheet's own, its sheet."""
+        out = {}
+        for xml in self.texts(r"xl/workbook\w*\.xml").values():
+            sheets = [_attr(a, "name") for a in re.findall(r"<(?:\w+:)?sheet\b([^>]*)>", xml)]
+            for attrs, text in _NAME.findall(xml):
+                name, local = _attr(attrs, "name") or "", _attr(attrs, "localSheetId")
+                if name == "_xlnm._FilterDatabase":
+                    continue
+                within = local is not None and int(local) < len(sheets)
+                out[name, sheets[int(local or 0)] if within else None] = unescape(text)
+        return out
+
+    def sparklines(self) -> dict[str, list[Cell]]:
+        """Each sheet's sparklines' cells."""
+        out: dict[str, list[Cell]] = {}
+        parts = self.texts(r"xl/worksheets/\w+\.xml", b"sparkline>")
+        if not parts:
+            return out
+        (xml,) = self.texts(r"xl/workbook\w*\.xml").values()
+        (rels,) = self.texts(r"xl/_rels/workbook\w*\.xml\.rels").values()
+        targets = {
+            _attr(a, "Id"): (_attr(a, "Target") or "").removeprefix("/xl/")
+            for a in re.findall(r"<(?:\w+:)?Relationship\b([^>]*)>", rels)
+        }
+        for attrs in re.findall(r"<(?:\w+:)?sheet\b([^>]*)>", xml):
+            rid = re.search(r"""\s\w+:id\s*=\s*["']([^"']*)""", attrs)
+            found = _SPARKLINE.findall(parts.get(f"xl/{targets.get(rid[1])}", "")) if rid else []
+            out[_attr(attrs, "name") or ""] = [area(ref)[:2] for ref in found]
+        return out
+
+    def tables(self) -> set[str]:
+        return {
+            (_attr(a, "displayName") or "").casefold()
+            for xml in self.texts(r"xl/tables/.*\.xml").values()
+            for a in re.findall(r"<(?:\w+:)?table\b([^>]*)>", xml)
+        }
+
+    def sources(self) -> dict[str, tuple[str | None, str | None, str | None]]:
+        """Each pivot cache's source by its part: the sheet, the range, the table or name."""
+        out = {}
+        for part, xml in self.texts(r"xl/pivotCache/pivotCacheDefinition\d*\.xml").items():
+            m = _SOURCE.search(xml)
+            if m is not None and _attr(m[1], "r:id") is None:
+                out[part] = (_attr(m[1], "sheet"), _attr(m[1], "ref"), _attr(m[1], "name"))
+        return out
+
+
+def _rules(xml: str) -> set[str]:
+    """The distinct broken formulas of a sheet's rules, whatever cells they read besides."""
+    return {_CELL.sub("A1", t) for t in map(unescape, _RULE.findall(xml)) if errors(t)}
+
+
+def _series(xml: str) -> int:
+    return sum(errors(unescape(text)) for text in _SERIES.findall(xml))
+
+
+def found(
+    before: bytes,
+    after: bytes,
+    cells_before: Formulas,
+    cells_after: Formulas,
+    place: Place,
+    *,
+    deleting: bool,
+) -> tuple[dict[str, int], list[str]]:
+    """How many of each kind (:data:`_WHAT`) the edit broke, and the cells among them.
+
+    ``deleting``: the edit deletes cells, so a pivot table's source may go whole; a source moved
+    onto is still there, with other values.
+    """
+    counts = dict.fromkeys(_WHAT, 0)
+    cells: list[str] = []
+    held: dict[tuple[str, Cell], int] = {}
+    for sheet, formulas in cells_before.items():
+        for at, n in _counts(formulas).items():
+            to = place(sheet, at) if n else None
+            if to is not None:
+                held[to] = n
+    for sheet, formulas in cells_after.items():
+        for at, n in sorted(_counts(formulas).items()):
+            if n > held.get((sheet, at), 0):
+                counts["formulas"] += 1
+                if len(cells) < NAMED:
+                    cells.append(f"{_quoted(sheet)}!{address(*at)}")
+    old, new = _Parts(before), _Parts(after)
+    names = old.names()
+    broken = {n for n, text in new.names().items() if errors(text) > errors(names.get(n, ""))}
+    counts["names"] = len(broken)
+    charts = old.texts(r"xl/charts/chart\w*\.xml")
+    for part, xml in new.texts(r"xl/charts/chart\w*\.xml").items():
+        counts["charts"] += _series(xml) > _series(charts.get(part, ""))
+    sheets = new.texts(r"xl/worksheets/\w+\.xml", _REF.encode())
+    had = old.texts(r"xl/worksheets/\w+\.xml", _REF.encode()) if sheets else {}
+    for part, xml in sheets.items():
+        counts["rules"] += len(_rules(xml) - _rules(had.get(part, "")))
+    # Excel takes away a sparkline whose data is all gone (xlrecalc's capture structure_ranges)
+    was = {n: [to for c in at if (to := place(n, c))] for n, at in old.sparklines().items()}
+    if any(was.values()):
+        left = {(n, c) for n, at in new.sparklines().items() for c in at}
+        counts["sparklines"] = len({to for at in was.values() for to in at} - left)
+    gone_names = old.tables() - new.tables() | {n.casefold() for n, _ in broken}
+    kept = new.sources()
+    for cache, (sheet_of, ref, name) in old.sources().items() if deleting else ():
+        if cache not in kept:
+            continue  # gone with its tables
+        if name is not None:
+            counts["pivot_tables"] += name.casefold() in gone_names
+        elif sheet_of is not None and ref is not None:
+            r1, c1, r2, c2 = area(ref)
+            corners = ((r1, c1), (r1, c2), (r2, c1), (r2, c2))
+            counts["pivot_tables"] += all(place(sheet_of, at) is None for at in corners)
+    return counts, cells
+
+
+def _quoted(sheet: str) -> str:
+    if sheet.replace("_", "a").isalnum() and not sheet[0].isdigit():
+        return sheet
+    return "'" + sheet.replace("'", "''") + "'"
+
+
+def notice(sheet: str, counts: Mapping[str, int], cells: Sequence[str]) -> Notice:
+    """The notice of an edit on ``sheet`` that broke ``counts``, the first at ``cells``."""
+    said = [f"{n} {_WHAT[k][n > 1]}" for k, n in counts.items() if n]
+    total = sum(counts.values())
+    what = said[0] if len(said) == 1 else f"{', '.join(said[:-1])} and {said[-1]}"
+    # a pivot table keeps its source's address, and a sparkline without data goes
+    shown = f" ({_REF})" if total > counts["pivot_tables"] + counts["sparklines"] else ""
+    where = ""
+    if cells:
+        more = counts["formulas"] - 3
+        where = f": {', '.join(cells[:3])}" + (f" and {more} more" if more > 0 else "")
+    return Notice(
+        CODE, "changed",
+        f"{what} lost cells {'it' if total == 1 else 'they'} read{shown}{where}",
+        sheet, tuple(cells[:NAMED]), total, dict(counts),
+    )  # fmt: skip
+
+
+def joined(held: Notice, later: Notice) -> Notice:
+    """One notice for what two edits of a sheet broke."""
+    counts = {k: int(held.context[k]) + int(later.context[k]) for k in _WHAT}
+    return notice(held.sheet or "", counts, tuple(dict.fromkeys((*held.cells, *later.cells))))

@@ -520,8 +520,10 @@ def test_copies_and_moves_as_excel_makes_them(tmp_path, platform):
             try:
                 for op, source, destination in steps:
                     sheet, _, ref = source.partition("!")
-                    move = book[sheet].copy_range if op == "copy" else book[sheet].move_range
-                    move(ref, destination)
+                    if op == "copy":
+                        book[sheet].copy_range(ref, destination)
+                    else:
+                        book[sheet].move_range(ref, destination, replace=True)
             except xlcraft.RefusedError as e:
                 refused = e.code
             else:
