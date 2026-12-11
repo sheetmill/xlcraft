@@ -72,6 +72,8 @@ renamed or which gained a column, refreshed: 13 cases) as ``options`` does.
 :func:`widths_records` are xlio's record steps (``capture/pivot_refresh.py`` and
 ``capture/pivot_widths.py``, ``records``), so a workbook xlcraft refreshes is read the way
 Excel's were.
+Each suite of three workbooks or more is then packed (:mod:`capture.archives`): a workbook "copied
+byte for byte" has its parts so.
 """
 
 from __future__ import annotations
@@ -85,6 +87,8 @@ import subprocess
 import tempfile
 import zipfile
 from pathlib import Path
+
+from capture import archives
 
 TARGET = Path(__file__).resolve().parents[1] / "tests" / "captures" / "xlio"
 _REFRESHED_BY = re.compile(rb'(\brefreshedBy=")[^"]*(")')
@@ -218,9 +222,8 @@ def _steady(data: bytes) -> bytes:
 
 
 def _unnamed(data: bytes) -> bytes:
-    """``data``, a package, without the document's creator and last author; its caches keep
-    ``refreshedBy="user"``, the placeholder xlio's builder writes, which Excel's recordings hold
-    as the capture's machine did."""
+    """``data``, a package, without the document's creator and last author; its caches are
+    refreshed by ``user``, the placeholder xlio's builder writes and the recordings hold."""
     out = io.BytesIO()
     with zipfile.ZipFile(io.BytesIO(data)) as src, zipfile.ZipFile(out, "w") as dst:
         for info in src.infolist():
@@ -228,6 +231,8 @@ def _unnamed(data: bytes) -> bytes:
             if info.filename == "docProps/core.xml":
                 body = re.sub(rb"<cp:lastModifiedBy>[^<]*</cp:lastModifiedBy>", b"", body)
                 body = re.sub(rb"<dc:creator>[^<]*</dc:creator>", b"", body)
+            elif info.filename.startswith("xl/pivotCache/pivotCacheDefinition"):
+                body = _REFRESHED_BY.sub(rb"\1user\2", body)
             dst.writestr(info, body, compress_type=zipfile.ZIP_DEFLATED)
     return out.getvalue()
 
@@ -645,7 +650,7 @@ def main() -> None:
         "forms": lambda xlio: options(xlio, "pivot_outline") + driven(xlio, FORMS),
         "sliced": lambda xlio: driven(xlio, SLICED),
     }[args.action]
-    for path in run(Path(args.xlio)):
+    for path in archives.settled(run(Path(args.xlio))):
         print(path)
 
 

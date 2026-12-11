@@ -30,11 +30,12 @@ import zipfile
 from pathlib import Path
 from typing import Any
 
+from capture import archives
 from capture.pivot_group_build import SOURCE, base
 
 ROOT = Path(__file__).resolve().parents[1]
 SUITE = "pivot_share_cache"
-GROUPED = ROOT / "tests/captures/windows/pivot_group_build/date.xlsx"
+GROUPED = archives.workbook(ROOT / "tests/captures/windows/pivot_group_build/date.xlsx")
 _WAIT = {"wait": 1}
 _ENTER = {"key": "enter"}
 _INSERT = [{"key": "alt"}, _WAIT, "n", _WAIT, "v", _WAIT, "t", {"wait": 3}, _ENTER, {"wait": 4}]

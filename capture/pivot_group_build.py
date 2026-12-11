@@ -30,11 +30,13 @@ import shutil
 from pathlib import Path
 from typing import Any
 
+from capture import archives
+
 ROOT = Path(__file__).resolve().parents[1]
 SUITE = "pivot_group_build"
 SOURCE = "Data!A1:E13"
 BUILT = ROOT / "tests/captures/windows" / SUITE
-EMPTY = ROOT / "tests/captures/xlio/files/pivot_build_options/style.base.xlsx"
+EMPTY = archives.workbook(ROOT / "tests/captures/xlio/files/pivot_build_options/style.base.xlsx")
 D = dt.datetime
 HEADER = ("Item", "Date", "Num", "Region", "Amount")
 RECORDS: list[tuple[Any, ...]] = [
@@ -220,6 +222,7 @@ def record(results: Path) -> Path:
     BUILT.mkdir(parents=True, exist_ok=True)
     for name in BUILDS:
         scrubbed(results / "artifacts" / f"{name}.built.xlsx", BUILT / f"{name}.xlsx")
+    archives.pack(BUILT)
     target = ROOT / "tests" / "captures" / "windows" / f"{SUITE}.tsv"
     target.write_text("\n".join(lines) + "\n", encoding="utf-8")
     return target
@@ -243,7 +246,7 @@ def mac() -> None:
         src, saved = CONTAINER / f"{SUITE}_{case}.xlsx", CONTAINER / f"{SUITE}_{case}.mac.xlsx"
         for p in (src, saved):
             p.unlink(missing_ok=True)
-        shutil.copyfile(BUILT / f"{build}.xlsx", src)
+        shutil.copyfile(archives.workbook(BUILT / f"{build}.xlsx"), src)
         steps = log["steps"][case] = {}
         steps["open"] = tell(
             f'open workbook workbook file name "{src}" update links do not update links'

@@ -34,9 +34,11 @@ import zipfile
 from pathlib import Path
 from typing import Any
 
+from capture import archives
+
 ROOT = Path(__file__).resolve().parents[1]
 SUITE = "pivot_label_widths"
-EMPTY = ROOT / "tests/captures/xlio/files/pivot_build_options/style.base.xlsx"
+EMPTY = archives.workbook(ROOT / "tests/captures/xlio/files/pivot_build_options/style.base.xlsx")
 KEPT = ROOT / "tests/captures/windows" / SUITE
 ACROSS = 8  # columns from one table's first to the next's
 FONTS: dict[str, tuple[str, int]] = {
@@ -279,6 +281,7 @@ def record(results: Path) -> Path:
                 lines += [f"{font}\t{copy}\t{case}\t{line}" for line in found]
         KEPT.mkdir(parents=True, exist_ok=True)
         scrubbed(results / "artifacts" / f"{font}.refreshed.xlsx", KEPT / f"{font}.xlsx")
+    archives.pack(KEPT)
     target = ROOT / "tests" / "captures" / "windows" / f"{SUITE}.tsv"
     target.write_text("\n".join(lines) + "\n", encoding="utf-8")
     return target
@@ -302,7 +305,7 @@ def mac() -> None:
         src, saved = CONTAINER / f"{SUITE}_{font}.xlsx", CONTAINER / f"{SUITE}_{font}.mac.xlsx"
         for p in (src, saved):
             p.unlink(missing_ok=True)
-        shutil.copyfile(KEPT / f"{font}.xlsx", src)
+        shutil.copyfile(archives.workbook(KEPT / f"{font}.xlsx"), src)
         steps = log["steps"][font] = {}
         steps["open"] = tell(
             f'open workbook workbook file name "{src}" update links do not update links'

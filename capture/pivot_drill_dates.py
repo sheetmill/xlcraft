@@ -35,10 +35,11 @@ import zipfile
 from pathlib import Path
 from typing import Any
 
+from capture import archives
 from capture.pivot_drill import ROOT, _parts, _pivot_active
 
 SUITE = "pivot_drill_dates"
-SOURCE = ROOT / "tests/captures/xlrecalc/files/pivot_filter/n_date_between.xlsx"
+SOURCE = archives.workbook(ROOT / "tests/captures/xlrecalc/files/pivot_filter/n_date_between.xlsx")
 _LEAD = 40
 _LONGER = (
     "|||||.", "|||||..", "|||||...", ".....|", ".....||", ".....|||", "||||.|.|.", "....|.|.|",

@@ -32,9 +32,13 @@ import zipfile
 from pathlib import Path
 from typing import Any
 
+from capture import archives
+
 ROOT = Path(__file__).resolve().parents[1]
 SUITE = "pivot_show_as_formats"
-BASE = ROOT / "tests/captures/xlio/files/pivot_build_options/source_format.base.xlsx"
+BASE = archives.workbook(
+    ROOT / "tests/captures/xlio/files/pivot_build_options/source_format.base.xlsx"
+)
 SAVED = ROOT / "tests/captures/windows" / f"{SUITE}.xlsx"
 STEP = 12
 PREVIOUS = {"base_field": "Region", "base_item": "(previous)"}

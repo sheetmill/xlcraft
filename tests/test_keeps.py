@@ -14,11 +14,20 @@ from collections.abc import Callable
 from pathlib import Path
 
 import pytest
+from capture import archives
 
 import xlcraft
 
 CAPTURES = Path(__file__).parent / "captures"
-WORKBOOKS = sorted(CAPTURES.rglob("*.xlsx"))
+WORKBOOKS = sorted(CAPTURES.rglob("*.xlsx")) + [
+    book
+    for archive in archives.all_archives()
+    for book in sorted(
+        archives.folder(archive.with_name(archive.name.removesuffix(archives.SUFFIX))).glob(
+            "*.xlsx"
+        )
+    )
+]
 
 # The parts a save changes with no edit: the document's modified time, as Excel's save does.
 ALWAYS = {"docProps/core.xml"}

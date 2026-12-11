@@ -27,11 +27,12 @@ import shutil
 from pathlib import Path
 from typing import Any
 
+from capture import archives
 from capture.pivot_import import driven_records
 
 ROOT = Path(__file__).resolve().parents[1]
 SUITE = "pivot_solve_order"
-FILES = ROOT / "tests" / "captures" / "xlio" / "files" / "pivot_calc_edits"
+FILES = archives.folder(ROOT / "tests" / "captures" / "xlio" / "files" / "pivot_calc_edits")
 _ESCAPE = [{"key": "escape"}, {"wait": 1}, {"key": "escape"}, {"wait": 1}]
 
 

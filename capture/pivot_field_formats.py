@@ -26,7 +26,9 @@ import zipfile
 from pathlib import Path
 from typing import Any
 
-BASE = (
+from capture import archives
+
+BASE = archives.workbook(
     Path(__file__).resolve().parents[1]
     / "tests/captures/xlio/files/pivot_refresh/basic.before.xlsx"
 )

@@ -25,9 +25,30 @@ scripts that produce it in `capture/`, and each test that uses a capture names i
 - A capture script never drives Excel unless told to: its actions are explicit command-line
   arguments (`argparse`), and running it with none does nothing but print its help.
 - A workbook Excel saved is committed only after `x15ac:absPath`, `dc:creator` and
-  `cp:lastModifiedBy` (and a pivot cache's `refreshedBy`) are removed from it, and no part of
+  `cp:lastModifiedBy` (and a pivot cache's `refreshedBy`, or `user` written there) are removed from it, and no part of
   it names a home directory.
 - A workbook with links to other files is opened without updating them.
+
+## Archives of workbooks
+
+A suite of three workbooks or more is kept as one archive in its folder's place: where a path below
+names `xlio/files/pivot_slicers/`, the file is `tests/captures/xlio/files/pivot_slicers.tar.xz`. It holds
+ordinary workbooks, and beside them what the suite keeps for its cases (`<case>.ref`, the range a case
+copies; `cases.tsv`):
+
+```
+tar xf tests/captures/xlio/files/pivot_slicers.tar.xz -C SOMEWHERE
+```
+
+Each opens in Excel as it is. Its parts are the captured workbook's, in their order, byte for byte, but
+stored uncompressed, so that the archive compresses what the workbooks share: 2,060 take 0.8 MB, where
+they took 25 MB each by itself. A pivot cache's `refreshedBy`, the account Excel ran under, is written `user`.
+
+`capture/archives.py` packs them (`pack FOLDER`; the record and import steps do it themselves), lists them
+(`list`) and gives a script or a test a suite's folder (`folder`, `workbook`). The same workbooks give the
+same bytes, under one version of liblzma: members sorted, without owners, every date fixed.
+`tests/test_fixtures.py` checks what is inside as it checks the files beside them: no account, no home
+folder, no control byte.
 
 ## Platforms
 
@@ -43,6 +64,7 @@ These scripts produce no capture of their own; the others import them:
   with a Windows job.
 - `capture/excel.py`: Excel for Mac driven through AppleScript, a list of steps on a new
   workbook, and the paths of the Mac's build folder and Excel's container.
+- `capture/archives.py`: packs a suite's workbooks into one archive and reads them back (above).
 - `capture/keys_probe.py`: runs AppleScript and checks that the screen is unlocked before typing,
   for every Mac script.
 - `capture/mac_helper.py`: the Mac VM's capture helper, `CaptureHelper.xlsm` (VBA macros for what

@@ -66,6 +66,8 @@ import zipfile
 from pathlib import Path
 from typing import Any
 
+from capture import archives
+
 ROOT = Path(__file__).resolve().parents[1]
 FILES = {
     "basic": ROOT / "tests/captures/xlio/files/pivot_refresh/basic.before.xlsx",
@@ -133,6 +135,7 @@ TABLES["f_months_before"] = ("xlrecalc/files/pivot_whole_day/g_before_off", ("B4
 # one, 2 of 4, 2 of 5, 1 of 3 and none of 3; then every record
 TABLES["f_times"] = (f"{_FILTER}/n_date_between", ("B4", "B5", "B6", "B7", "B8", "B9"))
 FILES |= {name: ROOT / f"tests/captures/{name}.xlsx" for name, _ in TABLES.values()}
+FILES = {name: archives.workbook(path) for name, path in FILES.items()}
 # case -> (base, the change made to it, the cells drilled in turn, refreshed first)
 CASES: dict[str, tuple[str, str | None, tuple[str, ...], bool]] = {
     "value": ("basic", None, ("B5",), False),

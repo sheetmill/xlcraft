@@ -30,11 +30,12 @@ import zipfile
 from pathlib import Path
 from typing import Any
 
+from capture import archives
 from capture.pivot_group_build import base
 
 ROOT = Path(__file__).resolve().parents[1]
 SUITE = "pivot_auto_refresh"
-BUILT = ROOT / "tests/captures/windows/pivot_group_build/item_columns.xlsx"
+BUILT = archives.workbook(ROOT / "tests/captures/windows/pivot_group_build/item_columns.xlsx")
 CACHE = "xl/pivotCache/pivotCacheDefinition1.xml"
 AUTO = (
     '<ext uri="{DA1E1B2C-A1EE-400B-A0BD-712935E3C959}" '

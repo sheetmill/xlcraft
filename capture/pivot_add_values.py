@@ -23,11 +23,12 @@ import zipfile
 from pathlib import Path
 from typing import Any
 
+from capture import archives
 from capture.pivot_group_build import HEADER
 
 ROOT = Path(__file__).resolve().parents[1]
 SUITE = "pivot_add_values"
-BUILT = ROOT / "tests/captures/windows/pivot_group_build/item_columns.xlsx"
+BUILT = archives.workbook(ROOT / "tests/captures/windows/pivot_group_build/item_columns.xlsx")
 _PAUSE = {"wait": 0.5}
 
 

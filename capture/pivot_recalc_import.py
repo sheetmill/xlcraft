@@ -61,6 +61,7 @@ import xml.etree.ElementTree as ET
 import zipfile
 from pathlib import Path
 
+from capture import archives
 from capture.pivot_import import _steady, _unnamed
 
 TARGET = Path(__file__).resolve().parents[1] / "tests" / "captures" / "xlrecalc"
@@ -198,7 +199,7 @@ def main() -> None:
     parser.add_argument("xlrecalc", help="an archive of xlrecalc's main")
     args = parser.parse_args()
     run = build if args.action == "build" else grand_totals
-    for path in run(Path(args.xlrecalc)):
+    for path in archives.settled(run(Path(args.xlrecalc))):
         print(path)
 
 
