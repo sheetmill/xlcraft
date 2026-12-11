@@ -286,8 +286,8 @@ class Plan:
                 if lines.count < 0 and any(lines.cell(*at) is None for at in edge):
                     raise UnsupportedError(
                         "structure.pivot_table", f"the edit would delete the cells of the pivot "
-                        f"table {name!r}, which Excel removes with them and xlcraft does not: "
-                        "nothing was changed", sheet=sheet,
+                        f"table {name!r}, which Excel removes with them: call "
+                        "delete_pivot_table first; nothing was changed", sheet=sheet,
                     )  # fmt: skip
 
     def check_lines(self, sheet: str, edit: structure.Edit) -> None:

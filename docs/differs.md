@@ -68,7 +68,8 @@ what this edit broke, not what was broken before. {meth}`xlcraft.Sheet.delete_ro
   says `replace=True`. Excel asks when the cells are dragged there ("There's already data here. Do you
   want to replace it?", capture `overwrites`, Excel for Mac) and not at a cut and paste. The moved
   block's own cells don't count, so moving a block down one row needs no `replace`.
-- Clearing or writing over a whole pivot table is refused: Excel removes the table without a word
+- Clearing or writing over a whole pivot table, or deleting its rows or columns, is refused: Excel removes
+  the table without a word
   (capture `overwrites`). {meth}`xlcraft.Sheet.delete_pivot_table` removes one. Over part of a table Excel
   refuses too, except for its labels: typing over one renames it, which is `item_captions=` and
   `caption=` here.
