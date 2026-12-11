@@ -16,6 +16,7 @@ from pathlib import Path
 
 import pytest
 import xlio
+from capture import archives
 from capture.pivot_drill import CASES, base, records
 
 import xlcraft
@@ -135,7 +136,9 @@ def test_the_period_that_stands_for_its_dates_filter():
     """The finest one a date is grouped by (``f_periods_cut``, ``f_months*``), no coarser one."""
     from xlcraft._drill import _filtered_by
 
-    with xlio.open(CAPTURES / "xlio/files/pivot_group/dates_ymq.grouped.xlsx") as book:
+    with xlio.open(
+        archives.workbook(CAPTURES / "xlio/files/pivot_group/dates_ymq.grouped.xlsx")
+    ) as book:
         (table,) = book["Pivot"].pivot_tables
         names = [f.name for f in table.cache.fields]
         assert {n: _filtered_by(table.cache, k) for k, n in enumerate(names)} == {

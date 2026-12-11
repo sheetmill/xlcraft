@@ -9,12 +9,13 @@ import zipfile
 from pathlib import Path
 
 import pytest
+from capture import archives
 from capture.pivot_import import driven_records
 
 import xlcraft
 
 CAPTURES = Path(__file__).parent / "captures" / "xlio"
-FILES = CAPTURES / "files" / "pivot_remove"
+FILES = archives.folder(CAPTURES / "files" / "pivot_remove")
 CASES = sorted(p.stem for p in FILES.glob("*.xlsx"))
 
 

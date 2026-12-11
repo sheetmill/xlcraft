@@ -8,6 +8,7 @@ import shutil
 from pathlib import Path
 
 import pytest
+from capture import archives
 from capture.pivot_import import format_records, records
 
 import xlcraft
@@ -16,7 +17,8 @@ from tests.test_pivot_options import _plain, _rows
 CAPTURES = Path(__file__).parent / "captures" / "xlio"
 CASES = [(suite, path.stem)
          for suite in ("pivot_outline", "pivot_header_labels", "pivot_three_fields")
-         for path in sorted((CAPTURES / "files" / suite).glob("*.xlsx"))]  # fmt: skip
+         for path in sorted(
+             archives.folder(CAPTURES / "files" / suite).glob("*.xlsx"))]  # fmt: skip
 
 CASES_OF_LABELS = [case for suite, case in CASES if suite == "pivot_header_labels"]
 
@@ -25,8 +27,8 @@ CASES_OF_LABELS = [case for suite, case in CASES if suite == "pivot_header_label
 @pytest.mark.parametrize(("suite", "case"), CASES)
 def test_every_form_refreshes_as_excel_s(tmp_path, suite, case, platform):
     base = tmp_path / "base.xlsx"
-    shutil.copyfile(CAPTURES / "files" / suite / f"{case}.xlsx", base)
-    ref = CAPTURES / "files" / suite / f"{case}.ref"
+    shutil.copyfile(archives.folder(CAPTURES / "files" / suite) / f"{case}.xlsx", base)
+    ref = archives.folder(CAPTURES / "files" / suite) / f"{case}.ref"
     with xlcraft.open(base, platform=platform, author="user", on_notice="ignore") as book:
         if ref.exists():
             book["Next"].copy_range(ref.read_text(encoding="utf-8").strip(), "Data!A1")
@@ -42,7 +44,9 @@ def test_every_form_refreshes_as_excel_s(tmp_path, suite, case, platform):
 def test_row_fields_of_two_forms(outer, inner):
     """A refresh, whose layouts are Excel's (xlio's capture ``pivot_mixed_forms``, both platforms),
     leaves a build as it is."""
-    path = CAPTURES / "files" / "pivot_header_labels" / f"{CASES_OF_LABELS[0]}.xlsx"
+    path = (
+        archives.folder(CAPTURES / "files" / "pivot_header_labels") / f"{CASES_OF_LABELS[0]}.xlsx"
+    )
     with xlcraft.open(path, on_notice="ignore") as book:
         sheet = book.create_sheet("New")
         rows = [xlcraft.PivotField("Region", form=outer), xlcraft.PivotField("Product", form=inner)]
@@ -56,7 +60,9 @@ def test_row_fields_of_two_forms(outer, inner):
 @pytest.mark.parametrize("form", ["compact", "outline", "tabular"])
 def test_the_values_field_anywhere_on_the_rows(form, position):
     """A refresh, whose layouts are Excel's (``pivot_values_form``), leaves a build as it is."""
-    path = CAPTURES / "files" / "pivot_header_labels" / f"{CASES_OF_LABELS[0]}.xlsx"
+    path = (
+        archives.folder(CAPTURES / "files" / "pivot_header_labels") / f"{CASES_OF_LABELS[0]}.xlsx"
+    )
     with xlcraft.open(path, on_notice="ignore") as book:
         sheet = book.create_sheet("New")
         made = sheet.add_pivot_table(

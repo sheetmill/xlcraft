@@ -20,6 +20,7 @@ from pathlib import Path
 
 import pytest
 import xlio
+from capture import archives
 from capture.pivot_import import format_records, records
 
 import xlcraft
@@ -42,14 +43,14 @@ _FORMATS = {"pivot_shapes", "pivot_layouts", "pivot_page_formats", "pivot_values
 CASES = [
     (suite, path.name.split(".")[0])
     for suite, pattern in _BASES.items()
-    for path in sorted((CAPTURES / "files" / suite).glob(pattern))
+    for path in sorted(archives.folder(CAPTURES / "files" / suite).glob(pattern))
 ]
 # xlio's tests/test_pivot_chain.py _REFUSED: grouped by hand; page fields alone
 REFUSED = {"empty_pages": "pivot.page_fields"}
 
 
 def _base(suite: str, case: str) -> Path:
-    return CAPTURES / "files" / suite / _BASES[suite].replace("*", case)
+    return archives.folder(CAPTURES / "files" / suite) / _BASES[suite].replace("*", case)
 
 
 def _recorded(platform: str, suite: str, case: str) -> list[list[str]]:

@@ -21,6 +21,7 @@ import shutil
 from pathlib import Path
 
 import pytest
+from capture import archives
 from capture.pivot_import import LAID, format_records, records
 
 import xlcraft
@@ -30,7 +31,7 @@ SUITES = ("pivot_options", "pivot_tabular_functions", *LAID)
 CASES = [
     (suite, path.stem)
     for suite in SUITES
-    for path in sorted((CAPTURES / "files" / suite).glob("*.xlsx"))
+    for path in sorted(archives.folder(CAPTURES / "files" / suite).glob("*.xlsx"))
 ]
 # xlio's tests/test_pivot_chain.py _COMPUTE_REFUSES: a value shown relative to a column field with
 # subtotals beside two data fields, which xlrecalc's compute refuses (pivot.function)
@@ -77,7 +78,7 @@ def _plain(rows: list[list[str]]) -> list[str]:
 @pytest.mark.parametrize(("suite", "case"), CASES)
 def test_options_refresh_as_excel_s(tmp_path, suite, case, platform):
     base = tmp_path / "base.xlsx"
-    shutil.copyfile(CAPTURES / "files" / suite / f"{case}.xlsx", base)
+    shutil.copyfile(archives.folder(CAPTURES / "files" / suite) / f"{case}.xlsx", base)
     refused = "pivot.function" if case in COMPUTED else None
     # values resting on one case are noticed (pivot.unverified): Excel's are the check here
     with xlcraft.open(base, platform=platform, author="user", on_notice="ignore") as book:

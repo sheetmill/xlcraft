@@ -14,13 +14,14 @@ from pathlib import Path
 
 import pytest
 import xlio
+from capture import archives
 from capture.pivot_import import driven_records
 from capture.pivot_recalc_import import cells
 
 import xlcraft
 
 CAPTURES = Path(__file__).parent / "captures" / "xlio"
-FILES = CAPTURES / "files" / "pivot_calc_edits"
+FILES = archives.folder(CAPTURES / "files" / "pivot_calc_edits")
 RECORDED = (CAPTURES / "windows" / "pivot_calc_edits.tsv").read_text(encoding="utf-8").splitlines()
 
 
@@ -140,7 +141,7 @@ def _cells(platform: str, case: str) -> list[str]:
 @pytest.mark.parametrize("case", ITEMS)
 def test_items_added_to_a_table_just_built(tmp_path, case, platform):
     base, items = ITEMS[case]
-    path = BUILT / "files" / "pivot_citem_build" / f"{base}.xlsx"
+    path = archives.folder(BUILT / "files" / "pivot_citem_build") / f"{base}.xlsx"
     with xlcraft.open(path, platform=platform, author="user", on_notice="ignore") as book:
         for item in items:
             book["Pivot"].set_calculated_item("PT", *item)
@@ -157,7 +158,7 @@ def test_items_added_to_a_table_just_built(tmp_path, case, platform):
 @pytest.mark.parametrize("case", ITEMS)
 def test_a_table_built_with_its_items(tmp_path, case, platform):
     base, items = ITEMS[case]
-    path = BUILT / "files" / "pivot_citem_build" / f"{base}.xlsx"
+    path = archives.folder(BUILT / "files" / "pivot_citem_build") / f"{base}.xlsx"
     with xlcraft.open(path, platform=platform, author="user", on_notice="ignore") as book:
         source = book["Data"]
         last = max(r for r in range(1, 60) if source.value(f"A{r}") is not None)

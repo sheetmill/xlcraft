@@ -13,13 +13,14 @@ import re
 from pathlib import Path
 
 import pytest
+from capture import archives
 from capture.pivot_import import driven_records, slicer_records
 
 import xlcraft
 
 CAPTURES = Path(__file__).parent / "captures" / "xlio"
-FILES = CAPTURES / "files" / "pivot_slicers"
-EDITS = CAPTURES / "files" / "pivot_slicer_edits"
+FILES = archives.folder(CAPTURES / "files" / "pivot_slicers")
+EDITS = archives.folder(CAPTURES / "files" / "pivot_slicer_edits")
 RECORDED = (
     (CAPTURES / "windows" / "pivot_slicer_edits.tsv").read_text(encoding="utf-8").splitlines()
 )
@@ -246,7 +247,7 @@ REFUSED = [
 
 @pytest.mark.parametrize(("name", "edit", "error", "code"), REFUSED)
 def test_refused_before_any_change(name, edit, error, code):
-    _refused(CAPTURES / "files" / f"{name}.xlsx", edit, error, code)
+    _refused(archives.workbook(CAPTURES / "files" / f"{name}.xlsx"), edit, error, code)
 
 
 def test_a_protected_sheet_keeps_its_pivot_table():

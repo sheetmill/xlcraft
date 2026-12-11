@@ -13,6 +13,7 @@ import shutil
 from pathlib import Path
 
 import pytest
+from capture import archives
 
 import xlcraft
 from xlcraft import PivotField, PivotFilter, PivotGroup, PivotSort, PivotValue
@@ -28,7 +29,7 @@ SUITES = [
 CASES = [
     f"{suite}/{path.name}"
     for suite in SUITES
-    for path in sorted((FILES / suite).glob("*.xlsx"))
+    for path in sorted(archives.folder(FILES / suite).glob("*.xlsx"))
     if ".after" not in path.name
 ]
 APART = {
@@ -54,7 +55,9 @@ def _ordered(field, view):
 
 @pytest.mark.parametrize("case", CASES)
 def test_a_table_made_again_from_its_view(case):
-    with xlcraft.open(FILES / case, platform="windows", on_notice="ignore") as book:
+    with xlcraft.open(
+        archives.workbook(FILES / case), platform="windows", on_notice="ignore"
+    ) as book:
         for name, sheet in [(t.name, t.sheet) for t in book.pivot_tables]:
             try:
                 book[sheet].refresh_pivot(name)
@@ -89,7 +92,7 @@ def _view(path, name="PT", **options):
 
 
 def test_fields_values_and_options():
-    view = _view(FILES / "pivot_changes" / "add_to_two.xlsx")
+    view = _view(archives.workbook(FILES / "pivot_changes" / "add_to_two.xlsx"))
     assert (view.sheet, view.range, view.source) == ("Pivot", "A3:G20", "Data!A1:D16")
     assert [f.name for f in view.rows] == ["Region", "Product"]
     assert view.columns == (PivotField("Year"),)
@@ -104,7 +107,9 @@ def test_fields_values_and_options():
 
 
 def test_settings_given_are_the_settings_read(tmp_path):
-    shutil.copyfile(FILES / "pivot_changes" / "add_to_two.xlsx", tmp_path / "in.xlsx")
+    shutil.copyfile(
+        archives.workbook(FILES / "pivot_changes" / "add_to_two.xlsx"), tmp_path / "in.xlsx"
+    )
     region = PivotField(
         "Region", caption="Area", subtotals=("sum", "average"), item_captions={"East": "E1"},
         sort=PivotSort("Total", True, at={"Year": 2024}), filters=[
@@ -135,7 +140,9 @@ def test_settings_given_are_the_settings_read(tmp_path):
 
 
 def test_report_filters_and_equals_filters(tmp_path):
-    with xlcraft.open(FILES / "pivot_changes" / "add_to_two.xlsx", platform="windows") as book:
+    with xlcraft.open(
+        archives.workbook(FILES / "pivot_changes" / "add_to_two.xlsx"), platform="windows"
+    ) as book:
         for k, (chosen, read) in enumerate([
             (None, None), ("A", "A"), (["A", "C"], ("A", "C")), (["B"], ("B",)),
         ]):  # fmt: skip
@@ -151,7 +158,7 @@ def test_report_filters_and_equals_filters(tmp_path):
 
 
 def test_grouped_dates_are_listed_as_the_table_shows_them():
-    folder = CAPTURES / "windows" / "pivot_group_build"
+    folder = archives.folder(CAPTURES / "windows" / "pivot_group_build")
     with xlcraft.open(folder / "date.xlsx", platform="windows") as book:
         sheet = book.create_sheet("R")
         group = PivotGroup(("years", "months"), start=dt.datetime(2024, 1, 1))
@@ -170,7 +177,7 @@ def test_grouped_dates_are_listed_as_the_table_shows_them():
 
 
 def test_groups_made_by_hand():
-    folder = CAPTURES / "windows" / "pivot_group_build"
+    folder = archives.folder(CAPTURES / "windows" / "pivot_group_build")
     groups = {"Fruit": ("apple", "fig"), "Group2": ("date", None)}
     with xlcraft.open(folder / "item.xlsx", platform="windows") as book:
         sheet = book.create_sheet("R")
@@ -186,7 +193,7 @@ def test_groups_made_by_hand():
 
 
 def test_a_filter_on_grouped_dates_is_their_field_s():
-    folder = CAPTURES / "windows" / "pivot_group_build"
+    folder = archives.folder(CAPTURES / "windows" / "pivot_group_build")
     after = PivotFilter("date_after", dt.datetime(2024, 2, 1))
     with xlcraft.open(folder / "date.xlsx", platform="windows") as book:
         sheet = book.create_sheet("R")
@@ -197,7 +204,9 @@ def test_a_filter_on_grouped_dates_is_their_field_s():
 
 
 def test_a_view_edited_and_given_back():
-    with xlcraft.open(FILES / "pivot_changes" / "add.xlsx", platform="windows") as book:
+    with xlcraft.open(
+        archives.workbook(FILES / "pivot_changes" / "add.xlsx"), platform="windows"
+    ) as book:
         (view,) = book.pivot_tables
         rows = [dataclasses.replace(f, sort="descending") for f in view.rows]
         sheet = book.create_sheet("R")
@@ -207,7 +216,7 @@ def test_a_view_edited_and_given_back():
 
 def test_tables_of_a_cache_beside_a_slicer_left_alone():
     """A slicer whose items are chosen, its table deleted: the cache's others are refused."""
-    with xlcraft.open(FILES / "pivot_slicers" / "timeline_beside.xlsx") as book:
+    with xlcraft.open(archives.workbook(FILES / "pivot_slicers" / "timeline_beside.xlsx")) as book:
         first, second = book.pivot_tables
         book[first.sheet].delete_pivot_table(first.name)
         with pytest.raises(xlcraft.UnsupportedError) as caught:

@@ -15,6 +15,7 @@ from pathlib import Path
 
 import pytest
 import xlio
+from capture import archives
 from capture.pivot_import import driven_records
 from capture.pivot_set_filters import APART, CASES, STEP, SUITE, tables
 
@@ -244,7 +245,9 @@ def test_no_such_table_or_field():
 def test_a_day_whole_or_its_midnight(whole, kept):
     """``date_equals`` over dates with times, set and built (xlrecalc's capture
     ``pivot_whole_day``): the midnight's record alone, or the day's three."""
-    files = Path(__file__).parent / "captures" / "xlrecalc" / "files" / "pivot_filter"
+    files = archives.folder(
+        Path(__file__).parent / "captures" / "xlrecalc" / "files" / "pivot_filter"
+    )
     given = [_F("date_equals", dt.date(2026, 12, 9), whole_day=whole)]
     with xlcraft.open(files / "d_eq.xlsx", platform="windows", on_notice="ignore") as book:
         pivot = book["Pivot"]
@@ -261,7 +264,7 @@ def test_beside_a_timeline():
     for name, field, given, code in (
         ("timeline_rows", "Date", _F("date_after", _DAY, whole_day=True), "pivot.filter"),
     ):
-        path = FILES / "pivot_slicers" / f"{name}.xlsx"
+        path = archives.workbook(FILES / "pivot_slicers" / f"{name}.xlsx")
         with xlcraft.open(path, platform="windows", on_notice="ignore") as book:
             before = book["Pivot"].values("A1:D12")
             with pytest.raises(xlcraft.UnsupportedError) as caught:
@@ -270,7 +273,7 @@ def test_beside_a_timeline():
             assert book["Pivot"].values("A1:D12") == before
 
 
-_SLICED = FILES / "pivot_slicer_filters"
+_SLICED = archives.folder(FILES / "pivot_slicer_filters")
 
 
 def _as_given(f, table) -> xlcraft.PivotFilter:
@@ -351,7 +354,7 @@ def test_a_column_left_without_data_is_kept(tmp_path):
 
 # Filters on grouped fields (xlrecalc's capture pivot_group_filters) -------------------------------
 
-_GROUPED = CAPTURES.parent / "xlrecalc" / "files" / "pivot_group_filters"
+_GROUPED = archives.folder(CAPTURES.parent / "xlrecalc" / "files" / "pivot_group_filters")
 _FIELDS = {"years": "Years (Date)", "quarters": "Quarters (Date)", "months": "Months (Date)",
            "date": "Date", "days": "Days (Date)", "num": "Num", "group": "Item2",
            "item": "Item"}  # fmt: skip

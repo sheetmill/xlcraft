@@ -13,6 +13,7 @@ import re
 import shutil
 
 import pytest
+from capture import archives
 from capture.pivot_import import driven_records
 
 import xlcraft
@@ -54,7 +55,9 @@ def _rounded(lines):
 @pytest.mark.parametrize("base", HEADERS)
 def test_a_source_changed_beside_what_drives_the_table(tmp_path, base, change, platform):
     case = f"{base}_{change}"
-    shutil.copyfile(CAPTURES / "files" / SUITE / f"{case}.xlsx", tmp_path / "in.xlsx")
+    shutil.copyfile(
+        archives.folder(CAPTURES / "files" / SUITE) / f"{case}.xlsx", tmp_path / "in.xlsx"
+    )
     with xlcraft.open(
         tmp_path / "in.xlsx", platform=platform, author="user", on_notice="ignore"
     ) as book:

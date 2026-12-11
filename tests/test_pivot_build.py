@@ -17,12 +17,15 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from capture import archives
 from capture.pivot_import import records
 
 import xlcraft
 from xlcraft import PivotField, PivotSort, PivotValue
 
-FILES = Path(__file__).parent / "captures" / "xlio" / "files" / "pivot_build_options"
+FILES = archives.folder(
+    Path(__file__).parent / "captures" / "xlio" / "files" / "pivot_build_options"
+)
 _R, _P = "Region", "Product"
 _NEST = {"rows": [_R, _P], "columns": []}
 _TWO = [("Amount", "sum"), ("Units", "sum")]

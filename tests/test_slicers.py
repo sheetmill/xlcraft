@@ -8,11 +8,12 @@ from pathlib import Path
 
 import pytest
 import xlio
+from capture import archives
 
 import xlcraft
 
 FILES = Path(__file__).parent / "captures" / "xlio" / "files"
-CASES = sorted((FILES / "pivot_slicers").glob("*.xlsx"))
+CASES = sorted(archives.folder(FILES / "pivot_slicers").glob("*.xlsx"))
 
 
 @pytest.mark.parametrize("path", CASES, ids=[p.stem for p in CASES])
@@ -39,7 +40,7 @@ def test_the_choice_is_what_the_tables_show(path):
 
 
 def test_a_slicer_s_view():
-    with xlcraft.open(FILES / "pivot_slicers" / "one.xlsx") as book:
+    with xlcraft.open(archives.workbook(FILES / "pivot_slicers" / "one.xlsx")) as book:
         (slicer,) = book.slicers
         assert book.timelines == ()
     assert (slicer.name, slicer.sheet, slicer.field) == ("Region", "Pivot", "Region")
@@ -49,12 +50,12 @@ def test_a_slicer_s_view():
 
 
 def test_a_timeline_s_view():
-    with xlcraft.open(FILES / "pivot_slicers" / "timeline.xlsx") as book:
+    with xlcraft.open(archives.workbook(FILES / "pivot_slicers" / "timeline.xlsx")) as book:
         (timeline,) = book.timelines
     assert (timeline.sheet, timeline.field) == ("Pivot", "Date")
     assert timeline.tables == (("Pivot", "PT"),)
     assert (timeline.start, timeline.end) == (dt.date(2024, 3, 1), dt.date(2024, 12, 31))
-    with xlcraft.open(FILES / "pivot_slicers" / "timeline_none.xlsx") as book:
+    with xlcraft.open(archives.workbook(FILES / "pivot_slicers" / "timeline_none.xlsx")) as book:
         (timeline,) = book.timelines
     assert (timeline.start, timeline.end) == (None, None)
 

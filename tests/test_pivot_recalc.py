@@ -20,6 +20,7 @@ import zipfile
 from pathlib import Path
 
 import pytest
+from capture import archives
 from capture.pivot_recalc_import import GROUPED, SUITES, cells
 
 import xlcraft
@@ -28,7 +29,7 @@ CAPTURES = Path(__file__).parent / "captures" / "xlrecalc"
 CASES = [
     (suite, path.stem)
     for suite in SUITES
-    for path in sorted((CAPTURES / "files" / suite).glob("*.xlsx"))
+    for path in sorted(archives.folder(CAPTURES / "files" / suite).glob("*.xlsx"))
 ]
 REFUSED = {
     # filters no capture settles (xlrecalc's test_pivot_filter.py, REFUSED)
@@ -75,7 +76,7 @@ def _recorded(platform: str, suite: str, case: str) -> list[str]:
 @pytest.mark.parametrize(("suite", "case"), CASES)
 def test_calculated_fields_and_groups_by_hand_refresh_as_excel_s(tmp_path, suite, case, platform):
     base = tmp_path / "base.xlsx"
-    shutil.copyfile(CAPTURES / "files" / suite / f"{case}.xlsx", base)
+    shutil.copyfile(archives.folder(CAPTURES / "files" / suite) / f"{case}.xlsx", base)
     case = case.replace("made-", "made:")
     copied = suite == "pivot_discrete" and case.startswith("g_")
     recorded = case.removeprefix("g_") if copied else case
@@ -100,7 +101,7 @@ def test_calculated_fields_and_groups_by_hand_refresh_as_excel_s(tmp_path, suite
 def test_the_comparison_bites(tmp_path):
     """One case's refresh is not another's recording."""
     base = tmp_path / "base.xlsx"
-    shutil.copyfile(CAPTURES / "files" / "pivot_calc" / "w_r.xlsx", base)
+    shutil.copyfile(archives.folder(CAPTURES / "files" / "pivot_calc") / "w_r.xlsx", base)
     with xlcraft.open(base, platform="windows", author="user") as book:
         book["Pivot"].refresh_pivot("PT")
         book.save(tmp_path / "out.xlsx", recalculate="off")
@@ -109,7 +110,7 @@ def test_the_comparison_bites(tmp_path):
 
 def test_an_equals_filter_as_excel_saves_it(tmp_path):
     """Excel writes the text as a ``filters`` of its own, inside the table's: read all the same."""
-    source = CAPTURES / "files" / "pivot_filter" / "l_eq_apple.xlsx"
+    source = archives.folder(CAPTURES / "files" / "pivot_filter") / "l_eq_apple.xlsx"
     shown = {}
     for form in ("custom", "filters"):
         path = tmp_path / f"{form}.xlsx"

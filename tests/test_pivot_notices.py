@@ -7,6 +7,7 @@ import re
 import zipfile
 
 import pytest
+from capture import archives
 from capture.pivot_add_values import BUILT, CASES, table
 
 import xlcraft
@@ -150,7 +151,7 @@ FUNCTIONS = {"Region": "count", "Item": "count", "Num": "sum"}
 @pytest.mark.parametrize("case", list(CASES))
 def test_a_field_on_an_axis_is_added_to_the_values(tmp_path, case):
     """As the field list's Add to Values adds it (capture ``pivot_add_values``, Windows)."""
-    recorded = (BUILT.parents[1] / "pivot_add_values.tsv").read_text(encoding="utf-8")
+    recorded = (archives.CAPTURES / "windows" / "pivot_add_values.tsv").read_text(encoding="utf-8")
     lines = [x.split("\t", 1)[1] for x in recorded.splitlines() if x.startswith(f"{case}\t")]
     with xlcraft.open(BUILT) as book:
         sheet = book["Pivot"]

@@ -16,13 +16,14 @@ from pathlib import Path
 
 import pytest
 import xlio
+from capture import archives
 from capture.pivot_import import anonymous, records
 
 import xlcraft
 
 XLIO = Path(__file__).parent / "captures" / "xlio"
-REFRESH = XLIO / "files" / "pivot_refresh"
-SPILL = XLIO / "files" / "pivot_spill"
+REFRESH = archives.folder(XLIO / "files" / "pivot_refresh")
+SPILL = archives.folder(XLIO / "files" / "pivot_spill")
 CASES = sorted(p.name.removesuffix(".before.xlsx") for p in REFRESH.glob("*.before.xlsx"))
 SPILLS = sorted(p.name.removesuffix(".before.xlsx") for p in SPILL.glob("*.before.xlsx"))
 
@@ -255,7 +256,9 @@ def test_without_an_author_the_refresh_names_no_one(tmp_path: Path) -> None:
     assert "refreshedDate=" in head[0]
 
 
-_GRANDCOL = XLIO / "files" / "pivot_shapes" / "grandcol_label.xlsx"  # a format record, a dxf
+_GRANDCOL = (
+    archives.folder(XLIO / "files" / "pivot_shapes") / "grandcol_label.xlsx"
+)  # a format record, a dxf
 _FORMAT_CHANGES = {
     # a record xlio does not lay out (refused reading the table)
     "action": ("xl/pivotTables/pivotTable1.xml", b'<format dxfId="0">',

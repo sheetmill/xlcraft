@@ -14,6 +14,7 @@ from pathlib import Path
 
 import pytest
 import xlformat
+from capture import archives
 
 import xlcraft
 from tests.workbooks import write
@@ -163,7 +164,7 @@ def test_an_edit_is_made_whatever_the_font(tmp_path, edit, font, platform):
 def test_a_pivot_table_is_made_whatever_the_font(tmp_path, edit, font, platform):
     """``small_georgia``: the Mac's room beside its labels is not captured."""
     source, change = PIVOTS[edit]
-    path = _renamed(CAPTURES / _PIVOT_FILES[source], tmp_path / "in.xlsx", font)
+    path = _renamed(archives.workbook(CAPTURES / _PIVOT_FILES[source]), tmp_path / "in.xlsx", font)
     with xlcraft.open(path, platform=platform, on_notice="ignore") as book:
         before = parts(book, tmp_path / "before.xlsx")
     with xlcraft.open(path, platform=platform, on_notice="ignore") as book:
@@ -174,7 +175,7 @@ def test_a_pivot_table_is_made_whatever_the_font(tmp_path, edit, font, platform)
 @pytest.mark.parametrize("platform", ["windows", "mac"])
 def test_labels_of_several_lines(tmp_path, platform):
     """A line break or a tab in an item stops no pivot table and no Show Details."""
-    path = CAPTURES / _PIVOT_FILES["basic"]
+    path = archives.workbook(CAPTURES / _PIVOT_FILES["basic"])
     with xlcraft.open(path, platform=platform, on_notice="ignore") as book:
         book["Data"].set_values("A1", [["Region"], ["Ea\r\nst"], ["We\tst"]])
         made = book["Pivot"].add_pivot_table("Data!A1:D9", "K3", rows=_ROWS, values=_VALUES)
@@ -296,7 +297,9 @@ def test_a_width_estimated_is_reported(tmp_path):
 @pytest.mark.parametrize("edit", ["refresh", "show_details", "add_tabular"])
 def test_a_pivot_table_s_widths_are_reported(tmp_path, edit):
     source, change = PIVOTS[edit]
-    path = _renamed(CAPTURES / _PIVOT_FILES[source], tmp_path / "in.xlsx", "substituted")
+    path = _renamed(
+        archives.workbook(CAPTURES / _PIVOT_FILES[source]), tmp_path / "in.xlsx", "substituted"
+    )
     found = _notices(path, "windows", change)
     assert [n.code for n in found] == ["font.fallback"]
 

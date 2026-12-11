@@ -17,6 +17,7 @@ from typing import Any
 
 import pytest
 import xlio
+from capture import archives
 from capture.pivot_label_widths import (
     CASES,
     FONTS,
@@ -53,7 +54,9 @@ def _recorded(platform: str, copy: str) -> dict[tuple[str, str], list[str]]:
 def _refreshed(platform: Any, font: str) -> dict[str, list[str]]:
     with tempfile.TemporaryDirectory() as scratch:
         saved = Path(scratch) / "out.xlsx"
-        with xlcraft.open(KEPT / f"{font}.xlsx", platform=platform, on_notice="ignore") as book:
+        with xlcraft.open(
+            archives.workbook(KEPT / f"{font}.xlsx"), platform=platform, on_notice="ignore"
+        ) as book:
             for case in CASES:
                 book["Pivot"].set_column_width(spread(case), WIDE)
                 book["Data"].set(changed(case), 2 if platform == "windows" else 3)
@@ -126,7 +129,7 @@ def test_the_tables_stand_apart():
     """Each case's columns are its own: what one fits another does not touch."""
     starts = [first(c) for c in CASES]
     assert all(b - a == 8 for a, b in itertools.pairwise(starts))
-    with xlio.open(KEPT / "calibri11.xlsx") as book:
+    with xlio.open(archives.workbook(KEPT / "calibri11.xlsx")) as book:
         assert len(list(book["Pivot"].pivot_tables)) == len(CASES)
 
 

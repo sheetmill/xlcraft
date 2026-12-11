@@ -9,6 +9,7 @@ import re
 import shutil
 
 import pytest
+from capture import archives
 from capture.pivot_import import GONE, format_records, records
 
 import xlcraft
@@ -18,7 +19,7 @@ CASES = [
     (suite, path.stem)
     for suite in GONE
     if suite != "pivot_source_driven"
-    for path in sorted((CAPTURES / "files" / suite).glob("*.xlsx"))
+    for path in sorted(archives.folder(CAPTURES / "files" / suite).glob("*.xlsx"))
 ]
 
 
@@ -26,7 +27,7 @@ CASES = [
 @pytest.mark.parametrize(("suite", "case"), CASES)
 def test_refreshed_as_excel_refreshes_it(tmp_path, suite, case, platform):
     base = tmp_path / "base.xlsx"
-    shutil.copyfile(CAPTURES / "files" / suite / f"{case}.xlsx", base)
+    shutil.copyfile(archives.folder(CAPTURES / "files" / suite) / f"{case}.xlsx", base)
     with xlcraft.open(base, platform=platform, author="user", on_notice="ignore") as book:
         book["Pivot"].refresh_pivot("PT")
         book.save(tmp_path / "out.xlsx", recalculate="off")

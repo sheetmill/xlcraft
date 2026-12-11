@@ -15,6 +15,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from capture import archives
 from capture.pivot_import import driven_records
 
 import xlcraft
@@ -22,7 +23,7 @@ from tests.test_pivot_driven import _plain
 from xlcraft import PivotField, PivotSort
 
 CAPTURES = Path(__file__).parent / "captures" / "xlio"
-FILES = CAPTURES / "files" / "pivot_changes"
+FILES = archives.folder(CAPTURES / "files" / "pivot_changes")
 SUM, COUNT = "Sum of Amount", "Count of Amount2"
 Call = tuple[str, tuple[Any, ...], dict[str, Any]]
 

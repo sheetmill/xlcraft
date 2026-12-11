@@ -8,12 +8,13 @@ from pathlib import Path
 
 import pytest
 import xlio
+from capture import archives
 from capture.pivot_import import records
 
 import xlcraft
 from tests.test_pivot_source_change import _plain, _rows
 
-FILES = Path(__file__).parent / "captures" / "xlio" / "files" / "pivot_source"
+FILES = archives.folder(Path(__file__).parent / "captures" / "xlio" / "files" / "pivot_source")
 
 
 @pytest.mark.parametrize("platform", ["windows", "mac"])

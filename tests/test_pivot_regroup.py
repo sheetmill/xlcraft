@@ -6,12 +6,13 @@ from __future__ import annotations
 import re
 
 import pytest
+from capture import archives
 
 import xlcraft
 from tests.test_pivot_moved import _PARTS, CAPTURES, _level, _ours, _said
 from xlcraft import PivotField, PivotGroup
 
-FILES = CAPTURES / "files" / "pivot_regroup"
+FILES = archives.folder(CAPTURES / "files" / "pivot_regroup")
 MONTHS = PivotGroup("months")
 PERIODS = PivotGroup(("months", "quarters", "years"))
 # case -> the table it is done from (PT, or the one copied beside it), the field, its groupings

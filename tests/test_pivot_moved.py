@@ -9,12 +9,13 @@ from pathlib import Path
 
 import pytest
 import xlio
+from capture import archives
 
 import xlcraft
 from xlcraft import CalculatedItem, PivotField, RefusedError
 
 CAPTURES = Path(__file__).parent / "captures" / "xlio"
-FILES = CAPTURES / "files" / "pivot_moved"
+FILES = archives.folder(CAPTURES / "files" / "pivot_moved")
 # case -> what moves or renames its table; a place is below the report filters
 MOVES = {
     "right": "H5", "over": "B6", "down": "A30", "top": "F1", "sheet": "Data!M3",
@@ -132,7 +133,7 @@ def test_places_and_names_refused():
 
 # fields moved ------------------------------------------------------------------------------------
 
-FIELDS = CAPTURES / "files" / "pivot_field_moves"
+FIELDS = archives.folder(CAPTURES / "files" / "pivot_field_moves")
 FIELD_CASES = [
     x.split("\t") for x in (FIELDS / "cases.tsv").read_text(encoding="utf-8").splitlines()[1:]
 ]

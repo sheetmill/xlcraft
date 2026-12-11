@@ -15,6 +15,7 @@ from pathlib import Path
 
 import pytest
 import xlio
+from capture import archives
 from capture.pivot_import import driven_records
 
 import xlcraft
@@ -118,7 +119,7 @@ def _recorded(name, case):
 
 @pytest.mark.parametrize("case", [*MAC, *WINDOWS])
 def test_built_as_excel_changes_one(tmp_path, case):
-    folder = CAPTURES / "files" / "pivot_changes"
+    folder = archives.folder(CAPTURES / "files" / "pivot_changes")
     rows = [x.split("\t") for x in (folder / "cases.tsv").read_text().splitlines()]
     shutil.copyfile(folder / dict(rows)[case], tmp_path / "book.xlsx")
     if case in MAC:
@@ -133,7 +134,10 @@ def test_built_as_excel_changes_one(tmp_path, case):
 
 @pytest.mark.parametrize("case", SORTED)
 def test_sorted_at_an_item_of_the_other_axis(tmp_path, case):
-    shutil.copyfile(CAPTURES / "files" / "pivot_options" / f"{case}.xlsx", tmp_path / "book.xlsx")
+    shutil.copyfile(
+        archives.folder(CAPTURES / "files" / "pivot_options") / f"{case}.xlsx",
+        tmp_path / "book.xlsx",
+    )
     ours = _rebuilt(tmp_path / "book.xlsx", "windows", SORTED[case])
     excel = _recorded("windows/pivot_options.tsv", case)
     assert _cells(ours) == _cells(excel)
@@ -141,7 +145,7 @@ def test_sorted_at_an_item_of_the_other_axis(tmp_path, case):
 
 
 def test_settings_of_items_the_field_has_not(tmp_path):
-    folder = CAPTURES / "files" / "pivot_changes"
+    folder = archives.folder(CAPTURES / "files" / "pivot_changes")
     for k, (given, message) in enumerate([
         (_region(hidden_items="Nort"), "no item 'Nort'"),
         (_region(collapsed_items=["East", "Nort"]), "no item 'Nort'"),
@@ -161,7 +165,9 @@ def test_settings_of_items_the_field_has_not(tmp_path):
 
 
 def test_an_item_goes_by_either_name(tmp_path):
-    shutil.copyfile(CAPTURES / "files" / "pivot_changes" / "add.xlsx", tmp_path / "book.xlsx")
+    shutil.copyfile(
+        archives.folder(CAPTURES / "files" / "pivot_changes") / "add.xlsx", tmp_path / "book.xlsx"
+    )
     given = {"item_captions": {"East": "E1"}, "collapsed_items": "E1", "item_order": ["West"]}
     _rebuilt(tmp_path / "book.xlsx", "windows", {**_region(**given), **_one()})
     with xlcraft.open(tmp_path / "book.xlsx") as book:

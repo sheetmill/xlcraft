@@ -13,6 +13,7 @@ import shutil
 from pathlib import Path
 
 import pytest
+from capture import archives
 from capture.pivot_import import (
     FIT_CHANGES,
     FIT_LONG,
@@ -25,7 +26,7 @@ from capture.pivot_import import (
 import xlcraft
 
 CAPTURES = Path(__file__).parent / "captures" / "xlio"
-BASE = CAPTURES / "files" / "pivot_refresh" / "basic.before.xlsx"
+BASE = archives.folder(CAPTURES / "files" / "pivot_refresh") / "basic.before.xlsx"
 CASES = ("refresh_above", "refresh_narrower")
 
 
@@ -151,7 +152,7 @@ def test_a_built_pivot_s_columns_are_fitted(tmp_path):
 
 def test_a_pivot_destination_in_use_is_refused(tmp_path):
     """Capture ``pivot_destination``: over a value, a table, a merge or a pivot table."""
-    base = CAPTURES / "files" / "pivot_refresh" / "basic.before.xlsx"
+    base = archives.folder(CAPTURES / "files" / "pivot_refresh") / "basic.before.xlsx"
     for prepare, cell in (
         (lambda s: s.set("I5", "in the way"), "H3"),
         (lambda s: s.merge_cells("I5:J5"), "H3"),
@@ -170,7 +171,7 @@ def test_a_pivot_destination_in_use_is_refused(tmp_path):
 
 
 def test_add_pivot_table_refusals_and_functions(tmp_path):
-    base = CAPTURES / "files" / "pivot_refresh" / "basic.before.xlsx"
+    base = archives.folder(CAPTURES / "files" / "pivot_refresh") / "basic.before.xlsx"
     path = tmp_path / "b.xlsx"
     shutil.copyfile(base, path)
     common = {"rows": ["Region"], "columns": ["Product"], "values": [("Amount", "sum")]}

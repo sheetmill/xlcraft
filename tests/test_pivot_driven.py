@@ -15,13 +15,15 @@ import shutil
 from pathlib import Path
 
 import pytest
+from capture import archives
 from capture.pivot_import import DRIVEN, driven_records
 
 import xlcraft
 
 CAPTURES = Path(__file__).parent / "captures" / "xlio"
 CASES = [(suite, path.stem) for suite in (*DRIVEN, "pivot_slicer_filters")
-         for path in sorted((CAPTURES / "files" / suite).glob("*.xlsx"))]  # fmt: skip
+         for path in sorted(
+             archives.folder(CAPTURES / "files" / suite).glob("*.xlsx"))]  # fmt: skip
 REFUSED = {
     # what Excel refuses beside a calculated item
     **dict.fromkeys(("a_fn", "a_show", "a_avg", "a_axpage", "b_avg", "c_subfn"),
@@ -69,8 +71,12 @@ def _ordered(m: re.Match[str]) -> str:
 @pytest.mark.parametrize(("suite", "case"), CASES)
 def test_refreshed_as_excel_refreshes_it(tmp_path, suite, case, platform):
     base = tmp_path / "base.xlsx"
-    shutil.copyfile(CAPTURES / "files" / suite / f"{case}.xlsx", base)
-    ref = (CAPTURES / "files" / suite / f"{case}.ref").read_text(encoding="utf-8").strip()
+    shutil.copyfile(archives.folder(CAPTURES / "files" / suite) / f"{case}.xlsx", base)
+    ref = (
+        (archives.folder(CAPTURES / "files" / suite) / f"{case}.ref")
+        .read_text(encoding="utf-8")
+        .strip()
+    )
     with xlcraft.open(base, platform=platform, author="user", on_notice="ignore") as book:
         if ref:
             book["Next"].copy_range(ref, "Data!A1")

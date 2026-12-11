@@ -18,6 +18,7 @@ import shutil
 from pathlib import Path
 
 import pytest
+from capture import archives
 from capture.pivot_import import records
 
 import xlcraft
@@ -27,7 +28,7 @@ SUITES = ("pivot_tabular", "pivot_tabular_formats")
 CASES = [
     (suite, path.stem)
     for suite in SUITES
-    for path in sorted((CAPTURES / "files" / suite).glob("*.xlsx"))
+    for path in sorted(archives.folder(CAPTURES / "files" / suite).glob("*.xlsx"))
 ]
 
 
@@ -61,8 +62,8 @@ def _normal(rows: list[list[str]]) -> list[str]:
 @pytest.mark.parametrize(("suite", "case"), CASES)
 def test_tabular_tables_refresh_as_excel_s(tmp_path, suite, case, platform):
     base = tmp_path / "base.xlsx"
-    shutil.copyfile(CAPTURES / "files" / suite / f"{case}.xlsx", base)
-    ref = (CAPTURES / "files" / suite / f"{case}.ref").read_text().strip()
+    shutil.copyfile(archives.folder(CAPTURES / "files" / suite) / f"{case}.xlsx", base)
+    ref = (archives.folder(CAPTURES / "files" / suite) / f"{case}.ref").read_text().strip()
     with xlcraft.open(base, platform=platform, author="user") as book:
         book["Next"].copy_range(ref, "Data!A1")
         book["Pivot"].refresh_pivot("PT")

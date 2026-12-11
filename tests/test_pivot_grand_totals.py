@@ -15,6 +15,7 @@ from pathlib import Path
 
 import pytest
 import xlio
+from capture import archives
 from capture.pivot_recalc_import import cells
 
 import xlcraft
@@ -49,7 +50,7 @@ def _recorded(case: str) -> tuple[dict[str, str], list[str]]:
 @pytest.mark.parametrize("case", list(ASKED))
 def test_the_flags_leave_the_lines_excel_leaves(tmp_path, case):
     for_rows, for_columns = ASKED[case]
-    source = CAPTURES / "files" / "pivot_grand_totals" / "rc.xlsx"
+    source = archives.folder(CAPTURES / "files" / "pivot_grand_totals") / "rc.xlsx"
     with xlio.open(source) as read:
         ref = next(iter(read["Pivot"].pivot_tables)).cache.source.ref
     with xlcraft.open(source, platform="mac" if case[0] == "m" else "windows") as book:

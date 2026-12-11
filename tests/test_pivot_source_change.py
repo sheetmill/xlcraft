@@ -20,6 +20,7 @@ from typing import Any
 
 import pytest
 import xlio
+from capture import archives
 from capture.pivot_import import format_records, records
 
 import xlcraft
@@ -47,14 +48,16 @@ CASES: dict[str, tuple[str, Any]] = {
 
 
 def test_every_case_is_here():
-    assert sorted(CASES) == sorted(p.stem for p in (CAPTURES / "files" / SUITE).glob("*.xlsx"))
+    assert sorted(CASES) == sorted(
+        p.stem for p in archives.folder(CAPTURES / "files" / SUITE).glob("*.xlsx")
+    )
 
 
 @pytest.mark.parametrize("platform", ["windows", "mac"])
 @pytest.mark.parametrize("case", list(CASES))
 def test_a_source_changed_refreshes_as_excel_s(tmp_path, case, platform):
     base = tmp_path / "base.xlsx"
-    shutil.copyfile(CAPTURES / "files" / SUITE / f"{case}.xlsx", base)
+    shutil.copyfile(archives.folder(CAPTURES / "files" / SUITE) / f"{case}.xlsx", base)
     ref, change = CASES[case]
     last = int(ref.split(":")[1][1:])
     with xlcraft.open(base, platform=platform, author="user", on_notice="ignore") as book:
@@ -80,7 +83,7 @@ def _source(book: xlcraft.Workbook, path: Path) -> str | None:
 
 def test_a_line_inserted_in_the_source_grows_it_at_once(tmp_path):
     """At the insert, not at the refresh, which then reads the new column and row."""
-    path = CAPTURES / "files" / SUITE / "ins_mid.xlsx"
+    path = archives.folder(CAPTURES / "files" / SUITE) / "ins_mid.xlsx"
     out = tmp_path / "out.xlsx"
     with xlcraft.open(path, platform="windows", on_notice="ignore") as book:
         data, pivot = book["Data"], book["Pivot"]
@@ -114,7 +117,7 @@ def _rewritten(source: Path, target: Path, part: str, old: bytes, new: bytes) ->
 
 def test_refusals_have_a_code(tmp_path):
     """A value that counts the groups made by hand; a cache spelled as another program writes it."""
-    grouped = CAPTURES / "files" / "pivot_group" / "discrete.grouped.xlsx"
+    grouped = archives.folder(CAPTURES / "files" / "pivot_group") / "discrete.grouped.xlsx"
     table = "xl/pivotTables/pivotTable"
     with xlio.open(grouped) as book:
         (held,) = [t for s in book for t in s.pivot_tables]
