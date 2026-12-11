@@ -9,12 +9,23 @@ pip install xlcraft
 
 Python 3.11 or later. Documentation: https://xlcraft.readthedocs.io
 
-**Status: alpha.** xlcraft edits values, formulas, formats and named cell styles, sizes, merges,
-sheets and names; inserts, deletes, copies and moves rows, columns and cells; adds notes,
-hyperlinks, tables, conditional formats, data validation, pictures and sparklines; writes data
-frames; and reads all of these back. An edit that would have to
-change a part xlcraft does not rewrite yet is refused (`UnsupportedError`) before anything
-changes.
+It makes **pivot tables**, and changes and refreshes the ones a file has: fields, groups, filters,
+calculated fields and items, Show Values As, every layout and option, with their slicers and
+timelines. The tests compare them, figure by figure, with tables Excel built and refreshed itself.
+The saved file opens showing its results, with nothing to refresh first.
+
+And the rest of a day's work in a workbook:
+
+- values, formulas and formats; whole rows and columns; named styles; sizes and merges;
+- rows, columns, cells and sheets inserted, deleted, copied, moved and renamed, with every
+  reference following;
+- tables, sorting, filters, find and replace, conditional formats, data validation;
+- notes and threaded comments, hyperlinks, pictures, sparklines;
+- protection, outlines, freeze panes, print setup;
+- data frames, in and out.
+
+**Status: alpha.** Names may still change. An edit that would have to change a part xlcraft does not
+rewrite yet (a PivotChart, say) is refused, with `UnsupportedError`, before anything changes.
 
 What it is meant to promise, in this order:
 
@@ -28,17 +39,28 @@ What it is meant to promise, in this order:
    the file.
 
 ```python
+import datetime as dt
+
 import xlcraft
-from xlcraft import Font
+from xlcraft import PivotField, PivotGroup
 
 with xlcraft.open("q3-sales.xlsx") as workbook:
-    data = workbook["Data"]
-    data.insert_rows(8)                                # references move as in Excel
-    data.set_values("A8", [["West", 1200, 1350, 1410]])
-    data.set_formula("E8", "=SUM(B8:D8)")
-    data.format("A1:E1", font=Font(bold=True))         # the rest of each cell's format kept
-    workbook.rename_sheet("Data", "Sales data")        # formulas that name it follow
-    workbook.save("q3-sales-final.xlsx")               # values recomputed; written atomically
+    sales = workbook["Sales"]                          # Date, Region, Product, Amount
+    sales.insert_rows(8)                               # references move as in Excel
+    sales.set_values("A8", [[dt.date(2026, 7, 31), "West", "Pears", 1410]])
+
+    report = workbook.create_sheet("Report")
+    name = report.add_pivot_table(
+        "Sales!A1:D14",
+        "A3",
+        rows=["Region", "Product"],
+        columns=[PivotField("Date", group=PivotGroup("months"))],
+        values=[("Amount", "sum")],
+    )
+    report.add_slicer(name, "Product", "H3")
+    workbook.select_slicer_items("Product", ["Pears"])
+
+    workbook.save("q3-report.xlsx")                    # values recomputed; written atomically
 ```
 
 xlcraft is pure Python, built on [xlio](https://github.com/sheetmill/xlio), which reads and

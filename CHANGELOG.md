@@ -7,384 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Added
-- `refresh_pivot` and `refresh_pivots` refresh a table whose source renamed a header or gained a
-  column, the cache's fields rebuilt as Excel rebuilds them (xlio's captures
-  `pivot_source_change` and `pivot_source_driven`, both platforms, 69 cases): matched by name
-  whatever the case, a new column a field on no axis, a repeated header numbered, and a field
-  gone leaving the table with its groups, filters, slicer or timeline, sorts and calculated items.
-- `add_pivot_table` takes every setting Excel's build gives (xlio's capture
-  `pivot_build_options`, 33 builds, each part and cell as Excel's): fields as a name or a
-  `PivotField` (caption, subtotals, their place, sort by its items or a `PivotSort` by a value
-  field, hidden items, repeated labels, blank lines, form, items with no data, number format, a
-  report filter's items), values as `(field, function)` or a `PivotValue` (eleven functions, Show
-  Values As, base field and item, name, number format; a percentage shown as `0.00%`), report
-  filters, the three forms, the values field's axis and place, grand totals, texts for empty
-  cells and errors, merged labels, a style (the workbook's default), calculated fields, and a
-  table with no row fields. Refused: `pivot.number_format` on a field holding text (capture
-  `pivot_field_formats`: Excel refuses it); `pivot.grouped` for a field grouped as it is built
-  (not written yet). `PivotGroup` names grouping, to come.
-- Rows refitted the way Excel fits them under styles of their own: a row with a style fits by
-  that style's font in the Normal font's place (xlformat's `row_font`), its thick marks counted
-  in its height and stored descent; a row without one fits by every styled column's font, beyond
-  its cells too (xlformat's items 117-119).
-- `Sheet.show_details(cell)`, Show Details (`Range.ShowDetail`): a new sheet of the records behind
-  a pivot table's value or total cell, as Excel makes it (capture `pivot_drill`, both platforms):
-  named the first free `SheetN`, just before the table's sheet and made active; the cache's records
-  the cell's items name, under the report filters and without hidden items, every source column
-  (calculated fields left out), ordered by every axis field's items as the table shows them; a
-  table in the workbook's default style; dates as `m/d/yyyy`, other numbers General; its columns
-  fitted as Excel fits them (a best-fit pass when a text or date overflows, else the headers
-  widened). Refused:
-  `pivot.drill_disabled` when the table's show details is off; `ValueError` for a cell that is no
-  value or total cell.
-- `Sheet.add_pivot_table(source, cell, *, rows=(), columns=(), values, pages=(), ...)`, as Insert >
-  PivotTable makes one with its fields placed and set: its own cache, items in Excel's build order,
-  values computed by `xlrecalc.pivot`, columns fitted as Excel fits a built table. `rows`,
-  `columns` and `pages` take names or `PivotField` (caption, subtotals, sort, hidden items, form,
-  repeated labels, blank lines, number format, report filter items, `group`), `values` `(field,
-  function)` or `PivotValue` (any of the eleven functions, Show Values As, a name, a number
-  format); the table's options are the report layout, where subtotals and Σ Values go, the grand
-  totals, texts for empty cells and errors, merged labels, the style and calculated fields
-  (captures `pivot_create`, `pivot_widths`, `pivot_build_options`). Refused: `pivot.destination`
-  over a value, a table, a merge or another pivot table (capture `pivot_destination`; where a
-  person would be asked to replace cells, refused rather than changed unasked),
-  `pivot.number_format`, `pivot.shape`, `pivot.grouped`, `pivot.function`. Returns the table's name.
-- `PivotField(group=PivotGroup(...))`: items grouped as Group Selection groups them (capture
-  `pivot_group_build`, both platforms): dates by one period or several, or by a number of days;
-  numbers in steps; items by hand (`by="discrete"`, `groups={"Name": [...]}`).
-- `Sheet.change_pivot_table`, `change_pivot_field` and `change_pivot_value` change a pivot table that
-  exists: its report layout, totals, texts, style and source, its value fields, and the settings,
-  items and filters of its fields, computed from the records its cache holds as Excel computes them
-  (xlio's capture `pivot_changes`, both platforms: 102 changes, each part and cell as Excel's). What
-  is left out stays (`xlcraft.UNCHANGED`); a field given by its name keeps its settings, a
-  `PivotField` gives them all. `cell=` moves the table, to another sheet too, and `name=` renames it
-  (xlio's capture `pivot_moved`, both platforms). A field on the rows or the columns may be a value
-  too, as the field list's Add to Values makes it (capture `pivot_add_values`, Windows). `rows=`,
-  `columns=` and `pages=` move, add and take off fields, each with the settings, items and filters it
-  had (xlio's capture `pivot_field_moves`, Windows: 136 steps, each part and cell as Excel's).
-  `group=` groups and ungroups a field in every table on the cache, as Excel does (xlio's capture
-  `pivot_regroup`, Windows: 25 steps), and names the other tables (notice `pivot.shared`).
-- A change of a pivot table reports what it took with it that the call did not name (notice
-  `pivot.lost`: sorts and filters by a value field removed, the filters of a field moved to the
-  report filters, a report filter's chosen item, the table's own formats). A change or a refresh
-  that filled cells keep from being drawn names them (`pivot.blocked`); Excel leaves such a table as
-  one `#SPILL!` cell. Notices of one code about pivot tables are joined, one a sheet.
-- `Workbook.save` reports the pivot tables whose source was changed and that were not refreshed since
-  (notice `pivot.stale`, outcome `stale`, named in the save's warning): the file holds their old
-  values, and Excel does not refresh them on opening it. Those Excel does refresh, "Refresh data when
-  opening the file" on, are `pivot.left_to_excel`.
-- `add_pivot_table(share_cache=True)`: a new table over the source of another shares its copy of the
-  data (the pivot cache) where that holds what the call asks for, the groupings and the source as it
-  is now, and has its own otherwise; Excel's dialog shares whatever the groupings.
-- `auto_refresh=` and `show_values_row=` of `add_pivot_table` and `change_pivot_table`, and
-  `PivotField(include_new_items=)`: Excel's Auto Refresh, "Show the Values row" and "Include new items
-  in manual filter"; `PivotTableView` reads them.
-- `refresh_on_open=`, `save_source_data=` and `missing_items_limit=` of the same two methods: "Refresh
-  data when opening the file", "Save source data with file" and "Number of items to retain per field",
-  which belong to the copy of the source data. With a limit of 0 a refresh drops the items the source
-  no longer has.
-- Every other option of Excel's PivotTable Options dialog, in `add_pivot_table`, `change_pivot_table` and
-  `PivotTableView` (xlio's capture `pivot_table_options`, both platforms): `autofit_columns`,
-  `preserve_formatting`, `compact_indent`, `pages_order`, `pages_per_line`, `sort_using_custom_lists`,
-  `show_field_headers`, `show_expand_buttons`, `show_tooltips`, `classic_layout`, `sort_field_list`,
-  `print_expand_buttons`, `print_titles`, `repeat_labels_on_pages`, `enable_show_details`, `alt_title` and
-  `alt_text`; the Style Options' boxes, `row_headers`, `column_headers`, `banded_rows` and
-  `banded_columns`; and `PivotField(page_break=)`.
-- A pivot table over whole columns (`add_pivot_table("Data!A:D", ...)`) or a range ending below its data
-  keeps the records Excel keeps: those down to the last used cell of these columns, and one blank one,
-  shown as `(blank)` (capture `pivot_whole_columns`, both platforms). Two columns over 20 rows took 12
-  seconds and 22 MB; `A:D` raised a `ValueError`.
-- Row fields in different forms in one pivot table, compact, outline and tabular, in a build and a refresh
-  (xlio's capture `pivot_mixed_forms`, both platforms); `pivot.layout` is gone.
-- `Quirks(pivot_incomplete_totals=False)`: every row counted in the totals of a pivot table that shows a
-  maximum, a minimum or a product, where Excel leaves some out.
-- The documentation lists where xlcraft differs from Excel on purpose, and where Excel itself does
-  something that looks wrong and xlcraft does the same.
-- A refresh names the report filter whose item left the source, and what it shows now (notice `pivot.lost`).
-- `Workbook.pivot_tables`: every pivot table as a `PivotTableView`, its fields, values and options in
-  `add_pivot_table`'s words (so one can be edited and given back), with each field's `items` and
-  what grouped fields are grouped by (`groups`). Read for every table of the captures, and made again
-  from what is read.
-- `PivotField(collapsed_items=, item_captions=, item_order=)`: items collapsed, renamed and in an
-  order by hand; `PivotSort(at={"Year": 2024})`, a sort by the values at one item of the other axis;
-  `PivotValue(base_item=)` takes any item of the base field, or `"(previous)"` and `"(next)"` as
-  Excel's list shows them (xlio's captures `pivot_changes` and `pivot_options`, both platforms).
-  Every setting that names an item the field has not is a `ValueError`.
-- The grand totals' flags are named as Excel's UI and object model name them (capture
-  `pivot_grand_totals`): `grand_totals_for_rows` is the Grand Total column at the right,
-  `grand_totals_for_columns` the row at the bottom. The file format names them the other way round.
-- A percentage Show Values As form takes `0.00%` where no number format is given, each of the nine
-  (capture `pivot_show_as_formats`).
-- Items with no data shown ("Show items with no data") in a build and a refresh, each with its
-  line and empty values, as Excel shows them; a refresh left them out (xlrecalc's capture
-  `pivot_show_all`).
-- A refresh applies a table's label, value, Top 10 and date filters, as Excel's does (xlrecalc's
-  capture `pivot_filter`, both platforms); it ignored them, and wrote every item. `pivot.filter`
-  where no capture settles Excel's result. Dates are compared whole or with
-  their times as the filter says (xlrecalc's capture `pivot_whole_day`, both platforms).
-- Pivot tables that slicers and timelines filter, tables with calculated items and tables sharing
-  a cache are refreshed (xlio's captures `pivot_slicers`, `pivot_slicer_states` and
-  `pivot_calc_items`, both platforms). Refreshing a table refreshes every table on its cache, as
-  Excel does. `pivot.slicer` and `pivot.calculated` where Excel refuses or no capture settles it;
-  `pivot.shared_cache` is gone.
-- Show Details on tables with label, value and date filters, timelines and calculated items, as Excel
-  makes it (capture `pivot_drill`, both platforms): label and date filters and timelines leave records
-  out, value and Top 10 filters do not. Records come in Excel's order among equals and by the innermost
-  row field first; a date with a time shows it; an error value in a record no longer stops it.
-- `Sheet.change_pivot_field(table, field, filters=)`, `PivotField(filters=)` and `PivotFilter`: label,
-  value, Top 10 and date filters set on a pivot table or given as it is built, as Excel's object model
-  sets them (captures `pivot_set_filters` and `pivot_two_filters`, Windows).
-  `add_pivot_table(allow_multiple_filters=)`: "Allow multiple filters per field".
-- Slicers and timelines: `Sheet.add_slicer` and `add_timeline`; `Workbook.select_slicer_items`,
-  `clear_slicer`, `set_timeline_range`, `clear_timeline`, `delete_slicer`, `delete_timeline`,
-  `connect_slicer`, `disconnect_slicer`, `connect_timeline` and `disconnect_timeline`, as Excel
-  makes each edit (xlio's captures `pivot_slicers` and `pivot_slicer_edits`, Windows).
-- Tables with a slicer beside a label, value, date or Top 10 filter are refreshed (xlio's capture
-  `pivot_slicer_filters`). A column a value filter leaves without data keeps its place, empty, as in
-  Excel, and value filters apply on column fields (xlrecalc's capture `pivot_filter_axes`, both
-  platforms).
-- Calculated fields and items edited as Excel's dialogs edit them (xlio's capture
-  `pivot_calc_edits`, Windows; xlrecalc's `pivot_citem_build`, both platforms):
-  `Sheet.set_calculated_field`, `delete_calculated_field`, `set_calculated_item`,
-  `delete_calculated_item` and `set_solve_order`, over the records the cache holds, in every pivot
-  table on it; `add_pivot_table(calculated_items=)` and `CalculatedItem`. `pivot.calculated` for a
-  formula that names no field or item, and for a field or item another one's formula names, deleted.
-- An edit of a pivot table whose cache was saved without its records, and Show Details on one, are
-  refused (`pivot.source`): they were computed over no records.
-- A date filter a file holds on a report filter filters nothing, as in Excel.
-- A pivot table whose source is a table or a defined name is refreshed, from where that is now, and
-  `add_pivot_table(source="Sales")` makes one (xlio's capture `pivot_source`, both platforms).
-- `Sheet.delete_pivot_table(name)`, as Clear All over the whole table (xlio's capture `pivot_remove`,
-  both platforms). `pivot.chart` for a table with a PivotChart.
-- `open(quirks=)` and `new(quirks=)`, with `xlcraft.Quirks` (xlrecalc's): which of Excel's quirks
-  recalculation and pivot tables reproduce; all by default. `pivot_wrong_subtotals` is the one that
-  gives Excel's wrong totals of subtotals by function.
-- `PivotFilter("label_equals", ...)` by a text matches the text shown, by a number or a date compares
-  the value; label filters take dates.
-- A label filter tests the text the pivot table shows, in the field's own number format and by an
-  item's new name, with the criterion its column holds; one held as a list of one text matches that
-  text whole (xlrecalc's capture `pivot_number_format`, both platforms). It kept the wrong rows on a
-  field with a number format.
-- A refresh that finds other kinds of values than a grouping was made over (a blank or a text arriving
-  among grouped dates, or the last blank leaving; a date grouped by hand gone) removes the grouping, as Excel does without a message (xlio's capture `pivot_group_changes`, both
-  platforms, and xlrecalc's `pivot_group_kinds`), and reports it: the notice `pivot.ungrouped` names the fields, with the new outcome
-  `changed`.
-- Fields grouped by ranges or periods sort either way, and value filters compare calculated fields and
-  values shown as another, in a build and a refresh (xlrecalc's capture `pivot_rest`, both
-  platforms).
-- Tables with filters on dates grouped by several periods, on ranges and on groups by hand are
-  refreshed, and Show Details works on them (xlrecalc's capture `pivot_group_filters`, both
-  platforms); `change_pivot_field` and `PivotField(filters=, group=)` set them. A date filter given
-  to a field of periods goes to the dates, as in Excel.
-- Columns fitted in another face than their font's own are reported when the workbook is saved, one
-  notice a sheet and code naming the fonts: `font.fallback` (measured in the face Excel draws where
-  the font is not installed) and `font.no_metrics` (estimated).
-- A refresh writes a calculated item's formula in the form Excel saves (`East+West` as
-  `Region[East]+Region[West]`), shows every item of a report filter whose slicer's only choice has
-  left the source, and sorts by custom lists only where the table's option says so.
-- `Workbook.slicers` and `Workbook.timelines`: read-only views (`SlicerView`, `TimelineView`) of
-  each slicer's and timeline's name, sheet, field, pivot tables and choice.
-- A refresh keeps the place of an item that is a date with a time; it took some for new items.
-- Fields grouped by ranges or months can be sorted descending, in a build and a refresh.
-- Pivot tables' columns are fitted by what Excel counts (capture `pivot_label_widths`, both
-  platforms, eight Normal fonts), in a build and a refresh: the room beside labels by their depth,
-  bold outer labels, each header's button (twice its room under merged labels), and in outline and
-  tabular form only the innermost row field's column and those after it.
-- A column fitted to a long General number counts its decimal point as a digit, as Excel does.
-- Pivot tables in outline form, with outline, tabular and compact fields mixed, with three fields
-  on an axis and with fields but no values are refreshed, and outline form is built beside column
-  fields (xlio's captures `pivot_outline`, `pivot_header_labels` and `pivot_three_fields`, both
-  platforms). Σ Values first, between or last on the rows in every form, beside subtotals by
-  function and without row fields, and report filters across columns (xlio's captures
-  `pivot_values_form`, `pivot_more_layouts` and `pivot_page_columns`, both platforms).
-- `refresh_pivot` and `refresh_pivots` refresh tables with calculated fields (each cache
-  field's formula evaluated by `xlrecalc.pivot` over each cell's sums) and with items grouped by
-  hand, renamed items included (xlrecalc's captures `pivot_calc` and `pivot_discrete`, both
-  platforms: every cell of the table as Excel's refresh gives it).
-- `refresh_pivot` and `refresh_pivots` refresh tables with Σ Values anywhere among the row or
-  column fields, beside report filters too, and formats on tables with two column fields (xlio's
-  captures `pivot_values_rows` and `pivot_col_formats`, both platforms, every case).
-- `refresh_pivot` and `refresh_pivots` refuse a table's own formats that xlio does not lay out
-  (conditional formats, format records of shapes not captured, settings such as a gradient fill)
-  with `pivot.formats`, leaving every table as it was: `refresh_pivots` writes every table in one
-  call to xlio's `refresh_pivots`, which is all or nothing.
-- `refresh_pivot` and `refresh_pivots` refresh tables with fields sorted by their own items,
-  items filtered out of a row or column field, Σ Values first of two column fields, grand totals
-  and subtotals changed, other layouts with their formats, formats on page fields (xlio's
-  captures `pivot_fields`, `pivot_filters`, `pivot_values_first`, `pivot_totals`,
-  `pivot_layouts`, `pivot_page_formats`, `pivot_combos`, `pivot_functions`, both platforms,
-  every case xlio's own chain test writes).
-- `refresh_pivot` and `refresh_pivots` refresh tables with report filters (one item chosen,
-  all, or several; a chosen item that leaves the data), tables without row or column fields,
-  Σ Values on the rows under two compact row fields (xlio's captures `pivot_pages` and
-  `pivot_shapes`, both platforms), and fields grouped by ranges of dates (years, quarters,
-  months, days, a step of days) or numbers, automatic or fixed bounds (xlio's captures
-  `pivot_group`, both platforms, and `pivot_autogroup`, Windows): the groups and their bounds
-  computed by `xlrecalc.pivot` with the platform's texts. Still refused: report filters alone
-  (`pivot.page_fields`).
-- `refresh_pivot` and `refresh_pivots` refresh tables whose values are shown as another value
-  (Show Values As, every form), whose fields are sorted by a data field's values, or whose outer
-  fields have subtotals by function (on lines of their own, below the group, the innermost
-  field's too; in tabular form too, xlio's capture `pivot_tabular_functions`), by any of
-  Excel's eleven functions, with Σ Values on the rows or the columns at
-  its place, and two column fields beside two values (xlio's capture `pivot_options`, both
-  platforms: its 121 cases xlio writes and xlrecalc computes, end to end); xlrecalc's
-  `FILE_SHOW_AS`, `FILE_SUBTOTALS` and `FILE_DATA_FUNCTIONS` name the file's forms, xlio's
-  `PivotLine` and `ALL_ITEMS` the lines. Still refused: the values field's places xlio does not
-  lay out yet (`pivot.shape`), a value shown relative to a column field with subtotals beside
-  two values (`pivot.function`).
-- `refresh_pivot` and `refresh_pivots` refresh tables in tabular form, and label a subtotal of
-  a field of dates or numbers with its item as the field's number format shows it (`31-Dec-23
-  Total`, through xlformat: xlio's `PivotRefresh.item_texts`); a cache field names a custom
-  number format whose code is a built-in one's by the built-in's id, as Excel does (xlio's
-  captures `pivot_tabular` and `pivot_tabular_formats`, both platforms, end to end).
-- `refresh_pivot` and `refresh_pivots` fit the columns a pivot table covers when its "Autofit
-  column widths on update" is on, as Excel does on every refresh (xlio's capture `pivot_widths`,
-  both platforms; `pivot_fit`, other styles and headers off): the table's own cells measured
-  through xlformat (in the compact layout of any style, the header rows bold unless the table's
-  headers are off, the grand total row bold, the label cells with their drop-down button), a
-  column the table leaves keeping its width.
-- `SortKey(column, *, by="cell_color" | "font_color" | "icon", color=..., icon=(set, index),
-  descending=False)`: sorts by a cell's color, its font's color or its icon, one per key, as
-  Data > Sort does (capture `sort_color`, both platforms): the cells with it on top
-  (`descending=True`: on the bottom), each group in its order before; colors as a color
-  filter reads them (conditional formats included), icons from an icon set of percent thresholds;
-  the sort state's `sortBy`, a dxf per color key, the icon's set and place. Refused
-  (`sort.color_key`): a theme color, by columns, a table's body, other icon thresholds.
-- `sort_range` sorts a table's whole body as a person sorts a table (capture `table_sort`,
-  Windows' filter button and Data > Sort A to Z; one behavior on both platforms): the table's
-  own `sortState`, each key its column from the header down, none on the sheet. Part of a
-  table is refused (`sort.table`): Excel sorts the whole table.
-- `Sheet.sort_range(range, keys, *, header=False, case_sensitive=False, by_columns=False)` and
-  `xlcraft.SortKey(column, *, descending=False, by="values", custom_list=None)`, as Data > Sort
-  sorts (xlrecalc's capture `sort_order`, and `sort_moves`, `sort_more`, `sort_state`, all both
-  platforms, end to end): values in Excel's order on the workbook's platform, errors tied,
-  blanks last either way, ties kept in order; formulas re-anchored with their rows; formats,
-  notes, threaded comments and one-row links moving with them; conditional formats,
-  validations and links over rows the sort parts staying; the sheet's `sortState` written.
-  Refused: `sort.merged`, `sort.array` (`RefusedError`, as Excel refuses),
-  `sort.table`, `sort.table_partial`, `sort.pivot_table` (`UnsupportedError`). Needs xlrecalc's
-  `Edit.sort` and `sort_key`, and xlio's `set_sort_state`.
-- `copy_range` copies a table the block holds whole, as Excel pastes it: a new table named as
-  Excel names the copy (capture `table_copy_names`, both platforms: `Sales` to `Sales3`), formulas
-  copied with it naming the copy. A block holding a table pasted onto several of its sizes is
-  refused as Excel refuses it (`RefusedError("copy.table_repeated")`, capture
-  `table_copy_repeat`, both platforms). Needs xlio's `Sheet.copy_table` and xlrecalc's `Edit.copy_range(tables=)`.
-- `apply_style` on whole columns and rows, as Excel styles `EntireColumn` and `EntireRow`
-  (capture `style_lines`, both platforms): the line's own format and every cell it holds; a
-  styled column makes a cell where it crosses a formatted row, a styled row makes none; Normal on
-  a formatted column removes its `<col>`; a style's borders mark the rows beside them
-  `thickTop`/`thickBot` as in cells, and a column's the sheet's default row (captures
-  `style_lines` and `border_lines`: Heading 1, Heading 3, Total, Check Cell), each mark a device
-  unit taller through xlformat, except where Excel for Mac fits a whole row marked by a medium
-  edge alone by its fonts. Refused (`format.whole_lines`): the whole sheet, and a style with a
-  medium or thick top border (not captured). Needs xlio's `ColumnChange.style`,
-  `RowChange.style` and `thick_top`/`thick_bottom`.
-- `move_range` moves whole rows or columns with their own heights or widths, hiding, formats
-  and outline levels, as Excel's cut and paste does (capture `line_sizes`, both platforms); only
-  lines moved onto lines they overlap, or to another sheet, are still refused (`copy.line_sizes`).
-  `clear(range, "formats")` and `"all"` on whole columns remove the columns' own formats (capture
-  `whole_lines`, `clear_col_keys`, both platforms), and on whole rows the rows' own formats,
-  their heights kept (capture `clear_rows`, both platforms); an emptied cell under a line that
-  keeps its format stays, without a format; on the whole sheet, every line's own format (capture
-  `sheet_lines`, both platforms). Need xlio's `reset_rows`, `reset_columns` and
-  `ColumnChange.style`.
-- `Sheet.set_outline_settings(*, summary_below=None, summary_right=None)`: where an outline's
-  summary rows and columns go, as Data > Outline Settings sets them (capture `outline_settings`,
-  both platforms): a group whose detail is hidden is marked collapsed on its new side too. Needs
-  xlio's `set_outline_properties`.
-- `copy_sheet` copies a sheet holding tables, threaded comments, pictures and shapes, as
-  Excel's `Worksheet.Copy` does (capture `sheet_copy_parts`, both platforms): each table made
-  anew and named as Excel names a copy, the copy's formulas naming it; threads, notes and
-  drawings in their places with new ids, persons and images shared. Charts and pivot tables
-  are still refused (`copy.drawing`, `copy.pivot_table`).
-- `copy_range` copies threaded comments, pictures and shapes, as Excel pastes them (xlio's
-  captures `copies` and `note_copy`, both platforms, end to end): a thread with new ids, its
-  replies, person, time and text kept; a copied note's or thread's box at the new cell's default
-  place, the source's size kept, measured on the workbook's platform; a picture or shape anchored
-  in the block with new ids, its image shared. Notes and threads on the cells written over go.
-  Still refused: a thread pasted onto its own block (`copy.threaded_comments`), a chart or an
-  object related to anything but an image (`copy.drawing`). Needs xlio's `Sheet.copy_comments`,
-  `copy_drawings` and xlrecalc's `refusal(handled=)`.
-- Pivot tables: `Sheet.refresh_pivot(name)` and `Workbook.refresh_pivots()`, as Refresh and
-  Refresh All, for the core subset (one source range in the workbook, row and column fields,
-  sum and count, compact layout): items, lines, values, the cache and the cells as Excel's
-  refresh writes them, a table that would grow over a value left as `#SPILL!` (xlio's captures
-  `pivot_refresh` and `pivot_spill`, both platforms, end to end). Other tables are refused by
-  kind (`pivot.source`, `pivot.layout`, `pivot.page_fields`, `pivot.function`, `pivot.grouped`,
-  `pivot.shape`, `pivot.shared_cache`); a value whose rule rests on one case is
-  reported (`pivot.unverified`). Needs xlio's `Sheet.refresh_pivot` and `xlrecalc.pivot`.
-- Find and replace: `Sheet.find_all(what, ...)`, `Sheet.replace_all(what, replacement, ...)`
-  and their `Workbook` forms over every sheet, as Find All and Replace All (captures
-  `replace_all` and `replace_more`, both platforms): cells read as the formula bar shows them,
-  `*` as few characters as it can, `?` and `~` as Excel's; a changed cell is entered again as
-  typed unless quote-prefixed, and one replaced by nothing is emptied. Refused before any change:
-  a replacement making a formula Excel does not take (`replace.formula`), a match in an array
-  formula (`replace.array`). `find_all(look_in=)` looks in formulas, values (the displayed
-  text, a date aside) or notes, as Excel's Look in (capture `find_look_in`, both platforms).
-- `Sheet.apply_style(range, name)` applies a named cell style as Home > Cell Styles applies it:
-  the workbook's own styles and Excel's built-in ones (added as Excel adds them, on the
-  workbook's platform), checked against Excel's records on both platforms.
-- `Sheet.format` on whole columns (`"B:D"`), whole rows (`"3:5"`) and the whole sheet
-  (`"A:XFD"`), as Excel formats them (capture `whole_lines`, both platforms): the line's own
-  format and every cell it holds, the cells Excel makes where a formatted column crosses a
-  formatted row, a column's outline as its left and right edges, and the sheet's default row
-  height raised for a larger font on whole columns; the whole sheet over formatted rows changes
-  each row's own format and makes no crossing cell (capture `sheet_lines`, both platforms).
-  Still refused (`format.whole_lines`): other borders on whole lines.
-
-- `Sheet.freeze_panes(cell)` and `Sheet.unfreeze_panes()`, as View > Freeze Panes freezes on a
-  sheet scrolled to the top (capture `freeze_panes`, both platforms); `"A1"` raises, as Excel
-  then freezes the middle of its window. `write_dataframe(freeze_panes=(row, column))`, as
-  pandas' `to_excel` takes it. Needs xlio's `Sheet.freeze` (its next release).
-
-- AutoFilter: `Sheet.add_autofilter(range)`, `Sheet.filter_column(column, criterion)`,
-  `Sheet.clear_filters()`, `Sheet.remove_autofilter()`, and the criteria in `xlcraft.filters`
-  (`Values`, `Compare`, `Top`, `AboveAverage`, `BelowAverage`, `DateDynamic`, `CellColor`,
-  `FontColor`). The rows each criterion hides and the record written are Excel's, checked
-  against 124 cases on Windows and 114 on the Mac (capture `autofilter_match`): displayed text
-  for values, wildcards on text only, `COUNTIF`'s comparisons, top and bottom with ties,
-  averages, dynamic dates, colors shown by a cell's own format or a conditional format, theme
-  and indexed colors by their resolved color, merged cells. Refused: icon filters
-  (`filter.icon`), Top 10 on a column holding an error (`filter.error_column`, as Excel for
-  Windows), a range in a table (`filter.table`). `write_dataframe(autofilter=True)`, as pandas'
-  `to_excel` takes it. `now=` on `open()` and `new()`: the clock for `TODAY`, `NOW`, date
-  filters and the times the file records (created, modified, a comment's or reply's time). Needs xlio's
-  `Sheet.set_autofilter` and `Styles.add_differential`.
-
-- `Sheet.add_reply(ref, text, *, author=None)`: a reply at the end of a cell's thread, as
-  Excel's Reply writes it (xlio's capture `reply_add`). Needs xlio's `Sheet.add_reply`.
-
-- Protection: `Sheet.protect(password=None, *, ...the Protect Sheet dialog's boxes...,
-  user_interface_only=False)`, `Sheet.unprotect(password=None)`, `Sheet.protected`;
-  `Workbook.protect(password=None, *, structure=True, windows=False)`, `Workbook.unprotect`,
-  `Workbook.protected`. Passwords hashed as Excel 2013 and later hash them; a missing or wrong
-  one raises `RefusedError` (`protection.password`). `user_interface_only=True` allows
-  xlcraft's own edits until the workbook is closed, as Excel's `UserInterfaceOnly` (not saved;
-  capture `ui_only`, both platforms). Needs xlio's protection writers.
-- Outline: `Sheet.group_rows`, `ungroup_rows`, `group_columns`, `ungroup_columns`,
-  `collapse_rows`, `expand_rows`, `collapse_columns`, `expand_columns`, as Data > Group,
-  Ungroup, Hide Detail and Show Detail (capture `outline`, both platforms); eight levels at most
-  (`outline.levels`); `show_outline_levels(rows=, columns=)` as the level buttons (capture
-  `outline_levels`). Needs xlio's outline levels.
-- Print setup: `Sheet.set_page_setup(*, orientation=, paper_size=, scale=, fit_to=, margins=,
-  center_horizontally=, center_vertically=, header=, footer=, first_header=, first_footer=,
-  even_header=, even_footer=, print_gridlines=, print_headings=, first_page_number=,
-  black_and_white=, draft=, page_order=)`, `Sheet.set_print_area(range)` and
-  `Sheet.set_print_titles(rows=, columns=)`, with `xlcraft.Margins` and `xlcraft.HeaderFooter`
-  (Excel's codes such as `&P`), as Page Setup writes them (capture `page_setup`, both
-  platforms). What Excel takes from the machine's printer (a printer settings part, its paper
-  size) is not written: a known deviation. Needs xlio's page setup writer.
-
-### Changed
-- **A protected sheet refuses what Excel refuses** (capture `protected_edits`, both platforms):
-  changing locked cells (`protection.locked`), and each action the protection does not allow
-  (`protection.format_cells`, `format_columns`, `format_rows`, `insert_rows`,
-  `insert_columns`, `delete_rows`, `delete_columns`, `insert_hyperlinks`, `edit_objects`),
-  and what no option allows (`protection.sheet`: tables, conditional formats, validation,
-  merging, cells inserted or deleted), with `RefusedError` before anything changes. 0.1.0
-  edited protected sheets freely.
+Pivot tables, slicers and timelines, made, changed and refreshed; sorting, filtering, find and replace;
+protection, outlines and print setup; whole rows and columns formatted. The documentation's API page says
+of each method which way of working in Excel it follows, and what it refuses.
 
 ### Fixed
 - **Every edit of rows, columns, cells, sheets and tables works on files that name their elements with a prefix**
@@ -435,62 +60,106 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Setting, clearing or typing into the first cell of a formula filled down works: in 0.1.0 the next read
   or save failed with a `PackageError` ("the master of shared formula 0 is replaced"), and nothing was
   saved. So does merging cells that hold part of such a formula, which failed too.
-- Saving a second time over the file a workbook was opened from works: after the first save it failed
-  with `BadZipFile`, in 0.1.0, whenever the edits had changed the file's layout. Nothing was written
-  wrong: the file kept what the first save wrote.
-- A pivot table's field headed by a number, a date or a logical is named by the text the header shows,
-  as Excel names it (`2023`, `2024.00`, `Apr`; capture `pivot_headers`, both platforms). It was named
-  `2023.0`, so that a build did not find the field by its name.
-- Inserted columns take the format, the width and the cells' formats of the column at their left, and
-  inserted cells the formats of those above or at their left, as Excel gives them (capture
-  `insert_formats`, both platforms); 0.1.0 left them bare. Inserted rows take the style of the row
-  above as a row's, where its cells took it one by one.
-- `autofit_columns` makes room for filter buttons, an AutoFilter's and a table's, as Excel does, and
-  measures a table's header in bold where its style draws it so (xlformat's captures `drop_down`,
-  `table_buttons` and `wrap_buttons`, both platforms). In 0.1.0 such columns came out too narrow.
-- A cell that shifted cells cut out of a merge keeps its fill and its other formats, as in Excel
-  (capture `insert_formats`, both platforms); 0.1.0 lost them.
-- Refreshing a pivot table whose columns are all filtered out no longer raises an `IndexError`.
-- `autofit_columns` fits a text with line breaks as Excel does (xlformat's captures `line_breaks`,
-  `wrap_fit` and `wrap_numbers`, both platforms): in a cell without Wrap Text the whole text is one
-  line, where 0.1.0 took its widest line and left the column too narrow; a tab counts its own width,
-  in a wrapped cell too; and a number or a date in a wrapped cell is never broken over lines.
-- A column widens for a typed number as Excel widens it (xlformat's `typed_width`, its item 127, both
-  platforms): a decimal number only when its whole part does not fit, then to the fewest
-  decimals that leave one not zero from 10,000; a minus and an exponent by their own widths; a number
-  under a format such as `General" kg"` only when its shortest exponent form does not fit; an error a
-  formula gives too.
-- `add_pivot_table` takes a source with a header repeated, numbered as Excel numbers it.
-- The labels of a date field's subtotals on the columns are written as Excel for Mac writes them there
-  (`11/20/23 Total`), where the field has no number format.
-- Show Details chooses its columns' widths by xlformat's `show_details_widths`, the values counted
-  (its item 126): a long number fits the whole table, as in Excel. A blank or a text in a column of
-  dates takes no date format, and the column's own format counts neither (capture
-  `pivot_drill_dates`, both platforms).
-- Workbooks whose fonts xlformat does not measure can be edited. A column or row fitted beside an edit
-  no longer stops it, or the save, with a `LookupError`: it is measured in the face Excel draws in the
-  font's place, or estimated. So are wrapped text above 24 points on Windows, text turned by
-  angles other than 90 degrees, and fonts above 72 points, which raised at the save in any font.
-- Copies, moves, inserted and deleted rows, columns and cells, and a sheet renamed or deleted, work on a
-  workbook with a conditional format that covers no cell: Excel writes one for a pivot table's rule whose
-  items have left the table. In 0.1.0 they raised an `IndexError` and changed nothing.
-- `autofit_rows` measures every row before it changes any.
-- A tab or a carriage return in a cell no longer stops fitting its column.
-- A width given to columns that span a column hidden in the same session shows it, as Excel
-  shows a hidden line given a size (capture `hide_then_size`, both platforms).
+- Saving a second time over the file a workbook was opened from works: it failed with `BadZipFile` whenever
+  the edits had changed the file's layout. Nothing was written wrong: the file kept what the first save wrote.
+- Inserted columns take the format and width of the column at their left, and inserted cells the formats of
+  those above or at their left, as in Excel; 0.1.0 left them bare. A cell that shifted cells cut out of a
+  merge keeps its fill and other formats, which 0.1.0 lost.
+- `autofit_columns` makes room for filter buttons and for a table's bold header, takes a text with line
+  breaks in a cell without Wrap Text as the one line Excel shows, and never breaks a number over lines.
+  Such columns came out too narrow.
+- A column widens for a typed number as Excel widens it: for a decimal number, only when its whole part
+  does not fit.
+- Workbooks in fonts xlcraft has no measurements for can be edited. A column or row fitted beside an edit
+  stopped it, or the save, with a `LookupError`; it is now measured in the face Excel draws instead, or
+  estimated, and the save reports it (notices `font.fallback`, `font.no_metrics`). So are fonts above 72
+  points, wrapped text above 24 points on Windows, and text turned by angles other than 90 degrees.
+- A tab or a carriage return in a cell no longer stops its column from being fitted, and `autofit_rows`
+  measures every row before it changes any.
+- A width given to columns shows those among them hidden in the same session, as in Excel.
 - `clear` on whole columns or rows raised `ValueError`.
-- `platform="mac"` now reaches the file-level writers: a built-in style added, a note's font and
-  a new sheet's row descent were written as Excel for Windows writes them.
+- With `platform="mac"`, a built-in style added, a note's font and a new sheet's rows were still written as
+  Excel for Windows writes them.
 
 ### Changed
-- **`move_range` onto cells that hold a value or a formula is refused unless you pass `replace=True`**
-  (`move.replaces_cells`). 0.1.0 replaced them silently, and every formula that read them became `#REF!`. The
-  moved block's own cells don't count: `move_range("A1:B5", "A2")` works as before.
-- Deleting rows, columns, cells or a sheet, and a move with `replace=True`, report the formulas, names,
-  charts, conditional formats, data validations, sparklines and pivot tables that lost the cells they read (notice `references.lost`). The edit itself is
-  the same.
-- The README, the package summary and the module's docstring describe what an edit keeps as
-  "keeping what each edit does not concern" (was "losing nothing").
+- **A protected sheet refuses what Excel refuses**, with `RefusedError` before anything changes: changing
+  locked cells (`protection.locked`), each action the protection does not allow
+  (`protection.format_cells`, `protection.insert_rows` and so on), and what no option allows
+  (`protection.sheet`: tables, conditional formats, validation, merging). 0.1.0 edited protected sheets
+  freely. To go on editing one, `unprotect` it first, or `protect` it with `user_interface_only=True`.
+- Inserted rows take the style of the row above as a row's, where its cells took it one by one.
+
+### Added
+
+**Pivot tables**
+- `Sheet.add_pivot_table(source, cell, rows=, columns=, values=, pages=, ...)` makes one over a range,
+  whole columns, a table or a defined name. A field is a name or a `PivotField` (its caption, subtotals,
+  sort, filters, form, number format, and its items hidden, collapsed, renamed or ordered by hand); a value
+  is `(field, function)` or a `PivotValue` (the eleven functions, every Show Values As form). The options
+  are those of Excel's PivotTable Options dialog and Design tab: report layout, totals, styles, printing,
+  what happens on a refresh. `share_cache=True` shares another table's copy of the source data.
+- `Workbook.pivot_tables` reads every table as a `PivotTableView`, in the same words.
+- `Sheet.change_pivot_table`, `change_pivot_field` and `change_pivot_value` change one that exists: what is
+  given, with the rest as it was (`xlcraft.UNCHANGED`). They move fields, the table itself (to another sheet
+  too) and its source. `Sheet.delete_pivot_table` deletes one.
+- `Sheet.refresh_pivot` and `Workbook.refresh_pivots` refresh: the groups, filters, sorts, calculated fields
+  and items, slicers and timelines apply anew, and the columns are fitted where the table asks for it. Every
+  table sharing the source data's copy is refreshed with it, as in Excel. A source whose headers were
+  renamed or that gained a column is taken as Excel takes it.
+- `PivotGroup` groups dates by periods or a number of days, numbers in steps, and items by hand; in a build
+  and, with `change_pivot_field(group=)`, in a table that exists.
+- `PivotFilter`: label, value, Top 10 and date filters.
+- Calculated fields and items: `Sheet.set_calculated_field`, `delete_calculated_field`,
+  `set_calculated_item`, `delete_calculated_item`, `set_solve_order`, `CalculatedItem`.
+- `Sheet.show_details` puts the records behind a cell on a new sheet, as a double-click does.
+- Slicers and timelines: `Sheet.add_slicer` and `add_timeline`; `Workbook.change_slicer` and
+  `change_timeline` for every setting of their tab and dialog, their place and size; `select_slicer_items`,
+  `clear_slicer`, `set_timeline_range`, `clear_timeline`; `connect_slicer`, `disconnect_slicer` and the same
+  for timelines; `delete_slicer`, `delete_timeline`; and the views `Workbook.slicers` and `timelines`.
+- What Excel changes without a message is reported. Notices name the pivot tables whose source changed and
+  that were not refreshed since (`pivot.stale`; Excel does not refresh them on opening the file either),
+  what a change or a refresh took away (`pivot.lost`, `pivot.ungrouped`), the other tables or slicers it
+  reached (`pivot.shared`, `slicer.shared`), and the cells in the way of a table that grew
+  (`pivot.blocked`). A notice's `outcome` may now be `changed` or `stale`.
+- What is not written is refused before anything changes: conditional formats of a pivot table's own
+  (`pivot.formats`), a source outside the workbook (`pivot.source`), PivotCharts (`pivot.chart`), tables of
+  more than 5,000,000 value cells (`pivot.size`).
+
+**Sorting, filtering, finding**
+- `Sheet.sort_range` with `SortKey`: by values, a custom list, cell color, font color or icon, by rows or
+  columns, over a range or a table's whole body. Formulas, formats, notes and comments move with their rows.
+- `Sheet.add_autofilter`, `filter_column`, `clear_filters` and `remove_autofilter`, with the criteria in
+  `xlcraft.filters`: values, comparisons, top and bottom, averages, dates, colors.
+- `find_all` and `replace_all` on a sheet or the workbook, with Excel's wildcards; `find_all` looks in
+  formulas, displayed values or notes.
+
+**Sheets**
+- `Sheet.protect` and `unprotect`, `Workbook.protect` and `unprotect`, with or without a password, and
+  `protected` on both.
+- Outlines: `group_rows`, `ungroup_rows`, `collapse_rows`, `expand_rows`, the same for columns,
+  `show_outline_levels` and `set_outline_settings`.
+- `set_page_setup`, `set_print_area` and `set_print_titles`, with `Margins` and `HeaderFooter`.
+- `freeze_panes` and `unfreeze_panes`.
+- `apply_style` applies a named cell style, the workbook's own or a built-in one. It and `format` take
+  whole rows, columns and the whole sheet; `clear` of formats does too.
+- `add_reply` answers a threaded comment.
+
+**Copying and moving**
+- `copy_range` and `copy_sheet` copy tables, threaded comments, pictures and shapes, each named and numbered
+  as Excel names a copy. Charts are still refused.
+- `move_range` moves whole rows and columns with their sizes, hiding, formats and outline levels.
+
+**Data frames**
+- `write_dataframe(freeze_panes=, autofilter=)`, as pandas' `to_excel` takes them.
+
+**Opening**
+- `now=` on `open` and `new`: the clock for `TODAY`, `NOW`, date filters and the times the file records.
+- `quirks=` on both, with `xlcraft.Quirks`: which of Excel's oddities in calculation and pivot tables are
+  kept, all by default.
+
+**Documentation**
+- Where xlcraft differs from Excel on purpose, and where Excel does something that looks wrong and xlcraft
+  does the same.
 
 ## [0.1.0] - 2026-12-07
 
