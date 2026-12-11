@@ -1,0 +1,7971 @@
+{
+ "schema": 1,
+ "job_id": "xlcraft-20261210-201813-pivot-display-widths",
+ "package": "xlcraft",
+ "purpose": "xlcraft pivot tables: the widths Excel fits under the display options",
+ "requires": {
+  "edition": "Microsoft 365"
+ },
+ "workbooks": [
+  {
+   "file": "indent_0_calibri11.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!A:G",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!I:O",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!Q:W",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!Y:AE",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!AG:AM",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!AO:AU",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!AW:BC",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!BE:BK",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!BM:BS",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!BU:CA",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!CC:CI",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!CK:CQ",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!CS:CY",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!DA:DG",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!DI:DO",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!DQ:DW",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!DY:EE",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!EG:EM",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!EO:EU",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!EW:FC",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!FE:FK",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!FM:FS",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!FU:GA",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!GC:GI",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!GK:GQ",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!GS:GY",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!HA:HG",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!HI:HO",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!HQ:HW",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!HY:IE",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!IG:IM",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!IO:IU",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!IW:JC",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!JE:JK",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!JM:JS",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!JU:KA",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!KC:KI",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!KK:KQ",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!KS:KY",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!LA:LG",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!LI:LO",
+     "width": 60
+    },
+    {
+     "op": "write",
+     "range": "Data!B3",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!B7",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C11",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C15",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C19",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C23",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!D27",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!D31",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!E35",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!E39",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C43",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C47",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C51",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C55",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C59",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!D63",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C67",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C71",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C75",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C79",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!D83",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C87",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C91",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C95",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C99",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C103",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C107",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!D111",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!D115",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!D119",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!D123",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!D127",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C131",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!D135",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C139",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C143",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!D147",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C151",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C155",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C159",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C163",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_0_calibri11__c1_20",
+     "pivot": "c1_20"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_0_calibri11__c1_28",
+     "pivot": "c1_28"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_0_calibri11__c2_outer",
+     "pivot": "c2_outer"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_0_calibri11__c2_inner_20",
+     "pivot": "c2_inner_20"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_0_calibri11__c2_inner_28",
+     "pivot": "c2_inner_28"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_0_calibri11__c2_inner_36",
+     "pivot": "c2_inner_36"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_0_calibri11__c3_middle",
+     "pivot": "c3_middle"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_0_calibri11__c3_inner",
+     "pivot": "c3_inner"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_0_calibri11__c4_third",
+     "pivot": "c4_third"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_0_calibri11__c4_inner",
+     "pivot": "c4_inner"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_0_calibri11__c2_outer_plain",
+     "pivot": "c2_outer_plain"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_0_calibri11__c2_inner_plain",
+     "pivot": "c2_inner_plain"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_0_calibri11__o2_headers",
+     "pivot": "o2_headers"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_0_calibri11__o2_outer",
+     "pivot": "o2_outer"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_0_calibri11__o2_inner",
+     "pivot": "o2_inner"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_0_calibri11__o3_middle",
+     "pivot": "o3_middle"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_0_calibri11__t2_headers",
+     "pivot": "t2_headers"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_0_calibri11__t2_outer",
+     "pivot": "t2_outer"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_0_calibri11__t2_outer_bare",
+     "pivot": "t2_outer_bare"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_0_calibri11__t2_inner",
+     "pivot": "t2_inner"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_0_calibri11__t3_middle",
+     "pivot": "t3_middle"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_0_calibri11__t2_short",
+     "pivot": "t2_short"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_0_calibri11__t2_headers_plain",
+     "pivot": "t2_headers_plain"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_0_calibri11__t2_outer_plain",
+     "pivot": "t2_outer_plain"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_0_calibri11__t1_columns",
+     "pivot": "t1_columns"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_0_calibri11__o1_columns",
+     "pivot": "o1_columns"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_0_calibri11__c1_columns",
+     "pivot": "c1_columns"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_0_calibri11__t1_columns_two",
+     "pivot": "t1_columns_two"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_0_calibri11__t1_columns_second",
+     "pivot": "t1_columns_second"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_0_calibri11__t1_columns_outer",
+     "pivot": "t1_columns_outer"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_0_calibri11__t1_columns_inner",
+     "pivot": "t1_columns_inner"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_0_calibri11__c1_columns_outer",
+     "pivot": "c1_columns_outer"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_0_calibri11__t1_columns_three",
+     "pivot": "t1_columns_three"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_0_calibri11__m1_columns",
+     "pivot": "m1_columns"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_0_calibri11__c2_merged",
+     "pivot": "c2_merged"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_0_calibri11__c2_bottom",
+     "pivot": "c2_bottom"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_0_calibri11__c3_bottom",
+     "pivot": "c3_bottom"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_0_calibri11__m2_headers",
+     "pivot": "m2_headers"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_0_calibri11__m2_outer",
+     "pivot": "m2_outer"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_0_calibri11__m2_outer_bare",
+     "pivot": "m2_outer_bare"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_0_calibri11__m2_inner",
+     "pivot": "m2_inner"
+    },
+    {
+     "op": "save_as",
+     "name": "indent_0_calibri11.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "indent_0_arial10.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!A:G",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!I:O",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!Q:W",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!Y:AE",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!AG:AM",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!AO:AU",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!AW:BC",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!BE:BK",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!BM:BS",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!BU:CA",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!CC:CI",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!CK:CQ",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!CS:CY",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!DA:DG",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!DI:DO",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!DQ:DW",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!DY:EE",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!EG:EM",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!EO:EU",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!EW:FC",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!FE:FK",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!FM:FS",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!FU:GA",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!GC:GI",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!GK:GQ",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!GS:GY",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!HA:HG",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!HI:HO",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!HQ:HW",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!HY:IE",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!IG:IM",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!IO:IU",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!IW:JC",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!JE:JK",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!JM:JS",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!JU:KA",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!KC:KI",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!KK:KQ",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!KS:KY",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!LA:LG",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!LI:LO",
+     "width": 60
+    },
+    {
+     "op": "write",
+     "range": "Data!B3",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!B7",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C11",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C15",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C19",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C23",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!D27",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!D31",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!E35",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!E39",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C43",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C47",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C51",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C55",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C59",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!D63",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C67",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C71",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C75",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C79",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!D83",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C87",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C91",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C95",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C99",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C103",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C107",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!D111",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!D115",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!D119",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!D123",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!D127",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C131",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!D135",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C139",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C143",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!D147",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C151",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C155",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C159",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C163",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_0_arial10__c1_20",
+     "pivot": "c1_20"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_0_arial10__c1_28",
+     "pivot": "c1_28"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_0_arial10__c2_outer",
+     "pivot": "c2_outer"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_0_arial10__c2_inner_20",
+     "pivot": "c2_inner_20"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_0_arial10__c2_inner_28",
+     "pivot": "c2_inner_28"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_0_arial10__c2_inner_36",
+     "pivot": "c2_inner_36"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_0_arial10__c3_middle",
+     "pivot": "c3_middle"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_0_arial10__c3_inner",
+     "pivot": "c3_inner"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_0_arial10__c4_third",
+     "pivot": "c4_third"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_0_arial10__c4_inner",
+     "pivot": "c4_inner"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_0_arial10__c2_outer_plain",
+     "pivot": "c2_outer_plain"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_0_arial10__c2_inner_plain",
+     "pivot": "c2_inner_plain"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_0_arial10__o2_headers",
+     "pivot": "o2_headers"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_0_arial10__o2_outer",
+     "pivot": "o2_outer"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_0_arial10__o2_inner",
+     "pivot": "o2_inner"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_0_arial10__o3_middle",
+     "pivot": "o3_middle"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_0_arial10__t2_headers",
+     "pivot": "t2_headers"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_0_arial10__t2_outer",
+     "pivot": "t2_outer"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_0_arial10__t2_outer_bare",
+     "pivot": "t2_outer_bare"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_0_arial10__t2_inner",
+     "pivot": "t2_inner"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_0_arial10__t3_middle",
+     "pivot": "t3_middle"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_0_arial10__t2_short",
+     "pivot": "t2_short"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_0_arial10__t2_headers_plain",
+     "pivot": "t2_headers_plain"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_0_arial10__t2_outer_plain",
+     "pivot": "t2_outer_plain"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_0_arial10__t1_columns",
+     "pivot": "t1_columns"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_0_arial10__o1_columns",
+     "pivot": "o1_columns"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_0_arial10__c1_columns",
+     "pivot": "c1_columns"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_0_arial10__t1_columns_two",
+     "pivot": "t1_columns_two"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_0_arial10__t1_columns_second",
+     "pivot": "t1_columns_second"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_0_arial10__t1_columns_outer",
+     "pivot": "t1_columns_outer"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_0_arial10__t1_columns_inner",
+     "pivot": "t1_columns_inner"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_0_arial10__c1_columns_outer",
+     "pivot": "c1_columns_outer"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_0_arial10__t1_columns_three",
+     "pivot": "t1_columns_three"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_0_arial10__m1_columns",
+     "pivot": "m1_columns"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_0_arial10__c2_merged",
+     "pivot": "c2_merged"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_0_arial10__c2_bottom",
+     "pivot": "c2_bottom"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_0_arial10__c3_bottom",
+     "pivot": "c3_bottom"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_0_arial10__m2_headers",
+     "pivot": "m2_headers"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_0_arial10__m2_outer",
+     "pivot": "m2_outer"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_0_arial10__m2_outer_bare",
+     "pivot": "m2_outer_bare"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_0_arial10__m2_inner",
+     "pivot": "m2_inner"
+    },
+    {
+     "op": "save_as",
+     "name": "indent_0_arial10.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "indent_2_calibri11.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!A:G",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!I:O",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!Q:W",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!Y:AE",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!AG:AM",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!AO:AU",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!AW:BC",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!BE:BK",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!BM:BS",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!BU:CA",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!CC:CI",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!CK:CQ",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!CS:CY",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!DA:DG",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!DI:DO",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!DQ:DW",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!DY:EE",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!EG:EM",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!EO:EU",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!EW:FC",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!FE:FK",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!FM:FS",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!FU:GA",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!GC:GI",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!GK:GQ",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!GS:GY",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!HA:HG",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!HI:HO",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!HQ:HW",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!HY:IE",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!IG:IM",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!IO:IU",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!IW:JC",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!JE:JK",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!JM:JS",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!JU:KA",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!KC:KI",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!KK:KQ",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!KS:KY",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!LA:LG",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!LI:LO",
+     "width": 60
+    },
+    {
+     "op": "write",
+     "range": "Data!B3",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!B7",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C11",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C15",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C19",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C23",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!D27",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!D31",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!E35",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!E39",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C43",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C47",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C51",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C55",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C59",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!D63",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C67",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C71",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C75",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C79",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!D83",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C87",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C91",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C95",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C99",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C103",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C107",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!D111",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!D115",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!D119",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!D123",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!D127",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C131",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!D135",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C139",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C143",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!D147",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C151",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C155",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C159",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C163",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_2_calibri11__c1_20",
+     "pivot": "c1_20"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_2_calibri11__c1_28",
+     "pivot": "c1_28"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_2_calibri11__c2_outer",
+     "pivot": "c2_outer"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_2_calibri11__c2_inner_20",
+     "pivot": "c2_inner_20"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_2_calibri11__c2_inner_28",
+     "pivot": "c2_inner_28"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_2_calibri11__c2_inner_36",
+     "pivot": "c2_inner_36"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_2_calibri11__c3_middle",
+     "pivot": "c3_middle"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_2_calibri11__c3_inner",
+     "pivot": "c3_inner"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_2_calibri11__c4_third",
+     "pivot": "c4_third"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_2_calibri11__c4_inner",
+     "pivot": "c4_inner"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_2_calibri11__c2_outer_plain",
+     "pivot": "c2_outer_plain"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_2_calibri11__c2_inner_plain",
+     "pivot": "c2_inner_plain"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_2_calibri11__o2_headers",
+     "pivot": "o2_headers"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_2_calibri11__o2_outer",
+     "pivot": "o2_outer"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_2_calibri11__o2_inner",
+     "pivot": "o2_inner"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_2_calibri11__o3_middle",
+     "pivot": "o3_middle"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_2_calibri11__t2_headers",
+     "pivot": "t2_headers"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_2_calibri11__t2_outer",
+     "pivot": "t2_outer"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_2_calibri11__t2_outer_bare",
+     "pivot": "t2_outer_bare"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_2_calibri11__t2_inner",
+     "pivot": "t2_inner"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_2_calibri11__t3_middle",
+     "pivot": "t3_middle"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_2_calibri11__t2_short",
+     "pivot": "t2_short"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_2_calibri11__t2_headers_plain",
+     "pivot": "t2_headers_plain"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_2_calibri11__t2_outer_plain",
+     "pivot": "t2_outer_plain"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_2_calibri11__t1_columns",
+     "pivot": "t1_columns"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_2_calibri11__o1_columns",
+     "pivot": "o1_columns"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_2_calibri11__c1_columns",
+     "pivot": "c1_columns"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_2_calibri11__t1_columns_two",
+     "pivot": "t1_columns_two"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_2_calibri11__t1_columns_second",
+     "pivot": "t1_columns_second"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_2_calibri11__t1_columns_outer",
+     "pivot": "t1_columns_outer"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_2_calibri11__t1_columns_inner",
+     "pivot": "t1_columns_inner"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_2_calibri11__c1_columns_outer",
+     "pivot": "c1_columns_outer"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_2_calibri11__t1_columns_three",
+     "pivot": "t1_columns_three"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_2_calibri11__m1_columns",
+     "pivot": "m1_columns"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_2_calibri11__c2_merged",
+     "pivot": "c2_merged"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_2_calibri11__c2_bottom",
+     "pivot": "c2_bottom"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_2_calibri11__c3_bottom",
+     "pivot": "c3_bottom"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_2_calibri11__m2_headers",
+     "pivot": "m2_headers"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_2_calibri11__m2_outer",
+     "pivot": "m2_outer"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_2_calibri11__m2_outer_bare",
+     "pivot": "m2_outer_bare"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_2_calibri11__m2_inner",
+     "pivot": "m2_inner"
+    },
+    {
+     "op": "save_as",
+     "name": "indent_2_calibri11.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "indent_2_arial10.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!A:G",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!I:O",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!Q:W",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!Y:AE",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!AG:AM",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!AO:AU",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!AW:BC",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!BE:BK",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!BM:BS",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!BU:CA",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!CC:CI",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!CK:CQ",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!CS:CY",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!DA:DG",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!DI:DO",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!DQ:DW",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!DY:EE",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!EG:EM",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!EO:EU",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!EW:FC",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!FE:FK",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!FM:FS",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!FU:GA",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!GC:GI",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!GK:GQ",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!GS:GY",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!HA:HG",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!HI:HO",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!HQ:HW",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!HY:IE",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!IG:IM",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!IO:IU",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!IW:JC",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!JE:JK",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!JM:JS",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!JU:KA",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!KC:KI",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!KK:KQ",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!KS:KY",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!LA:LG",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!LI:LO",
+     "width": 60
+    },
+    {
+     "op": "write",
+     "range": "Data!B3",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!B7",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C11",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C15",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C19",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C23",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!D27",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!D31",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!E35",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!E39",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C43",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C47",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C51",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C55",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C59",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!D63",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C67",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C71",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C75",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C79",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!D83",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C87",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C91",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C95",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C99",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C103",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C107",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!D111",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!D115",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!D119",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!D123",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!D127",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C131",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!D135",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C139",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C143",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!D147",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C151",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C155",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C159",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C163",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_2_arial10__c1_20",
+     "pivot": "c1_20"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_2_arial10__c1_28",
+     "pivot": "c1_28"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_2_arial10__c2_outer",
+     "pivot": "c2_outer"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_2_arial10__c2_inner_20",
+     "pivot": "c2_inner_20"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_2_arial10__c2_inner_28",
+     "pivot": "c2_inner_28"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_2_arial10__c2_inner_36",
+     "pivot": "c2_inner_36"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_2_arial10__c3_middle",
+     "pivot": "c3_middle"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_2_arial10__c3_inner",
+     "pivot": "c3_inner"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_2_arial10__c4_third",
+     "pivot": "c4_third"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_2_arial10__c4_inner",
+     "pivot": "c4_inner"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_2_arial10__c2_outer_plain",
+     "pivot": "c2_outer_plain"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_2_arial10__c2_inner_plain",
+     "pivot": "c2_inner_plain"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_2_arial10__o2_headers",
+     "pivot": "o2_headers"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_2_arial10__o2_outer",
+     "pivot": "o2_outer"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_2_arial10__o2_inner",
+     "pivot": "o2_inner"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_2_arial10__o3_middle",
+     "pivot": "o3_middle"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_2_arial10__t2_headers",
+     "pivot": "t2_headers"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_2_arial10__t2_outer",
+     "pivot": "t2_outer"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_2_arial10__t2_outer_bare",
+     "pivot": "t2_outer_bare"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_2_arial10__t2_inner",
+     "pivot": "t2_inner"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_2_arial10__t3_middle",
+     "pivot": "t3_middle"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_2_arial10__t2_short",
+     "pivot": "t2_short"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_2_arial10__t2_headers_plain",
+     "pivot": "t2_headers_plain"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_2_arial10__t2_outer_plain",
+     "pivot": "t2_outer_plain"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_2_arial10__t1_columns",
+     "pivot": "t1_columns"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_2_arial10__o1_columns",
+     "pivot": "o1_columns"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_2_arial10__c1_columns",
+     "pivot": "c1_columns"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_2_arial10__t1_columns_two",
+     "pivot": "t1_columns_two"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_2_arial10__t1_columns_second",
+     "pivot": "t1_columns_second"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_2_arial10__t1_columns_outer",
+     "pivot": "t1_columns_outer"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_2_arial10__t1_columns_inner",
+     "pivot": "t1_columns_inner"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_2_arial10__c1_columns_outer",
+     "pivot": "c1_columns_outer"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_2_arial10__t1_columns_three",
+     "pivot": "t1_columns_three"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_2_arial10__m1_columns",
+     "pivot": "m1_columns"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_2_arial10__c2_merged",
+     "pivot": "c2_merged"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_2_arial10__c2_bottom",
+     "pivot": "c2_bottom"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_2_arial10__c3_bottom",
+     "pivot": "c3_bottom"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_2_arial10__m2_headers",
+     "pivot": "m2_headers"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_2_arial10__m2_outer",
+     "pivot": "m2_outer"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_2_arial10__m2_outer_bare",
+     "pivot": "m2_outer_bare"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_2_arial10__m2_inner",
+     "pivot": "m2_inner"
+    },
+    {
+     "op": "save_as",
+     "name": "indent_2_arial10.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "indent_5_calibri11.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!A:G",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!I:O",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!Q:W",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!Y:AE",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!AG:AM",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!AO:AU",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!AW:BC",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!BE:BK",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!BM:BS",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!BU:CA",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!CC:CI",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!CK:CQ",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!CS:CY",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!DA:DG",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!DI:DO",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!DQ:DW",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!DY:EE",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!EG:EM",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!EO:EU",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!EW:FC",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!FE:FK",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!FM:FS",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!FU:GA",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!GC:GI",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!GK:GQ",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!GS:GY",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!HA:HG",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!HI:HO",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!HQ:HW",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!HY:IE",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!IG:IM",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!IO:IU",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!IW:JC",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!JE:JK",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!JM:JS",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!JU:KA",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!KC:KI",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!KK:KQ",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!KS:KY",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!LA:LG",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!LI:LO",
+     "width": 60
+    },
+    {
+     "op": "write",
+     "range": "Data!B3",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!B7",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C11",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C15",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C19",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C23",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!D27",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!D31",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!E35",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!E39",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C43",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C47",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C51",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C55",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C59",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!D63",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C67",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C71",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C75",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C79",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!D83",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C87",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C91",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C95",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C99",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C103",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C107",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!D111",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!D115",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!D119",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!D123",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!D127",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C131",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!D135",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C139",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C143",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!D147",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C151",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C155",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C159",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C163",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_5_calibri11__c1_20",
+     "pivot": "c1_20"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_5_calibri11__c1_28",
+     "pivot": "c1_28"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_5_calibri11__c2_outer",
+     "pivot": "c2_outer"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_5_calibri11__c2_inner_20",
+     "pivot": "c2_inner_20"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_5_calibri11__c2_inner_28",
+     "pivot": "c2_inner_28"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_5_calibri11__c2_inner_36",
+     "pivot": "c2_inner_36"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_5_calibri11__c3_middle",
+     "pivot": "c3_middle"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_5_calibri11__c3_inner",
+     "pivot": "c3_inner"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_5_calibri11__c4_third",
+     "pivot": "c4_third"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_5_calibri11__c4_inner",
+     "pivot": "c4_inner"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_5_calibri11__c2_outer_plain",
+     "pivot": "c2_outer_plain"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_5_calibri11__c2_inner_plain",
+     "pivot": "c2_inner_plain"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_5_calibri11__o2_headers",
+     "pivot": "o2_headers"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_5_calibri11__o2_outer",
+     "pivot": "o2_outer"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_5_calibri11__o2_inner",
+     "pivot": "o2_inner"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_5_calibri11__o3_middle",
+     "pivot": "o3_middle"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_5_calibri11__t2_headers",
+     "pivot": "t2_headers"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_5_calibri11__t2_outer",
+     "pivot": "t2_outer"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_5_calibri11__t2_outer_bare",
+     "pivot": "t2_outer_bare"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_5_calibri11__t2_inner",
+     "pivot": "t2_inner"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_5_calibri11__t3_middle",
+     "pivot": "t3_middle"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_5_calibri11__t2_short",
+     "pivot": "t2_short"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_5_calibri11__t2_headers_plain",
+     "pivot": "t2_headers_plain"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_5_calibri11__t2_outer_plain",
+     "pivot": "t2_outer_plain"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_5_calibri11__t1_columns",
+     "pivot": "t1_columns"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_5_calibri11__o1_columns",
+     "pivot": "o1_columns"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_5_calibri11__c1_columns",
+     "pivot": "c1_columns"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_5_calibri11__t1_columns_two",
+     "pivot": "t1_columns_two"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_5_calibri11__t1_columns_second",
+     "pivot": "t1_columns_second"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_5_calibri11__t1_columns_outer",
+     "pivot": "t1_columns_outer"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_5_calibri11__t1_columns_inner",
+     "pivot": "t1_columns_inner"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_5_calibri11__c1_columns_outer",
+     "pivot": "c1_columns_outer"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_5_calibri11__t1_columns_three",
+     "pivot": "t1_columns_three"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_5_calibri11__m1_columns",
+     "pivot": "m1_columns"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_5_calibri11__c2_merged",
+     "pivot": "c2_merged"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_5_calibri11__c2_bottom",
+     "pivot": "c2_bottom"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_5_calibri11__c3_bottom",
+     "pivot": "c3_bottom"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_5_calibri11__m2_headers",
+     "pivot": "m2_headers"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_5_calibri11__m2_outer",
+     "pivot": "m2_outer"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_5_calibri11__m2_outer_bare",
+     "pivot": "m2_outer_bare"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_5_calibri11__m2_inner",
+     "pivot": "m2_inner"
+    },
+    {
+     "op": "save_as",
+     "name": "indent_5_calibri11.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "indent_5_arial10.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!A:G",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!I:O",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!Q:W",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!Y:AE",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!AG:AM",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!AO:AU",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!AW:BC",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!BE:BK",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!BM:BS",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!BU:CA",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!CC:CI",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!CK:CQ",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!CS:CY",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!DA:DG",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!DI:DO",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!DQ:DW",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!DY:EE",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!EG:EM",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!EO:EU",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!EW:FC",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!FE:FK",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!FM:FS",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!FU:GA",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!GC:GI",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!GK:GQ",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!GS:GY",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!HA:HG",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!HI:HO",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!HQ:HW",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!HY:IE",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!IG:IM",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!IO:IU",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!IW:JC",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!JE:JK",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!JM:JS",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!JU:KA",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!KC:KI",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!KK:KQ",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!KS:KY",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!LA:LG",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!LI:LO",
+     "width": 60
+    },
+    {
+     "op": "write",
+     "range": "Data!B3",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!B7",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C11",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C15",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C19",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C23",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!D27",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!D31",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!E35",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!E39",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C43",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C47",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C51",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C55",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C59",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!D63",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C67",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C71",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C75",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C79",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!D83",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C87",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C91",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C95",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C99",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C103",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C107",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!D111",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!D115",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!D119",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!D123",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!D127",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C131",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!D135",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C139",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C143",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!D147",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C151",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C155",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C159",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C163",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_5_arial10__c1_20",
+     "pivot": "c1_20"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_5_arial10__c1_28",
+     "pivot": "c1_28"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_5_arial10__c2_outer",
+     "pivot": "c2_outer"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_5_arial10__c2_inner_20",
+     "pivot": "c2_inner_20"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_5_arial10__c2_inner_28",
+     "pivot": "c2_inner_28"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_5_arial10__c2_inner_36",
+     "pivot": "c2_inner_36"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_5_arial10__c3_middle",
+     "pivot": "c3_middle"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_5_arial10__c3_inner",
+     "pivot": "c3_inner"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_5_arial10__c4_third",
+     "pivot": "c4_third"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_5_arial10__c4_inner",
+     "pivot": "c4_inner"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_5_arial10__c2_outer_plain",
+     "pivot": "c2_outer_plain"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_5_arial10__c2_inner_plain",
+     "pivot": "c2_inner_plain"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_5_arial10__o2_headers",
+     "pivot": "o2_headers"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_5_arial10__o2_outer",
+     "pivot": "o2_outer"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_5_arial10__o2_inner",
+     "pivot": "o2_inner"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_5_arial10__o3_middle",
+     "pivot": "o3_middle"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_5_arial10__t2_headers",
+     "pivot": "t2_headers"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_5_arial10__t2_outer",
+     "pivot": "t2_outer"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_5_arial10__t2_outer_bare",
+     "pivot": "t2_outer_bare"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_5_arial10__t2_inner",
+     "pivot": "t2_inner"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_5_arial10__t3_middle",
+     "pivot": "t3_middle"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_5_arial10__t2_short",
+     "pivot": "t2_short"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_5_arial10__t2_headers_plain",
+     "pivot": "t2_headers_plain"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_5_arial10__t2_outer_plain",
+     "pivot": "t2_outer_plain"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_5_arial10__t1_columns",
+     "pivot": "t1_columns"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_5_arial10__o1_columns",
+     "pivot": "o1_columns"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_5_arial10__c1_columns",
+     "pivot": "c1_columns"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_5_arial10__t1_columns_two",
+     "pivot": "t1_columns_two"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_5_arial10__t1_columns_second",
+     "pivot": "t1_columns_second"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_5_arial10__t1_columns_outer",
+     "pivot": "t1_columns_outer"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_5_arial10__t1_columns_inner",
+     "pivot": "t1_columns_inner"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_5_arial10__c1_columns_outer",
+     "pivot": "c1_columns_outer"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_5_arial10__t1_columns_three",
+     "pivot": "t1_columns_three"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_5_arial10__m1_columns",
+     "pivot": "m1_columns"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_5_arial10__c2_merged",
+     "pivot": "c2_merged"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_5_arial10__c2_bottom",
+     "pivot": "c2_bottom"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_5_arial10__c3_bottom",
+     "pivot": "c3_bottom"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_5_arial10__m2_headers",
+     "pivot": "m2_headers"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_5_arial10__m2_outer",
+     "pivot": "m2_outer"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_5_arial10__m2_outer_bare",
+     "pivot": "m2_outer_bare"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "indent_5_arial10__m2_inner",
+     "pivot": "m2_inner"
+    },
+    {
+     "op": "save_as",
+     "name": "indent_5_arial10.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "no_buttons_calibri11.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!A:G",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!I:O",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!Q:W",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!Y:AE",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!AG:AM",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!AO:AU",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!AW:BC",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!BE:BK",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!BM:BS",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!BU:CA",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!CC:CI",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!CK:CQ",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!CS:CY",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!DA:DG",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!DI:DO",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!DQ:DW",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!DY:EE",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!EG:EM",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!EO:EU",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!EW:FC",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!FE:FK",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!FM:FS",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!FU:GA",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!GC:GI",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!GK:GQ",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!GS:GY",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!HA:HG",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!HI:HO",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!HQ:HW",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!HY:IE",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!IG:IM",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!IO:IU",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!IW:JC",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!JE:JK",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!JM:JS",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!JU:KA",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!KC:KI",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!KK:KQ",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!KS:KY",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!LA:LG",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!LI:LO",
+     "width": 60
+    },
+    {
+     "op": "write",
+     "range": "Data!B3",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!B7",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C11",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C15",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C19",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C23",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!D27",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!D31",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!E35",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!E39",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C43",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C47",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C51",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C55",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C59",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!D63",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C67",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C71",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C75",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C79",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!D83",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C87",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C91",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C95",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C99",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C103",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C107",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!D111",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!D115",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!D119",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!D123",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!D127",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C131",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!D135",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C139",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C143",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!D147",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C151",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C155",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C159",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C163",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_buttons_calibri11__c1_20",
+     "pivot": "c1_20"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_buttons_calibri11__c1_28",
+     "pivot": "c1_28"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_buttons_calibri11__c2_outer",
+     "pivot": "c2_outer"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_buttons_calibri11__c2_inner_20",
+     "pivot": "c2_inner_20"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_buttons_calibri11__c2_inner_28",
+     "pivot": "c2_inner_28"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_buttons_calibri11__c2_inner_36",
+     "pivot": "c2_inner_36"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_buttons_calibri11__c3_middle",
+     "pivot": "c3_middle"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_buttons_calibri11__c3_inner",
+     "pivot": "c3_inner"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_buttons_calibri11__c4_third",
+     "pivot": "c4_third"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_buttons_calibri11__c4_inner",
+     "pivot": "c4_inner"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_buttons_calibri11__c2_outer_plain",
+     "pivot": "c2_outer_plain"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_buttons_calibri11__c2_inner_plain",
+     "pivot": "c2_inner_plain"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_buttons_calibri11__o2_headers",
+     "pivot": "o2_headers"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_buttons_calibri11__o2_outer",
+     "pivot": "o2_outer"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_buttons_calibri11__o2_inner",
+     "pivot": "o2_inner"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_buttons_calibri11__o3_middle",
+     "pivot": "o3_middle"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_buttons_calibri11__t2_headers",
+     "pivot": "t2_headers"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_buttons_calibri11__t2_outer",
+     "pivot": "t2_outer"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_buttons_calibri11__t2_outer_bare",
+     "pivot": "t2_outer_bare"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_buttons_calibri11__t2_inner",
+     "pivot": "t2_inner"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_buttons_calibri11__t3_middle",
+     "pivot": "t3_middle"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_buttons_calibri11__t2_short",
+     "pivot": "t2_short"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_buttons_calibri11__t2_headers_plain",
+     "pivot": "t2_headers_plain"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_buttons_calibri11__t2_outer_plain",
+     "pivot": "t2_outer_plain"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_buttons_calibri11__t1_columns",
+     "pivot": "t1_columns"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_buttons_calibri11__o1_columns",
+     "pivot": "o1_columns"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_buttons_calibri11__c1_columns",
+     "pivot": "c1_columns"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_buttons_calibri11__t1_columns_two",
+     "pivot": "t1_columns_two"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_buttons_calibri11__t1_columns_second",
+     "pivot": "t1_columns_second"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_buttons_calibri11__t1_columns_outer",
+     "pivot": "t1_columns_outer"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_buttons_calibri11__t1_columns_inner",
+     "pivot": "t1_columns_inner"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_buttons_calibri11__c1_columns_outer",
+     "pivot": "c1_columns_outer"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_buttons_calibri11__t1_columns_three",
+     "pivot": "t1_columns_three"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_buttons_calibri11__m1_columns",
+     "pivot": "m1_columns"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_buttons_calibri11__c2_merged",
+     "pivot": "c2_merged"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_buttons_calibri11__c2_bottom",
+     "pivot": "c2_bottom"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_buttons_calibri11__c3_bottom",
+     "pivot": "c3_bottom"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_buttons_calibri11__m2_headers",
+     "pivot": "m2_headers"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_buttons_calibri11__m2_outer",
+     "pivot": "m2_outer"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_buttons_calibri11__m2_outer_bare",
+     "pivot": "m2_outer_bare"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_buttons_calibri11__m2_inner",
+     "pivot": "m2_inner"
+    },
+    {
+     "op": "save_as",
+     "name": "no_buttons_calibri11.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "no_buttons_arial10.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!A:G",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!I:O",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!Q:W",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!Y:AE",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!AG:AM",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!AO:AU",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!AW:BC",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!BE:BK",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!BM:BS",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!BU:CA",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!CC:CI",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!CK:CQ",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!CS:CY",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!DA:DG",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!DI:DO",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!DQ:DW",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!DY:EE",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!EG:EM",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!EO:EU",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!EW:FC",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!FE:FK",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!FM:FS",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!FU:GA",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!GC:GI",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!GK:GQ",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!GS:GY",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!HA:HG",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!HI:HO",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!HQ:HW",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!HY:IE",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!IG:IM",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!IO:IU",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!IW:JC",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!JE:JK",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!JM:JS",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!JU:KA",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!KC:KI",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!KK:KQ",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!KS:KY",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!LA:LG",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!LI:LO",
+     "width": 60
+    },
+    {
+     "op": "write",
+     "range": "Data!B3",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!B7",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C11",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C15",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C19",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C23",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!D27",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!D31",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!E35",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!E39",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C43",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C47",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C51",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C55",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C59",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!D63",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C67",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C71",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C75",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C79",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!D83",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C87",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C91",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C95",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C99",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C103",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C107",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!D111",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!D115",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!D119",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!D123",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!D127",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C131",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!D135",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C139",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C143",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!D147",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C151",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C155",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C159",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C163",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_buttons_arial10__c1_20",
+     "pivot": "c1_20"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_buttons_arial10__c1_28",
+     "pivot": "c1_28"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_buttons_arial10__c2_outer",
+     "pivot": "c2_outer"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_buttons_arial10__c2_inner_20",
+     "pivot": "c2_inner_20"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_buttons_arial10__c2_inner_28",
+     "pivot": "c2_inner_28"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_buttons_arial10__c2_inner_36",
+     "pivot": "c2_inner_36"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_buttons_arial10__c3_middle",
+     "pivot": "c3_middle"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_buttons_arial10__c3_inner",
+     "pivot": "c3_inner"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_buttons_arial10__c4_third",
+     "pivot": "c4_third"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_buttons_arial10__c4_inner",
+     "pivot": "c4_inner"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_buttons_arial10__c2_outer_plain",
+     "pivot": "c2_outer_plain"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_buttons_arial10__c2_inner_plain",
+     "pivot": "c2_inner_plain"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_buttons_arial10__o2_headers",
+     "pivot": "o2_headers"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_buttons_arial10__o2_outer",
+     "pivot": "o2_outer"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_buttons_arial10__o2_inner",
+     "pivot": "o2_inner"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_buttons_arial10__o3_middle",
+     "pivot": "o3_middle"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_buttons_arial10__t2_headers",
+     "pivot": "t2_headers"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_buttons_arial10__t2_outer",
+     "pivot": "t2_outer"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_buttons_arial10__t2_outer_bare",
+     "pivot": "t2_outer_bare"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_buttons_arial10__t2_inner",
+     "pivot": "t2_inner"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_buttons_arial10__t3_middle",
+     "pivot": "t3_middle"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_buttons_arial10__t2_short",
+     "pivot": "t2_short"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_buttons_arial10__t2_headers_plain",
+     "pivot": "t2_headers_plain"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_buttons_arial10__t2_outer_plain",
+     "pivot": "t2_outer_plain"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_buttons_arial10__t1_columns",
+     "pivot": "t1_columns"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_buttons_arial10__o1_columns",
+     "pivot": "o1_columns"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_buttons_arial10__c1_columns",
+     "pivot": "c1_columns"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_buttons_arial10__t1_columns_two",
+     "pivot": "t1_columns_two"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_buttons_arial10__t1_columns_second",
+     "pivot": "t1_columns_second"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_buttons_arial10__t1_columns_outer",
+     "pivot": "t1_columns_outer"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_buttons_arial10__t1_columns_inner",
+     "pivot": "t1_columns_inner"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_buttons_arial10__c1_columns_outer",
+     "pivot": "c1_columns_outer"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_buttons_arial10__t1_columns_three",
+     "pivot": "t1_columns_three"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_buttons_arial10__m1_columns",
+     "pivot": "m1_columns"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_buttons_arial10__c2_merged",
+     "pivot": "c2_merged"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_buttons_arial10__c2_bottom",
+     "pivot": "c2_bottom"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_buttons_arial10__c3_bottom",
+     "pivot": "c3_bottom"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_buttons_arial10__m2_headers",
+     "pivot": "m2_headers"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_buttons_arial10__m2_outer",
+     "pivot": "m2_outer"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_buttons_arial10__m2_outer_bare",
+     "pivot": "m2_outer_bare"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_buttons_arial10__m2_inner",
+     "pivot": "m2_inner"
+    },
+    {
+     "op": "save_as",
+     "name": "no_buttons_arial10.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "no_headers_calibri11.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!A:G",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!I:O",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!Q:W",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!Y:AE",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!AG:AM",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!AO:AU",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!AW:BC",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!BE:BK",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!BM:BS",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!BU:CA",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!CC:CI",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!CK:CQ",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!CS:CY",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!DA:DG",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!DI:DO",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!DQ:DW",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!DY:EE",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!EG:EM",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!EO:EU",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!EW:FC",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!FE:FK",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!FM:FS",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!FU:GA",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!GC:GI",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!GK:GQ",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!GS:GY",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!HA:HG",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!HI:HO",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!HQ:HW",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!HY:IE",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!IG:IM",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!IO:IU",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!IW:JC",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!JE:JK",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!JM:JS",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!JU:KA",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!KC:KI",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!KK:KQ",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!KS:KY",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!LA:LG",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!LI:LO",
+     "width": 60
+    },
+    {
+     "op": "write",
+     "range": "Data!B3",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!B7",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C11",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C15",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C19",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C23",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!D27",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!D31",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!E35",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!E39",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C43",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C47",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C51",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C55",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C59",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!D63",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C67",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C71",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C75",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C79",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!D83",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C87",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C91",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C95",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C99",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C103",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C107",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!D111",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!D115",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!D119",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!D123",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!D127",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C131",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!D135",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C139",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C143",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!D147",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C151",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C155",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C159",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C163",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_headers_calibri11__c1_20",
+     "pivot": "c1_20"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_headers_calibri11__c1_28",
+     "pivot": "c1_28"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_headers_calibri11__c2_outer",
+     "pivot": "c2_outer"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_headers_calibri11__c2_inner_20",
+     "pivot": "c2_inner_20"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_headers_calibri11__c2_inner_28",
+     "pivot": "c2_inner_28"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_headers_calibri11__c2_inner_36",
+     "pivot": "c2_inner_36"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_headers_calibri11__c3_middle",
+     "pivot": "c3_middle"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_headers_calibri11__c3_inner",
+     "pivot": "c3_inner"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_headers_calibri11__c4_third",
+     "pivot": "c4_third"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_headers_calibri11__c4_inner",
+     "pivot": "c4_inner"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_headers_calibri11__c2_outer_plain",
+     "pivot": "c2_outer_plain"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_headers_calibri11__c2_inner_plain",
+     "pivot": "c2_inner_plain"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_headers_calibri11__o2_headers",
+     "pivot": "o2_headers"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_headers_calibri11__o2_outer",
+     "pivot": "o2_outer"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_headers_calibri11__o2_inner",
+     "pivot": "o2_inner"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_headers_calibri11__o3_middle",
+     "pivot": "o3_middle"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_headers_calibri11__t2_headers",
+     "pivot": "t2_headers"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_headers_calibri11__t2_outer",
+     "pivot": "t2_outer"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_headers_calibri11__t2_outer_bare",
+     "pivot": "t2_outer_bare"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_headers_calibri11__t2_inner",
+     "pivot": "t2_inner"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_headers_calibri11__t3_middle",
+     "pivot": "t3_middle"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_headers_calibri11__t2_short",
+     "pivot": "t2_short"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_headers_calibri11__t2_headers_plain",
+     "pivot": "t2_headers_plain"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_headers_calibri11__t2_outer_plain",
+     "pivot": "t2_outer_plain"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_headers_calibri11__t1_columns",
+     "pivot": "t1_columns"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_headers_calibri11__o1_columns",
+     "pivot": "o1_columns"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_headers_calibri11__c1_columns",
+     "pivot": "c1_columns"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_headers_calibri11__t1_columns_two",
+     "pivot": "t1_columns_two"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_headers_calibri11__t1_columns_second",
+     "pivot": "t1_columns_second"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_headers_calibri11__t1_columns_outer",
+     "pivot": "t1_columns_outer"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_headers_calibri11__t1_columns_inner",
+     "pivot": "t1_columns_inner"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_headers_calibri11__c1_columns_outer",
+     "pivot": "c1_columns_outer"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_headers_calibri11__t1_columns_three",
+     "pivot": "t1_columns_three"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_headers_calibri11__m1_columns",
+     "pivot": "m1_columns"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_headers_calibri11__c2_merged",
+     "pivot": "c2_merged"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_headers_calibri11__c2_bottom",
+     "pivot": "c2_bottom"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_headers_calibri11__c3_bottom",
+     "pivot": "c3_bottom"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_headers_calibri11__m2_headers",
+     "pivot": "m2_headers"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_headers_calibri11__m2_outer",
+     "pivot": "m2_outer"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_headers_calibri11__m2_outer_bare",
+     "pivot": "m2_outer_bare"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_headers_calibri11__m2_inner",
+     "pivot": "m2_inner"
+    },
+    {
+     "op": "save_as",
+     "name": "no_headers_calibri11.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "no_headers_arial10.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!A:G",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!I:O",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!Q:W",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!Y:AE",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!AG:AM",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!AO:AU",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!AW:BC",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!BE:BK",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!BM:BS",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!BU:CA",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!CC:CI",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!CK:CQ",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!CS:CY",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!DA:DG",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!DI:DO",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!DQ:DW",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!DY:EE",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!EG:EM",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!EO:EU",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!EW:FC",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!FE:FK",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!FM:FS",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!FU:GA",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!GC:GI",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!GK:GQ",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!GS:GY",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!HA:HG",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!HI:HO",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!HQ:HW",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!HY:IE",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!IG:IM",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!IO:IU",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!IW:JC",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!JE:JK",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!JM:JS",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!JU:KA",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!KC:KI",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!KK:KQ",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!KS:KY",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!LA:LG",
+     "width": 60
+    },
+    {
+     "op": "set_size",
+     "columns": "Pivot!LI:LO",
+     "width": 60
+    },
+    {
+     "op": "write",
+     "range": "Data!B3",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!B7",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C11",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C15",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C19",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C23",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!D27",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!D31",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!E35",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!E39",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C43",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C47",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C51",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C55",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C59",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!D63",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C67",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C71",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C75",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C79",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!D83",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C87",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C91",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C95",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C99",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C103",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C107",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!D111",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!D115",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!D119",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!D123",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!D127",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C131",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!D135",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C139",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C143",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!D147",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C151",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C155",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C159",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "write",
+     "range": "Data!C163",
+     "values": [
+      [
+       2
+      ]
+     ]
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_headers_arial10__c1_20",
+     "pivot": "c1_20"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_headers_arial10__c1_28",
+     "pivot": "c1_28"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_headers_arial10__c2_outer",
+     "pivot": "c2_outer"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_headers_arial10__c2_inner_20",
+     "pivot": "c2_inner_20"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_headers_arial10__c2_inner_28",
+     "pivot": "c2_inner_28"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_headers_arial10__c2_inner_36",
+     "pivot": "c2_inner_36"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_headers_arial10__c3_middle",
+     "pivot": "c3_middle"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_headers_arial10__c3_inner",
+     "pivot": "c3_inner"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_headers_arial10__c4_third",
+     "pivot": "c4_third"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_headers_arial10__c4_inner",
+     "pivot": "c4_inner"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_headers_arial10__c2_outer_plain",
+     "pivot": "c2_outer_plain"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_headers_arial10__c2_inner_plain",
+     "pivot": "c2_inner_plain"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_headers_arial10__o2_headers",
+     "pivot": "o2_headers"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_headers_arial10__o2_outer",
+     "pivot": "o2_outer"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_headers_arial10__o2_inner",
+     "pivot": "o2_inner"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_headers_arial10__o3_middle",
+     "pivot": "o3_middle"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_headers_arial10__t2_headers",
+     "pivot": "t2_headers"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_headers_arial10__t2_outer",
+     "pivot": "t2_outer"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_headers_arial10__t2_outer_bare",
+     "pivot": "t2_outer_bare"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_headers_arial10__t2_inner",
+     "pivot": "t2_inner"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_headers_arial10__t3_middle",
+     "pivot": "t3_middle"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_headers_arial10__t2_short",
+     "pivot": "t2_short"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_headers_arial10__t2_headers_plain",
+     "pivot": "t2_headers_plain"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_headers_arial10__t2_outer_plain",
+     "pivot": "t2_outer_plain"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_headers_arial10__t1_columns",
+     "pivot": "t1_columns"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_headers_arial10__o1_columns",
+     "pivot": "o1_columns"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_headers_arial10__c1_columns",
+     "pivot": "c1_columns"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_headers_arial10__t1_columns_two",
+     "pivot": "t1_columns_two"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_headers_arial10__t1_columns_second",
+     "pivot": "t1_columns_second"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_headers_arial10__t1_columns_outer",
+     "pivot": "t1_columns_outer"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_headers_arial10__t1_columns_inner",
+     "pivot": "t1_columns_inner"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_headers_arial10__c1_columns_outer",
+     "pivot": "c1_columns_outer"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_headers_arial10__t1_columns_three",
+     "pivot": "t1_columns_three"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_headers_arial10__m1_columns",
+     "pivot": "m1_columns"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_headers_arial10__c2_merged",
+     "pivot": "c2_merged"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_headers_arial10__c2_bottom",
+     "pivot": "c2_bottom"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_headers_arial10__c3_bottom",
+     "pivot": "c3_bottom"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_headers_arial10__m2_headers",
+     "pivot": "m2_headers"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_headers_arial10__m2_outer",
+     "pivot": "m2_outer"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_headers_arial10__m2_outer_bare",
+     "pivot": "m2_outer_bare"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "no_headers_arial10__m2_inner",
+     "pivot": "m2_inner"
+    },
+    {
+     "op": "save_as",
+     "name": "no_headers_arial10.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  }
+ ]
+}
