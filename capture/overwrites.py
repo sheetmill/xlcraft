@@ -5,12 +5,14 @@
     uv run python -m capture.overwrites job OUT_DIR          # job: one edit to each copy of it
     uv run python -m capture.overwrites job-2 OUT_DIR        # job: a table's header cells
     uv run python -m capture.overwrites job-3 OUT_DIR        # job: tables over empty headers
+    uv run python -m capture.overwrites job-4 OUT_DIR        # job: lines over a pivot table
     uv run python -m capture.overwrites record RESULTS       # windows/overwrites.tsv, _2, _3
     uv run python -m capture.overwrites job-old OUT_DIR      # job: opens xlcraft 0.1.0's files
     uv run python -m capture.overwrites record-old RESULTS   # windows/overwrites_old.tsv
     uv run python -m capture.overwrites mac                  # Excel for Mac: drives it
     uv run python -m capture.overwrites mac-2                # a table's header cells there
-    uv run python -m capture.overwrites mac-3                # tables over empty headers there
+    uv run python -m capture.overwrites mac-3                # tables over empty headers
+    uv run python -m capture.overwrites mac-4                # lines over a pivot table
     uv run python -m capture.overwrites mac-record BUILD     # overwrites_mac.tsv, _2, _3
 
 Excel is driven only by the jobs and the ``mac`` action. The base (:func:`base`) has on ``Data`` a
@@ -234,7 +236,19 @@ EMPTIES: dict[str, list[Act]] = {
         "used": ["a", "Column1", "", "Column2", ""], "number": ["1", "2", "", "4", "x"],
     }.items()
 }  # fmt: skip
-JOBS = {"1": CASES, "2": HEADERS, "3": EMPTIES}
+# rows, columns and cells deleted over the pivot table, likewise (``overwrites_4``)
+PIVOTS: dict[str, list[Act]] = {
+    "gone_rows": [("remove", "Pivot!1:12", "up")],
+    "gone_exact": [("remove", "Pivot!2:9", "up")],
+    "gone_body": [("remove", "Pivot!4:9", "up")],
+    "gone_body_and_gap": [("remove", "Pivot!3:10", "up")],
+    "gone_filter": [("remove", "Pivot!2:2", "up")],
+    "gone_columns": [("remove", "Pivot!B:E", "left")],
+    "gone_columns_part": [("remove", "Pivot!B:C", "left")],
+    "gone_cells": [("remove", "Pivot!A1:G12", "up")],
+    "gone_cells_body": [("remove", "Pivot!B4:E9", "left")],
+}
+JOBS = {"1": CASES, "2": HEADERS, "3": EMPTIES, "4": PIVOTS}
 _WAIT = {"wait": 1}
 _ENTER = {"key": "enter"}
 
@@ -358,6 +372,8 @@ def _step(act: Act) -> dict[str, Any]:
         case "replace":
             return {"op": "replace", "range": ref, "what": rest[0], "replacement": rest[1],
                     "look_at": "part"}  # fmt: skip
+        case "remove":
+            return {"op": "delete", "range": ref, "shift": rest[0]}
         case "merge":
             return {"op": "merge", "range": ref}
         case "table" | "table_bare":
@@ -502,7 +518,7 @@ def base_record(results: Path) -> Path:
 def record(results: Path) -> Path:
     """The recording of one job's results: ``overwrites.tsv``, or ``overwrites_2.tsv``."""
     result = json.loads((results / "result.json").read_text(encoding="utf-8"))
-    which = result["job_id"][-1] if result["job_id"][-2:] in ("-2", "-3") else "1"
+    which = result["job_id"][-1] if result["job_id"][-2:] in ("-2", "-3", "-4") else "1"
     lines = [f"# capture/{SUITE}.py job {result['job_id']} (manifest_sha256 "
              f"{result['manifest_sha256']}); Excel {result['environment']['excel']['build']}; base "
              f"{BASE.name}"]  # fmt: skip
@@ -525,7 +541,7 @@ def record(results: Path) -> Path:
 # On the Mac: the cases whose acts AppleScript or the keys reach there, and the drag.
 _MAC_ACTS = {
     "value", "type", "delete_key", "clear", "paste", "copy", "cut", "cut_keys", "fill_down",
-    "array", "table_keys", "table_yes", "link", "delete_lines", "delete_sheet", "drag",
+    "array", "remove", "table_keys", "table_yes", "link", "delete_lines", "delete_sheet", "drag",
 }  # fmt: skip
 _MAC_ONLY: dict[str, list[Act]] = {
     "array_table": [("table_keys", "Data!E1:E4")],
@@ -685,6 +701,9 @@ def mac(which: str = "1") -> None:
                 command = {"contents": "clear contents", "all": "clear range",
                            "formats": "clear range formats"}[rest[0]]  # fmt: skip
                 return tell(quiet, f"{command} {at}")
+            case "remove":
+                way = {"up": "shift up", "left": "shift to left"}[rest[0]]
+                return tell(quiet, f"delete range {at} shift {way}")
             case "copy":
                 return tell(quiet, f"copy range {at} destination {place}")
             case "cut":
@@ -808,19 +827,19 @@ def mac_record(build: Path) -> Path:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    actions = ("base-job", "base-record", "job", "job-2", "job-3", "job-old", "record",
-               "record-old", "mac", "mac-2", "mac-3", "mac-record")  # fmt: skip
+    actions = ("base-job", "base-record", "job", "job-2", "job-3", "job-4", "job-old", "record",
+               "record-old", "mac", "mac-2", "mac-3", "mac-4", "mac-record")  # fmt: skip
     parser.add_argument("action", choices=actions)
     parser.add_argument("path", type=Path, nargs="?")
     args = parser.parse_args()
-    if args.action in ("mac", "mac-2", "mac-3"):
+    if args.action in ("mac", "mac-2", "mac-3", "mac-4"):
         mac(args.action[4:] or "1")
         return
     if args.path is None:
         parser.error(f"{args.action} needs a path")
     made = {"base-job": base_job, "base-record": base_record, "job": job, "record": record,
             "job-2": lambda path: job(path, "2"),
-            "job-3": lambda path: job(path, "3"),
+            "job-3": lambda path: job(path, "3"), "job-4": lambda path: job(path, "4"),
             "job-old": old_job, "record-old": old_record, "mac-record": mac_record}  # fmt: skip
     print(made[args.action](args.path))
 

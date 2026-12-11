@@ -1,0 +1,110 @@
+# capture/overwrites.py job xlcraft-20261211-102809-overwrites-4 (manifest_sha256 e5da5092c78a1802c210da728f3e8fe5627764b66d72a8b55518792b819074ec); Excel 16.0.20527.20196; base overwrites_base.xlsx
+gone_rows	1	remove Pivot!1:12 up	ok
+gone_rows		- Pivot!B2 'Year'
+gone_rows		- Pivot!C2 '(All)'
+gone_rows		- Pivot!B4 'Sum of Amount'
+gone_rows		- Pivot!C4 'Column Labels'
+gone_rows		- Pivot!B5 'Row Labels'
+gone_rows		- Pivot!C5 'A'
+gone_rows		- Pivot!D5 'B'
+gone_rows		- Pivot!E5 'Grand Total'
+gone_rows		- Pivot!B6 'East'
+gone_rows		- Pivot!C6 1.0
+gone_rows		- Pivot!D6 2.0
+gone_rows		- Pivot!E6 3.0
+gone_rows		- Pivot!B7 'North'
+gone_rows		- Pivot!C7 5.0
+gone_rows		- Pivot!D7 6.0
+gone_rows		- Pivot!E7 11.0
+gone_rows		- Pivot!B8 'West'
+gone_rows		- Pivot!C8 3.0
+gone_rows		- Pivot!D8 4.0
+gone_rows		- Pivot!E8 7.0
+gone_rows		- Pivot!B9 'Grand Total'
+gone_rows		- Pivot!C9 9.0
+gone_rows		- Pivot!D9 12.0
+gone_rows		- Pivot!E9 21.0
+gone_rows		- pivot table B4:E9 ['pivotTableDefinition name=PT', 'pivotTableDefinition dataCaption=Values', 'location ref=B4:E9', 'dataField name=Sum of Amount']
+gone_exact	1	remove Pivot!2:9 up	ok
+gone_exact		- Pivot!B2 'Year'
+gone_exact		- Pivot!C2 '(All)'
+gone_exact		- Pivot!B4 'Sum of Amount'
+gone_exact		- Pivot!C4 'Column Labels'
+gone_exact		- Pivot!B5 'Row Labels'
+gone_exact		- Pivot!C5 'A'
+gone_exact		- Pivot!D5 'B'
+gone_exact		- Pivot!E5 'Grand Total'
+gone_exact		- Pivot!B6 'East'
+gone_exact		- Pivot!C6 1.0
+gone_exact		- Pivot!D6 2.0
+gone_exact		- Pivot!E6 3.0
+gone_exact		- Pivot!B7 'North'
+gone_exact		- Pivot!C7 5.0
+gone_exact		- Pivot!D7 6.0
+gone_exact		- Pivot!E7 11.0
+gone_exact		- Pivot!B8 'West'
+gone_exact		- Pivot!C8 3.0
+gone_exact		- Pivot!D8 4.0
+gone_exact		- Pivot!E8 7.0
+gone_exact		- Pivot!B9 'Grand Total'
+gone_exact		- Pivot!C9 9.0
+gone_exact		- Pivot!D9 12.0
+gone_exact		- Pivot!E9 21.0
+gone_exact		- pivot table B4:E9 ['pivotTableDefinition name=PT', 'pivotTableDefinition dataCaption=Values', 'location ref=B4:E9', 'dataField name=Sum of Amount']
+gone_body	1	remove Pivot!4:9 up	refused	We can't make this change for the selected cells because it will affect a PivotTable. Use the field list to change the report. If you are trying to insert or delete cells, move the PivotTable and try again.
+gone_body_and_gap	1	remove Pivot!3:10 up	refused	We can't make this change for the selected cells because it will affect a PivotTable. Use the field list to change the report. If you are trying to insert or delete cells, move the PivotTable and try again.
+gone_filter	1	remove Pivot!2:2 up	refused	We can't make this change for the selected cells because it will affect a PivotTable. Use the field list to change the report. If you are trying to insert or delete cells, move the PivotTable and try again.
+gone_columns	1	remove Pivot!B:E left	ok
+gone_columns		- Pivot!B2 'Year'
+gone_columns		- Pivot!C2 '(All)'
+gone_columns		- Pivot!B4 'Sum of Amount'
+gone_columns		- Pivot!C4 'Column Labels'
+gone_columns		- Pivot!B5 'Row Labels'
+gone_columns		- Pivot!C5 'A'
+gone_columns		- Pivot!D5 'B'
+gone_columns		- Pivot!E5 'Grand Total'
+gone_columns		- Pivot!B6 'East'
+gone_columns		- Pivot!C6 1.0
+gone_columns		- Pivot!D6 2.0
+gone_columns		- Pivot!E6 3.0
+gone_columns		- Pivot!B7 'North'
+gone_columns		- Pivot!C7 5.0
+gone_columns		- Pivot!D7 6.0
+gone_columns		- Pivot!E7 11.0
+gone_columns		- Pivot!B8 'West'
+gone_columns		- Pivot!C8 3.0
+gone_columns		- Pivot!D8 4.0
+gone_columns		- Pivot!E8 7.0
+gone_columns		- Pivot!B9 'Grand Total'
+gone_columns		- Pivot!C9 9.0
+gone_columns		- Pivot!D9 12.0
+gone_columns		- Pivot!E9 21.0
+gone_columns		- pivot table B4:E9 ['pivotTableDefinition name=PT', 'pivotTableDefinition dataCaption=Values', 'location ref=B4:E9', 'dataField name=Sum of Amount']
+gone_columns_part	1	remove Pivot!B:C left	refused	We can't make this change for the selected cells because it will affect a PivotTable. Use the field list to change the report. If you are trying to insert or delete cells, move the PivotTable and try again.
+gone_cells	1	remove Pivot!A1:G12 up	ok
+gone_cells		- Pivot!B2 'Year'
+gone_cells		- Pivot!C2 '(All)'
+gone_cells		- Pivot!B4 'Sum of Amount'
+gone_cells		- Pivot!C4 'Column Labels'
+gone_cells		- Pivot!B5 'Row Labels'
+gone_cells		- Pivot!C5 'A'
+gone_cells		- Pivot!D5 'B'
+gone_cells		- Pivot!E5 'Grand Total'
+gone_cells		- Pivot!B6 'East'
+gone_cells		- Pivot!C6 1.0
+gone_cells		- Pivot!D6 2.0
+gone_cells		- Pivot!E6 3.0
+gone_cells		- Pivot!B7 'North'
+gone_cells		- Pivot!C7 5.0
+gone_cells		- Pivot!D7 6.0
+gone_cells		- Pivot!E7 11.0
+gone_cells		- Pivot!B8 'West'
+gone_cells		- Pivot!C8 3.0
+gone_cells		- Pivot!D8 4.0
+gone_cells		- Pivot!E8 7.0
+gone_cells		- Pivot!B9 'Grand Total'
+gone_cells		- Pivot!C9 9.0
+gone_cells		- Pivot!D9 12.0
+gone_cells		- Pivot!E9 21.0
+gone_cells		- pivot table B4:E9 ['pivotTableDefinition name=PT', 'pivotTableDefinition dataCaption=Values', 'location ref=B4:E9', 'dataField name=Sum of Amount']
+gone_cells_body	1	remove Pivot!B4:E9 left	refused	You cannot hide this selection.

@@ -1,0 +1,218 @@
+{
+ "schema": 1,
+ "job_id": "xlcraft-20261211-102809-overwrites-4",
+ "package": "xlcraft",
+ "purpose": "xlcraft overwritten cells: one edit to each copy of a workbook",
+ "requires": {
+  "edition": "Microsoft 365"
+ },
+ "workbooks": [
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "gone_rows__1",
+     "op": "delete",
+     "range": "Pivot!1:12",
+     "shift": "up"
+    },
+    {
+     "op": "save_as",
+     "name": "gone_rows.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "gone_exact__1",
+     "op": "delete",
+     "range": "Pivot!2:9",
+     "shift": "up"
+    },
+    {
+     "op": "save_as",
+     "name": "gone_exact.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "gone_body__1",
+     "op": "delete",
+     "range": "Pivot!4:9",
+     "shift": "up"
+    },
+    {
+     "op": "save_as",
+     "name": "gone_body.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "gone_body_and_gap__1",
+     "op": "delete",
+     "range": "Pivot!3:10",
+     "shift": "up"
+    },
+    {
+     "op": "save_as",
+     "name": "gone_body_and_gap.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "gone_filter__1",
+     "op": "delete",
+     "range": "Pivot!2:2",
+     "shift": "up"
+    },
+    {
+     "op": "save_as",
+     "name": "gone_filter.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "gone_columns__1",
+     "op": "delete",
+     "range": "Pivot!B:E",
+     "shift": "left"
+    },
+    {
+     "op": "save_as",
+     "name": "gone_columns.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "gone_columns_part__1",
+     "op": "delete",
+     "range": "Pivot!B:C",
+     "shift": "left"
+    },
+    {
+     "op": "save_as",
+     "name": "gone_columns_part.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "gone_cells__1",
+     "op": "delete",
+     "range": "Pivot!A1:G12",
+     "shift": "up"
+    },
+    {
+     "op": "save_as",
+     "name": "gone_cells.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "gone_cells_body__1",
+     "op": "delete",
+     "range": "Pivot!B4:E9",
+     "shift": "left"
+    },
+    {
+     "op": "save_as",
+     "name": "gone_cells_body.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  }
+ ]
+}
