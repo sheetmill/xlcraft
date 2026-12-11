@@ -35,7 +35,8 @@ _FORMATS = re.compile(
 )
 _VALIDATIONS = re.compile(r"<(?:\w+:)?dataValidation\b.*?</(?:\w+:)?dataValidation>", re.S)
 _RULE = re.compile(r"<(?:\w+:)?(?:formula|formula1|formula2)>(?:<xm:f>)?([^<]*)<")
-_SPARKLINE = re.compile(r"<(?:\w+:)?sparkline>.*?<(?:\w+:)?sqref>([^<]*)<", re.S)
+_SPARKLINE = re.compile(r"<(?:\w+:)?sparkline>(.*?)<(?:\w+:)?sqref>([^<]*)<", re.S)
+_DATA = re.compile(r"<(?:\w+:)?f>[^<]")
 _SOURCE = re.compile(r"<(?:\w+:)?worksheetSource\b([^>]*)>")
 _WHAT = {  # as a notice counts them
     "formulas": ("formula", "formulas"),
@@ -92,7 +93,7 @@ class _Parts:
         return out
 
     def sparklines(self) -> dict[str, list[Cell]]:
-        """Each sheet's sparklines' cells."""
+        """Each sheet's cells of sparklines that have data."""
         out: dict[str, list[Cell]] = {}
         parts = self.texts(r"xl/worksheets/\w+\.xml", b"sparkline>")
         if not parts:
@@ -106,7 +107,9 @@ class _Parts:
         for attrs in re.findall(r"<(?:\w+:)?sheet\b([^>]*)>", xml):
             rid = re.search(r"""\s\w+:id\s*=\s*["']([^"']*)""", attrs)
             found = _SPARKLINE.findall(parts.get(f"xl/{targets.get(rid[1])}", "")) if rid else []
-            out[_attr(attrs, "name") or ""] = [area(ref)[:2] for ref in found]
+            out[_attr(attrs, "name") or ""] = [
+                area(ref)[:2] for data, ref in found if _DATA.search(data)
+            ]
         return out
 
     def tables(self) -> set[str]:
@@ -176,7 +179,8 @@ def found(
     for part, xml in sheets.items():
         for key, kind in (("conditional_formats", _FORMATS), ("data_validations", _VALIDATIONS)):
             counts[key] += len(_rules(xml, kind) - _rules(had.get(part, ""), kind))
-    # Excel takes away a sparkline whose data is all gone (xlrecalc's capture structure_ranges)
+    # Excel keeps a sparkline whose data is all gone, without data (xlrecalc's capture
+    # structure_sparklines): one that had data and has none now, or is gone, lost its cells
     was = {n: [to for c in at if (to := place(n, c))] for n, at in old.sparklines().items()}
     if any(was.values()):
         left = {(n, c) for n, at in new.sparklines().items() for c in at}
@@ -206,7 +210,7 @@ def notice(sheet: str, counts: Mapping[str, int], cells: Sequence[str]) -> Notic
     said = [f"{n} {_WHAT[k][n > 1]}" for k, n in counts.items() if n]
     total = sum(counts.values())
     what = said[0] if len(said) == 1 else f"{', '.join(said[:-1])} and {said[-1]}"
-    # a pivot table keeps its source's address, and a sparkline without data goes
+    # a pivot table keeps its source's address, and a sparkline is left without data
     shown = f" ({_REF})" if total > counts["pivot_tables"] + counts["sparklines"] else ""
     where = ""
     if cells:
