@@ -4025,7 +4025,7 @@ class Sheet:
                 filters=[_pivots.xlio_filter(f, names.index(n), value_names)
                          for n, given in filters.items() for f in given],
                 multiple_field_filters=allow_multiple_filters,
-                auto_refresh=auto_refresh is not False, share_cache_with=shared,
+                auto_refresh=auto_refresh, share_cache_with=shared,
             )  # fmt: skip
 
         made = None

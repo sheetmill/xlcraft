@@ -209,3 +209,18 @@ def test_settings_of_the_copy_change_for_every_table_on_it():
         ]  # fmt: skip
         book["P"].refresh_pivot("Two")
         assert [t.auto_refresh for t in book.pivot_tables] == [False, False]
+
+
+def test_a_copy_with_auto_refresh_off_is_shared_and_keeps_it():
+    """As every file older than the setting has it, and a call that says nothing of it."""
+    with xlcraft.new() as book:
+        book["Sheet1"].set_values("A1", [["Region", "Amount"], ["East", 1], ["West", 2]])
+        sheet = book.create_sheet("P") or book["P"]
+        for cell, given in (("A3", {"auto_refresh": False}), ("D3", {}),
+                            ("G3", {"auto_refresh": True})):  # fmt: skip
+            sheet.add_pivot_table(
+                "Sheet1!A1:B3", cell, rows=["Region"], values=[("Amount", "sum")], **given
+            )
+        tables = [t for _, t in book._pivot_state().tables]
+        assert [t.cache.auto_refresh for t in tables] == [False, False, True]
+        assert tables[0].cache.part == tables[1].cache.part != tables[2].cache.part
