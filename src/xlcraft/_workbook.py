@@ -1713,12 +1713,15 @@ class Workbook:
             sort: The order of its items.
             sort_using_custom_lists: Order them by the workbook's custom lists.
             hide_items_with_no_data: Leave out the items no record shown by the other filters has.
-                Excel drops this setting where those items are not marked, so a slicer is refused
-                it with ``mark_items_with_no_data=False``.
+                Hiding them marks them, and shown again they are last (capture ``slicer_settings``,
+                both platforms). Excel drops this setting where those items are not marked, so it is
+                refused with ``mark_items_with_no_data=False``, and with
+                ``items_with_no_data_last=False``, which the dialog turns off then.
             mark_items_with_no_data: Show those items paler. Marked again after they were not, they
-                come last unless ``items_with_no_data_last=False``. Not ``False`` while the slicer
-                hides them (``hide_items_with_no_data``).
-            items_with_no_data_last: Put those items after the others; only where they are marked.
+                stand in their places, as in Excel, unless ``items_with_no_data_last=True``. Not
+                ``False`` while the slicer hides them.
+            items_with_no_data_last: Put those items after the others; only where they are marked,
+                and not ``False`` while they are hidden.
             show_deleted_items: List the items gone from the source.
 
         Raises:
@@ -1726,8 +1729,8 @@ class Workbook:
             ValueError: A name that is empty or another slicer's or timeline's; a number of
                 columns or a size that is not positive; items without data hidden but not marked,
                 or put last but not marked.
-            RefusedError: ``protection.edit_objects``: the slicer's sheet is protected;
-                ``protection.sheet``: for the settings of its items, a pivot table's is.
+            RefusedError: ``protection.edit_objects``: the slicer's sheet is protected. A protected
+                pivot table's sheet refuses none of these settings, as in Excel, only a choice.
             UnsupportedError: ``slicer.table``, ``slicer.data_model``: a slicer of a table or of a
                 data model; ``slicer.drawing_group``: moving or sizing one in a group of drawings;
                 for the settings of its items, ``pivot.slicer`` (it is connected to no pivot table)

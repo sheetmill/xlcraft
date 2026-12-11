@@ -13,6 +13,7 @@ from pathlib import Path
 
 import pytest
 from capture import archives
+from capture import slicer_settings as dialog
 from capture.pivot_import import driven_records, slicer_records
 
 import xlcraft
@@ -121,7 +122,8 @@ def test_read_back_and_back_again(case):
                 old.name, old.field, old.tables, set(old.items), set(old.selected))  # fmt: skip
             assert {k: getattr(new, k) for k in settings} == settings
             assert (new.cell, new.width, new.height) == (old.cell, old.width, old.height)
-            book.change_slicer(new.name, **{k: getattr(old, k) for k in settings})
+            back = [*settings, *(["items_with_no_data_last"] if settings == UNMARKED else [])]
+            book.change_slicer(new.name, **{k: getattr(old, k) for k in back})
         assert book.slicers == before
         assert _records(book) == parts
         assert book.notices == ()
@@ -143,9 +145,9 @@ def test_a_timeline_read_back():
 
 def test_given_to_a_new_one():
     """What ``add_slicer`` and ``add_timeline`` take is what a change sets of one added plain."""
-    slicer = {**CASES["view"][1], **DOWN, **PLAIN, **HIDDEN, **PRESENT, **IN_PLACE}
+    slicer = {**CASES["view"][1], **DOWN, **PLAIN, **HIDDEN, **PRESENT}
     of_cache = {**UNMARKED, "sort_using_custom_lists": True}
-    for settings in (slicer, of_cache):
+    for settings in (slicer, of_cache, IN_PLACE):
         with _open(EDITS / "add_off.xlsx") as one, _open(EDITS / "add_off.xlsx") as two:
             one["Pivot"].add_slicer("PT", "Product", "F3", **settings)
             two["Pivot"].add_slicer("PT", "Product", "F3")
@@ -239,6 +241,8 @@ REFUSED = [
     ("one", lambda b: b["Pivot"].add_slicer(
         "PT", "Product", "F3", hide_items_with_no_data=True, mark_items_with_no_data=False),
      ValueError, None),
+    ("one", lambda b: b.change_slicer("Region", hide_items_with_no_data=True,
+                                      items_with_no_data_last=False), ValueError, None),
     ("timeline", lambda b: b.change_timeline("Date", level="weeks"), ValueError, None),
     ("timeline", lambda b: b.change_timeline("Region", level="days"), KeyError, None),
 ]  # fmt: skip
@@ -253,23 +257,75 @@ def test_refused_before_any_change(name, edit, error, code):
         assert _records(book) == before
 
 
-def test_marked_again_comes_last():
-    with _open(FILES / "two_slicers.xlsx") as book:
-        name = book.slicers[0].name
-        book.change_slicer(name, mark_items_with_no_data=False)
-        assert book.slicers[0].items_with_no_data_last is False
-        book.change_slicer(name, mark_items_with_no_data=True)
-        assert book.slicers[0].items_with_no_data_last is True
-        book.change_slicer(name, hide_items_with_no_data=True)
-        with pytest.raises(ValueError, match="hide_items_with_no_data"):
-            book.change_slicer(name, mark_items_with_no_data=False)
+_TOGGLES = {
+    "m": "sort_using_custom_lists", "h": "hide_items_with_no_data",
+    "v": "mark_items_with_no_data", "i": "items_with_no_data_last", "o": "show_deleted_items",
+}  # fmt: skip
+
+
+def _dialog(book: xlcraft.Workbook, name: str, letters: str) -> None:
+    """The dialog with its boxes turned over, as ``capture/slicer_settings.py`` names them."""
+    (view,) = (s for s in book.slicers if s.name == name)
+    given = {}
+    for letter in letters:
+        if letter == "g":
+            given["sort"] = "descending"
+        else:
+            setting = _TOGGLES[letter]
+            given[setting] = not given.get(setting, getattr(view, setting))
+    book.change_slicer(name, **given)
+
+
+@pytest.mark.parametrize("platform", ["windows", "mac"])
+@pytest.mark.parametrize("case", list(dialog.CASES))
+def test_the_dialog_turned_over(tmp_path, case, platform):
+    """Each step of capture ``slicer_settings``: every slicer cache's settings and items."""
+    name = "windows/slicer_settings.tsv" if platform == "windows" else "slicer_settings_mac.tsv"
+    excel: dict[str, list[str]] = {}
+    for line in (CAPTURES.parent / name).read_text(encoding="utf-8").splitlines()[1:]:
+        at, k, _, kind, *rest = line.split("\t")
+        if at == case and kind == "cache":
+            excel.setdefault(k, []).append("\t".join(rest))
+    if not excel:
+        pytest.skip("not captured on the Mac: AppleScript chooses no slicer's item")
+    book = xlcraft.open(archives.workbook(dialog.BASE), platform=platform, author="user",
+                        on_notice="ignore")  # fmt: skip
+    for k, act in enumerate(dialog.CASES[case], start=1):
+        slicer = "Region" if act[1:2] == ("Data",) else "Product"
+        if act[0] == "reopen":
+            book.close()
+            book = xlcraft.open(tmp_path / f"{k - 1}.xlsx", platform=platform, author="user")
+        elif act[0] == "slicer":
+            book[act[2]].add_slicer("PT", act[1], "S22", table_sheet="Pivot")
+        elif act[0] == "protect":
+            ours = {"drawing_objects": {"edit_objects": True},
+                    "allow_using_pivot_tables": {"use_pivot_tables": True}}  # fmt: skip
+            options = {k: v for o in act[2] for k, v in ours[o].items()}
+            book[act[1]].protect(**options)
+        elif act[0] == "choose":
+            with pytest.raises(xlcraft.RefusedError) as caught:
+                book.select_slicer_items("Region", [act[2]])
+            assert caught.value.code == "protection.sheet"
+        elif act[0] == "look":  # it cannot be selected
+            with pytest.raises(xlcraft.RefusedError) as caught:
+                book.change_slicer("Region", sort="descending")
+            assert caught.value.code == "protection.edit_objects"
+        elif (case, k) == ("hidden_unmarked", 2):  # the box is off then
+            with pytest.raises(ValueError, match="hide_items_with_no_data"):
+                _dialog(book, slicer, act[2])
+        else:
+            _dialog(book, slicer, act[2])
+        book.save(tmp_path / f"{k}.xlsx", recalculate="off")
+        held = [x.partition("\t")[2] for x in dialog.settings((tmp_path / f"{k}.xlsx").read_bytes())
+                if x.startswith("cache")]  # fmt: skip
+        assert (k, held) == (k, excel[str(k)])
+    book.close()
 
 
 def test_protected():
     with _open(FILES / "one.xlsx") as book:
         book["Pivot"].protect()
-        for change, code in (({"columns": 2}, "protection.edit_objects"),
-                             ({"sort": "descending"}, "protection.sheet")):  # fmt: skip
+        for change in ({"columns": 2}, {"sort": "descending"}):
             with pytest.raises(xlcraft.RefusedError) as caught:
                 book.change_slicer("Region", **change)
-            assert caught.value.code == code
+            assert caught.value.code == "protection.edit_objects"

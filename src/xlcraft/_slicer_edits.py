@@ -342,7 +342,9 @@ def change(workbook: Workbook, kind: Kind, name: str, given: Mapping[str, Any]) 
     new_view = _set_view(kind, view, cache, given)
     new = _set_cache(cache, given) if isinstance(cache, xlio.SlicerCache) else cache
     place = {k: given[k] for k in _PLACE if k in given}
-    if new_view != view or place:
+    if new_view != view or place or new != cache:
+        # a slicer on a protected sheet cannot be selected, nor its settings opened; those of its
+        # cache are taken while a pivot table's sheet is protected (capture slicer_settings)
         workbook[sheet]._guard("edit_objects")
     box = _box(workbook, state, sheet, kind, view.name, place) if place else None
     plans: list[Any] = []
@@ -353,7 +355,6 @@ def change(workbook: Workbook, kind: Kind, name: str, given: Mapping[str, Any]) 
                 "pivot.slicer", f"the slicer {view.name!r} filters no pivot table: the settings of "
                 "its items are not changed then, and nothing was", sheet=sheet,
             )  # fmt: skip
-        _guard(workbook, tables)
         plans = _Edit(state, tables, cache, new).plans()
     if new_view == view and box is None and new == cache:
         return
@@ -396,28 +397,43 @@ def _set_view(kind: Kind, view: Any, cache: Cache, given: Mapping[str, Any]) -> 
     return dataclasses.replace(view, **new)
 
 
+_LAST, _IN_PLACE = "showItemsWithDataAtTop", "showItemsWithNoData"
+
+
 def _set_cache(cache: xlio.SlicerCache, given: Mapping[str, Any]) -> xlio.SlicerCache:
     """The slicer's cache with its settings that are given.
 
+    As the dialog leaves the two settings of ``cross_filter`` (capture ``slicer_settings``, both
+    platforms): items marked again after they were not stand in their places; items hidden, or shown
+    again, are marked and last.
+
     Raises:
-        ValueError: An order of another name, items hidden that are not marked, or put last.
+        ValueError: An order of another name, or a setting the dialog has no place for: items put
+            last that are not marked, or hidden and not marked, or in their places.
     """
     if given.get("sort", "ascending") not in ("ascending", "descending"):
         raise ValueError(f"sort={given['sort']!r}: 'ascending' or 'descending'")
     new = {theirs: given[ours] for ours, theirs in _CACHE.items() if ours in given}
-    marked = given.get("mark_items_with_no_data", cache.cross_filter != "none")
-    last = given.get("items_with_no_data_last", cache.cross_filter != "showItemsWithNoData")
-    if not marked and given.get("items_with_no_data_last"):
-        raise ValueError("items_with_no_data_last=True without mark_items_with_no_data: Excel puts "
-                         "last only the items it marks")  # fmt: skip
-    new["cross_filter"] = (
-        "none" if not marked else "showItemsWithDataAtTop" if last else "showItemsWithNoData"
-    )
     made = dataclasses.replace(cache, **new)
-    if made.hide_items_with_no_data and not marked:
-        raise ValueError("hide_items_with_no_data=True with mark_items_with_no_data=False: Excel "
-                         "drops the first of these settings where the second is off")  # fmt: skip
-    return made
+    turned = made.hide_items_with_no_data != cache.hide_items_with_no_data
+    held = _LAST if turned else cache.cross_filter
+    marked = given.get("mark_items_with_no_data", held != "none")
+    last = given.get("items_with_no_data_last", held == _LAST)
+    if made.hide_items_with_no_data and (
+        given.get("mark_items_with_no_data") is False
+        or given.get("items_with_no_data_last") is False
+    ):
+        raise ValueError(
+            "items without data that are hidden (hide_items_with_no_data) are marked, "
+            "and last when shown again: Excel turns the two settings off then"
+        )
+    if not marked and given.get("items_with_no_data_last"):
+        raise ValueError(
+            "items_with_no_data_last=True without mark_items_with_no_data: Excel puts "
+            "last only the items it marks"
+        )
+    cross: Any = "none" if not marked else _LAST if last else _IN_PLACE
+    return dataclasses.replace(made, cross_filter=cross)
 
 
 def _box(

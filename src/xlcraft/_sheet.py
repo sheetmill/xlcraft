@@ -6987,7 +6987,7 @@ class Sheet:
                 pivot table's setting of that name, as Excel does.
             hide_items_with_no_data: Leave out the items no record shown by the other filters has.
                 Excel drops this setting where those items are not marked, so it is refused with
-                ``mark_items_with_no_data=False``.
+                ``mark_items_with_no_data=False``, and with ``items_with_no_data_last=False``.
             mark_items_with_no_data: Show those items paler.
             items_with_no_data_last: Put those items after the others; it counts only where they
                 are marked.
