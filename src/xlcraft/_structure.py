@@ -21,6 +21,7 @@ import xlio
 from xlrecalc import structure
 
 from xlcraft._errors import RefusedError, UnsupportedError
+from xlcraft._held import pivot_boxes
 from xlcraft._layout import Layout
 from xlcraft._measure import LARGEST
 from xlcraft._refs import area
@@ -182,6 +183,7 @@ _ROOT = re.compile(
     rb"""(?:\xef\xbb\xbf)?(?:\s*<(?:\?.*?\?|!--.*?--)>)*\s*<([\w.-]+):\w+\b[^>]*>""", re.S
 )
 """The part's first element, where its name has a prefix."""
+_ONE_CELL = re.compile(rb'(<location\b[^>]*?\sref=")(\$?[A-Z]+\$?\d+)"')
 _MAIN = rb"http://schemas.openxmlformats.org/spreadsheetml/2006/main"
 
 
@@ -244,8 +246,9 @@ class Plan:
         ]
 
     def pivots(self, sheet: str) -> list[bytes]:
+        """The sheet's pivot tables, one of a single cell (``A3``) as a range of one (``A3:A3``)."""
         return [
-            self._pkg.read(target)
+            _ONE_CELL.sub(rb'\1\2:\2"', self._pkg.read(target))
             for _, kind, target, external in self.rels(self.sheets[sheet])
             if not external and _kind(kind) == "pivotTable"
         ]
@@ -261,6 +264,20 @@ class Plan:
             for pattern, code in _NAMING:
                 if pattern.fullmatch(part) and _mentions(self._pkg.read(part), sheet):
                     raise self.unsupported(code, sheet, f"{why} would change {part}")
+
+    def check_pivots(self, sheet: str, lines: Lines) -> None:
+        """Refuse a deletion that takes a pivot table's cells: the table would stay without them."""
+        for xml in self.pivots(sheet):
+            name, boxes = pivot_boxes(xml)
+            for r1, c1, r2, c2 in boxes:
+                edge = [(r, c) for r in range(r1, r2 + 1) for c in (c1, c2)]
+                edge += [(r, c) for r in (r1, r2) for c in range(c1, c2 + 1)]
+                if lines.count < 0 and any(lines.cell(*at) is None for at in edge):
+                    raise UnsupportedError(
+                        "structure.pivot_table", f"the edit would delete the cells of the pivot "
+                        f"table {name!r}, which Excel removes with them and xlcraft does not: "
+                        "nothing was changed", sheet=sheet,
+                    )  # fmt: skip
 
     def check_lines(self, sheet: str, edit: structure.Edit) -> None:
         """Excel's refusals, then the parts a row or column edit of ``sheet`` cannot move yet."""
