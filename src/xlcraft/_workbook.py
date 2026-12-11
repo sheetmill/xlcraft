@@ -35,6 +35,7 @@ from xlcraft._structure import (
     Paste,
     Plan,
     edit_sheet,
+    plain,
     shape_block,
 )
 from xlcraft._styles import SheetState, file_spelling
@@ -467,7 +468,7 @@ class Workbook:
         if self._tables is None:
             package = self._pkg
             self._tables = [
-                (name, package.read(target))
+                (name, plain(package.read(target)))
                 for name in package.sheet_names
                 for _, kind, target, external in package.relationships(package.sheet(name).part)
                 if not external and kind.endswith("/table") and package.exists(target)

@@ -49,7 +49,7 @@ from xlcraft._refs import (
     split_sheet,
 )
 from xlcraft._rules import conditional, validation
-from xlcraft._structure import Lines
+from xlcraft._structure import Lines, plain
 from xlcraft._styles import (
     Alignment,
     Border,
@@ -750,7 +750,7 @@ class Sheet:
         workbook._rebase()
         package = workbook._pkg
         got = structure.fill_table_column(
-            package.read(part), package.read(host), address(row, column), file_text,
+            plain(package.read(part)), plain(package.read(host)), address(row, column), file_text,
             sheet=self._name,
         )  # fmt: skip
         if got is None:

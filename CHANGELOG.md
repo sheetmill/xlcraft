@@ -28,6 +28,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   clearing the formats of formatted lines.
 
 ### Fixed
+- **Every edit of rows, columns, cells, sheets and tables works on files that name their elements with a prefix**
+  (`<x:row>`), as some other programs write them; Excel opens them as any other. In 0.1.0 `delete_rows`, `insert_rows`,
+  `copy_range`, `move_range` and the others left such a sheet's cells **as they were, without a message**, while tables and
+  names could move. Is a file of yours affected? Only if Excel did not save it last before 0.1.0 edited it, and then
+  the rows, cells or columns are where they were.
 - **A value written into part of an array formula, or into a pivot table's cells, is refused**
   (`range.legacy_array`, `range.pivot_table`), as Excel refuses it: by `set`, `enter`, `clear`, `set_values`,
   `write_text`, `write_dataframe`, `copy_range` and every other way to write a cell. 0.1.0 took it without a

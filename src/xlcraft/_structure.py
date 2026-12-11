@@ -178,14 +178,58 @@ def _mentions(data: bytes, name: str) -> bool:
     return any(form.casefold() in text for form in forms)
 
 
+_ROOT = re.compile(
+    rb"""(?:\xef\xbb\xbf)?(?:\s*<(?:\?.*?\?|!--.*?--)>)*\s*<([\w.-]+):\w+\b[^>]*>""", re.S
+)
+"""The part's first element, where its name has a prefix."""
+_MAIN = rb"http://schemas.openxmlformats.org/spreadsheetml/2006/main"
+
+
+_PREFIXED = re.compile(r"xl/(?:worksheets|tables|pivotTables|pivotCache)/[^/]+\.xml")
+
+
+def plain(xml: bytes) -> bytes:
+    """A part that names its elements with a prefix (``<x:row>``) with none, as Excel saves it.
+
+    Some programs write the prefix; xlrecalc's edits look for the names without one. A part with
+    another default namespace, or the prefix bound anew inside it, is left as it is.
+    """
+    root = _ROOT.match(xml)
+    if root is None:
+        return xml
+    prefix = root[1]
+    bound = re.search(rb"""\sxmlns:%b\s*=\s*["']([^"']*)["']""" % re.escape(prefix), root[0])
+    names = re.findall(rb"\sxmlns(?::%b)?\s*=" % re.escape(prefix), xml)
+    if bound is None or bound[1] != _MAIN or len(names) != 1:
+        return xml
+    renamed = root[0].replace(bound[0], b' xmlns="' + _MAIN + b'"')
+    out = renamed + xml[root.end() :]
+    return re.sub(rb"<(/?)%b:" % re.escape(prefix), rb"<\1", out)
+
+
 class Plan:
-    """A structural edit on the package as it stands, checked and then applied."""
+    """A structural edit on the package as it stands, checked and then applied.
+
+    The parts it may change are given their names without a prefix first (:func:`plain`).
+    """
 
     def __init__(self, package: xlio.edit.Package, data: bytes) -> None:
         self._pkg = package
         with zipfile.ZipFile(io.BytesIO(data)) as z:
             self.names = z.namelist()
         self.sheets = {name: package.sheet(name).part for name in package.sheet_names}
+        for part in self.names:
+            if part == package.workbook_part or _PREFIXED.fullmatch(part):
+                xml = package.read(part)
+                if _ROOT.match(xml) is None:
+                    continue
+                renamed = plain(xml)
+                if renamed == xml:
+                    raise UnsupportedError(
+                        "structure.prefix", f"{part} names its elements with a prefix in a way "
+                        "xlcraft does not rewrite: nothing was changed",
+                    )  # fmt: skip
+                package.set(part, renamed)
 
     def rels(self, part: str) -> list[tuple[str, str, str, bool]]:
         folder, _, base = part.rpartition("/")
