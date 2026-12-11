@@ -225,8 +225,8 @@ REFUSED = [
     ("pivot_slicer_edits/connect_other", lambda b: b.connect_slicer(
         b.slicers[0].name, "PT", table_sheet="Pivot (2)"),
      xlcraft.UnsupportedError, "pivot.slicer"),
-    ("pivot_group/dates_ymq.grouped", lambda b: b["Pivot"].add_slicer(
-        "PT", "Months (Date)", "F3"), xlcraft.UnsupportedError, "pivot.slicer"),
+    ("pivot_group/dates_ymq.grouped", lambda b: b["Pivot"].add_timeline(
+        "PT", "Months (Date)", "F3"), xlcraft.RefusedError, "pivot.slicer"),
     ("pivot_slicers/one", lambda b: b.select_slicer_items("Region", []), ValueError, None),
     ("pivot_slicers/one", lambda b: b.select_slicer_items("Region", ["Mars"]), ValueError, None),
     ("pivot_slicers/one", lambda b: b.select_slicer_items("Planet", ["Mars"]), KeyError, None),

@@ -88,6 +88,17 @@ below it has the setting on.
 
 **No switch. Capture:** xlio's `pivot_build`, Windows; {meth}`xlcraft.Sheet.autofit_columns` fits the columns.
 
+### Captions covered by merged labels
+
+A table with its labels merged (`merge_labels=True`), its field headers hidden (`show_field_headers=False`)
+and two values or more beside a column field: Excel merges the column labels as if the hidden row were still
+there, a row too low, and each merge covers the captions of the values below it. The figures are right, and a
+reader no longer sees which is the Sum and which the Count. With one value, or no column field, the merges
+are right too.
+
+**No switch. Capture:** xlio's `pivot_hidden_merges` and `pivot_display_widths`, both platforms. Show the
+field headers, or leave the labels unmerged.
+
 ## Sorting
 
 ### Formulas that look at another row

@@ -842,7 +842,7 @@ def plan(
     unchosen = {} if records is not None else _unchosen(table, source)
     pages = [p.field for p in table.page_fields]
     axis = [i for i in (*table.row_fields, *table.column_fields, *pages) if i >= 0]
-    chosen = _chosen(table, slicers, source)
+    chosen = _chosen(table, slicers, source, date1904, platform)
     bases = _bases(table, axis, {*chosen, *(t.source_name for t in timelines)})
     items = _items(table, names, (*axis, *bases), chosen)
     # a report filter's item its slicer chose, gone from the source: all shown, as the slicer
@@ -884,6 +884,7 @@ def plan(
             now,
             custom_formats or {},
             quirks,
+            chosen,
         )
     except xlrecalc.UnsupportedError as exc:  # a value xlrecalc does not compute (pivot_options)
         code = calculated or ("pivot.filter" if filters else "pivot.function")
@@ -916,8 +917,10 @@ def plan(
                 for it in its
             ]
             for n, its in result.items.items()
-            # not those of a field of groups the table does not show
-            if names.index(n) in axis or table.cache.fields[names.index(n)].database_field
+            # not those of a field of groups neither the table nor a slicer shows
+            if names.index(n) in axis
+            or n in chosen
+            or table.cache.fields[names.index(n)].database_field
         },
         shared_items={
             n: [_cache(v) for v in vs]
@@ -958,6 +961,24 @@ def plan(
     )  # fmt: skip
 
 
+def _alone(
+    cache: xlio.PivotCache, k: int, source: Mapping[str, Sequence[Any]], date1904: bool,
+    platform: object,
+) -> pivot.PivotResult | None:  # fmt: skip
+    """A field of groups on a table's rows alone; ``None`` where its values take no grouping."""
+    name, grouping = cache.fields[k].name, _grouping(cache, k)
+    assert grouping is not None
+    base = next(f for f in cache.fields if f.name == grouping.base)
+    found = pivot.compute(
+        {grouping.base: source[grouping.base]}, rows=[name],
+        values=[pivot.DataField(grouping.base, "count")],
+        fields={name: pivot.Field(grouping=grouping)},
+        shared_items={grouping.base: [_engine(v) for v in base.items]},
+        date1904=date1904, platform=platform,  # type: ignore[arg-type]
+    )  # fmt: skip
+    return found if name in found.groups else None
+
+
 def _with_groups(
     table: xlio.PivotTable, names: Sequence[str], source: Mapping[str, Sequence[Any]],
     result: pivot.PivotResult, date1904: bool, platform: object,
@@ -973,15 +994,8 @@ def _with_groups(
         grouping = _grouping(cache, k)
         if grouping is None or f.name in groups or grouping.base in result.ungrouped:
             continue
-        base = names.index(grouping.base)
-        alone = pivot.compute(
-            {grouping.base: source[grouping.base]}, rows=[f.name],
-            values=[pivot.DataField(grouping.base, "count")],
-            fields={f.name: pivot.Field(grouping=grouping)},
-            shared_items={grouping.base: [_engine(v) for v in cache.fields[base].items]},
-            date1904=date1904, platform=platform,  # type: ignore[arg-type]
-        )  # fmt: skip
-        if f.name not in alone.groups:
+        alone = _alone(cache, k, source, date1904, platform)
+        if alone is None:
             continue  # its values take no grouping now, and the refresh says so
         groups[f.name] = alone.groups[f.name]
         if f.database_field:
@@ -1087,7 +1101,7 @@ def _items(
     """
 
     def unplaced(i: int) -> list[pivot.Item]:
-        shared = table.cache.fields[i].items
+        shared = listed(table.cache.fields[i])
         return [pivot.Item(_engine(v), False, k, k in chosen[names[i]])
                 for k, v in enumerate(shared)]  # fmt: skip
 
@@ -1177,15 +1191,16 @@ def kept_records(
     bases = _bases(table, axis, {*hidden, *(t.source_name for t in timelines)})
     result = _compute(
         table, source, names, _items(table, names, (*axis, *bases), {}), axis, bases,
-        _sorts(table, names), {}, date1904, platform, filters, now, custom, quirks,
+        _sorts(table, names), {}, date1904, platform, filters, now, custom, quirks, (),
     )  # fmt: skip
     flags = [own for n, own in result.kept_records.items() if n not in named]
     return [all(own) for own in zip(*flags, strict=True)] or every
 
 
 def _chosen(
-    table: xlio.PivotTable, slicers: Sequence[xlio.SlicerCache], source: Mapping[str, Sequence[Any]]
-) -> dict[str, set[int | None]]:
+    table: xlio.PivotTable, slicers: Sequence[xlio.SlicerCache],
+    source: Mapping[str, Sequence[Any]], date1904: bool, platform: object,
+) -> dict[str, set[int | None]]:  # fmt: skip
     """Each field a slicer filters: its shared items the slicer leaves out, by index.
 
     None where all are chosen, or where every one chosen has left the source (the slicer then
@@ -1195,8 +1210,12 @@ def _chosen(
     names = [f.name for f in table.cache.fields]
     for c in slicers:
         k = names.index(c.source_name)
-        shared = table.cache.fields[k].items
-        held = {pivot.identity(v) for v in source.get(c.source_name, ())}
+        shared = listed(table.cache.fields[k])
+        now: Sequence[Any] = source.get(c.source_name, ())
+        if is_grouped(table.cache.fields[k]):  # its groups over the source now
+            found = _alone(table.cache, k, source, date1904, platform)
+            now = shared if found is None else found.groups[c.source_name].items
+        held = {pivot.identity(_engine(v)) for v in now}
         held |= {pivot.identity(i.name) for i in table.calculated_items if i.field == k}
         left: set[int | None] = {i.index for i in c.items
                 if i.selected and pivot.identity(_engine(shared[i.index])) in held}  # fmt: skip
@@ -1306,10 +1325,12 @@ def _compute(
     items: Mapping[str, Sequence[pivot.Item]], axis: Sequence[int], bases: Sequence[int],
     sorts: Mapping[str, tuple[int, dict[str, int]]], place: Mapping[str, Any], date1904: bool,
     platform: object, filters: Mapping[str, list[pivot.Filter]], now: dt.datetime | None,
-    custom: Mapping[int, str], quirks: xlrecalc.Quirks | None,
+    custom: Mapping[int, str], quirks: xlrecalc.Quirks | None, chosen: Collection[str],
 ) -> pivot.PivotResult:  # fmt: skip
     """``compute`` over the source, the table's settings mapped by xlrecalc's ``FILE_*``."""
     cache = table.cache
+    # groups a slicer filters, their field on no axis: as a report filter's, which filter alike
+    driven = [b for b in bases if names[b] in chosen and is_grouped(cache.fields[b])]
     fields = {
         names[i]: _field(
             table.fields[i],
@@ -1317,7 +1338,7 @@ def _compute(
             _grouping(cache, i),
             _code(table.fields[i].number_format, custom, platform),
         )
-        for i in axis
+        for i in (*axis, *driven)
     }
     for name, given in filters.items():
         fields[name] = dataclasses.replace(fields.get(name, pivot.Field()), filters=tuple(given))
@@ -1336,7 +1357,8 @@ def _compute(
         platform=platform,  # type: ignore[arg-type]
         fields=fields,
         now=now,
-        pages={names[p.field]: p.item for p in table.page_fields},
+        pages={names[p.field]: p.item for p in table.page_fields}
+        | dict.fromkeys((names[b] for b in driven), None),
         calculated_fields={f.name: f.formula for f in cache.fields if f.formula is not None},
         calculated_items=[
             pivot.CalculatedItem(names[c.field], c.name, c.formula) for c in table.calculated_items
@@ -1396,6 +1418,20 @@ def _shared(f: xlio.CacheField) -> Sequence[Any]:
     if f.group is not None and f.group.range is not None and not f.database_field:
         return f.group.items
     return f.items
+
+
+TOO_MANY = re.compile(r"a pivot table of [\d,]+ values\b")
+"""What xlio says of a table with more value cells than it writes."""
+
+
+def is_grouped(f: xlio.CacheField) -> bool:
+    """Whether a field's items are groups: not a source column other fields group."""
+    return f.group is not None and (f.group.range is not None or bool(f.group.discrete))
+
+
+def listed(f: xlio.CacheField) -> Sequence[Any]:
+    """What a slicer of a field lists, by its items' indexes: its groups, or its shared items."""
+    return f.group.items if f.group is not None and is_grouped(f) else f.items
 
 
 def _groups(

@@ -2377,8 +2377,6 @@ class Sheet:
                 sheet=self._name,
                 cells=tuple(address(*at) for at in covered[:1000]),
             )
-        if any(c.formula is not None and c.formula.si is not None for c in cells):
-            self._workbook._unshared_in(self._name, (r1, c1, r2, c2))
         if center:  # the whole range: xlio's merge copies the top-left format as stored
             self.format(range, alignment=Alignment(horizontal="center"))
         for at in covered:
@@ -3810,7 +3808,9 @@ class Sheet:
             empty_text: The text shown in empty cells; ``None`` for none.
             show_empty: "For empty cells show" on.
             error_text: The text shown for error values; ``None`` shows the errors.
-            merge_labels: Merge and center cells with labels.
+            merge_labels: Merge and center cells with labels. With
+                ``show_field_headers=False`` and two values or more, Excel's merges cover captions
+                (:doc:`/oddities`).
             style: The PivotTable style; ``None`` for the workbook's default.
             calculated_fields: Calculated fields, each a formula by its name
                 (``{"Price": "Amount/Units"}``), to name among ``values``.
@@ -3849,7 +3849,8 @@ class Sheet:
                 0 for all of them in one.
             sort_using_custom_lists: "Use Custom Lists when sorting": days and months in their own
                 order, not the alphabet's.
-            show_field_headers: "Display field captions and filter drop downs".
+            show_field_headers: "Display field captions and filter drop downs". Off with
+                ``merge_labels`` and two values or more, Excel's merges cover captions.
             show_expand_buttons: "Show expand/collapse buttons".
             show_tooltips: "Show contextual tooltips".
             classic_layout: "Classic PivotTable layout (enables dragging of fields in the grid)":
@@ -3902,7 +3903,8 @@ class Sheet:
                 holding text (capture ``pivot_field_formats``: Excel refuses it);
                 ``pivot.filter``: a filter Excel refuses (:meth:`change_pivot_field`);
                 ``protection.sheet``.
-            UnsupportedError: ``pivot.grouped``: a grouping not written yet (values other than
+            UnsupportedError: ``pivot.size``: more than 5,000,000 value cells, the empty ones
+                counted; ``pivot.grouped``: a grouping not written yet (values other than
                 the dates or numbers it takes, a grouped field given a
                 number format, a field it adds whose name the source holds);
                 ``pivot.function``: a value xlrecalc does not compute;
@@ -4103,6 +4105,11 @@ class Sheet:
                 raise RefusedError(
                     "pivot.destination", f"Excel makes no such table here: {e}",
                     sheet=self._name, cells=(cell,),
+                ) from e  # fmt: skip
+            if _pivots.TOO_MANY.match(str(e)):
+                raise UnsupportedError(
+                    "pivot.size", f"{e}: put fewer fields, or fewer items, on its rows and columns",
+                    sheet=self._name,
                 ) from e  # fmt: skip
             raise
         self._workbook._sources_read[self, made.casefold()] = read
@@ -4598,12 +4605,13 @@ class Sheet:
                 blanks, which Excel saves in a file it may not open),
                 ``pivot.shape`` (Σ Values twice; a table
                 without values with fields, or elsewhere than the location Insert > PivotTable gives
-                an empty one), ``pivot.slicer`` (a slicer on a grouped
-                field), ``pivot.calculated`` (a calculated item xlrecalc does not compute, or beside
-                what Excel refuses), ``pivot.filter`` (a filter no capture settles),
+                an empty one),
+                ``pivot.calculated`` (a calculated item xlrecalc does not compute, or beside what
+                Excel refuses), ``pivot.filter`` (a filter no capture settles),
                 ``pivot.formats`` (formats of the table's own that xlio does not lay out:
                 conditional formats, format records of shapes not captured, a format setting such as
-                a gradient fill). Nothing is changed.
+                a gradient fill), ``pivot.size`` (more than 5,000,000 value cells, the empty ones
+                counted). Nothing is changed.
             RefusedError: ``protection.sheet``: the sheet is protected (Excel refuses it).
         """
         self._guard("sheet")
@@ -4763,9 +4771,11 @@ class Sheet:
             self._workbook[sheet]._guard("sheet")
         made = _pivot_regroup.regrouped([t for _, t in every], 0, field, group)
         records = state.records(named)
+        slicers, gone, renewed = _pivot_regroup.slicers_after(state.slicers, named, made[0], field)
         plans = state.plans(
-            [(n, t) for (n, _), t in zip(every, made, strict=True)], records=records
-        )
+            [(n, t) for (n, _), t in zip(every, made, strict=True)], records=records,
+            slicers=slicers,
+        )  # fmt: skip
         plans = [
             (s, dataclasses.replace(p, beyond=p.beyond or "pivot.grouped")) for s, p in plans
         ]  # fmt: skip
@@ -4780,6 +4790,10 @@ class Sheet:
                     lost.append(f"the names of {field!r}'s items in {t.name!r}")
                 if any(i.hidden for i in own):
                     lost.append(f"the hidden items of {field!r} in {t.name!r}")
+        for which, what_goes in ((gone, "slicer {!r}"), (renewed, "the choice in slicer {!r}")):
+            caches = {c.name.casefold() for c in which}
+            lost += [what_goes.format(v.name) for _, v in state.slicer_views
+                     if v.cache.casefold() in caches]  # fmt: skip
         lost += formats
         self._note_lost(name, lost)
         if others := every[1:]:
@@ -5002,7 +5016,9 @@ class Sheet:
             empty_text: The text shown in empty cells; ``None`` for none.
             show_empty: "For empty cells show" on.
             error_text: The text shown for error values; ``None`` shows the errors.
-            merge_labels: Merge and center cells with labels.
+            merge_labels: Merge and center cells with labels. With
+                ``show_field_headers=False`` and two values or more, Excel's merges cover captions
+                (:doc:`/oddities`).
             style: The PivotTable style; ``None`` for the workbook's default, ``""`` for none.
             allow_multiple_filters: "Allow multiple filters per field".
             show_values_row: "Show the Values row".
@@ -5020,7 +5036,8 @@ class Sheet:
                 0 for all of them in one.
             sort_using_custom_lists: "Use Custom Lists when sorting": days and months in their own
                 order, not the alphabet's.
-            show_field_headers: "Display field captions and filter drop downs".
+            show_field_headers: "Display field captions and filter drop downs". Off with
+                ``merge_labels`` and two values or more, Excel's merges cover captions.
             show_expand_buttons: "Show expand/collapse buttons".
             show_tooltips: "Show contextual tooltips".
             classic_layout: "Classic PivotTable layout (enables dragging of fields in the grid)":
@@ -5158,7 +5175,9 @@ class Sheet:
                 them (xlio's capture ``pivot_regroup``, Windows). The other settings given go to the
                 finest period. Numbers grouped or ungrouped lose their items' names, the hidden
                 items and the table's cell formats that name them, in every table (notice
-                ``pivot.lost``). A field grouped otherwise is ungrouped first, but for numbers.
+                ``pivot.lost``). A slicer on a field of groups leaves with it, and one on numbers
+                grouped or ungrouped shows every item again, as in Excel (the same notice). A field
+                grouped otherwise is ungrouped first, but for numbers.
             repeat_labels: Likewise.
             blank_line: Likewise.
             form: Likewise; ``None`` for the table's.
@@ -6892,7 +6911,8 @@ class Sheet:
         Args:
             table: The pivot table's name.
             field: The field, by its source column's name, on the table's rows, columns or
-                report filters or on none of them.
+                report filters or on none of them; a grouped one's groups by the name they go by
+                (``"Months (Date)"``).
             cell: The cell whose top-left corner is the slicer's.
             table_sheet: The pivot table's sheet; ``None`` for this one.
             name: The slicer's name; ``None`` for Excel's (the field's, numbered where taken).
@@ -6924,8 +6944,7 @@ class Sheet:
                 not marked.
             RefusedError: ``pivot.slicer``: what Excel refuses: a second slicer on the field, or
                 one on a calculated field. ``protection.edit_objects``, ``protection.sheet``.
-            UnsupportedError: ``pivot.slicer``: a slicer on a grouped field; what
-                :meth:`refresh_pivot` refuses of the table. Nothing is changed.
+            UnsupportedError: What :meth:`refresh_pivot` refuses of the table. Nothing is changed.
         """
         if isinstance(columns, bool) or not isinstance(columns, int) or columns < 1:
             raise ValueError(f"a slicer has one column of buttons or more: {columns!r}")

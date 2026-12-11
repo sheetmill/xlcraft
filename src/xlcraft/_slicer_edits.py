@@ -21,7 +21,7 @@ from xlcraft._errors import Notice, RefusedError, UnsupportedError
 from xlcraft._layout import drawn_box, picture_box
 from xlcraft._pivot_spec import UNCHANGED
 from xlcraft._pivot_state import PivotState, Table, connects, key
-from xlcraft._pivots import _engine
+from xlcraft._pivots import _engine, is_grouped, listed
 from xlcraft._refs import cell_position
 from xlcraft._slicers import _LEVELS, Level, shape_anchor
 
@@ -146,7 +146,7 @@ def choose(workbook: Workbook, kind: Kind, name: str, choice: Any) -> None:
 
 
 def _values(table: xlio.PivotTable, field: str) -> Sequence[Any]:
-    return next((f.items for f in table.cache.fields if f.name == field), ())
+    return next((listed(f) for f in table.cache.fields if f.name == field), ())
 
 
 def _items(table: xlio.PivotTable, cache: xlio.SlicerCache, given: Sequence[Any]) -> list[Any]:
@@ -251,10 +251,10 @@ def add(
     _guard(workbook, [(at[0], found)])
     if used.formula is not None:
         raise RefusedError("pivot.slicer", f"a calculated field, {field!r}, takes no {kind}")
-    if used.group is not None:
-        raise UnsupportedError(
-            "pivot.slicer", f"a {kind} on {field!r}, a grouped field, is not written yet: nothing "
-            "was changed", sheet=at[0],
+    if kind == "timeline" and is_grouped(used):
+        raise RefusedError(
+            "pivot.slicer", f"a timeline on {field!r}, whose items are groups: it takes the dates "
+            "they group", sheet=at[0],
         )  # fmt: skip
     views: list[tuple[str, Any]] = [*state.slicer_views, *state.timeline_views]
     taken = {v.name.casefold() for _, v in views}
@@ -280,9 +280,9 @@ def add(
         page = next((p.item for p in found.page_fields if p.field == k), None)
         if page is not None:
             one = found.fields[k].items[page].index
-            own = {n: n != one for n in range(len(used.items))}
+            own = {n: n != one for n in range(len(listed(used)))}
         new = xlio.SlicerCache("", field, found.cache.pivot_cache_id, (at,), tuple(
-            xlio.SlicerItem(n, not own.get(n, False)) for n in range(len(used.items))
+            xlio.SlicerItem(n, not own.get(n, False)) for n in range(len(listed(used)))
         ))  # fmt: skip
     plans = _Edit(state, [(at[0], found)], None, new).plans()
     here = workbook._pkg.sheet(sheet)

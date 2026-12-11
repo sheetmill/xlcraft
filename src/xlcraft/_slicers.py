@@ -11,7 +11,7 @@ from typing import TYPE_CHECKING, Any, Literal
 import xlio
 
 from xlcraft._layout import Layout, drawn_box, picture_box
-from xlcraft._pivots import _engine
+from xlcraft._pivots import _engine, listed
 from xlcraft._refs import PlatformName, address
 
 __all__ = ["SlicerView", "TimelineView", "shape_anchor"]
@@ -171,7 +171,7 @@ def _items(book: xlio.Workbook) -> Mapping[tuple[int, str], tuple[object, ...]]:
         for table in sheet.pivot_tables:
             if table.cache.pivot_cache_id is not None:
                 for f in table.cache.fields:
-                    out[table.cache.pivot_cache_id, f.name] = tuple(_engine(v) for v in f.items)
+                    out[table.cache.pivot_cache_id, f.name] = tuple(_engine(v) for v in listed(f))
     return out
 
 

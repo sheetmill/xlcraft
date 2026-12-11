@@ -10,7 +10,7 @@ import os
 import re
 import uuid
 import warnings
-from collections.abc import Callable, Collection, Iterator, Sequence
+from collections.abc import Callable, Iterator, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from types import TracebackType
@@ -442,34 +442,10 @@ class Workbook:
                     raise
                 self._unshare(found[1], int(found[2]), found[3])
 
-    def _unshared_in(self, sheet: str, box: Box) -> None:
-        """Write out the formulas of the cells of ``box`` that share one with other cells.
-
-        For a merge, which xlio makes over no cell of a shared formula: the whole range's formulas
-        where its first cell is inside, else those of the cells inside.
-        """
-        data = self._rebase()
-        with xlio.open(io.BytesIO(data), limits=_io_limits(self._limits)) as book:
-            groups: dict[int, dict[tuple[int, int], bool]] = {}
-            for f in book.sheet(sheet).formulas():
-                inside = box[0] <= f.row <= box[2] and box[1] <= f.column <= box[3]
-                if f.formula.si is not None and inside:
-                    cells = groups.setdefault(f.formula.si, {})
-                    cells[f.row, f.column] = f.formula.text is not None
-        for group, cells in groups.items():
-            only = None if any(cells.values()) else cells
-            self._unshare(self._pkg.sheet(sheet).part, group, None, only=only)
-        if groups:
-            self._rebase()
-
-    def _unshare(
-        self, part: str, group: int, named: str | None, *,
-        only: Collection[tuple[int, int]] | None = None,
-    ) -> None:  # fmt: skip
+    def _unshare(self, part: str, group: int, named: str) -> None:
         """Write out the cells of a shared formula's group, but those an edit replaced.
 
-        ``named``: one xlio names, which no edit replaced; ``None``: none did. ``only``: these of
-        them, the first not among them.
+        ``named``: one xlio names, which no edit replaced.
         """
         name = next(n for n in self._pkg.sheet_names
                     if self._pkg.sheet(n).part.lstrip("/") == part.lstrip("/"))  # fmt: skip
@@ -488,9 +464,7 @@ class Workbook:
         )  # fmt: skip
         writer, edited = self._pkg.sheet(name), self[name].edited
         for at, value in cells.items():
-            if only is not None and at not in only:
-                continue
-            if named is not None and at in edited and address(*at) != named:
+            if at in edited and address(*at) != named:
                 continue
             text = engine.formula(f"{_quoted(name)}!{address(*at)}")
             if text is not None:
@@ -1969,6 +1943,10 @@ class Workbook:
                     f"table, beside the tables of its cache ({exc}): nothing was changed",
                     sheet=plans[0][0].name,
                 ) from exc  # fmt: skip
+            if _pivots.TOO_MANY.match(str(exc)):
+                raise UnsupportedError(
+                    "pivot.size", f"{exc}: nothing was changed", sheet=plans[0][0].name
+                ) from exc
             beyond = [(sheet, p) for sheet, p in plans if p.beyond is not None]
             formatted = [(sheet, p) for sheet, p in plans if p.formats]
             # else a rule of xlio's writer xlcraft does not mirror: a legacy AutoFormat, say

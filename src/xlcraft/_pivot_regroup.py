@@ -21,7 +21,7 @@ from xlrecalc import pivot
 from xlcraft import _pivots
 from xlcraft._pivot_spec import PivotField, PivotGroup
 
-__all__ = ["finest", "regrouped"]
+__all__ = ["finest", "regrouped", "slicers_after"]
 
 
 def finest(field: str, group: PivotGroup) -> str:
@@ -135,10 +135,14 @@ def _grouped(
             fields.append(xlio.CacheField(field, (), database_field=False, grouped=True, group=(
                 xlio.FieldGroup(base=base, discrete=tuple(found.discrete), items=values)
             )))  # fmt: skip
+            # a group is hidden where its items are (pivot_grouped_slicers, group_by_hand: one
+            # left alone)
+            shown = {found.discrete[i.index or 0] for i in own if not i.hidden}
             items = tuple(
-                xlio.PivotItem("data", i.shared, _pivots._cache(i.value), caption=i.caption)
+                xlio.PivotItem("data", i.shared, _pivots._cache(i.value), caption=i.caption,
+                               hidden=i.shared not in shown)
                 for i in listed
-            )
+            )  # fmt: skip
             continue
         by: Any = g.by
         bounds = xlio.GroupRange(
@@ -185,6 +189,32 @@ def _grouped(
             column_fields=axis(table.column_fields) if added else table.column_fields,
         ))  # fmt: skip
     return out
+
+
+def slicers_after(
+    slicers: Sequence[xlio.SlicerCache], before: xlio.PivotTable, after: xlio.PivotTable, field: str
+) -> tuple[list[xlio.SlicerCache], list[xlio.SlicerCache], list[xlio.SlicerCache]]:
+    """The slicers once ``field`` is grouped or ungrouped, those that go and those chosen anew.
+
+    As Excel leaves them (xlio's capture ``pivot_grouped_slicers``, Windows): a slicer on a field of
+    groups goes with the field, and one on numbers grouped in place shows every item again, where
+    it filtered.
+    """
+    kept = {f.name for f in after.cache.fields}
+    in_place = len(kept) == len(before.cache.fields)
+    out, gone, renewed = [], [], []
+    for c in slicers:
+        if c.pivot_cache_id != before.cache.pivot_cache_id:
+            out.append(c)
+        elif c.source_name not in kept:
+            gone.append(c)
+        elif in_place and c.source_name == field:
+            if not all(i.selected for i in c.items):
+                renewed.append(c)
+            out.append(dataclasses.replace(c, items=()))
+        else:
+            out.append(c)
+    return out, gone, renewed
 
 
 def regrouped(
