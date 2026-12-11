@@ -1625,7 +1625,7 @@ class Sheet:
         formatted: list[int] = []
         if not (columns or rows):
             return spans, formatted
-        with self._workbook._pkg.workbook() as book:
+        with self._workbook._unshared(self._workbook._pkg.workbook) as book:
             read = book.sheet(self._name)
             if columns:
                 spans = [
@@ -1750,7 +1750,7 @@ class Sheet:
             raise refuse("a style on the whole sheet is not captured")
         workbook = self._workbook
         data = workbook._rebase()  # the lines' formats go in at once, before the cells read here
-        with workbook._pkg.workbook() as book:
+        with workbook._unshared(workbook._pkg.workbook) as book:
             read = book.sheet(self._name)
             row_styles = {r: f.style or 0 for r, f in read.rows.items() if f.custom_format}
             column_styles = {
@@ -1771,7 +1771,7 @@ class Sheet:
         bases = {*lines.values(), *(cells[at][0] for at in inside)}
         bases |= {row_styles[r] for r, _ in crossings}
         made = {base: styles.style_format(base, name) for base in bases}  # KeyError: no change
-        with workbook._pkg.workbook() as book:
+        with workbook._unshared(workbook._pkg.workbook) as book:
             formats = book.styles.cell_formats
 
             def edge(side_of: str, styles: tuple[str, ...]) -> bool:
@@ -2696,7 +2696,7 @@ class Sheet:
 
     def _protection_now(self) -> xlio.SheetProtection | None:
         if self._protection_state is None:
-            with self._workbook._pkg.workbook() as book:
+            with self._workbook._unshared(self._workbook._pkg.workbook) as book:
                 self._protection_state = [book.sheet(self._name).protection]
         return self._protection_state[0]
 
@@ -2768,7 +2768,7 @@ class Sheet:
 
     def _any_locked(self, r1: int, c1: int, r2: int, c2: int) -> bool:
         """Whether a cell of the area is locked, by its format, its row's or its column's."""
-        with self._workbook._pkg.workbook() as book:
+        with self._workbook._unshared(self._workbook._pkg.workbook) as book:
             formats = book.styles.cell_formats
             read = book.sheet(self._name)
             row_styles = {r: f.style or 0 for r, f in read.rows.items() if f.custom_format}
@@ -2876,7 +2876,7 @@ class Sheet:
             raise ValueError(f"fit_to is (pages wide, pages tall), each 0 to 32767: {fit_to}")
         if scale is not None and not 10 <= scale <= 400:
             raise ValueError(f"a scale is 10 to 400 percent: {scale}")
-        with self._workbook._pkg.workbook() as book:
+        with self._workbook._unshared(self._workbook._pkg.workbook) as book:
             current = book.sheet(self._name).page_setup
         old_margins = current.margins or xlio.PageMargins()
         new_margins = None
@@ -2954,7 +2954,7 @@ class Sheet:
         is, ``""`` clears it. Written as the sheet's ``Print_Titles`` name, the columns first, as
         Excel writes it (capture ``page_setup``).
         """
-        with self._workbook._pkg.workbook() as book:
+        with self._workbook._unshared(self._workbook._pkg.workbook) as book:
             found = book.sheet(self._name).print_titles
         was_rows = (found.rows or "").replace("$", "") if found else ""
         was_columns = (found.columns or "").replace("$", "") if found else ""
@@ -2973,7 +2973,7 @@ class Sheet:
     def _print_name(self, name: str, areas: list[str] | None) -> None:
         book = self._workbook._pkg.book
         if areas is None:
-            with self._workbook._pkg.workbook() as read:
+            with self._workbook._unshared(self._workbook._pkg.workbook) as read:
                 sheet_read = read.sheet(self._name)
                 found = sheet_read.print_area if name == "Print_Area" else sheet_read.print_titles
             there = found is not None
@@ -3138,7 +3138,7 @@ class Sheet:
 
         Also, for columns, the columns with a ``<col>`` of their own.
         """
-        with self._workbook._pkg.workbook() as book:
+        with self._workbook._unshared(self._workbook._pkg.workbook) as book:
             read = book.sheet(self._name)
             properties = read.properties
             if rows:
@@ -5884,6 +5884,7 @@ class Sheet:
             return (at[0], landed[at[1]]) if by_columns else (landed[at[0]], at[1])
 
         self.edited = {place(at) for at in self.edited}
+        self.marked = {place(at) for at in self.marked}
         self.widen_cells = {place(at) for at in self.widen_cells}
         self.entered = {at: text for at, text in self.entered.items() if not inside(at)}
         self._styled = {place(at): style for at, style in self._styled.items()}

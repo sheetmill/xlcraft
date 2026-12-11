@@ -65,6 +65,7 @@ class PivotState:
                 t.cache.part: _pivots.source_box(t, book)
                 for _, t in self.tables if t.cache.source is not None
             }  # fmt: skip
+            self._cells: dict[tuple[str, str], Any] = {}
             self._custom = dict(book.styles.number_formats)
             self.slicers = tuple(book.slicer_caches)
             self.timelines = tuple(book.timeline_caches)
@@ -162,7 +163,11 @@ class PivotState:
                         "of the workbook: nothing was changed", sheet=name,
                     )  # fmt: skip
                 source_sheet, ref = read = found
-                values, codes = workbook[source_sheet]._pivot_source(ref, self.engine, self.data)
+                if read not in self._cells:  # once, however many tables read it
+                    self._cells[read] = workbook[source_sheet]._pivot_source(
+                        ref, self.engine, self.data
+                    )
+                values, codes = self._cells[read]
             elif now is None:
                 now = dt.datetime.now()  # one day for the computation and the file
             made = _pivots.plan(

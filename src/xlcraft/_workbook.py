@@ -14,7 +14,7 @@ from collections.abc import Callable, Iterator, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from types import TracebackType
-from typing import Any, BinaryIO, Literal, Self
+from typing import Any, BinaryIO, Literal, Self, TypeVar
 from xml.sax.saxutils import unescape
 
 import xlio
@@ -410,6 +410,79 @@ class Workbook:
         self._write_to(buffer)
         return self._reopen(buffer.getvalue())
 
+    def _write_to(self, buffer: io.BytesIO) -> None:
+        """Write the package, its pending edits in it, to ``buffer``, empty so far."""
+
+        def write() -> None:
+            buffer.seek(0)
+            buffer.truncate()
+            self._pkg.save_to(buffer)
+
+        self._unshared(write)
+
+    def _unshared(self, write: Callable[[], _T]) -> _T:
+        """Do ``write``, a write of the package, with no shared formula left without its first cell.
+
+        A formula filled down is kept once, in its first cell, and the others point there. Where
+        an edit replaces that cell the others are written out, each with its own formula, the one
+        it had. xlio says as it writes which cell still points to it.
+        """
+        while True:
+            try:
+                return write()
+            except xlio.PackageError as exc:
+                found = _SHARED_LEFT.match(str(exc))
+                if found is None:
+                    raise
+                self._unshare(found[1], int(found[2]), found[3])
+
+    def _unshared_under(self, data: bytes, sheet: str, boxes: Sequence[Box]) -> bytes:
+        """The package ``data``, just read, once no shared formula's first cell is in ``boxes``.
+
+        A paste over the first cell would leave the others of its group pointing nowhere.
+        """
+        with xlio.open(io.BytesIO(data), limits=_io_limits(self._limits)) as book:
+            groups = {
+                f.formula.si for f in book.sheet(sheet).formulas()
+                if f.formula.si is not None and f.formula.text is not None
+                and any(b[0] <= f.row <= b[2] and b[1] <= f.column <= b[3] for b in boxes)
+            }  # fmt: skip
+        if not groups:
+            return data
+        for group in groups:
+            self._unshare(self._pkg.sheet(sheet).part, group, None)
+        return self._rebase()
+
+    def _unshare(self, part: str, group: int, named: str | None) -> None:
+        """Write out the cells of a shared formula's group, but those an edit replaced.
+
+        ``named``: one xlio names, which no edit replaced; ``None``: none did.
+        """
+        name = next(n for n in self._pkg.sheet_names
+                    if self._pkg.sheet(n).part.lstrip("/") == part.lstrip("/"))  # fmt: skip
+        data = self._base if self._base is not None else _bytes_of(self._source)
+        with xlio.open(io.BytesIO(data), limits=_io_limits(self._limits)) as book:
+            sheet = book.sheet(name)
+            group_cells = {(f.row, f.column) for f in sheet.formulas() if f.formula.si == group}
+            cells = {
+                (c.row, c.column): c.value
+                for c in sheet.cells()
+                if (c.row, c.column) in group_cells
+            }
+        engine = xlrecalc.load(
+            io.BytesIO(data), limits=self._limits, recalc_on_load="off",
+            platform=self._platform,
+        )  # fmt: skip
+        writer, edited = self._pkg.sheet(name), self[name].edited
+        for at, value in cells.items():
+            if named is not None and at in edited and address(*at) != named:
+                continue
+            text = engine.formula(f"{_quoted(name)}!{address(*at)}")
+            if text is not None:
+                formula = xlrecalc.file_formula(text)
+                writer.set_formula(*at, formula, value=value)
+                self._spread[name, *at] = formula
+
     def _reopen(self, data: bytes) -> bytes:
         """Edit the package ``data`` from now on (xlio reads the sheets' list on opening)."""
         if self._closing is None:
@@ -524,7 +597,7 @@ class Workbook:
         if not kept:
             return
         buffer = io.BytesIO()
-        self._pkg.save_to(buffer)
+        self._write_to(buffer)
         rows = [r for r, _ in kept]
         with xlio.open(buffer, limits=_io_limits(self._limits)) as book:
             cells = book.sheet(sheet).cells(f"A{min(rows)}:XFD{max(rows)}")
@@ -701,12 +774,12 @@ class Workbook:
         if self._pkg.exists("xl/calcChain.xml"):
             self._pkg.remove("xl/calcChain.xml")  # its cells have moved
         buffer = io.BytesIO()
-        self._pkg.save_to(buffer)
+        self._write_to(buffer)
         after = self._formula_cells(self._reopen(buffer.getvalue()))
         self[sheet]._after_sort(box, order, by_columns)
         for name, cells_of in after.items():
             # values moved: any formula may read them
-            self[name].edited.update(cells_of)
+            self[name].marked.update(cells_of)
         self._number_formats = None
         self._edited()
 
@@ -1247,7 +1320,7 @@ class Workbook:
             for table, (copy_name, down, right) in copies.items():
                 writer.copy_table(actual, table, name=copy_name, row=1 + down, column=1 + right)
             buffer = io.BytesIO()
-            self._pkg.save_to(buffer)
+            self._write_to(buffer)
             self._reopen(buffer.getvalue())
         if activate:
             self._pkg.book.set_active_sheet(new)
@@ -1402,7 +1475,7 @@ class Workbook:
 
     def _book_protection(self) -> xlio.WorkbookProtection | None:
         if self._protection_state is None:
-            with self._pkg.workbook() as book:
+            with self._unshared(self._pkg.workbook) as book:
                 self._protection_state = [book.protection]
         return self._protection_state[0]
 
@@ -1756,9 +1829,8 @@ class Workbook:
                 ) from exc  # fmt: skip
             beyond = [(sheet, p) for sheet, p in plans if p.beyond is not None]
             formatted = [(sheet, p) for sheet, p in plans if p.formats]
-            if not (beyond or formatted):
-                raise  # a rule of xlio's writer xlcraft does not mirror yet
-            sheet, plan = (beyond or formatted)[0]
+            # else a rule of xlio's writer xlcraft does not mirror: a legacy AutoFormat, say
+            sheet, plan = (beyond or formatted or plans)[0]
             raise UnsupportedError(
                 plan.beyond or "pivot.formats",
                 f"pivot table {plan.name!r} is outside the refresh xlcraft makes ({exc})",
@@ -2174,8 +2246,14 @@ class Workbook:
         self.close()
 
 
-def _bytes_of(source: str | os.PathLike[str] | BinaryIO) -> bytes:
+_SHARED_LEFT = re.compile(
+    r"(\S+): the master of shared formula (\d+) is replaced while ([A-Z]+\d+) keeps it"
+)
+
+
+def _bytes_of(source: str | os.PathLike[str] | BinaryIO | None) -> bytes:
     """The file a workbook was opened from, whole; a file object is left where it was."""
+    assert source is not None
     if isinstance(source, str | os.PathLike):
         return Path(source).read_bytes()
     at = source.tell()
