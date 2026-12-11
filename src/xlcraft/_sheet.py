@@ -106,7 +106,8 @@ if TYPE_CHECKING:
 
 __all__ = ["CellView", "Sheet"]
 
-_FORMAT = re.compile(rb"<(?:\w+:)?format\b")  # a pivot table's own formats
+# a pivot table's own formats, conditional or of its cells
+_FORMAT = re.compile(rb"<(?:\w+:)?(?:format|conditionalFormat)\b")
 builtins_range = range  # the methods' parameter ``range`` names a range of cells
 Cells = set[tuple[int, int]]  # ``set`` is also a method of Sheet
 
@@ -440,10 +441,6 @@ def _xml_attr(text: str) -> bytes:
 def _inside(ref: str, row: int, column: int) -> bool:
     r1, c1, r2, c2 = area(ref)
     return r1 <= row <= r2 and c1 <= column <= c2
-
-
-# a pivot table's own formats or conditional formats (xlio's pivot format records)
-_PIVOT_FORMATS = re.compile(rb"<(?:\w+:)?(?:formats|conditionalFormats)\b")
 
 
 class Sheet:
@@ -4228,6 +4225,58 @@ class Sheet:
             )
         )
 
+    def _plain_rules(self, data: bytes) -> dict[int | None, tuple[str, int]]:
+        """The sheet's conditional formats but those of pivot tables' fields, by their priorities.
+
+        Each its ranges and how many cells they hold.
+        """
+        out: dict[int | None, tuple[str, int]] = {}
+        if b"conditionalFormatting" not in self._read_part(data, self._xlio().part):
+            return out
+        with xlio.open(io.BytesIO(data)) as book:
+            for f in book.sheet(self._name).conditional_formats:
+                boxes = [area(r) for r in f.sqref.split()]
+                held = sum((b[2] - b[0] + 1) * (b[3] - b[1] + 1) for b in boxes)
+                if not f.pivot:
+                    out.update({rule.priority: (f.sqref, held) for rule in f.rules})
+        return out
+
+    def _note_uncovered(self, name: str, ref: str, data: bytes) -> None:
+        """Report the sheet's conditional formats a pivot table laid out took off its values.
+
+        ``data``: the workbook before. As Excel does (xlio's capture ``pivot_conditions_more``,
+        ``plain``): only a rule of the table's fields follows them.
+        """
+        if not ref:  # its cells did not change
+            return
+        box = area(ref)
+        held = {
+            priority: (sqref, count)
+            for priority, (sqref, count) in self._plain_rules(data).items()
+            if any(r[0] <= box[2] and box[0] <= r[2] and r[1] <= box[3] and box[1] <= r[3]
+                   for r in map(area, sqref.split()))
+        }  # fmt: skip
+        if not held:
+            return
+        now = self._plain_rules(self._workbook._rebase())
+        cut = [sqref for priority, (sqref, count) in held.items()
+               if now.get(priority, ("", 0))[1] < count]  # fmt: skip
+        if not cut:
+            return
+        over = ", ".join(dict.fromkeys(cut))
+        self._workbook._notice(
+            Notice(
+                "pivot.lost",
+                "changed",
+                f"pivot table {name!r}: {len(cut)} conditional format{'s' * (len(cut) > 1)} of the "
+                f"sheet over {over} no longer cover{'s' * (len(cut) == 1)} the table's values, as "
+                "in Excel, which keeps there only those of the table's fields: add such rules "
+                "again after the last refresh",
+                sheet=self._name, cells=tuple(" ".join(dict.fromkeys(cut)).split()),
+                count=len(cut), context={"table": name, "lost": f"conditional formats over {over}"},
+            )
+        )  # fmt: skip
+
     def _note_blocked(self, name: str, ref: str) -> None:
         """Report a table left as one ``#SPILL!`` cell, and the filled cells in its way."""
         data = self._workbook._rebase()
@@ -4608,9 +4657,10 @@ class Sheet:
                 an empty one),
                 ``pivot.calculated`` (a calculated item xlrecalc does not compute, or beside what
                 Excel refuses), ``pivot.filter`` (a filter no capture settles),
-                ``pivot.formats`` (formats of the table's own that xlio does not lay out:
-                conditional formats, format records of shapes not captured, a format setting such as
-                a gradient fill), ``pivot.size`` (more than 5,000,000 value cells, the empty ones
+                ``pivot.formats`` (formats of the table's own that xlio does not lay out: format
+                records of shapes not captured, a format setting such as a gradient
+                fill), ``pivot.size`` (more than 5,000,000 value cells, the empty
+                ones
                 counted). Nothing is changed.
             RefusedError: ``protection.sheet``: the sheet is protected (Excel refuses it).
         """
@@ -4815,7 +4865,9 @@ class Sheet:
     def _formats_lost(
         self, table: xlio.PivotTable, wanted: xlio.PivotTable, every: bool = False
     ) -> list[str]:
-        """The cell formats of its own a pivot table's change drops, in words, by their fields.
+        """The formats of its own a pivot table's change drops, in words, by their fields.
+
+        Those of its cells and the conditional ones, which xlio tells alike.
 
         ``every``: those of the other tables on its cache too, each named.
         """
@@ -4831,8 +4883,9 @@ class Sheet:
                 continue
             fields = ", ".join(repr(n) for n in dict.fromkeys(n for f in formats for n in f))
             of = f" of {name!r}" if every else " of the table's own"
-            what = f"{len(formats)} cell format{'s' if len(formats) > 1 else ''}{of}"
-            out.append(f"{what}, over {fields}" if fields else what)
+            what = f"{len(formats)} format{'s' if len(formats) > 1 else ''}{of}"
+            out.append(f"{what} (of its cells, or conditional)"
+                       + (f", over {fields}" if fields else ""))  # fmt: skip
         return out
 
     def _pivot_home(
@@ -4982,8 +5035,9 @@ class Sheet:
         value and date filters of a field moved to the report filters; the item chosen in a report
         filter
         that moves to the rows or columns, where all its items show; the sorts and filters by a
-        value field that leaves; the table's own cell formats that named what left, which nothing
-        brings back.
+        value field that leaves; the table's own formats, conditional ones too, that named what
+        left, which nothing brings back; and a conditional format of the sheet, off the table's
+        values.
 
         Args:
             table: The pivot table's name, case aside.
@@ -5174,7 +5228,7 @@ class Sheet:
                 or columns gets the periods before them, and one with them elsewhere does not show
                 them (xlio's capture ``pivot_regroup``, Windows). The other settings given go to the
                 finest period. Numbers grouped or ungrouped lose their items' names, the hidden
-                items and the table's cell formats that name them, in every table (notice
+                items and the table's formats that name them, in every table (notice
                 ``pivot.lost``). A slicer on a field of groups leaves with it, and one on numbers
                 grouped or ungrouped shows every item again, as in Excel (the same notice). A field
                 grouped otherwise is ungrouped first, but for numbers.
@@ -6644,6 +6698,11 @@ class Sheet:
         ``cf_dv_dialogs``). ``position="first"`` puts the rule above the sheet's others, as the
         dialog does; ``"last"`` below them, as the object model does. Formulas and values given
         as text are as typed into the dialog, relative to the range's top-left cell.
+
+        Over a pivot table's values the rule is the sheet's, where the dialog makes one of the
+        table's fields: it formats the cells as they are now, and the table's next refresh or change
+        takes it off them, as Excel's does, with a notice (``pivot.lost``). Add it after. The rules
+        Excel gave the table's fields are kept through both.
 
         Raises:
             ValueError: Not one range; a value, point or setting the dialog refuses.

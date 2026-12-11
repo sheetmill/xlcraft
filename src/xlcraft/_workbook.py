@@ -39,7 +39,16 @@ from xlcraft._pivot_view import PivotTableView
 from xlcraft._refs import MAX_COLUMN, MAX_ROW, PlatformName, address, area, cell_position
 from xlcraft._sheet import Sheet, _frozen
 from xlcraft._slicers import SlicerView, TimelineView
-from xlcraft._structure import _PIVOT_CACHE, Box, Lines, Paste, Plan, _mentions, shape_block
+from xlcraft._structure import (
+    _PIVOT_CACHE,
+    Box,
+    Lines,
+    Paste,
+    Plan,
+    _mentions,
+    edit_sheet,
+    shape_block,
+)
 from xlcraft._styles import SheetState, file_spelling
 
 __all__ = ["Recalculate", "SaveReport", "Workbook", "new", "open"]
@@ -1879,8 +1888,8 @@ class Workbook:
         """Write the planned refreshes in one call, which xlio makes all or nothing.
 
         xlio refuses a table's formats it does not lay out (format records of shapes not
-        captured, conditional formats of the table's own, settings such as a gradient fill),
-        some while it lays the cells; its call leaves the package as it was: ``pivot.formats``.
+        captured, settings such as a gradient fill), some while it lays the cells; its call
+        leaves the package as it was: ``pivot.formats``.
         """
         if not plans:
             return {}
@@ -1931,8 +1940,9 @@ class Workbook:
         ``first``: the first plan's table after it, its sheet and name.
         """
         given = {(sheet.name, p.name): p.refresh for sheet, p in plans}
+        before = self._engine_snapshot()[1]
         boxes = [p.read for _, p in plans if p.read is not None]
-        read = _pivot_stale.sources(self, self._engine_snapshot()[1], boxes) if boxes else {}
+        read = _pivot_stale.sources(self, before, boxes) if boxes else {}
         try:
             refs = write(given)
         except ValueError as exc:
@@ -1958,14 +1968,18 @@ class Workbook:
             ) from exc
         self._edited()
         out = {}
+        laid = []
         for k, (sheet, p) in enumerate(plans):
             on, name = first if first is not None and k == 0 else (sheet, p.name)
             ref = refs[sheet.name, p.name]
-            before = self._sources_read.pop((sheet, p.name.casefold()), None)
-            seen = before if p.read is None else read[p.read]
+            last = self._sources_read.pop((sheet, p.name.casefold()), None)
+            seen = last if p.read is None else read[p.read]
             if seen is not None:
                 self._sources_read[on, name.casefold()] = seen
             out[sheet.name, p.name] = on._refreshed(dataclasses.replace(p, name=name), ref)
+            laid.append((on, name, ref))
+        for on, name, ref in laid:
+            on._note_uncovered(name, ref, before)
         return out
 
     def write_dataframe(

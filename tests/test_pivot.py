@@ -263,11 +263,6 @@ _FORMAT_CHANGES = {
     # a record xlio does not lay out (refused reading the table)
     "action": ("xl/pivotTables/pivotTable1.xml", b'<format dxfId="0">',
                b'<format action="blank" dxfId="0">'),
-    # conditional formats of the table's own
-    "conditional": ("xl/pivotTables/pivotTable1.xml", b"</formats>",
-                    b'</formats><conditionalFormats count="1"><conditionalFormat priority="1">'
-                    b'<pivotAreas count="1"><pivotArea type="data"/></pivotAreas>'
-                    b"</conditionalFormat></conditionalFormats>"),
     # a gradient fill: refused by xlio while it writes the table's cells
     "gradient": ("xl/styles.xml", b'<fill><patternFill patternType="solid"><bgColor '
                  b'rgb="FFFF0000"/></patternFill></fill></dxf>',

@@ -77,6 +77,9 @@ of each method which way of working in Excel it follows, and what it refuses.
 - A tab or a carriage return in a cell no longer stops its column from being fitted, and `autofit_rows`
   measures every row before it changes any.
 - A width given to columns shows those among them hidden in the same session, as in Excel.
+- Copying, moving, inserting, deleting, and renaming or deleting a sheet work on a workbook with a
+  conditional format that covers no cell, as Excel leaves one for a pivot table's rule whose items are gone.
+  They raised an `IndexError` and changed nothing.
 - `clear` on whole columns or rows raised `ValueError`.
 - With `platform="mac"`, a built-in style added, a note's font and a new sheet's rows were still written as
   Excel for Windows writes them.
@@ -121,9 +124,12 @@ of each method which way of working in Excel it follows, and what it refuses.
   what a change or a refresh took away (`pivot.lost`, `pivot.ungrouped`), the other tables or slicers it
   reached (`pivot.shared`, `slicer.shared`), and the cells in the way of a table that grew
   (`pivot.blocked`). A notice's `outcome` may now be `changed` or `stale`.
-- What is not written is refused before anything changes: conditional formats of a pivot table's own
-  (`pivot.formats`), a source outside the workbook (`pivot.source`), PivotCharts (`pivot.chart`), tables of
-  more than 5,000,000 value cells (`pivot.size`).
+- A pivot table keeps its own formats and the conditional formats of its fields through a refresh and a
+  change, where their cells go. A conditional format added to its cells with `add_conditional_format` is
+  the sheet's, and a refresh takes it off the values, as Excel's does (`pivot.lost` says so).
+- What is not written is refused before anything changes: a source outside the workbook
+  (`pivot.source`), PivotCharts (`pivot.chart`), tables of more than 5,000,000 value cells
+  (`pivot.size`).
 
 **Sorting, filtering, finding**
 - `Sheet.sort_range` with `SortKey`: by values, a custom list, cell color, font color or icon, by rows or
