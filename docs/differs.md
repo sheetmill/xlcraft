@@ -54,9 +54,30 @@ depend on one person's options. To group them, ask for the periods:
 PivotField("Date", group=PivotGroup(("months", "years")))
 ```
 
+## Formulas that lose their cells are counted
+
+Delete a row, a column or a sheet, and the formulas elsewhere that read only its cells show `#REF!` for
+good. In Excel a person sees that and presses Undo; Excel itself says nothing. xlcraft makes the same
+edit and the same `#REF!`, and reports it: the notice `references.lost` says how many formulas, names,
+charts, rules, sparklines and pivot tables the edit broke, and where the first formulas are. It counts
+what this edit broke, not what was broken before. {meth}`xlcraft.Sheet.delete_rows` has the details.
+
 ## Refused where Excel would drop or ask
+
+- {meth}`xlcraft.Sheet.move_range` onto cells that hold a value or a formula is refused unless the call
+  says `replace=True`. Excel asks when the cells are dragged there ("There's already data here. Do you
+  want to replace it?", capture `overwrites`, Excel for Mac) and not at a cut and paste. The moved
+  block's own cells don't count, so moving a block down one row needs no `replace`.
+- Clearing or writing over a whole pivot table is refused: Excel removes the table without a word
+  (capture `overwrites`). {meth}`xlcraft.Sheet.delete_pivot_table` removes one. Over part of a table Excel
+  refuses too, except for its labels: typing over one renames it, which is `item_captions=` and
+  `caption=` here.
 
 - A second label, date or value filter on a pivot field is refused; Excel's menus put it in the first
   one's place.
 - A pivot table over filled cells is refused where Excel asks a person whether to replace them.
 - Merging cells that hold several values is refused unless the call says `discard=True`; Excel asks.
+
+Making a table over a header row of formulas is not refused, though Excel asks there too: the formulas
+become the texts they show, which loses one call's work at most, and the notice `table.header_formula`
+names the cells.

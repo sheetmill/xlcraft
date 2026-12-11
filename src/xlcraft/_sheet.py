@@ -28,6 +28,7 @@ from xlrecalc import pivot, structure
 
 from xlcraft import (
     _filter,
+    _held,
     _pivot_blocked,
     _pivot_calculated,
     _pivot_change,
@@ -438,6 +439,17 @@ def _xml_attr(text: str) -> bytes:
     ).encode()
 
 
+def _free_name(text: str, names: Sequence[str]) -> str:
+    """A table column's name from its header's text, given the other columns' names."""
+    used = {name.casefold() for name in names}
+    if text and text.casefold() not in used:
+        return text
+    n = 2 if text else 1
+    while f"{text or 'Column'}{n}".casefold() in used:
+        n += 1
+    return f"{text or 'Column'}{n}"
+
+
 def _inside(ref: str, row: int, column: int) -> bool:
     r1, c1, r2, c2 = area(ref)
     return r1 <= row <= r2 and c1 <= column <= c2
@@ -471,6 +483,8 @@ class Sheet:
         # merges made here (xlio has no undo for them)
         self._merged: set[tuple[int, int, int, int]] = set()
         self._hidden_spans: set[tuple[int, int]] = set()  # columns hidden by this session
+        self._held_in: tuple[object, _held.Held] | None = None  # by the package it was read from
+        self._headers: set[tuple[int, int]] = set()  # tables' header cells written, to be settled
         # protection: the sheet's as the edits leave it (read once), and the session's
         # user-interface-only setting, which a save does not keep (capture ui_only)
         self._protection_state: list[xlio.SheetProtection | None] | None = None
@@ -711,8 +725,9 @@ class Sheet:
             RefusedError: ``range.legacy_array``: the cell is part of an array formula entered with
                 Ctrl+Shift+Enter, which Excel lets no one change (give its whole range);
                 ``range.pivot_table``: it is one of a pivot table's cells, its report filters'
-                among them. Excel refuses a value there too, and takes a label typed over
-                another as its new name, which xlcraft does not.
+                among them. Excel refuses a value there too; a label typed over renames it in
+                Excel, here ``item_captions=`` and ``caption=`` do
+                (:meth:`change_pivot_field`, :meth:`change_pivot_value`).
             TypeError: Not a value a cell holds.
             ValueError: Not a cell's address, or a value Excel does not hold (a number that is
                 not finite, a text over 32,767 characters).
@@ -735,7 +750,9 @@ class Sheet:
         """
         top, left = cell_position(top_left)
         given: Iterable[Iterable[Any]] = rows_of(rows)
-        if self._guarded():  # every value read first: a refusal writes nothing
+        held = self._held()
+        if self._guarded() or held.arrays or held.pivots:
+            # every value read first: a refusal writes nothing
             block = [list(row) for row in given]
             width = max((len(row) for row in block), default=0)
             if block and width:
@@ -1170,7 +1187,8 @@ class Sheet:
             RefusedError: With ``"contents"`` or ``"all"``: ``range.legacy_array``, part of an
                 array formula, which Excel refuses; ``range.pivot_table``, cells of a pivot table.
                 Excel refuses part of one, and removes the table where the range holds it whole,
-                its report filters too, which xlcraft does not. Nothing is changed.
+                its report filters too: call :meth:`delete_pivot_table` for that. Nothing is
+                changed.
             ValueError: Not a range, or ``what`` is not one of the five.
             UnsupportedError: ``format.whole_lines``: ``"formats"`` or ``"all"`` on the whole
                 sheet over rows that have a format of their own (not captured yet): nothing is
@@ -1179,12 +1197,14 @@ class Sheet:
         """
         if what in ("contents", "all"):
             self._guard_cells(range_of=range)
+            self._clear_spills(area(range))
         if what in ("formats", "all"):
             self._guard("format_cells", range)
         if what in ("notes", "all"):
             self._guard("edit_objects", range)
         if what == "hyperlinks":
             self._guard("insert_hyperlinks", range)
+            self._refuse_held(area(range))
         parts = {
             "contents": ("hyperlinks",),
             "formats": ("conditional_formats",),
@@ -1253,7 +1273,7 @@ class Sheet:
                 self.edited.add(at)
             if what in ("formats", "all") and style:
                 stays = column in styled_columns or row in styled_rows
-                if what == "all" or (not has_content and not stays):
+                if (what == "all" and spill is None) or (not has_content and not stays):
                     writer.set(row, column, None, style=0)
                 else:
                     writer.set_style(row, column, 0)
@@ -2733,25 +2753,204 @@ class Sheet:
         first = row_span(at)[0] if rows else column_span(at)[0]
         last = first + count - 1
         box = (first, 1, last, MAX_COLUMN) if rows else (1, first, MAX_ROW, last)
-        self._guard_cells(box=box)
+        self._guard_cells(box=box, held=False)  # arrays and pivot tables there: xlrecalc refuses
+
+    def _held(self) -> _held.Held:
+        """The sheet's arrays, spills and pivot tables, read once a package."""
+        package = self._workbook._pkg
+        if self._held_in is None or self._held_in[0] is not package:
+            with self._workbook._unshared(package.workbook) as book:
+                pivots = [
+                    package.read(target)
+                    for _, kind, target, external in package.relationships(
+                        package.sheet(self._name).part
+                    )
+                    if not external and kind.endswith("/pivotTable")
+                ]
+                self._held_in = (package, _held.Held(book.sheet(self._name), pivots))
+        return self._held_in[1]
+
+    def _refuse_held(
+        self, box: tuple[int, int, int, int], *, but: tuple[int, int, int, int] | None = None
+    ) -> None:
+        """Refuse writing over part of an array formula, or over a pivot table's cells.
+
+        ``but``: cells moved away meanwhile, with the arrays they hold whole.
+        """
+        held = self._held()
+        for array in held.arrays.meeting(box):
+            if not _held.within(array, box) and (but is None or not _held.within(array, but)):
+                at = f"{address(*array[:2])}:{address(*array[2:])}"
+                raise RefusedError(
+                    "range.legacy_array",
+                    f"part of the array formula in {at}, which Excel lets no one change: give "
+                    "the whole range",
+                    sheet=self._name,
+                    cells=(at,),
+                )
+        for name, cells in held.pivots:
+            if _held.meets(cells, box):
+                at = f"{address(*cells[:2])}:{address(*cells[2:])}"
+                raise RefusedError(
+                    "range.pivot_table",
+                    f"cells of the pivot table {name!r} ({at}): change it with "
+                    "change_pivot_table, change_pivot_field or change_pivot_value, or delete it "
+                    "with delete_pivot_table",
+                    sheet=self._name,
+                    cells=(at,),
+                )
+
+    def _note_header_formulas(self, table: str, at: Sequence[tuple[int, int]]) -> None:
+        """Report formulas of a table's header that gave way to the texts they showed."""
+        if not at:
+            return
+        cells = tuple(address(*cell) for cell in at)
+        more = f" and {len(cells) - 3} more" if len(cells) > 3 else ""
+        self._workbook._notice(Notice(
+            "table.header_formula", "changed",
+            f"table {table}: {len(cells)} header cell(s) were given a formula and hold its "
+            f"text, as a table's header holds texts alone: {', '.join(cells[:3])}{more}",
+            self._name, cells[:1000], len(cells), {"table": table},
+        ))  # fmt: skip
+
+    def _settle_headers(self) -> None:
+        """Name the columns of tables by their header cells written just now, as Excel does.
+
+        The text a cell shows is its column's name, with a number after it where another column
+        has it; an emptied one is ``Column1``, or the next number free. Formulas that name the
+        column follow (capture ``overwrites_2``, both platforms).
+        """
+        cells, self._headers = sorted(self._headers), set()
+        tables: dict[str, list[tuple[int, str]]] = {}
+        formulas = self._formula_cells() & set(cells)
+        for at in cells:
+            table, place = self._held().headers[at]
+            tables.setdefault(table, []).append((place, self.texts(address(*at))[0][0]))
+        for table, given in tables.items():
+            names = list(self._held().columns[table])
+            for place, _ in given:
+                names[place] = ""
+            for place, text in given:
+                names[place] = _free_name(text, names)
+            old = self._held().columns[table]
+            changed = [k for k, _ in given if names[k] != old[k]]
+            if len(changed) > 1:  # two may trade names: each by way of one no column has
+                for k in changed:
+                    self._rename_table_column(
+                        table, self._held().columns[table][k], f"Column{10**6 + k}"
+                    )
+            for k in changed:
+                self._rename_table_column(table, self._held().columns[table][k], names[k])
+        for table in tables:
+            self._note_header_formulas(
+                table,
+                [at for at in cells if at in formulas and self._held().headers[at][0] == table],
+            )
+        for at in cells:
+            table, place = self._held().headers[at]
+            name = self._held().columns[table][place]
+            if at in formulas or self.value(address(*at)) != name:
+                self._xlio().set(*at, name)
+                self._formula_cells().discard(at)
+                self.entered.pop(at, None)
+                self.widen_cells.discard(at)
+                self.edited.add(at)
+                self._workbook._edited()
+
+    def _refuse_arrays(self, box: tuple[int, int, int, int], where: str) -> None:
+        """Refuse any array formula over several cells in ``box``, part of it or whole."""
+        for array in self._held().arrays.meeting(box):
+            at = f"{address(*array[:2])}:{address(*array[2:])}"
+            raise RefusedError(
+                "range.legacy_array",
+                f"the array formula in {at}: Excel allows no array formula over several cells in "
+                f"{where}",
+                sheet=self._name,
+                cells=(at,),
+            )
+
+    def _refuse_spills(self, box: tuple[int, int, int, int], where: str) -> None:
+        """Refuse a spill in ``box``, which Excel blocks there: the engine does not yet."""
+        for spill in self._held().spills.meeting(box):
+            at = f"{address(*spill[:2])}:{address(*spill[2:])}"
+            raise UnsupportedError(
+                "range.spill",
+                f"the formula in {address(*spill[:2])} spills over {at}: in {where} Excel makes it "
+                "#SPILL!, which xlcraft does not compute yet: nothing was changed",
+                sheet=self._name,
+                cells=(at,),
+            )
+
+    def _free_spill(self, row: int, column: int, empty: bool) -> bool:
+        """Before a cell is written: what becomes of the spill it is in, as in Excel.
+
+        Its formula written over, the other cells empty; another cell filled, the formula is
+        entered anew, so that the formula engine finds its way blocked (``#SPILL!``) and, once
+        the cell is empty again, free. ``False``: a spilled cell emptied, which changes nothing.
+        """
+        held = self._held()
+        box = held.spills.at(row, column)
+        if box is None:
+            return True
+        if (row, column) != box[:2]:
+            if empty:
+                return False
+            self._enter_again(box)
+        else:
+            self._empty_spill(box)
+        return True
+
+    def _free_spills(self, box: tuple[int, int, int, int]) -> None:
+        """:meth:`_free_spill` for every spill an area written over meets."""
+        for spill in self._held().spills.meeting(box):
+            if _held.within((*spill[:2], *spill[:2]), box):
+                self._empty_spill(spill)
+            else:
+                self._enter_again(spill)
+
+    def _clear_spills(self, box: tuple[int, int, int, int]) -> None:
+        """Before an area is emptied: a spill whose formula is in it goes whole."""
+        for spill in self._held().spills.meeting(box):
+            if _held.within((*spill[:2], *spill[:2]), box):
+                self._empty_spill(spill)
+
+    def _empty_spill(self, box: tuple[int, int, int, int]) -> None:
+        """Empty the spilled cells of the formula in the first cell of ``box``."""
+        self._held().spills.drop(box)
+        for row in builtins_range(box[0], box[2] + 1):
+            for column in builtins_range(box[1], box[3] + 1):
+                if (row, column) != box[:2]:
+                    self._xlio().clear(row, column)
+                    self.edited.add((row, column))
+
+    def _enter_again(self, box: tuple[int, int, int, int]) -> None:
+        """Enter the formula that spills over ``box`` again, its cells empty but for it."""
+        typed = self.formula(address(*box[:2]))
+        text = self._held().formulas[box]
+        self._empty_spill(box)
+        assert typed is not None
+        self._put(*box[:2], typed, text, {}, typed=False)
 
     def _guard_cells(
         self,
         *,
         range_of: str | None = None,
         box: tuple[int, int, int, int] | None = None,
-        extent_of: str | None = None,
+        held: bool = True,
     ) -> None:
-        """Refuse changing cells of which one is locked (``protection.locked``)."""
-        if not self._guarded():
-            return
+        """Refuse changing cells of which one is locked (``protection.locked``).
+
+        With ``held``, part of an array formula (``range.legacy_array``) and a pivot table's cells
+        (``range.pivot_table``) too.
+        """
         if range_of is not None:
             box = area(split_sheet(range_of)[1] if "!" in range_of else range_of)
-            if extent_of is not None and box[0] == box[2] and box[1] == box[3]:
-                s = area(split_sheet(extent_of)[1] if "!" in extent_of else extent_of)
-                box = (box[0], box[1], box[0] + s[2] - s[0], box[1] + s[3] - s[1])
         assert box is not None
-        if self._any_locked(*box):
+        if held:
+            for table in self._held().named_in(box):  # its columns' names change with the cells
+                self._workbook._check_table_names(self._name, table)
+            self._refuse_held(box)
+        if self._guarded() and self._any_locked(*box):
             raise RefusedError(
                 "protection.locked",
                 "the cells include locked cells of a protected sheet: unprotect it first, or "
@@ -5648,204 +5847,6 @@ class Sheet:
         self._guard("sheet", range)
         self._edit_cells(range, shift, insert=False)
 
-    def _held(self) -> _held.Held:
-        """The sheet's arrays, spills and pivot tables, read once a package."""
-        package = self._workbook._pkg
-        if self._held_in is None or self._held_in[0] is not package:
-            with self._workbook._unshared(package.workbook) as book:
-                pivots = [
-                    package.read(target)
-                    for _, kind, target, external in package.relationships(
-                        package.sheet(self._name).part
-                    )
-                    if not external and kind.endswith("/pivotTable")
-                ]
-                self._held_in = (package, _held.Held(book.sheet(self._name), pivots))
-        return self._held_in[1]
-
-    def _refuse_held(
-        self, box: tuple[int, int, int, int], *, but: tuple[int, int, int, int] | None = None
-    ) -> None:
-        """Refuse writing over part of an array formula, or over a pivot table's cells.
-
-        ``but``: cells moved away meanwhile, with the arrays they hold whole.
-        """
-        held = self._held()
-        for array in held.arrays.meeting(box):
-            if not _held.within(array, box) and (but is None or not _held.within(array, but)):
-                at = f"{address(*array[:2])}:{address(*array[2:])}"
-                raise RefusedError(
-                    "range.legacy_array",
-                    f"part of the array formula in {at}, which Excel lets no one change: give "
-                    "the whole range",
-                    sheet=self._name,
-                    cells=(at,),
-                )
-        for name, cells in held.pivots:
-            if _held.meets(cells, box):
-                at = f"{address(*cells[:2])}:{address(*cells[2:])}"
-                raise RefusedError(
-                    "range.pivot_table",
-                    f"cells of the pivot table {name!r} ({at}), which take no value: its source "
-                    "does",
-                    sheet=self._name,
-                    cells=(at,),
-                )
-
-    def _note_header_formulas(
-        self, table: str, at: Sequence[tuple[int, int]], *, written: bool = False
-    ) -> None:
-        """Report formulas of a table's header that gave way to texts.
-
-        Those they showed, or ``0`` for one ``written`` into the header of a table that was there.
-        """
-        if not at:
-            return
-        cells = tuple(address(*cell) for cell in at)
-        more = f" and {len(cells) - 3} more" if len(cells) > 3 else ""
-        self._workbook._notice(Notice(
-            "table.header_formula", "changed",
-            f"table {table}: {len(cells)} header cell(s) held a formula and hold "
-            + ("0 now, as Excel writes there" if written else "the text it showed")
-            + f", a table's header holding texts alone: {', '.join(cells[:3])}{more}",
-            self._name, cells[:1000], len(cells), {"table": table},
-        ))  # fmt: skip
-
-    def _settle_headers(self) -> None:
-        """Name the columns of tables by their header cells written just now, as Excel does.
-
-        The text a cell shows is its column's name, with a number after it where another column
-        has it; an emptied one is ``Column1``, or the next number free; a formula gives way to
-        the text ``0``. Formulas that name the column follow (capture ``overwrites_2``, both
-        platforms).
-        """
-        cells, self._headers = sorted(self._headers), set()
-        tables: dict[str, list[tuple[int, str]]] = {}
-        formulas = self._formula_cells() & set(cells)
-        for at in cells:
-            table, place = self._held().headers[at]
-            # a formula there gives the text 0 in Excel (capture overwrites_2, both platforms)
-            text = "0" if at in formulas else self.texts(address(*at))[0][0]
-            tables.setdefault(table, []).append((place, text))
-        for table, given in tables.items():
-            names = list(self._held().columns[table])
-            for place, _ in given:
-                names[place] = ""
-            for place, text in given:
-                names[place] = _free_name(text, names)
-            old = self._held().columns[table]
-            changed = [k for k, _ in given if names[k] != old[k]]
-            if len(changed) > 1:  # two may trade names: each by way of one no column has
-                for k in changed:
-                    self._rename_table_column(
-                        table, self._held().columns[table][k], f"Column{10**6 + k}"
-                    )
-            for k in changed:
-                self._rename_table_column(table, self._held().columns[table][k], names[k])
-        for table in tables:
-            self._note_header_formulas(
-                table,
-                [at for at in cells if at in formulas and self._held().headers[at][0] == table],
-                written=True,
-            )
-        for at in cells:
-            table, place = self._held().headers[at]
-            name = self._held().columns[table][place]
-            if at in formulas or self.value(address(*at)) != name:
-                self._xlio().set(*at, name)
-                self._formula_cells().discard(at)
-                self.entered.pop(at, None)
-                self.widen_cells.discard(at)
-                self.edited.add(at)
-                self._workbook._edited()
-
-    def _refuse_arrays(self, box: tuple[int, int, int, int], where: str) -> None:
-        """Refuse any array formula over several cells in ``box``, part of it or whole."""
-        for array in self._held().arrays.meeting(box):
-            at = f"{address(*array[:2])}:{address(*array[2:])}"
-            raise RefusedError(
-                "range.legacy_array",
-                f"the array formula in {at}: Excel allows no array formula over several cells in "
-                f"{where}",
-                sheet=self._name,
-                cells=(at,),
-            )
-
-    def _refuse_spills(self, box: tuple[int, int, int, int], where: str) -> None:
-        """Refuse a spill in ``box``, which Excel blocks there: the engine does not yet."""
-        for spill in self._held().spills.meeting(box):
-            at = f"{address(*spill[:2])}:{address(*spill[2:])}"
-            raise UnsupportedError(
-                "range.spill",
-                f"the formula in {address(*spill[:2])} spills over {at}: in {where} Excel makes it "
-                "#SPILL!, which xlcraft does not compute yet: nothing was changed",
-                sheet=self._name,
-                cells=(at,),
-            )
-
-    def _free_spill(self, row: int, column: int, empty: bool) -> bool:
-        """Before a cell is written: what becomes of the spill it is in, as in Excel.
-
-        Its formula written over, the other cells empty; another cell filled, the formula is
-        entered anew, so that the formula engine finds its way blocked (``#SPILL!``) and, once
-        the cell is empty again, free. ``False``: a spilled cell emptied, which changes nothing.
-        """
-        held = self._held()
-        box = held.spills.at(row, column)
-        if box is None:
-            return True
-        if (row, column) != box[:2]:
-            if empty:
-                return False
-            self._enter_again(box)
-        else:
-            self._empty_spill(box)
-        return True
-
-    def _free_spills(self, box: tuple[int, int, int, int]) -> None:
-        """:meth:`_free_spill` for every spill an area written over meets."""
-        for spill in self._held().spills.meeting(box):
-            if _held.within((*spill[:2], *spill[:2]), box):
-                self._empty_spill(spill)
-            else:
-                self._enter_again(spill)
-
-    def _clear_spills(self, box: tuple[int, int, int, int]) -> None:
-        """Before an area is emptied: a spill whose formula is in it goes whole."""
-        for spill in self._held().spills.meeting(box):
-            if _held.within((*spill[:2], *spill[:2]), box):
-                self._empty_spill(spill)
-
-    def _empty_spill(self, box: tuple[int, int, int, int]) -> None:
-        """Empty the spilled cells of the formula in the first cell of ``box``."""
-        self._held().spills.drop(box)
-        for row in builtins_range(box[0], box[2] + 1):
-            for column in builtins_range(box[1], box[3] + 1):
-                if (row, column) != box[:2]:
-                    self._xlio().clear(row, column)
-                    self.edited.add((row, column))
-
-    def _enter_again(self, box: tuple[int, int, int, int]) -> None:
-        """Enter the formula that spills over ``box`` again, its cells empty but for it."""
-        typed = self.formula(address(*box[:2]))
-        text = self._held().formulas[box]
-        self._empty_spill(box)
-        assert typed is not None
-        self._put(*box[:2], typed, text, {}, typed=False)
-
-    def _guard_cells(
-        self, *, range_of: str | None = None, box: tuple[int, int, int, int] | None = None,
-        held: bool = True,
-    ) -> None:  # fmt: skip
-        """Refuse changing part of an array formula, or a pivot table's cells (``held``)."""
-        if range_of is not None:
-            box = area(split_sheet(range_of)[1] if "!" in range_of else range_of)
-        assert box is not None
-        if held:
-            for table in self._held().named_in(box):  # its columns' names change with the cells
-                self._workbook._check_table_names(self._name, table)
-            self._refuse_held(box)
-
     def copy_range(self, source: str, destination: str) -> None:
         """Copy the cells of ``source`` and paste them at ``destination``, as Excel copies them.
 
@@ -5871,7 +5872,9 @@ class Sheet:
         Raises:
             KeyError: No such destination sheet.
             RefusedError: Excel refuses it: ``range.merged`` (onto part of a merge),
-                ``range.legacy_array`` (onto part of an array formula), ``range.off_grid`` (past
+                ``range.legacy_array`` (onto part of an array formula), ``range.pivot_table``
+                (onto a pivot table's cells; over a whole one Excel pastes, and the table goes:
+                :meth:`delete_pivot_table` first), ``range.off_grid`` (past
                 the last row or column), ``copy.table_repeated`` (a block holding a table pasted
                 onto several of its sizes: capture ``table_copy_repeat``, both platforms).
             UnsupportedError: The paste makes a part xlcraft does not write yet: nothing is
@@ -5881,7 +5884,6 @@ class Sheet:
                 but a picture), ``copy.conditional_format``.
             ValueError: Not a range, or several areas.
         """
-        self._guard_cells(range_of=destination, extent_of=source)
         self._paste("copy", source, destination)
 
     def move_range(self, source: str, destination: str, *, replace: bool = False) -> None:
@@ -5891,18 +5893,30 @@ class Sheet:
         (capture ``copy_accept``, both platforms): the block lands once, at the destination's
         top-left, and a merge it lands on is unmerged. ``source`` and ``destination`` as for
         :meth:`copy_range`. References to the moved cells follow them, on every sheet, in names
-        and in charts; formulas moved keep their targets; references to the cells written over
-        become ``#REF!``. The source cells are left empty. Whole rows or columns moved on
-        their sheet take their heights or widths, hiding, formats and outline levels along,
-        replacing the destination's, and the lines they leave go back to the sheet's defaults
-        (capture ``line_sizes``, both platforms).
+        and in charts; formulas moved keep their targets. The source cells are left empty.
+
+        Cells that hold a value or a formula where the block lands, its own cells aside, are
+        replaced with ``replace=True`` alone. Their values go, and the formulas that read them
+        show ``#REF!`` from then on, counted by the notice ``references.lost``
+        (:meth:`delete_rows`). Excel asks before it replaces them when the cells are dragged there
+        ("There's already data here. Do you want to replace it?", capture ``overwrites``) and not
+        at a cut and paste: a script has no Undo, so here the default is to refuse.
+
+        What else is in the way follows Excel, ``replace`` or not (capture ``overwrites``, Windows):
+        a cell's note, comment, link and format go, and a merge is unmerged; a validation or a
+        conditional format there stays, and applies to the cells moved onto it. A table there is
+        not written over yet (``copy.table_growth``).
+
+        Whole rows or columns moved on their sheet take their heights or widths, hiding, formats and
+        outline levels along, replacing the destination's, and the lines they leave go back to the
+        sheet's defaults (capture ``line_sizes``, both platforms).
 
         Raises:
             KeyError: No such destination sheet.
             RefusedError: ``move.replaces_cells``: filled cells where the block lands, without
                 ``replace=True`` (``cells`` names them). ``range.legacy_array`` (moving, or onto,
                 part of an array formula), ``range.pivot_table`` (moving, or onto, a pivot table's
-                cells), ``range.merged`` (moving part of a
+                cells; :meth:`change_pivot_table` moves one), ``range.merged`` (moving part of a
                 merge), ``range.off_grid``.
             UnsupportedError: As for :meth:`copy_range`; ``copy.line_sizes`` (whole rows or
                 columns with sizes or formats of their own moved onto lines they overlap, or
@@ -5911,9 +5925,7 @@ class Sheet:
                 nothing is changed.
             ValueError: Not a range, or several areas.
         """
-        self._guard_cells(range_of=source)
-        self._guard_cells(range_of=destination, extent_of=source)
-        self._paste("move", source, destination)
+        self._paste("move", source, destination, replace=replace)
 
     def _paste(self, kind: str, source: str, destination: str, *, replace: bool = True) -> None:
         for given in (source, destination):
@@ -5944,6 +5956,32 @@ class Sheet:
             target_sheet._refuse_filled(box, target, moved_here=target_sheet is self)
         target_sheet._free_spills(target)
         self._workbook._paste(kind, self._name, box, target_sheet._name, target)
+
+    def _refuse_filled(
+        self,
+        box: tuple[int, int, int, int],
+        target: tuple[int, int, int, int],
+        *,
+        moved_here: bool,
+    ) -> None:
+        """Refuse cells of ``box`` moved onto this sheet's filled cells, the block's own aside."""
+        r1, c1, r2, c2 = target
+        _, data = self._workbook._engine_snapshot()
+        with xlio.open(io.BytesIO(data)) as book:
+            filled = [
+                (c.row, c.column)
+                for c in book.sheet(self._name).cells(f"{address(r1, c1)}:{address(r2, c2)}")
+                if (c.value is not None or c.formula is not None)
+                and not (moved_here and box[0] <= c.row <= box[2] and box[1] <= c.column <= box[3])
+            ]
+        if filled:
+            raise RefusedError(
+                "move.replaces_cells",
+                f"the move would replace {len(filled)} filled cell(s), {address(*filled[0])} "
+                "first; pass replace=True to move anyway, as Excel does when asked",
+                sheet=self._name,
+                cells=tuple(address(*at) for at in filled[:1000]),
+            )
 
     def sort_range(
         self,
@@ -6432,12 +6470,15 @@ class Sheet:
         it, the link's display text the target, as Excel writes them.
 
         Raises:
+            RefusedError: ``range.pivot_table``: a pivot table's cell, which Excel refuses to link;
+                ``range.legacy_array``: ``text`` for part of an array formula, where Excel makes
+                the link and leaves the text out (capture ``overwrites``).
             ValueError: Not one cell, an empty target, or a text or tooltip that is not a
                 ``str``.
             UnsupportedError: ``link.range``: a link over several cells, not captured.
         """
         self._guard("insert_hyperlinks", ref)
-        self._guard_cells(range_of=ref)
+        self._guard_cells(range_of=ref, held=text is not None)
         if not isinstance(target, str) or target in ("", "#"):
             raise ValueError(f"a link's target is a non-empty str: {target!r}")
         for value, what in ((text, "text"), (tooltip, "tooltip")):
@@ -7168,6 +7209,7 @@ class Sheet:
         for r, line in enumerate(block):
             for c, (value, number_format) in enumerate(line):
                 self._write(top + r, left + c, value, number_format)
+        self._settle_headers()
         if frozen is not None:
             self._xlio().freeze(*frozen)
         if autofilter:

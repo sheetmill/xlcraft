@@ -12,13 +12,23 @@ protection, outlines and print setup; whole rows and columns formatted. The docu
 of each method which way of working in Excel it follows, and what it refuses.
 
 ### Fixed
-- **Every edit of rows, columns, cells, sheets and tables works on files that name their elements with a prefix**
-  (`<x:row>`), as some other programs write them; Excel opens them as any other. In 0.1.0 `delete_rows`, `insert_rows`,
-  `copy_range`, `move_range` and the others left such a sheet's cells **as they were, without a message**, while tables and
-  names could move. Is a file of yours affected? Only if Excel did not save it last before 0.1.0 edited it, and then
-  the rows, cells or columns are where they were.
-- Deleting rows, columns or cells that hold a whole pivot table is refused (`structure.pivot_table`): 0.1.0 deleted the cells
-  and left the table's record over them. Beside a pivot table of one cell, every such edit failed with a `ValueError`.
+- **`copy_range` and `move_range` lost formulas in 0.1.0, without a message, when they touched a formula
+  filled down or across a range in Excel.** Excel's files keep such a formula once, in its first cell.
+  Three kinds of edit went wrong:
+  - copying or moving cells **onto the first cell**: the other cells of the filled range lost their
+    formulas and kept their last values;
+  - copying or moving **any of the other cells** without the first (`copy_range("B2", "B9")` in a column
+    filled from B1), or the whole range to another sheet: the pasted cells got the values and no
+    formulas;
+  - moving **the first cell away**: the other cells' formulas read `#REF!`.
+
+  Is a file of yours affected? Only if 0.1.0 saved it after one of these two calls, on a workbook Excel
+  had saved. Look at the cells pasted and at the rest of the filled range: where a formula should be,
+  `sheet.formula(cell)` gives `None`, or a formula with `#REF!`. Make the edit again from the original
+  file. Every cell keeps its formula now.
+- Setting, clearing or typing into the first cell of a formula filled down works: in 0.1.0 the next read
+  or save failed with a `PackageError` ("the master of shared formula 0 is replaced"), and nothing was
+  saved. So does merging cells that hold part of such a formula, which failed too.
 - **A value written into part of an array formula, or into a pivot table's cells, is refused**
   (`range.legacy_array`, `range.pivot_table`), as Excel refuses it: by `set`, `enter`, `clear`, `set_values`,
   `write_text`, `write_dataframe`, `copy_range` and every other way to write a cell. 0.1.0 took it without a
@@ -43,23 +53,6 @@ of each method which way of working in Excel it follows, and what it refuses.
 - A total row that `add_table` refuses no longer leaves the header cells changed.
 - `rename_table`, `rename_table_column` and `convert_to_range` were refused in most workbooks with a pivot table, also where
   it had nothing to do with the table.
-- **`copy_range` and `move_range` lost formulas in 0.1.0, without a message, when they touched a formula
-  filled down or across a range in Excel.** Excel's files keep such a formula once, in its first cell.
-  Three kinds of edit went wrong:
-  - copying or moving cells **onto the first cell**: the other cells of the filled range lost their
-    formulas and kept their last values;
-  - copying or moving **any of the other cells** without the first (`copy_range("B2", "B9")` in a column
-    filled from B1), or the whole range to another sheet: the pasted cells got the values and no
-    formulas;
-  - moving **the first cell away**: the other cells' formulas read `#REF!`.
-
-  Is a file of yours affected? Only if 0.1.0 saved it after one of these two calls, on a workbook Excel
-  had saved. Look at the cells pasted and at the rest of the filled range: where a formula should be,
-  `sheet.formula(cell)` gives `None`, or a formula with `#REF!`. Make the edit again from the original
-  file. Every cell keeps its formula now.
-- Setting, clearing or typing into the first cell of a formula filled down works: in 0.1.0 the next read
-  or save failed with a `PackageError` ("the master of shared formula 0 is replaced"), and nothing was
-  saved. So does merging cells that hold part of such a formula, which failed too.
 - **Conditional formats and data validations keep their formulas and places through every inserted, deleted, copied or
   moved row, column, cell or sheet** (xlrecalc's fix, its capture `structure_rules`). In 0.1.0 such an edit could
   turn a rule that reads a cell above or at the left of its own into `#REF!`, move or delete the validation next to one
@@ -95,6 +88,12 @@ of each method which way of working in Excel it follows, and what it refuses.
   (`protection.format_cells`, `protection.insert_rows` and so on), and what no option allows
   (`protection.sheet`: tables, conditional formats, validation, merging). 0.1.0 edited protected sheets
   freely. To go on editing one, `unprotect` it first, or `protect` it with `user_interface_only=True`.
+- **`move_range` onto cells that hold a value or a formula is refused unless you pass `replace=True`**
+  (`move.replaces_cells`). 0.1.0 replaced them silently, and every formula that read them became `#REF!`. The
+  moved block's own cells don't count: `move_range("A1:B5", "A2")` works as before.
+- Deleting rows, columns, cells or a sheet, and a move with `replace=True`, report the formulas, names,
+  charts, rules, sparklines and pivot tables that lost the cells they read (notice `references.lost`). The edit itself is
+  the same.
 - Inserted rows take the style of the row above as a row's, where its cells took it one by one.
 
 ### Added

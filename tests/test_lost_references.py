@@ -118,13 +118,14 @@ def test_rules_and_sparklines(book: xlcraft.Workbook) -> None:
     assert (context["conditional_formats"], context["data_validations"]) == (1, 1)
 
 
-def test_a_pivot_tables_source() -> None:
-    with xlcraft.open(CAPTURES / "windows" / "overwrites_base.xlsx") as book:
-        book["Data"].delete_rows(7)  # the last of the source: the rest is there
-        assert "pivot_tables" not in {k for n in lost(book) for k, v in n.context.items() if v}
-    with xlcraft.open(CAPTURES / "windows" / "overwrites_base.xlsx") as book:
-        book.delete_sheet("Data")
-        assert dict(lost(book)[0].context)["pivot_tables"] == 1
+def test_a_pivot_tables_source(book: xlcraft.Workbook) -> None:
+    book["Sheet1"].set_values("A1", [["One", "Two"]])
+    table = book.create_sheet("Pivot", activate=False)
+    table.add_pivot_table("Sheet1!A1:B4", "A3", rows=["One"], values=[("Two", "sum")])
+    book["Sheet1"].delete_rows(3)
+    assert lost(book) == []
+    book.delete_sheet("Sheet1")
+    assert dict(lost(book)[0].context)["pivot_tables"] == 1
 
 
 def test_moved_cells_take_their_readers_along(book: xlcraft.Workbook) -> None:

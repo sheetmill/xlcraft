@@ -22,7 +22,7 @@ import xlio.edit
 import xlrecalc
 from xlrecalc import structure
 
-from xlcraft import _pivot_stale, _pivot_view, _pivots, _slicer_edits, _slicers
+from xlcraft import _held, _lost, _pivot_stale, _pivot_view, _pivots, _slicer_edits, _slicers
 from xlcraft._blank import blank_workbook
 from xlcraft._errors import (
     EditNoticeWarning,
@@ -45,7 +45,6 @@ from xlcraft._structure import (
     Lines,
     Paste,
     Plan,
-    _mentions,
     shape_block,
 )
 from xlcraft._styles import SheetState, file_spelling
@@ -322,6 +321,9 @@ class Workbook:
             self._on_notice(notice)
             return
         for k, held in enumerate(self._notices):
+            if notice.code == _lost.CODE and (held.code, held.sheet) == (notice.code, notice.sheet):
+                self._notices[k] = _lost.joined(held, notice)
+                return
             # what several edits of pivot tables or slicers report stays one a code and sheet
             if notice.code.startswith(("pivot.", "slicer.")) and (held.code, held.sheet) == (
                 notice.code, notice.sheet
@@ -569,6 +571,30 @@ class Workbook:
         )
         if deleted is not None or (lines is not None and lines.count < 0):
 
+            def place(name: str, at: tuple[int, int]) -> tuple[str, tuple[int, int]] | None:
+                if name == deleted:
+                    return None
+                to = lines.cell(*at) if lines is not None and name == sheet else at
+                return None if to is None else (name, to)
+
+            self._note_lost(data, buffer.getvalue(), before, after, place, deleted or sheet or "")
+
+    def _note_lost(
+        self,
+        data: bytes,
+        edited: bytes,
+        before: _lost.Formulas,
+        after: _lost.Formulas,
+        place: _lost.Place,
+        sheet: str,
+        *,
+        deleting: bool = True,
+    ) -> None:
+        """Report what the edit of ``sheet`` left reading cells that are gone."""
+        counts, cells = _lost.found(data, edited, before, after, place, deleting=deleting)
+        if any(counts.values()):
+            self._notice(_lost.notice(sheet, counts, cells))
+
     def _keep_covered_formats(self, data: bytes, sheet: str, lines: Lines) -> None:
         """Write again the formatted empty cells of merges that shifted cells cut.
 
@@ -780,7 +806,11 @@ class Workbook:
         self._number_formats = None
         self._edited()
 
-    def _table_edit(self, edit: Any, sheet: str, table: str) -> None:
+    def _check_table_names(self, sheet: str, table: str) -> None:
+        """Refuse where a part that names the table's columns cannot follow them yet."""
+        Plan(self._pkg, self._rebase()).check_naming(table, f"renaming a column of {sheet!r}'s")
+
+    def _table_edit(self, edit: Any, sheet: str, table: str, *, column: bool = False) -> None:
         """Convert or rename a table, or rename one of its columns, on every part it changes.
 
         Excel's refusals and the parts xlcraft does not rewrite for a table (a pivot cache, a

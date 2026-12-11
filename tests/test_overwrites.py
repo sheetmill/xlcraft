@@ -203,3 +203,24 @@ def test_as_excel(tmp_path: Path, platform: str, case: str) -> None:
     assert ours == lines(theirs), refused
     quiet = re.match("spill|.*_(formats|note)", case)  # made, and nothing shows it
     assert (refused is not None) == (not ours and not quiet), refused
+
+
+@pytest.mark.parametrize("order", ["down_then_over", "over_then_down"])
+def test_each_report_filter_is_the_tables(order: str) -> None:
+    with xlcraft.new() as book:
+        book["Sheet1"].set_values("A1", [["A", "B", "C", "D", "N"], [1, 2, 3, 4, 5]])
+        sheet = book.create_sheet("P")
+        sheet.add_pivot_table(
+            "Sheet1!A1:E2", "B6", rows=["A"], pages=["B", "C", "D"], values=[("N", "sum")],
+            pages_per_line=2, pages_order=order,  # type: ignore[arg-type]
+        )  # fmt: skip
+        for r, row in enumerate(sheet.values("A1:H10"), 1):
+            for c, value in enumerate(row):
+                at = f"{'ABCDEFGH'[c]}{r}"
+                if value is not None:
+                    with pytest.raises(xlcraft.RefusedError, match="pivot table"):
+                        sheet.set(at, "x")
+        free = [c for c in ("D2", "B1", "A6", "D6") if sheet.value(c) is None]
+        assert free
+        for at in free:
+            sheet.set(at, "x")
