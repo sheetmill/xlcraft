@@ -34,7 +34,10 @@ of each method which way of working in Excel it follows, and what it refuses.
   `copy_range`, `move_range` and the others left such a sheet's cells **as they were, without a message**, while tables and
   names could move. Is a file of yours affected? Only if Excel did not save it last before 0.1.0 edited it, and then
   the rows, cells or columns are where they were.
-- Deleting rows, columns or cells that hold a whole pivot table is refused (`structure.pivot_table`): 0.1.0 deleted the cells
+- Clearing, pasting or moving cells over a whole pivot table, or deleting rows, columns or cells that hold one, is refused
+  (`range.pivot_table`, `structure.pivot_table`), where Excel removes the table: `delete_pivot_table` does. A call that asks
+  for a whole sheet removes its tables, with the notice `pivot.lost`: `clear("A:XFD", "all")`, `write_dataframe(...,
+  if_sheet_exists="replace")` and `delete_sheet`. In deletions: 0.1.0 deleted the cells
   and left the table's record over them. Beside a pivot table of one cell, every such edit failed with a `ValueError`.
 - **A value written into part of an array formula, or into a pivot table's cells, is refused**
   (`range.legacy_array`, `range.pivot_table`), as Excel refuses it: by `set`, `enter`, `clear`, `set_values`,
@@ -99,7 +102,7 @@ of each method which way of working in Excel it follows, and what it refuses.
   (`move.replaces_cells`). 0.1.0 replaced them silently, and every formula that read them became `#REF!`. The
   moved block's own cells don't count: `move_range("A1:B5", "A2")` works as before.
 - Deleting rows, columns, cells or a sheet, and a move with `replace=True`, report the formulas, names,
-  charts, rules, sparklines and pivot tables that lost the cells they read (notice `references.lost`). The edit itself is
+  charts, conditional formats, data validations, sparklines and pivot tables that lost the cells they read (notice `references.lost`). The edit itself is
   the same.
 - Inserted rows take the style of the row above as a row's, where its cells took it one by one.
 

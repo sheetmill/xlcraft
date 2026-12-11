@@ -111,6 +111,18 @@ are right too.
 **No switch. Capture:** xlio's `pivot_hidden_merges` and `pivot_display_widths`, both platforms. Show the
 field headers, or leave the labels unmerged.
 
+## Tables
+
+### A formula in a table's header becomes `0`
+
+Write `="Am"&"ount"` into the header cell of a table that is there, and Excel keeps the text `0`, the
+column's name with it, whatever the formula gives; `0` again in the next column is `02`. A table's header
+holds texts alone. xlcraft writes the same, and says so (notice `table.header_formula`). Write the text you
+want instead; a table made over a row of formulas ({meth}`xlcraft.Sheet.add_table`) takes the texts they
+show.
+
+**No switch. Capture:** `overwrites_2`, both platforms.
+
 ## Sorting
 
 ### Formulas that look at another row

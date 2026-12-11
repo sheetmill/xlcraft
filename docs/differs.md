@@ -68,11 +68,15 @@ what this edit broke, not what was broken before. {meth}`xlcraft.Sheet.delete_ro
   says `replace=True`. Excel asks when the cells are dragged there ("There's already data here. Do you
   want to replace it?", capture `overwrites`, Excel for Mac) and not at a cut and paste. The moved
   block's own cells don't count, so moving a block down one row needs no `replace`.
-- Clearing or writing over a whole pivot table, or deleting its rows or columns, is refused: Excel removes
-  the table without a word
-  (capture `overwrites`). {meth}`xlcraft.Sheet.delete_pivot_table` removes one. Over part of a table Excel
-  refuses too, except for its labels: typing over one renames it, which is `item_captions=` and
-  `caption=` here.
+- Clearing, pasting or moving cells over a whole pivot table, or deleting its rows, columns or cells,
+  is refused, where Excel removes the table without a word (captures `overwrites` and `overwrites_4`,
+  both platforms). **This differs from Excel** on purpose: the call named cells, not the table, its copy
+  of the source and its slicers' connections, and no single call brings those back. To remove one, call
+  {meth}`xlcraft.Sheet.delete_pivot_table`. A call that asks for everything on a sheet removes its
+  tables, each with the notice `pivot.lost`: {meth}`xlcraft.Sheet.clear` with `"all"` over the whole
+  sheet, {meth}`xlcraft.Workbook.write_dataframe` with `if_sheet_exists="replace"`, and
+  {meth}`xlcraft.Workbook.delete_sheet`. Over part of a table Excel refuses too, except for its
+  labels: typing over one renames it, which is `item_captions=` and `caption=` here.
 
 - A second label, date or value filter on a pivot field is refused; Excel's menus put it in the first
   one's place.
@@ -82,9 +86,3 @@ what this edit broke, not what was broken before. {meth}`xlcraft.Sheet.delete_ro
 Making a table over a header row of formulas is not refused, though Excel asks there too: the formulas
 become the texts they show, which loses one call's work at most, and the notice `table.header_formula`
 names the cells.
-
-## A formula put into a table's header gives its text
-
-Excel keeps texts alone in a table's header, and turns a formula entered there into the text `0`,
-whatever the formula gives (capture `overwrites_2`, both platforms). xlcraft writes the text the formula
-shows, names the column by it, and says so with the same notice.

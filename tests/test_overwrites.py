@@ -6,6 +6,7 @@ import io
 import re
 from collections.abc import Iterator
 from pathlib import Path
+from typing import Any
 
 import pytest
 from capture.overwrites import BASE, CASES, HEADERS, changes, seen
@@ -224,3 +225,21 @@ def test_each_report_filter_is_the_tables(order: str) -> None:
         assert free
         for at in free:
             sheet.set(at, "x")
+
+
+def test_a_whole_sheet_asked_for_takes_its_pivot_tables() -> None:
+    with xlcraft.open(BASE) as book:
+        with pytest.raises(xlcraft.RefusedError):
+            book["Pivot"].clear("A1:G12", "all")  # cells named, not the table
+        book["Pivot"].clear("A:XFD", "all")
+        assert [t.name for t in book.pivot_tables] == []
+        assert [n.code for n in book.notices] == ["pivot.lost"]
+    with xlcraft.open(BASE) as book:
+        book.write_dataframe(_frame(), "Pivot", if_sheet_exists="replace", index=False)
+        assert book.pivot_tables == ()
+        assert book["Pivot"].values("A1:B2") == [["a", "b"], [1.0, 2.0]]
+
+
+def _frame() -> Any:
+    pandas = pytest.importorskip("pandas")
+    return pandas.DataFrame({"a": [1], "b": [2]})

@@ -439,6 +439,16 @@ def _xml_attr(text: str) -> bytes:
     ).encode()
 
 
+def _pivot_tables(
+    held: Sequence[tuple[str, tuple[int, int, int, int]]],
+) -> list[tuple[str, list[tuple[int, int, int, int]]]]:
+    """Each pivot table's name and cells, in the order the sheet holds them."""
+    out: dict[str, list[tuple[int, int, int, int]]] = {}
+    for name, box in held:
+        out.setdefault(name, []).append(box)
+    return list(out.items())
+
+
 def _free_name(text: str, names: Sequence[str]) -> str:
     """A table column's name from its header's text, given the other columns' names."""
     used = {name.casefold() for name in names}
@@ -1188,13 +1198,16 @@ class Sheet:
                 array formula, which Excel refuses; ``range.pivot_table``, cells of a pivot table.
                 Excel refuses part of one, and removes the table where the range holds it whole,
                 its report filters too: call :meth:`delete_pivot_table` for that. Nothing is
-                changed.
+                changed. ``"all"`` over the whole sheet (``"A:XFD"``) asks for everything on it,
+                and deletes its pivot tables, with the notice ``pivot.lost`` for each.
             ValueError: Not a range, or ``what`` is not one of the five.
             UnsupportedError: ``format.whole_lines``: ``"formats"`` or ``"all"`` on the whole
                 sheet over rows that have a format of their own (not captured yet): nothing is
                 changed. Whole columns and whole rows lose their own format, as Excel clears
                 them (captures ``whole_lines`` and ``clear_rows``), a row keeping its height.
         """
+        if what == "all" and area(range) == (1, 1, MAX_ROW, MAX_COLUMN):
+            self._remove_pivots()  # the whole sheet asked for: its tables go with it
         if what in ("contents", "all"):
             self._guard_cells(range_of=range)
             self._clear_spills(area(range))
@@ -2800,32 +2813,52 @@ class Sheet:
                     cells=(at,),
                 )
 
-    def _note_header_formulas(self, table: str, at: Sequence[tuple[int, int]]) -> None:
-        """Report formulas of a table's header that gave way to the texts they showed."""
+    def _note_header_formulas(
+        self, table: str, at: Sequence[tuple[int, int]], *, written: bool = False
+    ) -> None:
+        """Report formulas of a table's header that gave way to texts.
+
+        Those they showed, or ``0`` for one ``written`` into the header of a table that was there.
+        """
         if not at:
             return
         cells = tuple(address(*cell) for cell in at)
         more = f" and {len(cells) - 3} more" if len(cells) > 3 else ""
         self._workbook._notice(Notice(
             "table.header_formula", "changed",
-            f"table {table}: {len(cells)} header cell(s) were given a formula and hold its "
-            f"text, as a table's header holds texts alone: {', '.join(cells[:3])}{more}",
+            f"table {table}: {len(cells)} header cell(s) held a formula and hold "
+            + ("0 now, as Excel writes there" if written else "the text it showed")
+            + f", a table's header holding texts alone: {', '.join(cells[:3])}{more}",
             self._name, cells[:1000], len(cells), {"table": table},
         ))  # fmt: skip
+
+    def _remove_pivots(self) -> None:
+        """Delete the sheet's pivot tables, each with a notice (``pivot.lost``)."""
+        for name, boxes in _pivot_tables(self._held().pivots):
+            self.delete_pivot_table(name)
+            cells = tuple(f"{address(*b[:2])}:{address(*b[2:])}" for b in boxes)
+            self._workbook._notice(Notice(
+                "pivot.lost", "changed",
+                f"pivot table {name!r} was removed with the whole sheet's cells, as the call asked",
+                sheet=self._name, cells=cells, count=1, context={"table": name, "lost": name},
+            ))  # fmt: skip
 
     def _settle_headers(self) -> None:
         """Name the columns of tables by their header cells written just now, as Excel does.
 
         The text a cell shows is its column's name, with a number after it where another column
-        has it; an emptied one is ``Column1``, or the next number free. Formulas that name the
-        column follow (capture ``overwrites_2``, both platforms).
+        has it; an emptied one is ``Column1``, or the next number free; a formula gives way to
+        the text ``0``. Formulas that name the column follow (capture ``overwrites_2``, both
+        platforms).
         """
         cells, self._headers = sorted(self._headers), set()
         tables: dict[str, list[tuple[int, str]]] = {}
         formulas = self._formula_cells() & set(cells)
         for at in cells:
             table, place = self._held().headers[at]
-            tables.setdefault(table, []).append((place, self.texts(address(*at))[0][0]))
+            # a formula there gives the text 0 in Excel (capture overwrites_2, both platforms)
+            text = "0" if at in formulas else self.texts(address(*at))[0][0]
+            tables.setdefault(table, []).append((place, text))
         for table, given in tables.items():
             names = list(self._held().columns[table])
             for place, _ in given:
@@ -2845,6 +2878,7 @@ class Sheet:
             self._note_header_formulas(
                 table,
                 [at for at in cells if at in formulas and self._held().headers[at][0] == table],
+                written=True,
             )
         for at in cells:
             table, place = self._held().headers[at]

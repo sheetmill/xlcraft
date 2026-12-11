@@ -2048,7 +2048,8 @@ class Workbook:
         - ``"replace"``: the sheet's cells are cleared in place, as Excel's Clear All clears
           them (values, formats, notes and links), and the frame written there. pandas deletes
           the sheet and adds another; xlcraft keeps it, so formulas elsewhere that name it keep
-          working, where deleting it in Excel would turn them into ``#REF!``.
+          working, where deleting it in Excel would turn them into ``#REF!``. Its pivot tables
+          go too, each with the notice ``pivot.lost``.
         - ``"overlay"``: the frame is written over the sheet's cells, the rest kept.
 
         Raises:
