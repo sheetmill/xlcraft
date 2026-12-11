@@ -180,8 +180,12 @@ def found(
         for key, kind in (("conditional_formats", _FORMATS), ("data_validations", _VALIDATIONS)):
             counts[key] += len(_rules(xml, kind) - _rules(had.get(part, ""), kind))
     # Excel keeps a sparkline whose data is all gone, without data (xlrecalc's capture
-    # structure_sparklines): one that had data and has none now, or is gone, lost its cells
-    was = {n: [to for c in at if (to := place(n, c))] for n, at in old.sparklines().items()}
+    # structure_sparklines): one that had data and has none now, or is gone, lost its cells. One
+    # moved to another sheet goes with nothing lost to read: Excel drops it (the same capture)
+    was = {
+        n: [to for c in at if (to := place(n, c)) and to[0] == n]
+        for n, at in old.sparklines().items()
+    }
     if any(was.values()):
         left = {(n, c) for n, at in new.sparklines().items() for c in at}
         counts["sparklines"] = len({to for at in was.values() for to in at} - left)
