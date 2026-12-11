@@ -135,7 +135,8 @@ PLANTED = {
                                b' refreshedBy="Jane Doe"', "refreshedBy"),
     "a creator": ("docProps/core.xml", b"</cp:coreProperties>",
                   b"<dc:creator>Jane Doe</dc:creator></cp:coreProperties>", "Jane Doe"),
-    "a folder": ("xl/workbook.xml", b"</workbook>", b"<!--/Users/someone/x--></workbook>", "/Users/"),
+    "a folder": ("xl/workbook.xml", b"</workbook>", b"<!--/Users/someone/x--></workbook>",
+                 "/Users/"),
     "a control byte": ("xl/workbook.xml", b"</workbook>", b"<!--\x01--></workbook>", "control"),
 }  # fmt: skip
 
