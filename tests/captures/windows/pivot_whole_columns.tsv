@@ -1,0 +1,259 @@
+# capture/pivot_whole_columns.py job xlcraft-20261210-172641-pivot-whole-columns (manifest_sha256 2687625f50a221e29d0e9ed6406c4cedb9a0dc88b64ab94fd65e5b8ce8b29bdf); Excel 16.0.20527.20196
+plain	1	model A1:B1048576	step	ok	
+plain	1	model A1:B1048576	dimension	A1:B21
+plain	1	model A1:B1048576	cache	{"ref": "A1:B1048576", "sheet": "Data"}	21	21	[<x v="1"/><n v="20"/>] [<x v="3"/><m/>]
+plain	1	model A1:B1048576	field	Region	<sharedItems containsBlank="1" count="4"><s v="East"/><s v="West"/><s v="North"/><m/></sharedItems>
+plain	1	model A1:B1048576	field	Amount	<sharedItems containsString="0" containsBlank="1" containsNumber="1" containsInteger="1" minValue="1" maxValue="20"/>
+plain	1	model A1:B1048576	table	A3:B8	Row Labels Sum of Amount; East 70.0; North 63.0; West 77.0; (blank); Grand Total 210.0
+plain	2	refresh	step	ok	
+plain	2	refresh	dimension	A1:B21
+plain	2	refresh	cache	{"ref": "A1:B1048576", "sheet": "Data"}	21	21	[<x v="1"/><n v="20"/>] [<x v="3"/><m/>]
+plain	2	refresh	field	Region	<sharedItems containsBlank="1" count="4"><s v="East"/><s v="West"/><s v="North"/><m/></sharedItems>
+plain	2	refresh	field	Amount	<sharedItems containsString="0" containsBlank="1" containsNumber="1" containsInteger="1" minValue="1" maxValue="20"/>
+plain	2	refresh	table	A3:B8	Row Labels Sum of Amount; East 70.0; North 63.0; West 77.0; (blank); Grand Total 210.0
+plain	3	write A22:B23 [['East', 100], ['South', 200]]	step	ok	
+plain	3	write A22:B23 [['East', 100], ['South', 200]]	dimension	A1:B23
+plain	3	write A22:B23 [['East', 100], ['South', 200]]	cache	{"ref": "A1:B1048576", "sheet": "Data"}	21	21	[<x v="1"/><n v="20"/>] [<x v="3"/><m/>]
+plain	3	write A22:B23 [['East', 100], ['South', 200]]	field	Region	<sharedItems containsBlank="1" count="4"><s v="East"/><s v="West"/><s v="North"/><m/></sharedItems>
+plain	3	write A22:B23 [['East', 100], ['South', 200]]	field	Amount	<sharedItems containsString="0" containsBlank="1" containsNumber="1" containsInteger="1" minValue="1" maxValue="20"/>
+plain	3	write A22:B23 [['East', 100], ['South', 200]]	table	A3:B8	Row Labels Sum of Amount; East 70.0; North 63.0; West 77.0; (blank); Grand Total 210.0
+plain	4	refresh	step	ok	
+plain	4	refresh	dimension	A1:B23
+plain	4	refresh	cache	{"ref": "A1:B1048576", "sheet": "Data"}	23	23	[<x v="3"/><n v="200"/>] [<x v="4"/><m/>]
+plain	4	refresh	field	Region	<sharedItems containsBlank="1" count="5"><s v="East"/><s v="West"/><s v="North"/><s v="South"/><m/></sharedItems>
+plain	4	refresh	field	Amount	<sharedItems containsString="0" containsBlank="1" containsNumber="1" containsInteger="1" minValue="1" maxValue="200"/>
+plain	4	refresh	table	A3:B9	Row Labels Sum of Amount; East 170.0; North 63.0; West 77.0; (blank); South 200.0; Grand Total 510.0
+shrunk	1	model A1:B1048576	step	ok	
+shrunk	1	model A1:B1048576	dimension	A1:B21
+shrunk	1	model A1:B1048576	cache	{"ref": "A1:B1048576", "sheet": "Data"}	21	21	[<x v="1"/><n v="20"/>] [<x v="3"/><m/>]
+shrunk	1	model A1:B1048576	field	Region	<sharedItems containsBlank="1" count="4"><s v="East"/><s v="West"/><s v="North"/><m/></sharedItems>
+shrunk	1	model A1:B1048576	field	Amount	<sharedItems containsString="0" containsBlank="1" containsNumber="1" containsInteger="1" minValue="1" maxValue="20"/>
+shrunk	1	model A1:B1048576	table	A3:B8	Row Labels Sum of Amount; East 70.0; North 63.0; West 77.0; (blank); Grand Total 210.0
+shrunk	2	clear A20:B21 contents	step	ok	
+shrunk	2	clear A20:B21 contents	dimension	A1:B19
+shrunk	2	clear A20:B21 contents	cache	{"ref": "A1:B1048576", "sheet": "Data"}	21	21	[<x v="1"/><n v="20"/>] [<x v="3"/><m/>]
+shrunk	2	clear A20:B21 contents	field	Region	<sharedItems containsBlank="1" count="4"><s v="East"/><s v="West"/><s v="North"/><m/></sharedItems>
+shrunk	2	clear A20:B21 contents	field	Amount	<sharedItems containsString="0" containsBlank="1" containsNumber="1" containsInteger="1" minValue="1" maxValue="20"/>
+shrunk	2	clear A20:B21 contents	table	A3:B8	Row Labels Sum of Amount; East 70.0; North 63.0; West 77.0; (blank); Grand Total 210.0
+shrunk	3	refresh	step	ok	
+shrunk	3	refresh	dimension	A1:B19
+shrunk	3	refresh	cache	{"ref": "A1:B1048576", "sheet": "Data"}	19	19	[<x v="2"/><n v="18"/>] [<x v="3"/><m/>]
+shrunk	3	refresh	field	Region	<sharedItems containsBlank="1" count="4"><s v="East"/><s v="West"/><s v="North"/><m/></sharedItems>
+shrunk	3	refresh	field	Amount	<sharedItems containsString="0" containsBlank="1" containsNumber="1" containsInteger="1" minValue="1" maxValue="18"/>
+shrunk	3	refresh	table	A3:B8	Row Labels Sum of Amount; East 51.0; North 63.0; West 57.0; (blank); Grand Total 171.0
+dialog	1	dialog A:B	step	ok	
+dialog	1	dialog A:B	dimension	A1:B21
+dialog	1	dialog A:B	cache	{"ref": "A1:B1048576", "sheet": "Data"}	21	21	[<s v="West"/><n v="20"/>] [<m/><m/>]
+dialog	1	dialog A:B	field	Region	<sharedItems containsBlank="1"/>
+dialog	1	dialog A:B	field	Amount	<sharedItems containsString="0" containsBlank="1" containsNumber="1" containsInteger="1" minValue="1" maxValue="20"/>
+dialog	1	dialog A:B	table	A3:C20	
+dialog	2	refresh	step	ok	
+dialog	2	refresh	dimension	A1:B21
+dialog	2	refresh	cache	{"ref": "A1:B1048576", "sheet": "Data"}	21	21	[<s v="West"/><n v="20"/>] [<m/><m/>]
+dialog	2	refresh	field	Region	<sharedItems containsBlank="1"/>
+dialog	2	refresh	field	Amount	<sharedItems containsString="0" containsBlank="1" containsNumber="1" containsInteger="1" minValue="1" maxValue="20"/>
+dialog	2	refresh	table	A3:C20	
+dialog	3	write A22:B23 [['East', 100], ['South', 200]]	step	ok	
+dialog	3	write A22:B23 [['East', 100], ['South', 200]]	dimension	A1:B23
+dialog	3	write A22:B23 [['East', 100], ['South', 200]]	cache	{"ref": "A1:B1048576", "sheet": "Data"}	21	21	[<s v="West"/><n v="20"/>] [<m/><m/>]
+dialog	3	write A22:B23 [['East', 100], ['South', 200]]	field	Region	<sharedItems containsBlank="1"/>
+dialog	3	write A22:B23 [['East', 100], ['South', 200]]	field	Amount	<sharedItems containsString="0" containsBlank="1" containsNumber="1" containsInteger="1" minValue="1" maxValue="20"/>
+dialog	3	write A22:B23 [['East', 100], ['South', 200]]	table	A3:C20	
+dialog	4	refresh	step	ok	
+dialog	4	refresh	dimension	A1:B23
+dialog	4	refresh	cache	{"ref": "A1:B1048576", "sheet": "Data"}	23	23	[<s v="South"/><n v="200"/>] [<m/><m/>]
+dialog	4	refresh	field	Region	<sharedItems containsBlank="1"/>
+dialog	4	refresh	field	Amount	<sharedItems containsString="0" containsBlank="1" containsNumber="1" containsInteger="1" minValue="1" maxValue="200"/>
+dialog	4	refresh	table	A3:C20	
+named	1	named D5	step	ok	
+named	1	named D5	dimension	A1:F22
+named	1	named D5	cache	{"name": "Both"}	21	21	[<s v="West"/><n v="20"/>] [<m/><m/>]
+named	1	named D5	field	Region	<sharedItems containsBlank="1"/>
+named	1	named D5	field	Amount	<sharedItems containsString="0" containsBlank="1" containsNumber="1" containsInteger="1" minValue="1" maxValue="20"/>
+named	1	named D5	table	D5:F22	
+below	1	model A1:B30	step	ok	
+below	1	model A1:B30	dimension	A1:B21
+below	1	model A1:B30	cache	{"ref": "A1:B30", "sheet": "Data"}	21	21	[<x v="1"/><n v="20"/>] [<x v="3"/><m/>]
+below	1	model A1:B30	field	Region	<sharedItems containsBlank="1" count="4"><s v="East"/><s v="West"/><s v="North"/><m/></sharedItems>
+below	1	model A1:B30	field	Amount	<sharedItems containsString="0" containsBlank="1" containsNumber="1" containsInteger="1" minValue="1" maxValue="20"/>
+below	1	model A1:B30	table	A3:B8	Row Labels Sum of Amount; East 70.0; North 63.0; West 77.0; (blank); Grand Total 210.0
+below	2	refresh	step	ok	
+below	2	refresh	dimension	A1:B21
+below	2	refresh	cache	{"ref": "A1:B30", "sheet": "Data"}	21	21	[<x v="1"/><n v="20"/>] [<x v="3"/><m/>]
+below	2	refresh	field	Region	<sharedItems containsBlank="1" count="4"><s v="East"/><s v="West"/><s v="North"/><m/></sharedItems>
+below	2	refresh	field	Amount	<sharedItems containsString="0" containsBlank="1" containsNumber="1" containsInteger="1" minValue="1" maxValue="20"/>
+below	2	refresh	table	A3:B8	Row Labels Sum of Amount; East 70.0; North 63.0; West 77.0; (blank); Grand Total 210.0
+below	3	write A22:B23 [['East', 100], ['South', 200]]	step	ok	
+below	3	write A22:B23 [['East', 100], ['South', 200]]	dimension	A1:B23
+below	3	write A22:B23 [['East', 100], ['South', 200]]	cache	{"ref": "A1:B30", "sheet": "Data"}	21	21	[<x v="1"/><n v="20"/>] [<x v="3"/><m/>]
+below	3	write A22:B23 [['East', 100], ['South', 200]]	field	Region	<sharedItems containsBlank="1" count="4"><s v="East"/><s v="West"/><s v="North"/><m/></sharedItems>
+below	3	write A22:B23 [['East', 100], ['South', 200]]	field	Amount	<sharedItems containsString="0" containsBlank="1" containsNumber="1" containsInteger="1" minValue="1" maxValue="20"/>
+below	3	write A22:B23 [['East', 100], ['South', 200]]	table	A3:B8	Row Labels Sum of Amount; East 70.0; North 63.0; West 77.0; (blank); Grand Total 210.0
+below	4	refresh	step	ok	
+below	4	refresh	dimension	A1:B23
+below	4	refresh	cache	{"ref": "A1:B30", "sheet": "Data"}	23	23	[<x v="3"/><n v="200"/>] [<x v="4"/><m/>]
+below	4	refresh	field	Region	<sharedItems containsBlank="1" count="5"><s v="East"/><s v="West"/><s v="North"/><s v="South"/><m/></sharedItems>
+below	4	refresh	field	Amount	<sharedItems containsString="0" containsBlank="1" containsNumber="1" containsInteger="1" minValue="1" maxValue="200"/>
+below	4	refresh	table	A3:B9	Row Labels Sum of Amount; East 170.0; North 63.0; West 77.0; (blank); South 200.0; Grand Total 510.0
+below_elsewhere	1	model A1:B30	step	ok	
+below_elsewhere	1	model A1:B30	dimension	A1:D40
+below_elsewhere	1	model A1:B30	cache	{"ref": "A1:B30", "sheet": "Data"}	21	21	[<x v="1"/><n v="20"/>] [<x v="3"/><m/>]
+below_elsewhere	1	model A1:B30	field	Region	<sharedItems containsBlank="1" count="4"><s v="East"/><s v="West"/><s v="North"/><m/></sharedItems>
+below_elsewhere	1	model A1:B30	field	Amount	<sharedItems containsString="0" containsBlank="1" containsNumber="1" containsInteger="1" minValue="1" maxValue="20"/>
+below_elsewhere	1	model A1:B30	table	A3:B8	Row Labels Sum of Amount; East 70.0; North 63.0; West 77.0; (blank); Grand Total 210.0
+to_65536	1	model A1:B65536	step	ok	
+to_65536	1	model A1:B65536	dimension	A1:B21
+to_65536	1	model A1:B65536	cache	{"ref": "A1:B65536", "sheet": "Data"}	21	21	[<x v="1"/><n v="20"/>] [<x v="3"/><m/>]
+to_65536	1	model A1:B65536	field	Region	<sharedItems containsBlank="1" count="4"><s v="East"/><s v="West"/><s v="North"/><m/></sharedItems>
+to_65536	1	model A1:B65536	field	Amount	<sharedItems containsString="0" containsBlank="1" containsNumber="1" containsInteger="1" minValue="1" maxValue="20"/>
+to_65536	1	model A1:B65536	table	A3:B8	Row Labels Sum of Amount; East 70.0; North 63.0; West 77.0; (blank); Grand Total 210.0
+from_row_3	1	model A3:B1048576	step	ok	
+from_row_3	1	model A3:B1048576	dimension	A3:B23
+from_row_3	1	model A3:B1048576	cache	{"ref": "A3:B1048576", "sheet": "Data"}	21	21	[<x v="1"/><n v="20"/>] [<x v="3"/><m/>]
+from_row_3	1	model A3:B1048576	field	Region	<sharedItems containsBlank="1" count="4"><s v="East"/><s v="West"/><s v="North"/><m/></sharedItems>
+from_row_3	1	model A3:B1048576	field	Amount	<sharedItems containsString="0" containsBlank="1" containsNumber="1" containsInteger="1" minValue="1" maxValue="20"/>
+from_row_3	1	model A3:B1048576	table	A3:B8	Row Labels Sum of Amount; East 70.0; North 63.0; West 77.0; (blank); Grand Total 210.0
+from_row_3	2	refresh	step	ok	
+from_row_3	2	refresh	dimension	A3:B23
+from_row_3	2	refresh	cache	{"ref": "A3:B1048576", "sheet": "Data"}	21	21	[<x v="1"/><n v="20"/>] [<x v="3"/><m/>]
+from_row_3	2	refresh	field	Region	<sharedItems containsBlank="1" count="4"><s v="East"/><s v="West"/><s v="North"/><m/></sharedItems>
+from_row_3	2	refresh	field	Amount	<sharedItems containsString="0" containsBlank="1" containsNumber="1" containsInteger="1" minValue="1" maxValue="20"/>
+from_row_3	2	refresh	table	A3:B8	Row Labels Sum of Amount; East 70.0; North 63.0; West 77.0; (blank); Grand Total 210.0
+uneven	1	model A1:B1048576	step	ok	
+uneven	1	model A1:B1048576	dimension	A1:B21
+uneven	1	model A1:B1048576	cache	{"ref": "A1:B1048576", "sheet": "Data"}	21	21	[<x v="1"/><m/>] [<x v="3"/><m/>]
+uneven	1	model A1:B1048576	field	Region	<sharedItems containsBlank="1" count="4"><s v="East"/><s v="West"/><s v="North"/><m/></sharedItems>
+uneven	1	model A1:B1048576	field	Amount	<sharedItems containsString="0" containsBlank="1" containsNumber="1" containsInteger="1" minValue="1" maxValue="14"/>
+uneven	1	model A1:B1048576	table	A3:B8	Row Labels Sum of Amount; East 35.0; North 30.0; West 40.0; (blank); Grand Total 105.0
+uneven	2	refresh	step	ok	
+uneven	2	refresh	dimension	A1:B21
+uneven	2	refresh	cache	{"ref": "A1:B1048576", "sheet": "Data"}	21	21	[<x v="1"/><m/>] [<x v="3"/><m/>]
+uneven	2	refresh	field	Region	<sharedItems containsBlank="1" count="4"><s v="East"/><s v="West"/><s v="North"/><m/></sharedItems>
+uneven	2	refresh	field	Amount	<sharedItems containsString="0" containsBlank="1" containsNumber="1" containsInteger="1" minValue="1" maxValue="14"/>
+uneven	2	refresh	table	A3:B8	Row Labels Sum of Amount; East 35.0; North 30.0; West 40.0; (blank); Grand Total 105.0
+elsewhere	1	model A1:B1048576	step	ok	
+elsewhere	1	model A1:B1048576	dimension	A1:D40
+elsewhere	1	model A1:B1048576	cache	{"ref": "A1:B1048576", "sheet": "Data"}	21	21	[<x v="1"/><n v="20"/>] [<x v="3"/><m/>]
+elsewhere	1	model A1:B1048576	field	Region	<sharedItems containsBlank="1" count="4"><s v="East"/><s v="West"/><s v="North"/><m/></sharedItems>
+elsewhere	1	model A1:B1048576	field	Amount	<sharedItems containsString="0" containsBlank="1" containsNumber="1" containsInteger="1" minValue="1" maxValue="20"/>
+elsewhere	1	model A1:B1048576	table	A3:B8	Row Labels Sum of Amount; East 70.0; North 63.0; West 77.0; (blank); Grand Total 210.0
+elsewhere	2	refresh	step	ok	
+elsewhere	2	refresh	dimension	A1:D40
+elsewhere	2	refresh	cache	{"ref": "A1:B1048576", "sheet": "Data"}	21	21	[<x v="1"/><n v="20"/>] [<x v="3"/><m/>]
+elsewhere	2	refresh	field	Region	<sharedItems containsBlank="1" count="4"><s v="East"/><s v="West"/><s v="North"/><m/></sharedItems>
+elsewhere	2	refresh	field	Amount	<sharedItems containsString="0" containsBlank="1" containsNumber="1" containsInteger="1" minValue="1" maxValue="20"/>
+elsewhere	2	refresh	table	A3:B8	Row Labels Sum of Amount; East 70.0; North 63.0; West 77.0; (blank); Grand Total 210.0
+elsewhere_filled	1	model A1:B1048576	step	ok	
+elsewhere_filled	1	model A1:B1048576	dimension	A1:D40
+elsewhere_filled	1	model A1:B1048576	cache	{"ref": "A1:B1048576", "sheet": "Data"}	21	21	[<x v="1"/><n v="20"/>] [<x v="3"/><m/>]
+elsewhere_filled	1	model A1:B1048576	field	Region	<sharedItems containsBlank="1" count="4"><s v="East"/><s v="West"/><s v="North"/><m/></sharedItems>
+elsewhere_filled	1	model A1:B1048576	field	Amount	<sharedItems containsString="0" containsBlank="1" containsNumber="1" containsInteger="1" minValue="1" maxValue="20"/>
+elsewhere_filled	1	model A1:B1048576	table	A3:B8	Row Labels Sum of Amount; East 70.0; North 63.0; West 77.0; (blank); Grand Total 210.0
+elsewhere_filled	2	refresh	step	ok	
+elsewhere_filled	2	refresh	dimension	A1:D40
+elsewhere_filled	2	refresh	cache	{"ref": "A1:B1048576", "sheet": "Data"}	21	21	[<x v="1"/><n v="20"/>] [<x v="3"/><m/>]
+elsewhere_filled	2	refresh	field	Region	<sharedItems containsBlank="1" count="4"><s v="East"/><s v="West"/><s v="North"/><m/></sharedItems>
+elsewhere_filled	2	refresh	field	Amount	<sharedItems containsString="0" containsBlank="1" containsNumber="1" containsInteger="1" minValue="1" maxValue="20"/>
+elsewhere_filled	2	refresh	table	A3:B8	Row Labels Sum of Amount; East 70.0; North 63.0; West 77.0; (blank); Grand Total 210.0
+filled	1	model A1:B1048576	step	ok	
+filled	1	model A1:B1048576	dimension	A1:B30
+filled	1	model A1:B1048576	cache	{"ref": "A1:B1048576", "sheet": "Data"}	30	30	[<x v="3"/><m/>] [<x v="3"/><m/>]
+filled	1	model A1:B1048576	field	Region	<sharedItems containsBlank="1" count="4"><s v="East"/><s v="West"/><s v="North"/><m/></sharedItems>
+filled	1	model A1:B1048576	field	Amount	<sharedItems containsString="0" containsBlank="1" containsNumber="1" containsInteger="1" minValue="1" maxValue="20"/>
+filled	1	model A1:B1048576	table	A3:B8	Row Labels Sum of Amount; East 70.0; North 63.0; West 77.0; (blank); Grand Total 210.0
+filled	2	refresh	step	ok	
+filled	2	refresh	dimension	A1:B30
+filled	2	refresh	cache	{"ref": "A1:B1048576", "sheet": "Data"}	30	30	[<x v="3"/><m/>] [<x v="3"/><m/>]
+filled	2	refresh	field	Region	<sharedItems containsBlank="1" count="4"><s v="East"/><s v="West"/><s v="North"/><m/></sharedItems>
+filled	2	refresh	field	Amount	<sharedItems containsString="0" containsBlank="1" containsNumber="1" containsInteger="1" minValue="1" maxValue="20"/>
+filled	2	refresh	table	A3:B8	Row Labels Sum of Amount; East 70.0; North 63.0; West 77.0; (blank); Grand Total 210.0
+column_filled	1	model A1:B1048576	step	ok	
+column_filled	1	model A1:B1048576	dimension	A1:B21
+column_filled	1	model A1:B1048576	cache	{"ref": "A1:B1048576", "sheet": "Data"}	21	21	[<x v="1"/><n v="20"/>] [<x v="3"/><m/>]
+column_filled	1	model A1:B1048576	field	Region	<sharedItems containsBlank="1" count="4"><s v="East"/><s v="West"/><s v="North"/><m/></sharedItems>
+column_filled	1	model A1:B1048576	field	Amount	<sharedItems containsString="0" containsBlank="1" containsNumber="1" containsInteger="1" minValue="1" maxValue="20"/>
+column_filled	1	model A1:B1048576	table	A3:B8	Row Labels Sum of Amount; East 70.0; North 63.0; West 77.0; (blank); Grand Total 210.0
+column_filled	2	refresh	step	ok	
+column_filled	2	refresh	dimension	A1:B21
+column_filled	2	refresh	cache	{"ref": "A1:B1048576", "sheet": "Data"}	21	21	[<x v="1"/><n v="20"/>] [<x v="3"/><m/>]
+column_filled	2	refresh	field	Region	<sharedItems containsBlank="1" count="4"><s v="East"/><s v="West"/><s v="North"/><m/></sharedItems>
+column_filled	2	refresh	field	Amount	<sharedItems containsString="0" containsBlank="1" containsNumber="1" containsInteger="1" minValue="1" maxValue="20"/>
+column_filled	2	refresh	table	A3:B8	Row Labels Sum of Amount; East 70.0; North 63.0; West 77.0; (blank); Grand Total 210.0
+height	1	model A1:B1048576	step	ok	
+height	1	model A1:B1048576	dimension	A1:B50
+height	1	model A1:B1048576	cache	{"ref": "A1:B1048576", "sheet": "Data"}	21	21	[<x v="1"/><n v="20"/>] [<x v="3"/><m/>]
+height	1	model A1:B1048576	field	Region	<sharedItems containsBlank="1" count="4"><s v="East"/><s v="West"/><s v="North"/><m/></sharedItems>
+height	1	model A1:B1048576	field	Amount	<sharedItems containsString="0" containsBlank="1" containsNumber="1" containsInteger="1" minValue="1" maxValue="20"/>
+height	1	model A1:B1048576	table	A3:B8	Row Labels Sum of Amount; East 70.0; North 63.0; West 77.0; (blank); Grand Total 210.0
+height	2	refresh	step	ok	
+height	2	refresh	dimension	A1:B50
+height	2	refresh	cache	{"ref": "A1:B1048576", "sheet": "Data"}	21	21	[<x v="1"/><n v="20"/>] [<x v="3"/><m/>]
+height	2	refresh	field	Region	<sharedItems containsBlank="1" count="4"><s v="East"/><s v="West"/><s v="North"/><m/></sharedItems>
+height	2	refresh	field	Amount	<sharedItems containsString="0" containsBlank="1" containsNumber="1" containsInteger="1" minValue="1" maxValue="20"/>
+height	2	refresh	table	A3:B8	Row Labels Sum of Amount; East 70.0; North 63.0; West 77.0; (blank); Grand Total 210.0
+row_filled	1	model A1:B1048576	step	ok	
+row_filled	1	model A1:B1048576	dimension	A1:B40
+row_filled	1	model A1:B1048576	cache	{"ref": "A1:B1048576", "sheet": "Data"}	21	21	[<x v="1"/><n v="20"/>] [<x v="3"/><m/>]
+row_filled	1	model A1:B1048576	field	Region	<sharedItems containsBlank="1" count="4"><s v="East"/><s v="West"/><s v="North"/><m/></sharedItems>
+row_filled	1	model A1:B1048576	field	Amount	<sharedItems containsString="0" containsBlank="1" containsNumber="1" containsInteger="1" minValue="1" maxValue="20"/>
+row_filled	1	model A1:B1048576	table	A3:B8	Row Labels Sum of Amount; East 70.0; North 63.0; West 77.0; (blank); Grand Total 210.0
+row_filled	2	refresh	step	ok	
+row_filled	2	refresh	dimension	A1:B40
+row_filled	2	refresh	cache	{"ref": "A1:B1048576", "sheet": "Data"}	21	21	[<x v="1"/><n v="20"/>] [<x v="3"/><m/>]
+row_filled	2	refresh	field	Region	<sharedItems containsBlank="1" count="4"><s v="East"/><s v="West"/><s v="North"/><m/></sharedItems>
+row_filled	2	refresh	field	Amount	<sharedItems containsString="0" containsBlank="1" containsNumber="1" containsInteger="1" minValue="1" maxValue="20"/>
+row_filled	2	refresh	table	A3:B8	Row Labels Sum of Amount; East 70.0; North 63.0; West 77.0; (blank); Grand Total 210.0
+table	1	dialog A1:B30	step	ok	
+table	1	dialog A1:B30	dimension	A1:B21
+table	1	dialog A1:B30	cache	{"name": "Sales"}	29	29	[<m/><m/>] [<m/><m/>]
+table	1	dialog A1:B30	field	Region	<sharedItems containsBlank="1"/>
+table	1	dialog A1:B30	field	Amount	<sharedItems containsString="0" containsBlank="1" containsNumber="1" containsInteger="1" minValue="1" maxValue="20"/>
+table	1	dialog A1:B30	table	A3:C20	
+table	2	refresh	step	error	no pivot table named 'PivotTable1'
+table	2	refresh	absent
+empty_text	1	model A1:B1048576	step	ok	
+empty_text	1	model A1:B1048576	dimension	A1:B30
+empty_text	1	model A1:B1048576	cache	{"ref": "A1:B1048576", "sheet": "Data"}	30	30	[<x v="4"/><m/>] [<x v="3"/><m/>]
+empty_text	1	model A1:B1048576	field	Region	<sharedItems containsBlank="1" count="5"><s v="East"/><s v="West"/><s v="North"/><m/><s v=""/></sharedItems>
+empty_text	1	model A1:B1048576	field	Amount	<sharedItems containsString="0" containsBlank="1" containsNumber="1" containsInteger="1" minValue="1" maxValue="20"/>
+empty_text	1	model A1:B1048576	table	A3:B9	Row Labels Sum of Amount; East 70.0; North 63.0; West 77.0; (blank); Grand Total 210.0
+empty_text	2	refresh	step	ok	
+empty_text	2	refresh	dimension	A1:B30
+empty_text	2	refresh	cache	{"ref": "A1:B1048576", "sheet": "Data"}	30	30	[<x v="4"/><m/>] [<x v="3"/><m/>]
+empty_text	2	refresh	field	Region	<sharedItems containsBlank="1" count="5"><s v="East"/><s v="West"/><s v="North"/><m/><s v=""/></sharedItems>
+empty_text	2	refresh	field	Amount	<sharedItems containsString="0" containsBlank="1" containsNumber="1" containsInteger="1" minValue="1" maxValue="20"/>
+empty_text	2	refresh	table	A3:B9	Row Labels Sum of Amount; East 70.0; North 63.0; West 77.0; (blank); Grand Total 210.0
+cleared	1	write A35:A35 [[5]]	step	ok	
+cleared	1	write A35:A35 [[5]]	dimension	A1:B35
+cleared	2	clear A35 contents	step	ok	
+cleared	2	clear A35 contents	dimension	A1:B21
+cleared	3	model A1:B1048576	step	ok	
+cleared	3	model A1:B1048576	dimension	A1:B21
+cleared	3	model A1:B1048576	cache	{"ref": "A1:B1048576", "sheet": "Data"}	21	21	[<x v="1"/><n v="20"/>] [<x v="3"/><m/>]
+cleared	3	model A1:B1048576	field	Region	<sharedItems containsBlank="1" count="4"><s v="East"/><s v="West"/><s v="North"/><m/></sharedItems>
+cleared	3	model A1:B1048576	field	Amount	<sharedItems containsString="0" containsBlank="1" containsNumber="1" containsInteger="1" minValue="1" maxValue="20"/>
+cleared	3	model A1:B1048576	table	A3:B8	Row Labels Sum of Amount; East 70.0; North 63.0; West 77.0; (blank); Grand Total 210.0
+cleared	4	refresh	step	ok	
+cleared	4	refresh	dimension	A1:B21
+cleared	4	refresh	cache	{"ref": "A1:B1048576", "sheet": "Data"}	21	21	[<x v="1"/><n v="20"/>] [<x v="3"/><m/>]
+cleared	4	refresh	field	Region	<sharedItems containsBlank="1" count="4"><s v="East"/><s v="West"/><s v="North"/><m/></sharedItems>
+cleared	4	refresh	field	Amount	<sharedItems containsString="0" containsBlank="1" containsNumber="1" containsInteger="1" minValue="1" maxValue="20"/>
+cleared	4	refresh	table	A3:B8	Row Labels Sum of Amount; East 70.0; North 63.0; West 77.0; (blank); Grand Total 210.0
+filled_after	1	model A1:B1048576	step	ok	
+filled_after	1	model A1:B1048576	dimension	A1:B21
+filled_after	1	model A1:B1048576	cache	{"ref": "A1:B1048576", "sheet": "Data"}	21	21	[<x v="1"/><n v="20"/>] [<x v="3"/><m/>]
+filled_after	1	model A1:B1048576	field	Region	<sharedItems containsBlank="1" count="4"><s v="East"/><s v="West"/><s v="North"/><m/></sharedItems>
+filled_after	1	model A1:B1048576	field	Amount	<sharedItems containsString="0" containsBlank="1" containsNumber="1" containsInteger="1" minValue="1" maxValue="20"/>
+filled_after	1	model A1:B1048576	table	A3:B8	Row Labels Sum of Amount; East 70.0; North 63.0; West 77.0; (blank); Grand Total 210.0
+filled_after	2	fill A30	step	ok	
+filled_after	2	fill A30	dimension	A1:B30
+filled_after	2	fill A30	cache	{"ref": "A1:B1048576", "sheet": "Data"}	21	21	[<x v="1"/><n v="20"/>] [<x v="3"/><m/>]
+filled_after	2	fill A30	field	Region	<sharedItems containsBlank="1" count="4"><s v="East"/><s v="West"/><s v="North"/><m/></sharedItems>
+filled_after	2	fill A30	field	Amount	<sharedItems containsString="0" containsBlank="1" containsNumber="1" containsInteger="1" minValue="1" maxValue="20"/>
+filled_after	2	fill A30	table	A3:B8	Row Labels Sum of Amount; East 70.0; North 63.0; West 77.0; (blank); Grand Total 210.0
+filled_after	3	refresh	step	ok	
+filled_after	3	refresh	dimension	A1:B30
+filled_after	3	refresh	cache	{"ref": "A1:B1048576", "sheet": "Data"}	30	30	[<x v="3"/><m/>] [<x v="3"/><m/>]
+filled_after	3	refresh	field	Region	<sharedItems containsBlank="1" count="4"><s v="East"/><s v="West"/><s v="North"/><m/></sharedItems>
+filled_after	3	refresh	field	Amount	<sharedItems containsString="0" containsBlank="1" containsNumber="1" containsInteger="1" minValue="1" maxValue="20"/>
+filled_after	3	refresh	table	A3:B8	Row Labels Sum of Amount; East 70.0; North 63.0; West 77.0; (blank); Grand Total 210.0

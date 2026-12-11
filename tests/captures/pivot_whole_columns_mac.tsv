@@ -1,0 +1,257 @@
+# capture/pivot_whole_columns.py mac; Excel for Mac 16.115 (16.115.26110837), the Data menu's PivotTable command through System Events and AppleScript, then save workbook as
+plain	1	model A1:B1048576	step	ok	
+plain	1	model A1:B1048576	dimension	A1:B21
+plain	1	model A1:B1048576	cache	{"ref": "A1:B1048576", "sheet": "Data"}	21	21	[<s v="West"/><n v="20"/>] [<m/><m/>]
+plain	1	model A1:B1048576	field	Region	<sharedItems containsBlank="1"/>
+plain	1	model A1:B1048576	field	Amount	<sharedItems containsString="0" containsBlank="1" containsNumber="1" containsInteger="1" minValue="1" maxValue="20"/>
+plain	1	model A1:B1048576	table	A3:C20	
+plain	2	refresh	step	ok	
+plain	2	refresh	dimension	A1:B21
+plain	2	refresh	cache	{"ref": "A1:B1048576", "sheet": "Data"}	21	21	[<s v="West"/><n v="20"/>] [<m/><m/>]
+plain	2	refresh	field	Region	<sharedItems containsBlank="1"/>
+plain	2	refresh	field	Amount	<sharedItems containsString="0" containsBlank="1" containsNumber="1" containsInteger="1" minValue="1" maxValue="20"/>
+plain	2	refresh	table	A3:C20	
+plain	3	write A22:B23 [['East', 100], ['South', 200]]	step	ok	
+plain	3	write A22:B23 [['East', 100], ['South', 200]]	dimension	A1:B23
+plain	3	write A22:B23 [['East', 100], ['South', 200]]	cache	{"ref": "A1:B1048576", "sheet": "Data"}	21	21	[<s v="West"/><n v="20"/>] [<m/><m/>]
+plain	3	write A22:B23 [['East', 100], ['South', 200]]	field	Region	<sharedItems containsBlank="1"/>
+plain	3	write A22:B23 [['East', 100], ['South', 200]]	field	Amount	<sharedItems containsString="0" containsBlank="1" containsNumber="1" containsInteger="1" minValue="1" maxValue="20"/>
+plain	3	write A22:B23 [['East', 100], ['South', 200]]	table	A3:C20	
+plain	4	refresh	step	ok	
+plain	4	refresh	dimension	A1:B23
+plain	4	refresh	cache	{"ref": "A1:B1048576", "sheet": "Data"}	23	23	[<s v="South"/><n v="200"/>] [<m/><m/>]
+plain	4	refresh	field	Region	<sharedItems containsBlank="1"/>
+plain	4	refresh	field	Amount	<sharedItems containsString="0" containsBlank="1" containsNumber="1" containsInteger="1" minValue="1" maxValue="200"/>
+plain	4	refresh	table	A3:C20	
+shrunk	1	model A1:B1048576	step	ok	
+shrunk	1	model A1:B1048576	dimension	A1:B21
+shrunk	1	model A1:B1048576	cache	{"ref": "A1:B1048576", "sheet": "Data"}	21	21	[<s v="West"/><n v="20"/>] [<m/><m/>]
+shrunk	1	model A1:B1048576	field	Region	<sharedItems containsBlank="1"/>
+shrunk	1	model A1:B1048576	field	Amount	<sharedItems containsString="0" containsBlank="1" containsNumber="1" containsInteger="1" minValue="1" maxValue="20"/>
+shrunk	1	model A1:B1048576	table	A3:C20	
+shrunk	2	clear A20:B21 contents	step	ok	
+shrunk	2	clear A20:B21 contents	dimension	A1:B19
+shrunk	2	clear A20:B21 contents	cache	{"ref": "A1:B1048576", "sheet": "Data"}	21	21	[<s v="West"/><n v="20"/>] [<m/><m/>]
+shrunk	2	clear A20:B21 contents	field	Region	<sharedItems containsBlank="1"/>
+shrunk	2	clear A20:B21 contents	field	Amount	<sharedItems containsString="0" containsBlank="1" containsNumber="1" containsInteger="1" minValue="1" maxValue="20"/>
+shrunk	2	clear A20:B21 contents	table	A3:C20	
+shrunk	3	refresh	step	ok	
+shrunk	3	refresh	dimension	A1:B19
+shrunk	3	refresh	cache	{"ref": "A1:B1048576", "sheet": "Data"}	19	19	[<s v="North"/><n v="18"/>] [<m/><m/>]
+shrunk	3	refresh	field	Region	<sharedItems containsBlank="1"/>
+shrunk	3	refresh	field	Amount	<sharedItems containsString="0" containsBlank="1" containsNumber="1" containsInteger="1" minValue="1" maxValue="18"/>
+shrunk	3	refresh	table	A3:C20	
+dialog	1	dialog A:B	step	ok	
+dialog	1	dialog A:B	dimension	A1:B21
+dialog	1	dialog A:B	cache	{"ref": "A1:B1048576", "sheet": "Data"}	21	21	[<s v="West"/><n v="20"/>] [<m/><m/>]
+dialog	1	dialog A:B	field	Region	<sharedItems containsBlank="1"/>
+dialog	1	dialog A:B	field	Amount	<sharedItems containsString="0" containsBlank="1" containsNumber="1" containsInteger="1" minValue="1" maxValue="20"/>
+dialog	1	dialog A:B	table	A3:C20	
+dialog	2	refresh	step	ok	
+dialog	2	refresh	dimension	A1:B21
+dialog	2	refresh	cache	{"ref": "A1:B1048576", "sheet": "Data"}	21	21	[<s v="West"/><n v="20"/>] [<m/><m/>]
+dialog	2	refresh	field	Region	<sharedItems containsBlank="1"/>
+dialog	2	refresh	field	Amount	<sharedItems containsString="0" containsBlank="1" containsNumber="1" containsInteger="1" minValue="1" maxValue="20"/>
+dialog	2	refresh	table	A3:C20	
+dialog	3	write A22:B23 [['East', 100], ['South', 200]]	step	ok	
+dialog	3	write A22:B23 [['East', 100], ['South', 200]]	dimension	A1:B23
+dialog	3	write A22:B23 [['East', 100], ['South', 200]]	cache	{"ref": "A1:B1048576", "sheet": "Data"}	21	21	[<s v="West"/><n v="20"/>] [<m/><m/>]
+dialog	3	write A22:B23 [['East', 100], ['South', 200]]	field	Region	<sharedItems containsBlank="1"/>
+dialog	3	write A22:B23 [['East', 100], ['South', 200]]	field	Amount	<sharedItems containsString="0" containsBlank="1" containsNumber="1" containsInteger="1" minValue="1" maxValue="20"/>
+dialog	3	write A22:B23 [['East', 100], ['South', 200]]	table	A3:C20	
+dialog	4	refresh	step	ok	
+dialog	4	refresh	dimension	A1:B23
+dialog	4	refresh	cache	{"ref": "A1:B1048576", "sheet": "Data"}	23	23	[<s v="South"/><n v="200"/>] [<m/><m/>]
+dialog	4	refresh	field	Region	<sharedItems containsBlank="1"/>
+dialog	4	refresh	field	Amount	<sharedItems containsString="0" containsBlank="1" containsNumber="1" containsInteger="1" minValue="1" maxValue="200"/>
+dialog	4	refresh	table	A3:C20	
+below	1	model A1:B30	step	ok	
+below	1	model A1:B30	dimension	A1:B21
+below	1	model A1:B30	cache	{"ref": "A1:B30", "sheet": "Data"}	21	21	[<s v="West"/><n v="20"/>] [<m/><m/>]
+below	1	model A1:B30	field	Region	<sharedItems containsBlank="1"/>
+below	1	model A1:B30	field	Amount	<sharedItems containsString="0" containsBlank="1" containsNumber="1" containsInteger="1" minValue="1" maxValue="20"/>
+below	1	model A1:B30	table	A3:C20	
+below	2	refresh	step	ok	
+below	2	refresh	dimension	A1:B21
+below	2	refresh	cache	{"ref": "A1:B30", "sheet": "Data"}	21	21	[<s v="West"/><n v="20"/>] [<m/><m/>]
+below	2	refresh	field	Region	<sharedItems containsBlank="1"/>
+below	2	refresh	field	Amount	<sharedItems containsString="0" containsBlank="1" containsNumber="1" containsInteger="1" minValue="1" maxValue="20"/>
+below	2	refresh	table	A3:C20	
+below	3	write A22:B23 [['East', 100], ['South', 200]]	step	ok	
+below	3	write A22:B23 [['East', 100], ['South', 200]]	dimension	A1:B23
+below	3	write A22:B23 [['East', 100], ['South', 200]]	cache	{"ref": "A1:B30", "sheet": "Data"}	21	21	[<s v="West"/><n v="20"/>] [<m/><m/>]
+below	3	write A22:B23 [['East', 100], ['South', 200]]	field	Region	<sharedItems containsBlank="1"/>
+below	3	write A22:B23 [['East', 100], ['South', 200]]	field	Amount	<sharedItems containsString="0" containsBlank="1" containsNumber="1" containsInteger="1" minValue="1" maxValue="20"/>
+below	3	write A22:B23 [['East', 100], ['South', 200]]	table	A3:C20	
+below	4	refresh	step	ok	
+below	4	refresh	dimension	A1:B23
+below	4	refresh	cache	{"ref": "A1:B30", "sheet": "Data"}	23	23	[<s v="South"/><n v="200"/>] [<m/><m/>]
+below	4	refresh	field	Region	<sharedItems containsBlank="1"/>
+below	4	refresh	field	Amount	<sharedItems containsString="0" containsBlank="1" containsNumber="1" containsInteger="1" minValue="1" maxValue="200"/>
+below	4	refresh	table	A3:C20	
+below_elsewhere	1	model A1:B30	step	ok	
+below_elsewhere	1	model A1:B30	dimension	A1:D40
+below_elsewhere	1	model A1:B30	cache	{"ref": "A1:B30", "sheet": "Data"}	21	21	[<s v="West"/><n v="20"/>] [<m/><m/>]
+below_elsewhere	1	model A1:B30	field	Region	<sharedItems containsBlank="1"/>
+below_elsewhere	1	model A1:B30	field	Amount	<sharedItems containsString="0" containsBlank="1" containsNumber="1" containsInteger="1" minValue="1" maxValue="20"/>
+below_elsewhere	1	model A1:B30	table	A3:C20	
+to_65536	1	model A1:B65536	step	ok	
+to_65536	1	model A1:B65536	dimension	A1:B21
+to_65536	1	model A1:B65536	cache	{"ref": "A1:B65536", "sheet": "Data"}	21	21	[<s v="West"/><n v="20"/>] [<m/><m/>]
+to_65536	1	model A1:B65536	field	Region	<sharedItems containsBlank="1"/>
+to_65536	1	model A1:B65536	field	Amount	<sharedItems containsString="0" containsBlank="1" containsNumber="1" containsInteger="1" minValue="1" maxValue="20"/>
+to_65536	1	model A1:B65536	table	A3:C20	
+from_row_3	1	model A3:B1048576	step	ok	
+from_row_3	1	model A3:B1048576	dimension	A3:B23
+from_row_3	1	model A3:B1048576	cache	{"ref": "A3:B1048576", "sheet": "Data"}	21	21	[<s v="West"/><n v="20"/>] [<m/><m/>]
+from_row_3	1	model A3:B1048576	field	Region	<sharedItems containsBlank="1"/>
+from_row_3	1	model A3:B1048576	field	Amount	<sharedItems containsString="0" containsBlank="1" containsNumber="1" containsInteger="1" minValue="1" maxValue="20"/>
+from_row_3	1	model A3:B1048576	table	A3:C20	
+from_row_3	2	refresh	step	ok	
+from_row_3	2	refresh	dimension	A3:B23
+from_row_3	2	refresh	cache	{"ref": "A3:B1048576", "sheet": "Data"}	21	21	[<s v="West"/><n v="20"/>] [<m/><m/>]
+from_row_3	2	refresh	field	Region	<sharedItems containsBlank="1"/>
+from_row_3	2	refresh	field	Amount	<sharedItems containsString="0" containsBlank="1" containsNumber="1" containsInteger="1" minValue="1" maxValue="20"/>
+from_row_3	2	refresh	table	A3:C20	
+uneven	1	model A1:B1048576	step	ok	
+uneven	1	model A1:B1048576	dimension	A1:B21
+uneven	1	model A1:B1048576	cache	{"ref": "A1:B1048576", "sheet": "Data"}	21	21	[<s v="West"/><m/>] [<m/><m/>]
+uneven	1	model A1:B1048576	field	Region	<sharedItems containsBlank="1"/>
+uneven	1	model A1:B1048576	field	Amount	<sharedItems containsString="0" containsBlank="1" containsNumber="1" containsInteger="1" minValue="1" maxValue="14"/>
+uneven	1	model A1:B1048576	table	A3:C20	
+uneven	2	refresh	step	ok	
+uneven	2	refresh	dimension	A1:B21
+uneven	2	refresh	cache	{"ref": "A1:B1048576", "sheet": "Data"}	21	21	[<s v="West"/><m/>] [<m/><m/>]
+uneven	2	refresh	field	Region	<sharedItems containsBlank="1"/>
+uneven	2	refresh	field	Amount	<sharedItems containsString="0" containsBlank="1" containsNumber="1" containsInteger="1" minValue="1" maxValue="14"/>
+uneven	2	refresh	table	A3:C20	
+elsewhere	1	model A1:B1048576	step	ok	
+elsewhere	1	model A1:B1048576	dimension	A1:D40
+elsewhere	1	model A1:B1048576	cache	{"ref": "A1:B1048576", "sheet": "Data"}	21	21	[<s v="West"/><n v="20"/>] [<m/><m/>]
+elsewhere	1	model A1:B1048576	field	Region	<sharedItems containsBlank="1"/>
+elsewhere	1	model A1:B1048576	field	Amount	<sharedItems containsString="0" containsBlank="1" containsNumber="1" containsInteger="1" minValue="1" maxValue="20"/>
+elsewhere	1	model A1:B1048576	table	A3:C20	
+elsewhere	2	refresh	step	ok	
+elsewhere	2	refresh	dimension	A1:D40
+elsewhere	2	refresh	cache	{"ref": "A1:B1048576", "sheet": "Data"}	21	21	[<s v="West"/><n v="20"/>] [<m/><m/>]
+elsewhere	2	refresh	field	Region	<sharedItems containsBlank="1"/>
+elsewhere	2	refresh	field	Amount	<sharedItems containsString="0" containsBlank="1" containsNumber="1" containsInteger="1" minValue="1" maxValue="20"/>
+elsewhere	2	refresh	table	A3:C20	
+elsewhere_filled	1	model A1:B1048576	step	ok	
+elsewhere_filled	1	model A1:B1048576	dimension	A1:D40
+elsewhere_filled	1	model A1:B1048576	cache	{"ref": "A1:B1048576", "sheet": "Data"}	21	21	[<s v="West"/><n v="20"/>] [<m/><m/>]
+elsewhere_filled	1	model A1:B1048576	field	Region	<sharedItems containsBlank="1"/>
+elsewhere_filled	1	model A1:B1048576	field	Amount	<sharedItems containsString="0" containsBlank="1" containsNumber="1" containsInteger="1" minValue="1" maxValue="20"/>
+elsewhere_filled	1	model A1:B1048576	table	A3:C20	
+elsewhere_filled	2	refresh	step	ok	
+elsewhere_filled	2	refresh	dimension	A1:D40
+elsewhere_filled	2	refresh	cache	{"ref": "A1:B1048576", "sheet": "Data"}	21	21	[<s v="West"/><n v="20"/>] [<m/><m/>]
+elsewhere_filled	2	refresh	field	Region	<sharedItems containsBlank="1"/>
+elsewhere_filled	2	refresh	field	Amount	<sharedItems containsString="0" containsBlank="1" containsNumber="1" containsInteger="1" minValue="1" maxValue="20"/>
+elsewhere_filled	2	refresh	table	A3:C20	
+filled	1	model A1:B1048576	step	ok	
+filled	1	model A1:B1048576	dimension	A1:B30
+filled	1	model A1:B1048576	cache	{"ref": "A1:B1048576", "sheet": "Data"}	30	30	[<m/><m/>] [<m/><m/>]
+filled	1	model A1:B1048576	field	Region	<sharedItems containsBlank="1"/>
+filled	1	model A1:B1048576	field	Amount	<sharedItems containsString="0" containsBlank="1" containsNumber="1" containsInteger="1" minValue="1" maxValue="20"/>
+filled	1	model A1:B1048576	table	A3:C20	
+filled	2	refresh	step	ok	
+filled	2	refresh	dimension	A1:B30
+filled	2	refresh	cache	{"ref": "A1:B1048576", "sheet": "Data"}	30	30	[<m/><m/>] [<m/><m/>]
+filled	2	refresh	field	Region	<sharedItems containsBlank="1"/>
+filled	2	refresh	field	Amount	<sharedItems containsString="0" containsBlank="1" containsNumber="1" containsInteger="1" minValue="1" maxValue="20"/>
+filled	2	refresh	table	A3:C20	
+column_filled	1	model A1:B1048576	step	ok	
+column_filled	1	model A1:B1048576	dimension	A1:B21
+column_filled	1	model A1:B1048576	cache	{"ref": "A1:B1048576", "sheet": "Data"}	21	21	[<s v="West"/><n v="20"/>] [<m/><m/>]
+column_filled	1	model A1:B1048576	field	Region	<sharedItems containsBlank="1"/>
+column_filled	1	model A1:B1048576	field	Amount	<sharedItems containsString="0" containsBlank="1" containsNumber="1" containsInteger="1" minValue="1" maxValue="20"/>
+column_filled	1	model A1:B1048576	table	A3:C20	
+column_filled	2	refresh	step	ok	
+column_filled	2	refresh	dimension	A1:B21
+column_filled	2	refresh	cache	{"ref": "A1:B1048576", "sheet": "Data"}	21	21	[<s v="West"/><n v="20"/>] [<m/><m/>]
+column_filled	2	refresh	field	Region	<sharedItems containsBlank="1"/>
+column_filled	2	refresh	field	Amount	<sharedItems containsString="0" containsBlank="1" containsNumber="1" containsInteger="1" minValue="1" maxValue="20"/>
+column_filled	2	refresh	table	A3:C20	
+height	1	model A1:B1048576	step	ok	
+height	1	model A1:B1048576	dimension	A1:B50
+height	1	model A1:B1048576	cache	{"ref": "A1:B1048576", "sheet": "Data"}	21	21	[<s v="West"/><n v="20"/>] [<m/><m/>]
+height	1	model A1:B1048576	field	Region	<sharedItems containsBlank="1"/>
+height	1	model A1:B1048576	field	Amount	<sharedItems containsString="0" containsBlank="1" containsNumber="1" containsInteger="1" minValue="1" maxValue="20"/>
+height	1	model A1:B1048576	table	A3:C20	
+height	2	refresh	step	ok	
+height	2	refresh	dimension	A1:B50
+height	2	refresh	cache	{"ref": "A1:B1048576", "sheet": "Data"}	21	21	[<s v="West"/><n v="20"/>] [<m/><m/>]
+height	2	refresh	field	Region	<sharedItems containsBlank="1"/>
+height	2	refresh	field	Amount	<sharedItems containsString="0" containsBlank="1" containsNumber="1" containsInteger="1" minValue="1" maxValue="20"/>
+height	2	refresh	table	A3:C20	
+row_filled	1	model A1:B1048576	step	ok	
+row_filled	1	model A1:B1048576	dimension	A1:B40
+row_filled	1	model A1:B1048576	cache	{"ref": "A1:B1048576", "sheet": "Data"}	21	21	[<s v="West"/><n v="20"/>] [<m/><m/>]
+row_filled	1	model A1:B1048576	field	Region	<sharedItems containsBlank="1"/>
+row_filled	1	model A1:B1048576	field	Amount	<sharedItems containsString="0" containsBlank="1" containsNumber="1" containsInteger="1" minValue="1" maxValue="20"/>
+row_filled	1	model A1:B1048576	table	A3:C20	
+row_filled	2	refresh	step	ok	
+row_filled	2	refresh	dimension	A1:B40
+row_filled	2	refresh	cache	{"ref": "A1:B1048576", "sheet": "Data"}	21	21	[<s v="West"/><n v="20"/>] [<m/><m/>]
+row_filled	2	refresh	field	Region	<sharedItems containsBlank="1"/>
+row_filled	2	refresh	field	Amount	<sharedItems containsString="0" containsBlank="1" containsNumber="1" containsInteger="1" minValue="1" maxValue="20"/>
+row_filled	2	refresh	table	A3:C20	
+table	1	dialog A1:B30	step	ok	
+table	1	dialog A1:B30	dimension	A1:B21
+table	1	dialog A1:B30	cache	{"name": "Sales"}	29	29	[<m/><m/>] [<m/><m/>]
+table	1	dialog A1:B30	field	Region	<sharedItems containsBlank="1"/>
+table	1	dialog A1:B30	field	Amount	<sharedItems containsString="0" containsBlank="1" containsNumber="1" containsInteger="1" minValue="1" maxValue="20"/>
+table	1	dialog A1:B30	table	A3:C20	
+table	2	refresh	step	ok	
+table	2	refresh	dimension	A1:B21
+table	2	refresh	cache	{"name": "Sales"}	29	29	[<m/><m/>] [<m/><m/>]
+table	2	refresh	field	Region	<sharedItems containsBlank="1"/>
+table	2	refresh	field	Amount	<sharedItems containsString="0" containsBlank="1" containsNumber="1" containsInteger="1" minValue="1" maxValue="20"/>
+table	2	refresh	table	A3:C20	
+empty_text	1	model A1:B1048576	step	ok	
+empty_text	1	model A1:B1048576	dimension	A1:B30
+empty_text	1	model A1:B1048576	cache	{"ref": "A1:B1048576", "sheet": "Data"}	30	30	[<s v=""/><m/>] [<m/><m/>]
+empty_text	1	model A1:B1048576	field	Region	<sharedItems containsBlank="1"/>
+empty_text	1	model A1:B1048576	field	Amount	<sharedItems containsString="0" containsBlank="1" containsNumber="1" containsInteger="1" minValue="1" maxValue="20"/>
+empty_text	1	model A1:B1048576	table	A3:C20	
+empty_text	2	refresh	step	ok	
+empty_text	2	refresh	dimension	A1:B30
+empty_text	2	refresh	cache	{"ref": "A1:B1048576", "sheet": "Data"}	30	30	[<s v=""/><m/>] [<m/><m/>]
+empty_text	2	refresh	field	Region	<sharedItems containsBlank="1"/>
+empty_text	2	refresh	field	Amount	<sharedItems containsString="0" containsBlank="1" containsNumber="1" containsInteger="1" minValue="1" maxValue="20"/>
+empty_text	2	refresh	table	A3:C20	
+cleared	1	write A35:A35 [[5]]	step	ok	
+cleared	1	write A35:A35 [[5]]	dimension	A1:B35
+cleared	2	clear A35 contents	step	ok	
+cleared	2	clear A35 contents	dimension	A1:B21
+cleared	3	model A1:B1048576	step	ok	
+cleared	3	model A1:B1048576	dimension	A1:B21
+cleared	3	model A1:B1048576	cache	{"ref": "A1:B1048576", "sheet": "Data"}	21	21	[<s v="West"/><n v="20"/>] [<m/><m/>]
+cleared	3	model A1:B1048576	field	Region	<sharedItems containsBlank="1"/>
+cleared	3	model A1:B1048576	field	Amount	<sharedItems containsString="0" containsBlank="1" containsNumber="1" containsInteger="1" minValue="1" maxValue="20"/>
+cleared	3	model A1:B1048576	table	A3:C20	
+cleared	4	refresh	step	ok	
+cleared	4	refresh	dimension	A1:B21
+cleared	4	refresh	cache	{"ref": "A1:B1048576", "sheet": "Data"}	21	21	[<s v="West"/><n v="20"/>] [<m/><m/>]
+cleared	4	refresh	field	Region	<sharedItems containsBlank="1"/>
+cleared	4	refresh	field	Amount	<sharedItems containsString="0" containsBlank="1" containsNumber="1" containsInteger="1" minValue="1" maxValue="20"/>
+cleared	4	refresh	table	A3:C20	
+filled_after	1	model A1:B1048576	step	ok	
+filled_after	1	model A1:B1048576	dimension	A1:B21
+filled_after	1	model A1:B1048576	cache	{"ref": "A1:B1048576", "sheet": "Data"}	21	21	[<s v="West"/><n v="20"/>] [<m/><m/>]
+filled_after	1	model A1:B1048576	field	Region	<sharedItems containsBlank="1"/>
+filled_after	1	model A1:B1048576	field	Amount	<sharedItems containsString="0" containsBlank="1" containsNumber="1" containsInteger="1" minValue="1" maxValue="20"/>
+filled_after	1	model A1:B1048576	table	A3:C20	
+filled_after	2	fill A30	step	ok	
+filled_after	2	fill A30	dimension	A1:B30
+filled_after	2	fill A30	cache	{"ref": "A1:B1048576", "sheet": "Data"}	21	21	[<s v="West"/><n v="20"/>] [<m/><m/>]
+filled_after	2	fill A30	field	Region	<sharedItems containsBlank="1"/>
+filled_after	2	fill A30	field	Amount	<sharedItems containsString="0" containsBlank="1" containsNumber="1" containsInteger="1" minValue="1" maxValue="20"/>
+filled_after	2	fill A30	table	A3:C20	
+filled_after	3	refresh	step	ok	
+filled_after	3	refresh	dimension	A1:B30
+filled_after	3	refresh	cache	{"ref": "A1:B1048576", "sheet": "Data"}	30	30	[<m/><m/>] [<m/><m/>]
+filled_after	3	refresh	field	Region	<sharedItems containsBlank="1"/>
+filled_after	3	refresh	field	Amount	<sharedItems containsString="0" containsBlank="1" containsNumber="1" containsInteger="1" minValue="1" maxValue="20"/>
+filled_after	3	refresh	table	A3:C20	

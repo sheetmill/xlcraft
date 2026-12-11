@@ -1,0 +1,990 @@
+{
+ "schema": 1,
+ "job_id": "xlcraft-20261210-172641-pivot-whole-columns",
+ "package": "xlcraft",
+ "purpose": "xlcraft pivot tables: the records kept of a source that ends below its data",
+ "requires": {
+  "edition": "Microsoft 365"
+ },
+ "workbooks": [
+  {
+   "file": "plain.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "plain__1",
+     "op": "pivot_table",
+     "source": "Data!A1:B1048576",
+     "destination": "Pivot!A3",
+     "name": "PT",
+     "rows": [
+      "Region"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "plain__1.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "id": "plain__2",
+     "op": "refresh_pivot",
+     "pivot": "PT"
+    },
+    {
+     "op": "save_as",
+     "name": "plain__2.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "id": "plain__3",
+     "op": "write",
+     "range": "Data!A22:B23",
+     "values": [
+      [
+       "East",
+       100
+      ],
+      [
+       "South",
+       200
+      ]
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "plain__3.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "id": "plain__4",
+     "op": "refresh_pivot",
+     "pivot": "PT"
+    },
+    {
+     "op": "save_as",
+     "name": "plain__4.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "shrunk.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "shrunk__1",
+     "op": "pivot_table",
+     "source": "Data!A1:B1048576",
+     "destination": "Pivot!A3",
+     "name": "PT",
+     "rows": [
+      "Region"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "shrunk__1.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "id": "shrunk__2",
+     "op": "clear",
+     "range": "Data!A20:B21",
+     "what": "contents"
+    },
+    {
+     "op": "save_as",
+     "name": "shrunk__2.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "id": "shrunk__3",
+     "op": "refresh_pivot",
+     "pivot": "PT"
+    },
+    {
+     "op": "save_as",
+     "name": "shrunk__3.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "dialog.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "dialog__1",
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A:B",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "n",
+      {
+       "wait": 1
+      },
+      "v",
+      {
+       "wait": 1
+      },
+      "t",
+      {
+       "wait": 3
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 4
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "dialog__1.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "id": "dialog__2",
+     "op": "refresh_pivot",
+     "pivot": "PivotTable1"
+    },
+    {
+     "op": "save_as",
+     "name": "dialog__2.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "id": "dialog__3",
+     "op": "write",
+     "range": "Data!A22:B23",
+     "values": [
+      [
+       "East",
+       100
+      ],
+      [
+       "South",
+       200
+      ]
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "dialog__3.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "id": "dialog__4",
+     "op": "refresh_pivot",
+     "pivot": "PivotTable1"
+    },
+    {
+     "op": "save_as",
+     "name": "dialog__4.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "named.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "named__1",
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "D5",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "n",
+      {
+       "wait": 1
+      },
+      "v",
+      {
+       "wait": 1
+      },
+      "t",
+      {
+       "wait": 3
+      },
+      "Both",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 4
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "named__1.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "below.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "below__1",
+     "op": "pivot_table",
+     "source": "Data!A1:B30",
+     "destination": "Pivot!A3",
+     "name": "PT",
+     "rows": [
+      "Region"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "below__1.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "id": "below__2",
+     "op": "refresh_pivot",
+     "pivot": "PT"
+    },
+    {
+     "op": "save_as",
+     "name": "below__2.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "id": "below__3",
+     "op": "write",
+     "range": "Data!A22:B23",
+     "values": [
+      [
+       "East",
+       100
+      ],
+      [
+       "South",
+       200
+      ]
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "below__3.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "id": "below__4",
+     "op": "refresh_pivot",
+     "pivot": "PT"
+    },
+    {
+     "op": "save_as",
+     "name": "below__4.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "below_elsewhere.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "below_elsewhere__1",
+     "op": "pivot_table",
+     "source": "Data!A1:B30",
+     "destination": "Pivot!A3",
+     "name": "PT",
+     "rows": [
+      "Region"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "below_elsewhere__1.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "to_65536.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "to_65536__1",
+     "op": "pivot_table",
+     "source": "Data!A1:B65536",
+     "destination": "Pivot!A3",
+     "name": "PT",
+     "rows": [
+      "Region"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "to_65536__1.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "from_row_3.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "from_row_3__1",
+     "op": "pivot_table",
+     "source": "Data!A3:B1048576",
+     "destination": "Pivot!A3",
+     "name": "PT",
+     "rows": [
+      "Region"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "from_row_3__1.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "id": "from_row_3__2",
+     "op": "refresh_pivot",
+     "pivot": "PT"
+    },
+    {
+     "op": "save_as",
+     "name": "from_row_3__2.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "uneven.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "uneven__1",
+     "op": "pivot_table",
+     "source": "Data!A1:B1048576",
+     "destination": "Pivot!A3",
+     "name": "PT",
+     "rows": [
+      "Region"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "uneven__1.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "id": "uneven__2",
+     "op": "refresh_pivot",
+     "pivot": "PT"
+    },
+    {
+     "op": "save_as",
+     "name": "uneven__2.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "elsewhere.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "elsewhere__1",
+     "op": "pivot_table",
+     "source": "Data!A1:B1048576",
+     "destination": "Pivot!A3",
+     "name": "PT",
+     "rows": [
+      "Region"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "elsewhere__1.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "id": "elsewhere__2",
+     "op": "refresh_pivot",
+     "pivot": "PT"
+    },
+    {
+     "op": "save_as",
+     "name": "elsewhere__2.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "elsewhere_filled.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "elsewhere_filled__1",
+     "op": "pivot_table",
+     "source": "Data!A1:B1048576",
+     "destination": "Pivot!A3",
+     "name": "PT",
+     "rows": [
+      "Region"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "elsewhere_filled__1.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "id": "elsewhere_filled__2",
+     "op": "refresh_pivot",
+     "pivot": "PT"
+    },
+    {
+     "op": "save_as",
+     "name": "elsewhere_filled__2.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "filled.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "filled__1",
+     "op": "pivot_table",
+     "source": "Data!A1:B1048576",
+     "destination": "Pivot!A3",
+     "name": "PT",
+     "rows": [
+      "Region"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "filled__1.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "id": "filled__2",
+     "op": "refresh_pivot",
+     "pivot": "PT"
+    },
+    {
+     "op": "save_as",
+     "name": "filled__2.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "column_filled.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "column_filled__1",
+     "op": "pivot_table",
+     "source": "Data!A1:B1048576",
+     "destination": "Pivot!A3",
+     "name": "PT",
+     "rows": [
+      "Region"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "column_filled__1.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "id": "column_filled__2",
+     "op": "refresh_pivot",
+     "pivot": "PT"
+    },
+    {
+     "op": "save_as",
+     "name": "column_filled__2.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "height.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "height__1",
+     "op": "pivot_table",
+     "source": "Data!A1:B1048576",
+     "destination": "Pivot!A3",
+     "name": "PT",
+     "rows": [
+      "Region"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "height__1.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "id": "height__2",
+     "op": "refresh_pivot",
+     "pivot": "PT"
+    },
+    {
+     "op": "save_as",
+     "name": "height__2.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "row_filled.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "row_filled__1",
+     "op": "pivot_table",
+     "source": "Data!A1:B1048576",
+     "destination": "Pivot!A3",
+     "name": "PT",
+     "rows": [
+      "Region"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "row_filled__1.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "id": "row_filled__2",
+     "op": "refresh_pivot",
+     "pivot": "PT"
+    },
+    {
+     "op": "save_as",
+     "name": "row_filled__2.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "table.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "table__1",
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A1:B30",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "n",
+      {
+       "wait": 1
+      },
+      "v",
+      {
+       "wait": 1
+      },
+      "t",
+      {
+       "wait": 3
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 4
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "table__1.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "id": "table__2",
+     "op": "refresh_pivot",
+     "pivot": "PivotTable1"
+    },
+    {
+     "op": "save_as",
+     "name": "table__2.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "empty_text.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "empty_text__1",
+     "op": "pivot_table",
+     "source": "Data!A1:B1048576",
+     "destination": "Pivot!A3",
+     "name": "PT",
+     "rows": [
+      "Region"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "empty_text__1.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "id": "empty_text__2",
+     "op": "refresh_pivot",
+     "pivot": "PT"
+    },
+    {
+     "op": "save_as",
+     "name": "empty_text__2.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "cleared.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "cleared__1",
+     "op": "write",
+     "range": "Data!A35:A35",
+     "values": [
+      [
+       5
+      ]
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "cleared__1.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "id": "cleared__2",
+     "op": "clear",
+     "range": "Data!A35",
+     "what": "contents"
+    },
+    {
+     "op": "save_as",
+     "name": "cleared__2.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "id": "cleared__3",
+     "op": "pivot_table",
+     "source": "Data!A1:B1048576",
+     "destination": "Pivot!A3",
+     "name": "PT",
+     "rows": [
+      "Region"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "cleared__3.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "id": "cleared__4",
+     "op": "refresh_pivot",
+     "pivot": "PT"
+    },
+    {
+     "op": "save_as",
+     "name": "cleared__4.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "filled_after.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "filled_after__1",
+     "op": "pivot_table",
+     "source": "Data!A1:B1048576",
+     "destination": "Pivot!A3",
+     "name": "PT",
+     "rows": [
+      "Region"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "filled_after__1.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "id": "filled_after__2",
+     "op": "format",
+     "range": "Data!A30",
+     "interior": {
+      "pattern": 18
+     }
+    },
+    {
+     "op": "save_as",
+     "name": "filled_after__2.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "id": "filled_after__3",
+     "op": "refresh_pivot",
+     "pivot": "PT"
+    },
+    {
+     "op": "save_as",
+     "name": "filled_after__3.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  }
+ ]
+}
