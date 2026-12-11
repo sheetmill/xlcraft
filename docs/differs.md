@@ -81,3 +81,9 @@ what this edit broke, not what was broken before. {meth}`xlcraft.Sheet.delete_ro
 Making a table over a header row of formulas is not refused, though Excel asks there too: the formulas
 become the texts they show, which loses one call's work at most, and the notice `table.header_formula`
 names the cells.
+
+## A formula put into a table's header gives its text
+
+Excel keeps texts alone in a table's header, and turns a formula entered there into the text `0`,
+whatever the formula gives (capture `overwrites_2`, both platforms). xlcraft writes the text the formula
+shows, names the column by it, and says so with the same notice.

@@ -45,6 +45,7 @@ from xlcraft._structure import (
     Lines,
     Paste,
     Plan,
+    plain,
     shape_block,
 )
 from xlcraft._styles import SheetState, file_spelling

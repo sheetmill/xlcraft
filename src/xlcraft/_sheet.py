@@ -89,7 +89,7 @@ from xlcraft._refs import (
 from xlcraft._rules import conditional, validation
 from xlcraft._sort import SortKey, icons, key_line
 from xlcraft._sort import order as sort_order
-from xlcraft._structure import Lines
+from xlcraft._structure import Lines, plain
 from xlcraft._styles import (
     Alignment,
     Border,

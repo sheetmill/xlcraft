@@ -15,7 +15,6 @@ import re
 import zipfile
 from collections.abc import Collection, Iterable
 from dataclasses import dataclass
-from typing import Any
 
 import xlio
 from xlrecalc import structure
