@@ -171,3 +171,34 @@ def test_a_rule_of_the_sheet_leaves_the_values_at_a_refresh():
         assert "2 conditional formats of the sheet" in notice.message
         sheet.refresh_pivot("PT")  # none is there now
         assert book.notices == (notice,)
+
+
+def _records(table: str) -> int:
+    return len(re.findall(r"<conditionalFormat\b", table))
+
+
+@pytest.mark.parametrize("case", [
+    "one_p_hid", "one_r_hid", "one_c_hid", "one_p_col", "two_p_hid", "two_c_hid", "two_amount",
+    "two_units", "values_rows_p_hid", "alone_r_hid", "alone_group", "columns_y_hid",
+    "columns_c_hid", "deep_p_hid", "page_y_hid",
+])  # fmt: skip
+def test_those_a_change_drops_are_told(case):
+    """As many as Excel takes out of the table's part, in the notice ``pivot.lost``."""
+    layout = next(p.stem for p in sorted(FILES.glob("*.xlsx"), key=lambda p: -len(p.stem))
+                  if case.startswith(p.stem + "_"))  # fmt: skip
+    path = FILES / f"{layout}.xlsx"
+    with zipfile.ZipFile(path) as z:
+        before = _records(z.read("xl/pivotTables/pivotTable1.xml").decode())
+    table = next(text for _, at, text in EXCEL["windows"][case, 1] if "pivotTables/pivotTable" in at
+                 and "_rels" not in at)  # fmt: skip
+    gone = before - _records(table)
+    with xlcraft.open(path, platform="windows") as book:
+        edit = STEPS.get(case.removeprefix(layout + "_"), {}).get(1)
+        if edit is not None:
+            edit(book)
+        else:
+            (view,) = book.pivot_tables
+            book["Pivot"].change_pivot_table("PT", **_wanted(view, table))
+        said = " ".join(n.message for n in book.notices if n.code == "pivot.lost")
+    told = re.findall(r"(\d+) formats? of (?:the table's own|'PT') \(of its cells, or cond", said)
+    assert [int(n) for n in told] == ([gone] if gone else [])
