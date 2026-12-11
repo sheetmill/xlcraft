@@ -56,6 +56,8 @@ CASES: dict[str, tuple[str, list[Act]]] = {
     "filled": ("filled", _BUILT),
     "column_filled": ("column_filled", _BUILT),
     "height": ("height", _BUILT),
+    "row_filled": ("row_filled", _BUILT),
+    "table": ("table", [("dialog", "A1:B30"), ("refresh",)]),  # its last nine rows empty
     "empty_text": ("empty_text", _BUILT),
     "cleared": ("", [("write", "A35:A35", [[5]]), ("clear", "A35", "contents"), *_BUILT]),
     "filled_after": ("", [("model", WHOLE), ("fill", "A30"), ("refresh",)]),
@@ -84,6 +86,10 @@ def base(extra: str, path: Path) -> None:
             sheet.format("A30", fill="#FFFF00")
         elif extra == "column_filled":
             sheet.format("A:A", fill="#FFFF00")
+        elif extra == "table":
+            sheet.add_table("A1:B30", name="Sales")
+        elif extra == "row_filled":
+            sheet.format("40:40", fill="#FFFF00")
         elif extra == "height":
             sheet.set_row_height(50, 30)
         elif extra == "empty_text":
@@ -158,8 +164,11 @@ def saved(path: Path) -> list[str]:
         return ["absent"]
     with zipfile.ZipFile(path) as z:
         parts = {n: z.read(n).decode("utf-8") for n in z.namelist() if n.endswith(".xml")}
-    data = parts["xl/worksheets/sheet1.xml"]
-    lines = [f"dimension\t{_attributes(re.search(r'<dimension[^>]*>', data)[0])['ref']}"]  # type: ignore[index]
+    with xlio.open(path) as book:
+        cells = {s.name: [c for c in s.cells() if c.value is not None] for s in book}
+        data = parts[book.sheet("Data").part.lstrip("/")]
+    found = re.search(r"<dimension[^>]*>", data)
+    lines = [f"dimension\t{_attributes(found[0])['ref'] if found else ''}"]
     cache = _part(parts, "pivotCache/pivotCacheDefinition")
     if not cache:
         return lines
@@ -178,10 +187,9 @@ def saved(path: Path) -> list[str]:
     table = re.search(r"<location\b[^>]*>", _part(parts, "pivotTables/pivotTable"))
     box = _attributes(table[0])["ref"] if table else ""
     rows: dict[int, list[str]] = {}
-    with xlio.open(path) as book:
-        for sheet in book:
-            for cell in sheet.cells() if sheet.name != "Data" else ():
-                rows.setdefault(cell.row, []).append(str(cell.value))
+    for name, held in cells.items():
+        for cell in held if name != "Data" else ():
+            rows.setdefault(cell.row, []).append(str(cell.value))
     lines.append(f"table\t{box}\t{'; '.join(' '.join(rows[r]) for r in sorted(rows))}")
     return lines
 
