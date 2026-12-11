@@ -137,6 +137,25 @@ def test_a_sparkline_kept_without_data(book: xlcraft.Workbook) -> None:
     assert dict(lost(book)[0].context)["sparklines"] == 1
 
 
+def _sparklines(book: xlcraft.Workbook) -> set[str]:
+    with zipfile.ZipFile(io.BytesIO(book._rebase())) as saved:
+        xml = "".join(saved.read(n).decode() for n in saved.namelist() if "worksheets/sheet" in n)
+    return {re.sub(r"</?xm:\w+>", " ", x).strip() for x in re.findall(
+        r"<x14:sparkline>(.*?)</x14:sparkline>", xml)}  # fmt: skip
+
+
+def test_sparklines_copied_and_moved(book: xlcraft.Workbook) -> None:
+    """As xlrecalc's capture ``structure_sparklines``: a copy reads from where it is, a move keeps
+    its data, one moved to another sheet goes, and none of it is a sparkline that lost its data."""
+    sheet = book["Sheet1"]
+    sheet.add_sparklines("G1:G2", "A1:E2")
+    sheet.copy_range("G1", "H6")
+    sheet.move_range("G2", "J9")
+    sheet.move_range("G1", "'Read er'!J1")
+    assert _sparklines(book) == {"Sheet1!B6:F6  H6", "Sheet1!A2:E2  J9"}
+    assert lost(book) == []
+
+
 def test_a_pivot_tables_source(book: xlcraft.Workbook) -> None:
     book["Sheet1"].set_values("A1", [["One", "Two"]])
     table = book.create_sheet("Pivot", activate=False)
