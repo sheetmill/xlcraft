@@ -11,7 +11,7 @@ rows under the one before on sheet ``Pivot``, and takes its filters through the 
 (``pivot_filter``: ``PivotFilters.Add2``, ``AllowMultipleFilters``, the clears). The cases of
 :data:`APART`, which Excel may refuse or which change the source first (``write``), have a
 workbook each. Operations listed at
-https://github.com/sheetmill/sheetmill/blob/3b92c772590905bd98f84481257353b149fd211a/docs/capture-jobs.md.
+https://github.com/sheetmill/sheetmill/blob/6fd4ff02cfcef659d9aad7e5c33f8a6fc57f355a/docs/capture-jobs.md.
 Excel for Mac's scripting sets no pivot filter. Recorded per case: each step's status, the table's
 ``filters`` element (the workbook of :data:`CASES` is kept, without names and paths), its own tag
 and its filtered field's, its place, and its cells. The relative dates count from the day the

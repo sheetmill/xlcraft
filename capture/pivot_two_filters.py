@@ -10,7 +10,7 @@ field in turn: by the object model (``pivot_filter``: ``PivotFilters.Add2``), or
 keys (``press_keys``: the Row Labels cell's menu, Alt+Down, its Label Filters, Value Filters or
 Date Filters, and the dialog). The menu of a field of dates offers no label filters, so those
 pairs are the object model's alone. Operations listed at
-https://github.com/sheetmill/sheetmill/blob/3b92c772590905bd98f84481257353b149fd211a/docs/capture-jobs.md.
+https://github.com/sheetmill/sheetmill/blob/6fd4ff02cfcef659d9aad7e5c33f8a6fc57f355a/docs/capture-jobs.md.
 Recorded per case: each step's status, then what ``pivot_set_filters`` records of the table.
 """
 

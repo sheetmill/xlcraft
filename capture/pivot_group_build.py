@@ -13,7 +13,7 @@ by the fields of :data:`BUILDS`), then selects cells of the field's items (cells
 To) and presses Alt+Shift+Right (Group Selection; the ``_menu`` cases, Data > Group): several
 cells are grouped by hand at once, one date or number through the Grouping dialog, its choices
 made by keys; a group's cell typed over renames it (``write``); operations listed at
-https://github.com/sheetmill/sheetmill/blob/3b92c772590905bd98f84481257353b149fd211a/docs/capture-jobs.md.
+https://github.com/sheetmill/sheetmill/blob/6fd4ff02cfcef659d9aad7e5c33f8a6fc57f355a/docs/capture-jobs.md.
 The tables before any grouping are kept, without names and paths, as
 ``tests/captures/windows/pivot_group_build/<build>.xlsx``; on the Mac each is opened and grouped
 through AppleScript's ``group``. Recorded per case: the saved copy's cache definition and table

@@ -13,7 +13,7 @@ labels" at 0, 2 or 5 characters, "Show expand/collapse buttons" off, "Display fi
 filter drop downs" off. As there, every column is then set :data:`WIDE` wide, a value of each source
 changed and each table refreshed (``set_size``, ``write``, ``refresh_pivot``; AppleScript on the
 Mac), and a copy saved. Operations listed at
-https://github.com/sheetmill/sheetmill/blob/3b92c772590905bd98f84481257353b149fd211a/docs/capture-jobs.md.
+https://github.com/sheetmill/sheetmill/blob/6fd4ff02cfcef659d9aad7e5c33f8a6fc57f355a/docs/capture-jobs.md.
 Recorded per option, font and case: each step's refusal, and the width of each column from the
 table's first, as stored (``default``: no width of its own).
 """

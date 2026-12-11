@@ -13,7 +13,7 @@ the ``outside`` cases the source's first Amount changed from 1 to 7777 by xlcraf
 left as it was. Each case is a list of acts (:data:`CASES`): a cell typed into or assigned, Insert >
 PivotTable taken as it opens, Auto Refresh turned over on the ribbon, a refresh asked for. After
 each the table's cells are read and a copy saved. Operations listed at
-https://github.com/sheetmill/sheetmill/blob/3b92c772590905bd98f84481257353b149fd211a/docs/capture-jobs.md.
+https://github.com/sheetmill/sheetmill/blob/6fd4ff02cfcef659d9aad7e5c33f8a6fc57f355a/docs/capture-jobs.md.
 Recorded per case, after each act: the table's body (rows split by ``;``), and for each cache of
 the saved copy its source, its first two Amounts, whether Auto Refresh is on, the marks
 ``dataSourceClean`` and ``lastRefreshFeature``, and the pivot tables on it.

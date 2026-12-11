@@ -13,7 +13,7 @@ sheet ``Pivot`` (the job format's ``pivot_table``: Region on the rows, Product o
 sum), each :data:`STEP` rows under the one before, and applies the case's settings through the
 object model in the order given (``pivot_settings``: ``PivotField.Calculation``, ``.BaseField``,
 ``.BaseItem``, ``.NumberFormat``), operations listed at
-https://github.com/sheetmill/sheetmill/blob/3b92c772590905bd98f84481257353b149fd211a/docs/capture-jobs.md.
+https://github.com/sheetmill/sheetmill/blob/6fd4ff02cfcef659d9aad7e5c33f8a6fc57f355a/docs/capture-jobs.md.
 The saved copy is kept, without names and paths, as ``windows/pivot_show_as_formats.xlsx``; on the
 Mac that copy is opened, every table refreshed through AppleScript (``refresh table``) and a copy
 saved. Recorded per case: the setting's status and result, the table's ``dataField`` element and

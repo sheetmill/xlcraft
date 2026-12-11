@@ -7,7 +7,7 @@ Windows only. Each case opens ``pivot_group_build``'s ``item_columns.xlsx`` (the
 Region and Item) and goes by keys to the PivotTable Fields pane (F6 three times, Tab), down to a
 field of its list, and opens the field's menu (Shift+F10): Add to Report Filter, Add to Row
 Labels, Add to Column Labels, Add to Values, whose fourth is chosen. Operations listed at
-https://github.com/sheetmill/sheetmill/blob/3b92c772590905bd98f84481257353b149fd211a/docs/capture-jobs.md.
+https://github.com/sheetmill/sheetmill/blob/6fd4ff02cfcef659d9aad7e5c33f8a6fc57f355a/docs/capture-jobs.md.
 Recorded per case: the saved copy's row, column, page and data fields as the table's part holds
 them (``-2`` is Σ Values), each field's ``axis`` and ``dataField``, and the cells of the table.
 """

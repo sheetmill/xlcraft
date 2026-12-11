@@ -11,7 +11,7 @@ the sum of Amount at ``Pivot!A3``), makes its edits in a person's dialogs by key
 Alt+Q, and Calculated Item Solve Order, by its key tips, Alt, J, T, J, S), and saves a copy, not
 refreshed. Each series of keys ends with Escape twice, which closes a dialog Excel keeps open after
 a message. Operations listed at
-https://github.com/sheetmill/sheetmill/blob/3b92c772590905bd98f84481257353b149fd211a/docs/capture-jobs.md.
+https://github.com/sheetmill/sheetmill/blob/6fd4ff02cfcef659d9aad7e5c33f8a6fc57f355a/docs/capture-jobs.md.
 Windows only: Excel for Mac's AppleScript reaches none of the three dialogs.
 
 Recorded per case: each step's status and the titles of the windows that opened, then what

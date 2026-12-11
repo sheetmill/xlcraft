@@ -10,7 +10,7 @@ Region, Product, Amount, Units). The job builds a new pivot table ``New`` at ``P
 Region, a text field, on the rows or the columns), then
 sets a field's number format through the object model (``pivot_settings``: ``PivotField.
 NumberFormat``) and saves a copy, operations listed at
-https://github.com/sheetmill/sheetmill/blob/3b92c772590905bd98f84481257353b149fd211a/docs/capture-jobs.md.
+https://github.com/sheetmill/sheetmill/blob/6fd4ff02cfcef659d9aad7e5c33f8a6fc57f355a/docs/capture-jobs.md.
 Excel for Mac's AppleScript makes no pivot table. Recorded per case: the step's status, error
 and result, and the saved table's ``pivotField`` elements and the cache's fields' ``numFmtId``.
 """

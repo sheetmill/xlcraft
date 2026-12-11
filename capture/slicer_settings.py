@@ -17,7 +17,7 @@ slicer, on Region, put on sheet ``Data``; a sheet protected; an item chosen thro
 model; a sheet's first drawing looked for by Ctrl+Alt+5, which reaches one where Go To Special is
 off.
 Operations listed at
-https://github.com/sheetmill/sheetmill/blob/3b92c772590905bd98f84481257353b149fd211a/docs/capture-jobs.md.
+https://github.com/sheetmill/sheetmill/blob/6fd4ff02cfcef659d9aad7e5c33f8a6fc57f355a/docs/capture-jobs.md.
 Recorded after each act: the step's status, with the error or the box Excel showed; from the copy
 saved then, each slicer cache's settings and items (``s``: chosen, ``nd``: without data), each
 slicer's attributes and the pivot table's cells.

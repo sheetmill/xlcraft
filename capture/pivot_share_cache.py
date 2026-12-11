@@ -13,7 +13,7 @@ T); the Mac: the Data menu's command, through System Events. Between the two, a 
 value of the source, or group the first table's dates (that table built by the object model,
 ``tests/captures/windows/pivot_group_build/date.xlsx`` on the Mac). ``model_*`` (Windows) makes both
 by the object model (``pivot_table``). Operations listed at
-https://github.com/sheetmill/sheetmill/blob/3b92c772590905bd98f84481257353b149fd211a/docs/capture-jobs.md.
+https://github.com/sheetmill/sheetmill/blob/6fd4ff02cfcef659d9aad7e5c33f8a6fc57f355a/docs/capture-jobs.md.
 Recorded per case: each step's status; each cache of the saved copy: its number in the workbook,
 its source, its fields with what groups them, and its records' count and first Amount; and each
 pivot table with the number of its cache.

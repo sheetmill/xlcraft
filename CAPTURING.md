@@ -11,7 +11,7 @@ scripts that produce it in `capture/`, and each test that uses a capture names i
    applied, a sheet renamed.
 2. Excel opens the workbook, a person's edit is made through Excel's own interface for scripts
    (AppleScript on the Mac; on Windows, a job manifest in the public format described in
-   sheetmill's [`docs/capture-jobs.md`](https://github.com/sheetmill/sheetmill/blob/bc3f30ba51666c1f45fd89797f539bee2f33e467/docs/capture-jobs.md)), and Excel saves a copy.
+   sheetmill's [`docs/capture-jobs.md`](https://github.com/sheetmill/sheetmill/blob/6fd4ff02cfcef659d9aad7e5c33f8a6fc57f355a/docs/capture-jobs.md)), and Excel saves a copy.
    A job manifest is run by a job runner: a program that opens each of the manifest's workbooks
    in Excel for Windows, makes its steps through Excel's object model or keystrokes as the step
    says, saves the copies the steps name, and records each step's result in `result.json`.
@@ -373,7 +373,7 @@ style. The TSV holds the rows without a note, link or conditional format.
 
 `windows/clear_excel.xlsx` with `windows/clear.job.json` (job `xlcraft-20261206-123039-clear`,
 the job format's `clear`, listed in sheetmill's
-[`docs/capture-jobs.md`](https://github.com/sheetmill/sheetmill/blob/bc3f30ba51666c1f45fd89797f539bee2f33e467/docs/capture-jobs.md); Excel for
+[`docs/capture-jobs.md`](https://github.com/sheetmill/sheetmill/blob/6fd4ff02cfcef659d9aad7e5c33f8a6fc57f355a/docs/capture-jobs.md); Excel for
 Windows 16.0.20527): the same clears on the Mac capture's base, through
 Excel's own commands, Clear Hyperlinks (`ClearHyperlinks`) included. The cells, conditional
 formats, hyperlinks, notes and note boxes Excel keeps are those the Mac kept, and xlcraft keeps

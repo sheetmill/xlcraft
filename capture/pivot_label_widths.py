@@ -16,7 +16,7 @@ refreshes every table (``refresh_pivot``), saves another (``refreshed``), then s
 :data:`WIDE` wide, changes and refreshes again and saves a third (``widened``): a column the
 refresh does not fit keeps that width there. Sheet ``Next`` holds the numbers of the ``g_`` cases
 as cells of their own, fitted by AutoFit (``autofit``), the control. Operations listed at
-https://github.com/sheetmill/sheetmill/blob/3b92c772590905bd98f84481257353b149fd211a/docs/capture-jobs.md.
+https://github.com/sheetmill/sheetmill/blob/6fd4ff02cfcef659d9aad7e5c33f8a6fc57f355a/docs/capture-jobs.md.
 The refreshed copies are kept, without names and paths, as
 ``tests/captures/windows/pivot_label_widths/<font>.xlsx``; on the Mac each is opened and taken
 through the ``widened`` steps by AppleScript, the ``Next`` columns fitted. Recorded per case: each

@@ -27,7 +27,7 @@ mouse, by the selection's border; a box is answered with Cancel, or OK where it 
 Recorded: each act's outcome, with Excel's error or the boxes it showed, and what the copy saved
 then holds that the base does not (``+``) or no longer holds (``-``).
 Operations listed at
-https://github.com/sheetmill/sheetmill/blob/3b92c772590905bd98f84481257353b149fd211a/docs/capture-jobs.md.
+https://github.com/sheetmill/sheetmill/blob/6fd4ff02cfcef659d9aad7e5c33f8a6fc57f355a/docs/capture-jobs.md.
 """
 
 from __future__ import annotations

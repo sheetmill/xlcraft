@@ -13,7 +13,7 @@ selected as a person builds one, Insert > PivotTable taken as it opens (``dialog
 with a name typed in its place, ``named``), cells written, cleared, formatted, a row's height set,
 and a refresh. On the Mac every table is built by the Data menu's command, through System Events,
 and refreshed by AppleScript. Operations listed at
-https://github.com/sheetmill/sheetmill/blob/3b92c772590905bd98f84481257353b149fd211a/docs/capture-jobs.md.
+https://github.com/sheetmill/sheetmill/blob/6fd4ff02cfcef659d9aad7e5c33f8a6fc57f355a/docs/capture-jobs.md.
 Recorded per act: its status; the source sheet's ``dimension``; the cache's source, its
 ``recordCount`` and the records there are, the last two of them, each field's ``sharedItems`` and
 items; and the table's range and cells.
