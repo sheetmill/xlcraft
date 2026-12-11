@@ -87,6 +87,9 @@ PIVOTS: dict[str, tuple[str, Edit]] = {
     "change_value": ("basic", lambda w: w["Pivot"].change_pivot_value(
         "PT", w.pivot_tables[0].values[0].name, function="max")),
     "show_details": ("basic", lambda w: w["Pivot"].show_details("E8")),
+    "slicer": ("basic", lambda w: (
+        w["Pivot"].add_slicer("PT", "Region", "H3"),
+        w.change_slicer(w.slicers[0].name, cell="J5", width=100))),
     **{
         f"add_{form}": ("basic", lambda w, form=form: w["Pivot"].add_pivot_table(
             "Data!A1:D9", "K3", rows=_ROWS, values=_VALUES, form=form))

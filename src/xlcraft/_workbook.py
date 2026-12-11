@@ -33,6 +33,7 @@ from xlcraft._errors import (
 )
 from xlcraft._frames import frame_cells, new_sheet_name
 from xlcraft._layout import Layout, LineSizes, sheet_format
+from xlcraft._pivot_spec import UNCHANGED, Unchanged
 from xlcraft._pivot_state import PivotState
 from xlcraft._pivot_view import PivotTableView
 from xlcraft._refs import MAX_COLUMN, MAX_ROW, PlatformName, address, area, cell_position
@@ -313,8 +314,8 @@ class Workbook:
             self._on_notice(notice)
             return
         for k, held in enumerate(self._notices):
-            # what several edits of pivot tables report stays one notice a code and sheet
-            if notice.code.startswith("pivot.") and (held.code, held.sheet) == (
+            # what several edits of pivot tables or slicers report stays one a code and sheet
+            if notice.code.startswith(("pivot.", "slicer.")) and (held.code, held.sheet) == (
                 notice.code, notice.sheet
             ):  # fmt: skip
                 self._notices[k] = joined(held, notice)
@@ -1594,12 +1595,12 @@ class Workbook:
         A slicer goes by its own name here (``Region``), not its cache's (``Slicer_Region``);
         slicers that share a cache share its choice and its pivot tables.
         """
-        return _slicers.slicers(self._engine_snapshot()[1])
+        return _slicers.slicers(self._engine_snapshot()[1], self._platform)
 
     @property
     def timelines(self) -> tuple[TimelineView, ...]:
         """The workbook's timelines, sheet by sheet, read-only (:class:`TimelineView`)."""
-        return _slicers.timelines(self._engine_snapshot()[1])
+        return _slicers.timelines(self._engine_snapshot()[1], self._platform)
 
     @property
     def pivot_tables(self) -> tuple[PivotTableView, ...]:
@@ -1684,6 +1685,130 @@ class Workbook:
         Raises as :meth:`set_timeline_range`.
         """
         _slicer_edits.choose(self, "timeline", name, None)
+
+    def change_slicer(
+        self,
+        slicer: str,
+        *,
+        name: str | Unchanged = UNCHANGED,
+        caption: str | Unchanged | None = UNCHANGED,
+        style: str | Unchanged | None = UNCHANGED,
+        columns: int | Unchanged = UNCHANGED,
+        show_header: bool | Unchanged = UNCHANGED,
+        button_height: float | Unchanged = UNCHANGED,
+        cell: str | Unchanged = UNCHANGED,
+        width: float | Unchanged = UNCHANGED,
+        height: float | Unchanged = UNCHANGED,
+        sort: Literal["ascending", "descending"] | Unchanged = UNCHANGED,
+        sort_using_custom_lists: bool | Unchanged = UNCHANGED,
+        hide_items_with_no_data: bool | Unchanged = UNCHANGED,
+        mark_items_with_no_data: bool | Unchanged = UNCHANGED,
+        items_with_no_data_last: bool | Unchanged = UNCHANGED,
+        show_deleted_items: bool | Unchanged = UNCHANGED,
+    ) -> None:
+        """Change a slicer's settings: those given, the others as they are.
+
+        Route: the Slicer tab, the Slicer Settings dialog and, for its place, dragging it (xlio's
+        capture ``pivot_slicer_settings``, both platforms). No pivot table's cells change, nor the
+        items chosen.
+
+        ``sort`` and the five after it are settings of the slicer's cache, as in Excel: they
+        change in every slicer that shares its choice, and a notice (``slicer.shared``) names
+        those. The others are this slicer's alone.
+
+        Args:
+            slicer: The slicer's own name (:class:`SlicerView`'s ``name``), case aside.
+            name: Its new name.
+            caption: Its header's text; ``None`` for the field's name.
+            style: Its slicer style (``"SlicerStyleLight2"``); ``None`` for the workbook's default.
+            columns: Its buttons' columns.
+            show_header: Show its header.
+            button_height: Its buttons' height in points.
+            cell: The cell to put its top-left corner at; its size stays.
+            width: Its width in points; its top-left corner stays.
+            height: Its height in points, likewise.
+            sort: The order of its items.
+            sort_using_custom_lists: Order them by the workbook's custom lists.
+            hide_items_with_no_data: Leave out the items no record shown by the other filters has.
+                Excel drops this setting where those items are not marked, so a slicer is refused
+                it with ``mark_items_with_no_data=False``.
+            mark_items_with_no_data: Show those items paler. Marked again after they were not, they
+                come last unless ``items_with_no_data_last=False``. Not ``False`` while the slicer
+                hides them (``hide_items_with_no_data``).
+            items_with_no_data_last: Put those items after the others; only where they are marked.
+            show_deleted_items: List the items gone from the source.
+
+        Raises:
+            KeyError: The workbook has no slicer of that name.
+            ValueError: A name that is empty or another slicer's or timeline's; a number of
+                columns or a size that is not positive; items without data hidden but not marked,
+                or put last but not marked.
+            RefusedError: ``protection.edit_objects``: the slicer's sheet is protected;
+                ``protection.sheet``: for the settings of its items, a pivot table's is.
+            UnsupportedError: ``slicer.table``, ``slicer.data_model``: a slicer of a table or of a
+                data model; ``slicer.drawing_group``: moving or sizing one in a group of drawings;
+                for the settings of its items, ``pivot.slicer`` (it is connected to no pivot table)
+                and what :meth:`Sheet.refresh_pivot` refuses of a table. Nothing is changed.
+        """
+        _slicer_edits.change(self, "slicer", slicer, _slicer_edits.asked(
+            name=name, caption=caption, style=style, columns=columns, show_header=show_header,
+            button_height=button_height, cell=cell, width=width, height=height, sort=sort,
+            sort_using_custom_lists=sort_using_custom_lists,
+            hide_items_with_no_data=hide_items_with_no_data,
+            mark_items_with_no_data=mark_items_with_no_data,
+            items_with_no_data_last=items_with_no_data_last, show_deleted_items=show_deleted_items,
+        ))  # fmt: skip
+
+    def change_timeline(
+        self,
+        timeline: str,
+        *,
+        name: str | Unchanged = UNCHANGED,
+        caption: str | Unchanged | None = UNCHANGED,
+        style: str | Unchanged | None = UNCHANGED,
+        level: Literal["years", "quarters", "months", "days"] | Unchanged = UNCHANGED,
+        show_header: bool | Unchanged = UNCHANGED,
+        show_selection_label: bool | Unchanged = UNCHANGED,
+        show_time_level: bool | Unchanged = UNCHANGED,
+        show_scrollbar: bool | Unchanged = UNCHANGED,
+        cell: str | Unchanged = UNCHANGED,
+        width: float | Unchanged = UNCHANGED,
+        height: float | Unchanged = UNCHANGED,
+    ) -> None:
+        """Change a timeline's settings: those given, the others as they are.
+
+        Route: the Timeline tab and, for its place, dragging it (xlio's capture
+        ``pivot_slicer_settings``, both platforms). All are this timeline's alone; the dates chosen
+        stay (:meth:`set_timeline_range` chooses others).
+
+        Args:
+            timeline: The timeline's own name (:class:`TimelineView`'s ``name``), case aside.
+            name: Its new name.
+            caption: Its header's text; ``None`` for the field's name.
+            style: Its timeline style (``"TimeSlicerStyleLight3"``); ``None`` for the workbook's
+                default.
+            level: The periods it shows.
+            show_header: Show its header.
+            show_selection_label: Write the dates chosen.
+            show_time_level: Show the choice of periods.
+            show_scrollbar: Show its scrollbar.
+            cell: The cell to put its top-left corner at; its size stays.
+            width: Its width in points; its top-left corner stays.
+            height: Its height in points, likewise.
+
+        Raises:
+            KeyError: The workbook has no timeline of that name.
+            ValueError: A name that is empty or another slicer's or timeline's, periods of another
+                name, or a size that is not positive.
+            RefusedError: ``protection.edit_objects``: its sheet is protected.
+            UnsupportedError: ``slicer.drawing_group``: moving or sizing one in a group of drawings;
+                ``slicer.data_model``. Nothing is changed.
+        """
+        _slicer_edits.change(self, "timeline", timeline, _slicer_edits.asked(
+            name=name, caption=caption, style=style, level=level, show_header=show_header,
+            show_selection_label=show_selection_label, show_time_level=show_time_level,
+            show_scrollbar=show_scrollbar, cell=cell, width=width, height=height,
+        ))  # fmt: skip
 
     def delete_slicer(self, name: str) -> None:
         """Delete a slicer, as Delete does with it selected (xlio's capture ``pivot_slicer_edits``).

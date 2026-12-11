@@ -6872,13 +6872,22 @@ class Sheet:
         style: str | None = None,
         width: float | None = None,
         height: float | None = None,
+        show_header: bool = True,
+        button_height: float | None = None,
+        sort: Literal["ascending", "descending"] = "ascending",
+        sort_using_custom_lists: bool | None = None,
+        hide_items_with_no_data: bool = False,
+        mark_items_with_no_data: bool = True,
+        items_with_no_data_last: bool = True,
+        show_deleted_items: bool = True,
     ) -> str:
         """Put a slicer of a pivot table's field on this sheet, at ``cell``.
 
         Route: the object model's ``SlicerCaches.Add2`` and ``Slicers.Add`` (xlio's capture
         ``pivot_slicer_edits``, Windows), as Insert Slicer makes it. It comes with the items the
         table shows chosen (all, or those not hidden) and changes no cell. Connect it to other
-        tables on the cache with :meth:`Workbook.connect_slicer`.
+        tables on the cache with :meth:`Workbook.connect_slicer`; change its settings, the defaults
+        here Excel's, with :meth:`Workbook.change_slicer`.
 
         Args:
             table: The pivot table's name.
@@ -6892,14 +6901,27 @@ class Sheet:
             style: Its slicer style (``"SlicerStyleLight2"``); ``None`` for the workbook's default.
             width: Its width in points; ``None`` for Excel's, 144.
             height: Its height in points; ``None`` for Excel's, 198.75.
+            show_header: Show its header.
+            button_height: Its buttons' height in points; ``None`` for Excel's, 19.
+            sort: The order of its items.
+            sort_using_custom_lists: Order them by the workbook's custom lists; ``None`` for the
+                pivot table's setting of that name, as Excel does.
+            hide_items_with_no_data: Leave out the items no record shown by the other filters has.
+                Excel drops this setting where those items are not marked, so it is refused with
+                ``mark_items_with_no_data=False``.
+            mark_items_with_no_data: Show those items paler.
+            items_with_no_data_last: Put those items after the others; it counts only where they
+                are marked.
+            show_deleted_items: List the items gone from the source.
 
         Returns:
             The slicer's name, by which the :class:`Workbook`'s methods take it.
 
         Raises:
             KeyError: No such sheet or pivot table.
-            ValueError: A field the table lacks, a name taken by another slicer or timeline, or a
-                size or a number of columns that is not positive.
+            ValueError: A field the table lacks, a name taken by another slicer or timeline, a
+                size or a number of columns that is not positive, or items without data hidden but
+                not marked.
             RefusedError: ``pivot.slicer``: what Excel refuses: a second slicer on the field, or
                 one on a calculated field. ``protection.edit_objects``, ``protection.sheet``.
             UnsupportedError: ``pivot.slicer``: a slicer on a grouped field; what
@@ -6907,8 +6929,19 @@ class Sheet:
         """
         if isinstance(columns, bool) or not isinstance(columns, int) or columns < 1:
             raise ValueError(f"a slicer has one column of buttons or more: {columns!r}")
-        return self._add_view("slicer", table, field, cell, width, height, table_sheet, name=name,
-                              caption=caption, style=style, column_count=columns)  # fmt: skip
+        then = {setting: value for setting, value, usual in (
+            ("show_header", show_header, True), ("sort", sort, "ascending"),
+            ("sort_using_custom_lists", sort_using_custom_lists, None),
+            ("hide_items_with_no_data", hide_items_with_no_data, False),
+            ("mark_items_with_no_data", mark_items_with_no_data, True),
+            ("items_with_no_data_last", items_with_no_data_last or not mark_items_with_no_data,
+             True),
+            ("show_deleted_items", show_deleted_items, True),
+            ("button_height", button_height, None),
+        ) if value != usual}  # fmt: skip
+        return self._add_view("slicer", table, field, cell, width, height, table_sheet, then,
+                              name=name, caption=caption, style=style,
+                              column_count=columns)  # fmt: skip
 
     def add_timeline(
         self,
@@ -6923,11 +6956,16 @@ class Sheet:
         style: str | None = None,
         width: float | None = None,
         height: float | None = None,
+        show_header: bool = True,
+        show_selection_label: bool = True,
+        show_time_level: bool = True,
+        show_scrollbar: bool = True,
     ) -> str:
         """Put a timeline of a pivot table's date field on this sheet, at ``cell``.
 
         As :meth:`add_slicer` puts a slicer, with every date chosen:
-        :meth:`Workbook.set_timeline_range` chooses others.
+        :meth:`Workbook.set_timeline_range` chooses others, :meth:`Workbook.change_timeline`
+        changes its settings.
 
         Args:
             table: The pivot table's name.
@@ -6940,6 +6978,10 @@ class Sheet:
             style: Its timeline style; ``None`` for the workbook's default.
             width: Its width in points; ``None`` for Excel's, 262.5.
             height: Its height in points; ``None`` for Excel's, 108.
+            show_header: Show its header.
+            show_selection_label: Write the dates chosen.
+            show_time_level: Show the choice of periods.
+            show_scrollbar: Show its scrollbar.
 
         Returns:
             The timeline's name.
@@ -6950,12 +6992,16 @@ class Sheet:
         """
         from xlcraft._slicer_edits import level_number
 
-        return self._add_view("timeline", table, field, cell, width, height, table_sheet, name=name,
+        boxes = {"show_header": show_header, "show_selection_label": show_selection_label,
+                 "show_time_level": show_time_level, "show_scrollbar": show_scrollbar}  # fmt: skip
+        return self._add_view("timeline", table, field, cell, width, height, table_sheet,
+                              {k: v for k, v in boxes.items() if not v}, name=name,
                               caption=caption, style=style, level=level_number(level))  # fmt: skip
 
     def _add_view(
         self, kind: Literal["slicer", "timeline"], table: str, field: str, cell: str,
-        width: float | None, height: float | None, table_sheet: str | None, **settings: Any,
+        width: float | None, height: float | None, table_sheet: str | None,
+        then: Mapping[str, Any], **settings: Any,
     ) -> str:  # fmt: skip
         from xlcraft import _slicer_edits
 
@@ -6963,7 +7009,7 @@ class Sheet:
         row, column = cell_position(cell)
         cx, cy = _slicer_edits.SIZES[kind]
         for size in (width, height):
-            if size is not None and not (_is_size(size) and size > 0):
+            if size is not None and not _slicer_edits.is_length(size):
                 raise ValueError(f"a {kind}'s size in points is a positive number: {size!r}")
         cx = cx if width is None else round(width * 12700)
         cy = cy if height is None else round(height * 12700)
@@ -6971,7 +7017,7 @@ class Sheet:
         return _slicer_edits.add(
             self._workbook, kind, self._name, table, field,
             table_sheet=self._name if table_sheet is None else self._workbook[table_sheet].name,
-            box=box, **settings,
+            box=box, then=then, **settings,
         )  # fmt: skip
 
     # pandas and other frames -----------------------------------------------------------------

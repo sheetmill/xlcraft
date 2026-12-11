@@ -9,21 +9,26 @@ from __future__ import annotations
 
 import dataclasses
 import datetime as dt
-from collections.abc import Sequence
+import io
+import math
+from collections.abc import Mapping, Sequence
 from typing import TYPE_CHECKING, Any, Literal
 
 import xlio
 from xlrecalc import pivot
 
-from xlcraft._errors import RefusedError, UnsupportedError
+from xlcraft._errors import Notice, RefusedError, UnsupportedError
+from xlcraft._layout import drawn_box, picture_box
+from xlcraft._pivot_spec import UNCHANGED
 from xlcraft._pivot_state import PivotState, Table, connects, key
 from xlcraft._pivots import _engine
-from xlcraft._slicers import _LEVELS, Level
+from xlcraft._refs import cell_position
+from xlcraft._slicers import _LEVELS, Level, shape_anchor
 
 if TYPE_CHECKING:
     from xlcraft._workbook import Workbook
 
-__all__ = ["SIZES", "add", "choose", "connect", "level_number", "remove"]
+__all__ = ["SIZES", "add", "asked", "change", "choose", "connect", "level_number", "remove"]
 
 Kind = Literal["slicer", "timeline"]
 Cache = xlio.SlicerCache | xlio.TimelineCache
@@ -229,9 +234,12 @@ def remove(workbook: Workbook, kind: Kind, name: str) -> None:
 
 def add(
     workbook: Workbook, kind: Kind, sheet: str, table: str, field: str, *, table_sheet: str,
-    box: xlio.edit.DrawingBox, name: str | None, **settings: Any,
+    box: xlio.edit.DrawingBox, name: str | None, then: Mapping[str, Any], **settings: Any,
 ) -> str:  # fmt: skip
-    """A slicer or timeline of a pivot table's field put on ``sheet``; its name."""
+    """A slicer or timeline of a pivot table's field put on ``sheet``; its name.
+
+    ``then``: what :func:`change` sets of it after.
+    """
     state = workbook._pivot_state()
     found = state.table(table_sheet, table)
     at = (workbook[table_sheet].name, found.name)
@@ -288,9 +296,177 @@ def add(
         made.append(view.name)
         return dict.fromkeys(given, "")  # every item chosen: no table changes its cells
 
-    workbook._written(plans, write)
-    workbook._rebase()  # its parts in, for the next edit to find
+    with workbook._all_or_none(state):
+        workbook._written(plans, write)
+        workbook._rebase()  # its parts in, for the next edit to find
+        if then:
+            change(workbook, kind, made[0], then)
     return made[0]
+
+
+_VIEW = {
+    "slicer": {"name": "name", "style": "style", "columns": "column_count",
+               "button_height": "row_height", "show_header": "show_header"},
+    "timeline": {"name": "name", "style": "style", "show_header": "show_header",
+                 "show_selection_label": "show_selection_label",
+                 "show_time_level": "show_time_level", "show_scrollbar": "show_scrollbar"},
+}  # fmt: skip
+"""A view's settings, by xlio's names for them; ``caption`` and ``level`` beside them."""
+_CACHE = {
+    "sort": "sort_order", "sort_using_custom_lists": "custom_list_sort",
+    "hide_items_with_no_data": "hide_items_with_no_data", "show_deleted_items": "show_missing",
+}  # fmt: skip
+"""A slicer's settings that are its cache's, likewise; the two of ``cross_filter`` beside them."""
+_PLACE = ("cell", "width", "height")
+
+
+def is_length(value: object) -> bool:
+    """Whether ``value`` is a size in points: a positive number."""
+    return (
+        isinstance(value, int | float)
+        and not isinstance(value, bool)
+        and math.isfinite(value)
+        and value > 0
+    )
+
+
+def asked(**settings: Any) -> dict[str, Any]:
+    """The settings a call gives."""
+    return {k: v for k, v in settings.items() if v is not UNCHANGED}
+
+
+def change(workbook: Workbook, kind: Kind, name: str, given: Mapping[str, Any]) -> None:
+    """A slicer's or timeline's settings changed: those of ``given``."""
+    state = workbook._pivot_state()
+    sheet, view, cache = _find(state, kind, name)
+    new_view = _set_view(kind, view, cache, given)
+    new = _set_cache(cache, given) if isinstance(cache, xlio.SlicerCache) else cache
+    place = {k: given[k] for k in _PLACE if k in given}
+    if new_view != view or place:
+        workbook[sheet]._guard("edit_objects")
+    box = _box(workbook, state, sheet, kind, view.name, place) if place else None
+    plans: list[Any] = []
+    if new != cache:
+        tables = [(n, t) for n, t in state.tables if connects(cache, n, t)]
+        if not tables:
+            raise UnsupportedError(
+                "pivot.slicer", f"the slicer {view.name!r} filters no pivot table: the settings of "
+                "its items are not changed then, and nothing was", sheet=sheet,
+            )  # fmt: skip
+        _guard(workbook, tables)
+        plans = _Edit(state, tables, cache, new).plans()
+    if new_view == view and box is None and new == cache:
+        return
+    package = workbook._pkg
+    with workbook._all_or_none(state):
+        if new_view != view or box is not None:
+            here: Any = package.sheet(sheet)
+            (here.set_slicer if kind == "slicer" else here.set_timeline)(
+                view.name, new_view, box=box
+            )
+        if isinstance(new, xlio.SlicerCache) and new != cache:
+            definition = new
+            workbook._written(plans, lambda g: package.book.set_slicer_cache(definition, g))
+        workbook._edited()
+        workbook._rebase()  # its parts in, for the next edit to find
+    if new != cache:
+        _note_shared(workbook, state, sheet, view, new_view.name)
+
+
+def _set_view(kind: Kind, view: Any, cache: Cache, given: Mapping[str, Any]) -> Any:
+    """The view with the settings of its own that are given.
+
+    Raises:
+        ValueError: A number of columns, a height or a level that is none.
+    """
+    columns = given.get("columns", 1)
+    if isinstance(columns, bool) or not isinstance(columns, int) or columns < 1:
+        raise ValueError(f"a slicer has one column of buttons or more: {columns!r}")
+    if not is_length(given.get("button_height", 1)):
+        raise ValueError(f"a button's height in points is a positive number: "
+                         f"{given['button_height']!r}")  # fmt: skip
+    for size in (given.get("width", 1), given.get("height", 1)):
+        if not is_length(size):
+            raise ValueError(f"a {kind}'s size in points is a positive number: {size!r}")
+    new = {theirs: given[ours] for ours, theirs in _VIEW[kind].items() if ours in given}
+    if "caption" in given:
+        new["caption"] = cache.source_name if given["caption"] is None else given["caption"]
+    if "level" in given:
+        new["level"] = level_number(given["level"])
+    return dataclasses.replace(view, **new)
+
+
+def _set_cache(cache: xlio.SlicerCache, given: Mapping[str, Any]) -> xlio.SlicerCache:
+    """The slicer's cache with its settings that are given.
+
+    Raises:
+        ValueError: An order of another name, items hidden that are not marked, or put last.
+    """
+    if given.get("sort", "ascending") not in ("ascending", "descending"):
+        raise ValueError(f"sort={given['sort']!r}: 'ascending' or 'descending'")
+    new = {theirs: given[ours] for ours, theirs in _CACHE.items() if ours in given}
+    marked = given.get("mark_items_with_no_data", cache.cross_filter != "none")
+    last = given.get("items_with_no_data_last", cache.cross_filter != "showItemsWithNoData")
+    if not marked and given.get("items_with_no_data_last"):
+        raise ValueError("items_with_no_data_last=True without mark_items_with_no_data: Excel puts "
+                         "last only the items it marks")  # fmt: skip
+    new["cross_filter"] = (
+        "none" if not marked else "showItemsWithDataAtTop" if last else "showItemsWithNoData"
+    )
+    made = dataclasses.replace(cache, **new)
+    if made.hide_items_with_no_data and not marked:
+        raise ValueError("hide_items_with_no_data=True with mark_items_with_no_data=False: Excel "
+                         "drops the first of these settings where the second is off")  # fmt: skip
+    return made
+
+
+def _box(
+    workbook: Workbook, state: PivotState, sheet: str, kind: Kind, name: str,
+    place: Mapping[str, Any],
+) -> xlio.edit.DrawingBox:  # fmt: skip
+    """A slicer's or timeline's place with what ``place`` changes of it."""
+    with xlio.open(io.BytesIO(state.data)) as book:
+        anchor = shape_anchor(book.sheet(sheet), kind, name)
+    layout = workbook[sheet]._layout()
+    drawn = None if anchor is None else drawn_box(layout, anchor)
+    if anchor is None or drawn is None:
+        raise UnsupportedError(
+            "slicer.drawing_group", f"the {kind} {name!r} is in a group of drawings, which xlcraft "
+            "does not move or size: nothing was changed", sheet=sheet,
+        )  # fmt: skip
+    left, top, cx, cy = drawn
+    cx = round(place["width"] * 12700) if "width" in place else cx
+    cy = round(place["height"] * 12700) if "height" in place else cy
+    at = anchor.from_
+    if "cell" in place:
+        box = picture_box(layout, *cell_position(place["cell"]), cx, cy)
+    elif at is None:
+        box = picture_box(layout, 1, 1, cx, cy, (max(left, 0), max(top, 0)))
+    else:
+        offset = (max(at.column_offset, 0), max(at.row_offset, 0))
+        box = picture_box(layout, at.row + 1, at.column + 1, cx, cy, offset)
+    # it moves and sizes with the cells as before
+    edit_as = anchor.edit_as if anchor.kind == "twoCell" else anchor.kind
+    return dataclasses.replace(box, anchor=dataclasses.replace(box.anchor, edit_as=edit_as))
+
+
+def _note_shared(
+    workbook: Workbook, state: PivotState, sheet: str, view: xlio.Slicer, name: str
+) -> None:
+    """Report the other slicers of a cache whose settings changed."""
+    others = [(n, v) for n, v in state.slicer_views
+              if v.cache.casefold() == view.cache.casefold() and v.name != view.name]  # fmt: skip
+    if not others:
+        return
+    names = ", ".join(f"{v.name!r} on {n!r}" for n, v in others)
+    workbook._notice(
+        Notice(
+            "slicer.shared", "changed",
+            f"the item settings changed of slicer {name!r} are changed in every slicer that shares "
+            f"its choice: {names}",
+            sheet=sheet, count=len(others), context={"slicer": name, "others": names},
+        )
+    )  # fmt: skip
 
 
 def level_number(level: Level) -> int:

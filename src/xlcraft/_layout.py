@@ -489,17 +489,44 @@ class LineSizes:
         return grid.row_top(row + 1) - grid.row_top(row)
 
 
+def drawn_box(layout: Layout, anchor: xlio.Anchor) -> tuple[int, int, int, int] | None:
+    """The left, top, width and height, in EMUs, of a drawing the file anchors so.
+
+    ``None`` for an anchor that lacks what its kind has.
+    """
+    grid = sheet_grid(layout)
+
+    def corner(m: xlio.Marker) -> tuple[int, int]:
+        return (
+            round(grid.column_left(m.column + 1) * 12700) + m.column_offset,
+            round(grid.row_top(m.row + 1) * 12700) + m.row_offset,
+        )
+
+    start = anchor.pos if anchor.from_ is None else corner(anchor.from_)
+    if start is None:
+        return None
+    if anchor.to is not None:
+        end = corner(anchor.to)
+        return *start, max(end[0] - start[0], 0), max(end[1] - start[1], 0)
+    return None if anchor.ext is None else (*start, *anchor.ext)
+
+
 def picture_box(
-    layout: Layout, row: int, column: int, width: int, height: int
+    layout: Layout, row: int, column: int, width: int, height: int, offset: tuple[int, int] = (0, 0)
 ) -> xlio.edit.DrawingBox:
     """Where Excel puts a picture it inserts at a cell, ``width`` by ``height`` EMUs.
+
+    ``offset``: how far right of the cell's corner and below it, in EMUs.
 
     A two-cell anchor, ``edit_as="oneCell"``, from the cell's top-left corner (captures
     ``picture_add`` in xlio and ``picture_dialog``, both platforms); its far corner and the
     picture's position from the sheet's columns and rows on the platform, through
     ``xlformat.SheetGrid.anchor``.
     """
-    found = sheet_grid(layout).anchor(row, column, width / 12700, height / 12700)
+    found = sheet_grid(layout).anchor(
+        row, column, width / 12700, height / 12700,
+        column_offset=offset[0] / 12700, row_offset=offset[1] / 12700,
+    )  # fmt: skip
     anchor = xlio.Anchor(
         "twoCell", from_=xlio.Marker(*found.from_), to=xlio.Marker(*found.to), edit_as="oneCell"
     )
