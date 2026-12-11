@@ -30,6 +30,10 @@ _TEXT = re.compile(r'"(?:[^"]|"")*"')
 _CELL = re.compile(r"\$?[A-Za-z]{1,3}\$?\d{1,7}")
 _NAME = re.compile(r"<(?:\w+:)?definedName\b([^>]*)>([^<]*)<")
 _SERIES = re.compile(r"<(?:\w+:)?f>([^<]*)</(?:\w+:)?f>")
+_FORMATS = re.compile(
+    r"<(?:\w+:)?conditionalFormatting\b.*?</(?:\w+:)?conditionalFormatting>", re.S
+)
+_VALIDATIONS = re.compile(r"<(?:\w+:)?dataValidation\b.*?</(?:\w+:)?dataValidation>", re.S)
 _RULE = re.compile(r"<(?:\w+:)?(?:formula|formula1|formula2)>(?:<xm:f>)?([^<]*)<")
 _SPARKLINE = re.compile(r"<(?:\w+:)?sparkline>.*?<(?:\w+:)?sqref>([^<]*)<", re.S)
 _SOURCE = re.compile(r"<(?:\w+:)?worksheetSource\b([^>]*)>")
@@ -37,7 +41,8 @@ _WHAT = {  # as a notice counts them
     "formulas": ("formula", "formulas"),
     "names": ("name", "names"),
     "charts": ("chart", "charts"),
-    "rules": ("conditional format or validation rule", "conditional format or validation rules"),
+    "conditional_formats": ("conditional format", "conditional formats"),
+    "data_validations": ("data validation", "data validations"),
     "sparklines": ("sparkline", "sparklines"),
     "pivot_tables": ("pivot table's source", "pivot tables' sources"),
 }
@@ -121,9 +126,10 @@ class _Parts:
         return out
 
 
-def _rules(xml: str) -> set[str]:
-    """The distinct broken formulas of a sheet's rules, whatever cells they read besides."""
-    return {_CELL.sub("A1", t) for t in map(unescape, _RULE.findall(xml)) if errors(t)}
+def _rules(xml: str, kind: re.Pattern[str]) -> set[str]:
+    """The distinct broken formulas of a sheet's rules of a kind, whatever else they read."""
+    texts = (t for block in kind.findall(xml) for t in map(unescape, _RULE.findall(block)))
+    return {_CELL.sub("A1", t) for t in texts if errors(t)}
 
 
 def _series(xml: str) -> int:
@@ -168,7 +174,8 @@ def found(
     sheets = new.texts(r"xl/worksheets/\w+\.xml", _REF.encode())
     had = old.texts(r"xl/worksheets/\w+\.xml", _REF.encode()) if sheets else {}
     for part, xml in sheets.items():
-        counts["rules"] += len(_rules(xml) - _rules(had.get(part, "")))
+        for key, kind in (("conditional_formats", _FORMATS), ("data_validations", _VALIDATIONS)):
+            counts[key] += len(_rules(xml, kind) - _rules(had.get(part, ""), kind))
     # Excel takes away a sparkline whose data is all gone (xlrecalc's capture structure_ranges)
     was = {n: [to for c in at if (to := place(n, c))] for n, at in old.sparklines().items()}
     if any(was.values()):

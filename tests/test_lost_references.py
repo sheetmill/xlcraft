@@ -12,7 +12,10 @@ from tests.test_shared_formulas import _file
 
 CAPTURES = Path(__file__).parent / "captures"
 Edit = Callable[[xlcraft.Workbook], object]
-NONE = {"formulas": 0, "names": 0, "charts": 0, "rules": 0, "sparklines": 0, "pivot_tables": 0}
+NONE = {
+    "formulas": 0, "names": 0, "charts": 0, "conditional_formats": 0, "data_validations": 0,
+    "sparklines": 0, "pivot_tables": 0,
+}  # fmt: skip
 
 
 @pytest.fixture
@@ -107,10 +110,12 @@ def test_rules_and_sparklines(book: xlcraft.Workbook) -> None:
     book["Sheet1"].delete_rows(2)
     (notice,) = lost(book)
     assert dict(notice.context) == NONE | {
-        "formulas": 3, "names": 1, "rules": 2, "sparklines": 1
+        "formulas": 3, "names": 1, "conditional_formats": 1, "data_validations": 1,
+        "sparklines": 1,
     }  # fmt: skip
     sheet.delete_rows(8)  # the broken rules shrink: nothing more is lost
-    assert dict(lost(book)[0].context)["rules"] == 2
+    context = dict(lost(book)[0].context)
+    assert (context["conditional_formats"], context["data_validations"]) == (1, 1)
 
 
 def test_a_pivot_tables_source() -> None:

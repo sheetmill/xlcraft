@@ -44,7 +44,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   changes nothing, and replacing the formula empties the cells it filled. 0.1.0 saved the value beside the old
   results, left a hole, or left the old results behind as plain values.
 - **Writing into a header cell of a table renames its column**, as in Excel, and formulas such as
-  `=SUM(Sales[Qty])` follow. 0.1.0 changed the cell alone, by `set`, `enter`, `clear` and every other way to write a
+  `=SUM(Sales[Qty])` follow; a formula written there becomes the text `0`, as Excel writes it (notice
+  `table.header_formula`). 0.1.0 changed the cell alone, by `set`, `enter`, `clear` and every other way to write a
   cell, and **Excel does not open such a file without repairing it** (capture `overwrites_old`).
   Is a file of yours affected? Only if 0.1.0 wrote into the first row of a table that was there already
   (`rename_table_column` was always right). Make the edit again from the original file.
@@ -98,7 +99,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (`move.replaces_cells`). 0.1.0 replaced them silently, and every formula that read them became `#REF!`. The
   moved block's own cells don't count: `move_range("A1:B5", "A2")` works as before.
 - Deleting rows, columns, cells or a sheet, and a move with `replace=True`, report the formulas, names,
-  charts, rules, sparklines and pivot tables that lost the cells they read (notice `references.lost`). The edit itself is
+  charts, conditional formats, data validations, sparklines and pivot tables that lost the cells they read (notice `references.lost`). The edit itself is
   the same.
 - The README, the package summary and the module's docstring describe what an edit keeps as
   "keeping what each edit does not concern" (was "losing nothing").

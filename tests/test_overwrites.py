@@ -39,10 +39,6 @@ OTHERWISE: dict[str, str | None] = {
     **dict.fromkeys(
         ("cut_table_header", "cut_table_body", "cut_table_whole"), "copy.table_growth"
     ),
-    # a formula put into a table's header: Excel writes 0 there, xlcraft the text it shows
-    **dict.fromkeys(
-        ("name_formula", "name_formula_typed", "header_formula_after", "header_formula_typed"), None
-    ),
     "name_date": None,  # the text given stays a text: the job's assignment makes it a date
     **dict.fromkeys(("name_copied", "name_copied_formula"), "copy.table_growth"),
     # beside formulas that show numbers Excel numbers an empty header from 3 (known deviation)
@@ -112,8 +108,9 @@ def test_a_header_cell_names_its_column(tmp_path: Path) -> None:
         way = book["Way"]
         way.set_values("D20", [["Qty", "Key"]])  # two names traded
         assert way.formula("G20") == "=SUM(T[Key])"
-        way.set_formula("E20", '="Am"&"ount"')
-        assert (way.formula("E20"), way.value("E20")) == (None, "Amount")
+        way.set_formula("E20", '="Am"&"ount"')  # Excel's 0 (capture overwrites_2)
+        assert (way.formula("E20"), way.value("E20")) == (None, "0")
+        way.set("E20", "Amount")
         assert [n.code for n in book.notices] == ["table.header_formula"]
         way.set("D20", None)
         book.save(tmp_path / "out.xlsx")
@@ -171,6 +168,8 @@ def test_formats_alone_are_no_obstacle() -> None:
 
 def lines(found: list[str]) -> set[str]:
     """Without what the two files write differently and means the same: a formula's sharing."""
+    # the job names a table it makes, the dialog does not
+    found = [re.sub(r"^([+-] table) (?:Made|Table1) ", r"\1 T1 ", x) for x in found]
     return {x for x in found if " formula " not in x or 't="array"' in x}
 
 

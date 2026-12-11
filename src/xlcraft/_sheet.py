@@ -550,8 +550,9 @@ class Sheet:
 
         What is written into a table's header cell names the column: a text as Excel shows it, with
         a number after it where another column has the name, and ``Column1`` or the next number free
-        where the cell is emptied. Formulas that name the column follow (capture ``overwrites_2``,
-        both platforms).
+        where the cell is emptied. A formula there becomes the text ``0``, as Excel writes it, and
+        the notice ``table.header_formula`` names the cell. Formulas that name the column follow
+        (capture ``overwrites_2``, both platforms).
 
         Raises:
             RefusedError: ``range.legacy_array``: the cell is part of an array formula entered with
@@ -2155,8 +2156,8 @@ class Sheet:
         A formula that reads only cells deleted loses them for good: ``#REF!`` stands there, as in
         Excel, where a person would see it and press Undo. The notice ``references.lost`` counts
         what this call broke, on every sheet: formulas (``cells`` names them, with their sheets),
-        defined names, charts whose series read the cells, conditional format and validation
-        rules, sparklines, and pivot tables whose whole source went. What already held ``#REF!``
+        defined names, charts whose series read the cells, conditional formats, data validations,
+        sparklines, and pivot tables whose whole source went. What already held ``#REF!``
         is not counted, nor what was deleted with the cells.
 
         Raises:
@@ -2212,8 +2213,8 @@ class Sheet:
         A formula that reads only cells deleted loses them for good: ``#REF!`` stands there, as in
         Excel, where a person would see it and press Undo. The notice ``references.lost`` counts
         what this call broke, on every sheet: formulas (``cells`` names them, with their sheets),
-        defined names, charts whose series read the cells, conditional format and validation
-        rules, sparklines, and pivot tables whose whole source went. What already held ``#REF!``
+        defined names, charts whose series read the cells, conditional formats, data validations,
+        sparklines, and pivot tables whose whole source went. What already held ``#REF!``
         is not counted, nor what was deleted with the cells.
 
         Raises:
@@ -2320,16 +2321,22 @@ class Sheet:
                     cells=(at,),
                 )
 
-    def _note_header_formulas(self, table: str, at: Sequence[tuple[int, int]]) -> None:
-        """Report formulas of a table's header that gave way to the texts they showed."""
+    def _note_header_formulas(
+        self, table: str, at: Sequence[tuple[int, int]], *, written: bool = False
+    ) -> None:
+        """Report formulas of a table's header that gave way to texts.
+
+        Those they showed, or ``0`` for one ``written`` into the header of a table that was there.
+        """
         if not at:
             return
         cells = tuple(address(*cell) for cell in at)
         more = f" and {len(cells) - 3} more" if len(cells) > 3 else ""
         self._workbook._notice(Notice(
             "table.header_formula", "changed",
-            f"table {table}: {len(cells)} header cell(s) were given a formula and hold its "
-            f"text, as a table's header holds texts alone: {', '.join(cells[:3])}{more}",
+            f"table {table}: {len(cells)} header cell(s) held a formula and hold "
+            + ("0 now, as Excel writes there" if written else "the text it showed")
+            + f", a table's header holding texts alone: {', '.join(cells[:3])}{more}",
             self._name, cells[:1000], len(cells), {"table": table},
         ))  # fmt: skip
 
@@ -2337,15 +2344,18 @@ class Sheet:
         """Name the columns of tables by their header cells written just now, as Excel does.
 
         The text a cell shows is its column's name, with a number after it where another column
-        has it; an emptied one is ``Column1``, or the next number free. Formulas that name the
-        column follow (capture ``overwrites_2``, both platforms).
+        has it; an emptied one is ``Column1``, or the next number free; a formula gives way to
+        the text ``0``. Formulas that name the column follow (capture ``overwrites_2``, both
+        platforms).
         """
         cells, self._headers = sorted(self._headers), set()
         tables: dict[str, list[tuple[int, str]]] = {}
         formulas = self._formula_cells() & set(cells)
         for at in cells:
             table, place = self._held().headers[at]
-            tables.setdefault(table, []).append((place, self.texts(address(*at))[0][0]))
+            # a formula there gives the text 0 in Excel (capture overwrites_2, both platforms)
+            text = "0" if at in formulas else self.texts(address(*at))[0][0]
+            tables.setdefault(table, []).append((place, text))
         for table, given in tables.items():
             names = list(self._held().columns[table])
             for place, _ in given:
@@ -2365,6 +2375,7 @@ class Sheet:
             self._note_header_formulas(
                 table,
                 [at for at in cells if at in formulas and self._held().headers[at][0] == table],
+                written=True,
             )
         for at in cells:
             table, place = self._held().headers[at]
