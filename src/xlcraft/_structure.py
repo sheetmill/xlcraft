@@ -276,19 +276,31 @@ class Plan:
                 if pattern.fullmatch(part) and _mentions(self._pkg.read(part), sheet):
                     raise self.unsupported(code, sheet, f"{why} would change {part}")
 
-    def check_pivots(self, sheet: str, lines: Lines) -> None:
-        """Refuse a deletion that takes a pivot table's cells: the table would stay without them."""
+    def check_pivots(self, sheet: str, lines: Lines, *, whole: bool = False) -> None:
+        """Refuse a deletion that takes a pivot table's cells: the table would stay without them.
+
+        ``whole``: only one that takes every cell of a table and its report filters, which comes
+        before Excel's refusals (xlrecalc's ``refusal`` refuses it too, as no edit it makes).
+        """
+        if lines.count >= 0:
+            return
         for xml in self.pivots(sheet):
             name, boxes = pivot_boxes(xml)
-            for r1, c1, r2, c2 in boxes:
-                edge = [(r, c) for r in range(r1, r2 + 1) for c in (c1, c2)]
-                edge += [(r, c) for r in (r1, r2) for c in range(c1, c2 + 1)]
-                if lines.count < 0 and any(lines.cell(*at) is None for at in edge):
-                    raise UnsupportedError(
-                        "structure.pivot_table", f"the edit would delete the cells of the pivot "
-                        f"table {name!r}, which Excel removes with them: call "
-                        "delete_pivot_table first; nothing was changed", sheet=sheet,
-                    )  # fmt: skip
+            corners_gone = [
+                all(lines.cell(r, c) is None for r in (r1, r2) for c in (c1, c2))
+                for r1, c1, r2, c2 in boxes
+            ]
+            edge_gone = any(
+                any(lines.cell(r, c) is None for r in range(r1, r2 + 1) for c in (c1, c2))
+                or any(lines.cell(r, c) is None for r in (r1, r2) for c in range(c1, c2 + 1))
+                for r1, c1, r2, c2 in boxes
+            )
+            if boxes and (all(corners_gone) if whole else edge_gone):
+                raise UnsupportedError(
+                    "structure.pivot_table", f"the edit would delete the cells of the pivot "
+                    f"table {name!r}, which Excel removes with them: call "
+                    "delete_pivot_table first; nothing was changed", sheet=sheet,
+                )  # fmt: skip
 
     def check_lines(self, sheet: str, edit: structure.Edit) -> None:
         """Excel's refusals, then the parts a row or column edit of ``sheet`` cannot move yet."""

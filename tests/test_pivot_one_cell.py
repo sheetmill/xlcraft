@@ -45,6 +45,7 @@ def test_a_deletion_never_leaves_a_table_without_cells(
         with pytest.raises(error) as refused:
             book["Pivot"].delete_rows(*rows)
         assert refused.value.code == code
+        assert ("delete_pivot_table" in str(refused.value)) == (error is xlcraft.UnsupportedError)
         book["Pivot"].delete_rows(10, 3)
         book["Pivot"].delete_rows(1)
         assert book["Pivot"].value("B3") == "Sum of Amount"
