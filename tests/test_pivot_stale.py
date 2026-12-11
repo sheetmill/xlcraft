@@ -69,7 +69,8 @@ def test_a_source_cell_set_and_not_refreshed_is_said(tmp_path, recalculate):
         assert (notice.outcome, notice.count, notice.cells) == ("stale", 1, ("A3:B6",))
         assert notice.message == (
             "pivot table 'PT' (of Data!A1:C4) shows the values from before its source changed, and "
-            "Excel does not refresh it on opening the file: call refresh_pivots() before the save"
+            "Excel does not refresh it on opening the file: call refresh_pivots() before the save, "
+            "or have Excel refresh it on opening with change_pivot_table(refresh_on_open=True)"
         )
         book["Data"].set("B2", 1)  # as the table holds it
         assert _saved(book, to=out, recalculate=recalculate) == []

@@ -61,10 +61,13 @@ class PivotState:
         self.engine, self.data = workbook._engine_snapshot()
         with xlio.open(io.BytesIO(self.data)) as book:
             self.tables: list[Table] = [(s.name, t) for s in book for t in s.pivot_tables]
-            self._sources = {
-                t.cache.part: _pivots.source_box(t, book)
-                for _, t in self.tables if t.cache.source is not None
-            }  # fmt: skip
+            self._sources: dict[str, tuple[str, str] | None] = {}
+            for _, t in self.tables:
+                if t.cache.source is not None and t.cache.part not in self._sources:
+                    box = _pivots.source_box(t, book)
+                    self._sources[t.cache.part] = (
+                        None if box is None else workbook._read_box(box, book, t.cache.source.name)
+                    )
             self._cells: dict[tuple[str, str], Any] = {}
             self._custom = dict(book.styles.number_formats)
             self.slicers = tuple(book.slicer_caches)
@@ -107,6 +110,16 @@ class PivotState:
                     if t.cache.part == table.cache.part and (held := list(t.cache.records())):
                         return held
         raise no_records(table)
+
+    def _items_held(self, table: xlio.PivotTable) -> set[str]:
+        """The fields a table on ``table``'s cache names an item of (``_pivots.items_named``)."""
+        out: set[str] = set()
+        for sheet, t in self.tables:
+            if t.cache.part == table.cache.part:
+                driving = {c.source_name for c in self.slicers if connects(c, sheet, t)}
+                driving |= {c.source_name for c in self.timelines if connects(c, sheet, t)}
+                out |= _pivots.items_named(t, driving)
+        return out
 
     def beside(
         self, edited: Sequence[Table], slicers: Sequence[xlio.SlicerCache] | None = None
@@ -176,7 +189,7 @@ class PivotState:
                 platform=workbook.platform,
                 slicers=[c for c in slicers if connects(c, name, table)],
                 timelines=[c for c in timelines if connects(c, name, table)],
-                records=records, quirks=workbook._quirks,
+                records=records, quirks=workbook._quirks, items_held=self._items_held(table),
             )  # fmt: skip
             head = _HEAD.search(part)
             autofit = head is not None and _AUTOFIT.search(head[0]) is not None

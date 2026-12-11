@@ -144,8 +144,6 @@ def test_new_items_beside_a_manual_filter(tmp_path, on, hidden, shown, how):
         assert ("South" in [r[0].value for r in book["P"].cells(view.range)]) is shown
 
 
-# xlrecalc leaves empty the grand total of a count of texts beside a sum, with column fields
-EMPTY_TOTAL = {"row_field": "12.0", "column_field": "11.0"}
 FUNCTIONS = {"Region": "count", "Item": "count", "Num": "sum"}
 
 
@@ -162,9 +160,6 @@ def test_a_field_on_an_axis_is_added_to_the_values(tmp_path, case):
         assert book.notices == ()
         book.save(tmp_path / "out.xlsx")
     ours = table(tmp_path / "out.xlsx")
-    if case in EMPTY_TOTAL:
-        assert ours[-1].endswith("\t4095.0\t")
-        ours[-1] += EMPTY_TOTAL[case]
     assert ours == lines[1:]
 
 

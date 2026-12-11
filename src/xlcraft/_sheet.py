@@ -17,7 +17,7 @@ from collections.abc import Callable, Collection, Iterable, Mapping, Sequence
 from collections.abc import Set as AbstractSet
 from dataclasses import dataclass, field
 from os import PathLike
-from typing import TYPE_CHECKING, Any, Literal
+from typing import TYPE_CHECKING, Any, Literal, cast
 
 import xlformat
 import xlio
@@ -3717,6 +3717,9 @@ class Sheet:
         show_values_row: bool = False,
         share_cache: bool = True,
         auto_refresh: bool | None = None,
+        refresh_on_open: bool | None = None,
+        save_source_data: bool | None = None,
+        missing_items_limit: int | None = None,
         name: str | None = None,
     ) -> str:
         """Make a pivot table of a range at ``cell`` on this sheet, as Insert > PivotTable does.
@@ -3728,6 +3731,12 @@ class Sheet:
         ``xlrecalc.pivot``, value fields named as Excel names them (``Sum of Amount``), and its
         columns fitted to the table's own cells (xlio's capture ``pivot_widths``), unless a
         value sits below the table, which turns fitting off.
+
+        Dates are not grouped by themselves, as the object model leaves them. When a person adds a
+        date field, Excel for Windows groups it, into years, quarters and months for example,
+        unless an option of that person's Excel is off (xlio's capture ``pivot_autogroup``). Here
+        ``rows=["Date"]`` gives the dates; ``PivotField("Date", group=PivotGroup(("months",
+        "years")))`` groups them.
 
         Excel keeps one copy of the source data (a cache) for all the pivot tables built over the
         same range, and a grouping belongs to that copy: in Excel, if one table groups Amount into
@@ -3757,7 +3766,11 @@ class Sheet:
                 of a table or of a defined name of one range (``"Sales"``), which the pivot table
                 then follows as it grows (xlio's capture ``pivot_source``, both platforms; a
                 table's totals row is left out). The header texts are the fields' names, a repeated
-                one numbered as Excel numbers it (``Units``, ``Units2``).
+                one numbered as Excel numbers it (``Units``, ``Units2``). Whole columns
+                (``"Data!A:D"``), or a range ending below its data, take in the rows added later,
+                at the next refresh; of the empty rows, one is kept, as Excel keeps one, and shows
+                as ``(blank)``; of a table's, every one (capture ``pivot_whole_columns``, both
+                platforms).
             cell: The table's top-left cell on this sheet (``"A3"``), below its report filters.
             rows: The row fields, outermost first: a name, or a :class:`PivotField` with its
                 settings.
@@ -3811,6 +3824,15 @@ class Sheet:
                 or refreshes it; Excel for Mac keeps the setting and never acts on it (capture
                 ``pivot_auto_refresh``, both platforms). Refresh before the save
                 (:meth:`Workbook.refresh_pivots`).
+            refresh_on_open: "Refresh data when opening the file". This one and the next two belong
+                to the copy of the source data too, so to every table that shares it; ``None``: as
+                the shared copy has it, or off for a new one.
+            save_source_data: "Save source data with file", on for a new copy. Off, the file is
+                smaller and the table still shows its values, but nothing can edit it, here or in
+                Excel, before a refresh: turn it off last.
+            missing_items_limit: "Number of items to retain per field", those gone from the source
+                that a field's lists still offer: 0 for None, 1,048,576 for Max; ``None`` for
+                Automatic.
             name: The table's name; ``None`` for the first ``PivotTableN`` the workbook does
                 not hold.
 
@@ -3835,8 +3857,7 @@ class Sheet:
             UnsupportedError: ``pivot.grouped``: a grouping not written yet (values other than
                 the dates or numbers it takes, a grouped field given a
                 number format, a field it adds whose name the source holds);
-                ``pivot.layout``: compact and tabular fields mixed; ``pivot.function``: a value
-                xlrecalc does not compute;
+                ``pivot.function``: a value xlrecalc does not compute;
                 ``pivot.filter``: as :meth:`change_pivot_field`; ``pivot.calculated``: calculated
                 items beside what :meth:`set_calculated_item` refuses. Nothing is changed.
         """
@@ -3845,7 +3866,11 @@ class Sheet:
             where: [f if isinstance(f, PivotField) else PivotField(str(f)) for f in given]
             for where, given in (("rows", rows), ("columns", columns), ("pages", pages))
         }
-        wanted = [v if isinstance(v, PivotValue) else PivotValue(v[0], v[1]) for v in values]
+        wanted = [
+            v if isinstance(v, PivotValue)
+            else PivotValue(v[0], cast("pivot.SummaryFunction", v[1]))  # checked by the engine
+            for v in values
+        ]  # fmt: skip
         for spec in (*specs["rows"], *specs["columns"]):
             if spec.page_items is not None:
                 raise ValueError(f"report filter items on {spec.name!r}, not a report filter")
@@ -3858,18 +3883,34 @@ class Sheet:
         source_sheet, ref = split_sheet(source)
         self._workbook._rebase()  # pending cells, names and merges in, where xlio looks for them
         engine, data = self._workbook._engine_snapshot()
-        if source_sheet is None:
-            with xlio.open(io.BytesIO(data)) as book:
+        with xlio.open(io.BytesIO(data)) as book:
+            if source_sheet is None:
                 found = _pivots.named_source(source, book)
-            if found is None:
-                raise ValueError(
-                    f"the source {source!r} is no range with its sheet, nor a table with headers "
-                    "or a defined name of one range"
-                )
-            source_sheet, ref = found
-            qualified = source
-        else:
-            qualified = f"'{source_sheet.replace(chr(39), chr(39) * 2)}'!{ref}"
+                if found is None:
+                    raise ValueError(
+                        f"the source {source!r} is no range with its sheet, nor a table with "
+                        "headers or a defined name of one range"
+                    )
+                whole, qualified = found, source
+                names_held = [t.display_name for s in book for t in s.tables]
+                names_held += [n.name for n in book.defined_names]
+                held_as = next(n for n in names_held if n.casefold() == source.casefold())
+                written = b'<worksheetSource name="%s"/>' % _xml_attr(held_as)
+            else:
+                r1, c1, r2, c2 = area(ref)  # whole columns too, as Excel writes them
+                whole = self._workbook[source_sheet].name, f"{address(r1, c1)}:{address(r2, c2)}"
+                qualified = f"'{whole[0].replace(chr(39), chr(39) * 2)}'!{whole[1]}"
+                written = b'<worksheetSource ref="%s" sheet="%s"/>' % (
+                    whole[1].encode(), _xml_attr(whole[0]),
+                )  # fmt: skip
+            source_sheet, ref = self._workbook._read_box(
+                whole, book, source if source == qualified else None
+            )
+        cut = (source_sheet, ref) != whole  # rows left out: xlio is given those kept
+        kept_rows = f"'{source_sheet.replace(chr(39), chr(39) * 2)}'!{ref}" if cut else qualified
+        kept_as = b'<worksheetSource ref="%s" sheet="%s"/>' % (
+            ref.encode(), _xml_attr(source_sheet),
+        )  # fmt: skip
         held = self._workbook[source_sheet]
         table, codes = held._pivot_source(ref, engine, data)
         if len(table) < 2:
@@ -3935,15 +3976,26 @@ class Sheet:
             quirks=self._workbook._quirks,
         )  # fmt: skip
         refresh = build(table)
+        options = {
+            k: v for k, v in (
+                ("refresh_on_open", refresh_on_open), ("save_source_data", save_source_data),
+                ("missing_items_limit", missing_items_limit),
+            ) if v is not None
+        }  # fmt: skip
+        if missing_items_limit is not None and not 0 <= missing_items_limit <= MAX_ROW:
+            raise ValueError(f"missing_items_limit={missing_items_limit}: from 0 to {MAX_ROW:,}")
         joined = None
         if share_cache:
             joined = self._joinable(
-                source if source == qualified else None, box, header,
+                source if source == qualified else None, whole, box, header,
                 {n for n in (*(f.name for f in placed), *(v.field for v in wanted),
                              *(v.base_field for v in wanted if v.base_field is not None),
                              *(g.base for g in groups.values())) if n in header},
                 {g.base: g.spec for g in groups.values()}, calculated_fields or {},
-                refresh, {"auto_refresh": auto_refresh}, engine, data,
+                refresh,
+                {"auto_refresh": auto_refresh,
+                 **{_pivot_change.CACHE_OPTIONS[k]: v for k, v in options.items()}},
+                engine, data,
             )  # fmt: skip
         styles = self._workbook._pkg.styles
         names = [*header, *added, *(calculated_fields or {})]
@@ -3957,7 +4009,7 @@ class Sheet:
             formulas: Mapping[str, str] | None, shared: tuple[str, str] | None,
         ) -> str:  # fmt: skip
             return self._xlio().add_pivot_table(
-                qualified, refresh, row=row, column=column,
+                kept_rows, refresh, row=row, column=column,
                 rows=[f.name for f in specs["rows"]], columns=[f.name for f in specs["columns"]],
                 pages=[f.name for f in specs["pages"]],
                 values=[_pivots.data_field(v, names, refresh, styles) for v in wanted],
@@ -3986,39 +4038,49 @@ class Sheet:
             )  # fmt: skip
             formulas = {f.name: f.formula for f in cache.fields if f.formula is not None}
             # a copy xlio joins no table to (one that lists items gone, say): its own then
+            before = self._workbook._reads(cache.part, kept_as) if cut else None
             with contextlib.suppress(ValueError):
                 made = add(over, [f.name for f in cache.fields], formulas, key)
+            if before is not None:
+                self._workbook._reads(cache.part, before)
         try:
             if made is None:
                 made = add(refresh, names, calculated_fields, None)
+                if cut:
+                    with xlio.open(io.BytesIO(self._workbook._rebase())) as book:
+                        made_here = book.sheet(self._name).pivot_tables
+                        own = next(t.cache.part for t in made_here if t.name == made)
+                    self._workbook._reads(own, written)
         except ValueError as e:
             if str(e).startswith("a pivot table at "):
                 raise RefusedError(
                     "pivot.destination", f"Excel makes no such table here: {e}",
                     sheet=self._name, cells=(cell,),
                 ) from e  # fmt: skip
-            if "neither in compact" in str(e):
-                raise UnsupportedError(
-                    "pivot.layout", f"{e} is not written yet: nothing was changed",
-                    sheet=self._name,
-                ) from e  # fmt: skip
             raise
         self._workbook._sources_read[self, made.casefold()] = read
         self._workbook._edited()
         self._fit_new_pivot(made)
+        if options:  # the copy's own: a shared one has them already
+            view = next(v for v in self._workbook.pivot_tables
+                        if v.sheet == self._name and v.name == made)  # fmt: skip
+            if any(getattr(view, k) != v for k, v in options.items()):
+                self._changed_pivot(made, lambda _: options)
         return made
 
     def _joinable(
-        self, source: str | None, box: tuple[str, str], header: Sequence[str],
+        self, source: str | None, whole: tuple[str, str], box: tuple[str, str],
+        header: Sequence[str],
         used: Collection[str], groups: Mapping[str, PivotGroup], formulas: Mapping[str, str],
         refresh: xlio.edit.PivotRefresh, options: Mapping[str, Any], engine: Any, data: bytes,
     ) -> tuple[tuple[str, str], xlio.PivotTable, list[list[Any]]] | None:  # fmt: skip
         """The table whose pivot cache a new one shares, and the cache's records.
 
-        ``source``: the name it is asked over, or ``None`` for the range ``box``.
+        ``source``: the name it is asked over, or ``None`` for the range ``whole``; ``box``: the
+        rows of it a cache keeps.
         """
         at = (
-            xlio.PivotSource("worksheet", sheet=box[0], ref=box[1]) if source is None
+            xlio.PivotSource("worksheet", sheet=whole[0], ref=whole[1]) if source is None
             else xlio.PivotSource("worksheet", name=source)
         )  # fmt: skip
         items = [
@@ -4460,10 +4522,9 @@ class Sheet:
                 a range of the workbook, a table or a name of one range; or a header renamed or
                 deleted whose field is a report filter, is on the axis of the values field, is one
                 of two value fields, or is the base of some values shown as another),
-                ``pivot.layout`` (compact and
-                tabular fields mixed), ``pivot.page_fields`` (report
-                filters alone), ``pivot.function`` (a value shown relative to a
-                column field with subtotals beside two values, which xlrecalc does not compute),
+                ``pivot.page_fields`` (report filters alone), ``pivot.function`` (a value shown
+                relative to a column field with subtotals beside two values, which xlrecalc does
+                not compute),
                 ``pivot.grouped`` (a text, a logical or an error among numbers grouped over
                 blanks, which Excel saves in a file it may not open),
                 ``pivot.shape`` (Σ Values twice; a table
@@ -4757,6 +4818,8 @@ class Sheet:
             r1, c1, r2, c2 = area(ref)
             box = (self._workbook[sheet].name, f"{address(r1, c1)}:{address(r2, c2)}")
             at = xlio.PivotSource("worksheet", *box)
+        with xlio.open(io.BytesIO(state.data)) as book:
+            box = self._workbook._read_box(box, book, at.name)
         wanted = dataclasses.replace(table, cache=dataclasses.replace(table.cache, source=at))
         return wanted, state.plans([(self._name, wanted)], source=box)
 
@@ -4784,6 +4847,9 @@ class Sheet:
         allow_multiple_filters: bool | Unchanged = UNCHANGED,
         show_values_row: bool | Unchanged = UNCHANGED,
         auto_refresh: bool | Unchanged = UNCHANGED,
+        refresh_on_open: bool | Unchanged = UNCHANGED,
+        save_source_data: bool | Unchanged = UNCHANGED,
+        missing_items_limit: int | Unchanged | None = UNCHANGED,
         name: str | Unchanged = UNCHANGED,
     ) -> str:
         """Change a pivot table: its fields, its values, its options, its source.
@@ -4851,7 +4917,12 @@ class Sheet:
             allow_multiple_filters: "Allow multiple filters per field".
             show_values_row: "Show the Values row".
             auto_refresh: "Auto Refresh", of the copy of the source data: every pivot table that
-                shares it changes with this one.
+                shares it changes with this one, as with the next three.
+            refresh_on_open: "Refresh data when opening the file".
+            save_source_data: "Save source data with file". Off, the file is smaller, and the table
+                cannot be changed again before a refresh: turn it off last.
+            missing_items_limit: "Number of items to retain per field": ``None`` for Automatic, 0
+                for None, 1,048,576 for Max. It counts at the next refresh.
             name: The table's new name.
 
         Returns:
@@ -4885,10 +4956,14 @@ class Sheet:
                 ("merge_labels", merge_labels), ("style", style),
                 ("allow_multiple_filters", allow_multiple_filters),
                 ("show_values_row", show_values_row), ("auto_refresh", auto_refresh),
+                ("refresh_on_open", refresh_on_open), ("save_source_data", save_source_data),
+                ("missing_items_limit", missing_items_limit),
                 ("name", name),
             ) if v is not UNCHANGED
         }  # fmt: skip
-        nullable = {"values_position", "empty_text", "error_text", "style"}
+        nullable = {
+            "values_position", "empty_text", "error_text", "style", "missing_items_limit",
+        }  # fmt: skip
         if bad := [k for k, v in given.items() if v is None and k not in nullable]:
             raise TypeError(f"{bad[0]}=None: leave it out to keep it as it is")
         return self._changed_pivot(table, lambda _: given)
@@ -5001,7 +5076,7 @@ class Sheet:
         value: str,
         *,
         field: str | Unchanged = UNCHANGED,
-        function: str | Unchanged = UNCHANGED,
+        function: pivot.SummaryFunction | Unchanged = UNCHANGED,
         show_as: pivot.ShowAs | Unchanged = UNCHANGED,
         base_field: str | Unchanged | None = UNCHANGED,
         base_item: Any = UNCHANGED,

@@ -179,7 +179,7 @@ class PivotValue:
         field: The source column it summarizes (or a calculated field).
         function: How: ``"sum"``, ``"count"``, ``"average"``, ``"max"``, ``"min"``,
             ``"product"``, ``"count_numbers"``, ``"stdev"``, ``"stdevp"``, ``"var"`` or
-            ``"varp"``.
+            ``"varp"`` (``xlrecalc.pivot.SummaryFunction``).
         show_as: Show Values As, in xlrecalc's words (``"no_calculation"``,
             ``"percent_of_grand_total"``, ``"difference_from"``, ...).
         base_field: The base field, for the forms that take one.
@@ -192,7 +192,7 @@ class PivotValue:
     """
 
     field: str
-    function: str
+    function: pivot.SummaryFunction
     show_as: pivot.ShowAs = "no_calculation"
     base_field: str | None = None
     base_item: Item = None

@@ -87,6 +87,9 @@ def _table_body(xml: bytes, ref: Box) -> Box:
     return (top, ref[1], bottom, ref[3])
 
 
+_WORKSHEET_SOURCE = re.compile(rb"<worksheetSource\b[^>]*/>")
+
+
 def _new_guid() -> bytes:
     return b"{" + str(uuid.uuid4()).upper().encode() + b"}"
 
@@ -220,6 +223,11 @@ class Workbook:
         if self._package is None:
             raise ValueError("the workbook is closed")
         return self._package
+
+    @property
+    def _read_limits(self) -> xlio.ReadLimits | None:
+        """What reading the package may cost, as xlio takes it."""
+        return _io_limits(self._limits)
 
     @property
     def date1904(self) -> bool:
@@ -1778,6 +1786,27 @@ class Workbook:
         """
         _slicer_edits.connect(self, "timeline", name, table_sheet, table, False)
 
+    def _read_box(
+        self, box: tuple[str, str], book: xlio.Workbook, name: str | None
+    ) -> tuple[str, str]:
+        """The rows of a pivot source a cache keeps (``_pivots.read_box``), as edited so far."""
+        held = self._sheets.get(box[0])
+        return _pivots.read_box(box, book, name, () if held is None else held.entered)
+
+    def _reads(self, part: str, source: bytes) -> bytes:
+        """Write the cache ``part``'s ``worksheetSource`` as ``source``, and return what it was.
+
+        xlio builds a table only over as many rows as it is given records. Where Excel keeps fewer
+        (``_pivots.read_box``) it is given the rows kept, and the source is written as asked after.
+        """
+        self._rebase()
+        data = self._pkg.read(part)
+        found = _WORKSHEET_SOURCE.search(data)
+        assert found is not None
+        self._pkg.set(part, data[: found.start()] + source + data[found.end() :])
+        self._rebase()
+        return found[0]
+
     def _pivot_state(self) -> PivotState:
         """The workbook's pivot tables, slicers and timelines as the edits so far leave them."""
         self._rebase()  # the pending cells in, or gone, where xlio looks for a table's room
@@ -2048,7 +2077,9 @@ class Workbook:
         platforms), so call :meth:`refresh_pivots` before the save; ``pivot.left_to_excel``: its
         "Refresh data when opening the file" is on, so Excel does, and only another program reads
         the old values. A source counts as changed where an edit made here reaches it, through
-        formulas too, and not where only ``NOW``, ``TODAY`` or ``RAND`` gave another value.
+        formulas too, and not where only ``NOW``, ``TODAY`` or ``RAND`` gave another value. A source
+        whose formulas look up the pivot table itself changes as the table is refreshed: the table
+        is reported again after one :meth:`refresh_pivots`, and a second call settles it.
 
         Columns fitted in another face than their font's own are reported, one notice a sheet and
         code: ``font.fallback`` for a font measured in the face Excel draws where it is not
@@ -2138,7 +2169,8 @@ class Workbook:
                 "and any other program reads the old values; refresh_pivots() before the save "
                 f"brings {them} up to date" if on_opening else
                 f"{old}, and Excel does not refresh {them} on "
-                "opening the file: call refresh_pivots() before the save",
+                "opening the file: call refresh_pivots() before the save, or have Excel refresh "
+                f"{them} on opening with change_pivot_table(refresh_on_open=True)",
                 sheet=sheet,
                 cells=tuple(s.table.location.ref for s in tables),
                 count=len(tables),
@@ -2376,8 +2408,10 @@ def open(  # noqa: A001 - the module's verb, as xlio.open
             files from people you do not trust.
         quirks: Which of Excel's quirks recalculation, the values read and pivot tables reproduce
             (:class:`Quirks`); ``None`` (the default): all, the values Excel gives.
-            ``Quirks(pivot_wrong_subtotals=False)`` gives the right figure where Excel's pivot
-            tables give a wrong one.
+            Two are pivot tables'. ``Quirks(pivot_wrong_subtotals=False)`` gives the right figure
+            where Excel's tables give a wrong one; ``Quirks(pivot_incomplete_totals=False)`` counts
+            every row in the totals of a table that shows a maximum, a minimum or a product, where
+            Excel leaves rows out (the grand total of a count of names is empty there).
         on_notice: Called with each notice; ``"ignore"`` drops them; ``None`` collects them in
             :attr:`Workbook.notices`.
         refit_rows: Refit a row without a height set by hand when a line break is typed into

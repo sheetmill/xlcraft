@@ -93,6 +93,11 @@ def test_a_save_without_edits_keeps_every_part_as_stored(tmp_path, path):
         assert _without_values(_part(path, name)) == _without_values(_part(out, name)), name
 
 
+def _without_mark(cache):
+    text = re.sub(r'<ext uri="\{F4336242[^>]*>.*?</ext>', "", cache, flags=re.S)
+    return re.sub(r"<extLst\b[^>]*>\s*</extLst>", "", text)
+
+
 @pytest.mark.parametrize("kind", EDITS)
 @pytest.mark.parametrize("path", WORKBOOKS, ids=lambda p: p.stem)
 def test_a_cell_edit_changes_only_what_it_concerns(tmp_path, path, kind):
@@ -112,5 +117,10 @@ def test_a_cell_edit_changes_only_what_it_concerns(tmp_path, path, kind):
         old, new = _part(path, name), _part(out, name)
         if name == edited:
             old, new = _without_cell(old, "Z200", 200), _without_cell(new, "Z200", 200)
+        if name.startswith("xl/pivotCache/pivotCacheDefinition"):
+            # the file says its source is as the cache holds it, and it is not: the mark goes
+            assert "dataSourceClean>1<" in old, name
+            assert _without_mark(old) == _without_mark(new), name
+            continue
         assert name.startswith("xl/worksheets/"), name
         assert _without_values(old) == _without_values(new), name

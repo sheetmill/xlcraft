@@ -10,8 +10,9 @@ from __future__ import annotations
 
 import dataclasses
 import datetime as dt
+import itertools
 import re
-from collections.abc import Collection, Mapping, Sequence
+from collections.abc import Collection, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
 
@@ -78,18 +79,6 @@ def check(sheet: str, table: xlio.PivotTable, cache: bytes = b"") -> None:
     ):  # fmt: skip
         raise _refuse("pivot.source", sheet, name, "a source that is not a range of the workbook")
     axis = [i for i in (*table.row_fields, *table.column_fields) if i >= 0]
-    placed = [table.fields[i] for i in axis]
-    outer = [table.fields[i] for i in table.row_fields[:-1] if i >= 0]
-    tabular = (  # the innermost row field's and the column fields' outline flags lay nothing out
-        not any(f.compact for f in placed) and not any(f.outline for f in outer or placed)
-        if placed else not table.compact
-    )  # fmt: skip
-    compact = all(f.compact and f.outline for f in placed) and (bool(placed) or table.compact)
-    outline = all(f.outline for f in outer) and all(f.outline for f in placed if f.compact)
-    if not (compact or tabular or (placed and outline)):
-        # every form xlio lays out (its captures pivot_refresh, pivot_tabular, pivot_layouts,
-        # pivot_outline, pivot_header_labels, pivot_three_fields); no other mix
-        raise _refuse("pivot.layout", sheet, name, "compact and tabular fields mixed")
     # report filters, one item or several chosen (xlio's captures pivot_pages, pivot_shapes)
     if table.page_fields and not table.data_fields:
         raise _refuse("pivot.page_fields", sheet, name, "report filters alone")
@@ -793,11 +782,15 @@ def plan(
     timelines: Sequence[xlio.TimelineCache] = (),
     records: Sequence[tuple[Any, ...]] | None = None,
     quirks: xlrecalc.Quirks | None = None,
+    items_held: Collection[str] = (),
 ) -> Refresh:
     """The refresh of ``table`` over its source's values now (header row first).
 
     With ``records``, its cache's, over those instead, as an edit of the table recomputes it
     (capture ``pivot_set_filters``, ``stale``); the source's values are not read then.
+
+    ``items_held``: the fields whose items gone from the source stay where the cache retains none
+    (:func:`items_named`), by any table on the cache.
 
     ``codes`` gives each source cell its number format's code and id, by (row, column) offset
     from the source's top-left; ``custom_formats`` the workbook's number format codes by id;
@@ -839,6 +832,8 @@ def plan(
             code, fmt_id = codes.get((r, c), ("General", 0))
             source[n].append(_value(row[c], code, date1904))
             ids[n].add(_builtin_id(code, fmt_id, platform))
+    if records is None and table.cache.missing_items_limit == 0:
+        table = _without_gone(table, source, items_held)
     pages = [p.field for p in table.page_fields]
     axis = [i for i in (*table.row_fields, *table.column_fields, *pages) if i >= 0]
     chosen = _chosen(table, slicers, source)
@@ -1795,6 +1790,8 @@ def own_names(
 def source_box(table: xlio.PivotTable, book: xlio.Workbook) -> tuple[str, str] | None:
     """The source's sheet and range (A1) in ``book``; ``None``: no range of the workbook.
 
+    The range as it is written: :func:`read_box` says which of its rows a cache keeps.
+
     A source named as a table (its totals row left out) or as a workbook's defined name is where
     that is now, so the pivot table follows it as it grows (xlio's capture ``pivot_source``).
     """
@@ -1807,6 +1804,32 @@ def source_box(table: xlio.PivotTable, book: xlio.Workbook) -> tuple[str, str] |
         r1, c1, r2, c2 = area(src.ref)
         return src.sheet, f"{address(r1, c1)}:{address(r2, c2)}"
     return named_source(src.name or "", book)
+
+
+def read_box(
+    box: tuple[str, str], book: xlio.Workbook, name: str | None,
+    typed: Iterable[tuple[int, int]] = (),
+) -> tuple[str, str]:  # fmt: skip
+    """The rows of a source a pivot cache keeps: all, or where it ends below its data, fewer.
+
+    Excel keeps the records down to the last used cell of the range's own columns, a formatted empty
+    one included, and one blank record more; cells beside the range, rows' heights and columns'
+    formats do not count. Of a table it keeps every row (capture ``pivot_whole_columns``, both
+    platforms). ``name``: what the source is given by, if a name; ``typed``: cells of the sheet
+    filled since ``book`` was written.
+    """
+    if name is not None and any(
+        t.display_name.casefold() == name.casefold() for s in book for t in s.tables
+    ):
+        return box
+    sheet, ref = box
+    r1, c1, r2, c2 = area(ref)
+    used = (
+        (c.row, c.column) for c in book.sheet(sheet).cells()
+        if c.value is not None or c.formula is not None or c.style
+    )  # fmt: skip
+    inside = (r for r, c in itertools.chain(used, typed) if r1 <= r <= r2 and c1 <= c <= c2)
+    return sheet, f"{address(r1, c1)}:{address(min(r2, max(inside, default=r1) + 1), c2)}"
 
 
 def named_source(wanted: str, book: xlio.Workbook) -> tuple[str, str] | None:
@@ -1831,6 +1854,55 @@ def named_source(wanted: str, book: xlio.Workbook) -> tuple[str, str] | None:
             if sheet_name in sheets:
                 return str(sheet_name), f"{address(r1, c1)}:{address(r2, c2)}"
     return None
+
+
+def items_named(
+    table: xlio.PivotTable,
+    driving: Collection[str],
+) -> set[str]:
+    """The fields of ``table`` something names by their items, which a limit on items leaves be.
+
+    One grouped, with calculated items, filtered by a slicer or a timeline (``driving``) or by a
+    report filter's one item, or whose item a sort or a value refers to.
+    """
+    fields = table.cache.fields
+    named = {c.field for c in table.calculated_items}
+    named |= {d.base_field for d in table.data_fields if d.show_data_as != "normal"}
+    named |= {p.field for p in table.page_fields if p.item is not None}
+    for f in table.fields:
+        if f.sort_by is not None:
+            named |= {k for k, _ in f.sort_by.line}
+    for k, c in enumerate(fields):
+        if c.group is not None:
+            named |= {k, k if c.group.base is None else c.group.base}
+    return {fields[k].name for k in named if 0 <= k < len(fields)} | set(driving)
+
+
+def _without_gone(
+    table: xlio.PivotTable, source: Mapping[str, Sequence[Any]], named: Collection[str]
+) -> xlio.PivotTable:
+    """``table`` without the items its source no longer has, "Number of items to retain" at None.
+
+    As Excel drops them at a refresh (xlio's capture ``pivot_missing_formats``, both platforms), but
+    those of the fields ``named`` (:func:`items_named`).
+    """
+    cache = table.cache
+    cached, fields = list(cache.fields), list(table.fields)
+    for k, c in enumerate(cache.fields):
+        if c.name in named or c.name not in source or not c.items:
+            continue
+        now = {pivot.identity(v) for v in source[c.name]}
+        left = [i for i, v in enumerate(c.items) if pivot.identity(_engine(v)) in now]
+        places = {old: new for new, old in enumerate(left)}
+        cached[k] = dataclasses.replace(c, items=tuple(c.items[i] for i in left))
+        fields[k] = dataclasses.replace(fields[k], items=tuple(
+            dataclasses.replace(i, index=places[i.index])
+            if i.type == "data" and i.index is not None else i
+            for i in fields[k].items if i.type != "data" or i.index is None or i.index in places
+        ))  # fmt: skip
+    return dataclasses.replace(
+        table, cache=dataclasses.replace(cache, fields=tuple(cached)), fields=tuple(fields)
+    )
 
 
 @dataclass(frozen=True, slots=True)

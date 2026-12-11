@@ -76,7 +76,11 @@ class PivotTableView:
         groups: What each grouped field's items are grouped by, by the name of the field grouped
             (``"Date"`` where the rows show ``"Months (Date)"``), on the table or not.
         show_values_row: "Show the Values row".
-        auto_refresh: "Auto Refresh", its copy of the source data's setting.
+        auto_refresh: "Auto Refresh", its copy of the source data's setting, as the next three are.
+        refresh_on_open: "Refresh data when opening the file".
+        save_source_data: "Save source data with file".
+        missing_items_limit: "Number of items to retain per field": ``None`` for Automatic, 0 for
+            None, 1,048,576 for Max.
     """
 
     name: str
@@ -105,6 +109,9 @@ class PivotTableView:
     groups: Mapping[str, PivotGroup]
     show_values_row: bool
     auto_refresh: bool
+    refresh_on_open: bool
+    save_source_data: bool
+    missing_items_limit: int | None
 
 
 # the forms that name an item of the base field
@@ -363,6 +370,8 @@ def view_of(
         items={names[k]: tuple(_value(i) for i in _data(table.fields[k])) for k in placed},
         groups={names[k]: g for k, g in groups.items()},
         show_values_row=table.show_values_row, auto_refresh=table.cache.auto_refresh,
+        refresh_on_open=table.cache.refresh_on_load, save_source_data=table.cache.save_data,
+        missing_items_limit=table.cache.missing_items_limit,
     )  # fmt: skip
 
 

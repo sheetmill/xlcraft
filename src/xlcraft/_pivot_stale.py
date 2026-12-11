@@ -152,31 +152,51 @@ def _same(one: Any, other: Any) -> bool:
     return bool(one == other)
 
 
-def _differences(
-    workbook: Workbook, table: xlio.PivotTable, box: Box, engine: Any, data: bytes
-) -> set[tuple[int, int]] | None:
-    """Where a source is not what the cache's records hold, by row (the header 0) and column.
+class Compared:
+    """Which of a workbook's pivot caches hold other values than their sources (xlio's reading).
 
-    ``None``: not comparable cell by cell, another shape; a cache saved without its records differs
-    nowhere that can be said, so everywhere.
+    ``engine``: the workbook's values now, ``data`` its bytes, in which a formula's result may be
+    from before an edit: the sources in ``boxes`` are compared with what the engine computes.
     """
-    values, codes = workbook[box[0]]._pivot_source(box[1], engine, data)
-    names = [f.name for f in table.cache.fields if f.database_field]
-    records = list(table.cache.records())
-    try:
-        header = _pivots.field_names(values[0])
-    except ValueError:
-        return None
-    if header != names or len(records) != len(values) - 1:
-        return None
-    out = set()
-    for r, (row, record) in enumerate(zip(values[1:], records, strict=True), start=1):
-        for c, (value, held) in enumerate(zip(row, record, strict=True)):
-            code = codes.get((r, c), ("General", 0))[0]
-            now = _pivots._value(value, code, workbook.date1904)
-            if not _same(now, _pivots._engine(held)):
-                out.add((r, c))
-    return out
+
+    def __init__(self, workbook: Workbook, engine: Any, data: bytes, boxes: Sequence[Box]) -> None:
+        with xlio.edit.open(
+            io.BytesIO(data), limits=workbook._read_limits, platform=workbook.platform
+        ) as package:
+            with package.workbook() as book:
+                formulas = {
+                    name: [(f.row, f.column) for f in book.sheet(name).formulas()]
+                    for name in {b[0] for b in boxes}
+                }
+            for name, ref in dict.fromkeys(boxes):
+                r1, c1, r2, c2 = area(ref)
+                typed = workbook[name].entered  # held by the package only once computed
+                cells = [at for at in {*formulas[name], *typed}
+                         if r1 <= at[0] <= r2 and c1 <= at[1] <= c2]  # fmt: skip
+                if not cells:
+                    continue
+                values = engine.values(f"'{name.replace(chr(39), chr(39) * 2)}'!{ref}")
+                sheet = package.sheet(name)
+                for r, c in cells:
+                    value = _pivots._cache(values[r - r1][c - c1])
+                    if (r, c) in typed:
+                        sheet.set(r, c, value)
+                    else:
+                        sheet.set_cached(r, c, value)
+            self._found = package.book.stale_pivot_caches()
+
+    def differences(self, table: xlio.PivotTable, box: Box) -> set[tuple[int, int]] | None:
+        """Where ``table``'s source is not what its cache holds, by row (the header 0) and column.
+
+        ``None``: not comparable cell by cell, another shape, or a cache saved without its records.
+        """
+        found = self._found.get(table.cache.part)
+        if found is None:
+            return set()
+        if found.resized or found.not_compared:
+            return None
+        top, left, _, _ = area(box[1])
+        return {(r - top, c - left) for _, r, c in found.cells}
 
 
 def _changed(before: Values, now: Values) -> set[tuple[int, int]] | None:
@@ -187,6 +207,11 @@ def _changed(before: Values, now: Values) -> set[tuple[int, int]] | None:
         (r, c) for r, (one, other) in enumerate(zip(before, now, strict=True))
         for c, (a, b) in enumerate(zip(one, other, strict=True)) if not _same(a, b)
     }  # fmt: skip
+
+
+def _name(table: xlio.PivotTable) -> str | None:
+    """What a table's source is given by, where it is a name."""
+    return None if table.cache.source is None else table.cache.source.name
 
 
 def stale(workbook: Workbook, engine: Any, data: bytes) -> list[Stale]:
@@ -200,6 +225,7 @@ def stale(workbook: Workbook, engine: Any, data: bytes) -> list[Stale]:
     opened = workbook._opened
     before = None if opened is None else _File(opened, workbook, edited=False)
     out: list[Stale] = []
+    moved: list[tuple[Box, list[tuple[str, xlio.PivotTable]], set[tuple[int, int]] | None]] = []
     with now.book:
         first: dict[str, xlio.PivotTable] = {}
         if before is not None:
@@ -217,6 +243,7 @@ def stale(workbook: Workbook, engine: Any, data: bytes) -> list[Stale]:
             box = _pivots.source_box(table, now.book)
             if box is None:
                 continue
+            box = workbook._read_box(box, now.book, _name(table))
             held = _held(workbook, tables)
             if held is None:
                 if before is None or part not in first:
@@ -224,6 +251,7 @@ def stale(workbook: Workbook, engine: Any, data: bytes) -> list[Stale]:
                 then = _pivots.source_box(first[part], before.book)
                 if then is None:
                     continue
+                then = _pivots.read_box(then, before.book, _name(first[part]))
                 computed = now.computed(box) or before.computed(then)
                 held = Read(before.values(then, computed=computed), computed)
             computed = held.computed or now.computed(box)
@@ -234,13 +262,18 @@ def stale(workbook: Workbook, engine: Any, data: bytes) -> list[Stale]:
             changed = _changed(held.values, current)
             if changed is not None and not changed:
                 continue
-            differs = _differences(workbook, table, box, engine, data)
-            if differs is not None and (not differs or (changed is not None and not (
-                differs & changed or any(r == 0 for r, _ in changed)
-            ))):  # fmt: skip
-                continue
-            name = table.cache.source.name if table.cache.source is not None else None
-            out += [Stale(s, t, name or f"{box[0]}!{box[1]}") for s, t in tables]
+            moved.append((box, tables, changed))
+    compared = Compared(workbook, engine, data, [b for b, _, _ in moved]) if moved else None
+    for box, tables, changed in moved:
+        assert compared is not None
+        table = tables[0][1]
+        differs = compared.differences(table, box)
+        if differs is not None and (not differs or (changed is not None and not (
+            differs & changed or any(r == 0 for r, _ in changed)
+        ))):  # fmt: skip
+            continue
+        name = _name(table)
+        out += [Stale(s, t, name or f"{box[0]}!{box[1]}") for s, t in tables]
     if before is not None:
         before.book.close()
     return out
@@ -268,4 +301,4 @@ def matches(
         found = sources(workbook, data, [box])[box]
         if found.computed == held.computed and _changed(held.values, found.values) == set():
             return True
-    return _differences(workbook, table, box, engine, data) == set()
+    return Compared(workbook, engine, data, [box]).differences(table, box) == set()

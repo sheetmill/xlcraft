@@ -148,8 +148,6 @@ def _edited(tmp_path: Path, pattern: str, replacement: str) -> Path:
 @pytest.mark.parametrize(
     ("pattern", "replacement", "code"),
     [
-        # compact and tabular at once: labels sharing a column without outline's lines
-        (r'<pivotField axis="axisRow"', '<pivotField axis="axisRow" outline="0"', "pivot.layout"),
         # the values field twice on the columns
         (
             r'<field x="1"/></colFields>',

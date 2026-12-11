@@ -80,6 +80,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `auto_refresh=` and `show_values_row=` of `add_pivot_table` and `change_pivot_table`, and
   `PivotField(include_new_items=)`: Excel's Auto Refresh, "Show the Values row" and "Include new items
   in manual filter"; `PivotTableView` reads them.
+- `refresh_on_open=`, `save_source_data=` and `missing_items_limit=` of the same two methods: "Refresh
+  data when opening the file", "Save source data with file" and "Number of items to retain per field",
+  which belong to the copy of the source data. With a limit of 0 a refresh drops the items the source
+  no longer has.
+- A pivot table over whole columns (`add_pivot_table("Data!A:D", ...)`) or a range ending below its data
+  keeps the records Excel keeps: those down to the last used cell of these columns, and one blank one,
+  shown as `(blank)` (capture `pivot_whole_columns`, both platforms). Two columns over 20 rows took 12
+  seconds and 22 MB; `A:D` raised a `ValueError`.
+- Row fields in different forms in one pivot table, compact, outline and tabular, in a build and a refresh
+  (xlio's capture `pivot_mixed_forms`, both platforms); `pivot.layout` is gone.
+- `Quirks(pivot_incomplete_totals=False)`: every row counted in the totals of a pivot table that shows a
+  maximum, a minimum or a product, where Excel leaves some out.
 - The documentation lists where xlcraft differs from Excel on purpose.
 - `Workbook.pivot_tables`: every pivot table as a `PivotTableView`, its fields, values and options in
   `add_pivot_table`'s words (so one can be edited and given back), with each field's `items` and

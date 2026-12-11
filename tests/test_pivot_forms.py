@@ -37,22 +37,19 @@ def test_every_form_refreshes_as_excel_s(tmp_path, suite, case, platform):
     assert ours == _plain(_rows(platform, suite, case))
 
 
-@pytest.mark.parametrize(
-    "given",
-    [
-        # labels of a compact field sharing a column with a tabular one's
-        {"rows": [xlcraft.PivotField("Region", form="tabular"), "Product", "Channel"]},
-    ],
-)  # fmt: skip
-def test_forms_not_written_yet_are_refused_in_a_build(tmp_path, given):
-    path = tmp_path / "base.xlsx"
-    shutil.copyfile(CAPTURES / "files" / "pivot_header_labels" / f"{CASES_OF_LABELS[0]}.xlsx", path)
-    options = {"rows": ["Region", "Product"], "values": [("Amount", "sum")], **given}
-    with xlcraft.open(path) as book:
-        with pytest.raises(xlcraft.UnsupportedError) as caught:
-            book["Pivot"].add_pivot_table("Data!A1:F8", "P3", **options)
-        assert caught.value.code == "pivot.layout"
-        assert book["Pivot"].value("P3") is None
+@pytest.mark.parametrize("outer", ["compact", "outline", "tabular"])
+@pytest.mark.parametrize("inner", ["compact", "outline", "tabular"])
+def test_row_fields_of_two_forms(outer, inner):
+    """A refresh, whose layouts are Excel's (xlio's capture ``pivot_mixed_forms``, both platforms),
+    leaves a build as it is."""
+    path = CAPTURES / "files" / "pivot_header_labels" / f"{CASES_OF_LABELS[0]}.xlsx"
+    with xlcraft.open(path, on_notice="ignore") as book:
+        sheet = book.create_sheet("New")
+        rows = [xlcraft.PivotField("Region", form=outer), xlcraft.PivotField("Product", form=inner)]
+        made = sheet.add_pivot_table("Data!A1:F8", "A3", rows=rows, values=[("Amount", "sum")])
+        before = sheet.values("A1:H60")
+        assert sheet.refresh_pivot(made)
+        assert sheet.values("A1:H60") == before
 
 
 @pytest.mark.parametrize("position", [0, 1, None])

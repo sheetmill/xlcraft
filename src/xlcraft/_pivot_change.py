@@ -32,6 +32,12 @@ __all__ = ["AREAS", "changed", "field_settings", "regroupings", "unlisted", "val
 Records = Sequence[tuple[Any, ...]]
 AREAS = ("rows", "columns", "pages")
 
+CACHE_OPTIONS = {
+    "auto_refresh": "auto_refresh", "refresh_on_open": "refresh_on_load",
+    "save_source_data": "save_data", "missing_items_limit": "missing_items_limit",
+}  # fmt: skip
+"""The options that belong to a table's copy of the source data, by xlio's names for them."""
+
 
 def _waits(table: xlio.PivotTable, what: str) -> UnsupportedError:
     return UnsupportedError(
@@ -700,8 +706,8 @@ def _options(
     ):  # fmt: skip
         if ours in given:
             change[theirs] = given[ours]
-    if "auto_refresh" in given:
-        change["cache"] = dataclasses.replace(table.cache, auto_refresh=given["auto_refresh"])
+    if of_cache := {theirs: given[ours] for ours, theirs in CACHE_OPTIONS.items() if ours in given}:
+        change["cache"] = dataclasses.replace(table.cache, **of_cache)
     if "form" in given:
         change |= {"compact": form == "compact", "outline": form == "outline"}
     if "style" in given:

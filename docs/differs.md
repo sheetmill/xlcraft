@@ -38,7 +38,20 @@ source (capture `pivot_auto_refresh`). Here neither {meth}`xlcraft.Sheet.set` no
 {meth}`xlcraft.Sheet.enter` nor {meth}`xlcraft.Workbook.save` refreshes one: a refresh can move and
 reshape a table, so the call for it is yours, {meth}`xlcraft.Workbook.refresh_pivots`. Excel does not
 refresh the table when it opens the file either, so a save names every table left older than a source
-changed here (notice `pivot.stale`).
+changed here (notice `pivot.stale`). A source whose formulas look up the pivot table itself changes
+with each refresh: it can need a second `refresh_pivots()`, and the notice comes back until it has had one.
+
+## Dates are not grouped unless you ask
+
+When a person adds a date field to a pivot table, Excel for Windows groups it by itself, unless that
+is turned off in Excel's options: dates from November 2023 to February 2025 became Years, Quarters and
+Months (xlio's capture `pivot_autogroup`).
+Here, as in Excel's object model, `rows=["Date"]` gives the dates themselves, so the result does not
+depend on one person's options. To group them, ask for the periods:
+
+```python
+PivotField("Date", group=PivotGroup(("months", "years")))
+```
 
 ## Refused where Excel would drop or ask
 
