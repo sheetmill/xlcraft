@@ -4,8 +4,9 @@
     uv run python -m capture.archives pack FOLDER...    # FOLDER.tar.xz in each folder's place
 
 ``tar xf <suite>.tar.xz`` gives the workbooks, which open as any others: their parts are stored
-uncompressed, so that the archive compresses what they share (2,000 workbooks of 25 MB take 1 MB).
-The files a suite keeps beside its workbooks (``.ref``, ``cases.tsv``) go along.
+uncompressed, so that the archive compresses what they share (the figures: CAPTURING.md,
+"Archives of workbooks"). The files a suite keeps beside its workbooks (``.ref``, ``cases.tsv``)
+go along.
 
 An archive is the same bytes from the same files under one version of liblzma: its members sorted,
 without owners, every date fixed. ``refreshedBy`` in a pivot cache, the account Excel ran under,
