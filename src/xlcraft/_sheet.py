@@ -2237,7 +2237,7 @@ class Sheet:
                 continue
             if (row, c) not in layout.records:
                 # a cell without a record takes the row's style, else its column's (xlformat's
-                # item 119): the row's font comes in as row_font below
+                # CAPTURING item 119): the row's font comes in as row_font below
                 if row in layout.row_fonts:
                     continue
                 if c in layout.column_formats:
@@ -2250,7 +2250,7 @@ class Sheet:
         row_font = layout.row_fonts.get(row)
         if row_font is None:
             # a row without a style of its own fits by every styled column's font, beyond its
-            # cells too (xlformat's item 119): an empty cell in each
+            # cells too (xlformat's CAPTURING item 119): an empty cell in each
             cells += [(c, "", fmt) for c, fmt in sorted(layout.column_formats.items()) if c > last]
         # the row's thick marks add a device unit each (capture style_lines; xlformat)
         height = layout.fit_height(

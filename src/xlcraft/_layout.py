@@ -150,7 +150,8 @@ class Layout:
                     )  # fmt: skip
             self.rows = dict(s.rows)
             formats = styles.cell_formats
-            # the fonts of rows and columns with a style of their own (xlformat's items 118, 119)
+            # the fonts of rows and columns with a style of their own (xlformat's CAPTURING
+            # items 118, 119)
             self.row_fonts = {
                 r: f
                 for r, info in self.rows.items()
@@ -341,7 +342,7 @@ class Layout:
         """The ``x14ac:dyDescent`` Excel writes on a row holding ``cells`` (xlformat).
 
         ``row_font``: the font of the row's own style; the marks: as :meth:`fit_height`'s
-        (xlformat's item 118: a ``thickBot`` mark's device unit goes into the descent).
+        (xlformat's CAPTURING item 118: a ``thickBot`` mark's device unit goes into the descent).
         """
         fonts = [f for _, _, fmt in cells if (f := font_spec(fmt.font)) is not None]
         return self.measure.row(
@@ -360,7 +361,7 @@ class Layout:
         """The height autofit gives a row holding ``cells`` (column, text, format), in points.
 
         ``row_font``: the font of the row's own style, in the Normal font's place (xlformat's
-        items 117 and 118).
+        CAPTURING items 117 and 118).
 
         ``widths`` gives columns' widths in dialog units where they are not the current ones
         (a row Excel fitted before its column's width changed). ``thick_top`` and

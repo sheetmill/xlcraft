@@ -8,9 +8,8 @@ over ``Data`` as the capture's job copies it (``Range.Copy`` of ``Next`` onto ``
 the table ``PT`` refreshed through :meth:`xlcraft.Sheet.refresh_pivot`: xlrecalc's ``compute``
 given the page fields' chosen items and each grouping, xlio writing what it gives. The pivot
 parts and sheet ``Pivot``'s cells (each with its format resolved, for ``pivot_shapes``) are
-compared with Excel's recordings, normalized as xlio's own chain test normalizes them. The cases
-xlio does not write are refused before any change: page fields alone (``pivot.page_fields``),
-a field grouped by hand (``pivot.grouped``).
+compared with Excel's recordings, normalized as xlio's own chain test normalizes them. The one
+case xlio does not write, page fields alone, is refused before any change (``pivot.page_fields``).
 """
 
 from __future__ import annotations
@@ -45,7 +44,7 @@ CASES = [
     for suite, pattern in _BASES.items()
     for path in sorted(archives.folder(CAPTURES / "files" / suite).glob(pattern))
 ]
-# xlio's tests/test_pivot_chain.py _REFUSED: grouped by hand; page fields alone
+# the case refused before any change: page fields alone (xlio writes no such table)
 REFUSED = {"empty_pages": "pivot.page_fields"}
 
 

@@ -153,7 +153,7 @@ def test_write_text_ends_as_excels_paste_on_both_platforms(tmp_path):
 # Layout records xlcraft writes differently from Excel in capture layout_accept, with the reason.
 LAYOUT_EXPECTED = {}
 # M1, 1234567.891 typed straight after a number shown with an exponent, which Excel for Windows
-# widens there alone (xlformat's item 127; CAPTURING.md, "Known deviations")
+# widens there alone (xlformat's CAPTURING item 127; CAPTURING.md, "Known deviations")
 AFTER_AN_EXPONENT = '<col min="13" max="13" width="10" bestFit="1" customWidth="1"/>'
 
 
