@@ -85,7 +85,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   angles other than 90 degrees, and fonts above 72 points, which raised at the save in any font.
 - Copies, moves, inserted and deleted rows, columns and cells, and a sheet renamed or deleted, work on a
   workbook with a conditional format that covers no cell: Excel writes one for a pivot table's rule whose
-  items have left the table. They raised an `IndexError`, in 0.1.0 too, and changed nothing.
+  items have left the table. In 0.1.0 they raised an `IndexError` and changed nothing.
 - `autofit_rows` measures every row before it changes any.
 - A tab or a carriage return in a cell no longer stops fitting its column.
 - A width given to columns that span a column hidden in the same session shows it, as Excel

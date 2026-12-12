@@ -9,10 +9,10 @@ pip install xlcraft
 
 Python 3.11 or later. Documentation: https://xlcraft.readthedocs.io
 
-**Status: alpha.** Values, formulas, formats, sizes, merges, sheets and
-names; rows, columns and cells inserted, deleted, copied and moved; notes, hyperlinks, tables,
-conditional formats, data validation, pictures and sparklines; data frames; and the reads all
-work, named cell styles included. An edit that would have to
+**Status: alpha.** xlcraft edits values, formulas, formats and named cell styles, sizes, merges,
+sheets and names; inserts, deletes, copies and moves rows, columns and cells; adds notes,
+hyperlinks, tables, conditional formats, data validation, pictures and sparklines; writes data
+frames; and reads all of these back. An edit that would have to
 change a part xlcraft does not rewrite yet is refused (`UnsupportedError`) before anything
 changes.
 

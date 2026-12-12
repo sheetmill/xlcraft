@@ -11,9 +11,6 @@ it::
         sheet.insert_rows(8)
         sheet.set_formula("E8", "=SUM(B8:D8)")
         workbook.save()
-
-Every edit in the API is built but named cell styles (:meth:`Sheet.apply_style`), which raise
-:class:`NotImplementedError`.
 """
 
 from __future__ import annotations

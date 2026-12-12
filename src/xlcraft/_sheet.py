@@ -1446,14 +1446,14 @@ class Sheet:
         Raises:
             KeyError: Neither the workbook nor Excel has a style of that name: nothing is
                 changed.
-            UnsupportedError: ``format.whole_lines``: a whole column or row, as for
-                :meth:`format`.
+            UnsupportedError: ``format.whole_lines``: a whole column or row: a named style is
+                not given to whole lines yet.
         """
         r1, c1, r2, c2 = area(range)
         if (r1, r2) == (1, MAX_ROW) or (c1, c2) == (1, MAX_COLUMN):
             raise UnsupportedError(
                 "format.whole_lines",
-                "formats of whole columns or rows are not written yet",
+                "a named style is not given to whole columns or rows yet",
                 sheet=self._name,
                 cells=(range,),
             )
