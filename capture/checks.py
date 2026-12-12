@@ -10,8 +10,10 @@ F2 and Enter, nothing changed; (d) a General cell holding ``=A1``, switched to T
 changed; (e) F2 and Enter there; (f) ``'=A1`` typed into a General cell; (g) the same text set
 through the object model. The spill: ``=A1:A3`` typed and set, read over three cells. Identity:
 a new workbook saved, and an existing file whose author is someone else opened and saved, with
-the document properties Excel writes. On the Mac also: Excel's user name, a legacy note's author,
-and retyped inputs (slower keys; ``£`` and ``¥`` by Option+3 and Option+Y).
+the document properties Excel writes. On the Mac also: whether Excel has a user name, a legacy
+note's author, and retyped inputs (slower keys; ``£`` and ``¥`` by Option+3 and Option+Y).
+Every name of a person but the two the file plants is recorded as ``<user name>``. What ``mac``
+writes, ``tests/captures/checks_mac.tsv``, is not committed.
 """
 
 from __future__ import annotations
@@ -172,7 +174,14 @@ def core(path: Path) -> str:
     found = re.findall(
         r"<(dc:creator|cp:lastModifiedBy|dcterms:created|dcterms:modified)[^>]*>([^<]*)", xml
     )
-    return "; ".join(f"{k}={v}" for k, v in found)
+    return "; ".join(
+        f"{k}={_person(v) if k in ('dc:creator', 'cp:lastModifiedBy') else v}" for k, v in found
+    )
+
+
+def _person(name: str) -> str:
+    """A name the file planted, kept; any other, the user's own, recorded as ``<user name>``."""
+    return name if name in ("", "Someone Else", "Another Person") else "<user name>"
 
 
 def read(result_dir: Path) -> list[str]:
@@ -245,7 +254,7 @@ def mac() -> list[str]:
     out.mkdir()
     lines = header("checks_mac", excel_version(), "AppleScript and System Events keystrokes")
     user = _osa('tell application "Microsoft Excel" to get user name')
-    lines.append(f"user_name\t{user}")
+    lines.append(f"user_name_set\t{bool(user.strip())}")  # whether one is set, never the name
     started = time.monotonic()
     _osa('tell application "Microsoft Excel"\nset enable autocomplete to false\nactivate\n'
          "make new workbook\nend tell\ndelay 1")  # fmt: skip
@@ -302,6 +311,9 @@ def mac() -> list[str]:
         comments = [n for n in z.namelist() if "comments" in n]
         for n in comments:
             xml = z.read(n).decode()
+            xml = re.sub(
+                r"(<author>)([^<]*)(</author>)", lambda m: m[1] + _person(m[2]) + m[3], xml
+            )
             lines.append(f"note_part\t{n}\t{escape(xml[xml.find('<authors') :][:400])}")
     lines.append(f"identity_new\t{core(out / 'identity_new.xlsx')}")
     existing = other_author_file(out / "other_author.xlsx")

@@ -59,7 +59,7 @@ settings. The default is Excel for Windows; where the platforms differ, both are
 
 ## Helpers
 
-These scripts produce no capture of their own; the others import them:
+These scripts produce no committed capture; the others import them:
 
 - `capture/accept.py`: writes a job's folder (the manifest and its input files) for every script
   with a Windows job.
@@ -67,7 +67,7 @@ These scripts produce no capture of their own; the others import them:
   workbook, and the paths of the Mac's build folder and Excel's container.
 - `capture/archives.py`: packs a suite's workbooks into one archive and reads them back (above).
 - `capture/keys_probe.py`: runs AppleScript and checks that the screen is unlocked before typing,
-  for every Mac script.
+  for every Mac script. Its own `run` writes `keys_mac.tsv`, which is not committed.
 - `capture/mac_helper.py`: the Mac capture helper, `CaptureHelper.xlsm` (VBA macros for what
   AppleScript cannot set: `SetPaperSize`, `FitAutomatic`, `SortByColor`, `SortByIcon`), checked by
   its SHA-256, opened with its macros enabled, called and closed unsaved; the workbooks under test
@@ -81,7 +81,8 @@ These scripts produce no capture of their own; the others import them:
 - `capture/typing_jobs.py`: the entry texts and the job steps that type, paste or set them, for
   the scripts that enter text.
 - `capture/checks.py`: builds a workbook whose document properties name other people, which the
-  tests import.
+  tests import. Its own `mac` writes `checks_mac.tsv`, which is not committed; it records whether
+  Excel has a user name, never the name.
 
 ## Regenerating the captures
 
