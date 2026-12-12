@@ -32,8 +32,8 @@ by cell:
   its days under the format `0`;
 - a time, a category and any other value is its text.
 
-`startrow`, `startcol`, `index`, `header`, `na_rep`, `inf_rep`, `index_label` and `columns`
-mean what they mean in `to_excel`. A frame is read through its own public methods; neither
+`startrow`, `startcol`, `index`, `header`, `na_rep`, `inf_rep`, `index_label`, `columns`,
+`freeze_panes` and `autofilter` mean what they mean in `to_excel`. A frame is read through its own public methods; neither
 pandas nor Polars is imported by xlcraft. A Polars frame has no index.
 
 ## Where xlcraft differs from pandas
@@ -53,5 +53,3 @@ pandas nor Polars is imported by xlcraft. A Polars frame has no index.
   format with {meth}`xlcraft.Sheet.format`, which keeps the value.
 - A frame with several levels of columns or index, which pandas writes with merged cells, is
   refused (`frame.multi_index`); so `merge_cells` is not taken either.
-- `freeze_panes` and `autofilter` wait for the file layer to write a sheet's panes and filter as
-  Excel writes them.

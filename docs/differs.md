@@ -77,10 +77,9 @@ what this edit broke, not what was broken before. {meth}`xlcraft.Sheet.delete_ro
   {meth}`xlcraft.Workbook.write_dataframe` with `if_sheet_exists="replace"`. Over part of a table Excel refuses too, except for its
   labels: typing over one renames it, which is `item_captions=` and `caption=` here.
 - {meth}`xlcraft.Workbook.delete_sheet` of a sheet that holds a pivot table is refused
-  (`structure.pivotTable`), where Excel deletes the sheet and the table with it: xlcraft does not yet
+  (`structure.pivot_table`), where Excel deletes the sheet and the table with it: xlcraft does not yet
   remove a pivot table's parts with its sheet. Call {meth}`xlcraft.Sheet.delete_pivot_table` for each
   of the sheet's tables first, then delete the sheet.
-
 - A second label, date or value filter on a pivot field is refused; Excel's menus put it in the first
   one's place.
 - A pivot table over filled cells is refused where Excel asks a person whether to replace them.

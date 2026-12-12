@@ -89,35 +89,6 @@ format as it is. `Sheet.cell_format` returns the cell's whole format as a read-o
 
 .. autoclass:: xlcraft.ThemeColor
    :members:
-
-.. autoclass:: xlcraft.Margins
-   :members:
-
-.. autoclass:: xlcraft.HeaderFooter
-   :members:
-
-.. autoclass:: xlcraft.SortKey
-
-.. autoclass:: xlcraft.PivotField
-
-.. autoclass:: xlcraft.PivotValue
-
-.. autoclass:: xlcraft.PivotTableView
-
-.. autodata:: xlcraft.UNCHANGED
-   :no-value:
-
-.. autoclass:: xlcraft.PivotSort
-
-.. autoclass:: xlcraft.PivotFilter
-
-.. autoclass:: xlcraft.CalculatedItem
-
-.. autoclass:: xlcraft.PivotGroup
-
-.. autoclass:: xlcraft.SlicerView
-
-.. autoclass:: xlcraft.TimelineView
 ```
 
 A cell's whole format, as `Sheet.cell_format` and `CellView.format` read it: every part resolved
@@ -152,6 +123,47 @@ A cell's whole format, as `Sheet.cell_format` and `CellView.format` read it: eve
 
 `xlcraft.BuiltinFormat` is xlformat's `BuiltinFormat`, the built-in number formats by name,
 re-exported: `sheet.format("A1", number_format=xlcraft.BuiltinFormat.DECIMAL_2)`.
+
+## Page setup
+
+```{eval-rst}
+.. autoclass:: xlcraft.Margins
+   :members:
+
+.. autoclass:: xlcraft.HeaderFooter
+   :members:
+```
+
+## Sorting
+
+```{eval-rst}
+.. autoclass:: xlcraft.SortKey
+```
+
+## Pivot tables, slicers and timelines
+
+```{eval-rst}
+.. autoclass:: xlcraft.PivotField
+
+.. autoclass:: xlcraft.PivotValue
+
+.. autoclass:: xlcraft.PivotSort
+
+.. autoclass:: xlcraft.PivotFilter
+
+.. autoclass:: xlcraft.PivotGroup
+
+.. autoclass:: xlcraft.CalculatedItem
+
+.. autodata:: xlcraft.UNCHANGED
+   :no-value:
+
+.. autoclass:: xlcraft.PivotTableView
+
+.. autoclass:: xlcraft.SlicerView
+
+.. autoclass:: xlcraft.TimelineView
+```
 
 ## Refusals and notices
 
