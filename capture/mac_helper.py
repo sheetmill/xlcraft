@@ -1,8 +1,13 @@
 """The Mac VM's capture helper: VBA macros for what Excel for Mac's AppleScript cannot set.
 
 A helper for the Mac captures, not a capture: nothing here runs on its own. ``CaptureHelper.xlsm``
-(its macros ``SetPaperSize(sheet, size)`` and ``FitAutomatic(sheet)``) sits in a folder of
-Excel's container on the capture Mac, set up with the machine. :func:`open_helper` finds it there
+holds one module, whose source is ``capture/CaptureHelper.bas``: ``SetPaperSize(sheet, size)``,
+``FitAutomatic(sheet)``, ``SortByColor`` and ``SortByIcon``. To make it, import that file into a
+new workbook in Excel for Mac's Visual Basic Editor (File > Import File) and save it as a
+macro-enabled workbook; it goes in a folder of its own directly under Excel's container,
+``~/Library/Containers/com.microsoft.Excel/Data/<folder>/CaptureHelper.xlsm``, where Excel may
+open it. :data:`HELPER_SHA256` pins the workbook the committed captures used: one made anew has
+a SHA-256 of its own, to be set there. :func:`open_helper` finds it
 by its SHA-256, opens it without waiting and clicks "Enable Macros" in the prompt that open
 raises (the prompt names no file: it is accepted only while this open is pending, and the
 workbooks a capture makes hold no macros); :func:`run_macro` calls one of its macros on the

@@ -68,10 +68,16 @@ These scripts produce no capture of their own; the others import them:
 - `capture/archives.py`: packs a suite's workbooks into one archive and reads them back (above).
 - `capture/keys_probe.py`: runs AppleScript and checks that the screen is unlocked before typing,
   for every Mac script.
-- `capture/mac_helper.py`: the Mac VM's capture helper, `CaptureHelper.xlsm` (VBA macros for what
-  AppleScript cannot set: `SetPaperSize`, `FitAutomatic`), checked by its SHA-256, opened with its
-  macros enabled, called and closed unsaved; the workbooks under test stay `.xlsx`. A capture
-  using it says so in its row below.
+- `capture/mac_helper.py`: the Mac capture helper, `CaptureHelper.xlsm` (VBA macros for what
+  AppleScript cannot set: `SetPaperSize`, `FitAutomatic`, `SortByColor`, `SortByIcon`), checked by
+  its SHA-256, opened with its macros enabled, called and closed unsaved; the workbooks under test
+  stay `.xlsx`. A capture using it says so in its row below.
+- `capture/CaptureHelper.bas`: the source of the helper's one module. Import it into a new
+  workbook in Excel for Mac's Visual Basic Editor (File > Import File), save that as
+  `CaptureHelper.xlsm`, and put it in a folder of its own directly under Excel's container,
+  `~/Library/Containers/com.microsoft.Excel/Data/<folder>/`, where Excel may open it. The
+  workbook the committed captures used is pinned by its SHA-256 in `mac_helper.py`
+  (`HELPER_SHA256`); one made anew has its own, to be set there.
 - `capture/typing_jobs.py`: the entry texts and the job steps that type, paste or set them, for
   the scripts that enter text.
 - `capture/checks.py`: builds a workbook whose document properties name other people, which the
