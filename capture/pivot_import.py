@@ -1,4 +1,6 @@
-"""xlio's pivot refresh captures, copied for xlcraft's end-to-end checks: ``pivot_import``.
+"""xlio's pivot captures, copied for the end-to-end tests of ``Sheet.refresh_pivot`` and
+``Sheet.add_pivot_table`` (``tests/test_pivot*.py``; CAPTURING.md names each suite's test):
+``pivot_import``.
 
     uv run python -m capture.pivot_import extract XLIO   # tests/captures/xlio/ from ../xlio
     git -C ../xlio archive main | tar -x -C XLIO

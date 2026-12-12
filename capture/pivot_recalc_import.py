@@ -1,5 +1,7 @@
 """xlrecalc's pivot captures of calculated fields, groups by hand and grand totals, copied for
-xlcraft's end-to-end checks: ``pivot_recalc_import``.
+the end-to-end tests of ``Sheet.refresh_pivot`` (``tests/test_pivot_recalc.py``) and, for the
+grand totals, ``Sheet.add_pivot_table`` (``tests/test_pivot_grand_totals.py``):
+``pivot_recalc_import``.
 
     git -C ../xlrecalc archive main | tar -x -C XLRECALC
     uv run python -m capture.pivot_recalc_import build XLRECALC   # tests/captures/xlrecalc/

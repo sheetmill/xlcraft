@@ -1,4 +1,5 @@
-"""xlrecalc's ``sort_order`` capture, imported for xlcraft's end-to-end checks.
+"""xlrecalc's ``sort_order`` capture, imported for the end-to-end test of ``Sheet.sort_range``
+(``tests/test_sort_order.py``).
 
     git -C ../xlrecalc archive main | tar -x -C XLRECALC
     uv run --locked python -m capture.sort_order_import build XLRECALC

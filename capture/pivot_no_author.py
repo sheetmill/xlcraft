@@ -7,7 +7,8 @@
 
 Excel is driven only by the job and the ``mac`` action. The base is xlio's ``pivot_refresh`` case
 ``basic`` before its refresh (``tests/captures/xlio/files``) with the ``refreshedBy`` attribute
-taken out of its cache definition, as xlcraft writes a refresh without ``author=``. Case
+taken out of its cache definition, as ``Sheet.refresh_pivot`` writes one in a workbook opened
+without ``author=`` (``tests/test_pivot.py``). Case
 ``open``: Excel opens it and saves a copy; case ``refresh``: Excel opens it, refreshes ``PT``
 (the job format's ``refresh_pivot``; AppleScript's ``refresh table``) and saves a copy. Recorded
 per case: how each step ended, and whether the saved cache has ``refreshedBy`` and
