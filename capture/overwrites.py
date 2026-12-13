@@ -897,6 +897,8 @@ def mac(which: str = "1") -> None:
                 if not boxes():
                     break
                 click("Cancel", "No", "OK")
+            if box:  # No to a validation's question leaves the entry open: Escape cancels it
+                person("key code 53", "delay 0.5", "key code 53", "delay 0.5")
             steps.append({"act": " ".join(act), "said": done, "box": box})
         saved = CONTAINER / f"{SUITE}_{case}.mac.xlsx"
         saved.unlink(missing_ok=True)
