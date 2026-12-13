@@ -521,7 +521,8 @@ def test_copies_and_moves_as_excel_makes_them(tmp_path, platform):
             continue  # sheet copies: below
         out = tmp_path / f"{name}.xlsx"
         refused = None
-        with xlcraft.open(base, platform=platform) as book:
+        said: list[xlcraft.Notice] = []
+        with xlcraft.open(base, platform=platform, on_notice=said.append) as book:
             try:
                 for op, source, destination in steps:
                     sheet, _, ref = source.partition("!")
@@ -533,6 +534,9 @@ def test_copies_and_moves_as_excel_makes_them(tmp_path, platform):
                 refused = e.code
             else:
                 book.save(out)
+        # moves over cells formulas read are counted, as Excel shows them #REF!; a block
+        # pasted from one cell says what it replaced
+        assert {n.code for n in said} <= {"references.lost", "copy.replaces_cells"}, name
         if refused is not None:
             assert COPY_REFUSED.get(name) == refused, name
             assert excel[name][0].endswith("unchanged"), name

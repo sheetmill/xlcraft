@@ -17,6 +17,7 @@ from capture import slicer_settings as dialog
 from capture.pivot_import import driven_records, slicer_records
 
 import xlcraft
+from tests._onto import onto
 
 CAPTURES = Path(__file__).parent / "captures" / "xlio"
 FILES = archives.folder(CAPTURES / "files" / "pivot_slicers")
@@ -94,7 +95,7 @@ def test_as_excel_writes_them(tmp_path, case, first, platform):
                       on_notice="ignore") as book:  # fmt: skip
         if first == "settings":
             _set(book, case)
-        book["Next"].copy_range(ref, "Data!A1")
+        book["Next"].copy_range(ref, onto(ref))
         book["Pivot"].refresh_pivot("PT")
         if first == "refresh":
             _set(book, case)

@@ -19,6 +19,7 @@ from capture import archives
 from capture.pivot_import import DRIVEN, driven_records
 
 import xlcraft
+from tests._onto import onto
 
 CAPTURES = Path(__file__).parent / "captures" / "xlio"
 CASES = [(suite, path.stem) for suite in (*DRIVEN, "pivot_slicer_filters")
@@ -79,7 +80,7 @@ def test_refreshed_as_excel_refreshes_it(tmp_path, suite, case, platform):
     )
     with xlcraft.open(base, platform=platform, author="user", on_notice="ignore") as book:
         if ref:
-            book["Next"].copy_range(ref, "Data!A1")
+            book["Next"].copy_range(ref, onto(ref))
         sheet = next(s.name for s in book.sheets if s.name.startswith("Pivot"))
         if case in REFUSED:
             with pytest.raises(xlcraft.UnsupportedError) as caught:

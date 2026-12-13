@@ -12,6 +12,7 @@ from capture import archives
 from capture.pivot_import import format_records, records
 
 import xlcraft
+from tests._onto import onto
 from tests.test_pivot_options import _plain, _rows
 
 CAPTURES = Path(__file__).parent / "captures" / "xlio"
@@ -31,7 +32,8 @@ def test_every_form_refreshes_as_excel_s(tmp_path, suite, case, platform):
     ref = archives.folder(CAPTURES / "files" / suite) / f"{case}.ref"
     with xlcraft.open(base, platform=platform, author="user", on_notice="ignore") as book:
         if ref.exists():
-            book["Next"].copy_range(ref.read_text(encoding="utf-8").strip(), "Data!A1")
+            block = ref.read_text(encoding="utf-8").strip()
+            book["Next"].copy_range(block, onto(block))
         book["Pivot"].refresh_pivot("PT")
         book.save(tmp_path / "out.xlsx", recalculate="off")
     data = (tmp_path / "out.xlsx").read_bytes()

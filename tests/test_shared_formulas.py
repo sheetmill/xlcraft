@@ -98,7 +98,8 @@ def test_after_rows_moved(tmp_path):
 def test_a_paste_over_the_first_cell_keeps_the_others(tmp_path, how, target):
     path, out = tmp_path / "in.xlsx", tmp_path / "out.xlsx"
     _file(path)
-    with xlcraft.open(path) as book:
+    said: list[xlcraft.Notice] = []
+    with xlcraft.open(path, on_notice=said.append) as book:
         sheet = book["Sheet1"]
         sheet.set_values("F1", [[70, 80], [90, 100]])
         sheet.set("B5", "mine")
@@ -106,6 +107,10 @@ def test_a_paste_over_the_first_cell_keeps_the_others(tmp_path, how, target):
         replace = {"replace": True} if how == "move_range" else {}
         getattr(sheet, how)(source, target.partition(":")[0], **replace)
         book.save(out)
+    grew = how == "copy_range" and ":" in source  # a block given one cell, over filled cells
+    assert {n.code for n in said} - {"references.lost"} == (
+        {"copy.replaces_cells"} if grew else set()
+    )
     formulas, values = _column(out)
     assert formulas[0] == (80.0 if target == "A1" else 70.0)
     assert formulas[2:4] == FILLED[2:4]
@@ -170,7 +175,8 @@ def test_an_edit_leaves_the_formulas_written_out_ones_do(tmp_path, edit):
     for make in (_plain, _file):
         path, out = tmp_path / "in.xlsx", tmp_path / "out.xlsx"
         make(path)
-        with xlcraft.open(path) as book:
+        said: list[xlcraft.Notice] = []
+        with xlcraft.open(path, on_notice=said.append) as book:
             book.create_sheet("Other")
             if to is None:
                 book["Sheet1"].merge_cells(box, discard=True)
@@ -178,6 +184,8 @@ def test_an_edit_leaves_the_formulas_written_out_ones_do(tmp_path, edit):
                 replace = {"replace": True} if method == "move_range" else {}
                 getattr(book["Sheet1"], method)(box, to, **replace)
             book.save(out)
+        # a block given one cell over filled cells is said; formulas that lose cells are counted
+        assert {n.code for n in said} <= {"copy.replaces_cells", "references.lost"}
         with xlcraft.open(out) as book:
             cells = [f"{c}{r}" for c in "ABCDEFG" for r in range(1, 12)]
             found.append(

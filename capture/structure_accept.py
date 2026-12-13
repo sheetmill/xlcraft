@@ -206,10 +206,13 @@ def mac() -> None:
 def edit_with_xlcraft(base_path: Path, out: Path, platform: str, steps: list[Step]) -> None:
     import xlcraft
 
-    with xlcraft.open(base_path, platform=platform) as book:  # type: ignore[arg-type]
+    said: list[xlcraft.Notice] = []
+    with xlcraft.open(base_path, platform=platform, on_notice=said.append) as book:  # type: ignore[arg-type]
         for op, target, arg in steps:
             _xlcraft_step(book, op, target, arg)
         book.save(out)
+    # formulas that lose the cells they read are counted, as Excel shows them #REF!
+    assert {n.code for n in said} <= {"references.lost"}, [n.message for n in said]
 
 
 def _xlcraft_step(book: Any, op: str, target: str, arg: str | None) -> None:

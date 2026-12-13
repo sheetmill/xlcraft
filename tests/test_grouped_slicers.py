@@ -17,6 +17,7 @@ from capture import archives
 from capture.pivot_import import driven_records
 
 import xlcraft
+from tests._onto import onto
 from xlcraft import PivotGroup
 
 CAPTURES = Path(__file__).parent / "captures" / "xlio"
@@ -43,7 +44,7 @@ def _timeline(b):
 
 
 def _refresh(b):
-    b["Next"].copy_range(SOURCE, "Data!A1")
+    b["Next"].copy_range(SOURCE, onto(SOURCE))
     b["Pivot"].refresh_pivot("PT")
 
 

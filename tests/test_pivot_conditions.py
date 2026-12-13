@@ -18,6 +18,7 @@ import xlio
 from capture import archives
 
 import xlcraft
+from tests._onto import onto
 from tests.test_pivot_moved import _PARTS, CAPTURES, _level, _ours, _said, _wanted
 from xlcraft import Font, PivotGroup, cf
 
@@ -30,7 +31,7 @@ SOURCE = "A1:G25"
 def _refresh(sheet=None):
     def edit(book):
         if sheet is not None:
-            book[sheet].copy_range(SOURCE, "Data!A1")
+            book[sheet].copy_range(SOURCE, onto(SOURCE))
         book["Pivot"].refresh_pivot("PT")
 
     return edit

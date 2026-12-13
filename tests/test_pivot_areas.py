@@ -23,6 +23,7 @@ from capture import archives
 from capture.pivot_import import format_records, records
 
 import xlcraft
+from tests._onto import onto
 from tests.test_pivot_options import _plain, _rows
 
 CAPTURES = Path(__file__).parent / "captures" / "xlio"
@@ -96,7 +97,7 @@ def test_the_comparison_bites(tmp_path):
     base = tmp_path / "base.xlsx"
     shutil.copyfile(_base("pivot_pages", "page"), base)
     with xlcraft.open(base, platform="windows", author="user") as book:
-        book["Next"].copy_range("A1:E8", "Data!A1")
+        book["Next"].copy_range("A1:E8", onto("A1:E8"))
         book["Pivot"].refresh_pivot("PT")
         book.save(tmp_path / "out.xlsx", recalculate="off")
     ours = _plain(records((tmp_path / "out.xlsx").read_bytes()))

@@ -24,6 +24,7 @@ from capture import archives
 from capture.pivot_import import format_records, records
 
 import xlcraft
+from tests._onto import onto
 from tests.test_pivot_options import CAPTURES, _plain, _rows
 
 SUITE = "pivot_source_change"
@@ -62,7 +63,7 @@ def test_a_source_changed_refreshes_as_excel_s(tmp_path, case, platform):
     last = int(ref.split(":")[1][1:])
     with xlcraft.open(base, platform=platform, author="user", on_notice="ignore") as book:
         if change == "renamed":
-            book["Next"].copy_range(ref, "Data!A1")
+            book["Next"].copy_range(ref, onto(ref))
         else:
             letter, header, values = change
             book["Data"].insert_columns(letter)

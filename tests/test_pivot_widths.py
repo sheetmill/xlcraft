@@ -24,6 +24,7 @@ from capture.pivot_import import (
 )
 
 import xlcraft
+from tests._onto import onto
 
 CAPTURES = Path(__file__).parent / "captures" / "xlio"
 BASE = archives.folder(CAPTURES / "files" / "pivot_refresh") / "basic.before.xlsx"
@@ -51,7 +52,7 @@ def test_a_refreshed_pivot_s_columns_are_fitted(tmp_path, case, platform, every)
             book["Pivot"].set("A1", WIDTHS_LONG)
         else:
             book["Next"].set_values("A1", WIDTHS_NARROW)
-        book["Next"].copy_range("A1:D9", "Data!A1")
+        book["Next"].copy_range("A1:D9", onto("A1:D9"))
         if every:
             book.refresh_pivots()
         else:
@@ -90,7 +91,7 @@ def test_other_styles_and_headers_off_fit_as_excel(tmp_path, case, platform):
     path.write_bytes(fit_base(BASE.read_bytes(), case))
     with xlcraft.open(path, platform=platform) as book:
         book["Next"].set_values("A1", FIT_LONG)
-        book["Next"].copy_range("A1:D9", "Data!A1")
+        book["Next"].copy_range("A1:D9", onto("A1:D9"))
         book["Pivot"].refresh_pivot("PT")
         book.save(tmp_path / "out.xlsx")
     ours = {tuple(r) for r in widths_records((tmp_path / "out.xlsx").read_bytes())}

@@ -20,6 +20,7 @@ from capture import archives
 from capture.pivot_import import anonymous, records
 
 import xlcraft
+from tests._onto import onto
 
 XLIO = Path(__file__).parent / "captures" / "xlio"
 REFRESH = archives.folder(XLIO / "files" / "pivot_refresh")
@@ -89,7 +90,7 @@ def _refreshed(before: Path, platform: str, nexts: list[str], out: Path) -> tupl
     places = []
     with xlcraft.open(before, platform=platform, author="user") as book:
         for name in nexts:
-            book[name].copy_range(ref, f"Data!{ref.split(':')[0]}")
+            book[name].copy_range(ref, onto(ref, f"Data!{ref.split(':')[0]}"))
             places.append(book["Pivot"].refresh_pivot("pt"))  # a name in any case
         book.save(out, recalculate="off")
     return out.read_bytes(), places

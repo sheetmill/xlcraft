@@ -22,6 +22,7 @@ from capture import archives
 from capture.pivot_import import records
 
 import xlcraft
+from tests._onto import onto
 
 CAPTURES = Path(__file__).parent / "captures" / "xlio"
 SUITES = ("pivot_tabular", "pivot_tabular_formats")
@@ -65,7 +66,7 @@ def test_tabular_tables_refresh_as_excel_s(tmp_path, suite, case, platform):
     shutil.copyfile(archives.folder(CAPTURES / "files" / suite) / f"{case}.xlsx", base)
     ref = (archives.folder(CAPTURES / "files" / suite) / f"{case}.ref").read_text().strip()
     with xlcraft.open(base, platform=platform, author="user") as book:
-        book["Next"].copy_range(ref, "Data!A1")
+        book["Next"].copy_range(ref, onto(ref))
         book["Pivot"].refresh_pivot("PT")
         book.save(tmp_path / "out.xlsx")
     ours = _normal(records((tmp_path / "out.xlsx").read_bytes()))

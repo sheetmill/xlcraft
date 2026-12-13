@@ -24,6 +24,7 @@ from capture import archives
 from capture.pivot_recalc_import import GROUPED, SUITES, cells
 
 import xlcraft
+from tests._onto import onto
 
 CAPTURES = Path(__file__).parent / "captures" / "xlrecalc"
 CASES = [
@@ -85,7 +86,7 @@ def test_calculated_fields_and_groups_by_hand_refresh_as_excel_s(tmp_path, suite
     with xlcraft.open(base, platform=platform, author="user", on_notice="ignore", now=DAY) as book:
         if copied:  # a grouped copy: the changed records copied over Data
             assert recorded in GROUPED
-            book["Next"].copy_range("A1:D13", "Data!A1")
+            book["Next"].copy_range("A1:D13", onto("A1:D13"))
         if case in REFUSED or (case in MAC_REFUSED and platform == "mac"):
             with pytest.raises(xlcraft.UnsupportedError) as caught:
                 book["Pivot"].refresh_pivot("PT")
