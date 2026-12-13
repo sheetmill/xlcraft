@@ -238,12 +238,14 @@ def stale(workbook: Workbook, engine: Any, data: bytes) -> list[Stale]:
             for t in sheet.pivot_tables:
                 if t.cache.source is not None:
                     groups.setdefault(t.cache.part, []).append((sheet.name, t))
+        used: dict[str, list[tuple[int, int]]] = {}  # each source sheet's cells, read once
+        used_before: dict[str, list[tuple[int, int]]] = {}
         for part, tables in groups.items():
             table = tables[0][1]
             box = _pivots.source_box(table, now.book)
             if box is None:
                 continue
-            box = workbook._read_box(box, now.book, _name(table))
+            box = workbook._read_box(box, now.book, _name(table), used)
             held = _held(workbook, tables)
             if held is None:
                 if before is None or part not in first:
@@ -251,7 +253,7 @@ def stale(workbook: Workbook, engine: Any, data: bytes) -> list[Stale]:
                 then = _pivots.source_box(first[part], before.book)
                 if then is None:
                     continue
-                then = _pivots.read_box(then, before.book, _name(first[part]))
+                then = _pivots.read_box(then, before.book, _name(first[part]), (), used_before)
                 computed = now.computed(box) or before.computed(then)
                 held = Read(before.values(then, computed=computed), computed)
             computed = held.computed or now.computed(box)

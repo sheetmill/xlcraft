@@ -62,12 +62,14 @@ class PivotState:
         with xlio.open(io.BytesIO(self.data)) as book:
             self.tables: list[Table] = [(s.name, t) for s in book for t in s.pivot_tables]
             self._sources: dict[str, tuple[str, str] | None] = {}
+            used: dict[str, list[tuple[int, int]]] = {}  # each source sheet's cells, read once
             for _, t in self.tables:
                 if t.cache.source is not None and t.cache.part not in self._sources:
                     box = _pivots.source_box(t, book)
                     self._sources[t.cache.part] = (
-                        None if box is None else workbook._read_box(box, book, t.cache.source.name)
-                    )
+                        None if box is None
+                        else workbook._read_box(box, book, t.cache.source.name, used)
+                    )  # fmt: skip
             self._cells: dict[tuple[str, str], Any] = {}
             self._custom = dict(book.styles.number_formats)
             self.slicers = tuple(book.slicer_caches)

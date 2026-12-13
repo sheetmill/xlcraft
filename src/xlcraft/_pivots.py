@@ -1865,6 +1865,7 @@ def source_box(table: xlio.PivotTable, book: xlio.Workbook) -> tuple[str, str] |
 def read_box(
     box: tuple[str, str], book: xlio.Workbook, name: str | None,
     typed: Iterable[tuple[int, int]] = (),
+    used: dict[str, list[tuple[int, int]]] | None = None,
 ) -> tuple[str, str]:  # fmt: skip
     """The rows of a source a pivot cache keeps: all, or where it ends below its data, fewer.
 
@@ -1872,7 +1873,8 @@ def read_box(
     one included, and one blank record more; cells beside the range, rows' heights and columns'
     formats do not count. Of a table it keeps every row (capture ``pivot_whole_columns``, both
     platforms). ``name``: what the source is given by, if a name; ``typed``: cells of the sheet
-    filled since ``book`` was written.
+    filled since ``book`` was written. ``used``: the used cells of ``book``'s sheets by name, read
+    once a sheet for every call that passes the same dictionary with the same ``book``.
     """
     if name is not None and any(
         t.display_name.casefold() == name.casefold() for s in book for t in s.tables
@@ -1880,11 +1882,15 @@ def read_box(
         return box
     sheet, ref = box
     r1, c1, r2, c2 = area(ref)
-    used = (
-        (c.row, c.column) for c in book.sheet(sheet).cells()
-        if c.value is not None or c.formula is not None or c.style
-    )  # fmt: skip
-    inside = (r for r, c in itertools.chain(used, typed) if r1 <= r <= r2 and c1 <= c <= c2)
+    cells = None if used is None else used.get(sheet)
+    if cells is None:
+        cells = [
+            (c.row, c.column) for c in book.sheet(sheet).cells()
+            if c.value is not None or c.formula is not None or c.style
+        ]  # fmt: skip
+        if used is not None:
+            used[sheet] = cells
+    inside = (r for r, c in itertools.chain(cells, typed) if r1 <= r <= r2 and c1 <= c <= c2)
     return sheet, f"{address(r1, c1)}:{address(min(r2, max(inside, default=r1) + 1), c2)}"
 
 

@@ -1893,11 +1893,15 @@ class Workbook:
         _slicer_edits.connect(self, "timeline", name, table_sheet, table, False)
 
     def _read_box(
-        self, box: tuple[str, str], book: xlio.Workbook, name: str | None
-    ) -> tuple[str, str]:
-        """The rows of a pivot source a cache keeps (``_pivots.read_box``), as edited so far."""
+        self, box: tuple[str, str], book: xlio.Workbook, name: str | None,
+        used: dict[str, list[tuple[int, int]]] | None = None,
+    ) -> tuple[str, str]:  # fmt: skip
+        """The rows of a pivot source a cache keeps (``_pivots.read_box``), as edited so far.
+
+        ``used``: as ``read_box``'s, one dictionary for the calls over one ``book``.
+        """
         held = self._sheets.get(box[0])
-        return _pivots.read_box(box, book, name, () if held is None else held.entered)
+        return _pivots.read_box(box, book, name, () if held is None else held.entered, used)
 
     def _pivot_state(self) -> PivotState:
         """The workbook's pivot tables, slicers and timelines as the edits so far leave them."""
