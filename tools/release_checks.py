@@ -22,7 +22,7 @@ in its own copy, writing its own log under ``<work>/logs``:
   three siblings' versions printed from inside its environment;
 - ``consumer-<name>[-<ref>]``: each ``--consumer``, a package that depends on xlcraft, cloned at
   its ``REF`` (its ``main`` by default) with xlcraft taken from the candidate wheel, then locked,
-  synced from that lock, and its suite run;
+  synced from that lock, and its suite run (one without a ``tests`` folder imported instead);
 - ``scan-<n>``: each ``--scan``, a command run from this repository's own checkout (a
   public-content scan kept outside the repository, say).
 
@@ -217,12 +217,22 @@ def checks(args: argparse.Namespace, work: Path, src: Path, dist: Path) -> list[
             "uv lock -q && uv sync -q --locked && "
             "uv run --no-sync python -c "
             "'import xlcraft; print(\"xlcraft\", xlcraft.__version__)' && "
-            "uv run --no-sync pytest -q -p no:cacheprovider",
+            "if [ -d tests ]; then uv run --no-sync pytest -q -p no:cacheprovider; else "
+            f"uv run --no-sync python -c {shlex.quote(_imports(repo.name))}; fi",
             work,
         ))  # fmt: skip
     for n, command in enumerate(args.scan, 1):
         out.append(Check(f"scan-{n}", command, HERE))
     return out
+
+
+def _imports(project: str) -> str:
+    """A consumer without tests of its own: its package imported beside xlcraft."""
+    name = project.replace("-", "_")
+    return (
+        f"import {name}, xlcraft; print('{name} imports, without tests of its own; xlcraft', "
+        "xlcraft.__version__)"
+    )
 
 
 def _at(spec: str) -> tuple[Path, str]:
