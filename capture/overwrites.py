@@ -14,6 +14,7 @@
     uv run python -m capture.overwrites mac-2                # a table's header cells there
     uv run python -m capture.overwrites mac-3                # tables over empty headers
     uv run python -m capture.overwrites mac-4                # lines over a pivot table
+    uv run python -m capture.overwrites mac-5                # what Excel asks before an edit
     uv run python -m capture.overwrites mac-record BUILD     # overwrites_mac.tsv, _2, _3
 
 Excel is driven only by the jobs and the ``mac`` action. The base (:func:`base`) has on ``Data`` a
@@ -611,6 +612,8 @@ _MAC_ONLY: dict[str, list[Act]] = {
 
 
 def mac_cases(which: str = "1") -> dict[str, list[Act]]:
+    if which == "5":  # every case, its keys as the Mac's menus and shortcuts give them
+        return dict(ASKS)
     cases = {**CASES, **_MAC_ONLY} if which == "1" else JOBS[which]
     if which == "3":  # through the dialog, its question answered by Yes
         cases = {n: [*acts[:-1], ("table_yes", acts[-1][1])] for n, acts in cases.items()}
@@ -804,7 +807,48 @@ def mac(which: str = "1") -> None:
                               'with "Delete")', "delay 1")  # fmt: skip
             case "drag":
                 return drag(ref, rest[0])
+            case "merge":
+                return tell(quiet, f"merge {at}")
+            case "checked":  # a whole number from 1 to 10, of the style given
+                return tell(quiet, f"add data validation (validation of {at}) type validate whole "
+                            f"number alert style alert {rest[0]} operator operator between "
+                            'formula1 "1" formula2 "10"')  # fmt: skip
+            case "refresh":
+                return tell(quiet, f'refresh table (pivot table "{ref}" of worksheet "Pivot" '
+                            "of active workbook)")  # fmt: skip
+            case "keys":
+                return mac_keys(ref, rest[0])
         raise ValueError(kind)
+
+    def menu(bar: str, starts: str) -> str:
+        return person(f'click (first menu item of menu "{bar}" of menu bar item "{bar}" of menu '
+                      f'bar 1 whose name starts with "{starts}")', "delay 1.5")  # fmt: skip
+
+    def mac_keys(ref: str, name: str) -> str:
+        """The Mac's way to each of :data:`KEYS`' sequences; a box answered here is recorded."""
+        select(ref)
+        match name:
+            case "sort":
+                return menu("Data", "Sort")
+            case "insert_down" | "delete_up":
+                done = menu("Insert", "Cells") if name == "insert_down" else menu("Edit", "Delete")
+                box = boxes()  # the dialog: its default for a row of cells, shift down or up
+                return f"{done} {box} {person('key code 36', 'delay 1.5')}"
+            case "name_delete":  # the object model's route: the Name Manager's list is not scripted
+                return tell('delete name "Dest" of active workbook')
+            case "copy_to_B2" | "copy_to_B2_B3":
+                person('keystroke "c" using command down', "delay 0.5")
+                select(f"{ref.partition('!')[0]}!{name.removeprefix('copy_to_').replace('_', ':')}")
+                return person('keystroke "v" using command down', "delay 1", "key code 53")
+            case "delete_sheet":
+                person('click (first menu item of menu 1 of menu item "Sheet" of menu "Edit" of '
+                       'menu bar item "Edit" of menu bar 1 whose name starts with "Delete")',
+                       "delay 1")  # fmt: skip
+                box = boxes()
+                return f"{box} {click('Delete')}"
+            case "close":
+                return person('keystroke "w" using command down', "delay 1.5")
+        raise ValueError(name)
 
     def boxes() -> str:
         return person(
@@ -878,11 +922,11 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     actions = ("base-job", "base-record", "job", "job-2", "job-3", "job-4", "job-5", "job-old",
                "record",
-               "record-old", "mac", "mac-2", "mac-3", "mac-4", "mac-record")  # fmt: skip
+               "record-old", "mac", "mac-2", "mac-3", "mac-4", "mac-5", "mac-record")  # fmt: skip
     parser.add_argument("action", choices=actions)
     parser.add_argument("path", type=Path, nargs="?")
     args = parser.parse_args()
-    if args.action in ("mac", "mac-2", "mac-3", "mac-4"):
+    if args.action in ("mac", "mac-2", "mac-3", "mac-4", "mac-5"):
         mac(args.action[4:] or "1")
         return
     if args.path is None:
