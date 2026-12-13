@@ -43,14 +43,15 @@ All of these must pass. CI runs the same set on Python 3.11 to 3.14. Prefix each
 on the uv route.
 
 ```bash
-pytest
+pytest -n auto --dist loadscope   # in parallel (pytest-xdist); plain pytest runs them one by one
 ruff check .
 ruff format --check .
 mypy
 sphinx-build -n -W docs docs/_build/html # the strict documentation build
 ```
 
-`pytest --tier slow`, as CI runs it, adds the costly cases. Tests that feed crafted workbooks to
+`--tier slow`, as CI runs it, adds the costly cases. `--dist loadscope` keeps each test module on one
+worker, so a module's setup, cached for its tests, runs once. Tests that feed crafted workbooks to
 the package run in a child process under a memory limit (`tests/watchdog.py`), so a guard that
 regresses fails the test instead of exhausting the machine.
 

@@ -35,7 +35,8 @@ jobs:
           enable-cache: true
           python-version: ${{ matrix.python-version }}
       - run: uv sync --locked --group dev
-      - run: uv run pytest --tier slow
+      # in parallel, each test module on one worker (its module-level setup runs once)
+      - run: uv run pytest -n auto --dist loadscope --tier slow
 
   # macOS, where the Mac captures were made.
   test-macos:
@@ -47,7 +48,7 @@ jobs:
           enable-cache: true
           python-version: "3.11"
       - run: uv sync --locked --group dev
-      - run: uv run pytest -rs --tier slow
+      - run: uv run pytest -rs -n auto --dist loadscope --tier slow
 
   docs:
     runs-on: ubuntu-latest
@@ -85,9 +86,9 @@ jobs:
         run: |
           uv venv /tmp/sdist-env
           # the tests compare with openpyxl, pandas and Polars output (development only)
-          uv pip install -p /tmp/sdist-env dist/*.tar.gz pytest openpyxl pandas polars
+          uv pip install -p /tmp/sdist-env dist/*.tar.gz pytest pytest-xdist openpyxl pandas polars
           mkdir /tmp/sdist && tar xzf dist/*.tar.gz -C /tmp/sdist
-          cd /tmp/sdist/xlcraft-*/ && /tmp/sdist-env/bin/python -m pytest -q
+          cd /tmp/sdist/xlcraft-*/ && /tmp/sdist-env/bin/python -m pytest -q -n auto --dist loadscope
       - uses: actions/upload-artifact@v4
         with:
           name: dist
