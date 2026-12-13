@@ -703,7 +703,10 @@ def mac(which: str = "1") -> None:
     log: dict[str, Any] = {"excel": excel_version(), "steps": {}}
 
     def said(script: str, language: str = "AppleScript") -> str:
-        r = osascript(script, language)
+        try:
+            r = osascript(script, language)
+        except subprocess.TimeoutExpired:  # a box Excel holds open: recorded and backed out next
+            return "error timed out, a box open"
         if r.returncode == 0:
             return f"ok {' '.join(r.stdout.split())}".strip()
         return f"error {' '.join(r.stderr.split())[-300:]}"
