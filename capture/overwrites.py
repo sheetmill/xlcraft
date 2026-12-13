@@ -811,7 +811,7 @@ def mac(which: str = "1") -> None:
                 return tell(quiet, f"merge {at}")
             case "checked":  # a whole number from 1 to 10, of the style given
                 return tell(quiet, f"add data validation (validation of {at}) type validate whole "
-                            f"number alert style alert {rest[0]} operator operator between "
+                            f"number alert style valid alert {rest[0]} operator operator between "
                             'formula1 "1" formula2 "10"')  # fmt: skip
             case "refresh":
                 return tell(quiet, f'refresh table (pivot table "{ref}" of worksheet "Pivot" '
@@ -835,7 +835,7 @@ def mac(which: str = "1") -> None:
                 box = boxes()  # the dialog: its default for a row of cells, shift down or up
                 return f"{done} {box} {person('key code 36', 'delay 1.5')}"
             case "name_delete":  # the object model's route: the Name Manager's list is not scripted
-                return tell('delete name "Dest" of active workbook')
+                return tell('delete named item "Dest" of active workbook')
             case "copy_to_B2" | "copy_to_B2_B3":
                 person('keystroke "c" using command down', "delay 0.5")
                 select(f"{ref.partition('!')[0]}!{name.removeprefix('copy_to_').replace('_', ':')}")
@@ -846,8 +846,19 @@ def mac(which: str = "1") -> None:
                        "delay 1")  # fmt: skip
                 box = boxes()
                 return f"{box} {click('Delete')}"
-            case "close":
-                return person('keystroke "w" using command down', "delay 1.5")
+            case "close":  # the question is a sheet on the workbook's window
+                asked = person(
+                    'keystroke "w" using command down', "delay 1.5", 'set out to ""',
+                    "repeat with w in windows", "repeat with b in (sheets of w)",
+                    "repeat with t in (static texts of b)", 'set out to out & (value of t) & " "',
+                    "end repeat", "repeat with k in (buttons of b)",
+                    'set out to out & "<" & (name of k) & "> "', "end repeat", "end repeat",
+                    "end repeat", "return out",
+                )  # fmt: skip
+                cancel = person("repeat with w in windows", "if exists sheet 1 of w then",
+                                'click button "Cancel" of sheet 1 of w', 'return "Cancel"',
+                                "end if", "end repeat")  # fmt: skip
+                return f"{asked} {cancel}"
         raise ValueError(name)
 
     def boxes() -> str:
