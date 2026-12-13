@@ -11,9 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `UnsavedChangesWarning`, a `UserWarning`: a `with xlcraft.open(...)` block that ends with edits never saved
   warns, where Excel asks whether to save them (capture `overwrites_5`). Nothing is saved for you; filter it
   with `warnings` like any warning.
-- Notices where Excel asks before an edit (capture `overwrites_5`): `sort.neighbor`, a sort whose range has
-  data in the column or row just beside it, which Excel offers to take in; `copy.replaces_cells`, a copy given
-  one cell as its destination whose block replaces filled cells.
+- Notices where Excel asks before an edit (capture `overwrites_5`): `sort.neighbor` (outcome `kept`, context
+  `neighbors`), a sort whose range has data in the column or row just beside it, which Excel offers to take
+  in; `copy.replaces_cells` (outcome `changed`, context `destination`), a copy given one cell as its
+  destination whose block replaces filled cells.
 - `references.lost` also counts what `delete_name` leaves reading a name that is gone (`#NAME?` in Excel),
   and the `GETPIVOTDATA` formulas a `delete_pivot_table` leaves reading nothing (`#REF!`); where a deletion
   takes a pivot table's source, it names the tables (context key `pivot_table_names`), which can no longer

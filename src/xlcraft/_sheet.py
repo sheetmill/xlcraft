@@ -5884,7 +5884,9 @@ class Sheet:
 
         As the object model's ``Range.Insert`` with a shift makes it, on the range as given
         (captures ``structure_accept`` and ``structure_more``, both platforms): a merge the shift
-        cuts is unmerged. Whole rows or columns go through :meth:`insert_rows` and
+        cuts is unmerged. A person who selects a merged cell selects the whole merge, and Insert
+        Cells then moves it whole, asking nothing (capture ``overwrites_5``): give the merge's
+        whole range for that. Whole rows or columns go through :meth:`insert_rows` and
         :meth:`insert_columns`. References move as for :meth:`insert_rows`, and rows whose cells
         moved refit, as in Excel. The new cells take the formats of those above (shifted down) or
         at their left (shifted right), as Excel gives them (capture ``insert_formats``).
@@ -5913,7 +5915,9 @@ class Sheet:
 
         As the object model's ``Range.Delete`` with a shift makes it, on the range as given
         (captures ``structure_accept`` and ``structure_more``, both platforms): a merge the shift
-        cuts is unmerged. Whole rows or columns go through :meth:`delete_rows` and
+        cuts is unmerged. A person who selects a merged cell selects the whole merge, and Delete
+        Cells then takes it whole, asking nothing (capture ``overwrites_5``): give the merge's
+        whole range for that. Whole rows or columns go through :meth:`delete_rows` and
         :meth:`delete_columns`. References to deleted cells become ``#REF!``, and the notice
         ``references.lost`` counts them, as for :meth:`delete_rows`; rows whose cells moved refit.
 

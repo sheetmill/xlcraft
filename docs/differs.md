@@ -88,3 +88,10 @@ what this edit broke, not what was broken before. {meth}`xlcraft.Sheet.delete_ro
 Making a table over a header row of formulas is not refused, though Excel asks there too: the formulas
 become the texts they show, which loses one call's work at most, and the notice `table.header_formula`
 names the cells.
+
+## Not checked yet
+
+{meth}`xlcraft.Sheet.enter` does not check a cell's data validation yet. Typing in Excel refuses a value
+a rule of style Stop forbids, and asks about one a Warning or Information rule forbids (capture
+`overwrites_5`); `enter` writes the value either way. This is a gap to close, not a choice:
+{meth}`xlcraft.Sheet.set` stays free of validation, as Excel's object model is.
