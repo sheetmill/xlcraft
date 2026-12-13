@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- `UnsavedChangesWarning`, a `UserWarning`: a `with xlcraft.open(...)` block that ends with edits never saved
+  warns, where Excel asks whether to save them (capture `overwrites_5`). Nothing is saved for you; filter it
+  with `warnings` like any warning.
+
 ### Changed
 - Refreshing a pivot table in a workbook of many tables is faster: each source sheet's cells are read once
   for all the tables on it, where they were read once a table (a workbook of 41 tables refreshed about a

@@ -19,7 +19,14 @@ from xlformat import BuiltinFormat
 from xlrecalc import Quirks
 
 from xlcraft import cf, dv, filters
-from xlcraft._errors import EditError, EditNoticeWarning, Notice, RefusedError, UnsupportedError
+from xlcraft._errors import (
+    EditError,
+    EditNoticeWarning,
+    Notice,
+    RefusedError,
+    UnsavedChangesWarning,
+    UnsupportedError,
+)
 from xlcraft._page import HeaderFooter, Margins
 from xlcraft._pivot_spec import (
     UNCHANGED,
@@ -87,6 +94,7 @@ __all__ = [
     "SortKey",
     "ThemeColor",
     "TimelineView",
+    "UnsavedChangesWarning",
     "UnsupportedError",
     "Workbook",
     "__version__",

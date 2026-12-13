@@ -181,6 +181,8 @@ re-exported: `sheet.format("A1", number_format=xlcraft.BuiltinFormat.DECIMAL_2)`
    :members:
 
 .. autoexception:: xlcraft.EditNoticeWarning
+
+.. autoexception:: xlcraft.UnsavedChangesWarning
 ```
 
 ## Rules

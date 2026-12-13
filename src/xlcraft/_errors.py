@@ -88,6 +88,15 @@ def joined(held: Notice, later: Notice) -> Notice:
     )
 
 
+class UnsavedChangesWarning(UserWarning):
+    """Issued when a ``with xlcraft.open(...)`` block ends with edits that were never saved.
+
+    Excel asks whether to save its changes when a workbook with unsaved changes is closed; a
+    library cannot ask, so it warns, and saves nothing. Not issued when an exception leaves the
+    block, nor by an explicit :meth:`xlcraft.Workbook.close`. Filter it like any warning.
+    """
+
+
 class EditNoticeWarning(UserWarning):
     """Issued once by :meth:`xlcraft.Workbook.save` when notices were not handled.
 

@@ -19,7 +19,8 @@ def test_public_names():
             "SaveReport", "Sheet", "Side", "SlicerView",
     "SortKey", "ThemeColor",
     "TimelineView",
-            "UnsupportedError", "Workbook", "__version__", "cf", "dv", "filters", "new", "open",
+            "UnsavedChangesWarning", "UnsupportedError", "Workbook", "__version__", "cf", "dv",
+            "filters", "new", "open",
         ]
     )  # fmt: skip
     for name in xlcraft.__all__:

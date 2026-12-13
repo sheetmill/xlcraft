@@ -28,6 +28,7 @@ from xlcraft._errors import (
     EditNoticeWarning,
     Notice,
     RefusedError,
+    UnsavedChangesWarning,
     UnsupportedError,
     joined,
 )
@@ -218,6 +219,7 @@ class Workbook:
         self._opened: bytes | None = None
         """The file as opened, where it holds pivot tables (:mod:`xlcraft._pivot_stale`)."""
         self._untouched = True
+        self._unsaved = False  # an edit since the last save
         self._sources_read: dict[tuple[Sheet, str], _pivot_stale.Read] = {}
         """What a pivot table read of its source in this session, by its sheet and name."""
 
@@ -246,6 +248,7 @@ class Workbook:
     def _edited(self) -> None:
         """Note that an edit was made: the next read takes a new snapshot."""
         self._snapshot = None
+        self._unsaved = True
         if self._untouched:
             self._untouched = False
             if self._source is not None and _pivot_stale.has_pivots(self._pkg):
@@ -2241,6 +2244,7 @@ class Workbook:
                 EditNoticeWarning,
                 stacklevel=2,
             )
+        self._unsaved = False
         return SaveReport(target, notices, report)
 
     def _has_stale_pivots(self) -> bool:
@@ -2418,7 +2422,15 @@ class Workbook:
         exc: BaseException | None,
         tb: TracebackType | None,
     ) -> None:
+        unsaved = exc_type is None and self._package is not None and self._unsaved
         self.close()
+        if unsaved:
+            warnings.warn(
+                "the workbook was closed with edits that were never saved: call save() before "
+                "the with block ends (nothing was saved)",
+                UnsavedChangesWarning,
+                stacklevel=2,
+            )
 
 
 _SHARED_LEFT = re.compile(

@@ -107,6 +107,8 @@ mypy_path = "src"
 testpaths = ["tests"]
 pythonpath = ["."]
 addopts = "-ra --strict-markers"
+# most tests leave their workbooks unsaved on purpose; tests/test_unsaved_warning.py checks the warning
+filterwarnings = ["ignore::xlcraft.UnsavedChangesWarning"]
 markers = [
     "slow: costly cases, with cheap equivalents in the default run; run with --tier slow",
 ]
