@@ -196,3 +196,42 @@ def test_a_formula_filled_down_counts_in_each_cell(tmp_path: Path) -> None:
         book["Sheet1"].delete_columns("A")
         (notice,) = lost(book)
     assert notice.cells == tuple(f"Sheet1!A{n}" for n in range(1, 7))
+
+
+def test_a_deleted_name(book: xlcraft.Workbook) -> None:
+    """Formulas and names that use it read nothing: ``#NAME?`` (capture ``overwrites_5``)."""
+    reader = book["Read er"]
+    reader.set_formula("B1", "=Two*2")
+    reader.set_formula("B2", '="Two"&1')  # a text, not the name
+    book.define_name("Twice", "=Two*2")
+    book.delete_name("Two")
+    (notice,) = lost(book)
+    assert notice.sheet is None
+    assert (notice.context["formulas"], notice.context["names"]) == (1, 1)
+    assert notice.cells == ("'Read er'!B1",)
+    assert "lost the name Two" in notice.message
+    assert "#NAME?" in notice.message
+
+
+def test_a_deleted_pivot_table_read_by_getpivotdata(book: xlcraft.Workbook) -> None:
+    """``#REF!`` where ``GETPIVOTDATA`` names one of its cells (capture ``overwrites_5``)."""
+    book["Sheet1"].set_values("A1", [["One", "Two"]])
+    table = book.create_sheet("Pivot", activate=False)
+    table.add_pivot_table("Sheet1!A1:B4", "A3", rows=["One"], values=[("Two", "sum")], name="PT")
+    table.set_formula("F1", '=GETPIVOTDATA("Two",$A$3)')
+    book["Read er"].set_formula("B1", '=GETPIVOTDATA("Two",Pivot!$A$3)')
+    book["Read er"].set_formula("B2", '=GETPIVOTDATA("Two",$A$3)')  # its own sheet's A3
+    table.delete_pivot_table("PT")
+    (notice,) = lost(book)
+    assert (notice.sheet, notice.context["formulas"]) == ("Pivot", 2)
+    assert set(notice.cells) == {"Pivot!F1", "'Read er'!B1"}
+
+
+def test_a_deleted_source_names_its_tables(book: xlcraft.Workbook) -> None:
+    book["Sheet1"].set_values("A1", [["One", "Two"]])
+    table = book.create_sheet("Pivot", activate=False)
+    table.add_pivot_table("Sheet1!A1:B4", "A3", rows=["One"], values=[("Two", "sum")], name="PT")
+    book.delete_sheet("Sheet1")
+    (notice,) = lost(book)
+    assert notice.context["pivot_table_names"] == "Pivot!PT"
+    assert "Pivot!PT" in notice.message

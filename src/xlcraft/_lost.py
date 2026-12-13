@@ -147,8 +147,10 @@ def found(
     place: Place,
     *,
     deleting: bool,
-) -> tuple[dict[str, int], list[str]]:
-    """How many of each kind (:data:`_WHAT`) the edit broke, and the cells among them.
+) -> tuple[dict[str, int], list[str], list[str]]:
+    """How many of each kind (:data:`_WHAT`) the edit broke, its cells, and the caches orphaned.
+
+    The last: the parts of the pivot caches whose source went.
 
     ``deleting``: the edit deletes cells, so a pivot table's source may go whole; a source moved
     onto is still there, with other values.
@@ -166,7 +168,7 @@ def found(
             if n > held.get((sheet, at), 0):
                 counts["formulas"] += 1
                 if len(cells) < NAMED:
-                    cells.append(f"{_quoted(sheet)}!{address(*at)}")
+                    cells.append(f"{quoted(sheet)}!{address(*at)}")
     old, new = _Parts(before), _Parts(after)
     names = old.names()
     broken = {n for n, text in new.names().items() if errors(text) > errors(names.get(n, ""))}
@@ -191,43 +193,122 @@ def found(
         counts["sparklines"] = len({to for at in was.values() for to in at} - left)
     gone_names = old.tables() - new.tables() | {n.casefold() for n, _ in broken}
     kept = new.sources()
+    orphans: list[str] = []
     for cache, (sheet_of, ref, name) in old.sources().items() if deleting else ():
         if cache not in kept:
             continue  # gone with its tables
         if name is not None:
-            counts["pivot_tables"] += name.casefold() in gone_names
+            gone = name.casefold() in gone_names
         elif sheet_of is not None and ref is not None:
             r1, c1, r2, c2 = area(ref)
             corners = ((r1, c1), (r1, c2), (r2, c1), (r2, c2))
-            counts["pivot_tables"] += all(place(sheet_of, at) is None for at in corners)
-    return counts, cells
+            gone = all(place(sheet_of, at) is None for at in corners)
+        else:
+            gone = False
+        if gone:
+            counts["pivot_tables"] += 1
+            orphans.append(cache)
+    return counts, cells, orphans
 
 
-def _quoted(sheet: str) -> str:
+def quoted(sheet: str) -> str:
     if sheet.replace("_", "a").isalnum() and not sheet[0].isdigit():
         return sheet
     return "'" + sheet.replace("'", "''") + "'"
 
 
-def notice(sheet: str, counts: Mapping[str, int], cells: Sequence[str]) -> Notice:
-    """The notice of an edit on ``sheet`` that broke ``counts``, the first at ``cells``."""
+def notice(
+    sheet: str | None, counts: Mapping[str, int], cells: Sequence[str], *,
+    lost: str = "cells {it} read", error: str = _REF, orphaned: Sequence[str] = (),
+) -> Notice:  # fmt: skip
+    """The notice of an edit on ``sheet`` that broke ``counts``, the first at ``cells``.
+
+    ``lost``: what they lost, ``{it}`` the pronoun; ``error``: what Excel shows for it;
+    ``orphaned``: the pivot tables, by sheet and name, whose source went.
+    """
     said = [f"{n} {_WHAT[k][n > 1]}" for k, n in counts.items() if n]
     total = sum(counts.values())
     what = said[0] if len(said) == 1 else f"{', '.join(said[:-1])} and {said[-1]}"
     # a pivot table keeps its source's address, and a sparkline is left without data
-    shown = f" ({_REF})" if total > counts["pivot_tables"] + counts["sparklines"] else ""
+    shown = f" ({error})" if total > counts["pivot_tables"] + counts["sparklines"] else ""
     where = ""
     if cells:
         more = counts["formulas"] - 3
         where = f": {', '.join(cells[:3])}" + (f" and {more} more" if more > 0 else "")
+    it = "it" if total == 1 else "they"
+    tables = (
+        f" (pivot tables {', '.join(orphaned)}: they can no longer refresh)" if orphaned else ""
+    )
+    context: dict[str, str | int | float] = dict(counts)
+    if orphaned:
+        context["pivot_table_names"] = ", ".join(orphaned)
     return Notice(
-        CODE, "changed",
-        f"{what} lost cells {'it' if total == 1 else 'they'} read{shown}{where}",
-        sheet, tuple(cells[:NAMED]), total, dict(counts),
+        CODE, "changed", f"{what} lost {lost.format(it=it)}{shown}{where}{tables}",
+        sheet, tuple(cells[:NAMED]), total, context,
     )  # fmt: skip
+
+
+_STRING = re.compile(r'"(?:[^"]|"")*"')
+
+
+def readers(
+    data: bytes, uses: Callable[[str, str], bool], sheets: Sequence[str] | None = None
+) -> tuple[dict[str, int], list[str]]:
+    """What in the workbook ``data`` reads something an edit takes away, as ``found`` counts it.
+
+    ``uses(sheet, text)``: whether a formula's text on ``sheet`` (``""`` for a defined name),
+    its strings left out, reads it. A shared formula counts each cell of its group, by its first
+    cell's text. ``sheets``: the sheets whose cells and rules are looked at (all by default).
+    """
+    import io
+
+    import xlio
+
+    counts = dict.fromkeys(_WHAT, 0)
+    cells: list[str] = []
+    with xlio.open(io.BytesIO(data)) as book:
+        for sheet in book:
+            if sheets is not None and sheet.name not in sheets:
+                continue
+            masters: dict[int, bool] = {}
+            held = list(sheet.formulas())
+            for f in held:
+                if f.formula.text is not None and f.formula.si is not None:
+                    masters[f.formula.si] = uses(sheet.name, _STRING.sub("", f.formula.text))
+            for f in held:
+                text = f.formula.text
+                hit = (
+                    masters.get(f.formula.si, False) if text is None and f.formula.si is not None
+                    else text is not None and uses(sheet.name, _STRING.sub("", text))
+                )  # fmt: skip
+                if hit:
+                    counts["formulas"] += 1
+                    if len(cells) < NAMED:
+                        cells.append(f"{quoted(sheet.name)}!{address(f.row, f.column)}")
+            for cf in sheet.conditional_formats:
+                counts["conditional_formats"] += any(
+                    uses(sheet.name, _STRING.sub("", t)) for r in cf.rules for t in r.formulas
+                )
+            for v in sheet.data_validations:
+                counts["data_validations"] += any(
+                    t is not None and uses(sheet.name, _STRING.sub("", t))
+                    for t in (v.formula1, v.formula2)
+                )
+        for name in book.defined_names:
+            counts["names"] += uses("", _STRING.sub("", name.text or ""))
+    return counts, cells
 
 
 def joined(held: Notice, later: Notice) -> Notice:
     """One notice for what two edits of a sheet broke."""
     counts = {k: int(held.context[k]) + int(later.context[k]) for k in _WHAT}
-    return notice(held.sheet or "", counts, tuple(dict.fromkeys((*held.cells, *later.cells))))
+    tables = [
+        t
+        for n in (held, later)
+        for t in str(n.context.get("pivot_table_names", "")).split(", ")
+        if t
+    ]
+    return notice(
+        held.sheet, counts, tuple(dict.fromkeys((*held.cells, *later.cells))),
+        orphaned=list(dict.fromkeys(tables)),
+    )  # fmt: skip

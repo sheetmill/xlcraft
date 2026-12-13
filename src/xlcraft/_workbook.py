@@ -595,9 +595,16 @@ class Workbook:
         deleting: bool = True,
     ) -> None:
         """Report what the edit of ``sheet`` left reading cells that are gone."""
-        counts, cells = _lost.found(data, edited, before, after, place, deleting=deleting)
+        counts, cells, orphans = _lost.found(data, edited, before, after, place, deleting=deleting)
+        tables = []
+        if orphans:  # the tables on each cache whose source went, named
+            with xlio.open(io.BytesIO(edited), limits=_io_limits(self._limits)) as book:
+                tables = [
+                    f"{_lost.quoted(s.name)}!{t.name}" for s in book for t in s.pivot_tables
+                    if t.cache.part in orphans
+                ]  # fmt: skip
         if any(counts.values()):
-            self._notice(_lost.notice(sheet, counts, cells))
+            self._notice(_lost.notice(sheet, counts, cells, orphaned=tables))
 
     def _keep_covered_formats(self, data: bytes, sheet: str, lines: Lines) -> None:
         """Write again the formatted empty cells of merges that shifted cells cut.
@@ -1187,7 +1194,9 @@ class Workbook:
         """Delete a sheet, as Excel does; references to it become ``#REF!``.
 
         Excel asks before it deletes a sheet, and says nothing of the formulas elsewhere that read
-        it. Here the notice ``references.lost`` counts them, as for :meth:`Sheet.delete_rows`.
+        it. Here the notice ``references.lost`` counts them, as for :meth:`Sheet.delete_rows`,
+        and names the pivot tables whose source the sheet held: Excel keeps them, and they can no
+        longer refresh (capture ``overwrites_5``).
 
         Route: Edit > Sheet > Delete Sheet (confirmed) and the object model's
         ``Worksheet.Delete`` give the same results (capture ``structure_ui``, both platforms).
@@ -1548,14 +1557,28 @@ class Workbook:
     def delete_name(self, name: str, *, scope: str | None = None) -> None:
         """Delete a defined name; ``scope`` is the sheet of a local one.
 
-        Route: the object model's ``Name.Delete``; the Name Manager's Delete is not captured
-        apart.
+        Route: the object model's ``Name.Delete``; the Name Manager's Delete asks about the name
+        alone (capture ``overwrites_5``). Formulas, other names and rules that use it are left
+        reading a name that is gone (``#NAME?`` in Excel), and a notice counts them
+        (``references.lost``); defining the name again brings them back.
 
         Raises:
             KeyError: The scope holds no such name, or ``scope`` names no sheet.
         """
-        self._pkg.book.remove_name(name, sheet=None if scope is None else self[scope].name)
+        local = None if scope is None else self[scope].name
+        data = self._rebase()
+        self._pkg.book.remove_name(name, sheet=local)
         self._edited()
+        token = re.compile(rf"(?<![\w.!']){re.escape(name)}(?![\w.(!])", re.I)
+        counts, cells = _lost.readers(
+            data, lambda sheet, text: token.search(text) is not None,
+            sheets=None if local is None else [local],
+        )  # fmt: skip
+        if any(counts.values()):
+            self._notice(
+                _lost.notice(local, counts, cells, lost=f"the name {name} {{it}} used",
+                             error="#NAME?")
+            )  # fmt: skip
 
     # pandas and other frames -----------------------------------------------------------------
 
@@ -2057,7 +2080,10 @@ class Workbook:
           the sheet and adds another; xlcraft keeps it, so formulas elsewhere that name it keep
           working, where deleting it in Excel would turn them into ``#REF!``. Its pivot tables
           go too, each with the notice ``pivot.lost``.
-        - ``"overlay"``: the frame is written over the sheet's cells, the rest kept.
+        - ``"overlay"``: the frame is written over the sheet's cells, the rest kept. The frame's
+          size is known only when it is written: the cells it covers lose what they held, and
+          cells of an earlier, larger frame beyond it stay. ``"replace"`` starts from an empty
+          sheet.
 
         Raises:
             ValueError: A sheet of that name exists and ``if_sheet_exists`` is ``"error"``,

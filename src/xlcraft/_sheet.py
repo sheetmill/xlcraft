@@ -29,6 +29,7 @@ from xlrecalc import pivot, structure
 from xlcraft import (
     _filter,
     _held,
+    _lost,
     _pivot_blocked,
     _pivot_calculated,
     _pivot_change,
@@ -355,6 +356,10 @@ def _frozen(freeze_panes: Any) -> tuple[int, int] | None:
     return None if rows == columns == 0 else (rows, columns)
 
 
+# a cell reference in a formula's text, with its sheet's name if it has one
+_CELL_REF = re.compile(
+    r"(?:(?P<sheet>'(?:[^']|'')+'|[A-Za-z_][\w.]*)!)?(?<![\w.$])(?P<cell>\$?[A-Za-z]{1,3}\$?\d{1,7})(?![\w(])"
+)
 _NORMAL_MARGINS = {"left": 0.7, "right": 0.7, "top": 0.75, "bottom": 0.75, "header": 0.3,
                    "footer": 0.3}  # fmt: skip
 
@@ -4924,6 +4929,9 @@ class Sheet:
     def delete_pivot_table(self, name: str) -> None:
         """Delete a pivot table, as Clear All over its whole range does.
 
+        A ``GETPIVOTDATA`` formula that named one of its cells is left reading nothing (``#REF!``
+        in Excel, capture ``overwrites_5``): the notice ``references.lost`` counts them.
+
         Route: the whole table selected, its report filters too, then Home > Clear > Clear All
         (xlio's capture ``pivot_remove``, both platforms). Its cells are emptied, with their
         formats, merged labels, notes, links, validations and conditional formats, and its cache
@@ -4939,6 +4947,7 @@ class Sheet:
         """
         self._guard("sheet")
         found = self._workbook._pivot_state().table(self._name, name)
+        data = self._workbook._rebase()
         try:
             self._xlio().remove_pivot_table(found.name)
         except ValueError as exc:
@@ -4949,6 +4958,32 @@ class Sheet:
                 "not change: nothing was changed", sheet=self._name,
             ) from exc  # fmt: skip
         self._workbook._edited()
+        self._note_pivot_readers(data, found.name, area(found.location.ref))
+
+    def _note_pivot_readers(self, data: bytes, name: str, box: tuple[int, int, int, int]) -> None:
+        """Count the ``GETPIVOTDATA`` formulas that read the deleted table: ``#REF!`` in Excel.
+
+        Capture ``overwrites_5``: a deleted table leaves ``#REF!`` where ``GETPIVOTDATA`` names
+        one of its cells. A formula counts where a reference in it falls inside the table.
+        """
+        here = self._name.casefold()
+
+        def reads(sheet: str, text: str) -> bool:
+            if "getpivotdata(" not in text.casefold():
+                return False
+            for m in _CELL_REF.finditer(text):
+                on = (m["sheet"] or "").strip("'").replace("''", "'").casefold() or sheet.casefold()
+                row, column = cell_position(m["cell"].replace("$", ""))
+                if on == here and box[0] <= row <= box[2] and box[1] <= column <= box[3]:
+                    return True
+            return False
+
+        counts, cells = _lost.readers(data, reads)
+        counts["names"] = 0  # a name holds no GETPIVOTDATA that Excel computes
+        if any(counts.values()):
+            self._workbook._notice(
+                _lost.notice(self._name, counts, cells, lost=f"the pivot table {name} {{it}} read")
+            )
         self._workbook._rebase()  # its parts gone, for the next edit to find
         self._cells = None
         self._formulas = None
@@ -5907,7 +5942,10 @@ class Sheet:
         ``source`` is a range on this sheet (``"A1:D3"``, whole rows ``"3:3"`` or columns
         ``"C:C"``); ``destination`` a cell or a range, on this sheet or another (``"E1"``,
         ``"Other!E1"``, ``"E1:G6"``). A destination a whole multiple of the block's size is
-        filled with it; any other size takes it once, at its top-left.
+        filled with it; any other size takes it once, at its top-left. A block of several cells
+        given one cell as its destination replaces the filled cells it lands on, as Excel's paste
+        does without asking (capture ``overwrites_5``), with a notice naming them
+        (``copy.replaces_cells``).
 
         Values, formulas, cell formats, merges, notes, threaded comments, links, conditional
         formats and validation are pasted; formulas' relative references shift as Excel fills
@@ -6004,8 +6042,43 @@ class Sheet:
             target_sheet._refuse_held(target, but=box)
         if not replace:
             target_sheet._refuse_filled(box, target, moved_here=target_sheet is self)
+        grown = kind == "copy" and ":" not in to_cells and (down, across) != (1, 1)
+        replaced = (
+            target_sheet._filled(box, target, moved_here=target_sheet is self) if grown else []
+        )
         target_sheet._free_spills(target)
         self._workbook._paste(kind, self._name, box, target_sheet._name, target)
+        if replaced:
+            at = f"{address(*target[:2])}:{address(*target[2:])}"
+            self._workbook._notice(
+                Notice(
+                    "copy.replaces_cells", "changed",
+                    f"the copy given the one cell {to_cells} as its destination took {at}, and "
+                    f"replaced {len(replaced)} filled cell(s) there, {address(*replaced[0])} "
+                    "first, as Excel's paste does without asking: give the whole destination to "
+                    "see it",
+                    sheet=target_sheet._name, cells=tuple(address(*c) for c in replaced[:1000]),
+                    count=len(replaced), context={"destination": at},
+                )
+            )  # fmt: skip
+
+    def _filled(
+        self,
+        box: tuple[int, int, int, int],
+        target: tuple[int, int, int, int],
+        *,
+        moved_here: bool,
+    ) -> list[tuple[int, int]]:
+        """This sheet's filled cells in ``target``, those of the block ``box`` itself aside."""
+        r1, c1, r2, c2 = target
+        _, data = self._workbook._engine_snapshot()
+        with xlio.open(io.BytesIO(data)) as book:
+            return [
+                (c.row, c.column)
+                for c in book.sheet(self._name).cells(f"{address(r1, c1)}:{address(r2, c2)}")
+                if (c.value is not None or c.formula is not None)
+                and not (moved_here and box[0] <= c.row <= box[2] and box[1] <= c.column <= box[3])
+            ]
 
     def _refuse_filled(
         self,
@@ -6015,15 +6088,7 @@ class Sheet:
         moved_here: bool,
     ) -> None:
         """Refuse cells of ``box`` moved onto this sheet's filled cells, the block's own aside."""
-        r1, c1, r2, c2 = target
-        _, data = self._workbook._engine_snapshot()
-        with xlio.open(io.BytesIO(data)) as book:
-            filled = [
-                (c.row, c.column)
-                for c in book.sheet(self._name).cells(f"{address(r1, c1)}:{address(r2, c2)}")
-                if (c.value is not None or c.formula is not None)
-                and not (moved_here and box[0] <= c.row <= box[2] and box[1] <= c.column <= box[3])
-            ]
+        filled = self._filled(box, target, moved_here=moved_here)
         if filled:
             raise RefusedError(
                 "move.replaces_cells",
@@ -6053,7 +6118,10 @@ class Sheet:
         it (a relative row follows the row, an absolute one stays), its format, note, threaded
         comment and a link over cells of its row alone; formulas outside the range, references
         into it, conditional formats, validations and a link over rows the sort parts stay. The
-        sheet records the sort (``sortState``), as Excel does.
+        sheet records the sort (``sortState``), as Excel does. The range is sorted as given: where
+        the column (row, with ``by_columns``) just beside it holds data, Excel's Data > Sort asks
+        whether to expand the selection (capture ``overwrites_5``), and a notice names that line
+        (``sort.neighbor``), which keeps its order.
 
         Args:
             range: The cells sorted (``"A1:D20"``), the header row included with ``header``.
@@ -6153,6 +6221,44 @@ class Sheet:
             if any(k.by in ("cell_color", "font_color") for k in given):
                 self._workbook._reopen(data)
             raise
+        self._note_neighbors(box, by_columns)
+
+    def _note_neighbors(self, box: tuple[int, int, int, int], by_columns: bool) -> None:
+        """Name a filled line just beside a sorted range, which Excel would ask to sort with it.
+
+        Excel's Data > Sort over part of a list asks whether to expand the selection (Sort Warning,
+        capture ``overwrites_5``); a range given is sorted as given, its neighbors kept.
+        """
+        r1, c1, r2, c2 = box
+        if by_columns:
+            lines = [r for r in (r1 - 1, r2 + 1) if 1 <= r <= MAX_ROW]
+            filled = [
+                str(r) for r in lines
+                if any(v is not None for v in self.values(f"{address(r, c1)}:{address(r, c2)}")[0])
+            ]  # fmt: skip
+            kind = "row"
+        else:
+            lines = [c for c in (c1 - 1, c2 + 1) if 1 <= c <= MAX_COLUMN]
+            filled = [
+                address(1, c).rstrip("0123456789") for c in lines
+                if any(row[0] is not None
+                       for row in self.values(f"{address(r1, c)}:{address(r2, c)}"))
+            ]  # fmt: skip
+            kind = "column"
+        if not filled:
+            return
+        many = len(filled) > 1
+        self._workbook._notice(
+            Notice(
+                "sort.neighbor", "kept",
+                f"{kind}{'s' * many} {' and '.join(filled)} beside the sorted range "
+                f"{address(r1, c1)}:{address(r2, c2)} hold{'' if many else 's'} data that was not "
+                "sorted with it, where Excel asks whether to expand the selection: give a range "
+                "that takes it in to keep its lines together",
+                sheet=self._name, cells=(f"{address(r1, c1)}:{address(r2, c2)}",),
+                count=len(filled), context={"neighbors": " ".join(filled)},
+            )
+        )  # fmt: skip
 
     def _sort_marks(
         self, first: int, last: int, column: int, key: SortKey,
