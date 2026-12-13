@@ -541,9 +541,8 @@ class Workbook:
         data = self._rebase()
         plan = Plan(self._pkg, data)
         if lines is not None and sheet is not None:
-            plan.check_pivots(sheet, lines, whole=True)  # xlcraft's own refusal, first
+            plan.check_pivots(sheet, lines)  # xlcraft's own refusal, first
             plan.check_lines(sheet, edit)
-            plan.check_pivots(sheet, lines)
         named = renamed[0] if renamed else deleted
         if named is not None:
             plan.check_naming(named, "renaming it" if renamed else "deleting it")

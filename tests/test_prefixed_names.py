@@ -87,11 +87,22 @@ def test_edited_as_the_same_workbook_without(
     assert found[0] == found[1]
 
 
-def test_a_prefix_bound_in_the_part_is_refused(tmp_path: Path) -> None:
-    path = tmp_path / "a.xlsx"
-    _made(path)
-    _prefixed(path, inner=f' xmlns:x="{MAIN}"'.encode())
-    with xlcraft.open(path) as book:
-        with pytest.raises(xlcraft.UnsupportedError) as refused:
+def test_a_prefix_bound_again_inside_the_part(tmp_path: Path) -> None:
+    """The deletion is made as in the workbook without prefixes."""
+    found = []
+    for inner in (None, f' xmlns:x="{MAIN}"'.encode()):
+        path, out = tmp_path / "a.xlsx", tmp_path / "out.xlsx"
+        _made(path)
+        if inner is not None:
+            _prefixed(path, inner=inner)
+        with xlcraft.open(path, on_notice="ignore") as book:
             book["Data"].delete_rows(2)
-        assert refused.value.code == "structure.prefix"
+            book.save(out)
+        found.append(_seen(out))
+    assert found[0] == found[1]
+    assert found[0] != _seen_made(tmp_path / "plain.xlsx")
+
+
+def _seen_made(path: Path) -> dict[str, object]:
+    _made(path)
+    return _seen(path)

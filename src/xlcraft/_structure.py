@@ -156,11 +156,7 @@ _ROOT = re.compile(
     rb"""(?:\xef\xbb\xbf)?(?:\s*<(?:\?.*?\?|!--.*?--)>)*\s*<([\w.-]+):\w+\b[^>]*>""", re.S
 )
 """The part's first element, where its name has a prefix."""
-_ONE_CELL = re.compile(rb'(<location\b[^>]*?\sref=")(\$?[A-Z]+\$?\d+)"')
 _MAIN = rb"http://schemas.openxmlformats.org/spreadsheetml/2006/main"
-
-
-_PREFIXED = re.compile(r"xl/(?:worksheets|tables|pivotTables|pivotCache)/[^/]+\.xml")
 
 
 def plain(xml: bytes) -> bytes:
@@ -183,28 +179,13 @@ def plain(xml: bytes) -> bytes:
 
 
 class Plan:
-    """A structural edit on the package as it stands, checked and then applied.
-
-    The parts it may change are given their names without a prefix first (:func:`plain`).
-    """
+    """A structural edit on the package as it stands, checked and then applied."""
 
     def __init__(self, package: xlio.edit.Package, data: bytes) -> None:
         self._pkg = package
         with zipfile.ZipFile(io.BytesIO(data)) as z:
             self.names = z.namelist()
         self.sheets = {name: package.sheet(name).part for name in package.sheet_names}
-        for part in self.names:
-            if part == package.workbook_part or _PREFIXED.fullmatch(part):
-                xml = package.read(part)
-                if _ROOT.match(xml) is None:
-                    continue
-                renamed = plain(xml)
-                if renamed == xml:
-                    raise UnsupportedError(
-                        "structure.prefix", f"{part} names its elements with a prefix in a way "
-                        "xlcraft does not rewrite: nothing was changed",
-                    )  # fmt: skip
-                package.set(part, renamed)
 
     def rels(self, part: str) -> list[tuple[str, str, str, bool]]:
         folder, _, base = part.rpartition("/")
@@ -257,9 +238,9 @@ class Plan:
         ]
 
     def pivots(self, sheet: str) -> list[bytes]:
-        """The sheet's pivot tables, one of a single cell (``A3``) as a range of one (``A3:A3``)."""
+        """The sheet's pivot tables' parts."""
         return [
-            _ONE_CELL.sub(rb'\1\2:\2"', self._pkg.read(target))
+            self._pkg.read(target)
             for _, kind, target, external in self.rels(self.sheets[sheet])
             if not external and _kind(kind) == "pivotTable"
         ]
@@ -276,26 +257,22 @@ class Plan:
                 if pattern.fullmatch(part) and _mentions(self._pkg.read(part), sheet):
                     raise self.unsupported(code, sheet, f"{why} would change {part}")
 
-    def check_pivots(self, sheet: str, lines: Lines, *, whole: bool = False) -> None:
-        """Refuse a deletion that takes a pivot table's cells: the table would stay without them.
+    def check_pivots(self, sheet: str, lines: Lines) -> None:
+        """Refuse a deletion that takes a whole pivot table, with its report filters.
 
-        ``whole``: only one that takes every cell of a table and its report filters, which comes
-        before Excel's refusals (xlrecalc's ``refusal`` refuses it too, as no edit it makes).
+        Excel makes it, deleting the table; xlcraft does not remove a table's parts with its cells,
+        and names ``delete_pivot_table``. It comes before Excel's refusals: xlrecalc's
+        ``refusal`` refuses a deletion through part of a table (``rows.pivot_table``), as Excel
+        makes none, and a whole one too, as an edit it does not make.
         """
         if lines.count >= 0:
             return
         for xml in self.pivots(sheet):
             name, boxes = pivot_boxes(xml)
-            corners_gone = [
-                all(lines.cell(r, c) is None for r in (r1, r2) for c in (c1, c2))
-                for r1, c1, r2, c2 in boxes
-            ]
-            edge_gone = any(
-                any(lines.cell(r, c) is None for r in range(r1, r2 + 1) for c in (c1, c2))
-                or any(lines.cell(r, c) is None for r in (r1, r2) for c in range(c1, c2 + 1))
-                for r1, c1, r2, c2 in boxes
-            )
-            if boxes and (all(corners_gone) if whole else edge_gone):
+            if boxes and all(
+                lines.cell(r, c) is None
+                for r1, c1, r2, c2 in boxes for r in (r1, r2) for c in (c1, c2)
+            ):  # fmt: skip
                 raise UnsupportedError(
                     "structure.pivot_table", f"the edit would delete the cells of the pivot "
                     f"table {name!r}, which Excel removes with them: call "

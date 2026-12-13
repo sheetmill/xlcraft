@@ -199,8 +199,6 @@ def test_as_excel(tmp_path: Path, platform: str, case: str) -> None:
     if case in OTHERWISE:
         assert refused == OTHERWISE[case]
         return
-    # xlrecalc marks a range lost from a formula that spills with @ (Excel does not)
-    ours = {x.replace("_xlfn.SINGLE(#REF!)", "#REF!") for x in ours}
     assert ours == lines(theirs), refused
     quiet = re.match("spill|.*_(formats|note)", case)  # made, and nothing shows it
     assert (refused is not None) == (not ours and not quiet), refused
