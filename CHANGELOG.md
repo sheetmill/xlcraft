@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-12
+
 Pivot tables, slicers and timelines, made, changed and refreshed; sorting, filtering, find and replace;
 protection, outlines and print setup; whole rows and columns formatted. The documentation's API page says
 of each method which way of working in Excel it follows, and what it refuses.
@@ -93,6 +95,8 @@ of each method which way of working in Excel it follows, and what it refuses.
   Excel for Windows writes them.
 
 ### Changed
+- **Requires xlio 0.9, xlrecalc 0.17 and xlformat 0.16** (`xlio==0.9.*`, `xlrecalc>=0.17,<1`,
+  `xlformat>=0.16,<1`): the writers and the formula engine these features use.
 - **A protected sheet refuses what Excel refuses**, with `RefusedError` before anything changes: changing
   locked cells (`protection.locked`), each action the protection does not allow
   (`protection.format_cells`, `protection.insert_rows` and so on), and what no option allows
@@ -375,5 +379,6 @@ First release.
   inches; a validation rule's place in the file) are listed with their evidence in
   `CAPTURING.md`.
 
-[Unreleased]: https://github.com/sheetmill/xlcraft/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/sheetmill/xlcraft/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/sheetmill/xlcraft/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/sheetmill/xlcraft/releases/tag/v0.1.0

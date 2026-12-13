@@ -47,7 +47,7 @@ from xlcraft._sort import SortKey
 from xlcraft._styles import Alignment, Border, Fill, Font, Protection, Side, ThemeColor
 from xlcraft._workbook import SaveReport, Workbook, new, open  # noqa: A004 - as xlio.open
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 __all__ = [
     "UNCHANGED",
