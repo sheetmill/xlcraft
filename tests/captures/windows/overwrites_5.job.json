@@ -1,0 +1,653 @@
+{
+ "schema": 1,
+ "job_id": "xlcraft-20261213-121414-overwrites-5",
+ "package": "xlcraft",
+ "purpose": "xlcraft overwritten cells: one edit to each copy of a workbook",
+ "requires": {
+  "edition": "Microsoft 365"
+ },
+ "workbooks": [
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "ask_sort_part__1",
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A2:A7",
+     "alerts": true,
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "a",
+      {
+       "wait": 1
+      },
+      "s",
+      {
+       "wait": 1
+      },
+      "s",
+      {
+       "wait": 1
+      },
+      {
+       "wait": 2
+      },
+      {
+       "key": "escape"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "escape"
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "ask_sort_part.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "ask_stop__1",
+     "op": "add_data_validation",
+     "range": "Data!P5",
+     "type": "whole",
+     "operator": "between",
+     "formula1": "1",
+     "formula2": "10",
+     "alert_style": "stop"
+    },
+    {
+     "id": "ask_stop__2",
+     "op": "type_keys",
+     "range": "Data!P5",
+     "text": [
+      "50",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "save_as",
+     "name": "ask_stop.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "ask_warning__1",
+     "op": "add_data_validation",
+     "range": "Data!P5",
+     "type": "whole",
+     "operator": "between",
+     "formula1": "1",
+     "formula2": "10",
+     "alert_style": "warning"
+    },
+    {
+     "id": "ask_warning__2",
+     "op": "type_keys",
+     "range": "Data!P5",
+     "text": [
+      "50",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "save_as",
+     "name": "ask_warning.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "ask_information__1",
+     "op": "add_data_validation",
+     "range": "Data!P5",
+     "type": "whole",
+     "operator": "between",
+     "formula1": "1",
+     "formula2": "10",
+     "alert_style": "information"
+    },
+    {
+     "id": "ask_information__2",
+     "op": "type_keys",
+     "range": "Data!P5",
+     "text": [
+      "50",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "save_as",
+     "name": "ask_information.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "ask_merge_insert__1",
+     "op": "merge",
+     "range": "Data!P2:Q2"
+    },
+    {
+     "id": "ask_merge_insert__2",
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "Q2",
+     "alerts": true,
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "h",
+      {
+       "wait": 1
+      },
+      "i",
+      {
+       "wait": 1
+      },
+      "i",
+      {
+       "wait": 1
+      },
+      "d",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      },
+      {
+       "key": "escape"
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "ask_merge_insert.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "ask_merge_delete__1",
+     "op": "merge",
+     "range": "Data!P2:Q2"
+    },
+    {
+     "id": "ask_merge_delete__2",
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "Q2",
+     "alerts": true,
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "h",
+      {
+       "wait": 1
+      },
+      "d",
+      {
+       "wait": 1
+      },
+      "d",
+      {
+       "wait": 1
+      },
+      "u",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      },
+      {
+       "key": "escape"
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "ask_merge_delete.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "ask_name_delete__1",
+     "op": "set_text",
+     "range": "Over!K1",
+     "text": [
+      [
+       "=Dest*2"
+      ]
+     ]
+    },
+    {
+     "id": "ask_name_delete__2",
+     "op": "press_keys",
+     "sheet": "Over",
+     "select": "A1",
+     "alerts": true,
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "m",
+      {
+       "wait": 1
+      },
+      "n",
+      {
+       "wait": 1
+      },
+      {
+       "wait": 2
+      },
+      {
+       "key": "down"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "alt",
+        "d"
+       ]
+      },
+      {
+       "wait": 2
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "escape"
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "ask_name_delete.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "ask_copy_one_cell__1",
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A2:A3",
+     "alerts": true,
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "c"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "ctrl",
+        "g"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "B2",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "ctrl",
+        "v"
+       ]
+      },
+      {
+       "wait": 2
+      },
+      {
+       "key": "escape"
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "ask_copy_one_cell.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "ask_copy_block__1",
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A2:A3",
+     "alerts": true,
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "c"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "ctrl",
+        "g"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "B2:B3",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "ctrl",
+        "v"
+       ]
+      },
+      {
+       "wait": 2
+      },
+      {
+       "key": "escape"
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "ask_copy_block.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "ask_pivot_read__1",
+     "op": "set_text",
+     "range": "Over!K2",
+     "text": [
+      [
+       "=GETPIVOTDATA(\"Amount\",Pivot!$B$4)"
+      ]
+     ]
+    },
+    {
+     "id": "ask_pivot_read__2",
+     "op": "press_keys",
+     "sheet": "Pivot",
+     "select": "B2:E9",
+     "alerts": true,
+     "keys": [
+      {
+       "key": "delete"
+      },
+      {
+       "wait": 1
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "ask_pivot_read.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "ask_source_sheet__1",
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A1",
+     "alerts": true,
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "h",
+      {
+       "wait": 1
+      },
+      "d",
+      {
+       "wait": 1
+      },
+      "s",
+      {
+       "wait": 1
+      },
+      {
+       "wait": 2
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ]
+    },
+    {
+     "id": "ask_source_sheet__2",
+     "op": "refresh_pivot",
+     "pivot": "PT"
+    },
+    {
+     "op": "save_as",
+     "name": "ask_source_sheet.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "ask_close__1",
+     "op": "set_text",
+     "range": "Data!P9",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "ask_close__2",
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "P9",
+     "alerts": true,
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "w"
+       ]
+      },
+      {
+       "wait": 2
+      },
+      {
+       "key": "escape"
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "ask_close.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  }
+ ]
+}

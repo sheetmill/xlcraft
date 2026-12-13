@@ -1,0 +1,116 @@
+# capture/overwrites.py job xlcraft-20261213-121414-overwrites-5 (manifest_sha256 357767976c083bef63f00d25291f77f2cd32e70125ebf45992b49c6b46ca1e61); Excel 16.0.20527.20196; base overwrites_base.xlsx
+ask_sort_part	1	keys Data!A2:A7 sort	ok	box {"title": "Sort Warning"}
+ask_stop	1	checked Data!P5 stop	ok
+ask_stop	2	type Data!P5 50	ok	box {"title": "Microsoft Excel"}
+ask_stop		+ Data dataValidation P5
+ask_warning	1	checked Data!P5 warning	ok
+ask_warning	2	type Data!P5 50	ok	box {"title": "Microsoft Excel"}
+ask_warning		+ Data dataValidation P5
+ask_information	1	checked Data!P5 information	ok
+ask_information	2	type Data!P5 50	ok	box {"title": "Microsoft Excel"}
+ask_information		+ Data dataValidation P5
+ask_merge_insert	1	merge Data!P2:Q2	ok
+ask_merge_insert	2	keys Data!Q2 insert_down	ok	box {"title": "Insert", "texts": ["Insert"], "buttons": ["OK", "Cancel"]}
+ask_merge_insert		+ Data mergeCell P3:Q3
+ask_merge_delete	1	merge Data!P2:Q2	ok
+ask_merge_delete	2	keys Data!Q2 delete_up	ok	box {"title": "Delete", "texts": ["Delete"], "buttons": ["OK", "Cancel"]}
+ask_name_delete	1	value Over!K1 =Dest*2	ok
+ask_name_delete	2	keys Over!A1 name_delete	ok	box {"title": "Name Manager", "texts": ["MSO Generic Control Container"]}	box {"title": "Microsoft Excel", "texts": ["Are you sure you want to delete the name Dest?"], "buttons": ["OK", "Cancel"]}	box {"title": "Name Manager", "texts": ["MSO Generic Control Container"]}
+ask_name_delete		- name Dest =Way!$D$1
+ask_name_delete		+ Over!K1 ErrorCode.NAME
+ask_name_delete		+ Over!K1 formula =Dest*2
+ask_copy_one_cell	1	keys Data!A2:A3 copy_to_B2	ok
+ask_copy_one_cell		- Data!B2 'A'
+ask_copy_one_cell		- Data!B3 'B'
+ask_copy_one_cell		+ Data!B2 'East'
+ask_copy_one_cell		+ Data!B3 'East'
+ask_copy_block	1	keys Data!A2:A3 copy_to_B2_B3	ok
+ask_copy_block		- Data!B2 'A'
+ask_copy_block		- Data!B3 'B'
+ask_copy_block		+ Data!B2 'East'
+ask_copy_block		+ Data!B3 'East'
+ask_pivot_read	1	value Over!K2 =GETPIVOTDATA("Amount",Pivot!$B$4)	ok
+ask_pivot_read	2	delete_key Pivot!B2:E9	ok
+ask_pivot_read		- Pivot!B2 'Year'
+ask_pivot_read		- Pivot!C2 '(All)'
+ask_pivot_read		- Pivot!B4 'Sum of Amount'
+ask_pivot_read		- Pivot!C4 'Column Labels'
+ask_pivot_read		- Pivot!B5 'Row Labels'
+ask_pivot_read		- Pivot!C5 'A'
+ask_pivot_read		- Pivot!D5 'B'
+ask_pivot_read		- Pivot!E5 'Grand Total'
+ask_pivot_read		- Pivot!B6 'East'
+ask_pivot_read		- Pivot!C6 1.0
+ask_pivot_read		- Pivot!D6 2.0
+ask_pivot_read		- Pivot!E6 3.0
+ask_pivot_read		- Pivot!B7 'North'
+ask_pivot_read		- Pivot!C7 5.0
+ask_pivot_read		- Pivot!D7 6.0
+ask_pivot_read		- Pivot!E7 11.0
+ask_pivot_read		- Pivot!B8 'West'
+ask_pivot_read		- Pivot!C8 3.0
+ask_pivot_read		- Pivot!D8 4.0
+ask_pivot_read		- Pivot!E8 7.0
+ask_pivot_read		- Pivot!B9 'Grand Total'
+ask_pivot_read		- Pivot!C9 9.0
+ask_pivot_read		- Pivot!D9 12.0
+ask_pivot_read		- Pivot!E9 21.0
+ask_pivot_read		- pivot table B4:E9 ['pivotTableDefinition name=PT', 'pivotTableDefinition dataCaption=Values', 'location ref=B4:E9', 'dataField name=Sum of Amount']
+ask_pivot_read		+ Over!K2 ErrorCode.REF
+ask_pivot_read		+ Over!K2 formula =GETPIVOTDATA("Amount",Pivot!$B$4)
+ask_source_sheet	1	keys Data!A1 delete_sheet	ok	box {"title": "Microsoft Excel", "texts": ["Microsoft Excel will permanently delete this sheet. Do you want to continue? "], "buttons": ["Delete", "Cancel"]}
+ask_source_sheet	2	refresh PT	ok
+ask_source_sheet		- Data!A1 'Region'
+ask_source_sheet		- Data!B1 'Item'
+ask_source_sheet		- Data!C1 'Year'
+ask_source_sheet		- Data!D1 'Amount'
+ask_source_sheet		- Data!E1 'above'
+ask_source_sheet		- Data!A2 'East'
+ask_source_sheet		- Data!B2 'A'
+ask_source_sheet		- Data!C2 2025.0
+ask_source_sheet		- Data!D2 1.0
+ask_source_sheet		- Data!E2 10.0
+ask_source_sheet		- Data!G2 1.0
+ask_source_sheet		- Data!H2 2.0
+ask_source_sheet		- Data!J2 12.0
+ask_source_sheet		- Data!L2 10.0
+ask_source_sheet		- Data!N2 60.0
+ask_source_sheet		- Data!A3 'East'
+ask_source_sheet		- Data!B3 'B'
+ask_source_sheet		- Data!C3 2026.0
+ask_source_sheet		- Data!D3 2.0
+ask_source_sheet		- Data!E3 20.0
+ask_source_sheet		- Data!G3 2.0
+ask_source_sheet		- Data!H3 4.0
+ask_source_sheet		- Data!L3 20.0
+ask_source_sheet		- Data!N3 60.0
+ask_source_sheet		- Data!A4 'West'
+ask_source_sheet		- Data!B4 'A'
+ask_source_sheet		- Data!C4 2025.0
+ask_source_sheet		- Data!D4 3.0
+ask_source_sheet		- Data!E4 30.0
+ask_source_sheet		- Data!L4 30.0
+ask_source_sheet		- Data!N4 60.0
+ask_source_sheet		- Data!A5 'West'
+ask_source_sheet		- Data!B5 'B'
+ask_source_sheet		- Data!C5 2026.0
+ask_source_sheet		- Data!D5 4.0
+ask_source_sheet		- Data!E5 'below'
+ask_source_sheet		- Data!A6 'North'
+ask_source_sheet		- Data!B6 'A'
+ask_source_sheet		- Data!C6 2025.0
+ask_source_sheet		- Data!D6 5.0
+ask_source_sheet		- Data!A7 'North'
+ask_source_sheet		- Data!B7 'B'
+ask_source_sheet		- Data!C7 2026.0
+ask_source_sheet		- Data!D7 6.0
+ask_source_sheet		- Data!E2 formula =D2:D4*10 t="array" ref="E2:E4"
+ask_source_sheet		- Data!G2 formula =D2:D3*{1,2} t="array" ref="G2:H3"
+ask_source_sheet		- Data!J2 formula =SUM(D2:D4*2) t="array" ref="J2"
+ask_source_sheet		- Data!L2 formula =D2:D4*10 t="array" ref="L2:L4" cm
+ask_source_sheet		- Data!N2 formula =SUM(E2:E4)
+ask_source_sheet		- Data!N3 formula =SUM(L2:L4)
+ask_source_sheet		- Data!N4 formula =SUM(_xlfn.ANCHORARRAY(L2))
+ask_close	1	value Data!P9 1	ok
+ask_close	2	keys Data!P9 close	ok	box {"texts": ["Move your file to the cloud", "Click here to select a recent cloud location instead", "Save your changes to this file?", "Avoid losing changes to this file in the future by saving it to a folder backed up to the cloud instead.", "File name", "files"], "buttons": ["Got it", "Open", "Save", "Don't Save", "Cancel"]}
+ask_close		+ Data!P9 1.0

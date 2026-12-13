@@ -6,6 +6,7 @@
     uv run python -m capture.overwrites job-2 OUT_DIR        # job: a table's header cells
     uv run python -m capture.overwrites job-3 OUT_DIR        # job: tables over empty headers
     uv run python -m capture.overwrites job-4 OUT_DIR        # job: lines over a pivot table
+    uv run python -m capture.overwrites job-5 OUT_DIR        # job: what Excel asks before an edit
     uv run python -m capture.overwrites record RESULTS       # windows/overwrites.tsv, _2, _3
     uv run python -m capture.overwrites job-old OUT_DIR      # job: opens xlcraft 0.1.0's files
     uv run python -m capture.overwrites record-old RESULTS   # windows/overwrites_old.tsv
@@ -248,9 +249,47 @@ PIVOTS: dict[str, list[Act]] = {
     "gone_cells": [("remove", "Pivot!A1:G12", "up")],
     "gone_cells_body": [("remove", "Pivot!B4:E9", "left")],
 }
-JOBS = {"1": CASES, "2": HEADERS, "3": EMPTIES, "4": PIVOTS}
+# what Excel asks before an edit, and what it leaves (``overwrites_5``): each by a person's keys
+ASKS: dict[str, list[Act]] = {
+    "ask_sort_part": [("keys", "Data!A2:A7", "sort")],
+    "ask_stop": [("checked", "Data!P5", "stop"), ("type", "Data!P5", "50")],
+    "ask_warning": [("checked", "Data!P5", "warning"), ("type", "Data!P5", "50")],
+    "ask_information": [("checked", "Data!P5", "information"), ("type", "Data!P5", "50")],
+    "ask_merge_insert": [("merge", "Data!P2:Q2"), ("keys", "Data!Q2", "insert_down")],
+    "ask_merge_delete": [("merge", "Data!P2:Q2"), ("keys", "Data!Q2", "delete_up")],
+    "ask_name_delete": [("value", "Over!K1", "=Dest*2"), ("keys", "Over!A1", "name_delete")],
+    "ask_copy_one_cell": [("keys", "Data!A2:A3", "copy_to_B2")],
+    "ask_copy_block": [("keys", "Data!A2:A3", "copy_to_B2_B3")],
+    "ask_pivot_read": [("value", "Over!K2", '=GETPIVOTDATA("Amount",Pivot!$B$4)'),
+                       ("delete_key", "Pivot!B2:E9")],
+    "ask_source_sheet": [("keys", "Data!A1", "delete_sheet"), ("refresh", "PT")],
+    "ask_close": [("value", "Data!P9", "1"), ("keys", "Data!P9", "close")],
+}  # fmt: skip
+JOBS = {"1": CASES, "2": HEADERS, "3": EMPTIES, "4": PIVOTS, "5": ASKS}
 _WAIT = {"wait": 1}
 _ENTER = {"key": "enter"}
+_ESC = {"key": "escape"}
+
+
+def _tips(*letters: str) -> list[Any]:
+    """Alt and the ribbon's key tips, a pause after each."""
+    return [{"key": "alt"}, _WAIT, *(x for c in letters for x in (c, _WAIT))]
+
+
+# the keys of each named sequence; every one ends with Escape, so no box or menu stays open
+KEYS: dict[str, list[Any]] = {
+    "sort": [*_tips("a", "s", "s"), {"wait": 2}, _ESC, _WAIT, _ESC],  # Data > Sort
+    "insert_down": [*_tips("h", "i", "i"), "d", _ENTER, {"wait": 2}, _ESC],  # Insert Cells, down
+    "delete_up": [*_tips("h", "d", "d"), "u", _ENTER, {"wait": 2}, _ESC],  # Delete Cells, up
+    "name_delete": [*_tips("m", "n"), {"wait": 2}, {"key": "down"}, _WAIT,
+                    {"chord": ["alt", "d"]}, {"wait": 2}, _ENTER, _WAIT, _ESC],  # Name Manager
+    "copy_to_B2": [{"chord": ["ctrl", "c"]}, _WAIT, {"chord": ["ctrl", "g"]}, _WAIT, "B2", _ENTER,
+                   _WAIT, {"chord": ["ctrl", "v"]}, {"wait": 2}, _ESC],
+    "copy_to_B2_B3": [{"chord": ["ctrl", "c"]}, _WAIT, {"chord": ["ctrl", "g"]}, _WAIT, "B2:B3",
+                      _ENTER, _WAIT, {"chord": ["ctrl", "v"]}, {"wait": 2}, _ESC],
+    "delete_sheet": [*_tips("h", "d", "s"), {"wait": 2}, _ENTER, {"wait": 2}],  # Delete Sheet
+    "close": [{"chord": ["ctrl", "w"]}, {"wait": 2}, _ESC],  # Close, then Cancel
+}  # fmt: skip
 
 
 def base(path: Path) -> None:
@@ -350,6 +389,14 @@ def _step(act: Act) -> dict[str, Any]:
             return {"op": "type_keys", "range": ref, "text": [rest[0], _ENTER], "alerts": True}
         case "delete_key":
             return _keys(ref, [{"key": "delete"}, _WAIT])
+        case "keys":
+            return _keys(ref, KEYS[rest[0]])
+        case "checked":  # a whole number from 1 to 10, of the style given
+            return {"op": "add_data_validation", "range": ref, "type": "whole",
+                    "operator": "between", "formula1": "1", "formula2": "10",
+                    "alert_style": rest[0]}  # fmt: skip
+        case "refresh":
+            return {"op": "refresh_pivot", "pivot": ref}
         case "fill_down":
             return _keys(ref, [{"chord": ["ctrl", "d"]}, _WAIT])
         case "array":
@@ -494,6 +541,8 @@ def _said(step: dict[str, Any]) -> str:
         for box in [*(result.get("boxes") or []), *(result.get("dialogs") or [])]:
             if box.get("title") not in ("Go To", "Create Table"):
                 held = {k: box[k] for k in ("title", "texts", "text", "buttons") if box.get(k)}
+                if "texts" in held:  # a file's location names the folder the job ran in
+                    held["texts"] = [t for t in held["texts"] if "\u200e\u00bb" not in t]
                 found.append("box " + json.dumps(held))
     elif found[0] == "ok":
         refused = re.search(r'"status": "refused".*?"description": "((?:[^"\\]|\\.)*)"',
@@ -518,7 +567,7 @@ def base_record(results: Path) -> Path:
 def record(results: Path) -> Path:
     """The recording of one job's results: ``overwrites.tsv``, or ``overwrites_2.tsv``."""
     result = json.loads((results / "result.json").read_text(encoding="utf-8"))
-    which = result["job_id"][-1] if result["job_id"][-2:] in ("-2", "-3", "-4") else "1"
+    which = result["job_id"][-1] if result["job_id"][-2:] in ("-2", "-3", "-4", "-5") else "1"
     lines = [f"# capture/{SUITE}.py job {result['job_id']} (manifest_sha256 "
              f"{result['manifest_sha256']}); Excel {result['environment']['excel']['build']}; base "
              f"{BASE.name}"]  # fmt: skip
@@ -827,7 +876,8 @@ def mac_record(build: Path) -> Path:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    actions = ("base-job", "base-record", "job", "job-2", "job-3", "job-4", "job-old", "record",
+    actions = ("base-job", "base-record", "job", "job-2", "job-3", "job-4", "job-5", "job-old",
+               "record",
                "record-old", "mac", "mac-2", "mac-3", "mac-4", "mac-record")  # fmt: skip
     parser.add_argument("action", choices=actions)
     parser.add_argument("path", type=Path, nargs="?")
@@ -840,6 +890,7 @@ def main() -> None:
     made = {"base-job": base_job, "base-record": base_record, "job": job, "record": record,
             "job-2": lambda path: job(path, "2"),
             "job-3": lambda path: job(path, "3"), "job-4": lambda path: job(path, "4"),
+            "job-5": lambda path: job(path, "5"),
             "job-old": old_job, "record-old": old_record, "mac-record": mac_record}  # fmt: skip
     print(made[args.action](args.path))
 
