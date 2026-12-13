@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- Refreshing a pivot table in a workbook of many tables is faster: each source sheet's cells are read once
+  for all the tables on it, where they were read once a table (a workbook of 41 tables refreshed about a
+  quarter faster).
+- A file whose parts bind their element prefix again inside a part is edited by rows, columns, cells and
+  sheets like any other; it was refused (`structure.prefix`, a code that no longer occurs).
+
 ## [0.2.0] - 2026-12-12
 
 Pivot tables, slicers and timelines, made, changed and refreshed; sorting, filtering, find and replace;
