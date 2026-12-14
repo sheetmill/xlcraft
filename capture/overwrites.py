@@ -8,7 +8,8 @@
     uv run python -m capture.overwrites job-4 OUT_DIR        # job: lines over a pivot table
     uv run python -m capture.overwrites job-5 OUT_DIR        # job: what Excel asks before an edit
     uv run python -m capture.overwrites job-6 OUT_DIR        # job: pivot labels typed over
-    uv run python -m capture.overwrites record RESULTS       # windows/overwrites.tsv, _2 to _6
+    uv run python -m capture.overwrites job-7 OUT_DIR        # job: headers named and long
+    uv run python -m capture.overwrites record RESULTS       # windows/overwrites.tsv, _2 to _7
     uv run python -m capture.overwrites job-old OUT_DIR      # job: opens xlcraft 0.1.0's files
     uv run python -m capture.overwrites record-old RESULTS   # windows/overwrites_old.tsv
     uv run python -m capture.overwrites mac                  # Excel for Mac: drives it
@@ -17,6 +18,7 @@
     uv run python -m capture.overwrites mac-4                # lines over a pivot table
     uv run python -m capture.overwrites mac-5                # what Excel asks before an edit
     uv run python -m capture.overwrites mac-6                # a pivot table's labels typed over
+    uv run python -m capture.overwrites mac-7                # headers named and long
     uv run python -m capture.overwrites mac-record BUILD     # overwrites_mac.tsv, _2, _3
 
 Excel is driven only by the jobs and the ``mac`` action. The base (:func:`base`) has on ``Data`` a
@@ -299,7 +301,32 @@ LABELS: dict[str, list[Act]] = {
     "label_number_item": [("value", "Pivot!B6", "5")],
     "label_filter_missing": [("value", "Pivot!C2", "2030")],
 }
-JOBS = {"1": CASES, "2": HEADERS, "3": EMPTIES, "4": PIVOTS, "5": ASKS, "6": LABELS}
+# tables made over headers of duplicates and empties, which Excel numbers, and over texts of 255
+# characters and more, likewise; a table's header given such a text (``overwrites_7``)
+_LONG = "abcdefghij" * 30
+NAMING: dict[str, list[Act]] = {
+    **{
+        f"count_{name}": [
+            *_ROWS,
+            *[("value", f"Way!{c}1", t) for c, t in zip("JKLMN", texts, strict=False) if t],
+            ("table", f"Way!J1:{'JKLMN'[len(texts) - 1]}3"),
+        ]
+        for name, texts in {
+            "dup_then_empty": ["a", "a", ""], "dups_then_empty": ["a", "a", "a", ""],
+            "empty_then_dup": ["", "a", "a"], "empty_between": ["x", "", "x"],
+            "number_dup": ["1", "1", ""], "two_dups": ["a", "a", "b", "b", ""],
+        }.items()
+    },
+    "long_255": [*_ROWS, ("value", "Way!J1", _LONG[:255]), ("table", "Way!J1:K3")],
+    "long_256": [*_ROWS, ("value", "Way!J1", _LONG[:256]), ("table", "Way!J1:K3")],
+    "long_300": [*_ROWS, ("value", "Way!J1", _LONG), ("table", "Way!J1:K3")],
+    "long_header_value": [("value", "Way!D20", _LONG)],
+    "long_header_type": [("type", "Way!D20", _LONG)],
+    "long_header_255": [("value", "Way!D20", _LONG[:255])],
+}  # fmt: skip
+JOBS = {
+    "1": CASES, "2": HEADERS, "3": EMPTIES, "4": PIVOTS, "5": ASKS, "6": LABELS, "7": NAMING,
+}  # fmt: skip
 SEEN_FIELDS = {"6"}  # jobs whose recordings show the pivot fields' names and items' order
 _WAIT = {"wait": 1}
 _ENTER = {"key": "enter"}
@@ -613,7 +640,11 @@ def base_record(results: Path) -> Path:
 def record(results: Path) -> Path:
     """The recording of one job's results: ``overwrites.tsv``, or ``overwrites_2.tsv``."""
     result = json.loads((results / "result.json").read_text(encoding="utf-8"))
-    which = result["job_id"][-1] if result["job_id"][-2:] in ("-2", "-3", "-4", "-5", "-6") else "1"
+    which = (
+        result["job_id"][-1]
+        if result["job_id"][-2:] in ("-2", "-3", "-4", "-5", "-6", "-7")
+        else "1"
+    )
     lines = [f"# capture/{SUITE}.py job {result['job_id']} (manifest_sha256 "
              f"{result['manifest_sha256']}); Excel {result['environment']['excel']['build']}; base "
              f"{BASE.name}"]  # fmt: skip
@@ -663,8 +694,11 @@ def mac_cases(which: str = "1") -> dict[str, list[Act]]:
     if which == "5":  # every case, its keys as the Mac's menus and shortcuts give them
         return dict(ASKS)
     cases = {**CASES, **_MAC_ONLY} if which == "1" else JOBS[which]
-    if which == "3":  # through the dialog, its question answered by Yes
-        cases = {n: [*acts[:-1], ("table_yes", acts[-1][1])] for n, acts in cases.items()}
+    if which in ("3", "7"):  # through the dialog, its question answered by Yes
+        cases = {
+            n: [("table_yes", a[1]) if a[0] == "table" else a for a in acts]
+            for n, acts in cases.items()
+        }
     return {
         name: acts for name, acts in cases.items()
         if all(a[0] in _MAC_ACTS and a[2:] != ("hyperlinks",) for a in acts)
@@ -988,12 +1022,12 @@ def mac_record(build: Path) -> Path:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     actions = ("base-job", "base-record", "job", "job-2", "job-3", "job-4", "job-5", "job-6",
-               "job-old", "record", "record-old", "mac", "mac-2", "mac-3", "mac-4", "mac-5",
-               "mac-6", "mac-record")  # fmt: skip
+               "job-7", "job-old", "record", "record-old", "mac", "mac-2", "mac-3", "mac-4",
+               "mac-5", "mac-6", "mac-7", "mac-record")  # fmt: skip
     parser.add_argument("action", choices=actions)
     parser.add_argument("path", type=Path, nargs="?")
     args = parser.parse_args()
-    if args.action in ("mac", "mac-2", "mac-3", "mac-4", "mac-5", "mac-6"):
+    if args.action in ("mac", "mac-2", "mac-3", "mac-4", "mac-5", "mac-6", "mac-7"):
         mac(args.action[4:] or "1")
         return
     if args.path is None:
@@ -1002,6 +1036,7 @@ def main() -> None:
             "job-2": lambda path: job(path, "2"),
             "job-3": lambda path: job(path, "3"), "job-4": lambda path: job(path, "4"),
             "job-5": lambda path: job(path, "5"), "job-6": lambda path: job(path, "6"),
+            "job-7": lambda path: job(path, "7"),
             "job-old": old_job, "record-old": old_record, "mac-record": mac_record}  # fmt: skip
     print(made[args.action](args.path))
 
