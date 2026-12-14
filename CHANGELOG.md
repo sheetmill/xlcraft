@@ -20,6 +20,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   takes a pivot table's source, it names the tables (context key `pivot_table_names`), which can no longer
   refresh.
 
+- `copy_range` and `move_range` onto a table's header or body, which were refused (`copy.table_growth`):
+  the table stays where it is, its header cells name its columns by the text the pasted cells showed, and
+  formulas that name a column follow it, as in Excel (captures `overwrites` and `overwrites_2`, both
+  platforms). A paste reaching the row below a table, the column after it or its totals row is still
+  refused.
+
 ### Changed
 - Refreshing a pivot table in a workbook of many tables is faster: each source sheet's cells are read once
   for all the tables on it, where they were read once a table (a workbook of 41 tables refreshed about a

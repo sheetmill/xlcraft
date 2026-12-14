@@ -21,6 +21,7 @@ from xlrecalc import structure
 
 from xlcraft._errors import RefusedError, UnsupportedError
 from xlcraft._held import pivot_boxes
+from xlcraft._held import within as _within
 from xlcraft._layout import Layout
 from xlcraft._measure import LARGEST
 from xlcraft._refs import area
@@ -621,11 +622,39 @@ class Paste:
     def handled(self, tables: bool) -> set[str]:
         """The ``copy.`` codes whose parts xlio makes for this paste."""
         out = {"copy.table"} if tables else set()
+        if not tables and self.inside_tables():
+            out.add("copy.table_growth")
         if self.comments_by_copy():
             out.add("copy.threaded_comments")
         if self.drawings_by_copy():
             out.add("copy.drawing")
         return out
+
+    def inside_tables(self) -> bool:
+        """Whether every table the paste meets, or lands beside, holds each tile it meets.
+
+        Cells pasted onto a table's header or body leave the table as it was, its header
+        naming the columns anew (captures ``overwrites`` and ``overwrites_2``, both
+        platforms); a paste onto the row below or the column after one, which Excel may
+        grow, and one onto a totals row are not captured. A table moved whole with its block
+        is no obstacle.
+        """
+        found = False
+        for _, data in self.plan.tables(self.to_sheet):
+            ref = re.search(rb'<(?:\w+:)?table\b[^>]*?\sref="([A-Z]+\d+:[A-Z]+\d+)"', data)
+            if ref is None:
+                return False
+            box = area(ref[1].decode())
+            if self.kind == "move" and not self.across and _within(box, self.box):
+                continue
+            totals = re.search(rb'<(?:\w+:)?table\b[^>]*?\stotalsRowCount="(\d+)"', data)
+            body = (*box[:2], box[2] - (int(totals[1]) if totals else 0), box[3])
+            for tile in self.targets:
+                if _meets((*box[:2], box[2] + 1, box[3] + 1), tile):
+                    if not _within(tile, body):
+                        return False
+                    found = True
+        return found
 
     def notes_written_over(self) -> bool:
         """Whether a note (a thread's placeholder too) is on a cell the copy writes."""

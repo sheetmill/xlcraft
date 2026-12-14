@@ -5,6 +5,7 @@ from __future__ import annotations
 import io
 import re
 from collections.abc import Iterator
+from functools import partial
 from pathlib import Path
 from typing import Any
 
@@ -37,11 +38,7 @@ OTHERWISE: dict[str, str | None] = {
          "pivot_cut_whole"),
         "range.pivot_table",  # the table goes: delete_pivot_table
     ),
-    **dict.fromkeys(
-        ("cut_table_header", "cut_table_body", "cut_table_whole"), "copy.table_growth"
-    ),
     "name_date": None,  # the text given stays a text: the job's assignment makes it a date
-    **dict.fromkeys(("name_copied", "name_copied_formula"), "copy.table_growth"),
     # beside formulas that show numbers Excel numbers an empty header from 3 (known deviation)
     "header_table": None,
     "header_table_yes": None,
@@ -118,6 +115,51 @@ def test_a_header_cell_names_its_column(tmp_path: Path) -> None:
     with xlcraft.open(tmp_path / "out.xlsx") as book:
         assert book["Way"].values("D20:E20") == [["Column1", "Amount"]]
         assert book["Way"].formula("G20") == "=SUM(T[Amount])"
+
+
+def test_cells_pasted_onto_a_table_keep_it(tmp_path: Path) -> None:
+    got: list[xlcraft.Notice] = []
+    with xlcraft.open(BASE, on_notice=got.append) as book:
+        way = book["Way"]
+        book["Heads"].copy_range("B1", "Way!E20")  # a formula's text names the column
+        assert (way.formula("E20"), way.value("E20")) == (None, "Amount")
+        assert [n.code for n in got] == ["table.header_formula"]
+        assert "the text it showed" in got[0].message
+        way.copy_range("A11:B12", "D21")  # the body takes the values
+        assert way.formula("G20") == "=SUM(T[Amount])"
+        assert way.value("G20") == 6
+        book.save(tmp_path / "out.xlsx")
+    with xlcraft.open(tmp_path / "out.xlsx") as book:
+        assert book["Way"].values("D20:E22") == [["Key", "Amount"], [1, 2], [3, 4]]
+
+
+@pytest.mark.parametrize(
+    ("kind", "source", "to"),
+    [("copy", "A10:B10", "E20"), ("copy", "A11", "D23"), ("move", "A1:B2", "E22"),
+     ("copy", "A10:B11", "C19")],
+)  # fmt: skip
+def test_cells_pasted_past_a_table_are_not_made(kind: str, source: str, to: str) -> None:
+    # the column after it or the row below, which Excel may grow it over: not captured
+    with xlcraft.open(BASE) as book:
+        way = book["Way"]
+        paste = way.copy_range if kind == "copy" else partial(way.move_range, replace=True)
+        with pytest.raises(xlcraft.UnsupportedError) as e:
+            paste(source, to)
+        assert e.value.code == "copy.table_growth"
+        assert seen(BASE.read_bytes()) == seen(_bytes(book))
+
+
+def test_cells_pasted_onto_a_totals_row_are_not_made() -> None:
+    with xlcraft.new() as book:
+        sheet = book["Sheet1"]
+        sheet.set_values("A1", [["a", "b"], [1, 2], [3, 4]])
+        sheet.add_table("A1:B3", name="T", totals=True)
+        sheet.set("D1", 5)
+        sheet.copy_range("D1", "A2")  # the body
+        with pytest.raises(xlcraft.UnsupportedError) as e:
+            sheet.copy_range("D1", "A4")  # its totals row: not captured
+        assert e.value.code == "copy.table_growth"
+        assert sheet.value("A2") == 5
 
 
 def test_a_refusal_changes_nothing() -> None:

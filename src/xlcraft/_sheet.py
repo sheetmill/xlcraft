@@ -2863,13 +2863,21 @@ class Sheet:
                 sheet=self._name, cells=cells, count=1, context={"table": name, "lost": name},
             ))  # fmt: skip
 
-    def _settle_headers(self) -> None:
+    def _settle_pasted(self, tiles: Sequence[tuple[int, int, int, int]]) -> None:
+        """:meth:`_settle_headers` for the header cells a copy or move wrote."""
+        self._headers = {
+            at for at in self._held().headers if any(_held.within((*at, *at), t) for t in tiles)
+        }
+        self._settle_headers(shown=True)
+
+    def _settle_headers(self, *, shown: bool = False) -> None:
         """Name the columns of tables by their header cells written just now, as Excel does.
 
         The text a cell shows is its column's name, with a number after it where another column
         has it; an emptied one is ``Column1``, or the next number free; a formula gives way to
-        the text ``0``. Formulas that name the column follow (capture ``overwrites_2``, both
-        platforms).
+        the text ``0`` (capture ``overwrites_2``), or with ``shown``, as a paste leaves it, the
+        text it showed (captures ``overwrites`` and ``overwrites_2``). Formulas that name the
+        column follow (both platforms).
         """
         cells, self._headers = sorted(self._headers), set()
         tables: dict[str, list[tuple[int, str]]] = {}
@@ -2877,7 +2885,7 @@ class Sheet:
         for at in cells:
             table, place = self._held().headers[at]
             # a formula there gives the text 0 in Excel (capture overwrites_2, both platforms)
-            text = "0" if at in formulas else self.texts(address(*at))[0][0]
+            text = "0" if at in formulas and not shown else self.texts(address(*at))[0][0]
             tables.setdefault(table, []).append((place, text))
         for table, given in tables.items():
             names = list(self._held().columns[table])
@@ -2898,7 +2906,7 @@ class Sheet:
             self._note_header_formulas(
                 table,
                 [at for at in cells if at in formulas and self._held().headers[at][0] == table],
-                written=True,
+                written=not shown,
             )
         for at in cells:
             table, place = self._held().headers[at]
@@ -5956,7 +5964,11 @@ class Sheet:
         them (past the grid, ``#REF!``); nothing else moves. Whole rows or columns take the
         source's heights or widths set by hand. The cells written over lose what they held, their
         notes and threads too. A table the block holds whole is copied as a new table, named as
-        Excel names the copy, the formulas copied with it naming the copy. A note or thread goes
+        Excel names the copy, the formulas copied with it naming the copy. Cells pasted onto a
+        table's header or body leave the table where it is: a header cell holds the text the
+        pasted cell showed, a formula's too, and names its column (``table.header_formula`` for
+        a formula), the formulas that name the column following it (captures ``overwrites`` and
+        ``overwrites_2``, both platforms). A note or thread goes
         with a new box at its new cell's default place, the source's size kept, as Excel places
         it on the workbook's platform; pictures and shapes whose top-left cell is in the block
         are copied with new ids (xlio's captures ``copies`` and ``note_copy``, both platforms).
@@ -5970,7 +5982,9 @@ class Sheet:
                 the last row or column), ``copy.table_repeated`` (a block holding a table pasted
                 onto several of its sizes: capture ``table_copy_repeat``, both platforms).
             UnsupportedError: The paste makes a part xlcraft does not write yet: nothing is
-                changed. ``copy.table_growth`` (a paste beside a table, which Excel grows),
+                changed. ``copy.table_growth`` (a paste reaching the row below a table or the
+                column after it, which Excel may grow the table over, or its totals row: not
+                captured),
                 ``copy.threaded_comments`` (a thread pasted onto its own block),
                 ``copy.hyperlink``, ``copy.drawing`` (a chart, or an object related to anything
                 but a picture), ``copy.conditional_format``.
@@ -5996,8 +6010,10 @@ class Sheet:
 
         What else is in the way follows Excel, ``replace`` or not (capture ``overwrites``, Windows):
         a cell's note, comment, link and format go, and a merge is unmerged; a validation or a
-        conditional format there stays, and applies to the cells moved onto it. A table there is
-        not written over yet (``copy.table_growth``).
+        conditional format there stays, and applies to the cells moved onto it. A table there
+        stays, its header cells naming its columns, as for :meth:`copy_range`; cells moved onto
+        the row below it, the column after it or its totals row are not
+        (``copy.table_growth``).
 
         Whole rows or columns moved on their sheet take their heights or widths, hiding, formats and
         outline levels along, replacing the destination's, and the lines they leave go back to the

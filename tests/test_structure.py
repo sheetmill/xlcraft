@@ -216,7 +216,7 @@ def test_parts_not_copied_yet_refuse_before_any_change():
         assert [s.name for s in book.sheets][-1] == "Data (2)"
     with xlcraft.open(CAPTURES / "windows" / "structure_more_base.xlsx") as book:
         with pytest.raises(xlcraft.UnsupportedError) as e:
-            book["Tab"].copy_range("D1", "A3")
+            book["Tab"].copy_range("D1", "A6")  # the row below the table
         assert e.value.code == "copy.table_growth"
         book.copy_sheet("Tab", after="Tab")  # its table copied anew (test_sheet_copy_parts)
 

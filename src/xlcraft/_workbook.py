@@ -984,6 +984,8 @@ class Workbook:
             self[name].marked.update(cells_of)
         self._number_formats = None
         self._edited()
+        if "copy.table_growth" in handled:  # onto a table's cells: its header names the columns
+            self[to_sheet]._settle_pasted(tiles)
         if kind == "move":
             down, right = to[0] - box[0], to[1] - box[1]
 
