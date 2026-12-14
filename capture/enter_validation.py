@@ -5,6 +5,13 @@
     uv run python -m capture.enter_validation record RESULTS     # windows/enter_validation.tsv
     uv run python -m capture.enter_validation mac                # Excel for Mac: drives it
     uv run python -m capture.enter_validation mac-record BUILD   # enter_validation_mac.tsv
+    uv run python -m capture.enter_validation base-probe         # the lists probe's base
+    uv run python -m capture.enter_validation job-probe OUT_DIR  # job: the lists probe
+    uv run python -m capture.enter_validation mac-probe          # the lists probe on the Mac
+
+The lists probe (``_probe`` after each name, :data:`PROBE_RULES`, :data:`PROBE_CASES`) types into
+lists over ranges with and without a blank cell, a blank first or last, all empty, Ignore blank off,
+and inline: part of an item, a digit some items hold, texts with spaces around them.
 
 Excel is driven only by the job and the ``mac`` action. The base (:func:`base`, made by xlcraft)
 has on sheet ``V`` one rule per row in column B (:data:`RULES`: whole numbers by each operator,
@@ -142,8 +149,37 @@ def _cases() -> dict[str, list[Act]]:
 
 CASES = _cases()
 
+PROBE_RULES: dict[str, tuple[str, str, dict[str, Any]]] = {
+    "list_blank": ("B2", "List", {"values": "=$K$1:$K$5"}),
+    "list_full": ("B3", "List", {"values": "=$N$1:$N$3"}),
+    "list_words": ("B4", "List", {"values": ["apple", "banana"]}),
+    "list_blank_last": ("B5", "List", {"values": "=$P$1:$P$2"}),
+    "list_blank_first": ("B6", "List", {"values": "=$Q$1:$Q$2"}),
+    "list_empty": ("B7", "List", {"values": "=$L$1:$L$3"}),
+    "list_blank_strict": ("B8", "List", {"values": "=$P$1:$P$2", "allow_blank": False}),
+    "list_inline": ("B9", "List", {"values": ["a", "b", "c"]}),
+}
+_PROBE_TYPED = {
+    "list_blank": ["6", "7", "x", "2026", "a "],
+    "list_full": ["2", "12", "a ", "A", "1"],
+    "list_words": ["ana", "ban", "Banana", "banana "],
+    "list_blank_last": ["q"], "list_blank_first": ["q"], "list_empty": ["x"],
+    "list_blank_strict": ["q"], "list_inline": ["b ", " b", "d ", "B "],
+}  # fmt: skip
+PROBE_CASES: dict[str, list[Act]] = {
+    f"{rule}_{k}": [("type", f"V!{PROBE_RULES[rule][0]}", text)]
+    for rule, texts in _PROBE_TYPED.items()
+    for k, text in enumerate(texts, 1)
+}
+PARTS = {"": (RULES, CASES), "_probe": (PROBE_RULES, PROBE_CASES)}
+"""Each suite by its name's suffix: its rules and cases."""
 
-def base(path: Path) -> None:
+
+def _base(part: str) -> Path:
+    return CAPTURES / "files" / f"{SUITE}{part}_base.xlsx"
+
+
+def base(path: Path, part: str = "") -> None:
     import xlcraft
     from xlcraft import dv
     from xlcraft._refs import area
@@ -152,10 +188,16 @@ def base(path: Path) -> None:
     with xlcraft.new() as book:
         book.rename_sheet("Sheet1", "V")
         sheet = book["V"]
-        for name, (cells, kind, given) in RULES.items():
+        for name, (cells, kind, given) in PARTS[part][0].items():
             sheet.set(f"A{cells[1:].split(':')[0]}", name)
             sheet.add_data_validation(cells, getattr(dv, kind)(**given))
         sheet.set_values("K1", [["a"], [1], [dt.date(2026, 1, 2)], [None], ["B"]])
+        if part:
+            sheet.set_values("N1", [["a"], [12], ["B"]])
+            sheet.set("P1", "z")
+            sheet.set("Q2", "z")
+            book.save(path)
+            return
         sheet.set("C24", 5)
         sheet.set_values("B25", [["a"], ["b"]])
         sheet.set_formula("D28", "=B28*2")
@@ -169,10 +211,11 @@ def base(path: Path) -> None:
         book.save(path)
 
 
-def _manifest(books: list[dict[str, Any]]) -> dict[str, Any]:
+def _manifest(books: list[dict[str, Any]], part: str) -> dict[str, Any]:
     stamp = dt.datetime.now().strftime("%Y%m%d-%H%M%S")
+    name = f"{SUITE}{part}".replace("_", "-")
     return {
-        "schema": 1, "job_id": f"xlcraft-{stamp}-{SUITE.replace('_', '-')}", "package": "xlcraft",
+        "schema": 1, "job_id": f"xlcraft-{stamp}-{name}", "package": "xlcraft",
         "purpose": "xlcraft data validation: values typed into validated cells",
         "requires": {"edition": "Microsoft 365"}, "workbooks": books,
     }  # fmt: skip
@@ -187,19 +230,19 @@ def _step(act: Act) -> dict[str, Any]:
     return {"op": "paste_text", "range": ref, "text": text}
 
 
-def job(root: Path) -> Path:
-    books = []
-    for case, acts in CASES.items():
+def job(root: Path, part: str = "") -> Path:
+    books, base_file = [], _base(part)
+    for case, acts in PARTS[part][1].items():
         steps = [{"op": "open"}, *({"id": f"{case}__{k}", **_step(a)} for k, a in
                                    enumerate(acts, 1))]  # fmt: skip
         steps.append({"op": "save_as", "name": f"{case}.xlsx", "format": "xlsx"})
         steps.append({"op": "close", "save": False})
-        books.append({"file": BASE.name, "steps": steps})
-    manifest = _manifest(books)
+        books.append({"file": base_file.name, "steps": steps})
+    manifest = _manifest(books, part)
     out = root / manifest["job_id"]
     (out / "files").mkdir(parents=True)
     (out / "job.json").write_text(json.dumps(manifest, indent=1) + "\n", encoding="utf-8")
-    shutil.copyfile(BASE, out / "files" / BASE.name)
+    shutil.copyfile(base_file, out / "files" / base_file.name)
     return out
 
 
@@ -231,22 +274,23 @@ def _said(step: dict[str, Any]) -> str:
 
 def record(results: Path) -> Path:
     result = json.loads((results / "result.json").read_text(encoding="utf-8"))
+    part = "_probe" if result["job_id"].endswith("-probe") else ""
     lines = [f"# capture/{SUITE}.py job {result['job_id']} (manifest_sha256 "
              f"{result['manifest_sha256']}); Excel {result['environment']['excel']['build']}; base "
-             f"{BASE.name}"]  # fmt: skip
-    for (case, acts), book in zip(CASES.items(), result["workbooks"], strict=True):
+             f"{_base(part).name}"]  # fmt: skip
+    for (case, acts), book in zip(PARTS[part][1].items(), result["workbooks"], strict=True):
         steps = {s.get("id"): s for s in book["steps"] if s.get("id")}
         for k, act in enumerate(acts, 1):
             lines.append(f"{case}\t{k}\t{' '.join(act)}\t{_said(steps.get(f'{case}__{k}', {}))}")
         copy = results / "artifacts" / f"{case}.xlsx"
         after = held(copy.read_bytes(), acts[-1][1]) if copy.exists() else "not saved"
         lines.append(f"{case}\t\t{after}")
-    target = CAPTURES / "windows" / f"{SUITE}.tsv"
+    target = CAPTURES / "windows" / f"{SUITE}{part}.tsv"
     target.write_text("\n".join(lines) + "\n", encoding="utf-8")
     return target
 
 
-def mac() -> None:
+def mac(part: str = "") -> None:
     """Make every case in Excel for Mac; copies and a log in ``capture/build``."""
     from capture.excel import BUILD, CONTAINER, excel_version
     from capture.keys_probe import key_lines, osascript, quoted
@@ -307,9 +351,9 @@ def mac() -> None:
             return person('keystroke "v" using command down', "delay 1")
         return person(*key_lines(text), "delay 1")
 
-    for case, acts in CASES.items():
+    for case, acts in PARTS[part][1].items():
         src = CONTAINER / f"{SUITE}_{case}.xlsx"
-        shutil.copyfile(BASE, src)
+        shutil.copyfile(_base(part), src)
         opened = tell("activate", "set display alerts to false", f"open workbook workbook file "
                       f'name "{src}" update links do not update links', "delay 0.5")  # fmt: skip
         steps = log["steps"][case] = []
@@ -332,39 +376,46 @@ def mac() -> None:
             shutil.copyfile(saved, BUILD / saved.name)
         print(case, opened, steps, save, flush=True)
     tell("set display alerts to true")
-    (BUILD / f"{SUITE}_mac.json").write_text(json.dumps(log, indent=1) + "\n")
+    (BUILD / f"{SUITE}{part}_mac.json").write_text(json.dumps(log, indent=1) + "\n")
 
 
 def mac_record(build: Path) -> Path:
-    log = json.loads((build / f"{SUITE}_mac.json").read_text(encoding="utf-8"))
-    lines = [f"# capture/{SUITE}.py mac; Excel for Mac {log['excel']}; base {BASE.name}"]
-    for case, acts in CASES.items():
+    part = "_probe" if (build / f"{SUITE}_probe_mac.json").exists() else ""
+    log = json.loads((build / f"{SUITE}{part}_mac.json").read_text(encoding="utf-8"))
+    lines = [f"# capture/{SUITE}.py mac; Excel for Mac {log['excel']}; base {_base(part).name}"]
+    for case, acts in PARTS[part][1].items():
         for k, step in enumerate(log["steps"][case], 1):
             box = f"\tbox {step['box']}" if step["box"] else ""
             lines.append(f"{case}\t{k}\t{step['act']}\t{step['said']}{box}")
         copy = build / f"{SUITE}_{case}.mac.xlsx"
         after = held(copy.read_bytes(), acts[-1][1]) if copy.exists() else "not saved"
         lines.append(f"{case}\t\t{after}")
-    target = CAPTURES / f"{SUITE}_mac.tsv"
+    target = CAPTURES / f"{SUITE}{part}_mac.tsv"
     target.write_text("\n".join(lines) + "\n", encoding="utf-8")
     return target
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("action", choices=("base", "job", "record", "mac", "mac-record"))
+    parser.add_argument(
+        "action",
+        choices=("base", "job", "record", "mac", "mac-record", "base-probe", "job-probe",
+                 "mac-probe"),
+    )  # fmt: skip
     parser.add_argument("path", type=Path, nargs="?")
     args = parser.parse_args()
-    if args.action == "base":
-        base(BASE)
-        print(BASE)
+    part = "_probe" if args.action.endswith("-probe") else ""
+    if args.action in ("base", "base-probe"):
+        base(_base(part), part)
+        print(_base(part))
         return
-    if args.action == "mac":
-        mac()
+    if args.action in ("mac", "mac-probe"):
+        mac(part)
         return
     if args.path is None:
         parser.error(f"{args.action} needs a path")
-    made = {"job": job, "record": record, "mac-record": mac_record}
+    made = {"job": job, "record": record, "mac-record": mac_record,
+            "job-probe": lambda path: job(path, "_probe")}  # fmt: skip
     print(made[args.action](args.path))
 
 
