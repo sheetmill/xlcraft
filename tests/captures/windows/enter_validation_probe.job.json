@@ -1,0 +1,649 @@
+{
+ "schema": 1,
+ "job_id": "xlcraft-20261213-195034-enter-validation-probe",
+ "package": "xlcraft",
+ "purpose": "xlcraft data validation: values typed into validated cells",
+ "requires": {
+  "edition": "Microsoft 365"
+ },
+ "workbooks": [
+  {
+   "file": "enter_validation_probe_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "list_blank_1__1",
+     "op": "type_keys",
+     "range": "V!B2",
+     "text": [
+      "6",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "save_as",
+     "name": "list_blank_1.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "enter_validation_probe_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "list_blank_2__1",
+     "op": "type_keys",
+     "range": "V!B2",
+     "text": [
+      "7",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "save_as",
+     "name": "list_blank_2.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "enter_validation_probe_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "list_blank_3__1",
+     "op": "type_keys",
+     "range": "V!B2",
+     "text": [
+      "x",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "save_as",
+     "name": "list_blank_3.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "enter_validation_probe_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "list_blank_4__1",
+     "op": "type_keys",
+     "range": "V!B2",
+     "text": [
+      "2026",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "save_as",
+     "name": "list_blank_4.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "enter_validation_probe_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "list_blank_5__1",
+     "op": "type_keys",
+     "range": "V!B2",
+     "text": [
+      "a ",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "save_as",
+     "name": "list_blank_5.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "enter_validation_probe_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "list_full_1__1",
+     "op": "type_keys",
+     "range": "V!B3",
+     "text": [
+      "2",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "save_as",
+     "name": "list_full_1.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "enter_validation_probe_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "list_full_2__1",
+     "op": "type_keys",
+     "range": "V!B3",
+     "text": [
+      "12",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "save_as",
+     "name": "list_full_2.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "enter_validation_probe_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "list_full_3__1",
+     "op": "type_keys",
+     "range": "V!B3",
+     "text": [
+      "a ",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "save_as",
+     "name": "list_full_3.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "enter_validation_probe_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "list_full_4__1",
+     "op": "type_keys",
+     "range": "V!B3",
+     "text": [
+      "A",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "save_as",
+     "name": "list_full_4.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "enter_validation_probe_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "list_full_5__1",
+     "op": "type_keys",
+     "range": "V!B3",
+     "text": [
+      "1",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "save_as",
+     "name": "list_full_5.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "enter_validation_probe_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "list_words_1__1",
+     "op": "type_keys",
+     "range": "V!B4",
+     "text": [
+      "ana",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "save_as",
+     "name": "list_words_1.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "enter_validation_probe_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "list_words_2__1",
+     "op": "type_keys",
+     "range": "V!B4",
+     "text": [
+      "ban",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "save_as",
+     "name": "list_words_2.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "enter_validation_probe_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "list_words_3__1",
+     "op": "type_keys",
+     "range": "V!B4",
+     "text": [
+      "Banana",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "save_as",
+     "name": "list_words_3.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "enter_validation_probe_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "list_words_4__1",
+     "op": "type_keys",
+     "range": "V!B4",
+     "text": [
+      "banana ",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "save_as",
+     "name": "list_words_4.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "enter_validation_probe_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "list_blank_last_1__1",
+     "op": "type_keys",
+     "range": "V!B5",
+     "text": [
+      "q",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "save_as",
+     "name": "list_blank_last_1.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "enter_validation_probe_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "list_blank_first_1__1",
+     "op": "type_keys",
+     "range": "V!B6",
+     "text": [
+      "q",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "save_as",
+     "name": "list_blank_first_1.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "enter_validation_probe_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "list_empty_1__1",
+     "op": "type_keys",
+     "range": "V!B7",
+     "text": [
+      "x",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "save_as",
+     "name": "list_empty_1.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "enter_validation_probe_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "list_blank_strict_1__1",
+     "op": "type_keys",
+     "range": "V!B8",
+     "text": [
+      "q",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "save_as",
+     "name": "list_blank_strict_1.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "enter_validation_probe_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "list_inline_1__1",
+     "op": "type_keys",
+     "range": "V!B9",
+     "text": [
+      "b ",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "save_as",
+     "name": "list_inline_1.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "enter_validation_probe_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "list_inline_2__1",
+     "op": "type_keys",
+     "range": "V!B9",
+     "text": [
+      " b",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "save_as",
+     "name": "list_inline_2.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "enter_validation_probe_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "list_inline_3__1",
+     "op": "type_keys",
+     "range": "V!B9",
+     "text": [
+      "d ",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "save_as",
+     "name": "list_inline_3.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "enter_validation_probe_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "list_inline_4__1",
+     "op": "type_keys",
+     "range": "V!B9",
+     "text": [
+      "B ",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "save_as",
+     "name": "list_inline_4.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  }
+ ]
+}

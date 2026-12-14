@@ -39,6 +39,7 @@ from xlcraft import (
     _pivot_stale,
     _pivot_view,
     _pivots,
+    _validate,
     dv,
     filters,
 )
@@ -518,6 +519,8 @@ class Sheet:
         self._merged: set[tuple[int, int, int, int]] = set()
         self._hidden_spans: set[tuple[int, int]] = set()  # columns hidden by this session
         self._held_in: tuple[object, _held.Held] | None = None  # by the package it was read from
+        # the sheet's validation rules, by the package they were read from
+        self._rules_in: tuple[object, list[xlio.DataValidation]] | None = None
         self._headers: set[tuple[int, int]] = set()  # tables' header cells written, to be settled
         # protection: the sheet's as the edits leave it (read once), and the session's
         # user-interface-only setting, which a save does not keep (capture ui_only)
@@ -847,8 +850,25 @@ class Sheet:
         (``refit_columns``), and a row without a height set by hand refits for a typed line
         break (``refit_rows``); both are made when the workbook is saved.
 
+        The cell's data validation judges the value as typing does (capture
+        ``enter_validation``, both platforms), with the value in place and the formulas that
+        read it recomputed: a value a Stop rule forbids is refused; one a Warning or Information
+        rule forbids is entered, as a person's Yes or OK enters it, with the notice
+        ``validation.warning`` or ``validation.information``. Whole numbers and decimals take
+        numbers (a formula by its result), dates and times compare the whole date and time, a
+        text length counts the stored value's text, a custom formula passes on TRUE, a nonzero
+        number or the text TRUE, and a bound read from an empty cell passes everything with
+        Ignore blank. Not judged yet, the value entered with the notice
+        ``validation.unchecked``: a list (Excel's typing completes an item there), a custom rule
+        or relative bound over several areas, and a rule xlrecalc does not compute.
+        :meth:`set` and :meth:`write_text` are not judged, as Excel's object model and paste are
+        not.
+
         Raises:
-            RefusedError: Part of an array formula, or a pivot table's cell, as for :meth:`set`.
+            RefusedError: Part of an array formula, or a pivot table's cell, as for :meth:`set`;
+                ``validation.stop``: a value a Stop rule forbids, with the rule's own error title
+                and text, or Excel's ("This value doesn't match the data validation restrictions
+                defined for this cell.").
             xlrecalc.FormulaError: A formula Excel does not take as typed (``=1+``, ``==1``,
                 ``-5-``, ``=IF(1)``, ``=SUM(``); the cell stays as it was. Excel offers a
                 correction for some of these, stored only if the person accepts it, and closes
@@ -926,19 +946,26 @@ class Sheet:
                     raise ValueError(f"the texts reach past the sheet's last cell from {top_left}")
                 planned.append((top + r, left + c, self._converted(top + r, left + c, text, entry)))
         self._refuse_long_headers(((row, column), got[0]) for row, column, got in planned)
+        judged = (
+            self._judge_typed([(r, c, got[0], got[1]) for r, c, got in planned])
+            if entry == "typed" else []
+        )  # fmt: skip
         for row, column, (value, file_text, changes) in planned:
             self._put(row, column, value, file_text, changes, typed=entry == "typed")
             if file_text is not None and entry == "typed":
                 self._fill_column(row, column, file_text)
         self._settle_headers()
+        self._note_judged(judged)
 
     def _enter(self, row: int, column: int, text: str, entry: Entry) -> None:
         value, file_text, changes = self._converted(row, column, _checked_text(text), entry)
         self._refuse_long_headers([((row, column), value)])
+        judged = self._judge_typed([(row, column, value, file_text)]) if entry == "typed" else []
         self._put(row, column, value, file_text, changes, typed=entry == "typed")
         if file_text is not None and entry == "typed":
             self._fill_column(row, column, file_text)
         self._settle_headers()
+        self._note_judged(judged)
 
     def _stored_formula(self, row: int, column: int, formula: str) -> str:
         """A formula as typed, in the form Excel stores it in the cell at (row, column).
@@ -3033,6 +3060,100 @@ class Sheet:
         self._empty_spill(box)
         assert typed is not None
         self._put(*box[:2], typed, text, {}, typed=False)
+
+    def _rules(self) -> list[xlio.DataValidation]:
+        """The sheet's validation rules as the edits so far leave them."""
+        package = self._workbook._pkg
+        if self._rules_in is None or self._rules_in[0] is not package:
+            _, data = self._workbook._engine_snapshot()
+            with xlio.open(io.BytesIO(data)) as book:
+                self._rules_in = (package, list(book.sheet(self._name).data_validations))
+        return self._rules_in[1]
+
+    def _judge_typed(
+        self, typed: Sequence[tuple[int, int, Any, str | None]]
+    ) -> list[tuple[str, _validate.Verdict]]:
+        """Judge typed values by the cells' validation, in order, before any is written.
+
+        ``typed``: each cell, the value it stores and, for a formula, its file text (the value
+        then being the formula as typed). Excel's typing judges each value with the ones typed
+        before it in place, formulas that read it recomputed (capture ``enter_validation``,
+        both platforms). Returns the values a Warning or Information rule forbids and those not
+        judged, for :meth:`_note_judged`.
+
+        Raises:
+            RefusedError: ``validation.stop``: a value a Stop rule forbids, with the rule's own
+                error title and text, or Excel's. Nothing is written.
+        """
+        rules = self._rules()
+        if not rules or not any(_validate.rule_at(rules, r, c) for r, c, _, _ in typed):
+            return []
+        engine, _ = self._workbook._engine_snapshot()
+
+        def resolver(ref: xlrecalc.Reference) -> Any:
+            text = ref.a1 if ref.sheet is not None else self._ref(ref.a1)
+            if ref.is_cell:
+                return engine.value(text)
+            return tuple(tuple(row) for row in engine.values(text))
+
+        out: list[tuple[str, _validate.Verdict]] = []
+        try:
+            for row, column, value, file_text in typed:
+                at = address(row, column)
+                if file_text is not None:
+                    engine.set_formula(self._ref(at), str(value))
+                else:
+                    engine.set(self._ref(at), _validate.engine_value(value))
+                rule = _validate.rule_at(rules, row, column)
+                if rule is None:
+                    continue
+                verdict = _validate.judge(
+                    rule, row, column, sheet=self._name, resolver=resolver,
+                    date1904=self._workbook.date1904, platform=self._workbook.platform,
+                    now=self._workbook._clock(),
+                )  # fmt: skip
+                if verdict.outcome == "fail" and rule.error_style == "stop":
+                    title = f"{rule.error_title}: " if rule.error_title else ""
+                    raise RefusedError(
+                        "validation.stop",
+                        f"Excel refuses the value typed in {at}: {title}"
+                        f"{rule.error or _validate.DEFAULT_MESSAGE}",
+                        sheet=self._name, cells=(at,),
+                    )  # fmt: skip
+                if verdict.outcome != "pass":
+                    out.append((at, verdict))
+        finally:
+            self._workbook._snapshot = None  # the engine holds the typed values: read anew
+        return out
+
+    def _note_judged(self, judged: Sequence[tuple[str, _validate.Verdict]]) -> None:
+        """The notices for values entered that a rule forbids, or that no rule judged."""
+        groups: dict[str, list[tuple[str, _validate.Verdict]]] = {}
+        for at, verdict in judged:
+            code = (
+                "validation.unchecked" if verdict.outcome == "unchecked"
+                else f"validation.{verdict.rule.error_style}"
+            )  # fmt: skip
+            groups.setdefault(code, []).append((at, verdict))
+        for code, found in groups.items():
+            cells = tuple(at for at, _ in found)
+            rule = found[0][1].rule
+            if code == "validation.unchecked":
+                text = (
+                    f"{len(cells)} value(s) typed were entered without judging the cell's "
+                    f"validation ({found[0][1].why}), {cells[0]} first"
+                )
+            else:
+                style = code.partition(".")[2]
+                text = (
+                    f"{len(cells)} value(s) typed fail the cell's validation, {cells[0]} first, "
+                    f"and were entered as a person's {'Yes' if style == 'warning' else 'OK'} "
+                    f"to Excel's {style.capitalize()} box enters them"
+                )
+            self._workbook._notice(Notice(
+                code, "kept", text, self._name, cells[:1000], len(cells),
+                {"rule": rule.type or "any"},
+            ))  # fmt: skip
 
     def _refuse_long_headers(self, given: Iterable[tuple[tuple[int, int], Any]]) -> None:
         """Refuse a text over 255 characters for a table's header cell, before any change.
@@ -7274,6 +7395,7 @@ class Sheet:
         # rule follows the sheet's
         self._xlio().clear_data_validations(*box)
         self._xlio().add_data_validation([box], made)
+        self._rules_in = None
         self._workbook._edited()
 
     def clear_data_validation(self, range: str) -> None:
@@ -7288,6 +7410,7 @@ class Sheet:
         """
         self._guard("sheet", range)
         self._xlio().clear_data_validations(*area(range))
+        self._rules_in = None
         self._workbook._edited()
 
     def add_sparklines(

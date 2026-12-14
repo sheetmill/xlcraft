@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- `enter` and `enter_values` judge a cell's data validation as Excel's typing does (capture
+  `enter_validation`, both platforms): a value a Stop rule forbids is refused (`validation.stop`, with the
+  rule's own message), one a Warning or Information rule forbids is entered with the notice
+  `validation.warning` or `validation.information` (outcome `kept`, context `rule`). Lists and custom rules
+  over several areas are not judged yet: the value goes in with the notice `validation.unchecked`. `set`
+  and `write_text` stay free, as Excel's object model and paste are.
 - `UnsavedChangesWarning`, a `UserWarning`: a `with xlcraft.open(...)` block that ends with edits never saved
   warns, where Excel asks whether to save them (capture `overwrites_5`). Nothing is saved for you; filter it
   with `warnings` like any warning.

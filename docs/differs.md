@@ -97,7 +97,8 @@ names the cells.
 
 ## Not checked yet
 
-{meth}`xlcraft.Sheet.enter` does not check a cell's data validation yet. Typing in Excel refuses a value
-a rule of style Stop forbids, and asks about one a Warning or Information rule forbids (capture
-`overwrites_5`); `enter` writes the value either way. This is a gap to close, not a choice:
-{meth}`xlcraft.Sheet.set` stays free of validation, as Excel's object model is.
+{meth}`xlcraft.Sheet.enter` judges a cell's data validation as typing does (capture `enter_validation`),
+but for two kinds of rule, whose values it enters with the notice `validation.unchecked`: a list, where
+Excel's typing completes an item from what is typed (`ban` becomes `banana`), and a custom rule, or a
+bound with a relative reference, over several areas, which Excel measures from the corner of the area
+holding the cell. {meth}`xlcraft.Sheet.set` stays free of validation, as Excel's object model is.

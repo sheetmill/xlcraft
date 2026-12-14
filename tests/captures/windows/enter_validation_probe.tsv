@@ -1,0 +1,45 @@
+# capture/enter_validation.py job xlcraft-20261213-195034-enter-validation-probe (manifest_sha256 82736dd19b226ea0ebae35041e2da649a8b4e5f06604358339e02db7fd7b26c2); Excel 16.0.20527.20196; base enter_validation_probe_base.xlsx
+list_blank_1	1	type V!B2 6	ok	box {"title": "Microsoft Excel"}
+list_blank_1		None
+list_blank_2	1	type V!B2 7	ok	box {"title": "Microsoft Excel"}
+list_blank_2		None
+list_blank_3	1	type V!B2 x	ok	box {"title": "Microsoft Excel"}
+list_blank_3		None
+list_blank_4	1	type V!B2 2026	ok
+list_blank_4		46024.0
+list_blank_5	1	type V!B2 a 	ok	box {"title": "Microsoft Excel"}
+list_blank_5		None
+list_full_1	1	type V!B3 2	ok	box {"title": "Microsoft Excel"}
+list_full_1		None
+list_full_2	1	type V!B3 12	ok
+list_full_2		12.0
+list_full_3	1	type V!B3 a 	ok	box {"title": "Microsoft Excel"}
+list_full_3		None
+list_full_4	1	type V!B3 A	ok
+list_full_4		'a'
+list_full_5	1	type V!B3 1	ok
+list_full_5		12.0
+list_words_1	1	type V!B4 ana	ok	box {"title": "Microsoft Excel"}
+list_words_1		None
+list_words_2	1	type V!B4 ban	ok
+list_words_2		'banana'
+list_words_3	1	type V!B4 Banana	ok
+list_words_3		'banana'
+list_words_4	1	type V!B4 banana 	ok
+list_words_4		'banana '
+list_blank_last_1	1	type V!B5 q	ok	box {"title": "Microsoft Excel"}
+list_blank_last_1		None
+list_blank_first_1	1	type V!B6 q	ok	box {"title": "Microsoft Excel"}
+list_blank_first_1		None
+list_empty_1	1	type V!B7 x	ok	box {"title": "Microsoft Excel"}
+list_empty_1		None
+list_blank_strict_1	1	type V!B8 q	ok	box {"title": "Microsoft Excel"}
+list_blank_strict_1		None
+list_inline_1	1	type V!B9 b 	ok
+list_inline_1		'b '
+list_inline_2	1	type V!B9  b	ok
+list_inline_2		'b'
+list_inline_3	1	type V!B9 d 	ok	box {"title": "Microsoft Excel"}
+list_inline_3		None
+list_inline_4	1	type V!B9 B 	ok	box {"title": "Microsoft Excel"}
+list_inline_4		None
