@@ -75,8 +75,7 @@ what this edit broke, not what was broken before. {meth}`xlcraft.Sheet.delete_ro
   {meth}`xlcraft.Sheet.delete_pivot_table`. A call that asks for everything on a sheet removes its
   tables, each with the notice `pivot.lost`: {meth}`xlcraft.Sheet.clear` over the whole sheet, and
   {meth}`xlcraft.Workbook.write_dataframe` with `if_sheet_exists="replace"`. Over part of a table Excel refuses too, except for its
-  labels, which a value written over changes as in Excel ({meth}`xlcraft.Sheet.set`). The Column
-  Labels header written over is refused for now (`pivot.change`; capture `overwrites_6`).
+  labels, which a value written over changes as in Excel ({meth}`xlcraft.Sheet.set`).
 - {meth}`xlcraft.Workbook.delete_sheet` of a sheet that holds a pivot table is refused
   (`structure.pivot_table`), where Excel deletes the sheet and the table with it: xlcraft does not yet
   remove a pivot table's parts with its sheet. Call {meth}`xlcraft.Sheet.delete_pivot_table` for each

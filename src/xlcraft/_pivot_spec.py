@@ -280,7 +280,7 @@ TABLE_OPTIONS = {
     "print_expand_buttons": "print_expand_buttons", "print_titles": "print_titles",
     "repeat_labels_on_pages": "repeat_labels_on_pages", "alt_title": "alt_title",
     "alt_text": "alt_text", "row_header_caption": "row_header_caption",
-    "grand_total_caption": "grand_total_caption",
+    "grand_total_caption": "grand_total_caption", "column_header_caption": "column_header_caption",
 }  # fmt: skip
 """A table's own options, by xlio's names for them; ``pages_order`` beside them."""
 STYLE_BOXES = {

@@ -725,7 +725,7 @@ def check_captions(given: Mapping[str, Any]) -> None:
     Raises:
         TypeError: Not a str (``None`` aside).
     """
-    for name in ("row_header_caption", "grand_total_caption"):
+    for name in ("row_header_caption", "grand_total_caption", "column_header_caption"):
         value = given.get(name)
         if value is not None and not isinstance(value, str):
             raise TypeError(f"{name}={value!r}: a str, or None for Excel's own")
