@@ -24,7 +24,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `write_text` for one cell) changes the table as Excel does, where it was refused (`range.pivot_table`):
   an item's caption, or another item moved to its place (notice `pivot.item_moved`, outcome `changed`,
   context `table`, `field`, `item`); the value's caption; the Row Labels header; the Grand Total; a report
-  filter's caption or choice (captures `overwrites` and `overwrites_6`, both platforms). On a compact
+  filter's caption or choice, or a row or column field named there moved to the report filters before it
+  (notice `pivot.field_moved`, outcome `changed`, context `table`, `field`, `from`) (captures `overwrites` and `overwrites_6`, both platforms). On a compact
   table with one row field, at most one column field and one value; Excel's own refusals are kept.
 - `add_pivot_table` and `change_pivot_table` take `row_header_caption` and `grand_total_caption` (`None`
   for Excel's own "Row Labels" and "Grand Total"), and the pivot table's view shows them.
@@ -40,6 +41,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `overwrites_3` and `overwrites_7`, both platforms). This was a known deviation.
 
 ### Changed
+- A text over 255 characters for a table's header cell is refused (`table.column_long`), by `add_table`,
+  a value written there, or a copy or move onto it; it became the column's whole name, past Excel's
+  limit. Excel cuts the name and the cell's text to 255 characters (capture `overwrites_7`, both
+  platforms): xlcraft refuses rather than lose part of the text.
 - Refreshing a pivot table in a workbook of many tables is faster: each source sheet's cells are read once
   for all the tables on it, where they were read once a table (a workbook of 41 tables refreshed about a
   quarter faster).

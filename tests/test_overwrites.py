@@ -241,8 +241,6 @@ LABEL_RECORDINGS = {
     "windows": CAPTURES / "windows" / "overwrites_6.tsv", "mac": CAPTURES / "overwrites_6_mac.tsv",
 }  # fmt: skip
 LABELS_OTHERWISE = {
-    # Excel moves the field named to the report filters: not made yet
-    "label_dup_filter_field": "pivot.change",
     # the column labels' header: its caption is not written yet
     "label_column_header": "pivot.change",
     "label_column_header_type": "pivot.change",
@@ -268,7 +266,34 @@ def test_labels_as_excel(tmp_path: Path, platform: str, case: str) -> None:
     assert ours == lines(theirs), refused
     assert (refused is not None) == (not ours), refused
     moved = case.startswith(("label_dup_item_case", "label_dup_column_item"))
-    assert [n.code for n in got] == (["pivot.item_moved"] if moved else [])
+    field = case == "label_dup_filter_field"
+    assert [n.code for n in got] == (
+        ["pivot.item_moved"] if moved else ["pivot.field_moved"] if field else []
+    )
+
+
+@pytest.mark.parametrize(
+    "edit",
+    [
+        lambda w: w.set_values("D20", [["x" * 256, "y"]]),
+        lambda w: w.enter_values("E20", [["x" * 256]]),
+        lambda w: w.write_text("D20", "x" * 256),
+        lambda w: w.copy_range("H1", "D20"),
+        lambda w: w.copy_range("H1", "D20:E20"),
+        lambda w: w.move_range("H1", "E20", replace=True),
+    ],
+)
+def test_a_long_header_text_is_refused(edit: Any) -> None:
+    with xlcraft.open(BASE) as book:
+        way = book["Way"]
+        way.set("H1", "x" * 256)
+        before = _bytes(book)
+        with pytest.raises(xlcraft.RefusedError) as e:
+            edit(way)
+        assert e.value.code == "table.column_long"
+        assert seen(before) == seen(_bytes(book))
+        way.set("D20", "x" * 255)  # Excel's most
+        assert way.value("D20") == "x" * 255
 
 
 def test_captions_of_a_pivot_table(tmp_path: Path) -> None:
@@ -314,7 +339,7 @@ def test_labels_by_every_route() -> None:
 NAMED = {"3": EMPTIES, "7": NAMING}
 # the Mac's Create Table dialog takes a first row of numbers, or of texts and empties, as data
 GUESSED = {("mac", "empty_mixed"), ("mac", "empty_number"), ("mac", "count_number_dup")}
-# Excel cuts a column's name and its header cell to 255 characters: not followed yet
+# Excel cuts a column's name and its header cell to 255 characters: refused (docs/differs.md)
 CUT = {"long_256", "long_300", "long_header_value", "long_header_type"}
 
 
@@ -329,12 +354,20 @@ def test_headers_named_as_excel(tmp_path: Path, platform: str, job: str, case: s
     path = CAPTURES / ("windows" if platform == "windows" else "") / f"{name}.tsv"
     theirs = recorded(platform, (path,))[case]
     out = tmp_path / "out.xlsx"
+    refused = None
     with xlcraft.open(BASE, platform=platform, on_notice="ignore") as book:  # type: ignore[arg-type]
-        for act in NAMED[job][case]:
-            make(book, act)
+        try:
+            for act in NAMED[job][case]:
+                make(book, act)
+        except xlcraft.EditError as exc:
+            refused = exc.code
         book.save(out)
     ours = lines(changes(seen(BASE.read_bytes()), seen(out.read_bytes())))
-    assert (ours == lines(theirs)) != (case in CUT)
+    if case in CUT:
+        assert refused == "table.column_long"
+        assert not [x for x in ours if " table " in x or "D20" in x]  # no table made or changed
+        return
+    assert ours == lines(theirs), refused
 
 
 @pytest.mark.parametrize("order", ["down_then_over", "over_then_down"])

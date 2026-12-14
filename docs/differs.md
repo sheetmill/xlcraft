@@ -75,10 +75,8 @@ what this edit broke, not what was broken before. {meth}`xlcraft.Sheet.delete_ro
   {meth}`xlcraft.Sheet.delete_pivot_table`. A call that asks for everything on a sheet removes its
   tables, each with the notice `pivot.lost`: {meth}`xlcraft.Sheet.clear` over the whole sheet, and
   {meth}`xlcraft.Workbook.write_dataframe` with `if_sheet_exists="replace"`. Over part of a table Excel refuses too, except for its
-  labels, which a value written over changes as in Excel ({meth}`xlcraft.Sheet.set`). A field's name
-  written over a report filter's label, which Excel takes as moving that field to the report filters,
-  and the Column Labels header written over, are refused for now (`pivot.change`; capture
-  `overwrites_6`).
+  labels, which a value written over changes as in Excel ({meth}`xlcraft.Sheet.set`). The Column
+  Labels header written over is refused for now (`pivot.change`; capture `overwrites_6`).
 - {meth}`xlcraft.Workbook.delete_sheet` of a sheet that holds a pivot table is refused
   (`structure.pivot_table`), where Excel deletes the sheet and the table with it: xlcraft does not yet
   remove a pivot table's parts with its sheet. Call {meth}`xlcraft.Sheet.delete_pivot_table` for each
@@ -87,6 +85,11 @@ what this edit broke, not what was broken before. {meth}`xlcraft.Sheet.delete_ro
   one's place.
 - A pivot table over filled cells is refused where Excel asks a person whether to replace them.
 - Merging cells that hold several values is refused unless the call says `discard=True`; Excel asks.
+- A text over 255 characters for a table's header cell is refused (`table.column_long`): by
+  {meth}`xlcraft.Sheet.add_table`, by a value written there, and by a copy or move onto it. **This
+  differs from Excel**, which cuts both the column's name and the cell's text to 255 characters, by
+  the object model as by typing, without a word (capture `overwrites_7`, both platforms): the caller
+  would lose text they did not ask to lose.
 
 Making a table over a header row of formulas is not refused, though Excel asks there too: the formulas
 become the texts they show, which loses one call's work at most, and the notice `table.header_formula`

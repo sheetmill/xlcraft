@@ -469,6 +469,10 @@ def _pivot_tables(
     return list(out.items())
 
 
+MAX_COLUMN_NAME = 255
+"""The most characters a table column's name has in Excel (capture ``overwrites_7``)."""
+
+
 def _free_name(text: str, names: Sequence[str]) -> str:
     """A table column's name from its header's text, given the other columns' names."""
     used = {name.casefold() for name in names}
@@ -751,18 +755,19 @@ class Sheet:
         the notice ``table.header_formula`` names the cell. Formulas that name the column follow
         (capture ``overwrites_2``, both platforms).
 
-        Written over a pivot table's label, a value changes the table as Excel changes it
-        (captures ``overwrites`` and ``overwrites_6``, both platforms), on a table in the compact
-        form with one row field, at most one column field and one value: an item takes the text
-        as its caption (:meth:`change_pivot_field`'s ``item_captions``), unless another item of
-        the field shows it, in any case, which then moves to this item's place, the others
-        moving down, with the notice ``pivot.item_moved``; the value's caption is renamed, unless
-        a field has the name; the Row Labels header and a Grand Total take the text as
-        ``row_header_caption`` and ``grand_total_caption`` (:meth:`change_pivot_table`); a
-        report filter's label takes it as the field's caption, and its choice cell chooses the
-        item that shows it. A number names a label by its text. Excel refuses an empty label, a
-        value's caption a field has and a choice that is no item; over other tables' labels, or
-        on a protected sheet, the value is refused as before. :meth:`set_values`,
+        Written over a pivot table's label, a value changes the table as Excel changes it (captures
+        ``overwrites`` and ``overwrites_6``, both platforms), on a table in the compact form with
+        one row field, at most one column field and one value: an item takes the text as its caption
+        (:meth:`change_pivot_field`'s ``item_captions``), unless another item of the field shows it,
+        in any case, which then moves to this item's place, the others moving down, with the notice
+        ``pivot.item_moved``; the value's caption is renamed, unless a field has the name; the Row
+        Labels header and a Grand Total take the text as ``row_header_caption`` and
+        ``grand_total_caption`` (:meth:`change_pivot_table`); a report filter's label takes it as
+        the field's caption, unless it is the name of a field on the rows or columns, which then
+        moves to the report filters before it, with the notice ``pivot.field_moved``; its choice
+        cell chooses the item that shows it. A number names a label by its text. Excel refuses an
+        empty label, a value's caption a field has and a choice that is no item; over other tables'
+        labels, or on a protected sheet, the value is refused as before. :meth:`set_values`,
         :meth:`enter`, :meth:`enter_values` and :meth:`write_text` do the same for one cell.
 
         Raises:
@@ -770,9 +775,11 @@ class Sheet:
                 Ctrl+Shift+Enter, which Excel lets no one change (give its whole range);
                 ``range.pivot_table``: it is one of a pivot table's value cells, which Excel
                 refuses too, or a label Excel refuses the value for (below).
-            UnsupportedError: ``pivot.change``: the Column Labels header, or another field's
-                name over a report filter's label (Excel moves that field to the report
-                filters); not made yet. Nothing is changed.
+                ``table.column_long``: a text over 255 characters for a table's header cell,
+                which Excel cuts (capture ``overwrites_7``): refused, a departure from Excel.
+            UnsupportedError: ``pivot.change``: the Column Labels header, not made yet; another
+                field's name over a report filter's label where that field is not on the rows
+                or columns. Nothing is changed.
             TypeError: Not a value a cell holds.
             ValueError: Not a cell's address, or a value Excel does not hold (a number that is
                 not finite, a text over 32,767 characters).
@@ -781,6 +788,7 @@ class Sheet:
         if number_format is None and self._pivot_label_typed(row, column, value):
             return
         self._guard_cells(range_of=ref)
+        self._refuse_long_headers([((row, column), value)])
         self._write(row, column, value, number_format)
         self._settle_headers()
 
@@ -798,7 +806,7 @@ class Sheet:
         top, left = cell_position(top_left)
         given: Iterable[Iterable[Any]] = rows_of(rows)
         held = self._held()
-        if self._guarded() or held.arrays or held.pivots:
+        if self._guarded() or held.arrays or held.pivots or held.headers:
             # every value read first: a refusal writes nothing
             block = [list(row) for row in given]
             if [len(row) for row in block] == [1] and self._pivot_label_typed(
@@ -808,6 +816,9 @@ class Sheet:
             width = max((len(row) for row in block), default=0)
             if block and width:
                 self._guard_cells(box=(top, left, top + len(block) - 1, left + width - 1))
+            self._refuse_long_headers(
+                ((top + r, left + c), v) for r, row in enumerate(block) for c, v in enumerate(row)
+            )
             given = block
         for r, row in enumerate(given):
             for c, value in enumerate(row):
@@ -914,6 +925,7 @@ class Sheet:
                 if top + r > MAX_ROW or left + c > MAX_COLUMN:
                     raise ValueError(f"the texts reach past the sheet's last cell from {top_left}")
                 planned.append((top + r, left + c, self._converted(top + r, left + c, text, entry)))
+        self._refuse_long_headers(((row, column), got[0]) for row, column, got in planned)
         for row, column, (value, file_text, changes) in planned:
             self._put(row, column, value, file_text, changes, typed=entry == "typed")
             if file_text is not None and entry == "typed":
@@ -922,6 +934,7 @@ class Sheet:
 
     def _enter(self, row: int, column: int, text: str, entry: Entry) -> None:
         value, file_text, changes = self._converted(row, column, _checked_text(text), entry)
+        self._refuse_long_headers([((row, column), value)])
         self._put(row, column, value, file_text, changes, typed=entry == "typed")
         if file_text is not None and entry == "typed":
             self._fill_column(row, column, file_text)
@@ -3021,6 +3034,24 @@ class Sheet:
         assert typed is not None
         self._put(*box[:2], typed, text, {}, typed=False)
 
+    def _refuse_long_headers(self, given: Iterable[tuple[tuple[int, int], Any]]) -> None:
+        """Refuse a text over 255 characters for a table's header cell, before any change.
+
+        Excel cuts both the column's name and the cell's text to 255 characters, by the object
+        model and by typing (capture ``overwrites_7``, both platforms): a script would lose text
+        it did not ask to lose, so the edit is refused instead (``docs/differs.md``).
+        """
+        headers = self._held().headers
+        for at, value in given:
+            if at in headers and isinstance(value, str) and len(value) > MAX_COLUMN_NAME:
+                table, _ = headers[at]
+                raise RefusedError(
+                    "table.column_long",
+                    f"a text of {len(value)} characters for a header cell of the table {table}, "
+                    f"where a column's name has {MAX_COLUMN_NAME} at most: Excel would cut it",
+                    sheet=self._name, cells=(address(*at),),
+                )  # fmt: skip
+
     def _pivot_text_typed(self, row: int, column: int, text: str, entry: Entry) -> bool:
         """:meth:`_pivot_label_typed` for a text entered, as it stores; a formula is no label."""
         held = self._held().pivots
@@ -3030,6 +3061,43 @@ class Sheet:
         if file_text is not None:
             return False
         return self._pivot_label_typed(row, column, value)
+
+    def _move_to_pages(
+        self, table: xlio.PivotTable, names: list[str], page: int, field: int, at: str
+    ) -> None:
+        """Move a row or column field to the report filters, before the filter ``page``.
+
+        As Excel does when the field's name is written over that filter's label (capture
+        ``overwrites_6``, both platforms).
+
+        Raises:
+            UnsupportedError: ``pivot.change``: the field is a value or a report filter, or on
+                no axis; not captured.
+        """
+        rows = [names[k] for k in table.row_fields if k >= 0]
+        columns = [names[k] for k in table.column_fields if k >= 0]
+        pages = [names[p.field] for p in table.page_fields]
+        moved = names[field]
+        if moved not in rows and moved not in columns:
+            raise UnsupportedError(
+                "pivot.change", f"{moved!r}, a field on neither the rows nor the columns, written "
+                "over a report filter's label: not captured, nothing was changed",
+                sheet=self._name, cells=(at,),
+            )  # fmt: skip
+        left = "rows" if moved in rows else "columns"
+        pages.insert(pages.index(names[page]), moved)
+        self.change_pivot_table(
+            table.name, rows=[n for n in rows if n != moved],
+            columns=[n for n in columns if n != moved], pages=pages,
+        )  # fmt: skip
+        self._workbook._notice(Notice(
+            "pivot.field_moved", "changed",
+            f"pivot table {table.name!r}: {moved!r} written over the report filter "
+            f"{names[page]!r}'s label moved the field {moved!r} from the {left} to the report "
+            "filters, as Excel does: change_pivot_table puts it back",
+            sheet=self._name, cells=(at,), count=1,
+            context={"table": table.name, "field": moved, "from": left},
+        ))  # fmt: skip
 
     def _pivot_label_typed(self, row: int, column: int, value: Any) -> bool:
         """Change a pivot table as a value written over one of its labels changes it in Excel.
@@ -3092,15 +3160,14 @@ class Sheet:
                 own = field.caption if field.caption is not None else name
                 if text == own:
                     return True
-                others = {n.casefold() for k, n in enumerate(names) if k != label.field}
-                if text.casefold() in others:
-                    raise UnsupportedError(
-                        "pivot.change", f"{text!r}, another field's name, typed over a report "
-                        "filter's label, where Excel moves that field to the report filters "
-                        "(capture overwrites_6), which xlcraft does not make yet: nothing was "
-                        "changed", sheet=self._name, cells=(at,),
-                    )  # fmt: skip
-                self.change_pivot_field(table.name, name, caption=text)
+                other = [
+                    k for k, n in enumerate(names)
+                    if k != label.field and n.casefold() == text.casefold()
+                ]  # fmt: skip
+                if other:
+                    self._move_to_pages(table, names, label.field, other[0], at)
+                else:
+                    self.change_pivot_field(table.name, name, caption=text)
             else:
                 items = [k for k, i in enumerate(field.items) if i.type == "data"]
                 match = [
@@ -6158,7 +6225,9 @@ class Sheet:
                 (onto a pivot table's cells; over a whole one Excel pastes, and the table goes:
                 :meth:`delete_pivot_table` first), ``range.off_grid`` (past
                 the last row or column), ``copy.table_repeated`` (a block holding a table pasted
-                onto several of its sizes: capture ``table_copy_repeat``, both platforms).
+                onto several of its sizes: capture ``table_copy_repeat``, both platforms),
+                ``table.column_long`` (a text over 255 characters onto a table's header, which
+                Excel cuts: capture ``overwrites_7``).
             UnsupportedError: The paste makes a part xlcraft does not write yet: nothing is
                 changed. ``copy.table_growth`` (a paste reaching the row below a table or the
                 column after it, which Excel may grow the table over, or its totals row: not
@@ -6244,6 +6313,10 @@ class Sheet:
         replaced = (
             target_sheet._filled(box, target, moved_here=target_sheet is self) if grown else []
         )
+        heads = [at for at in target_sheet._held().headers if _held.meets((*at, *at), target)]
+        for head in heads:  # the text of the block's cell landing on a header
+            r, c = (head[0] - target[0]) % down + box[0], (head[1] - target[1]) % across + box[1]
+            target_sheet._refuse_long_headers([(head, self.texts(address(r, c))[0][0])])
         target_sheet._free_spills(target)
         self._workbook._paste(kind, self._name, box, target_sheet._name, target)
         if replaced:
@@ -6905,7 +6978,9 @@ class Sheet:
             ValueError: Not a range, or a range of one row (no data row).
             RefusedError: ``header=False`` with no empty row below the range (``cells.off_grid``);
                 ``range.legacy_array``, an array formula over several cells in the range, which
-                Excel allows in no table; ``range.pivot_table``, a pivot table's cells there.
+                Excel allows in no table; ``range.pivot_table``, a pivot table's cells there;
+                ``table.column_long``, a header text over 255 characters, which Excel cuts
+                (capture ``overwrites_7``): refused, a departure from Excel.
             UnsupportedError: ``range.spill``: a formula below the header spills in the range (in
                 a table, Excel makes it ``#SPILL!``). With ``totals``, a row below the range that is
                 not empty or a last column that is not all numbers (``table.totals``: not captured).
@@ -6968,6 +7043,13 @@ class Sheet:
             r2 += 1
         last = r2 + 1 if totals else r2
         texts = self.texts(f"{address(r1, c1)}:{address(r1, c2)}")[0]
+        if len(longest := max(texts, key=len, default="")) > MAX_COLUMN_NAME:
+            raise RefusedError(
+                "table.column_long",
+                f"a header text of {len(longest)} characters, where a column's name has "
+                f"{MAX_COLUMN_NAME} at most: Excel would cut it",
+                sheet=self._name, cells=(address(r1, c1 + texts.index(longest)),),
+            )  # fmt: skip
         names: list[str] = []
         # an empty header, or one another before it has, takes a number: one count runs along
         # the row, each number one past the last given (from 2 after a text) and none any header
