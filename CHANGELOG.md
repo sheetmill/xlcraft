@@ -34,6 +34,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   platforms). A paste reaching the row below a table, the column after it or its totals row is still
   refused.
 
+### Fixed
+- `add_table` numbers empty and repeated header names as Excel does, with one count along the row: `a`,
+  `a`, an empty cell give `a`, `a2`, `Column3`, where they gave `a`, `a2`, `Column1` (captures
+  `overwrites_3` and `overwrites_7`, both platforms). This was a known deviation.
+
 ### Changed
 - Refreshing a pivot table in a workbook of many tables is faster: each source sheet's cells are read once
   for all the tables on it, where they were read once a table (a workbook of 41 tables refreshed about a

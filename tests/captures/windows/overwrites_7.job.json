@@ -1,0 +1,1399 @@
+{
+ "schema": 1,
+ "job_id": "xlcraft-20261213-175451-overwrites-7",
+ "package": "xlcraft",
+ "purpose": "xlcraft overwritten cells: one edit to each copy of a workbook",
+ "requires": {
+  "edition": "Microsoft 365"
+ },
+ "workbooks": [
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "count_dup_then_empty__1",
+     "op": "set_text",
+     "range": "Way!J2",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "count_dup_then_empty__2",
+     "op": "set_text",
+     "range": "Way!K2",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "count_dup_then_empty__3",
+     "op": "set_text",
+     "range": "Way!L2",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "count_dup_then_empty__4",
+     "op": "set_text",
+     "range": "Way!M2",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "count_dup_then_empty__5",
+     "op": "set_text",
+     "range": "Way!N2",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "count_dup_then_empty__6",
+     "op": "set_text",
+     "range": "Way!J3",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "count_dup_then_empty__7",
+     "op": "set_text",
+     "range": "Way!K3",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "count_dup_then_empty__8",
+     "op": "set_text",
+     "range": "Way!L3",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "count_dup_then_empty__9",
+     "op": "set_text",
+     "range": "Way!M3",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "count_dup_then_empty__10",
+     "op": "set_text",
+     "range": "Way!N3",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "count_dup_then_empty__11",
+     "op": "set_text",
+     "range": "Way!J1",
+     "text": [
+      [
+       "a"
+      ]
+     ]
+    },
+    {
+     "id": "count_dup_then_empty__12",
+     "op": "set_text",
+     "range": "Way!K1",
+     "text": [
+      [
+       "a"
+      ]
+     ]
+    },
+    {
+     "id": "count_dup_then_empty__13",
+     "op": "add_table",
+     "range": "Way!J1:L3",
+     "has_headers": true,
+     "name": "Made",
+     "style": ""
+    },
+    {
+     "op": "save_as",
+     "name": "count_dup_then_empty.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "count_dups_then_empty__1",
+     "op": "set_text",
+     "range": "Way!J2",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "count_dups_then_empty__2",
+     "op": "set_text",
+     "range": "Way!K2",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "count_dups_then_empty__3",
+     "op": "set_text",
+     "range": "Way!L2",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "count_dups_then_empty__4",
+     "op": "set_text",
+     "range": "Way!M2",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "count_dups_then_empty__5",
+     "op": "set_text",
+     "range": "Way!N2",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "count_dups_then_empty__6",
+     "op": "set_text",
+     "range": "Way!J3",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "count_dups_then_empty__7",
+     "op": "set_text",
+     "range": "Way!K3",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "count_dups_then_empty__8",
+     "op": "set_text",
+     "range": "Way!L3",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "count_dups_then_empty__9",
+     "op": "set_text",
+     "range": "Way!M3",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "count_dups_then_empty__10",
+     "op": "set_text",
+     "range": "Way!N3",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "count_dups_then_empty__11",
+     "op": "set_text",
+     "range": "Way!J1",
+     "text": [
+      [
+       "a"
+      ]
+     ]
+    },
+    {
+     "id": "count_dups_then_empty__12",
+     "op": "set_text",
+     "range": "Way!K1",
+     "text": [
+      [
+       "a"
+      ]
+     ]
+    },
+    {
+     "id": "count_dups_then_empty__13",
+     "op": "set_text",
+     "range": "Way!L1",
+     "text": [
+      [
+       "a"
+      ]
+     ]
+    },
+    {
+     "id": "count_dups_then_empty__14",
+     "op": "add_table",
+     "range": "Way!J1:M3",
+     "has_headers": true,
+     "name": "Made",
+     "style": ""
+    },
+    {
+     "op": "save_as",
+     "name": "count_dups_then_empty.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "count_empty_then_dup__1",
+     "op": "set_text",
+     "range": "Way!J2",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "count_empty_then_dup__2",
+     "op": "set_text",
+     "range": "Way!K2",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "count_empty_then_dup__3",
+     "op": "set_text",
+     "range": "Way!L2",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "count_empty_then_dup__4",
+     "op": "set_text",
+     "range": "Way!M2",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "count_empty_then_dup__5",
+     "op": "set_text",
+     "range": "Way!N2",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "count_empty_then_dup__6",
+     "op": "set_text",
+     "range": "Way!J3",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "count_empty_then_dup__7",
+     "op": "set_text",
+     "range": "Way!K3",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "count_empty_then_dup__8",
+     "op": "set_text",
+     "range": "Way!L3",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "count_empty_then_dup__9",
+     "op": "set_text",
+     "range": "Way!M3",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "count_empty_then_dup__10",
+     "op": "set_text",
+     "range": "Way!N3",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "count_empty_then_dup__11",
+     "op": "set_text",
+     "range": "Way!K1",
+     "text": [
+      [
+       "a"
+      ]
+     ]
+    },
+    {
+     "id": "count_empty_then_dup__12",
+     "op": "set_text",
+     "range": "Way!L1",
+     "text": [
+      [
+       "a"
+      ]
+     ]
+    },
+    {
+     "id": "count_empty_then_dup__13",
+     "op": "add_table",
+     "range": "Way!J1:L3",
+     "has_headers": true,
+     "name": "Made",
+     "style": ""
+    },
+    {
+     "op": "save_as",
+     "name": "count_empty_then_dup.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "count_empty_between__1",
+     "op": "set_text",
+     "range": "Way!J2",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "count_empty_between__2",
+     "op": "set_text",
+     "range": "Way!K2",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "count_empty_between__3",
+     "op": "set_text",
+     "range": "Way!L2",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "count_empty_between__4",
+     "op": "set_text",
+     "range": "Way!M2",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "count_empty_between__5",
+     "op": "set_text",
+     "range": "Way!N2",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "count_empty_between__6",
+     "op": "set_text",
+     "range": "Way!J3",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "count_empty_between__7",
+     "op": "set_text",
+     "range": "Way!K3",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "count_empty_between__8",
+     "op": "set_text",
+     "range": "Way!L3",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "count_empty_between__9",
+     "op": "set_text",
+     "range": "Way!M3",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "count_empty_between__10",
+     "op": "set_text",
+     "range": "Way!N3",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "count_empty_between__11",
+     "op": "set_text",
+     "range": "Way!J1",
+     "text": [
+      [
+       "x"
+      ]
+     ]
+    },
+    {
+     "id": "count_empty_between__12",
+     "op": "set_text",
+     "range": "Way!L1",
+     "text": [
+      [
+       "x"
+      ]
+     ]
+    },
+    {
+     "id": "count_empty_between__13",
+     "op": "add_table",
+     "range": "Way!J1:L3",
+     "has_headers": true,
+     "name": "Made",
+     "style": ""
+    },
+    {
+     "op": "save_as",
+     "name": "count_empty_between.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "count_number_dup__1",
+     "op": "set_text",
+     "range": "Way!J2",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "count_number_dup__2",
+     "op": "set_text",
+     "range": "Way!K2",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "count_number_dup__3",
+     "op": "set_text",
+     "range": "Way!L2",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "count_number_dup__4",
+     "op": "set_text",
+     "range": "Way!M2",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "count_number_dup__5",
+     "op": "set_text",
+     "range": "Way!N2",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "count_number_dup__6",
+     "op": "set_text",
+     "range": "Way!J3",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "count_number_dup__7",
+     "op": "set_text",
+     "range": "Way!K3",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "count_number_dup__8",
+     "op": "set_text",
+     "range": "Way!L3",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "count_number_dup__9",
+     "op": "set_text",
+     "range": "Way!M3",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "count_number_dup__10",
+     "op": "set_text",
+     "range": "Way!N3",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "count_number_dup__11",
+     "op": "set_text",
+     "range": "Way!J1",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "count_number_dup__12",
+     "op": "set_text",
+     "range": "Way!K1",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "count_number_dup__13",
+     "op": "add_table",
+     "range": "Way!J1:L3",
+     "has_headers": true,
+     "name": "Made",
+     "style": ""
+    },
+    {
+     "op": "save_as",
+     "name": "count_number_dup.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "count_two_dups__1",
+     "op": "set_text",
+     "range": "Way!J2",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "count_two_dups__2",
+     "op": "set_text",
+     "range": "Way!K2",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "count_two_dups__3",
+     "op": "set_text",
+     "range": "Way!L2",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "count_two_dups__4",
+     "op": "set_text",
+     "range": "Way!M2",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "count_two_dups__5",
+     "op": "set_text",
+     "range": "Way!N2",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "count_two_dups__6",
+     "op": "set_text",
+     "range": "Way!J3",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "count_two_dups__7",
+     "op": "set_text",
+     "range": "Way!K3",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "count_two_dups__8",
+     "op": "set_text",
+     "range": "Way!L3",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "count_two_dups__9",
+     "op": "set_text",
+     "range": "Way!M3",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "count_two_dups__10",
+     "op": "set_text",
+     "range": "Way!N3",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "count_two_dups__11",
+     "op": "set_text",
+     "range": "Way!J1",
+     "text": [
+      [
+       "a"
+      ]
+     ]
+    },
+    {
+     "id": "count_two_dups__12",
+     "op": "set_text",
+     "range": "Way!K1",
+     "text": [
+      [
+       "a"
+      ]
+     ]
+    },
+    {
+     "id": "count_two_dups__13",
+     "op": "set_text",
+     "range": "Way!L1",
+     "text": [
+      [
+       "b"
+      ]
+     ]
+    },
+    {
+     "id": "count_two_dups__14",
+     "op": "set_text",
+     "range": "Way!M1",
+     "text": [
+      [
+       "b"
+      ]
+     ]
+    },
+    {
+     "id": "count_two_dups__15",
+     "op": "add_table",
+     "range": "Way!J1:N3",
+     "has_headers": true,
+     "name": "Made",
+     "style": ""
+    },
+    {
+     "op": "save_as",
+     "name": "count_two_dups.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "long_255__1",
+     "op": "set_text",
+     "range": "Way!J2",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "long_255__2",
+     "op": "set_text",
+     "range": "Way!K2",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "long_255__3",
+     "op": "set_text",
+     "range": "Way!L2",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "long_255__4",
+     "op": "set_text",
+     "range": "Way!M2",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "long_255__5",
+     "op": "set_text",
+     "range": "Way!N2",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "long_255__6",
+     "op": "set_text",
+     "range": "Way!J3",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "long_255__7",
+     "op": "set_text",
+     "range": "Way!K3",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "long_255__8",
+     "op": "set_text",
+     "range": "Way!L3",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "long_255__9",
+     "op": "set_text",
+     "range": "Way!M3",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "long_255__10",
+     "op": "set_text",
+     "range": "Way!N3",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "long_255__11",
+     "op": "set_text",
+     "range": "Way!J1",
+     "text": [
+      [
+       "abcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcde"
+      ]
+     ]
+    },
+    {
+     "id": "long_255__12",
+     "op": "add_table",
+     "range": "Way!J1:K3",
+     "has_headers": true,
+     "name": "Made",
+     "style": ""
+    },
+    {
+     "op": "save_as",
+     "name": "long_255.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "long_256__1",
+     "op": "set_text",
+     "range": "Way!J2",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "long_256__2",
+     "op": "set_text",
+     "range": "Way!K2",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "long_256__3",
+     "op": "set_text",
+     "range": "Way!L2",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "long_256__4",
+     "op": "set_text",
+     "range": "Way!M2",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "long_256__5",
+     "op": "set_text",
+     "range": "Way!N2",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "long_256__6",
+     "op": "set_text",
+     "range": "Way!J3",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "long_256__7",
+     "op": "set_text",
+     "range": "Way!K3",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "long_256__8",
+     "op": "set_text",
+     "range": "Way!L3",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "long_256__9",
+     "op": "set_text",
+     "range": "Way!M3",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "long_256__10",
+     "op": "set_text",
+     "range": "Way!N3",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "long_256__11",
+     "op": "set_text",
+     "range": "Way!J1",
+     "text": [
+      [
+       "abcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdef"
+      ]
+     ]
+    },
+    {
+     "id": "long_256__12",
+     "op": "add_table",
+     "range": "Way!J1:K3",
+     "has_headers": true,
+     "name": "Made",
+     "style": ""
+    },
+    {
+     "op": "save_as",
+     "name": "long_256.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "long_300__1",
+     "op": "set_text",
+     "range": "Way!J2",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "long_300__2",
+     "op": "set_text",
+     "range": "Way!K2",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "long_300__3",
+     "op": "set_text",
+     "range": "Way!L2",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "long_300__4",
+     "op": "set_text",
+     "range": "Way!M2",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "long_300__5",
+     "op": "set_text",
+     "range": "Way!N2",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "long_300__6",
+     "op": "set_text",
+     "range": "Way!J3",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "long_300__7",
+     "op": "set_text",
+     "range": "Way!K3",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "long_300__8",
+     "op": "set_text",
+     "range": "Way!L3",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "long_300__9",
+     "op": "set_text",
+     "range": "Way!M3",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "long_300__10",
+     "op": "set_text",
+     "range": "Way!N3",
+     "text": [
+      [
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": "long_300__11",
+     "op": "set_text",
+     "range": "Way!J1",
+     "text": [
+      [
+       "abcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghij"
+      ]
+     ]
+    },
+    {
+     "id": "long_300__12",
+     "op": "add_table",
+     "range": "Way!J1:K3",
+     "has_headers": true,
+     "name": "Made",
+     "style": ""
+    },
+    {
+     "op": "save_as",
+     "name": "long_300.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "long_header_value__1",
+     "op": "set_text",
+     "range": "Way!D20",
+     "text": [
+      [
+       "abcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghij"
+      ]
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "long_header_value.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "long_header_type__1",
+     "op": "type_keys",
+     "range": "Way!D20",
+     "text": [
+      "abcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghij",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "save_as",
+     "name": "long_header_type.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "long_header_255__1",
+     "op": "set_text",
+     "range": "Way!D20",
+     "text": [
+      [
+       "abcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcde"
+      ]
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "long_header_255.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  }
+ ]
+}

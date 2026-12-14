@@ -6881,9 +6881,12 @@ class Sheet:
 
         As Excel's Create Table (Insert > Table) and the object model's ``ListObjects.Add``
         make it (capture ``table_accept``, both platforms): the range's first row is the header
-        row; a header cell left empty gets ``Column1``, ``Column2``, ..., the first number no other
-        has, a number becomes its text, and a name already used (in any case) gets a number
-        after it (``Name2``), each written into the cell. A formula there goes and the text it
+        row; a number becomes its text; a header cell left empty gets ``Column`` and a number, and
+        a name a header before it has (in any case) gets a number after it (``Name2``), each
+        written into the cell. One count runs along the row for both: each number is one past
+        the last given, from 2 after a name, and one no header has (``a``, ``a``, an empty cell
+        give ``a``, ``a2``, ``Column3``; captures ``overwrites_3`` and ``overwrites_7``, both
+        platforms). A formula there goes and the text it
         shows stays, since a table's header holds texts alone: Excel asks first ("Formulas or rich
         data types in the header row will be removed and converted to static text. Do you want to
         continue?", capture ``overwrites``), and here the notice ``table.header_formula`` names
@@ -6966,14 +6969,20 @@ class Sheet:
         last = r2 + 1 if totals else r2
         texts = self.texts(f"{address(r1, c1)}:{address(r1, c2)}")[0]
         names: list[str] = []
+        # an empty header, or one another before it has, takes a number: one count runs along
+        # the row, each number one past the last given (from 2 after a text) and none any header
+        # has (captures overwrites, overwrites_3 and overwrites_7, both platforms)
+        count = 0
         for text in texts:
-            # an empty one takes the first number free (capture overwrites_3, both platforms)
-            given = text if text else _free_name("", [*texts, *names])
-            chosen, n = given, 1
-            while chosen.casefold() in {x.casefold() for x in names}:
+            if text and text.casefold() not in {x.casefold() for x in names}:
+                names.append(text)
+                continue
+            used = {x.casefold() for x in [*texts, *names]}
+            n = count + 1 if not text else max(count + 1, 2)
+            while f"{text or 'Column'}{n}".casefold() in used:
                 n += 1
-                chosen = f"{given}{n}"
-            names.append(chosen)
+            names.append(f"{text or 'Column'}{n}")
+            count = n
         # texts alone, as Excel writes them (capture overwrites, both platforms)
         formulas = [
             at for at in sorted(self._formula_cells()) if at[0] == r1 and c1 <= at[1] <= c2

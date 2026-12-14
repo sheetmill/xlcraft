@@ -1,0 +1,259 @@
+# capture/overwrites.py job xlcraft-20261213-175451-overwrites-7 (manifest_sha256 05ce097d03239960819351bd21e454a76b7fdde5cb440d960883099db01b75cb); Excel 16.0.20527.20196; base overwrites_base.xlsx
+count_dup_then_empty	1	value Way!J2 1	ok
+count_dup_then_empty	2	value Way!K2 1	ok
+count_dup_then_empty	3	value Way!L2 1	ok
+count_dup_then_empty	4	value Way!M2 1	ok
+count_dup_then_empty	5	value Way!N2 1	ok
+count_dup_then_empty	6	value Way!J3 1	ok
+count_dup_then_empty	7	value Way!K3 1	ok
+count_dup_then_empty	8	value Way!L3 1	ok
+count_dup_then_empty	9	value Way!M3 1	ok
+count_dup_then_empty	10	value Way!N3 1	ok
+count_dup_then_empty	11	value Way!J1 a	ok
+count_dup_then_empty	12	value Way!K1 a	ok
+count_dup_then_empty	13	table Way!J1:L3	ok
+count_dup_then_empty		+ Way!J1 'a'
+count_dup_then_empty		+ Way!K1 'a2'
+count_dup_then_empty		+ Way!L1 'Column3'
+count_dup_then_empty		+ Way!J2 1.0
+count_dup_then_empty		+ Way!K2 1.0
+count_dup_then_empty		+ Way!L2 1.0
+count_dup_then_empty		+ Way!M2 1.0
+count_dup_then_empty		+ Way!N2 1.0
+count_dup_then_empty		+ Way!J3 1.0
+count_dup_then_empty		+ Way!K3 1.0
+count_dup_then_empty		+ Way!L3 1.0
+count_dup_then_empty		+ Way!M3 1.0
+count_dup_then_empty		+ Way!N3 1.0
+count_dup_then_empty		+ table Made J1:L3 ['a', 'a2', 'Column3']
+count_dups_then_empty	1	value Way!J2 1	ok
+count_dups_then_empty	2	value Way!K2 1	ok
+count_dups_then_empty	3	value Way!L2 1	ok
+count_dups_then_empty	4	value Way!M2 1	ok
+count_dups_then_empty	5	value Way!N2 1	ok
+count_dups_then_empty	6	value Way!J3 1	ok
+count_dups_then_empty	7	value Way!K3 1	ok
+count_dups_then_empty	8	value Way!L3 1	ok
+count_dups_then_empty	9	value Way!M3 1	ok
+count_dups_then_empty	10	value Way!N3 1	ok
+count_dups_then_empty	11	value Way!J1 a	ok
+count_dups_then_empty	12	value Way!K1 a	ok
+count_dups_then_empty	13	value Way!L1 a	ok
+count_dups_then_empty	14	table Way!J1:M3	ok
+count_dups_then_empty		+ Way!J1 'a'
+count_dups_then_empty		+ Way!K1 'a2'
+count_dups_then_empty		+ Way!L1 'a3'
+count_dups_then_empty		+ Way!M1 'Column4'
+count_dups_then_empty		+ Way!J2 1.0
+count_dups_then_empty		+ Way!K2 1.0
+count_dups_then_empty		+ Way!L2 1.0
+count_dups_then_empty		+ Way!M2 1.0
+count_dups_then_empty		+ Way!N2 1.0
+count_dups_then_empty		+ Way!J3 1.0
+count_dups_then_empty		+ Way!K3 1.0
+count_dups_then_empty		+ Way!L3 1.0
+count_dups_then_empty		+ Way!M3 1.0
+count_dups_then_empty		+ Way!N3 1.0
+count_dups_then_empty		+ table Made J1:M3 ['a', 'a2', 'a3', 'Column4']
+count_empty_then_dup	1	value Way!J2 1	ok
+count_empty_then_dup	2	value Way!K2 1	ok
+count_empty_then_dup	3	value Way!L2 1	ok
+count_empty_then_dup	4	value Way!M2 1	ok
+count_empty_then_dup	5	value Way!N2 1	ok
+count_empty_then_dup	6	value Way!J3 1	ok
+count_empty_then_dup	7	value Way!K3 1	ok
+count_empty_then_dup	8	value Way!L3 1	ok
+count_empty_then_dup	9	value Way!M3 1	ok
+count_empty_then_dup	10	value Way!N3 1	ok
+count_empty_then_dup	11	value Way!K1 a	ok
+count_empty_then_dup	12	value Way!L1 a	ok
+count_empty_then_dup	13	table Way!J1:L3	ok
+count_empty_then_dup		+ Way!J1 'Column1'
+count_empty_then_dup		+ Way!K1 'a'
+count_empty_then_dup		+ Way!L1 'a2'
+count_empty_then_dup		+ Way!J2 1.0
+count_empty_then_dup		+ Way!K2 1.0
+count_empty_then_dup		+ Way!L2 1.0
+count_empty_then_dup		+ Way!M2 1.0
+count_empty_then_dup		+ Way!N2 1.0
+count_empty_then_dup		+ Way!J3 1.0
+count_empty_then_dup		+ Way!K3 1.0
+count_empty_then_dup		+ Way!L3 1.0
+count_empty_then_dup		+ Way!M3 1.0
+count_empty_then_dup		+ Way!N3 1.0
+count_empty_then_dup		+ table Made J1:L3 ['Column1', 'a', 'a2']
+count_empty_between	1	value Way!J2 1	ok
+count_empty_between	2	value Way!K2 1	ok
+count_empty_between	3	value Way!L2 1	ok
+count_empty_between	4	value Way!M2 1	ok
+count_empty_between	5	value Way!N2 1	ok
+count_empty_between	6	value Way!J3 1	ok
+count_empty_between	7	value Way!K3 1	ok
+count_empty_between	8	value Way!L3 1	ok
+count_empty_between	9	value Way!M3 1	ok
+count_empty_between	10	value Way!N3 1	ok
+count_empty_between	11	value Way!J1 x	ok
+count_empty_between	12	value Way!L1 x	ok
+count_empty_between	13	table Way!J1:L3	ok
+count_empty_between		+ Way!J1 'x'
+count_empty_between		+ Way!K1 'Column1'
+count_empty_between		+ Way!L1 'x2'
+count_empty_between		+ Way!J2 1.0
+count_empty_between		+ Way!K2 1.0
+count_empty_between		+ Way!L2 1.0
+count_empty_between		+ Way!M2 1.0
+count_empty_between		+ Way!N2 1.0
+count_empty_between		+ Way!J3 1.0
+count_empty_between		+ Way!K3 1.0
+count_empty_between		+ Way!L3 1.0
+count_empty_between		+ Way!M3 1.0
+count_empty_between		+ Way!N3 1.0
+count_empty_between		+ table Made J1:L3 ['x', 'Column1', 'x2']
+count_number_dup	1	value Way!J2 1	ok
+count_number_dup	2	value Way!K2 1	ok
+count_number_dup	3	value Way!L2 1	ok
+count_number_dup	4	value Way!M2 1	ok
+count_number_dup	5	value Way!N2 1	ok
+count_number_dup	6	value Way!J3 1	ok
+count_number_dup	7	value Way!K3 1	ok
+count_number_dup	8	value Way!L3 1	ok
+count_number_dup	9	value Way!M3 1	ok
+count_number_dup	10	value Way!N3 1	ok
+count_number_dup	11	value Way!J1 1	ok
+count_number_dup	12	value Way!K1 1	ok
+count_number_dup	13	table Way!J1:L3	ok
+count_number_dup		+ Way!J1 '1'
+count_number_dup		+ Way!K1 '12'
+count_number_dup		+ Way!L1 'Column3'
+count_number_dup		+ Way!J2 1.0
+count_number_dup		+ Way!K2 1.0
+count_number_dup		+ Way!L2 1.0
+count_number_dup		+ Way!M2 1.0
+count_number_dup		+ Way!N2 1.0
+count_number_dup		+ Way!J3 1.0
+count_number_dup		+ Way!K3 1.0
+count_number_dup		+ Way!L3 1.0
+count_number_dup		+ Way!M3 1.0
+count_number_dup		+ Way!N3 1.0
+count_number_dup		+ table Made J1:L3 ['1', '12', 'Column3']
+count_two_dups	1	value Way!J2 1	ok
+count_two_dups	2	value Way!K2 1	ok
+count_two_dups	3	value Way!L2 1	ok
+count_two_dups	4	value Way!M2 1	ok
+count_two_dups	5	value Way!N2 1	ok
+count_two_dups	6	value Way!J3 1	ok
+count_two_dups	7	value Way!K3 1	ok
+count_two_dups	8	value Way!L3 1	ok
+count_two_dups	9	value Way!M3 1	ok
+count_two_dups	10	value Way!N3 1	ok
+count_two_dups	11	value Way!J1 a	ok
+count_two_dups	12	value Way!K1 a	ok
+count_two_dups	13	value Way!L1 b	ok
+count_two_dups	14	value Way!M1 b	ok
+count_two_dups	15	table Way!J1:N3	ok
+count_two_dups		+ Way!J1 'a'
+count_two_dups		+ Way!K1 'a2'
+count_two_dups		+ Way!L1 'b'
+count_two_dups		+ Way!M1 'b3'
+count_two_dups		+ Way!N1 'Column4'
+count_two_dups		+ Way!J2 1.0
+count_two_dups		+ Way!K2 1.0
+count_two_dups		+ Way!L2 1.0
+count_two_dups		+ Way!M2 1.0
+count_two_dups		+ Way!N2 1.0
+count_two_dups		+ Way!J3 1.0
+count_two_dups		+ Way!K3 1.0
+count_two_dups		+ Way!L3 1.0
+count_two_dups		+ Way!M3 1.0
+count_two_dups		+ Way!N3 1.0
+count_two_dups		+ table Made J1:N3 ['a', 'a2', 'b', 'b3', 'Column4']
+long_255	1	value Way!J2 1	ok
+long_255	2	value Way!K2 1	ok
+long_255	3	value Way!L2 1	ok
+long_255	4	value Way!M2 1	ok
+long_255	5	value Way!N2 1	ok
+long_255	6	value Way!J3 1	ok
+long_255	7	value Way!K3 1	ok
+long_255	8	value Way!L3 1	ok
+long_255	9	value Way!M3 1	ok
+long_255	10	value Way!N3 1	ok
+long_255	11	value Way!J1 abcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcde	ok
+long_255	12	table Way!J1:K3	ok
+long_255		+ Way!J1 'abcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcde'
+long_255		+ Way!K1 'Column1'
+long_255		+ Way!J2 1.0
+long_255		+ Way!K2 1.0
+long_255		+ Way!L2 1.0
+long_255		+ Way!M2 1.0
+long_255		+ Way!N2 1.0
+long_255		+ Way!J3 1.0
+long_255		+ Way!K3 1.0
+long_255		+ Way!L3 1.0
+long_255		+ Way!M3 1.0
+long_255		+ Way!N3 1.0
+long_255		+ table Made J1:K3 ['abcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcde', 'Column1']
+long_256	1	value Way!J2 1	ok
+long_256	2	value Way!K2 1	ok
+long_256	3	value Way!L2 1	ok
+long_256	4	value Way!M2 1	ok
+long_256	5	value Way!N2 1	ok
+long_256	6	value Way!J3 1	ok
+long_256	7	value Way!K3 1	ok
+long_256	8	value Way!L3 1	ok
+long_256	9	value Way!M3 1	ok
+long_256	10	value Way!N3 1	ok
+long_256	11	value Way!J1 abcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdef	ok
+long_256	12	table Way!J1:K3	ok
+long_256		+ Way!J1 'abcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcde'
+long_256		+ Way!K1 'Column1'
+long_256		+ Way!J2 1.0
+long_256		+ Way!K2 1.0
+long_256		+ Way!L2 1.0
+long_256		+ Way!M2 1.0
+long_256		+ Way!N2 1.0
+long_256		+ Way!J3 1.0
+long_256		+ Way!K3 1.0
+long_256		+ Way!L3 1.0
+long_256		+ Way!M3 1.0
+long_256		+ Way!N3 1.0
+long_256		+ table Made J1:K3 ['abcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcde', 'Column1']
+long_300	1	value Way!J2 1	ok
+long_300	2	value Way!K2 1	ok
+long_300	3	value Way!L2 1	ok
+long_300	4	value Way!M2 1	ok
+long_300	5	value Way!N2 1	ok
+long_300	6	value Way!J3 1	ok
+long_300	7	value Way!K3 1	ok
+long_300	8	value Way!L3 1	ok
+long_300	9	value Way!M3 1	ok
+long_300	10	value Way!N3 1	ok
+long_300	11	value Way!J1 abcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghij	ok
+long_300	12	table Way!J1:K3	ok
+long_300		+ Way!J1 'abcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcde'
+long_300		+ Way!K1 'Column1'
+long_300		+ Way!J2 1.0
+long_300		+ Way!K2 1.0
+long_300		+ Way!L2 1.0
+long_300		+ Way!M2 1.0
+long_300		+ Way!N2 1.0
+long_300		+ Way!J3 1.0
+long_300		+ Way!K3 1.0
+long_300		+ Way!L3 1.0
+long_300		+ Way!M3 1.0
+long_300		+ Way!N3 1.0
+long_300		+ table Made J1:K3 ['abcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcde', 'Column1']
+long_header_value	1	value Way!D20 abcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghij	ok
+long_header_value		- Way!D20 'Key'
+long_header_value		- table T D20:E22 ['Key', 'Qty']
+long_header_value		+ Way!D20 'abcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcde'
+long_header_value		+ table T D20:E22 ['abcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcde', 'Qty']
+long_header_type	1	type Way!D20 abcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghij	ok
+long_header_type		- Way!D20 'Key'
+long_header_type		- table T D20:E22 ['Key', 'Qty']
+long_header_type		+ Way!D20 'abcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcde'
+long_header_type		+ table T D20:E22 ['abcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcde', 'Qty']
+long_header_255	1	value Way!D20 abcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcde	ok
+long_header_255		- Way!D20 'Key'
+long_header_255		- table T D20:E22 ['Key', 'Qty']
+long_header_255		+ Way!D20 'abcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcde'
+long_header_255		+ table T D20:E22 ['abcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcde', 'Qty']

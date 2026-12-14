@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from capture.overwrites import BASE, CASES, HEADERS, LABELS, changes, seen
+from capture.overwrites import BASE, CASES, EMPTIES, HEADERS, LABELS, NAMING, changes, seen
 
 import xlcraft
 
@@ -33,9 +33,6 @@ OTHERWISE: dict[str, str | None] = {
         "range.pivot_table",  # the table goes: delete_pivot_table
     ),
     "name_date": None,  # the text given stays a text: the job's assignment makes it a date
-    # beside formulas that show numbers Excel numbers an empty header from 3 (known deviation)
-    "header_table": None,
-    "header_table_yes": None,
     # Excel asks, and the person says no
     **dict.fromkeys(("header_table_keys", "header_spill"), None),
     "spill_table": "range.spill",  # #SPILL! in Excel; not computed yet
@@ -312,6 +309,32 @@ def test_labels_by_every_route() -> None:
         with pytest.raises(xlcraft.RefusedError):
             pivot.set("C6", 5)  # a value: Excel refuses it
         _bytes(book)  # written whole
+
+
+NAMED = {"3": EMPTIES, "7": NAMING}
+# the Mac's Create Table dialog takes a first row of numbers, or of texts and empties, as data
+GUESSED = {("mac", "empty_mixed"), ("mac", "empty_number"), ("mac", "count_number_dup")}
+# Excel cuts a column's name and its header cell to 255 characters: not followed yet
+CUT = {"long_256", "long_300", "long_header_value", "long_header_type"}
+
+
+@pytest.mark.parametrize(
+    ("platform", "job", "case"),
+    [(p, j, c) for p in ("windows", "mac") for j, cases in NAMED.items() for c in cases],
+)
+def test_headers_named_as_excel(tmp_path: Path, platform: str, job: str, case: str) -> None:
+    if (platform, case) in GUESSED:
+        pytest.skip("the Mac's dialog guesses no header row: add_table(header=False) is that")
+    name = f"overwrites_{job}" + ("_mac" if platform == "mac" else "")
+    path = CAPTURES / ("windows" if platform == "windows" else "") / f"{name}.tsv"
+    theirs = recorded(platform, (path,))[case]
+    out = tmp_path / "out.xlsx"
+    with xlcraft.open(BASE, platform=platform, on_notice="ignore") as book:  # type: ignore[arg-type]
+        for act in NAMED[job][case]:
+            make(book, act)
+        book.save(out)
+    ours = lines(changes(seen(BASE.read_bytes()), seen(out.read_bytes())))
+    assert (ours == lines(theirs)) != (case in CUT)
 
 
 @pytest.mark.parametrize("order", ["down_then_over", "over_then_down"])
