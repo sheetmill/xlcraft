@@ -1,0 +1,33 @@
+# capture/enter_validation.py job xlcraft-20261213-205414-enter-validation-areas (manifest_sha256 4f52a1a8611a6942b39e1d8eeebcaacf565f971f13526ca668a98abad6101ea1); Excel 16.0.20527.20196; base enter_validation_areas_base.xlsx
+r1_d40	1	type R1!D40 -5	ok
+r1_d40		-5.0
+r1_d41	1	type R1!D41 -5	ok
+r1_d41		-5.0
+r1_b42	1	type R1!B42 -5	ok
+r1_b42		-5.0
+r1_b43	1	type R1!B43 -5	ok
+r1_b43		-5.0
+r2_d40	1	type R2!D40 -5	ok
+r2_d40		-5.0
+r2_d41	1	type R2!D41 -5	ok
+r2_d41		-5.0
+r2_b42	1	type R2!B42 -5	ok
+r2_b42		-5.0
+r2_b43	1	type R2!B43 -5	ok
+r2_b43		-5.0
+r3_d40	1	type R3!D40 -5	ok
+r3_d40		-5.0
+r3_d41	1	type R3!D41 -5	ok
+r3_d41		-5.0
+r3_b42	1	type R3!B42 -5	ok
+r3_b42		-5.0
+r3_b43	1	type R3!B43 -5	ok
+r3_b43		-5.0
+r4_d40	1	type R4!D40 -5	ok
+r4_d40		-5.0
+r4_d41	1	type R4!D41 -5	ok
+r4_d41		-5.0
+r4_b42	1	type R4!B42 -5	ok
+r4_b42		-5.0
+r4_b43	1	type R4!B43 -5	ok
+r4_b43		-5.0

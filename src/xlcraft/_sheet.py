@@ -857,14 +857,15 @@ class Sheet:
         ``validation.warning`` or ``validation.information``. Whole numbers and decimals take
         numbers (a formula by its result), dates and times compare the whole date and time, a
         text length counts the stored value's text, a custom formula passes on TRUE, a nonzero
-        number or the text TRUE, and a bound read from an empty cell passes everything with
-        Ignore blank. A list's value is judged as given, numbers by value and texts exactly, an
+        number or the text TRUE, and with Ignore blank a bound read from an empty cell, or an
+        empty cell a custom formula names, passes everything; a rule over several areas reads
+        its relative references from the corner of the box around them, as a conditional
+        format does. A list's value is judged as given, numbers by value and texts exactly, an
         inline list's without the spaces around them, where Excel's typing first completes the
         text to an item it begins (``ban`` to ``banana``): a departure (``docs/differs.md``). A
         list given by a name for a range holding a blank cell takes anything with Ignore blank,
         as in Excel. Not judged yet, the value entered with the notice ``validation.unchecked``:
-        a custom rule or relative bound over several areas, a list given by a formula, and a
-        rule xlrecalc does not compute.
+        a list given by a formula, and a rule xlrecalc does not compute.
         :meth:`set` and :meth:`write_text` are not judged, as Excel's object model and paste are
         not.
 

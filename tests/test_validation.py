@@ -12,10 +12,9 @@ import xlcraft
 from xlcraft import dv
 
 CAPTURES = Path(__file__).parent / "captures"
-PARTS = ("", "_probe", "_more")
+PARTS = ("", "_probe", "_more", "_areas")
 PARTS_CASES = {part: ev.PARTS[part][1] for part in PARTS}
-# a rule over two areas: Excel's reading of its relative references is not settled yet
-UNCHECKED = ("two_areas",)
+UNCHECKED: tuple[str, ...] = ()  # every rule of the captures is judged
 # Excel's typing completes the text to a list's item: the text is judged as given here, and refused
 COMPLETED = {
     "list_inline_2", "list_range_2", "list_range_4", "list_range_9",  # A, A, 2, b
@@ -70,7 +69,7 @@ def test_as_excel(part: str, platform: str, case: str) -> None:
         value, formula = sheet.value(cell), sheet.formula(cell)
     codes = [n.code for n in got if n.code.startswith("validation.")]
     named = f"{part} {case}".strip()
-    if case.startswith(UNCHECKED):
+    if UNCHECKED and case.startswith(UNCHECKED):
         assert (refused, codes) == (None, ["validation.unchecked"])
         return
     style = {"warning_1": "validation.warning", "information_1": "validation.information"}

@@ -10,11 +10,12 @@ read it are recomputed first, as in Excel:
   from 9:00 to 17:00); a text length counts the text of the stored value (``1/2/26`` is
   ``46024``, five characters; ``TRUE`` four);
 - a custom formula passes on TRUE, a nonzero number or the text TRUE;
-- a bound read from an empty cell passes everything with Ignore blank, nothing without.
+- with Ignore blank, a bound read from an empty cell, or an empty cell a custom formula names,
+  passes everything; without it, the comparison decides.
 
-A rule over several areas measures its relative references from the corner of the area that holds
-the cell, where xlrecalc measures from the box around every area: such a rule, where it has a
-relative reference, is not judged yet (``unchecked``).
+A rule over several areas measures its relative references from the corner of the box around
+every area, as a conditional format does (captures ``enter_validation_more`` and ``_areas``, both
+platforms).
 """
 
 from __future__ import annotations
@@ -44,7 +45,10 @@ _COMPARE = {
     "greaterThanOrEqual": "{x}>=({a})",
     "lessThanOrEqual": "{x}<=({a})",
 }
-_RELATIVE = re.compile(r"(?<![$A-Za-z_.])[A-Za-z]{1,3}\$?\d+\b|(?<!\$)\b[A-Za-z]{1,3}\$\d+\b")
+_CELL = re.compile(
+    r"(?<![A-Za-z0-9_.:!$])(?:'[^']+'!|[A-Za-z_][\w.]*!)?\$?[A-Z]{1,3}\$?\d+(?![\w:(!])"
+)
+"""A reference to one cell, not part of a range nor a function's name."""
 
 
 @dataclass(frozen=True)
@@ -71,10 +75,6 @@ def rule_at(
 def _corner(rule: xlio.DataValidation) -> str:
     r1, c1, _, _ = area(rule.sqref.split()[0])
     return address(r1, c1)
-
-
-def _relative(formula: str | None) -> bool:
-    return formula is not None and _RELATIVE.search(re.sub(r'"[^"]*"', "", formula)) is not None
 
 
 def condition(rule: xlio.DataValidation) -> str | None:
@@ -120,17 +120,11 @@ def judge(
         return Verdict("pass", rule)
     if rule.type == "list":
         return _judge_list(rule, typed, cells)
-    areas = rule.sqref.split()
-    if len(areas) > 1 and any(_relative(f) for f in (rule.formula1, rule.formula2)):
-        return Verdict(
-            "unchecked", rule, "a rule over several areas with relative references, which Excel "
-            "measures from the corner of the area holding the cell",
-        )  # fmt: skip
     found = condition(rule)
     if found is None:
         return Verdict("pass", rule)
     at = address(row, column)
-    sqref = areas[0] if len(areas) == 1 else rule.sqref
+    sqref = rule.sqref  # measured from the box around every area, as conditional formats are
 
     def applies(formula: str) -> bool:
         parsed = xlrecalc.ConditionalFormula.parse(
@@ -139,10 +133,14 @@ def judge(
         return parsed.applies(at, resolver=resolver, date1904=date1904, now=now)
 
     try:
-        if rule.allow_blank and rule.type != "custom":
-            for bound in (rule.formula1, rule.formula2):
+        if rule.allow_blank:  # an empty bound, or an empty cell a custom rule names, passes
+            named = (
+                _CELL.findall(re.sub(r'"[^"]*"', "", rule.formula1 or ""))
+                if rule.type == "custom" else [rule.formula1, rule.formula2]
+            )  # fmt: skip
+            for bound in named:
                 if bound and applies(f"ISBLANK({bound})"):
-                    return Verdict("pass", rule)  # an empty bound with Ignore blank
+                    return Verdict("pass", rule)
         passed = applies(found)
     except (ValueError, xlrecalc.UnsupportedError, xlrecalc.FormulaError) as exc:
         return Verdict("unchecked", rule, f"xlrecalc does not compute it: {exc}")

@@ -104,6 +104,6 @@ names the cells.
 ## Not checked yet
 
 {meth}`xlcraft.Sheet.enter` judges a cell's data validation as typing does (capture `enter_validation`),
-but for a custom rule, or a bound with a relative reference, over several areas, whose value it enters
-with the notice `validation.unchecked`: how Excel reads such a rule's references is not settled
-(`enter_validation_more`). {meth}`xlcraft.Sheet.set` stays free of validation, as Excel's object model is.
+but for a list given by a formula (`OFFSET`, a spill) and a rule xlrecalc does not compute, whose value
+it enters with the notice `validation.unchecked`. {meth}`xlcraft.Sheet.set` stays free of validation, as
+Excel's object model is.

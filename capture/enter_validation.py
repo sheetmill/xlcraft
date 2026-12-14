@@ -109,11 +109,9 @@ RULES: dict[str, tuple[str, str, dict[str, Any]]] = {
     "text_cell": ("B37", "WholeNumber", {"operator": "between", "value": 1, "value2": 10}),
 }  # fmt: skip
 TWO_AREAS = ("D40:D41", "B42:B43")
-"""A rule ``=D40>0`` over two areas. Excel measures it from the corner of the area holding the cell
-(captures ``enter_validation`` and ``_more``): typed in B42 it reads D40, empty, and fails; in D40
-it reads D40 itself. ``_more`` adds D41 and B43, with F41 -1 and D43 7, so that the readings part:
-the area's corner passes D41 and fails B43 (it reads D41, empty), the box's corner (B40) fails D41
-(F41) and passes B43 (D43), the first area's corner (D40) passes both."""
+"""A rule ``=D40>0`` over two areas. Excel reads it from the corner of the box around both areas,
+B40, as a conditional format does (captures ``_more`` and ``_areas``, both platforms): typed in B42
+it reads D42 (-1) and fails; in D40 it reads F40, empty, which passes with Ignore blank."""
 
 
 def _cases() -> dict[str, list[Act]]:
