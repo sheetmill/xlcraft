@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from capture.overwrites import BASE, CASES, HEADERS, changes, seen
+from capture.overwrites import BASE, CASES, HEADERS, LABELS, changes, seen
 
 import xlcraft
 
@@ -26,12 +26,6 @@ Act = tuple[str, ...]
 
 # Cases xlcraft makes otherwise, on purpose or for now: the error's code, and why.
 OTHERWISE: dict[str, str | None] = {
-    **dict.fromkeys(
-        ("pivot_value_item", "pivot_value_caption", "pivot_value_header", "pivot_value_total",
-         "pivot_value_filter_label", "pivot_type_item", "pivot_value_filter",
-         "pivot_type_other_item"),
-        "range.pivot_table",  # a label or a choice typed over: change_pivot_field and the others
-    ),
     **dict.fromkeys(
         ("pivot_delete_whole", "pivot_delete_larger", "pivot_contents_whole",
          "pivot_contents_larger", "pivot_all_whole", "pivot_all_larger", "pivot_copy_whole",
@@ -54,10 +48,10 @@ NOT_MADE = {"fill_down", "replace", "ribbon", "drag", "delete_lines", "delete_sh
             "validation", "format", "table_bare", "comment"}  # fmt: skip
 
 
-def recorded(platform: str) -> dict[str, list[str]]:
+def recorded(platform: str, paths: tuple[Path, ...] | None = None) -> dict[str, list[str]]:
     """What each case changed."""
     out: dict[str, list[str]] = {}
-    for path in RECORDINGS[platform]:
+    for path in RECORDINGS[platform] if paths is None else paths:
         for line in path.read_text(encoding="utf-8").splitlines()[1:]:
             case, k, said = line.split("\t", 2)
             changed = out.setdefault(case, [])
@@ -244,6 +238,80 @@ def test_as_excel(tmp_path: Path, platform: str, case: str) -> None:
     assert ours == lines(theirs), refused
     quiet = re.match("spill|.*_(formats|note)", case)  # made, and nothing shows it
     assert (refused is not None) == (not ours and not quiet), refused
+
+
+LABEL_RECORDINGS = {
+    "windows": CAPTURES / "windows" / "overwrites_6.tsv", "mac": CAPTURES / "overwrites_6_mac.tsv",
+}  # fmt: skip
+LABELS_OTHERWISE = {
+    # Excel moves the field named to the report filters: not made yet
+    "label_dup_filter_field": "pivot.change",
+    # the column labels' header: its caption is not written yet
+    "label_column_header": "pivot.change",
+    "label_column_header_type": "pivot.change",
+}
+
+
+@pytest.mark.parametrize(("platform", "case"), [(p, c) for p in LABEL_RECORDINGS for c in LABELS])
+def test_labels_as_excel(tmp_path: Path, platform: str, case: str) -> None:
+    theirs = recorded(platform, (LABEL_RECORDINGS[platform],))[case]
+    out = tmp_path / "out.xlsx"
+    refused, got = None, []
+    with xlcraft.open(BASE, platform=platform, on_notice=got.append) as book:  # type: ignore[arg-type]
+        try:
+            for act in LABELS[case]:
+                make(book, act)
+        except xlcraft.EditError as exc:
+            refused = exc.code
+        book.save(out)
+    ours = lines(changes(seen(BASE.read_bytes(), fields=True), seen(out.read_bytes(), fields=True)))
+    if case in LABELS_OTHERWISE:
+        assert (refused, ours) == (LABELS_OTHERWISE[case], set())
+        return
+    assert ours == lines(theirs), refused
+    assert (refused is not None) == (not ours), refused
+    moved = case.startswith(("label_dup_item_case", "label_dup_column_item"))
+    assert [n.code for n in got] == (["pivot.item_moved"] if moved else [])
+
+
+def test_captions_of_a_pivot_table(tmp_path: Path) -> None:
+    with xlcraft.new() as book:
+        sheet = book["Sheet1"]
+        sheet.set_values("A1", [["R", "N"], ["x", 1], ["y", 2]])
+        sheet.add_pivot_table(
+            "Sheet1!A1:B3", "D3", rows=["R"], values=[("N", "sum")],
+            row_header_caption="Rs", grand_total_caption="All",
+        )  # fmt: skip
+        assert [sheet.value("D3"), sheet.value("D6")] == ["Rs", "All"]
+        (view,) = book.pivot_tables
+        assert (view.row_header_caption, view.grand_total_caption) == ("Rs", "All")
+        sheet.change_pivot_table(view.name, row_header_caption=None)
+        assert sheet.value("D3") == "Row Labels"
+        with pytest.raises(TypeError):
+            sheet.change_pivot_table(view.name, grand_total_caption=5)  # type: ignore[arg-type]
+        with pytest.raises(TypeError):
+            sheet.add_pivot_table(
+                "Sheet1!A1:B3", "H3", rows=["R"], values=[("N", "sum")],
+                grand_total_caption=5,  # type: ignore[arg-type]
+            )  # fmt: skip
+        assert len(book.pivot_tables) == 1  # nothing made
+
+
+def test_labels_by_every_route() -> None:
+    with xlcraft.open(BASE, on_notice="ignore") as book:
+        pivot = book["Pivot"]
+        pivot.enter("B6", "Orient")
+        pivot.write_text("B7", "Upper")
+        pivot.set_values("B8", [["Lower"]])
+        pivot.enter_values("B5", [["Regions"]])
+        assert pivot.values("B5:B8") == [["Regions"], ["Orient"], ["Upper"], ["Lower"]]
+        pivot.set("C2", 2026)
+        assert pivot.value("C2") == 2026
+        with pytest.raises(xlcraft.RefusedError):
+            pivot.set_values("B6", [["a"], ["b"]])  # two labels at once: not captured
+        with pytest.raises(xlcraft.RefusedError):
+            pivot.set("C6", 5)  # a value: Excel refuses it
+        _bytes(book)  # written whole
 
 
 @pytest.mark.parametrize("order", ["down_then_over", "over_then_down"])

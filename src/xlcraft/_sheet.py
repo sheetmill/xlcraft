@@ -33,6 +33,7 @@ from xlcraft import (
     _pivot_blocked,
     _pivot_calculated,
     _pivot_change,
+    _pivot_labels,
     _pivot_regroup,
     _pivot_share,
     _pivot_stale,
@@ -750,19 +751,36 @@ class Sheet:
         the notice ``table.header_formula`` names the cell. Formulas that name the column follow
         (capture ``overwrites_2``, both platforms).
 
+        Written over a pivot table's label, a value changes the table as Excel changes it
+        (captures ``overwrites`` and ``overwrites_6``, both platforms), on a table in the compact
+        form with one row field, at most one column field and one value: an item takes the text
+        as its caption (:meth:`change_pivot_field`'s ``item_captions``), unless another item of
+        the field shows it, in any case, which then moves to this item's place, the others
+        moving down, with the notice ``pivot.item_moved``; the value's caption is renamed, unless
+        a field has the name; the Row Labels header and a Grand Total take the text as
+        ``row_header_caption`` and ``grand_total_caption`` (:meth:`change_pivot_table`); a
+        report filter's label takes it as the field's caption, and its choice cell chooses the
+        item that shows it. A number names a label by its text. Excel refuses an empty label, a
+        value's caption a field has and a choice that is no item; over other tables' labels, or
+        on a protected sheet, the value is refused as before. :meth:`set_values`,
+        :meth:`enter`, :meth:`enter_values` and :meth:`write_text` do the same for one cell.
+
         Raises:
             RefusedError: ``range.legacy_array``: the cell is part of an array formula entered with
                 Ctrl+Shift+Enter, which Excel lets no one change (give its whole range);
-                ``range.pivot_table``: it is one of a pivot table's cells, its report filters'
-                among them. Excel refuses a value there too; a label typed over renames it in
-                Excel, here ``item_captions=`` and ``caption=`` do
-                (:meth:`change_pivot_field`, :meth:`change_pivot_value`).
+                ``range.pivot_table``: it is one of a pivot table's value cells, which Excel
+                refuses too, or a label Excel refuses the value for (below).
+            UnsupportedError: ``pivot.change``: the Column Labels header, or another field's
+                name over a report filter's label (Excel moves that field to the report
+                filters); not made yet. Nothing is changed.
             TypeError: Not a value a cell holds.
             ValueError: Not a cell's address, or a value Excel does not hold (a number that is
                 not finite, a text over 32,767 characters).
         """
-        self._guard_cells(range_of=ref)
         row, column = cell_position(ref)
+        if number_format is None and self._pivot_label_typed(row, column, value):
+            return
+        self._guard_cells(range_of=ref)
         self._write(row, column, value, number_format)
         self._settle_headers()
 
@@ -783,6 +801,10 @@ class Sheet:
         if self._guarded() or held.arrays or held.pivots:
             # every value read first: a refusal writes nothing
             block = [list(row) for row in given]
+            if [len(row) for row in block] == [1] and self._pivot_label_typed(
+                top, left, block[0][0]
+            ):
+                return
             width = max((len(row) for row in block), default=0)
             if block and width:
                 self._guard_cells(box=(top, left, top + len(block) - 1, left + width - 1))
@@ -823,8 +845,10 @@ class Sheet:
                 which for the parenthesis is a departure from Excel.
             ValueError: Not a cell's address.
         """
-        self._guard_cells(range_of=ref)
         row, column = cell_position(ref)
+        if self._pivot_text_typed(row, column, _checked_text(text), "typed"):
+            return
+        self._guard_cells(range_of=ref)
         self._enter(row, column, text, "typed")
 
     def enter_values(self, top_left: str, rows: Rows) -> None:
@@ -878,6 +902,10 @@ class Sheet:
         self, top: int, left: int, block: list[list[str]], entry: Entry, top_left: str
     ) -> None:
         width = max((len(line) for line in block), default=0)
+        if [len(line) for line in block] == [1] and self._pivot_text_typed(
+            top, left, block[0][0], entry
+        ):
+            return
         if block and width:
             self._guard_cells(box=(top, left, top + len(block) - 1, left + width - 1))
         planned = []
@@ -2993,6 +3021,133 @@ class Sheet:
         assert typed is not None
         self._put(*box[:2], typed, text, {}, typed=False)
 
+    def _pivot_text_typed(self, row: int, column: int, text: str, entry: Entry) -> bool:
+        """:meth:`_pivot_label_typed` for a text entered, as it stores; a formula is no label."""
+        held = self._held().pivots
+        if not any(_held.meets(box, (row, column, row, column)) for _, box in held):
+            return False
+        value, file_text, _ = self._converted(row, column, text, entry)
+        if file_text is not None:
+            return False
+        return self._pivot_label_typed(row, column, value)
+
+    def _pivot_label_typed(self, row: int, column: int, value: Any) -> bool:
+        """Change a pivot table as a value written over one of its labels changes it in Excel.
+
+        ``False``: not a label :func:`_pivot_labels.label_at` reads, which the caller refuses as
+        before. Excel refuses an empty label, a value's caption another field has, and a report
+        filter's choice that is none of its items (capture ``overwrites_6``, both platforms).
+        """
+        held = self._held().pivots
+        if self._guarded() or not any(_held.meets(b, (row, column, row, column)) for _, b in held):
+            return False  # a protected sheet's pivot table is refused as before: not captured
+        if value is not None and not isinstance(value, (str, int, float)):
+            return False  # a date or another kind of value: not captured
+        state = self._workbook._pivot_state()
+        found = None
+        for at, table in state.tables:
+            if at.casefold() == self._name.casefold():
+                label = _pivot_labels.label_at(table, row, column)
+                if label is not None:
+                    found = table, label
+                    break
+        if found is None:
+            return False
+        table, label = found
+        at = address(row, column)
+
+        def refused(why: str) -> RefusedError:
+            return RefusedError(
+                "range.pivot_table", f"Excel makes no such change to the pivot table "
+                f"{table.name!r}: {why}", sheet=self._name, cells=(at,),
+            )  # fmt: skip
+
+        if value is None or value == "":
+            raise refused("an item or a field's name is never empty")
+        text = _pivot_labels.shown(value)
+        names = [f.name for f in table.cache.fields]
+        if label.role == "column_header":
+            raise UnsupportedError(
+                "pivot.change", "the column labels' header typed over, whose caption xlcraft does "
+                "not write yet: nothing was changed", sheet=self._name, cells=(at,),
+            )  # fmt: skip
+        if label.role == "row_header":
+            self.change_pivot_table(table.name, row_header_caption=text)
+        elif label.role == "grand_total":
+            self.change_pivot_table(table.name, grand_total_caption=text)
+        elif label.role == "caption":
+            value_name = table.data_fields[0].name or names[table.data_fields[0].field]
+            if text == value_name:
+                return True
+            taken = {n.casefold() for n in names} | {
+                f.caption.casefold() for f in table.fields if f.caption is not None
+            }
+            if text.casefold() in taken:
+                raise refused(f"{text!r} is a field's name already")
+            self.change_pivot_value(table.name, value_name, name=text)
+        elif label.role in ("page_label", "page_choice"):
+            assert label.field is not None
+            name, field = names[label.field], table.fields[label.field]
+            if label.role == "page_label":
+                own = field.caption if field.caption is not None else name
+                if text == own:
+                    return True
+                others = {n.casefold() for k, n in enumerate(names) if k != label.field}
+                if text.casefold() in others:
+                    raise UnsupportedError(
+                        "pivot.change", f"{text!r}, another field's name, typed over a report "
+                        "filter's label, where Excel moves that field to the report filters "
+                        "(capture overwrites_6), which xlcraft does not make yet: nothing was "
+                        "changed", sheet=self._name, cells=(at,),
+                    )  # fmt: skip
+                self.change_pivot_field(table.name, name, caption=text)
+            else:
+                items = [k for k, i in enumerate(field.items) if i.type == "data"]
+                match = [
+                    k for k in items
+                    if _pivot_labels.item_text(table, label.field, k).casefold() == text.casefold()
+                ]  # fmt: skip
+                if not match:
+                    raise refused(f"{text!r} is not an item of the field {name!r}")
+                item = _pivot_labels.item_value(table, label.field, match[0])
+                self.change_pivot_field(table.name, name, page_items=item)
+        else:  # an item
+            assert label.field is not None
+            assert label.item is not None
+            name, field = names[label.field], table.fields[label.field]
+            items = [k for k, i in enumerate(field.items) if i.type == "data"]
+            if text == _pivot_labels.item_text(table, label.field, label.item):
+                return True
+            other = [
+                k for k in items if k != label.item
+                and _pivot_labels.item_text(table, label.field, k).casefold() == text.casefold()
+            ]  # fmt: skip
+            if other:  # the item named takes this one's place, the others moving down
+                order = [k for k in items if k != other[0]]
+                order.insert(order.index(label.item), other[0])
+                self.change_pivot_field(
+                    table.name, name,
+                    item_order=[_pivot_labels.item_value(table, label.field, k) for k in order],
+                )  # fmt: skip
+                moved = _pivot_labels.item_text(table, label.field, other[0])
+                self._workbook._notice(Notice(
+                    "pivot.item_moved", "changed",
+                    f"pivot table {table.name!r}: {text!r} written over the item "
+                    f"{_pivot_labels.item_text(table, label.field, label.item)!r} of {name!r} "
+                    f"moved the item {moved!r} there, as Excel does: change_pivot_field's "
+                    "item_order puts it back",
+                    sheet=self._name, cells=(at,), count=1,
+                    context={"table": table.name, "field": name, "item": moved},
+                ))  # fmt: skip
+            else:
+                captions: dict[Any, str] = {
+                    _pivot_labels.item_value(table, label.field, k): caption
+                    for k in items if (caption := field.items[k].caption) is not None
+                }  # fmt: skip
+                captions[_pivot_labels.item_value(table, label.field, label.item)] = text
+                self.change_pivot_field(table.name, name, item_captions=captions)
+        return True
+
     def _guard_cells(
         self,
         *,
@@ -3992,6 +4147,8 @@ class Sheet:
         enable_show_details: bool = True,
         alt_title: str | None = None,
         alt_text: str | None = None,
+        row_header_caption: str | None = None,
+        grand_total_caption: str | None = None,
         auto_refresh: bool | None = None,
         refresh_on_open: bool | None = None,
         save_source_data: bool | None = None,
@@ -4122,6 +4279,11 @@ class Sheet:
                 Excel refuses it.
             alt_title: The alternative text's title; ``None`` for none.
             alt_text: Its description; ``None`` for none.
+            row_header_caption: The text of the row labels' header in the compact form,
+                ``None`` for Excel's own (``Row Labels``): as typing over the cell gives it
+                (capture ``overwrites``, both platforms).
+            grand_total_caption: The text of the Grand Total row and column, ``None`` for Excel's
+                own (``Grand Total``); likewise.
             auto_refresh: Excel's Auto Refresh: Excel for Windows refreshes the table when a person
                 edits its source there. ``None``: as the shared copy has it, on for a new one, as
                 Insert > PivotTable makes it. The setting belongs to the copy of the source data, so
@@ -4183,6 +4345,11 @@ class Sheet:
             "enable_show_details": enable_show_details, "alt_title": alt_title,
             "alt_text": alt_text,
         })  # fmt: skip
+        captions = {
+            k: v for k, v in (("row_header_caption", row_header_caption),
+                              ("grand_total_caption", grand_total_caption)) if v is not None
+        }  # fmt: skip
+        _pivot_change.check_captions(captions)
         specs = {
             where: [f if isinstance(f, PivotField) else PivotField(str(f)) for f in given]
             for where, given in (("rows", rows), ("columns", columns), ("pages", pages))
@@ -4372,6 +4539,8 @@ class Sheet:
             raise
         self._workbook._sources_read[self, made.casefold()] = read
         self._workbook._edited()
+        if captions:  # xlio makes a table with Excel's own; a change gives the others
+            self._changed_pivot(made, lambda _: captions)
         self._fit_new_pivot(made)
         return made
 
@@ -5295,6 +5464,8 @@ class Sheet:
         enable_show_details: bool | Unchanged = UNCHANGED,
         alt_title: str | Unchanged | None = UNCHANGED,
         alt_text: str | Unchanged | None = UNCHANGED,
+        row_header_caption: str | Unchanged | None = UNCHANGED,
+        grand_total_caption: str | Unchanged | None = UNCHANGED,
         auto_refresh: bool | Unchanged = UNCHANGED,
         refresh_on_open: bool | Unchanged = UNCHANGED,
         save_source_data: bool | Unchanged = UNCHANGED,
@@ -5397,6 +5568,11 @@ class Sheet:
                 Excel refuses it.
             alt_title: The alternative text's title; ``None`` for none.
             alt_text: Its description; ``None`` for none.
+            row_header_caption: The text of the row labels' header in the compact form,
+                ``None`` for Excel's own (``Row Labels``): as typing over the cell gives it
+                (capture ``overwrites``, both platforms).
+            grand_total_caption: The text of the Grand Total row and column, ``None`` for Excel's
+                own (``Grand Total``); likewise.
             auto_refresh: "Auto Refresh", of the copy of the source data: every pivot table that
                 shares it changes with this one, as with the next three.
             refresh_on_open: "Refresh data when opening the file".
@@ -5452,15 +5628,17 @@ class Sheet:
                 ("print_expand_buttons", print_expand_buttons), ("print_titles", print_titles),
                 ("repeat_labels_on_pages", repeat_labels_on_pages),
                 ("enable_show_details", enable_show_details), ("alt_title", alt_title),
-                ("alt_text", alt_text),
+                ("alt_text", alt_text), ("row_header_caption", row_header_caption),
+                ("grand_total_caption", grand_total_caption),
             ) if v is not UNCHANGED
         }  # fmt: skip
         nullable = {
             "values_position", "empty_text", "error_text", "style", "missing_items_limit",
-            "alt_title", "alt_text",
+            "alt_title", "alt_text", "row_header_caption", "grand_total_caption",
         }  # fmt: skip
         if bad := [k for k, v in given.items() if v is None and k not in nullable]:
             raise TypeError(f"{bad[0]}=None: leave it out to keep it as it is")
+        _pivot_change.check_captions(given)
         laid_out = _pivot_change.laid_out(given)
         return self._changed_pivot(table, lambda _: laid_out)
 

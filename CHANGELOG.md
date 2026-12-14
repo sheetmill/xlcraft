@@ -20,6 +20,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   takes a pivot table's source, it names the tables (context key `pivot_table_names`), which can no longer
   refresh.
 
+- A value written over a pivot table's label (`set`, `enter`, and `set_values`, `enter_values` and
+  `write_text` for one cell) changes the table as Excel does, where it was refused (`range.pivot_table`):
+  an item's caption, or another item moved to its place (notice `pivot.item_moved`, outcome `changed`,
+  context `table`, `field`, `item`); the value's caption; the Row Labels header; the Grand Total; a report
+  filter's caption or choice (captures `overwrites` and `overwrites_6`, both platforms). On a compact
+  table with one row field, at most one column field and one value; Excel's own refusals are kept.
+- `add_pivot_table` and `change_pivot_table` take `row_header_caption` and `grand_total_caption` (`None`
+  for Excel's own "Row Labels" and "Grand Total"), and the pivot table's view shows them.
 - `copy_range` and `move_range` onto a table's header or body, which were refused (`copy.table_growth`):
   the table stays where it is, its header cells name its columns by the text the pasted cells showed, and
   formulas that name a column follow it, as in Excel (captures `overwrites` and `overwrites_2`, both

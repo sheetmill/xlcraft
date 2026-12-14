@@ -719,6 +719,18 @@ def table_options(given: Mapping[str, Any]) -> dict[str, Any]:
     return out
 
 
+def check_captions(given: Mapping[str, Any]) -> None:
+    """Refuse a row labels' or grand totals' caption that is not a text.
+
+    Raises:
+        TypeError: Not a str (``None`` aside).
+    """
+    for name in ("row_header_caption", "grand_total_caption"):
+        value = given.get(name)
+        if value is not None and not isinstance(value, str):
+            raise TypeError(f"{name}={value!r}: a str, or None for Excel's own")
+
+
 def laid_out(given: Mapping[str, Any]) -> Mapping[str, Any]:
     """``given`` with what "Classic PivotTable layout" brings: every field in tabular form.
 
