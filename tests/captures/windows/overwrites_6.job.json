@@ -1,0 +1,834 @@
+{
+ "schema": 1,
+ "job_id": "xlcraft-20261213-173111-overwrites-6",
+ "package": "xlcraft",
+ "purpose": "xlcraft overwritten cells: one edit to each copy of a workbook",
+ "requires": {
+  "edition": "Microsoft 365"
+ },
+ "workbooks": [
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "label_clear_item_value__1",
+     "op": "set_text",
+     "range": "Pivot!B6",
+     "text": [
+      [
+       ""
+      ]
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "label_clear_item_value.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "label_clear_item__1",
+     "op": "press_keys",
+     "sheet": "Pivot",
+     "select": "B6",
+     "alerts": true,
+     "keys": [
+      {
+       "key": "delete"
+      },
+      {
+       "wait": 1
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "label_clear_item.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "label_clear_caption__1",
+     "op": "press_keys",
+     "sheet": "Pivot",
+     "select": "B4",
+     "alerts": true,
+     "keys": [
+      {
+       "key": "delete"
+      },
+      {
+       "wait": 1
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "label_clear_caption.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "label_clear_header__1",
+     "op": "press_keys",
+     "sheet": "Pivot",
+     "select": "B5",
+     "alerts": true,
+     "keys": [
+      {
+       "key": "delete"
+      },
+      {
+       "wait": 1
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "label_clear_header.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "label_clear_column_header__1",
+     "op": "press_keys",
+     "sheet": "Pivot",
+     "select": "C4",
+     "alerts": true,
+     "keys": [
+      {
+       "key": "delete"
+      },
+      {
+       "wait": 1
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "label_clear_column_header.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "label_clear_total__1",
+     "op": "press_keys",
+     "sheet": "Pivot",
+     "select": "B9",
+     "alerts": true,
+     "keys": [
+      {
+       "key": "delete"
+      },
+      {
+       "wait": 1
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "label_clear_total.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "label_clear_filter_label__1",
+     "op": "press_keys",
+     "sheet": "Pivot",
+     "select": "B2",
+     "alerts": true,
+     "keys": [
+      {
+       "key": "delete"
+      },
+      {
+       "wait": 1
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "label_clear_filter_label.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "label_clear_filter_choice__1",
+     "op": "press_keys",
+     "sheet": "Pivot",
+     "select": "C2",
+     "alerts": true,
+     "keys": [
+      {
+       "key": "delete"
+      },
+      {
+       "wait": 1
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "label_clear_filter_choice.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "label_clear_column_item__1",
+     "op": "press_keys",
+     "sheet": "Pivot",
+     "select": "C5",
+     "alerts": true,
+     "keys": [
+      {
+       "key": "delete"
+      },
+      {
+       "wait": 1
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "label_clear_column_item.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "label_dup_item_case__1",
+     "op": "set_text",
+     "range": "Pivot!B6",
+     "text": [
+      [
+       "west"
+      ]
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "label_dup_item_case.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "label_dup_item_case_type__1",
+     "op": "press_keys",
+     "sheet": "Pivot",
+     "select": "B6",
+     "alerts": true,
+     "keys": [
+      "west",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "label_dup_item_case_type.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "label_dup_item_column__1",
+     "op": "set_text",
+     "range": "Pivot!B6",
+     "text": [
+      [
+       "A"
+      ]
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "label_dup_item_column.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "label_dup_column_item__1",
+     "op": "set_text",
+     "range": "Pivot!C5",
+     "text": [
+      [
+       "B"
+      ]
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "label_dup_column_item.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "label_dup_item_total__1",
+     "op": "set_text",
+     "range": "Pivot!B6",
+     "text": [
+      [
+       "Grand Total"
+      ]
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "label_dup_item_total.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "label_dup_total_item__1",
+     "op": "set_text",
+     "range": "Pivot!B9",
+     "text": [
+      [
+       "East"
+      ]
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "label_dup_total_item.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "label_dup_caption_source__1",
+     "op": "set_text",
+     "range": "Pivot!B4",
+     "text": [
+      [
+       "Amount"
+      ]
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "label_dup_caption_source.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "label_dup_caption_source_type__1",
+     "op": "press_keys",
+     "sheet": "Pivot",
+     "select": "B4",
+     "alerts": true,
+     "keys": [
+      "Amount",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "label_dup_caption_source_type.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "label_dup_caption_field__1",
+     "op": "set_text",
+     "range": "Pivot!B4",
+     "text": [
+      [
+       "Region"
+      ]
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "label_dup_caption_field.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "label_dup_filter_field__1",
+     "op": "set_text",
+     "range": "Pivot!B2",
+     "text": [
+      [
+       "Region"
+      ]
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "label_dup_filter_field.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "label_field_item__1",
+     "op": "set_text",
+     "range": "Pivot!B6",
+     "text": [
+      [
+       "Region"
+      ]
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "label_field_item.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "label_field_item_other__1",
+     "op": "set_text",
+     "range": "Pivot!B6",
+     "text": [
+      [
+       "Item"
+      ]
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "label_field_item_other.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "label_field_header__1",
+     "op": "set_text",
+     "range": "Pivot!B5",
+     "text": [
+      [
+       "Region"
+      ]
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "label_field_header.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "label_field_total__1",
+     "op": "set_text",
+     "range": "Pivot!B9",
+     "text": [
+      [
+       "Amount"
+      ]
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "label_field_total.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "label_column_header__1",
+     "op": "set_text",
+     "range": "Pivot!C4",
+     "text": [
+      [
+       "Kinds"
+      ]
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "label_column_header.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "label_column_header_type__1",
+     "op": "press_keys",
+     "sheet": "Pivot",
+     "select": "C4",
+     "alerts": true,
+     "keys": [
+      "Kinds",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "label_column_header_type.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "label_column_item__1",
+     "op": "set_text",
+     "range": "Pivot!C5",
+     "text": [
+      [
+       "Alpha"
+      ]
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "label_column_item.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "label_number_item__1",
+     "op": "set_text",
+     "range": "Pivot!B6",
+     "text": [
+      [
+       "5"
+      ]
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "label_number_item.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "label_filter_missing__1",
+     "op": "set_text",
+     "range": "Pivot!C2",
+     "text": [
+      [
+       "2030"
+      ]
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "label_filter_missing.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  }
+ ]
+}

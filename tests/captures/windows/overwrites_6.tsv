@@ -1,0 +1,178 @@
+# capture/overwrites.py job xlcraft-20261213-173111-overwrites-6 (manifest_sha256 9acba2ddf8edcfc13ff1c8db8c7bd2aaa554fb502403c126a0c53d08776afb30); Excel 16.0.20527.20196; base overwrites_base.xlsx
+label_clear_item_value	1	value Pivot!B6 	refused	Cannot enter a null value as an item or field name in a PivotTable report.
+label_clear_item	1	delete_key Pivot!B6	ok	box {"title": "Microsoft Excel", "texts": ["We can't make this change for the selected cells because it will affect a PivotTable. Use the field list to change the report. If you are trying to insert or delete cells, move the PivotTable and try again."], "buttons": ["OK"]}
+label_clear_caption	1	delete_key Pivot!B4	ok	box {"title": "Microsoft Excel", "texts": ["We can't make this change for the selected cells because it will affect a PivotTable. Use the field list to change the report. If you are trying to insert or delete cells, move the PivotTable and try again."], "buttons": ["OK"]}
+label_clear_header	1	delete_key Pivot!B5	ok	box {"title": "Microsoft Excel", "texts": ["We can't make this change for the selected cells because it will affect a PivotTable. Use the field list to change the report. If you are trying to insert or delete cells, move the PivotTable and try again."], "buttons": ["OK"]}
+label_clear_column_header	1	delete_key Pivot!C4	ok	box {"title": "Microsoft Excel", "texts": ["We can't make this change for the selected cells because it will affect a PivotTable. Use the field list to change the report. If you are trying to insert or delete cells, move the PivotTable and try again."], "buttons": ["OK"]}
+label_clear_total	1	delete_key Pivot!B9	ok	box {"title": "Microsoft Excel", "texts": ["We can't make this change for the selected cells because it will affect a PivotTable. Use the field list to change the report. If you are trying to insert or delete cells, move the PivotTable and try again."], "buttons": ["OK"]}
+label_clear_filter_label	1	delete_key Pivot!B2	ok	box {"title": "Microsoft Excel", "texts": ["We can't make this change for the selected cells because it will affect a PivotTable. Use the field list to change the report. If you are trying to insert or delete cells, move the PivotTable and try again."], "buttons": ["OK"]}
+label_clear_filter_choice	1	delete_key Pivot!C2	ok	box {"title": "Microsoft Excel", "texts": ["We can't make this change for the selected cells because it will affect a PivotTable. Use the field list to change the report. If you are trying to insert or delete cells, move the PivotTable and try again."], "buttons": ["OK"]}
+label_clear_column_item	1	delete_key Pivot!C5	ok	box {"title": "Microsoft Excel", "texts": ["We can't make this change for the selected cells because it will affect a PivotTable. Use the field list to change the report. If you are trying to insert or delete cells, move the PivotTable and try again."], "buttons": ["OK"]}
+label_dup_item_case	1	value Pivot!B6 west	ok
+label_dup_item_case		- Pivot!B6 'East'
+label_dup_item_case		- Pivot!C6 1.0
+label_dup_item_case		- Pivot!D6 2.0
+label_dup_item_case		- Pivot!E6 3.0
+label_dup_item_case		- Pivot!B7 'North'
+label_dup_item_case		- Pivot!C7 5.0
+label_dup_item_case		- Pivot!D7 6.0
+label_dup_item_case		- Pivot!E7 11.0
+label_dup_item_case		- Pivot!B8 'West'
+label_dup_item_case		- Pivot!C8 3.0
+label_dup_item_case		- Pivot!D8 4.0
+label_dup_item_case		- Pivot!E8 7.0
+label_dup_item_case		- pivot table B4:E9 ['pivotTableDefinition name=PT', 'pivotTableDefinition dataCaption=Values', 'location ref=B4:E9', 'item x=0', 'item x=2', 'item x=1', 'item t=default', 'item x=0', 'item x=1', 'item t=default', 'item x=0', 'item x=1', 'item t=default', 'dataField name=Sum of Amount']
+label_dup_item_case		+ Pivot!B6 'West'
+label_dup_item_case		+ Pivot!C6 3.0
+label_dup_item_case		+ Pivot!D6 4.0
+label_dup_item_case		+ Pivot!E6 7.0
+label_dup_item_case		+ Pivot!B7 'East'
+label_dup_item_case		+ Pivot!C7 1.0
+label_dup_item_case		+ Pivot!D7 2.0
+label_dup_item_case		+ Pivot!E7 3.0
+label_dup_item_case		+ Pivot!B8 'North'
+label_dup_item_case		+ Pivot!C8 5.0
+label_dup_item_case		+ Pivot!D8 6.0
+label_dup_item_case		+ Pivot!E8 11.0
+label_dup_item_case		+ pivot table B4:E9 ['pivotTableDefinition name=PT', 'pivotTableDefinition dataCaption=Values', 'location ref=B4:E9', 'item x=1', 'item x=0', 'item x=2', 'item t=default', 'item x=0', 'item x=1', 'item t=default', 'item x=0', 'item x=1', 'item t=default', 'dataField name=Sum of Amount']
+label_dup_item_case_type	1	type Pivot!B6 west	ok
+label_dup_item_case_type		- Pivot!B6 'East'
+label_dup_item_case_type		- Pivot!C6 1.0
+label_dup_item_case_type		- Pivot!D6 2.0
+label_dup_item_case_type		- Pivot!E6 3.0
+label_dup_item_case_type		- Pivot!B7 'North'
+label_dup_item_case_type		- Pivot!C7 5.0
+label_dup_item_case_type		- Pivot!D7 6.0
+label_dup_item_case_type		- Pivot!E7 11.0
+label_dup_item_case_type		- Pivot!B8 'West'
+label_dup_item_case_type		- Pivot!C8 3.0
+label_dup_item_case_type		- Pivot!D8 4.0
+label_dup_item_case_type		- Pivot!E8 7.0
+label_dup_item_case_type		- pivot table B4:E9 ['pivotTableDefinition name=PT', 'pivotTableDefinition dataCaption=Values', 'location ref=B4:E9', 'item x=0', 'item x=2', 'item x=1', 'item t=default', 'item x=0', 'item x=1', 'item t=default', 'item x=0', 'item x=1', 'item t=default', 'dataField name=Sum of Amount']
+label_dup_item_case_type		+ Pivot!B6 'West'
+label_dup_item_case_type		+ Pivot!C6 3.0
+label_dup_item_case_type		+ Pivot!D6 4.0
+label_dup_item_case_type		+ Pivot!E6 7.0
+label_dup_item_case_type		+ Pivot!B7 'East'
+label_dup_item_case_type		+ Pivot!C7 1.0
+label_dup_item_case_type		+ Pivot!D7 2.0
+label_dup_item_case_type		+ Pivot!E7 3.0
+label_dup_item_case_type		+ Pivot!B8 'North'
+label_dup_item_case_type		+ Pivot!C8 5.0
+label_dup_item_case_type		+ Pivot!D8 6.0
+label_dup_item_case_type		+ Pivot!E8 11.0
+label_dup_item_case_type		+ pivot table B4:E9 ['pivotTableDefinition name=PT', 'pivotTableDefinition dataCaption=Values', 'location ref=B4:E9', 'item x=1', 'item x=0', 'item x=2', 'item t=default', 'item x=0', 'item x=1', 'item t=default', 'item x=0', 'item x=1', 'item t=default', 'dataField name=Sum of Amount']
+label_dup_item_column	1	value Pivot!B6 A	ok
+label_dup_item_column		- Pivot!B6 'East'
+label_dup_item_column		- pivot table B4:E9 ['pivotTableDefinition name=PT', 'pivotTableDefinition dataCaption=Values', 'location ref=B4:E9', 'item x=0', 'item x=2', 'item x=1', 'item t=default', 'item x=0', 'item x=1', 'item t=default', 'item x=0', 'item x=1', 'item t=default', 'dataField name=Sum of Amount']
+label_dup_item_column		+ Pivot!B6 'A'
+label_dup_item_column		+ pivot table B4:E9 ['pivotTableDefinition name=PT', 'pivotTableDefinition dataCaption=Values', 'location ref=B4:E9', 'item n=A', 'item x=0', 'item x=2', 'item x=1', 'item t=default', 'item x=0', 'item x=1', 'item t=default', 'item x=0', 'item x=1', 'item t=default', 'dataField name=Sum of Amount']
+label_dup_column_item	1	value Pivot!C5 B	ok
+label_dup_column_item		- Pivot!C5 'A'
+label_dup_column_item		- Pivot!D5 'B'
+label_dup_column_item		- Pivot!C6 1.0
+label_dup_column_item		- Pivot!D6 2.0
+label_dup_column_item		- Pivot!C7 5.0
+label_dup_column_item		- Pivot!D7 6.0
+label_dup_column_item		- Pivot!C8 3.0
+label_dup_column_item		- Pivot!D8 4.0
+label_dup_column_item		- Pivot!C9 9.0
+label_dup_column_item		- Pivot!D9 12.0
+label_dup_column_item		- pivot table B4:E9 ['pivotTableDefinition name=PT', 'pivotTableDefinition dataCaption=Values', 'location ref=B4:E9', 'item x=0', 'item x=2', 'item x=1', 'item t=default', 'item x=0', 'item x=1', 'item t=default', 'item x=0', 'item x=1', 'item t=default', 'dataField name=Sum of Amount']
+label_dup_column_item		+ Pivot!C5 'B'
+label_dup_column_item		+ Pivot!D5 'A'
+label_dup_column_item		+ Pivot!C6 2.0
+label_dup_column_item		+ Pivot!D6 1.0
+label_dup_column_item		+ Pivot!C7 6.0
+label_dup_column_item		+ Pivot!D7 5.0
+label_dup_column_item		+ Pivot!C8 4.0
+label_dup_column_item		+ Pivot!D8 3.0
+label_dup_column_item		+ Pivot!C9 12.0
+label_dup_column_item		+ Pivot!D9 9.0
+label_dup_column_item		+ pivot table B4:E9 ['pivotTableDefinition name=PT', 'pivotTableDefinition dataCaption=Values', 'location ref=B4:E9', 'item x=0', 'item x=2', 'item x=1', 'item t=default', 'item x=1', 'item x=0', 'item t=default', 'item x=0', 'item x=1', 'item t=default', 'dataField name=Sum of Amount']
+label_dup_item_total	1	value Pivot!B6 Grand Total	ok
+label_dup_item_total		- Pivot!B6 'East'
+label_dup_item_total		- pivot table B4:E9 ['pivotTableDefinition name=PT', 'pivotTableDefinition dataCaption=Values', 'location ref=B4:E9', 'item x=0', 'item x=2', 'item x=1', 'item t=default', 'item x=0', 'item x=1', 'item t=default', 'item x=0', 'item x=1', 'item t=default', 'dataField name=Sum of Amount']
+label_dup_item_total		+ Pivot!B6 'Grand Total'
+label_dup_item_total		+ pivot table B4:E9 ['pivotTableDefinition name=PT', 'pivotTableDefinition dataCaption=Values', 'location ref=B4:E9', 'item n=Grand Total', 'item x=0', 'item x=2', 'item x=1', 'item t=default', 'item x=0', 'item x=1', 'item t=default', 'item x=0', 'item x=1', 'item t=default', 'dataField name=Sum of Amount']
+label_dup_total_item	1	value Pivot!B9 East	ok
+label_dup_total_item		- Pivot!E5 'Grand Total'
+label_dup_total_item		- Pivot!B9 'Grand Total'
+label_dup_total_item		- pivot table B4:E9 ['pivotTableDefinition name=PT', 'pivotTableDefinition dataCaption=Values', 'location ref=B4:E9', 'item x=0', 'item x=2', 'item x=1', 'item t=default', 'item x=0', 'item x=1', 'item t=default', 'item x=0', 'item x=1', 'item t=default', 'dataField name=Sum of Amount']
+label_dup_total_item		+ Pivot!E5 'East'
+label_dup_total_item		+ Pivot!B9 'East'
+label_dup_total_item		+ pivot table B4:E9 ['pivotTableDefinition name=PT', 'pivotTableDefinition dataCaption=Values', 'pivotTableDefinition grandTotalCaption=East', 'location ref=B4:E9', 'item x=0', 'item x=2', 'item x=1', 'item t=default', 'item x=0', 'item x=1', 'item t=default', 'item x=0', 'item x=1', 'item t=default', 'dataField name=Sum of Amount']
+label_dup_caption_source	1	value Pivot!B4 Amount	refused	PivotTable field name already exists.
+label_dup_caption_source_type	1	type Pivot!B4 Amount	error	RuntimeError
+label_dup_caption_source_type		not saved
+label_dup_caption_field	1	value Pivot!B4 Region	refused	PivotTable field name already exists.
+label_dup_filter_field	1	value Pivot!B2 Region	ok
+label_dup_filter_field		- Pivot!B4 'Sum of Amount'
+label_dup_filter_field		- Pivot!B5 'Row Labels'
+label_dup_filter_field		- Pivot!B6 'East'
+label_dup_filter_field		- Pivot!C6 1.0
+label_dup_filter_field		- Pivot!D6 2.0
+label_dup_filter_field		- Pivot!E6 3.0
+label_dup_filter_field		- Pivot!B7 'North'
+label_dup_filter_field		- Pivot!C7 5.0
+label_dup_filter_field		- Pivot!D7 6.0
+label_dup_filter_field		- Pivot!E7 11.0
+label_dup_filter_field		- Pivot!B8 'West'
+label_dup_filter_field		- Pivot!C8 3.0
+label_dup_filter_field		- Pivot!D8 4.0
+label_dup_filter_field		- Pivot!E8 7.0
+label_dup_filter_field		- Pivot!B9 'Grand Total'
+label_dup_filter_field		- Pivot!C9 9.0
+label_dup_filter_field		- Pivot!D9 12.0
+label_dup_filter_field		- Pivot!E9 21.0
+label_dup_filter_field		- pivot table B4:E9 ['pivotTableDefinition name=PT', 'pivotTableDefinition dataCaption=Values', 'location ref=B4:E9', 'item x=0', 'item x=2', 'item x=1', 'item t=default', 'item x=0', 'item x=1', 'item t=default', 'item x=0', 'item x=1', 'item t=default', 'dataField name=Sum of Amount']
+label_dup_filter_field		+ Pivot!B1 'Region'
+label_dup_filter_field		+ Pivot!C1 '(All)'
+label_dup_filter_field		+ Pivot!B6 'Sum of Amount'
+label_dup_filter_field		+ Pivot!C6 9.0
+label_dup_filter_field		+ Pivot!D6 12.0
+label_dup_filter_field		+ Pivot!E6 21.0
+label_dup_filter_field		+ pivot table B4:E6 ['pivotTableDefinition name=PT', 'pivotTableDefinition dataCaption=Values', 'location ref=B4:E6', 'item x=0', 'item x=2', 'item x=1', 'item t=default', 'item x=0', 'item x=1', 'item t=default', 'item x=0', 'item x=1', 'item t=default', 'dataField name=Sum of Amount']
+label_field_item	1	value Pivot!B6 Region	ok
+label_field_item		- Pivot!B6 'East'
+label_field_item		- pivot table B4:E9 ['pivotTableDefinition name=PT', 'pivotTableDefinition dataCaption=Values', 'location ref=B4:E9', 'item x=0', 'item x=2', 'item x=1', 'item t=default', 'item x=0', 'item x=1', 'item t=default', 'item x=0', 'item x=1', 'item t=default', 'dataField name=Sum of Amount']
+label_field_item		+ Pivot!B6 'Region'
+label_field_item		+ pivot table B4:E9 ['pivotTableDefinition name=PT', 'pivotTableDefinition dataCaption=Values', 'location ref=B4:E9', 'item n=Region', 'item x=0', 'item x=2', 'item x=1', 'item t=default', 'item x=0', 'item x=1', 'item t=default', 'item x=0', 'item x=1', 'item t=default', 'dataField name=Sum of Amount']
+label_field_item_other	1	value Pivot!B6 Item	ok
+label_field_item_other		- Pivot!B6 'East'
+label_field_item_other		- pivot table B4:E9 ['pivotTableDefinition name=PT', 'pivotTableDefinition dataCaption=Values', 'location ref=B4:E9', 'item x=0', 'item x=2', 'item x=1', 'item t=default', 'item x=0', 'item x=1', 'item t=default', 'item x=0', 'item x=1', 'item t=default', 'dataField name=Sum of Amount']
+label_field_item_other		+ Pivot!B6 'Item'
+label_field_item_other		+ pivot table B4:E9 ['pivotTableDefinition name=PT', 'pivotTableDefinition dataCaption=Values', 'location ref=B4:E9', 'item n=Item', 'item x=0', 'item x=2', 'item x=1', 'item t=default', 'item x=0', 'item x=1', 'item t=default', 'item x=0', 'item x=1', 'item t=default', 'dataField name=Sum of Amount']
+label_field_header	1	value Pivot!B5 Region	ok
+label_field_header		- Pivot!B5 'Row Labels'
+label_field_header		- pivot table B4:E9 ['pivotTableDefinition name=PT', 'pivotTableDefinition dataCaption=Values', 'location ref=B4:E9', 'item x=0', 'item x=2', 'item x=1', 'item t=default', 'item x=0', 'item x=1', 'item t=default', 'item x=0', 'item x=1', 'item t=default', 'dataField name=Sum of Amount']
+label_field_header		+ Pivot!B5 'Region'
+label_field_header		+ pivot table B4:E9 ['pivotTableDefinition name=PT', 'pivotTableDefinition dataCaption=Values', 'pivotTableDefinition rowHeaderCaption=Region', 'location ref=B4:E9', 'item x=0', 'item x=2', 'item x=1', 'item t=default', 'item x=0', 'item x=1', 'item t=default', 'item x=0', 'item x=1', 'item t=default', 'dataField name=Sum of Amount']
+label_field_total	1	value Pivot!B9 Amount	ok
+label_field_total		- Pivot!E5 'Grand Total'
+label_field_total		- Pivot!B9 'Grand Total'
+label_field_total		- pivot table B4:E9 ['pivotTableDefinition name=PT', 'pivotTableDefinition dataCaption=Values', 'location ref=B4:E9', 'item x=0', 'item x=2', 'item x=1', 'item t=default', 'item x=0', 'item x=1', 'item t=default', 'item x=0', 'item x=1', 'item t=default', 'dataField name=Sum of Amount']
+label_field_total		+ Pivot!E5 'Amount'
+label_field_total		+ Pivot!B9 'Amount'
+label_field_total		+ pivot table B4:E9 ['pivotTableDefinition name=PT', 'pivotTableDefinition dataCaption=Values', 'pivotTableDefinition grandTotalCaption=Amount', 'location ref=B4:E9', 'item x=0', 'item x=2', 'item x=1', 'item t=default', 'item x=0', 'item x=1', 'item t=default', 'item x=0', 'item x=1', 'item t=default', 'dataField name=Sum of Amount']
+label_column_header	1	value Pivot!C4 Kinds	ok
+label_column_header		- Pivot!C4 'Column Labels'
+label_column_header		- pivot table B4:E9 ['pivotTableDefinition name=PT', 'pivotTableDefinition dataCaption=Values', 'location ref=B4:E9', 'item x=0', 'item x=2', 'item x=1', 'item t=default', 'item x=0', 'item x=1', 'item t=default', 'item x=0', 'item x=1', 'item t=default', 'dataField name=Sum of Amount']
+label_column_header		+ Pivot!C4 'Kinds'
+label_column_header		+ pivot table B4:E9 ['pivotTableDefinition name=PT', 'pivotTableDefinition dataCaption=Values', 'pivotTableDefinition colHeaderCaption=Kinds', 'location ref=B4:E9', 'item x=0', 'item x=2', 'item x=1', 'item t=default', 'item x=0', 'item x=1', 'item t=default', 'item x=0', 'item x=1', 'item t=default', 'dataField name=Sum of Amount']
+label_column_header_type	1	type Pivot!C4 Kinds	ok
+label_column_header_type		- Pivot!C4 'Column Labels'
+label_column_header_type		- pivot table B4:E9 ['pivotTableDefinition name=PT', 'pivotTableDefinition dataCaption=Values', 'location ref=B4:E9', 'item x=0', 'item x=2', 'item x=1', 'item t=default', 'item x=0', 'item x=1', 'item t=default', 'item x=0', 'item x=1', 'item t=default', 'dataField name=Sum of Amount']
+label_column_header_type		+ Pivot!C4 'Kinds'
+label_column_header_type		+ pivot table B4:E9 ['pivotTableDefinition name=PT', 'pivotTableDefinition dataCaption=Values', 'pivotTableDefinition colHeaderCaption=Kinds', 'location ref=B4:E9', 'item x=0', 'item x=2', 'item x=1', 'item t=default', 'item x=0', 'item x=1', 'item t=default', 'item x=0', 'item x=1', 'item t=default', 'dataField name=Sum of Amount']
+label_column_item	1	value Pivot!C5 Alpha	ok
+label_column_item		- Pivot!C5 'A'
+label_column_item		- pivot table B4:E9 ['pivotTableDefinition name=PT', 'pivotTableDefinition dataCaption=Values', 'location ref=B4:E9', 'item x=0', 'item x=2', 'item x=1', 'item t=default', 'item x=0', 'item x=1', 'item t=default', 'item x=0', 'item x=1', 'item t=default', 'dataField name=Sum of Amount']
+label_column_item		+ Pivot!C5 'Alpha'
+label_column_item		+ pivot table B4:E9 ['pivotTableDefinition name=PT', 'pivotTableDefinition dataCaption=Values', 'location ref=B4:E9', 'item x=0', 'item x=2', 'item x=1', 'item t=default', 'item n=Alpha', 'item x=0', 'item x=1', 'item t=default', 'item x=0', 'item x=1', 'item t=default', 'dataField name=Sum of Amount']
+label_number_item	1	value Pivot!B6 5	ok
+label_number_item		- Pivot!B6 'East'
+label_number_item		- pivot table B4:E9 ['pivotTableDefinition name=PT', 'pivotTableDefinition dataCaption=Values', 'location ref=B4:E9', 'item x=0', 'item x=2', 'item x=1', 'item t=default', 'item x=0', 'item x=1', 'item t=default', 'item x=0', 'item x=1', 'item t=default', 'dataField name=Sum of Amount']
+label_number_item		+ Pivot!B6 '5'
+label_number_item		+ pivot table B4:E9 ['pivotTableDefinition name=PT', 'pivotTableDefinition dataCaption=Values', 'location ref=B4:E9', 'item n=5', 'item x=0', 'item x=2', 'item x=1', 'item t=default', 'item x=0', 'item x=1', 'item t=default', 'item x=0', 'item x=1', 'item t=default', 'dataField name=Sum of Amount']
+label_filter_missing	1	value Pivot!C2 2030	refused	'2030' is not an item of this field.
