@@ -109,6 +109,8 @@ def judge(
     date1904: bool,
     platform: Any,
     now: Any,
+    typed: Any = None,
+    cells: Callable[[str], Sequence[Sequence[Any]] | None] = lambda _: None,
 ) -> Verdict:
     """Whether the value the engine holds in the cell passes ``rule``.
 
@@ -117,7 +119,7 @@ def judge(
     if rule.type in (None, "none") or not rule.show_error_message:
         return Verdict("pass", rule)
     if rule.type == "list":
-        return Verdict("unchecked", rule, "a list")
+        return _judge_list(rule, typed, cells)
     areas = rule.sqref.split()
     if len(areas) > 1 and any(_relative(f) for f in (rule.formula1, rule.formula2)):
         return Verdict(
@@ -144,6 +146,61 @@ def judge(
         passed = applies(found)
     except (ValueError, xlrecalc.UnsupportedError, xlrecalc.FormulaError) as exc:
         return Verdict("unchecked", rule, f"xlrecalc does not compute it: {exc}")
+    return Verdict("pass" if passed else "fail", rule)
+
+
+RANGE = re.compile(r"(?:(?:'[^']+'|[^'!]+)!)?\$?[A-Z]{1,3}\$?\d+(?::\$?[A-Z]{1,3}\$?\d+)?")
+
+
+def list_items(
+    rule: xlio.DataValidation, cells: Callable[[str], Sequence[Sequence[Any]] | None]
+) -> list[Any] | None:
+    """A list rule's items, blanks left out; ``None`` for a source not read here (a formula)."""
+    source = rule.formula1 or ""
+    if source.startswith('"') and source.endswith('"'):
+        items = [x.strip() for x in source[1:-1].replace('""', '"').split(",")]
+        return [xlio.convert_text(x, entry="typed").value for x in items if x]
+    found = cells(source)  # a range, or a defined name for one, as the caller reads it
+    if found is None:
+        return None
+    return [v for row in found for v in row if v is not None and v != ""]
+
+
+def _matches(typed: Any, item: Any, *, inline: bool) -> bool:
+    if isinstance(typed, bool) or isinstance(item, bool):
+        return type(typed) is type(item) and typed == item
+    if isinstance(typed, (int, float)) and isinstance(item, (int, float)):
+        return bool(typed == item)
+    if isinstance(typed, str) and isinstance(item, str):
+        return typed.strip() == item.strip() if inline else typed == item
+    return False
+
+
+def _judge_list(
+    rule: xlio.DataValidation, typed: Any, cells: Callable[[str], Sequence[Sequence[Any]] | None]
+) -> Verdict:
+    """A typed value judged by a list as given, with no completion to an item.
+
+    Excel's typing completes the text to the first item it begins (captures ``enter_validation``
+    and ``_probe``, both platforms): the typing UI's change of the caller's text, which is not
+    followed (``docs/differs.md``). Numbers compare by value (``1/2/2026`` and ``46024`` both
+    match a date item); texts compare exactly, case included, an inline list's items and the
+    typed text without the spaces around them; logicals by value; an error matches nothing, nor
+    does anything an empty list. A list given by a defined name for a range that holds a blank
+    cell takes anything with Ignore blank, where the same range given directly does not
+    (capture ``enter_validation_more``, both platforms).
+    """
+    items = list_items(rule, cells)
+    if items is None:
+        return Verdict("unchecked", rule, "a list whose source is a formula")
+    source = rule.formula1 or ""
+    named = not source.startswith('"') and not RANGE.fullmatch(source)
+    if named and rule.allow_blank:  # a name for a range holding a blank: anything (capture _more)
+        found = cells(source) or ()
+        if any(v is None or v == "" for row in found for v in row):
+            return Verdict("pass", rule)
+    inline = (rule.formula1 or "").startswith('"')
+    passed = any(_matches(typed, item, inline=inline) for item in items)
     return Verdict("pass" if passed else "fail", rule)
 
 

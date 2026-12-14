@@ -520,7 +520,7 @@ class Sheet:
         self._hidden_spans: set[tuple[int, int]] = set()  # columns hidden by this session
         self._held_in: tuple[object, _held.Held] | None = None  # by the package it was read from
         # the sheet's validation rules, by the package they were read from
-        self._rules_in: tuple[object, list[xlio.DataValidation]] | None = None
+        self._rules_in: tuple[object, list[xlio.DataValidation], dict[str, str]] | None = None
         self._headers: set[tuple[int, int]] = set()  # tables' header cells written, to be settled
         # protection: the sheet's as the edits leave it (read once), and the session's
         # user-interface-only setting, which a save does not keep (capture ui_only)
@@ -858,9 +858,13 @@ class Sheet:
         numbers (a formula by its result), dates and times compare the whole date and time, a
         text length counts the stored value's text, a custom formula passes on TRUE, a nonzero
         number or the text TRUE, and a bound read from an empty cell passes everything with
-        Ignore blank. Not judged yet, the value entered with the notice
-        ``validation.unchecked``: a list (Excel's typing completes an item there), a custom rule
-        or relative bound over several areas, and a rule xlrecalc does not compute.
+        Ignore blank. A list's value is judged as given, numbers by value and texts exactly, an
+        inline list's without the spaces around them, where Excel's typing first completes the
+        text to an item it begins (``ban`` to ``banana``): a departure (``docs/differs.md``). A
+        list given by a name for a range holding a blank cell takes anything with Ignore blank,
+        as in Excel. Not judged yet, the value entered with the notice ``validation.unchecked``:
+        a custom rule or relative bound over several areas, a list given by a formula, and a
+        rule xlrecalc does not compute.
         :meth:`set` and :meth:`write_text` are not judged, as Excel's object model and paste are
         not.
 
@@ -3067,7 +3071,14 @@ class Sheet:
         if self._rules_in is None or self._rules_in[0] is not package:
             _, data = self._workbook._engine_snapshot()
             with xlio.open(io.BytesIO(data)) as book:
-                self._rules_in = (package, list(book.sheet(self._name).data_validations))
+                own = [s.name.casefold() for s in book.sheets].index(self._name.casefold())
+                names = {  # the names this sheet's formulas see: its own over the workbook's
+                    n.name.casefold(): n.text
+                    for n in sorted(book.defined_names, key=lambda n: n.sheet is not None)
+                    if n.sheet is None or n.sheet == own
+                }
+                rules = list(book.sheet(self._name).data_validations)
+                self._rules_in = (package, rules, names)
         return self._rules_in[1]
 
     def _judge_typed(
@@ -3096,6 +3107,15 @@ class Sheet:
                 return engine.value(text)
             return tuple(tuple(row) for row in engine.values(text))
 
+        names = self._rules_in[2] if self._rules_in is not None else {}
+
+        def cells(source: str) -> Sequence[Sequence[Any]] | None:
+            """A list's source, a range or a name for one, as the engine holds it."""
+            text = names.get(source.casefold(), source).removeprefix("=")
+            if not _validate.RANGE.fullmatch(text):
+                return None
+            return engine.values(text if "!" in text else self._ref(text))
+
         out: list[tuple[str, _validate.Verdict]] = []
         try:
             for row, column, value, file_text in typed:
@@ -3110,7 +3130,7 @@ class Sheet:
                 verdict = _validate.judge(
                     rule, row, column, sheet=self._name, resolver=resolver,
                     date1904=self._workbook.date1904, platform=self._workbook.platform,
-                    now=self._workbook._clock(),
+                    now=self._workbook._clock(), typed=engine.value(self._ref(at)), cells=cells,
                 )  # fmt: skip
                 if verdict.outcome == "fail" and rule.error_style == "stop":
                     title = f"{rule.error_title}: " if rule.error_title else ""

@@ -85,6 +85,12 @@ what this edit broke, not what was broken before. {meth}`xlcraft.Sheet.delete_ro
   one's place.
 - A pivot table over filled cells is refused where Excel asks a person whether to replace them.
 - Merging cells that hold several values is refused unless the call says `discard=True`; Excel asks.
+- {meth}`xlcraft.Sheet.enter` judges a list's value as given. **This differs from Excel**, whose typing
+  completes the text to the first item it begins, case aside, and enters that item: `ban` becomes
+  `banana`, `A` becomes `a`, `1` becomes `12` (captures `enter_validation` and `enter_validation_probe`,
+  both platforms). That is the typing UI changing the caller's text, so here such a text is judged
+  as it is: refused by a Stop list it is not an item of (the comparison behind the completion heeds
+  case), and kept as typed where it passes (`" b"` against an inline `b`).
 - A text over 255 characters for a table's header cell is refused (`table.column_long`): by
   {meth}`xlcraft.Sheet.add_table`, by a value written there, and by a copy or move onto it. **This
   differs from Excel**, which cuts both the column's name and the cell's text to 255 characters, by
@@ -98,7 +104,6 @@ names the cells.
 ## Not checked yet
 
 {meth}`xlcraft.Sheet.enter` judges a cell's data validation as typing does (capture `enter_validation`),
-but for two kinds of rule, whose values it enters with the notice `validation.unchecked`: a list, where
-Excel's typing completes an item from what is typed (`ban` becomes `banana`), and a custom rule, or a
-bound with a relative reference, over several areas, which Excel measures from the corner of the area
-holding the cell. {meth}`xlcraft.Sheet.set` stays free of validation, as Excel's object model is.
+but for a custom rule, or a bound with a relative reference, over several areas, whose value it enters
+with the notice `validation.unchecked`: how Excel reads such a rule's references is not settled
+(`enter_validation_more`). {meth}`xlcraft.Sheet.set` stays free of validation, as Excel's object model is.

@@ -1,0 +1,301 @@
+{
+ "schema": 1,
+ "job_id": "xlcraft-20261213-203307-enter-validation-more",
+ "package": "xlcraft",
+ "purpose": "xlcraft data validation: values typed into validated cells",
+ "requires": {
+  "edition": "Microsoft 365"
+ },
+ "workbooks": [
+  {
+   "file": "enter_validation_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "name_blank_1__1",
+     "op": "type_keys",
+     "range": "V!B2",
+     "text": [
+      "q",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "save_as",
+     "name": "name_blank_1.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "enter_validation_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "name_blank_2__1",
+     "op": "type_keys",
+     "range": "V!B2",
+     "text": [
+      "x",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "save_as",
+     "name": "name_blank_2.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "enter_validation_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "name_blank_3__1",
+     "op": "type_keys",
+     "range": "V!B2",
+     "text": [
+      "a",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "save_as",
+     "name": "name_blank_3.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "enter_validation_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "name_full_1__1",
+     "op": "type_keys",
+     "range": "V!B3",
+     "text": [
+      "q",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "save_as",
+     "name": "name_full_1.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "enter_validation_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "name_full_2__1",
+     "op": "type_keys",
+     "range": "V!B3",
+     "text": [
+      "a",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "save_as",
+     "name": "name_full_2.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "enter_validation_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "range_full_1__1",
+     "op": "type_keys",
+     "range": "V!B4",
+     "text": [
+      "q",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "save_as",
+     "name": "range_full_1.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "enter_validation_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "two_areas_first_below__1",
+     "op": "type_keys",
+     "range": "V!D41",
+     "text": [
+      "5",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "save_as",
+     "name": "two_areas_first_below.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "enter_validation_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "two_areas_second_below__1",
+     "op": "type_keys",
+     "range": "V!B43",
+     "text": [
+      "5",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "save_as",
+     "name": "two_areas_second_below.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "enter_validation_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "two_areas_second__1",
+     "op": "type_keys",
+     "range": "V!B42",
+     "text": [
+      "5",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "save_as",
+     "name": "two_areas_second.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "enter_validation_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "two_areas_first__1",
+     "op": "type_keys",
+     "range": "V!D40",
+     "text": [
+      "5",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "save_as",
+     "name": "two_areas_first.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  }
+ ]
+}

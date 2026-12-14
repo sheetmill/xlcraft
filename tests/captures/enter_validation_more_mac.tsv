@@ -1,0 +1,21 @@
+# capture/enter_validation.py mac; Excel for Mac 16.115 (16.115.26110837); base enter_validation_more_base.xlsx
+name_blank_1	1	type V!B2 q	ok
+name_blank_1		'q'
+name_blank_2	1	type V!B2 x	ok
+name_blank_2		'x'
+name_blank_3	1	type V!B2 a	ok
+name_blank_3		'a'
+name_full_1	1	type V!B3 q	ok	box [] This value doesn't match the data validation restrictions defined for this cell. <Cancel> <Retry>
+name_full_1		None
+name_full_2	1	type V!B3 a	ok
+name_full_2		'a'
+range_full_1	1	type V!B4 q	ok	box [] This value doesn't match the data validation restrictions defined for this cell. <Cancel> <Retry>
+range_full_1		None
+two_areas_first_below	1	type V!D41 5	ok	box [] This value doesn't match the data validation restrictions defined for this cell. <Cancel> <Retry>
+two_areas_first_below		None
+two_areas_second_below	1	type V!B43 5	ok
+two_areas_second_below		5.0
+two_areas_second	1	type V!B42 5	ok	box [] This value doesn't match the data validation restrictions defined for this cell. <Cancel> <Retry>
+two_areas_second		None
+two_areas_first	1	type V!D40 5	ok
+two_areas_first		5.0
