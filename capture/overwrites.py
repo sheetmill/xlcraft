@@ -7,7 +7,8 @@
     uv run python -m capture.overwrites job-3 OUT_DIR        # job: tables over empty headers
     uv run python -m capture.overwrites job-4 OUT_DIR        # job: lines over a pivot table
     uv run python -m capture.overwrites job-5 OUT_DIR        # job: what Excel asks before an edit
-    uv run python -m capture.overwrites record RESULTS       # windows/overwrites.tsv, _2, _3
+    uv run python -m capture.overwrites job-6 OUT_DIR        # job: pivot labels typed over
+    uv run python -m capture.overwrites record RESULTS       # windows/overwrites.tsv, _2 to _6
     uv run python -m capture.overwrites job-old OUT_DIR      # job: opens xlcraft 0.1.0's files
     uv run python -m capture.overwrites record-old RESULTS   # windows/overwrites_old.tsv
     uv run python -m capture.overwrites mac                  # Excel for Mac: drives it
@@ -15,6 +16,7 @@
     uv run python -m capture.overwrites mac-3                # tables over empty headers
     uv run python -m capture.overwrites mac-4                # lines over a pivot table
     uv run python -m capture.overwrites mac-5                # what Excel asks before an edit
+    uv run python -m capture.overwrites mac-6                # a pivot table's labels typed over
     uv run python -m capture.overwrites mac-record BUILD     # overwrites_mac.tsv, _2, _3
 
 Excel is driven only by the jobs and the ``mac`` action. The base (:func:`base`) has on ``Data`` a
@@ -266,7 +268,39 @@ ASKS: dict[str, list[Act]] = {
     "ask_source_sheet": [("keys", "Data!A1", "delete_sheet"), ("refresh", "PT")],
     "ask_close": [("value", "Data!P9", "1"), ("keys", "Data!P9", "close")],
 }  # fmt: skip
-JOBS = {"1": CASES, "2": HEADERS, "3": EMPTIES, "4": PIVOTS, "5": ASKS}
+# a pivot table's labels cleared, or given a name another label has (``overwrites_6``): on the
+# base's table, B2 the report filter's label and C2 its choice, B4 the value's caption, C4 the
+# column labels' header, B5 the row labels', C5:D5 the column items, B6:B8 the row items, B9 and
+# E5 the grand totals
+_LABELS = {
+    "item": "B6", "caption": "B4", "header": "B5", "column_header": "C4", "total": "B9",
+    "filter_label": "B2", "filter_choice": "C2", "column_item": "C5",
+}  # fmt: skip
+LABELS: dict[str, list[Act]] = {
+    "label_clear_item_value": [("value", "Pivot!B6", "")],
+    **{f"label_clear_{k}": [("delete_key", f"Pivot!{at}")] for k, at in _LABELS.items()},
+    "label_dup_item_case": [("value", "Pivot!B6", "west")],
+    "label_dup_item_case_type": [("type", "Pivot!B6", "west")],
+    "label_dup_item_column": [("value", "Pivot!B6", "A")],
+    "label_dup_column_item": [("value", "Pivot!C5", "B")],
+    "label_dup_item_total": [("value", "Pivot!B6", "Grand Total")],
+    "label_dup_total_item": [("value", "Pivot!B9", "East")],
+    "label_dup_caption_source": [("value", "Pivot!B4", "Amount")],
+    "label_dup_caption_source_type": [("type", "Pivot!B4", "Amount")],
+    "label_dup_caption_field": [("value", "Pivot!B4", "Region")],
+    "label_dup_filter_field": [("value", "Pivot!B2", "Region")],
+    "label_field_item": [("value", "Pivot!B6", "Region")],
+    "label_field_item_other": [("value", "Pivot!B6", "Item")],
+    "label_field_header": [("value", "Pivot!B5", "Region")],
+    "label_field_total": [("value", "Pivot!B9", "Amount")],
+    "label_column_header": [("value", "Pivot!C4", "Kinds")],
+    "label_column_header_type": [("type", "Pivot!C4", "Kinds")],
+    "label_column_item": [("value", "Pivot!C5", "Alpha")],
+    "label_number_item": [("value", "Pivot!B6", "5")],
+    "label_filter_missing": [("value", "Pivot!C2", "2030")],
+}
+JOBS = {"1": CASES, "2": HEADERS, "3": EMPTIES, "4": PIVOTS, "5": ASKS, "6": LABELS}
+SEEN_FIELDS = {"6"}  # jobs whose recordings show the pivot fields' names and items' order
 _WAIT = {"wait": 1}
 _ENTER = {"key": "enter"}
 _ESC = {"key": "escape"}
@@ -459,8 +493,11 @@ def job(root: Path, which: str = "1") -> Path:
     return out
 
 
-def seen(data: bytes) -> list[str]:
-    """What a workbook holds that these edits can change, a line each."""
+def seen(data: bytes, *, fields: bool = False) -> list[str]:
+    """What a workbook holds that these edits can change, a line each.
+
+    ``fields``: a pivot table's fields' names and its items' places too (``overwrites_6``).
+    """
     import xlio
 
     lines = []
@@ -503,9 +540,17 @@ def seen(data: bytes) -> list[str]:
             given = [
                 f"{tag} {k}={v}"
                 for tag, attrs in re.findall(
-                    r"<(pivotTableDefinition|location|item|dataField|pageField)\b([^>]*)>", xml
+                    r"<(pivotTableDefinition|location|item|dataField|pageField"
+                    + ("|pivotField" if fields else "")
+                    + r")\b([^>]*)>",
+                    xml,
                 )
-                for k, v in re.findall(r'\b(\w*[cC]aption|n|name|item|ref)="([^"]*)"', attrs)
+                for k, v in re.findall(
+                    r"\b(\w*[cC]aption|n|name|item|ref"
+                    + ("|x|t" if fields else "")
+                    + ')="([^"]*)"',
+                    attrs,
+                )
             ]
             lines.append(f"pivot table {place[1] if place else '-'} {given}")
         elif re.fullmatch(r"xl/(?:comments\d*|threadedComments/\w+)\.xml", part):
@@ -568,11 +613,12 @@ def base_record(results: Path) -> Path:
 def record(results: Path) -> Path:
     """The recording of one job's results: ``overwrites.tsv``, or ``overwrites_2.tsv``."""
     result = json.loads((results / "result.json").read_text(encoding="utf-8"))
-    which = result["job_id"][-1] if result["job_id"][-2:] in ("-2", "-3", "-4", "-5") else "1"
+    which = result["job_id"][-1] if result["job_id"][-2:] in ("-2", "-3", "-4", "-5", "-6") else "1"
     lines = [f"# capture/{SUITE}.py job {result['job_id']} (manifest_sha256 "
              f"{result['manifest_sha256']}); Excel {result['environment']['excel']['build']}; base "
              f"{BASE.name}"]  # fmt: skip
-    before = seen(BASE.read_bytes())
+    fields = which in SEEN_FIELDS
+    before = seen(BASE.read_bytes(), fields=fields)
     for (case, acts), book in zip(JOBS[which].items(), result["workbooks"], strict=True):
         steps = {s.get("id"): s for s in book["steps"] if s.get("id")}
         for k, act in enumerate(acts, 1):
@@ -580,7 +626,9 @@ def record(results: Path) -> Path:
             lines.append(f"{case}\t{k}\t{shown}\t{_said(steps.get(f'{case}__{k}', {}))}")
         copy = results / "artifacts" / f"{case}.xlsx"
         if copy.exists():
-            lines += [f"{case}\t\t{x}" for x in changes(before, seen(copy.read_bytes()))]
+            lines += [
+                f"{case}\t\t{x}" for x in changes(before, seen(copy.read_bytes(), fields=fields))
+            ]
         else:
             lines.append(f"{case}\t\tnot saved")
     target = CAPTURES / "windows" / f"{SUITE}{'' if which == '1' else '_' + which}.tsv"
@@ -918,7 +966,8 @@ def mac_record(build: Path) -> Path:
     name = held.stem.removesuffix("_mac")
     log = json.loads(held.read_text(encoding="utf-8"))
     lines = [f"# capture/{SUITE}.py mac; Excel for Mac {log['excel']}; base {BASE.name}"]
-    before = seen(BASE.read_bytes())
+    fields = name.removeprefix(SUITE).removeprefix("_") in SEEN_FIELDS
+    before = seen(BASE.read_bytes(), fields=fields)
     for case in log["steps"]:
         for k, step in enumerate(log["steps"][case], 1):
             box = f"\tbox {step['box']}" if step["box"] else ""
@@ -926,7 +975,9 @@ def mac_record(build: Path) -> Path:
             lines.append(f"{case}\t{k}\t{act}\t{step['said']}{box}")
         copy = build / f"{SUITE}_{case}.mac.xlsx"
         if copy.exists():
-            lines += [f"{case}\t\t{x}" for x in changes(before, seen(copy.read_bytes()))]
+            lines += [
+                f"{case}\t\t{x}" for x in changes(before, seen(copy.read_bytes(), fields=fields))
+            ]
         else:
             lines.append(f"{case}\t\tnot saved")
     target = CAPTURES / f"{name}_mac.tsv"
@@ -936,13 +987,13 @@ def mac_record(build: Path) -> Path:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    actions = ("base-job", "base-record", "job", "job-2", "job-3", "job-4", "job-5", "job-old",
-               "record",
-               "record-old", "mac", "mac-2", "mac-3", "mac-4", "mac-5", "mac-record")  # fmt: skip
+    actions = ("base-job", "base-record", "job", "job-2", "job-3", "job-4", "job-5", "job-6",
+               "job-old", "record", "record-old", "mac", "mac-2", "mac-3", "mac-4", "mac-5",
+               "mac-6", "mac-record")  # fmt: skip
     parser.add_argument("action", choices=actions)
     parser.add_argument("path", type=Path, nargs="?")
     args = parser.parse_args()
-    if args.action in ("mac", "mac-2", "mac-3", "mac-4", "mac-5"):
+    if args.action in ("mac", "mac-2", "mac-3", "mac-4", "mac-5", "mac-6"):
         mac(args.action[4:] or "1")
         return
     if args.path is None:
@@ -950,7 +1001,7 @@ def main() -> None:
     made = {"base-job": base_job, "base-record": base_record, "job": job, "record": record,
             "job-2": lambda path: job(path, "2"),
             "job-3": lambda path: job(path, "3"), "job-4": lambda path: job(path, "4"),
-            "job-5": lambda path: job(path, "5"),
+            "job-5": lambda path: job(path, "5"), "job-6": lambda path: job(path, "6"),
             "job-old": old_job, "record-old": old_record, "mac-record": mac_record}  # fmt: skip
     print(made[args.action](args.path))
 
