@@ -147,6 +147,7 @@ under `tests/captures/`.
 | `files/enter_validation_base.xlsx`, `windows/enter_validation.tsv`, `enter_validation_mac.tsv` | `enter_validation base`, `enter_validation record RESULTS`, `enter_validation mac-record BUILD` (the Mac run's `capture/build`) |
 | `files/enter_validation_probe_base.xlsx`, `windows/enter_validation_probe.tsv` (with its job), `enter_validation_probe_mac.tsv` | `enter_validation base-probe`, `enter_validation record RESULTS`, `enter_validation mac-record BUILD` |
 | `files/enter_validation_more_base.xlsx`, `windows/enter_validation_more.tsv` (with its job), `enter_validation_more_mac.tsv` | `enter_validation base-more`, `enter_validation record RESULTS`, `enter_validation mac-record BUILD` |
+| `files/enter_validation_areas_base.xlsx`, `windows/enter_validation_areas.tsv` (with its job), `enter_validation_areas_mac.tsv` | `enter_validation base-areas`, `enter_validation record RESULTS`, `enter_validation mac-record BUILD` |
 | `windows/slicer_settings.tsv`, `windows/slicer_settings/elsewhere.xlsx`, `slicer_settings_mac.tsv` | `slicer_settings record RESULTS`, `slicer_settings mac-record BUILD` (the Mac run's `capture/build`: its saved copies and log) |
 | `windows/pivot_solve_order.tsv` | `pivot_solve_order record RESULTS` |
 | `windows/pivot_field_formats.tsv` | `pivot_field_formats record RESULTS` |

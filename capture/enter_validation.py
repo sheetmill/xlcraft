@@ -11,6 +11,9 @@
     uv run python -m capture.enter_validation base-more          # named lists, two areas' base
     uv run python -m capture.enter_validation job-more OUT_DIR   # job: named lists, two areas
     uv run python -m capture.enter_validation mac-more           # the same on the Mac
+    uv run python -m capture.enter_validation base-areas         # rules over two areas' base
+    uv run python -m capture.enter_validation job-areas OUT_DIR  # job: rules over two areas
+    uv run python -m capture.enter_validation mac-areas          # the same on the Mac
 
 The lists probe (``_probe`` after each name, :data:`PROBE_RULES`, :data:`PROBE_CASES`) types into
 lists over ranges with and without a blank cell, a blank first or last, all empty, Ignore blank off,
@@ -194,8 +197,29 @@ MORE_CASES: dict[str, list[Act]] = {
     "two_areas_second": [("type", "V!B42", "5")],
     "two_areas_first": [("type", "V!D40", "5")],
 }
+# rules over the two areas naming other cells, each on a sheet of its own (``_areas``): around
+# them -1, but 7 where measuring from the box's corner, B40, reads; -5 typed, which fails if read
+AREA_FORMULAS = {"R1": "D40", "R2": "E40", "R3": "D41", "R4": "C39"}
+_TYPED_AT = ("D40", "D41", "B42", "B43")
+AREAS_CASES: dict[str, list[Act]] = {
+    f"{sheet}_{at}": [("type", f"{sheet}!{at}", "-5")]
+    for sheet in AREA_FORMULAS
+    for at in _TYPED_AT
+}
+
+
+def box_reads(ref: str, at: str) -> str:
+    """The cell ``ref`` names, measured from the box's corner B40, for a value typed at ``at``."""
+    from xlcraft._refs import address, area
+
+    r, c, _, _ = area(ref)
+    tr, tc, _, _ = area(at)
+    return address(r + tr - 40, c + tc - 2)
+
+
 PARTS = {
     "": (RULES, CASES), "_probe": (PROBE_RULES, PROBE_CASES), "_more": (MORE_RULES, MORE_CASES),
+    "_areas": ({}, AREAS_CASES),
 }  # fmt: skip
 """Each suite by its name's suffix: its rules and cases."""
 
@@ -210,6 +234,20 @@ def base(path: Path, part: str = "") -> None:
     from xlcraft._refs import area
     from xlcraft._rules import validation
 
+    if part == "_areas":
+        with xlcraft.new() as book:
+            book.rename_sheet("Sheet1", "R1")
+            for name, ref in AREA_FORMULAS.items():
+                sheet = book["R1"] if name == "R1" else book.create_sheet(name, activate=False)
+                grid = [[-1] * 8 for _ in range(21)]  # A30:H50
+                for at in _TYPED_AT:
+                    r, c, _, _ = area(box_reads(ref, at))
+                    grid[r - 30][c - 1] = 7
+                sheet.set_values("A30", grid)
+                rule = validation(dv.Custom(f"={ref}>0"), date1904=False)
+                sheet._xlio().add_data_validation([area(a) for a in TWO_AREAS], rule)
+            book.save(path)
+        return
     with xlcraft.new() as book:
         book.rename_sheet("Sheet1", "V")
         sheet = book["V"]
@@ -436,7 +474,8 @@ def main() -> None:
     parser.add_argument(
         "action",
         choices=("base", "job", "record", "mac", "mac-record", "base-probe", "job-probe",
-                 "mac-probe", "base-more", "job-more", "mac-more"),
+                 "mac-probe", "base-more", "job-more", "mac-more", "base-areas", "job-areas",
+                 "mac-areas"),
     )  # fmt: skip
     parser.add_argument("path", type=Path, nargs="?")
     args = parser.parse_args()
@@ -446,14 +485,15 @@ def main() -> None:
         base(_base(part), part)
         print(_base(part))
         return
-    if args.action in ("mac", "mac-probe", "mac-more"):
+    if args.action in ("mac", "mac-probe", "mac-more", "mac-areas"):
         mac(part)
         return
     if args.path is None:
         parser.error(f"{args.action} needs a path")
     made = {"job": job, "record": record, "mac-record": mac_record,
             "job-probe": lambda path: job(path, "_probe"),
-            "job-more": lambda path: job(path, "_more")}  # fmt: skip
+            "job-more": lambda path: job(path, "_more"),
+            "job-areas": lambda path: job(path, "_areas")}  # fmt: skip
     print(made[args.action](args.path))
 
 
