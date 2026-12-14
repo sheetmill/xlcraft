@@ -202,7 +202,7 @@ MORE_CASES: dict[str, list[Act]] = {
 AREA_FORMULAS = {"R1": "D40", "R2": "E40", "R3": "D41", "R4": "C39"}
 _TYPED_AT = ("D40", "D41", "B42", "B43")
 AREAS_CASES: dict[str, list[Act]] = {
-    f"{sheet}_{at}": [("type", f"{sheet}!{at}", "-5")]
+    f"{sheet.lower()}_{at.lower()}": [("type", f"{sheet}!{at}", "-5")]
     for sheet in AREA_FORMULAS
     for at in _TYPED_AT
 }
