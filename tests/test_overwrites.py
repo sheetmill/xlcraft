@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from capture.overwrites import BASE, CASES, EMPTIES, HEADERS, LABELS, NAMING, changes, seen
+from capture.overwrites import BASE, CASES, EMPTIES, HEADERS, LABELS, NAMING, OUT, changes, seen
 
 import xlcraft
 
@@ -336,7 +336,7 @@ def test_labels_by_every_route() -> None:
         _bytes(book)  # written whole
 
 
-NAMED = {"3": EMPTIES, "7": NAMING}
+NAMED = {"3": EMPTIES, "7": NAMING, "8": OUT}
 # the Mac's Create Table dialog takes a first row of numbers, or of texts and empties, as data
 GUESSED = {("mac", "empty_mixed"), ("mac", "empty_number"), ("mac", "count_number_dup")}
 # Excel cuts a column's name and its header cell to 255 characters: refused (docs/differs.md)

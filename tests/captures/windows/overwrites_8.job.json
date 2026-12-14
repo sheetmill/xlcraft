@@ -1,0 +1,255 @@
+{
+ "schema": 1,
+ "job_id": "xlcraft-20261213-183255-overwrites-8",
+ "package": "xlcraft",
+ "purpose": "xlcraft overwritten cells: one edit to each copy of a workbook",
+ "requires": {
+  "edition": "Microsoft 365"
+ },
+ "workbooks": [
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "out_header_one__1",
+     "op": "cut_range",
+     "range": "Way!D20",
+     "destination": "Way!Z1"
+    },
+    {
+     "op": "save_as",
+     "name": "out_header_one.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "out_header_one_keys__1",
+     "op": "press_keys",
+     "sheet": "Way",
+     "select": "D20",
+     "alerts": true,
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "x"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "ctrl",
+        "g"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "Z1",
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "ctrl",
+        "v"
+       ]
+      },
+      {
+       "wait": 1
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "out_header_one_keys.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "out_header_whole__1",
+     "op": "cut_range",
+     "range": "Way!D20:E20",
+     "destination": "Way!Z1"
+    },
+    {
+     "op": "save_as",
+     "name": "out_header_whole.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "out_header_sheet__1",
+     "op": "cut_range",
+     "range": "Way!D20",
+     "destination": "Over!K10"
+    },
+    {
+     "op": "save_as",
+     "name": "out_header_sheet.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "out_header_column__1",
+     "op": "cut_range",
+     "range": "Way!D20:D22",
+     "destination": "Way!Z1"
+    },
+    {
+     "op": "save_as",
+     "name": "out_header_column.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "out_header_in_body__1",
+     "op": "cut_range",
+     "range": "Way!D20",
+     "destination": "Way!D22"
+    },
+    {
+     "op": "save_as",
+     "name": "out_header_in_body.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "out_header_to_header__1",
+     "op": "cut_range",
+     "range": "Way!E20",
+     "destination": "Way!D20"
+    },
+    {
+     "op": "save_as",
+     "name": "out_header_to_header.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "out_body_one__1",
+     "op": "cut_range",
+     "range": "Way!D21",
+     "destination": "Way!Z1"
+    },
+    {
+     "op": "save_as",
+     "name": "out_body_one.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "out_header_copied__1",
+     "op": "copy_range",
+     "range": "Way!D20",
+     "destination": "Way!Z1"
+    },
+    {
+     "op": "save_as",
+     "name": "out_header_copied.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  }
+ ]
+}

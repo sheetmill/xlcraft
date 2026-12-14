@@ -1,0 +1,61 @@
+# capture/overwrites.py job xlcraft-20261213-183255-overwrites-8 (manifest_sha256 da6a4f374af2fd30bca652f4a1ec09b889254ac481b8b81a0f948e24cfc86034); Excel 16.0.20527.20196; base overwrites_base.xlsx
+out_header_one	1	cut Way!D20 Way!Z1	ok
+out_header_one		- Way!D20 'Key'
+out_header_one		- table T D20:E22 ['Key', 'Qty']
+out_header_one		+ Way!Z1 'Key'
+out_header_one		+ Way!D20 'Column1'
+out_header_one		+ table T D20:E22 ['Column1', 'Qty']
+out_header_one_keys	1	cut_keys Way!D20 Way!Z1	ok
+out_header_one_keys		- Way!D20 'Key'
+out_header_one_keys		- table T D20:E22 ['Key', 'Qty']
+out_header_one_keys		+ Way!Z1 'Key'
+out_header_one_keys		+ Way!D20 'Column1'
+out_header_one_keys		+ table T D20:E22 ['Column1', 'Qty']
+out_header_whole	1	cut Way!D20:E20 Way!Z1	ok
+out_header_whole		- Way!D20 'Key'
+out_header_whole		- Way!E20 'Qty'
+out_header_whole		- Way!G20 formula =SUM(T[Qty])
+out_header_whole		- table T D20:E22 ['Key', 'Qty']
+out_header_whole		+ Way!Z1 'Key'
+out_header_whole		+ Way!AA1 'Qty'
+out_header_whole		+ Way!D20 'Column1'
+out_header_whole		+ Way!E20 'Column2'
+out_header_whole		+ Way!G20 formula =SUM(T[Column2])
+out_header_whole		+ table T D20:E22 ['Column1', 'Column2']
+out_header_sheet	1	cut Way!D20 Over!K10	ok
+out_header_sheet		- Way!D20 'Key'
+out_header_sheet		- table T D20:E22 ['Key', 'Qty']
+out_header_sheet		+ Over!K10 'Key'
+out_header_sheet		+ Way!D20 'Column1'
+out_header_sheet		+ table T D20:E22 ['Column1', 'Qty']
+out_header_column	1	cut Way!D20:D22 Way!Z1	ok
+out_header_column		- Way!D20 'Key'
+out_header_column		- Way!D21 1.0
+out_header_column		- Way!D22 2.0
+out_header_column		- table T D20:E22 ['Key', 'Qty']
+out_header_column		+ Way!Z1 'Key'
+out_header_column		+ Way!Z2 1.0
+out_header_column		+ Way!Z3 2.0
+out_header_column		+ Way!D20 'Column1'
+out_header_column		+ table T D20:E22 ['Column1', 'Qty']
+out_header_in_body	1	cut Way!D20 Way!D22	ok
+out_header_in_body		- Way!D20 'Key'
+out_header_in_body		- Way!D22 2.0
+out_header_in_body		- table T D20:E22 ['Key', 'Qty']
+out_header_in_body		+ Way!D20 'Column1'
+out_header_in_body		+ Way!D22 'Key'
+out_header_in_body		+ table T D20:E22 ['Column1', 'Qty']
+out_header_to_header	1	cut Way!E20 Way!D20	ok
+out_header_to_header		- Way!D20 'Key'
+out_header_to_header		- Way!E20 'Qty'
+out_header_to_header		- Way!G20 formula =SUM(T[Qty])
+out_header_to_header		- table T D20:E22 ['Key', 'Qty']
+out_header_to_header		+ Way!D20 'Qty'
+out_header_to_header		+ Way!E20 'Column1'
+out_header_to_header		+ Way!G20 formula =SUM(T[Column1])
+out_header_to_header		+ table T D20:E22 ['Qty', 'Column1']
+out_body_one	1	cut Way!D21 Way!Z1	ok
+out_body_one		- Way!D21 1.0
+out_body_one		+ Way!Z1 1.0
+out_header_copied	1	copy Way!D20 Way!Z1	ok
+out_header_copied		+ Way!Z1 'Key'

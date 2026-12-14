@@ -36,6 +36,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   refused.
 
 ### Fixed
+- `move_range` of a table's header cell out of the table left the header empty while the column kept its
+  name; the column is now named as an emptied header (`Column1`, or the next number free), written into
+  the cell, and formulas that name it follow, as in Excel (capture `overwrites_8`, both platforms).
 - `add_table` numbers empty and repeated header names as Excel does, with one count along the row: `a`,
   `a`, an empty cell give `a`, `a2`, `Column3`, where they gave `a`, `a2`, `Column1` (captures
   `overwrites_3` and `overwrites_7`, both platforms). This was a known deviation.

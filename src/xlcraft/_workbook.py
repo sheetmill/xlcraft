@@ -984,8 +984,15 @@ class Workbook:
             self[name].marked.update(cells_of)
         self._number_formats = None
         self._edited()
-        if "copy.table_growth" in handled:  # onto a table's cells: its header names the columns
-            self[to_sheet]._settle_pasted(tiles)
+        # header cells written, and for a move those left empty: they name their columns
+        # (captures overwrites, overwrites_2 and overwrites_8, both platforms)
+        settled: dict[str, list[Box]] = {}
+        if "copy.table_growth" in handled:
+            settled.setdefault(to_sheet, []).extend(tiles)
+        if kind == "move":
+            settled.setdefault(sheet, []).append(box)
+        for name, boxes in settled.items():
+            self[name]._settle_pasted(boxes)
         if kind == "move":
             down, right = to[0] - box[0], to[1] - box[1]
 

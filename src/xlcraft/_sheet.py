@@ -2905,7 +2905,7 @@ class Sheet:
             ))  # fmt: skip
 
     def _settle_pasted(self, tiles: Sequence[tuple[int, int, int, int]]) -> None:
-        """:meth:`_settle_headers` for the header cells a copy or move wrote."""
+        """:meth:`_settle_headers` for the header cells a paste wrote, or a move left empty."""
         self._headers = {
             at for at in self._held().headers if any(_held.within((*at, *at), t) for t in tiles)
         }
@@ -6258,7 +6258,10 @@ class Sheet:
         What else is in the way follows Excel, ``replace`` or not (capture ``overwrites``, Windows):
         a cell's note, comment, link and format go, and a merge is unmerged; a validation or a
         conditional format there stays, and applies to the cells moved onto it. A table there
-        stays, its header cells naming its columns, as for :meth:`copy_range`; cells moved onto
+        stays, its header cells naming its columns, as for :meth:`copy_range`; a header cell
+        moved away leaves its column named as an emptied one, ``Column1`` or the next number
+        free, the formulas that name the column following it (capture ``overwrites_8``, both
+        platforms); cells moved onto
         the row below it, the column after it or its totals row are not
         (``copy.table_growth``).
 
