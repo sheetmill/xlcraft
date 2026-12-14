@@ -9,7 +9,8 @@
     uv run python -m capture.overwrites job-5 OUT_DIR        # job: what Excel asks before an edit
     uv run python -m capture.overwrites job-6 OUT_DIR        # job: pivot labels typed over
     uv run python -m capture.overwrites job-7 OUT_DIR        # job: headers named and long
-    uv run python -m capture.overwrites record RESULTS       # windows/overwrites.tsv, _2 to _7
+    uv run python -m capture.overwrites job-8 OUT_DIR        # job: a table's cells moved out
+    uv run python -m capture.overwrites record RESULTS       # windows/overwrites.tsv, _2 to _8
     uv run python -m capture.overwrites job-old OUT_DIR      # job: opens xlcraft 0.1.0's files
     uv run python -m capture.overwrites record-old RESULTS   # windows/overwrites_old.tsv
     uv run python -m capture.overwrites mac                  # Excel for Mac: drives it
@@ -19,6 +20,7 @@
     uv run python -m capture.overwrites mac-5                # what Excel asks before an edit
     uv run python -m capture.overwrites mac-6                # a pivot table's labels typed over
     uv run python -m capture.overwrites mac-7                # headers named and long
+    uv run python -m capture.overwrites mac-8                # a table's cells moved out
     uv run python -m capture.overwrites mac-record BUILD     # overwrites_mac.tsv, _2, _3
 
 Excel is driven only by the jobs and the ``mac`` action. The base (:func:`base`) has on ``Data`` a
@@ -324,8 +326,22 @@ NAMING: dict[str, list[Act]] = {
     "long_header_type": [("type", "Way!D20", _LONG)],
     "long_header_255": [("value", "Way!D20", _LONG[:255])],
 }  # fmt: skip
+# the cells of the table T (Way!D20:E22) cut or copied elsewhere, its header's among them
+# (``overwrites_8``)
+OUT: dict[str, list[Act]] = {
+    "out_header_one": [("cut", "Way!D20", "Way!Z1")],
+    "out_header_one_keys": [("cut_keys", "Way!D20", "Way!Z1")],
+    "out_header_whole": [("cut", "Way!D20:E20", "Way!Z1")],
+    "out_header_sheet": [("cut", "Way!D20", "Over!K10")],
+    "out_header_column": [("cut", "Way!D20:D22", "Way!Z1")],
+    "out_header_in_body": [("cut", "Way!D20", "Way!D22")],
+    "out_header_to_header": [("cut", "Way!E20", "Way!D20")],
+    "out_body_one": [("cut", "Way!D21", "Way!Z1")],
+    "out_header_copied": [("copy", "Way!D20", "Way!Z1")],
+}
 JOBS = {
     "1": CASES, "2": HEADERS, "3": EMPTIES, "4": PIVOTS, "5": ASKS, "6": LABELS, "7": NAMING,
+    "8": OUT,
 }  # fmt: skip
 SEEN_FIELDS = {"6"}  # jobs whose recordings show the pivot fields' names and items' order
 _WAIT = {"wait": 1}
@@ -642,7 +658,7 @@ def record(results: Path) -> Path:
     result = json.loads((results / "result.json").read_text(encoding="utf-8"))
     which = (
         result["job_id"][-1]
-        if result["job_id"][-2:] in ("-2", "-3", "-4", "-5", "-6", "-7")
+        if result["job_id"][-2:] in ("-2", "-3", "-4", "-5", "-6", "-7", "-8")
         else "1"
     )
     lines = [f"# capture/{SUITE}.py job {result['job_id']} (manifest_sha256 "
@@ -1022,12 +1038,12 @@ def mac_record(build: Path) -> Path:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     actions = ("base-job", "base-record", "job", "job-2", "job-3", "job-4", "job-5", "job-6",
-               "job-7", "job-old", "record", "record-old", "mac", "mac-2", "mac-3", "mac-4",
-               "mac-5", "mac-6", "mac-7", "mac-record")  # fmt: skip
+               "job-7", "job-8", "job-old", "record", "record-old", "mac", "mac-2", "mac-3",
+               "mac-4", "mac-5", "mac-6", "mac-7", "mac-8", "mac-record")  # fmt: skip
     parser.add_argument("action", choices=actions)
     parser.add_argument("path", type=Path, nargs="?")
     args = parser.parse_args()
-    if args.action in ("mac", "mac-2", "mac-3", "mac-4", "mac-5", "mac-6", "mac-7"):
+    if args.action in ("mac", "mac-2", "mac-3", "mac-4", "mac-5", "mac-6", "mac-7", "mac-8"):
         mac(args.action[4:] or "1")
         return
     if args.path is None:
@@ -1036,7 +1052,7 @@ def main() -> None:
             "job-2": lambda path: job(path, "2"),
             "job-3": lambda path: job(path, "3"), "job-4": lambda path: job(path, "4"),
             "job-5": lambda path: job(path, "5"), "job-6": lambda path: job(path, "6"),
-            "job-7": lambda path: job(path, "7"),
+            "job-7": lambda path: job(path, "7"), "job-8": lambda path: job(path, "8"),
             "job-old": old_job, "record-old": old_record, "mac-record": mac_record}  # fmt: skip
     print(made[args.action](args.path))
 
