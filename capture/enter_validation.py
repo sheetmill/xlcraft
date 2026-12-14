@@ -8,6 +8,9 @@
     uv run python -m capture.enter_validation base-probe         # the lists probe's base
     uv run python -m capture.enter_validation job-probe OUT_DIR  # job: the lists probe
     uv run python -m capture.enter_validation mac-probe          # the lists probe on the Mac
+    uv run python -m capture.enter_validation base-more          # named lists, two areas' base
+    uv run python -m capture.enter_validation job-more OUT_DIR   # job: named lists, two areas
+    uv run python -m capture.enter_validation mac-more           # the same on the Mac
 
 The lists probe (``_probe`` after each name, :data:`PROBE_RULES`, :data:`PROBE_CASES`) types into
 lists over ranges with and without a blank cell, a blank first or last, all empty, Ignore blank off,
@@ -103,8 +106,11 @@ RULES: dict[str, tuple[str, str, dict[str, Any]]] = {
     "text_cell": ("B37", "WholeNumber", {"operator": "between", "value": 1, "value2": 10}),
 }  # fmt: skip
 TWO_AREAS = ("D40:D41", "B42:B43")
-"""A rule ``=D40>0`` over two areas: measured from the first area's corner, D40, a value typed in
-B42 reads B42; from the corner of the box around both, B40, it reads D42, which holds -1."""
+"""A rule ``=D40>0`` over two areas. Excel measures it from the corner of the area holding the cell
+(captures ``enter_validation`` and ``_more``): typed in B42 it reads D40, empty, and fails; in D40
+it reads D40 itself. ``_more`` adds D41 and B43, with F41 -1 and D43 7, so that the readings part:
+the area's corner passes D41 and fails B43 (it reads D41, empty), the box's corner (B40) fails D41
+(F41) and passes B43 (D43), the first area's corner (D40) passes both."""
 
 
 def _cases() -> dict[str, list[Act]]:
@@ -171,7 +177,26 @@ PROBE_CASES: dict[str, list[Act]] = {
     for rule, texts in _PROBE_TYPED.items()
     for k, text in enumerate(texts, 1)
 }
-PARTS = {"": (RULES, CASES), "_probe": (PROBE_RULES, PROBE_CASES)}
+MORE_RULES: dict[str, tuple[str, str, dict[str, Any]]] = {
+    "name_blank": ("B2", "List", {"values": "=Items"}),
+    "name_full": ("B3", "List", {"values": "=Full"}),
+    "range_full": ("B4", "List", {"values": "=$N$1:$N$3"}),
+}
+_MORE_TYPED = {"name_blank": ["q", "x", "a"], "name_full": ["q", "a"], "range_full": ["q"]}
+MORE_CASES: dict[str, list[Act]] = {
+    **{
+        f"{rule}_{k}": [("type", f"V!{MORE_RULES[rule][0]}", text)]
+        for rule, texts in _MORE_TYPED.items()
+        for k, text in enumerate(texts, 1)
+    },
+    "two_areas_first_below": [("type", "V!D41", "5")],
+    "two_areas_second_below": [("type", "V!B43", "5")],
+    "two_areas_second": [("type", "V!B42", "5")],
+    "two_areas_first": [("type", "V!D40", "5")],
+}
+PARTS = {
+    "": (RULES, CASES), "_probe": (PROBE_RULES, PROBE_CASES), "_more": (MORE_RULES, MORE_CASES),
+}  # fmt: skip
 """Each suite by its name's suffix: its rules and cases."""
 
 
@@ -192,6 +217,17 @@ def base(path: Path, part: str = "") -> None:
             sheet.set(f"A{cells[1:].split(':')[0]}", name)
             sheet.add_data_validation(cells, getattr(dv, kind)(**given))
         sheet.set_values("K1", [["a"], [1], [dt.date(2026, 1, 2)], [None], ["B"]])
+        if part == "_more":
+            sheet.set_values("N1", [["a"], [12], ["B"]])
+            sheet.set("D42", -1)
+            sheet.set("F41", -1)
+            sheet.set("D43", 7)
+            rule = validation(dv.Custom("=D40>0"), date1904=False)
+            sheet._xlio().add_data_validation([area(a) for a in TWO_AREAS], rule)
+            book.define_name("Items", "=V!$K$1:$K$5")
+            book.define_name("Full", "=V!$N$1:$N$3")
+            book.save(path)
+            return
         if part:
             sheet.set_values("N1", [["a"], [12], ["B"]])
             sheet.set("P1", "z")
@@ -274,7 +310,7 @@ def _said(step: dict[str, Any]) -> str:
 
 def record(results: Path) -> Path:
     result = json.loads((results / "result.json").read_text(encoding="utf-8"))
-    part = "_probe" if result["job_id"].endswith("-probe") else ""
+    part = next((p for p in PARTS if p and result["job_id"].endswith(p.replace("_", "-"))), "")
     lines = [f"# capture/{SUITE}.py job {result['job_id']} (manifest_sha256 "
              f"{result['manifest_sha256']}); Excel {result['environment']['excel']['build']}; base "
              f"{_base(part).name}"]  # fmt: skip
@@ -380,7 +416,7 @@ def mac(part: str = "") -> None:
 
 
 def mac_record(build: Path) -> Path:
-    part = "_probe" if (build / f"{SUITE}_probe_mac.json").exists() else ""
+    part = next((p for p in PARTS if p and (build / f"{SUITE}{p}_mac.json").exists()), "")
     log = json.loads((build / f"{SUITE}{part}_mac.json").read_text(encoding="utf-8"))
     lines = [f"# capture/{SUITE}.py mac; Excel for Mac {log['excel']}; base {_base(part).name}"]
     for case, acts in PARTS[part][1].items():
@@ -400,22 +436,24 @@ def main() -> None:
     parser.add_argument(
         "action",
         choices=("base", "job", "record", "mac", "mac-record", "base-probe", "job-probe",
-                 "mac-probe"),
+                 "mac-probe", "base-more", "job-more", "mac-more"),
     )  # fmt: skip
     parser.add_argument("path", type=Path, nargs="?")
     args = parser.parse_args()
-    part = "_probe" if args.action.endswith("-probe") else ""
-    if args.action in ("base", "base-probe"):
+    part = "_" + args.action.partition("-")[2] if "-" in args.action else ""
+    part = "" if part == "_record" else part
+    if args.action.startswith("base"):
         base(_base(part), part)
         print(_base(part))
         return
-    if args.action in ("mac", "mac-probe"):
+    if args.action in ("mac", "mac-probe", "mac-more"):
         mac(part)
         return
     if args.path is None:
         parser.error(f"{args.action} needs a path")
     made = {"job": job, "record": record, "mac-record": mac_record,
-            "job-probe": lambda path: job(path, "_probe")}  # fmt: skip
+            "job-probe": lambda path: job(path, "_probe"),
+            "job-more": lambda path: job(path, "_more")}  # fmt: skip
     print(made[args.action](args.path))
 
 

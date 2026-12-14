@@ -146,6 +146,7 @@ under `tests/captures/`.
 | `windows/overwrites.tsv`, `overwrites_2.tsv`, `overwrites_3.tsv`, `overwrites_4.tsv`, `overwrites_5.tsv`, `overwrites_6.tsv`, `overwrites_7.tsv`, `overwrites_8.tsv`, `overwrites_old.tsv`; `overwrites*_mac.tsv` | `overwrites record RESULTS` (each job's), `overwrites record-old RESULTS`, `overwrites mac-record BUILD` (each Mac run's `capture/build`) |
 | `files/enter_validation_base.xlsx`, `windows/enter_validation.tsv`, `enter_validation_mac.tsv` | `enter_validation base`, `enter_validation record RESULTS`, `enter_validation mac-record BUILD` (the Mac run's `capture/build`) |
 | `files/enter_validation_probe_base.xlsx`, `windows/enter_validation_probe.tsv` (with its job), `enter_validation_probe_mac.tsv` | `enter_validation base-probe`, `enter_validation record RESULTS`, `enter_validation mac-record BUILD` |
+| `files/enter_validation_more_base.xlsx`, `windows/enter_validation_more.tsv` (with its job), `enter_validation_more_mac.tsv` | `enter_validation base-more`, `enter_validation record RESULTS`, `enter_validation mac-record BUILD` |
 | `windows/slicer_settings.tsv`, `windows/slicer_settings/elsewhere.xlsx`, `slicer_settings_mac.tsv` | `slicer_settings record RESULTS`, `slicer_settings mac-record BUILD` (the Mac run's `capture/build`: its saved copies and log) |
 | `windows/pivot_solve_order.tsv` | `pivot_solve_order record RESULTS` |
 | `windows/pivot_field_formats.tsv` | `pivot_field_formats record RESULTS` |
