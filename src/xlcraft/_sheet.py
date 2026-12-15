@@ -2509,7 +2509,19 @@ class Sheet:
             self.edited.add(at)
         self._xlio().merge(r1, c1, r2, c2)
         self._merged.add((r1, c1, r2, c2))
+        self._mark_box((r1, c1, r2, c2))
         self._workbook._edited()
+
+    def _mark_box(self, box: tuple[int, int, int, int]) -> None:
+        """Tell the formula engine the cells of a merge or table made or undone have changed.
+
+        A spill they block, or free, is computed anew (xlrecalc reads merges and tables from the
+        file it loads; ``Workbook._engine`` passes these cells to its ``mark_changed``).
+        """
+        r1, c1, r2, c2 = box
+        self.marked.update(
+            (r, c) for r in builtins_range(r1, r2 + 1) for c in builtins_range(c1, c2 + 1)
+        )
 
     def unmerge_cells(self, range: str) -> None:
         """Unmerge every merged range the range touches, as Excel's Unmerge Cells does.
@@ -2536,6 +2548,7 @@ class Sheet:
                 )
         for m in touched:
             self._xlio().unmerge(*m)
+            self._mark_box(m)
         self._workbook._edited()
 
     # Find and replace -------------------------------------------------------------------------
@@ -7247,6 +7260,7 @@ class Sheet:
             self._formulas = None
         # the table's part goes in now, where a formula entered next finds it (_fill_column)
         self._workbook._rebase()
+        self._mark_box((r1, c1, last, c2))
         self._workbook._edited()
         self._note_header_formulas(made, formulas)
         return made
@@ -7287,6 +7301,7 @@ class Sheet:
         self._workbook._table_edit(
             structure.Edit.convert_to_range(self._name, table.name), self._name, table.name
         )
+        self._mark_box((r1, c1, r2, c2))
         styles = self._workbook._pkg.styles
         writer = self._xlio()
         made: dict[tuple[int, xlio.DifferentialFormat], int] = {}
