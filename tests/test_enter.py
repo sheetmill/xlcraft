@@ -1,3 +1,4 @@
+import re
 import zipfile
 
 import pytest
@@ -127,8 +128,25 @@ def test_entered_formulas_with_recalculation_off(tmp_path):
         sheet.enter("B1", "=1+1")
         book.save(tmp_path / "out.xlsx", recalculate="off")
     xml = _sheet_xml(tmp_path / "out.xlsx")
-    assert '<c r="A1" cm="1"><f t="array" ref="A1:A3" aca="1" ca="1">_xlfn.SEQUENCE(3)</f>' in xml
-    assert '<c r="B1"><f ca="1">1+1</f>' in xml
+    # each cell's formula by its attributes, in whatever order they are written
+    assert _formula(xml, "A1") == (
+        {"cm": "1"},
+        {"t": "array", "ref": "A1:A3", "aca": "1", "ca": "1"},
+        "_xlfn.SEQUENCE(3)",
+    )
+    assert _formula(xml, "B1") == ({}, {"ca": "1"}, "1+1")
+
+
+def _formula(xml: str, cell: str) -> tuple[dict[str, str], dict[str, str], str]:
+    """A cell's attributes but ``r``, its formula's attributes and the formula's text."""
+    found = re.search(rf'<c r="{cell}"([^>]*)><f\b([^>]*)>([^<]*)</f>', xml)
+    assert found is not None
+    cell_attrs, formula_attrs, text = found.groups()
+    return (
+        dict(re.findall(r'(\w+)="([^"]*)"', cell_attrs)),
+        dict(re.findall(r'(\w+)="([^"]*)"', formula_attrs)),
+        text,
+    )
 
 
 @pytest.mark.parametrize(
