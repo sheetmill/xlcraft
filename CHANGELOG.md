@@ -56,8 +56,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   limit. Excel cuts the name and the cell's text to 255 characters (capture `overwrites_7`, both
   platforms): xlcraft refuses rather than lose part of the text.
 - Refreshing a pivot table in a workbook of many tables is faster: each source sheet's cells are read once
-  for all the tables on it, where they were read once a table (a workbook of 41 tables refreshed about a
-  quarter faster).
+  for all the tables on it, where they were read once a table.
 - A file whose parts bind their element prefix again inside a part is edited by rows, columns, cells and
   sheets like any other; it was refused (`structure.prefix`, a code that no longer occurs).
 
