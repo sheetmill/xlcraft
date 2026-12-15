@@ -1,0 +1,35 @@
+# capture/overwrites.py mac; Excel for Mac 16.115 (16.115.26110837); base overwrites_base.xlsx
+spill_keys_whole	1	table_keys Data!L2:L4	ok after [Create Table] Where is the data for your table? What is the name of your table? Create Table <missing value> <OK> <Cancel>
+spill_keys_whole		- Data!L2 10.0
+spill_keys_whole		- Data!L3 20.0
+spill_keys_whole		- Data!N3 60.0
+spill_keys_whole		- Data!L4 30.0
+spill_keys_whole		- Data!N4 60.0
+spill_keys_whole		- Data!L2 formula =D2:D4*10 t="array" ref="L2:L4" cm
+spill_keys_whole		- Data!N3 formula =SUM(L2:L4)
+spill_keys_whole		- Data!N4 formula =SUM(_xlfn.ANCHORARRAY(L2))
+spill_keys_whole		+ Data!L2 'Column1'
+spill_keys_whole		+ Data!L3 ErrorCode.SPILL
+spill_keys_whole		+ Data!N3 ErrorCode.SPILL
+spill_keys_whole		+ Data!N4 ErrorCode.SPILL
+spill_keys_whole		+ Data!L3 formula =D2:D4*10 t="array" ref="L3" cm
+spill_keys_whole		+ Data!N3 formula =SUM(L3:L5)
+spill_keys_whole		+ Data!N4 formula =SUM(_xlfn.ANCHORARRAY(L3))
+spill_keys_whole		+ table Table1 L2:L5 ['Column1']
+spill_keys_above	1	table_keys Data!L1:L4	ok after [Create Table] Where is the data for your table? What is the name of your table? Create Table <missing value> <OK> <Cancel>
+spill_keys_above		- Data!L2 10.0
+spill_keys_above		- Data!L3 20.0
+spill_keys_above		- Data!N3 60.0
+spill_keys_above		- Data!L4 30.0
+spill_keys_above		- Data!N4 60.0
+spill_keys_above		- Data!L2 formula =D2:D4*10 t="array" ref="L2:L4" cm
+spill_keys_above		- Data!N3 formula =SUM(L2:L4)
+spill_keys_above		- Data!N4 formula =SUM(_xlfn.ANCHORARRAY(L2))
+spill_keys_above		+ Data!L1 'Column1'
+spill_keys_above		+ Data!L3 ErrorCode.SPILL
+spill_keys_above		+ Data!N3 ErrorCode.SPILL
+spill_keys_above		+ Data!N4 ErrorCode.SPILL
+spill_keys_above		+ Data!L3 formula =D2:D4*10 t="array" ref="L3" cm
+spill_keys_above		+ Data!N3 formula =SUM(L3:L5)
+spill_keys_above		+ Data!N4 formula =SUM(_xlfn.ANCHORARRAY(L3))
+spill_keys_above		+ table Table1 L1:L5 ['Column1']

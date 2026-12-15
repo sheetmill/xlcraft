@@ -1,0 +1,143 @@
+{
+ "schema": 1,
+ "job_id": "xlcraft-20261214-204915-overwrites-9",
+ "package": "xlcraft",
+ "purpose": "xlcraft overwritten cells: one edit to each copy of a workbook",
+ "requires": {
+  "edition": "Microsoft 365"
+ },
+ "workbooks": [
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "spill_bare_whole__1",
+     "op": "add_table",
+     "range": "Data!L2:L4",
+     "has_headers": false,
+     "name": "Made",
+     "style": ""
+    },
+    {
+     "op": "save_as",
+     "name": "spill_bare_whole.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "spill_bare_above__1",
+     "op": "add_table",
+     "range": "Data!L1:L4",
+     "has_headers": false,
+     "name": "Made",
+     "style": ""
+    },
+    {
+     "op": "save_as",
+     "name": "spill_bare_above.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "spill_keys_whole__1",
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "L2:L4",
+     "alerts": true,
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "t"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "spill_keys_whole.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "overwrites_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "id": "spill_keys_above__1",
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "L1:L4",
+     "alerts": true,
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "t"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "spill_keys_above.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  }
+ ]
+}
