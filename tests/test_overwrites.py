@@ -35,9 +35,7 @@ OTHERWISE: dict[str, str | None] = {
     "name_date": None,  # the text given stays a text: the job's assignment makes it a date
     # Excel asks, and the person says no
     **dict.fromkeys(("header_table_keys", "header_spill"), None),
-    "spill_table": "range.spill",  # #SPILL! in Excel; not computed yet
-    "spill_merge_inside": "range.spill",
-    "spill_merge_whole": "range.spill",
+    "spill_merge_whole": "range.spill",  # the formula's own cell merged: xlio writes it not yet
     "array_again_inside": "range.legacy_array",  # the selection's whole array, on the Mac
     "array_link": "range.legacy_array",  # Excel makes the link, and drops the text given
 }  # fmt: skip
@@ -218,6 +216,8 @@ def cases(platform: str) -> Iterator[str]:
     [(p, c) for p in RECORDINGS for c in cases(p)],
 )
 def test_as_excel(tmp_path: Path, platform: str, case: str) -> None:
+    if (platform, case) == ("mac", "spill_table"):
+        pytest.skip("the Mac's Create Table dialog guesses no header row: add_table(header=False)")
     theirs = recorded(platform)[case]
     out = tmp_path / "out.xlsx"
     refused = None

@@ -1600,7 +1600,7 @@ docs = [
 requires-dist = [
     { name = "xlformat", specifier = ">=0.16,<1" },
     { name = "xlio", specifier = "==0.9.*" },
-    { name = "xlrecalc", specifier = ">=0.17,<1" },
+    { name = "xlrecalc", directory = "../xlrecalc" },
 ]
 
 [package.metadata.requires-dev]
@@ -1640,13 +1640,29 @@ wheels = [
 
 [[package]]
 name = "xlrecalc"
-version = "0.17.0"
-source = { registry = "https://pypi.org/simple" }
+source = { directory = "../xlrecalc" }
 dependencies = [
     { name = "xlformat" },
     { name = "xlio" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/f2/43/0057480ec46fe84df6d58f20a0a4e9aa2db05dfac5da99e55b7998055b8d/xlrecalc-0.17.0.tar.gz", hash = "sha256:cd59ddbea981c331fde65e0dc621bcfeb52a91bed19a92eade547eb5bc3abe1b", size = 7675214, upload-time = "2026-12-13T02:00:54.027Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/50/aa/82870154da67b9717530f7bd4ff6a7216493e5c1d987da31955ce4859fc5/xlrecalc-0.17.0-py3-none-any.whl", hash = "sha256:a69567214ffbae2ce57a6c731b2bf078619e5f97e6dd26c4adfdd4f1dcb06383", size = 521223, upload-time = "2026-12-13T02:00:52.485Z" },
+
+[package.metadata]
+requires-dist = [
+    { name = "xlformat", specifier = ">=0.15,<1" },
+    { name = "xlio", specifier = "==0.9.*" },
+]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "mypy", specifier = ">=1.13" },
+    { name = "openpyxl", specifier = ">=3.1" },
+    { name = "pytest", specifier = ">=8" },
+    { name = "pytest-xdist", specifier = ">=3.6" },
+    { name = "ruff", specifier = ">=0.8" },
+]
+docs = [
+    { name = "furo", specifier = ">=2025.12.19" },
+    { name = "myst-parser", specifier = ">=5.1.0" },
+    { name = "sphinx", specifier = ">=9.0.4" },
+    { name = "sphinx-autodoc-typehints", specifier = ">=3.6.1" },
 ]
