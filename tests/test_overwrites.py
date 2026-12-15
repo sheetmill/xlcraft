@@ -10,7 +10,18 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from capture.overwrites import BASE, CASES, EMPTIES, HEADERS, LABELS, NAMING, OUT, changes, seen
+from capture.overwrites import (
+    BARE,
+    BASE,
+    CASES,
+    EMPTIES,
+    HEADERS,
+    LABELS,
+    NAMING,
+    OUT,
+    changes,
+    seen,
+)
 
 import xlcraft
 
@@ -368,6 +379,25 @@ def test_headers_named_as_excel(tmp_path: Path, platform: str, job: str, case: s
         assert not [x for x in ours if " table " in x or "D20" in x]  # no table made or changed
         return
     assert ours == lines(theirs), refused
+
+
+BARE_RECORDINGS = {
+    "windows": CAPTURES / "windows" / "overwrites_9.tsv", "mac": CAPTURES / "overwrites_9_mac.tsv",
+}  # fmt: skip
+
+
+@pytest.mark.parametrize(("platform", "case"), [(p, c) for p in BARE_RECORDINGS for c in BARE])
+def test_tables_without_headers_over_a_spill(tmp_path: Path, platform: str, case: str) -> None:
+    theirs = recorded(platform, (BARE_RECORDINGS[platform],)).get(case)
+    if theirs is None:
+        pytest.skip("not made on this platform")
+    out = tmp_path / "out.xlsx"
+    with xlcraft.open(BASE, platform=platform, on_notice="ignore") as book:  # type: ignore[arg-type]
+        book["Data"].add_table(BARE[case][0][1].partition("!")[2], header=False)
+        book.save(out)
+    ours = lines(changes(seen(BASE.read_bytes()), seen(out.read_bytes())))
+    # the object model's table is named as the job names it, the dialog's Table1: as T1 both
+    assert ours == lines(theirs)
 
 
 @pytest.mark.parametrize("order", ["down_then_over", "over_then_down"])

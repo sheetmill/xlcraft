@@ -7143,6 +7143,10 @@ class Sheet:
         and ``ShowTotals`` make it: ``Total`` in its first column and the sum of the last
         column's visible cells (``SUBTOTAL(109, ...)``) in its last.
 
+        Over cells a formula spills into, the table is made, with a header row or without (the
+        cells then moved down a row first), and the formula shows ``#SPILL!``, and those that
+        read it, as in Excel (captures ``overwrites`` and ``overwrites_9``, both platforms).
+
         Raises:
             ValueError: Not a range, or a range of one row (no data row).
             RefusedError: ``header=False`` with no empty row below the range (``cells.off_grid``);
@@ -7150,10 +7154,7 @@ class Sheet:
                 Excel allows in no table; ``range.pivot_table``, a pivot table's cells there;
                 ``table.column_long``, a header text over 255 characters, which Excel cuts
                 (capture ``overwrites_7``): refused, a departure from Excel.
-            UnsupportedError: ``range.spill``: with ``header=False``, a formula spills in the
-                range. Over a spill in its rows, the table is made and the formula shows
-                ``#SPILL!``, and those that read it, as in Excel (capture ``overwrites``, both
-                platforms). With ``totals``, a row below the range that is
+            UnsupportedError: With ``totals``, a row below the range that is
                 not empty or a last column that is not all numbers (``table.totals``: not captured).
         """
         return self._add_table(range, name=name, style=style, header=header, totals=totals)
@@ -7180,8 +7181,6 @@ class Sheet:
             raise ValueError(f"a table needs a header row and a data row: {range!r}")
         self._refuse_held((r1, c1, r2, c2))
         self._refuse_arrays((r1, c1, r2, c2), "a table")
-        if not header:
-            self._refuse_spills((r1, c1, r2, c2), "a table's rows")
         if totals:
             below = self.values(f"{address(r2 + 1, c1)}:{address(r2 + 1, c2)}")[0]
             column = [
