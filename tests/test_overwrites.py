@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+import xlrecalc
 from capture.overwrites import (
     BARE,
     BASE,
@@ -46,7 +47,6 @@ OTHERWISE: dict[str, str | None] = {
     "name_date": None,  # the text given stays a text: the job's assignment makes it a date
     # Excel asks, and the person says no
     **dict.fromkeys(("header_table_keys", "header_spill"), None),
-    "spill_merge_whole": "range.spill",  # the formula's own cell merged: xlio writes it not yet
     "array_again_inside": "range.legacy_array",  # the selection's whole array, on the Mac
     "array_link": "range.legacy_array",  # Excel makes the link, and drops the text given
 }  # fmt: skip
@@ -445,3 +445,22 @@ def test_a_whole_sheet_asked_for_takes_its_pivot_tables() -> None:
 def _frame() -> Any:
     pandas = pytest.importorskip("pandas")
     return pandas.DataFrame({"a": [1], "b": [2]})
+
+
+def test_a_merge_covering_a_spilling_formula_elsewhere() -> None:
+    with xlcraft.open(BASE, on_notice="ignore") as book:
+        data = book["Data"]
+        data.merge_cells("K2:L4", discard=True)  # the formula moves to K2 (xlio's spill_merge)
+        assert (data.formula("K2"), data.value("K2"), data.formula("L2")) == (
+            "=D2:D4*10",
+            xlrecalc.ErrorValue("#SPILL!"),
+            None,
+        )
+    with xlcraft.open(BASE, on_notice="ignore") as book:
+        data = book["Data"]
+        data.set("K2", "x")
+        before = _bytes(book)
+        with pytest.raises(xlcraft.UnsupportedError) as e:
+            data.merge_cells("K2:L4", discard=True)  # K2 holds content: not captured
+        assert e.value.code == "range.spill"
+        assert seen(before) == seen(_bytes(book))

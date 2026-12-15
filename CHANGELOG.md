@@ -54,7 +54,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `merge_cells` and `add_table` over cells a formula spills into are made, the formula showing `#SPILL!`
   as in Excel, and the formulas that read it (capture `overwrites`, both platforms); they were refused
   (`range.spill`). So is a table without a header row there, Excel moving the cells down a row first
-  (capture `overwrites_9`). Still refused: a merge whose first cell holds the spilling formula.
+  (capture `overwrites_9`), and a merge whose first cell holds the spilling formula, which stays there
+  showing `#SPILL!`. Still refused: a merge covering the formula elsewhere while its first cell holds
+  content, which no capture covers.
 - A text over 255 characters for a table's header cell is refused (`table.column_long`), by `add_table`,
   a value written there, or a copy or move onto it; it became the column's whole name, past Excel's
   limit. Excel cuts the name and the cell's text to 255 characters (capture `overwrites_7`, both

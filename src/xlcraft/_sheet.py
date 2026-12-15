@@ -2463,11 +2463,12 @@ class Sheet:
                 ``range.legacy_array``: the range meets an array formula over several cells,
                 whole or in part, and ``range.pivot_table``: a pivot table's cells (capture
                 ``overwrites``).
-            UnsupportedError: The range overlaps a merged range (Excel merges the two), or its
-                first cell holds a formula that spills (``range.spill``: Excel keeps the formula,
-                showing ``#SPILL!``). A merge over cells a formula spills into is made, and the
-                formula shows ``#SPILL!`` there, and those that read it, as in Excel (capture
-                ``overwrites``, both platforms).
+            UnsupportedError: The range overlaps a merged range (Excel merges the two), or it
+                covers a spilling formula off its first cell while that cell holds content
+                (``range.spill``: not captured). A merge over a spill is made as in Excel
+                (captures ``overwrites``, both platforms, and xlio's ``spill_merge``): the
+                formula stays at its cell, or moves to the merge's first cell where the merge
+                covers it elsewhere, showing ``#SPILL!``, and so do the formulas that read it.
             ValueError: A range of one cell.
         """
         self._guard("sheet", range)
@@ -2486,15 +2487,6 @@ class Sheet:
                 )
         self._refuse_held((r1, c1, r2, c2))
         self._refuse_arrays((r1, c1, r2, c2), "merged cells")
-        for spill in self._held().spills.meeting((r1, c1, r2, c2)):
-            if spill[:2] == (r1, c1):  # its formula stays, where xlio writes no merge yet
-                raise UnsupportedError(
-                    "range.spill",
-                    f"the merge's first cell holds the formula that spills over "
-                    f"{address(*spill[:2])}:{address(*spill[2:])}, which xlcraft does not merge "
-                    "over yet (Excel keeps the formula, showing #SPILL!): nothing was changed",
-                    sheet=self._name, cells=(range,),
-                )  # fmt: skip
         _, data = self._workbook._engine_snapshot()
         with xlio.open(io.BytesIO(data)) as book:
             cells = list(book.sheet(self._name).cells(range))
@@ -2513,12 +2505,37 @@ class Sheet:
             )
         if center:  # the whole range: xlio's merge copies the top-left format as stored
             self.format(range, alignment=Alignment(horizontal="center"))
+        spills = self._held().spills
+        for spill in spills.meeting((r1, c1, r2, c2)):
+            anchor = spill[:2]
+            inside = r1 <= anchor[0] <= r2 and c1 <= anchor[1] <= c2
+            top_filled = any(
+                (c.row, c.column) == (r1, c1) and (c.value is not None or c.formula is not None)
+                for c in cells
+            )
+            if inside and anchor != (r1, c1) and top_filled:
+                raise UnsupportedError(
+                    "range.spill",
+                    f"the merge covers the formula spilling from {address(*anchor)}, and its first "
+                    f"cell {address(r1, c1)} holds content, a case not captured: nothing was "
+                    "changed",
+                    sheet=self._name, cells=(range,),
+                )  # fmt: skip
         for at in covered:
+            if spills.at(*at) is not None:
+                continue  # a spill's cell, its formula's too: xlio's merge leaves it as Excel does
             self._xlio().clear(*at)
             self._formula_cells().discard(at)
             self.entered.pop(at, None)
             self.edited.add(at)
+        met = spills.meeting((r1, c1, r2, c2))
+        over_spill = bool(met)
+        self.marked.update(spill[:2] for spill in met)  # its formula is computed anew
+        if over_spill:  # xlio merges over a spill with no change to its cells in the same edit
+            self._workbook._rebase()
         self._xlio().merge(r1, c1, r2, c2)
+        if over_spill:  # written now: later changes to the spill's cells are edits of their own
+            self._workbook._rebase()
         self._merged.add((r1, c1, r2, c2))
         self._mark_box((r1, c1, r2, c2))
         self._workbook._edited()

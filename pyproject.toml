@@ -115,5 +115,6 @@ markers = [
 
 [tool.uv.sources]
 # Local branch only: xlrecalc's unreleased main, which reads the merges and tables a spill needs
-# from the file it loads; main pins PyPI.
+# from the file it loads, and xlio's, which merges over a spill; main pins PyPI.
 xlrecalc = { path = "../xlrecalc" }
+xlio = { path = "../xlio" }
