@@ -112,8 +112,3 @@ filterwarnings = ["ignore::xlcraft.UnsavedChangesWarning"]
 markers = [
     "slow: costly cases, with cheap equivalents in the default run; run with --tier slow",
 ]
-
-[tool.uv.sources]
-# xlio's and xlrecalc's checkouts beside this one, until the releases pinned above are on PyPI
-xlio = { path = "../xlio" }
-xlrecalc = { path = "../xlrecalc" }
