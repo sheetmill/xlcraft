@@ -23,19 +23,14 @@ in its own copy, writing its own log under ``<work>/logs``:
 - ``consumer-<name>[-<ref>]``: each ``--consumer``, a package that depends on xlcraft, cloned at
   its ``REF`` (its ``main`` by default) with xlcraft taken from the candidate wheel, then locked,
   synced from that lock, and its suite run (one without a ``tests`` folder imported instead);
-- ``scan-<n>``: each ``--scan``, a command run from this repository's own checkout (a
-  public-content scan kept outside the repository, say).
+- ``scan-<n>``: each ``--scan``, the command given, run from this repository's own checkout.
 
 The suites run with ``pytest-xdist``, ``--workers`` each (4 by default: several suites share the
-machine at once). The lock keeps one run's Linux containers at a time on a machine, so that two
-runs (of this package, or of another that takes the same lock) do not share Docker's CPU and
-memory and time out: with any ``--linux`` version, the run takes ``~/.linux-check.lock`` (a
-directory made with ``mkdir``, an ``owner`` file in it naming the run) before its checks start,
-waiting while another run holds it, and removes it when they end, on an error or a termination
-signal too. A run killed outright leaves the lock behind: once no run is going, read its
-``owner`` file and remove the directory.
-
-xlcraft has no benchmark, and no sweep with a saved baseline: neither is run.
+machine at once). With any ``--linux`` version, the run first takes ``~/.linux-check.lock``, a
+directory made with ``mkdir`` holding an ``owner`` file that names the run, waiting while it
+exists, so that one run's Linux containers at a time use the machine's Docker; it removes the
+directory when its checks end, on an error or a termination signal too. A run killed outright
+leaves the directory behind: once no run is going, read its ``owner`` file and remove it.
 
 Prints a line per check (pass or fail, seconds, the last summary line of its log), then the
 wall-clock time against the sum of the checks' own times, writes the same lines to

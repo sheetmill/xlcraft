@@ -2,10 +2,10 @@
 
 Captures ``overwrites`` and ``overwrites_6``, both platforms. Excel takes a text typed over a label
 as a change to the table: an item's caption, or the place of another item of the same field named;
-the value's caption; the row labels' header; the grand totals' caption; a report filter's caption or
-choice. The captures settle these on a table in the compact form with one row field, at most one
-column field, one value and report filters one a line: :func:`label_at` reads only that shape, and
-other cells or shapes are refused as before.
+the value's caption; the row labels' and column labels' headers; the grand totals' caption; a report
+filter's caption or choice. The captures settle these on a table in the compact form with one row
+field, at most one column field, one value and report filters one a line: :func:`label_at` reads
+only that shape, and other cells or shapes are refused as any cell of a pivot table is.
 """
 
 from __future__ import annotations

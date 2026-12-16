@@ -24,8 +24,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   headers and the Grand Total take it; a report filter's label takes it as the field's caption, unless
   it names a field on the rows or columns, which then moves to the report filters before that filter
   (notice `pivot.field_moved`, outcome `changed`, context `table`, `field`, `from`); a report filter's
-  choice cell chooses the item. On a compact table with one row field, at most one column field and one
-  value; Excel's own refusals are kept.
+  choice cell chooses the item. This holds on a compact table with one row field, at most one column
+  field and one value, and Excel's own refusals are kept.
 - `add_pivot_table` and `change_pivot_table` take `row_header_caption`, `column_header_caption` and
   `grand_total_caption` (`None` for Excel's own "Row Labels", "Column Labels" and "Grand Total"), and
   `PivotTableView` shows them.
@@ -59,11 +59,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Column Labels header and its merge over a spill, and xlrecalc's reading of the merges and tables a
   spill meets.
 - `merge_cells` and `add_table` over cells a formula spills into are made, where they were refused
-  (`range.spill`): the formula shows `#SPILL!`, as do the formulas that read it, as in Excel (captures
-  `overwrites` and `overwrites_9`, both platforms). A table without a header row moves the cells down a
-  row first; a merge over the spilling formula's own cell keeps it there, and one covering it off its
-  first cell moves it there when that cell is empty (xlio's capture `spill_merge`). Still refused, as no
-  capture covers it: such a merge whose first cell holds content.
+  (`range.spill`): the formula shows `#SPILL!`, as do the formulas that read it, as in Excel. A table
+  with a header row is made as Excel for Windows makes it (capture `overwrites`); one without moves
+  the cells down a row first (capture `overwrites_9`, both platforms). A merge over the spilling
+  formula's own cell keeps it there, and one covering it off its first cell moves it there when that cell
+  is empty (capture `overwrites`, Windows, and xlio's capture `spill_merge`, both platforms). Still
+  refused, as no capture covers it: such a merge whose first cell holds content.
 - A text over 255 characters for a table's header cell is refused (`table.column_long`), by `add_table`,
   a value written there, or a copy or move onto it; it became the column's whole name, past Excel's
   limit. Excel cuts the name and the cell's text to 255 characters (capture `overwrites_7`, both

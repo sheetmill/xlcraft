@@ -771,14 +771,15 @@ class Sheet:
         filters before it, with the notice ``pivot.field_moved``; its choice cell chooses the item
         that shows it. A number names a label by its text. Excel refuses an empty label, a value's
         caption a field has and a choice that is no item; over other tables' labels, or on a
-        protected sheet, the value is refused as before. :meth:`set_values`, :meth:`enter`,
-        :meth:`enter_values` and :meth:`write_text` do the same for one cell.
+        protected sheet, the value is refused as over any other cell of a pivot table
+        (``range.pivot_table``). :meth:`set_values`, :meth:`enter`, :meth:`enter_values` and
+        :meth:`write_text` do the same for one cell.
 
         Raises:
             RefusedError: ``range.legacy_array``: the cell is part of an array formula entered with
                 Ctrl+Shift+Enter, which Excel lets no one change (give its whole range);
                 ``range.pivot_table``: it is one of a pivot table's value cells, which Excel
-                refuses too, or a label Excel refuses the value for (below).
+                refuses too, or a label Excel refuses the value for (above);
                 ``table.column_long``: a text over 255 characters for a table's header cell,
                 which Excel cuts (capture ``overwrites_7``): refused, a departure from Excel.
             UnsupportedError: ``pivot.change``: another field's name over a report filter's label
@@ -2466,7 +2467,7 @@ class Sheet:
             UnsupportedError: The range overlaps a merged range (Excel merges the two), or it
                 covers a spilling formula off its first cell while that cell holds content
                 (``range.spill``: not captured). A merge over a spill is made as in Excel
-                (captures ``overwrites``, both platforms, and xlio's ``spill_merge``): the
+                (capture ``overwrites``, Windows, and xlio's ``spill_merge``, both platforms): the
                 formula stays at its cell, or moves to the merge's first cell where the merge
                 covers it elsewhere, showing ``#SPILL!``, and so do the formulas that read it.
             ValueError: A range of one cell.
@@ -3045,18 +3046,6 @@ class Sheet:
                 cells=(at,),
             )
 
-    def _refuse_spills(self, box: tuple[int, int, int, int], where: str) -> None:
-        """Refuse a spill in ``box``, which Excel blocks there: the engine does not yet."""
-        for spill in self._held().spills.meeting(box):
-            at = f"{address(*spill[:2])}:{address(*spill[2:])}"
-            raise UnsupportedError(
-                "range.spill",
-                f"the formula in {address(*spill[:2])} spills over {at}: in {where} Excel makes it "
-                "#SPILL!, which xlcraft does not compute yet: nothing was changed",
-                sheet=self._name,
-                cells=(at,),
-            )
-
     def _free_spill(self, row: int, column: int, empty: bool) -> bool:
         """Before a cell is written: what becomes of the spill it is in, as in Excel.
 
@@ -3291,7 +3280,7 @@ class Sheet:
         """
         held = self._held().pivots
         if self._guarded() or not any(_held.meets(b, (row, column, row, column)) for _, b in held):
-            return False  # a protected sheet's pivot table is refused as before: not captured
+            return False  # on a protected sheet a label is refused as any cell: not captured
         if value is not None and not isinstance(value, (str, int, float)):
             return False  # a date or another kind of value: not captured
         state = self._workbook._pivot_state()
@@ -6445,13 +6434,12 @@ class Sheet:
 
         What else is in the way follows Excel, ``replace`` or not (capture ``overwrites``, Windows):
         a cell's note, comment, link and format go, and a merge is unmerged; a validation or a
-        conditional format there stays, and applies to the cells moved onto it. A table there
-        stays, its header cells naming its columns, as for :meth:`copy_range`; a header cell
-        moved away leaves its column named as an emptied one, ``Column1`` or the next number
-        free, the formulas that name the column following it (capture ``overwrites_8``, both
-        platforms); cells moved onto
-        the row below it, the column after it or its totals row are not
-        (``copy.table_growth``).
+        conditional format there stays, and applies to the cells moved onto it. A table there stays,
+        its header cells naming its columns, as for :meth:`copy_range`; a header cell moved away
+        leaves its column named as an emptied one, ``Column1`` or the next number free, the formulas
+        that name the column following it (capture ``overwrites_8``, both platforms); a move onto
+        the row below it, the column after it or its totals row is not made, and nothing changes
+        (``copy.table_growth``: not captured).
 
         Whole rows or columns moved on their sheet take their heights or widths, hiding, formats and
         outline levels along, replacing the destination's, and the lines they leave go back to the
@@ -7165,9 +7153,10 @@ class Sheet:
         and ``ShowTotals`` make it: ``Total`` in its first column and the sum of the last
         column's visible cells (``SUBTOTAL(109, ...)``) in its last.
 
-        Over cells a formula spills into, the table is made, with a header row or without (the
-        cells then moved down a row first), and the formula shows ``#SPILL!``, and those that
-        read it, as in Excel (captures ``overwrites`` and ``overwrites_9``, both platforms).
+        Over cells a formula spills into, the table is made, with a header row (capture
+        ``overwrites``, Windows) or without (the cells then moved down a row first; capture
+        ``overwrites_9``, both platforms), and the formula shows ``#SPILL!``, and those that read
+        it, as in Excel.
 
         Raises:
             ValueError: Not a range, or a range of one row (no data row).

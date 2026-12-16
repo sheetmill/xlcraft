@@ -720,7 +720,7 @@ def table_options(given: Mapping[str, Any]) -> dict[str, Any]:
 
 
 def check_captions(given: Mapping[str, Any]) -> None:
-    """Refuse a row labels' or grand totals' caption that is not a text.
+    """Refuse a row labels', column labels' or grand totals' caption that is not a text.
 
     Raises:
         TypeError: Not a str (``None`` aside).

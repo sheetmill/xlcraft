@@ -23,7 +23,7 @@
     uv run python -m capture.overwrites mac-7                # headers named and long
     uv run python -m capture.overwrites mac-8                # a table's cells moved out
     uv run python -m capture.overwrites mac-9                # tables without headers, a spill
-    uv run python -m capture.overwrites mac-record BUILD     # overwrites_mac.tsv, _2, _3
+    uv run python -m capture.overwrites mac-record BUILD     # overwrites_mac.tsv, _2 to _9
 
 Excel is driven only by the jobs and the ``mac`` action. The base (:func:`base`) has on ``Data`` a
 list, array formulas entered with Ctrl+Shift+Enter in E2:E4 and G2:H3 and in the one cell J2, and
@@ -664,7 +664,7 @@ def base_record(results: Path) -> Path:
 
 
 def record(results: Path) -> Path:
-    """The recording of one job's results: ``overwrites.tsv``, or ``overwrites_2.tsv``."""
+    """The recording of one job's results: ``windows/overwrites.tsv``, or ``_2`` to ``_9``."""
     result = json.loads((results / "result.json").read_text(encoding="utf-8"))
     which = (
         result["job_id"][-1]
