@@ -14,7 +14,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `validation.warning` or `validation.information` (outcome `kept`, context `rule`). A list's value is
   judged as given, where Excel's typing first completes it to an item (`ban` to `banana`): a departure,
   in `docs/differs.md`. A list given by a formula, and a rule xlrecalc does not compute, are not judged:
-  the value goes in with the notice `validation.unchecked`. `set` and `write_text` stay free, as Excel's object model and paste are.
+  the value goes in with the notice `validation.unchecked`. `set` and `write_text` stay free, as Excel's
+  object model and paste are.
+- A value written over a pivot table's label (`set`, `enter`, and `set_values`, `enter_values` and
+  `write_text` for one cell) changes the table as Excel does, where it was refused (`range.pivot_table`;
+  captures `overwrites` and `overwrites_6`, both platforms): an item takes it as its caption, unless
+  another item has that name, which then moves to its place (notice `pivot.item_moved`, outcome
+  `changed`, context `table`, `field`, `item`); the value's caption, the Row Labels and Column Labels
+  headers and the Grand Total take it; a report filter's label takes it as the field's caption, unless
+  it names a field on the rows or columns, which then moves to the report filters before that filter
+  (notice `pivot.field_moved`, outcome `changed`, context `table`, `field`, `from`); a report filter's
+  choice cell chooses the item. On a compact table with one row field, at most one column field and one
+  value; Excel's own refusals are kept.
+- `add_pivot_table` and `change_pivot_table` take `row_header_caption`, `column_header_caption` and
+  `grand_total_caption` (`None` for Excel's own "Row Labels", "Column Labels" and "Grand Total"), and
+  `PivotTableView` shows them.
+- `copy_range` and `move_range` onto a table's header or body, which were refused (`copy.table_growth`):
+  the table stays where it is, its header cells name its columns by the text the pasted cells showed, and
+  formulas that name a column follow it, as in Excel (captures `overwrites` and `overwrites_2`, both
+  platforms). A paste reaching the row below a table, the column after it or its totals row is still
+  refused.
 - `UnsavedChangesWarning`, a `UserWarning`: a `with xlcraft.open(...)` block that ends with edits never saved
   warns, where Excel asks whether to save them (capture `overwrites_5`). Nothing is saved for you; filter it
   with `warnings` like any warning.
@@ -27,22 +46,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   takes a pivot table's source, it names the tables (context key `pivot_table_names`), which can no longer
   refresh.
 
-- A value written over a pivot table's label (`set`, `enter`, and `set_values`, `enter_values` and
-  `write_text` for one cell) changes the table as Excel does, where it was refused (`range.pivot_table`):
-  an item's caption, or another item moved to its place (notice `pivot.item_moved`, outcome `changed`,
-  context `table`, `field`, `item`); the value's caption; the Row Labels header; the Grand Total; a report
-  filter's caption or choice, the Column Labels header, or a row or column field named there moved to the report filters before it
-  (notice `pivot.field_moved`, outcome `changed`, context `table`, `field`, `from`) (captures `overwrites` and `overwrites_6`, both platforms). On a compact
-  table with one row field, at most one column field and one value; Excel's own refusals are kept.
-- `add_pivot_table` and `change_pivot_table` take `row_header_caption`, `column_header_caption` and
-  `grand_total_caption` (`None` for Excel's own "Row Labels", "Column Labels" and "Grand Total"), and the
-  pivot table's view shows them.
-- `copy_range` and `move_range` onto a table's header or body, which were refused (`copy.table_growth`):
-  the table stays where it is, its header cells name its columns by the text the pasted cells showed, and
-  formulas that name a column follow it, as in Excel (captures `overwrites` and `overwrites_2`, both
-  platforms). A paste reaching the row below a table, the column after it or its totals row is still
-  refused.
-
 ### Fixed
 - `move_range` of a table's header cell out of the table left the header empty while the column kept its
   name; the column is now named as an emptied header (`Column1`, or the next number free), written into
@@ -52,12 +55,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `overwrites_3` and `overwrites_7`, both platforms). This was a known deviation.
 
 ### Changed
-- `merge_cells` and `add_table` over cells a formula spills into are made, the formula showing `#SPILL!`
-  as in Excel, and the formulas that read it (capture `overwrites`, both platforms); they were refused
-  (`range.spill`). So is a table without a header row there, Excel moving the cells down a row first
-  (capture `overwrites_9`), and a merge whose first cell holds the spilling formula, which stays there
-  showing `#SPILL!`. Still refused: a merge covering the formula elsewhere while its first cell holds
-  content, which no capture covers.
+- **Requires xlio 0.10 and xlrecalc 0.18** (`xlio==0.10.*`, `xlrecalc>=0.18,<1`): xlio's caption of the
+  Column Labels header and its merge over a spill, and xlrecalc's reading of the merges and tables a
+  spill meets.
+- `merge_cells` and `add_table` over cells a formula spills into are made, where they were refused
+  (`range.spill`): the formula shows `#SPILL!`, as do the formulas that read it, as in Excel (captures
+  `overwrites` and `overwrites_9`, both platforms). A table without a header row moves the cells down a
+  row first; a merge over the spilling formula's own cell keeps it there, and one covering it off its
+  first cell moves it there when that cell is empty (xlio's capture `spill_merge`). Still refused, as no
+  capture covers it: such a merge whose first cell holds content.
 - A text over 255 characters for a table's header cell is refused (`table.column_long`), by `add_table`,
   a value written there, or a copy or move onto it; it became the column's whole name, past Excel's
   limit. Excel cuts the name and the cell's text to 255 characters (capture `overwrites_7`, both

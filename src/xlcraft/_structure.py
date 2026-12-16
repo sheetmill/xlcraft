@@ -609,8 +609,8 @@ class Paste:
 
         Cells pasted onto a table's header or body leave the table as it was, its header
         naming the columns anew (captures ``overwrites`` and ``overwrites_2``, both
-        platforms); a paste onto the row below or the column after one, which Excel may
-        grow, and one onto a totals row are not captured. A table moved whole with its block
+        platforms); a paste onto the row below or the column after one, and one onto a
+        totals row, are not captured. A table moved whole with its block
         is no obstacle.
         """
         found = False

@@ -6419,8 +6419,7 @@ class Sheet:
                 Excel cuts: capture ``overwrites_7``).
             UnsupportedError: The paste makes a part xlcraft does not write yet: nothing is
                 changed. ``copy.table_growth`` (a paste reaching the row below a table or the
-                column after it, which Excel may grow the table over, or its totals row: not
-                captured),
+                column after it, or its totals row: not captured),
                 ``copy.threaded_comments`` (a thread pasted onto its own block),
                 ``copy.hyperlink``, ``copy.drawing`` (a chart, or an object related to anything
                 but a picture), ``copy.conditional_format``.
