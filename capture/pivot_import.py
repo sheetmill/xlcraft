@@ -524,13 +524,17 @@ def anonymous(data: bytes) -> bytes:
     return out.getvalue()
 
 
-def _xf(data: bytes, index: int) -> str:
+def _xfs(data: bytes) -> list[str]:
+    """The package's cell formats, each as its ``<xf>`` element's text, in index order."""
     with zipfile.ZipFile(io.BytesIO(data)) as z:
         styles = z.read("xl/styles.xml").decode()
     block = re.search(r"<cellXfs\b[^>]*>(.*?)</cellXfs>", styles, re.S)
     if block is None:
-        return ""
-    xfs = re.findall(r"<xf\b[^>]*/>|<xf\b[^>]*>.*?</xf>", block[1], re.S)
+        return []
+    return re.findall(r"<xf\b[^>]*/>|<xf\b[^>]*>.*?</xf>", block[1], re.S)
+
+
+def _xf(xfs: list[str], index: int) -> str:
     return xfs[index] if index < len(xfs) else ""
 
 
@@ -549,10 +553,11 @@ def records(data: bytes) -> list[list[str]]:
                 out.append(["part", re.sub(r"\d+\.xml$", ".xml", name), _one_line(text)])
     with xlio.open(io.BytesIO(data)) as book:
         styles = book.styles
+        xfs = _xfs(data)
         for cell in book["Pivot"].cells():
             xf = styles.cell_formats[cell.style] if cell.style < len(styles.cell_formats) else None
             form = "" if xf is None else f"{xf.number_format_id}:{xf.number_format or ''}"
-            xml = _xf(data, cell.style)
+            xml = _xf(xfs, cell.style)
             value = f"{cell.value!r}\t{cell.type}\t{form}\t{xml}"
             out.append(["cell", f"{cell.column},{cell.row}", value])
     return out
@@ -577,6 +582,7 @@ def driven_records(data: bytes) -> list[str]:
                 out.append(f"part\t{name}\t{_one_line(text)}")
     with xlio.open(io.BytesIO(data)) as book:
         formats = book.styles.cell_formats
+        xfs = _xfs(data)
         for sheet in book:
             if not sheet.name.startswith("Pivot"):
                 continue
@@ -584,7 +590,7 @@ def driven_records(data: bytes) -> list[str]:
                 xf = formats[cell.style] if cell.style < len(formats) else None
                 form = "" if xf is None else f"{xf.number_format_id}:{xf.number_format or ''}"
                 out.append(f"cell\t{sheet.name}!{cell.column},{cell.row}\t{cell.value!r}\t"
-                           f"{cell.type}\t{form}\t{_xf(data, cell.style)}")  # fmt: skip
+                           f"{cell.type}\t{form}\t{_xf(xfs, cell.style)}")  # fmt: skip
     return out
 
 
