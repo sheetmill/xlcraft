@@ -2463,8 +2463,12 @@ class Sheet:
                 ``range.legacy_array``: the range meets an array formula over several cells,
                 whole or in part, and ``range.pivot_table``: a pivot table's cells (capture
                 ``overwrites``).
-            UnsupportedError: The range overlaps a merged range (Excel merges the two), or meets
-                cells that a formula spills into (``range.spill``: Excel makes it ``#SPILL!``).
+            UnsupportedError: The range overlaps a merged range (Excel merges the two), or it
+                covers a spilling formula off its first cell while that cell holds content
+                (``range.spill``: not captured). A merge over a spill is made as in Excel
+                (captures ``overwrites``, both platforms, and xlio's ``spill_merge``): the
+                formula stays at its cell, or moves to the merge's first cell where the merge
+                covers it elsewhere, showing ``#SPILL!``, and so do the formulas that read it.
             ValueError: A range of one cell.
         """
         self._guard("sheet", range)
@@ -2483,7 +2487,6 @@ class Sheet:
                 )
         self._refuse_held((r1, c1, r2, c2))
         self._refuse_arrays((r1, c1, r2, c2), "merged cells")
-        self._refuse_spills((r1, c1, r2, c2), "merged cells")
         _, data = self._workbook._engine_snapshot()
         with xlio.open(io.BytesIO(data)) as book:
             cells = list(book.sheet(self._name).cells(range))
@@ -2502,12 +2505,37 @@ class Sheet:
             )
         if center:  # the whole range: xlio's merge copies the top-left format as stored
             self.format(range, alignment=Alignment(horizontal="center"))
+        spills = self._held().spills
+        for spill in spills.meeting((r1, c1, r2, c2)):
+            anchor = spill[:2]
+            inside = r1 <= anchor[0] <= r2 and c1 <= anchor[1] <= c2
+            top_filled = any(
+                (c.row, c.column) == (r1, c1) and (c.value is not None or c.formula is not None)
+                for c in cells
+            )
+            if inside and anchor != (r1, c1) and top_filled:
+                raise UnsupportedError(
+                    "range.spill",
+                    f"the merge covers the formula spilling from {address(*anchor)}, and its first "
+                    f"cell {address(r1, c1)} holds content, a case not captured: nothing was "
+                    "changed",
+                    sheet=self._name, cells=(range,),
+                )  # fmt: skip
         for at in covered:
+            if spills.at(*at) is not None:
+                continue  # a spill's cell, its formula's too: xlio's merge leaves it as Excel does
             self._xlio().clear(*at)
             self._formula_cells().discard(at)
             self.entered.pop(at, None)
             self.edited.add(at)
+        met = spills.meeting((r1, c1, r2, c2))
+        over_spill = bool(met)
+        self.marked.update(spill[:2] for spill in met)  # its formula is computed anew
+        if over_spill:  # xlio merges over a spill with no change to its cells in the same edit
+            self._workbook._rebase()
         self._xlio().merge(r1, c1, r2, c2)
+        if over_spill:  # written now: later changes to the spill's cells are edits of their own
+            self._workbook._rebase()
         self._merged.add((r1, c1, r2, c2))
         self._mark_box((r1, c1, r2, c2))
         self._workbook._edited()
@@ -7138,6 +7166,10 @@ class Sheet:
         and ``ShowTotals`` make it: ``Total`` in its first column and the sum of the last
         column's visible cells (``SUBTOTAL(109, ...)``) in its last.
 
+        Over cells a formula spills into, the table is made, with a header row or without (the
+        cells then moved down a row first), and the formula shows ``#SPILL!``, and those that
+        read it, as in Excel (captures ``overwrites`` and ``overwrites_9``, both platforms).
+
         Raises:
             ValueError: Not a range, or a range of one row (no data row).
             RefusedError: ``header=False`` with no empty row below the range (``cells.off_grid``);
@@ -7145,8 +7177,7 @@ class Sheet:
                 Excel allows in no table; ``range.pivot_table``, a pivot table's cells there;
                 ``table.column_long``, a header text over 255 characters, which Excel cuts
                 (capture ``overwrites_7``): refused, a departure from Excel.
-            UnsupportedError: ``range.spill``: a formula below the header spills in the range (in
-                a table, Excel makes it ``#SPILL!``). With ``totals``, a row below the range that is
+            UnsupportedError: With ``totals``, a row below the range that is
                 not empty or a last column that is not all numbers (``table.totals``: not captured).
         """
         return self._add_table(range, name=name, style=style, header=header, totals=totals)
@@ -7173,8 +7204,6 @@ class Sheet:
             raise ValueError(f"a table needs a header row and a data row: {range!r}")
         self._refuse_held((r1, c1, r2, c2))
         self._refuse_arrays((r1, c1, r2, c2), "a table")
-        if not header or self._held().spills.meeting((r1 + 1, c1, r2, c2)):
-            self._refuse_spills((r1, c1, r2, c2), "a table's rows")
         if totals:
             below = self.values(f"{address(r2 + 1, c1)}:{address(r2 + 1, c2)}")[0]
             column = [

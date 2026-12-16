@@ -11,7 +11,7 @@ license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "Ethan Post" }]
 requires-python = ">=3.11"
-dependencies = ["xlformat>=0.16,<1", "xlio==0.9.*", "xlrecalc>=0.17,<1"]
+dependencies = ["xlformat>=0.16,<1", "xlio==0.10.*", "xlrecalc>=0.18,<1"]
 keywords = ["excel", "xlsx", "spreadsheet", "edit", "openpyxl", "formula", "recalculate"]
 classifiers = [
   "Development Status :: 3 - Alpha",
@@ -114,6 +114,6 @@ markers = [
 ]
 
 [tool.uv.sources]
-# Local branch only: xlio's unreleased main, for a pivot table's column header caption; main pins
-# PyPI.
+# xlio's and xlrecalc's checkouts beside this one, until the releases pinned above are on PyPI
 xlio = { path = "../xlio" }
+xlrecalc = { path = "../xlrecalc" }
