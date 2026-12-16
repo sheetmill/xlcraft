@@ -764,14 +764,15 @@ class Sheet:
         (:meth:`change_pivot_field`'s ``item_captions``), unless another item of the field shows it,
         in any case, which then moves to this item's place, the others moving down, with the notice
         ``pivot.item_moved``; the value's caption is renamed, unless a field has the name; the Row
-        Labels header and a Grand Total take the text as ``row_header_caption`` and
-        ``grand_total_caption`` (:meth:`change_pivot_table`); a report filter's label takes it as
-        the field's caption, unless it is the name of a field on the rows or columns, which then
-        moves to the report filters before it, with the notice ``pivot.field_moved``; its choice
-        cell chooses the item that shows it. A number names a label by its text. Excel refuses an
-        empty label, a value's caption a field has and a choice that is no item; over other tables'
-        labels, or on a protected sheet, the value is refused as before. :meth:`set_values`,
-        :meth:`enter`, :meth:`enter_values` and :meth:`write_text` do the same for one cell.
+        Labels header, the Column Labels header and a Grand Total take the text as
+        ``row_header_caption``, ``column_header_caption`` and ``grand_total_caption``
+        (:meth:`change_pivot_table`); a report filter's label takes it as the field's caption,
+        unless it is the name of a field on the rows or columns, which then moves to the report
+        filters before it, with the notice ``pivot.field_moved``; its choice cell chooses the item
+        that shows it. A number names a label by its text. Excel refuses an empty label, a value's
+        caption a field has and a choice that is no item; over other tables' labels, or on a
+        protected sheet, the value is refused as before. :meth:`set_values`, :meth:`enter`,
+        :meth:`enter_values` and :meth:`write_text` do the same for one cell.
 
         Raises:
             RefusedError: ``range.legacy_array``: the cell is part of an array formula entered with
@@ -780,9 +781,8 @@ class Sheet:
                 refuses too, or a label Excel refuses the value for (below).
                 ``table.column_long``: a text over 255 characters for a table's header cell,
                 which Excel cuts (capture ``overwrites_7``): refused, a departure from Excel.
-            UnsupportedError: ``pivot.change``: the Column Labels header, not made yet; another
-                field's name over a report filter's label where that field is not on the rows
-                or columns. Nothing is changed.
+            UnsupportedError: ``pivot.change``: another field's name over a report filter's label
+                where that field is not on the rows or columns. Nothing is changed.
             TypeError: Not a value a cell holds.
             ValueError: Not a cell's address, or a value Excel does not hold (a number that is
                 not finite, a text over 32,767 characters).
@@ -3290,11 +3290,8 @@ class Sheet:
         text = _pivot_labels.shown(value)
         names = [f.name for f in table.cache.fields]
         if label.role == "column_header":
-            raise UnsupportedError(
-                "pivot.change", "the column labels' header typed over, whose caption xlcraft does "
-                "not write yet: nothing was changed", sheet=self._name, cells=(at,),
-            )  # fmt: skip
-        if label.role == "row_header":
+            self.change_pivot_table(table.name, column_header_caption=text)
+        elif label.role == "row_header":
             self.change_pivot_table(table.name, row_header_caption=text)
         elif label.role == "grand_total":
             self.change_pivot_table(table.name, grand_total_caption=text)
@@ -4371,6 +4368,7 @@ class Sheet:
         alt_text: str | None = None,
         row_header_caption: str | None = None,
         grand_total_caption: str | None = None,
+        column_header_caption: str | None = None,
         auto_refresh: bool | None = None,
         refresh_on_open: bool | None = None,
         save_source_data: bool | None = None,
@@ -4506,6 +4504,8 @@ class Sheet:
                 (capture ``overwrites``, both platforms).
             grand_total_caption: The text of the Grand Total row and column, ``None`` for Excel's
                 own (``Grand Total``); likewise.
+            column_header_caption: The text of the column labels' header in the compact form,
+                ``None`` for Excel's own (``Column Labels``); likewise (capture ``overwrites_6``).
             auto_refresh: Excel's Auto Refresh: Excel for Windows refreshes the table when a person
                 edits its source there. ``None``: as the shared copy has it, on for a new one, as
                 Insert > PivotTable makes it. The setting belongs to the copy of the source data, so
@@ -4569,7 +4569,8 @@ class Sheet:
         })  # fmt: skip
         captions = {
             k: v for k, v in (("row_header_caption", row_header_caption),
-                              ("grand_total_caption", grand_total_caption)) if v is not None
+                              ("grand_total_caption", grand_total_caption),
+                              ("column_header_caption", column_header_caption)) if v is not None
         }  # fmt: skip
         _pivot_change.check_captions(captions)
         specs = {
@@ -5688,6 +5689,7 @@ class Sheet:
         alt_text: str | Unchanged | None = UNCHANGED,
         row_header_caption: str | Unchanged | None = UNCHANGED,
         grand_total_caption: str | Unchanged | None = UNCHANGED,
+        column_header_caption: str | Unchanged | None = UNCHANGED,
         auto_refresh: bool | Unchanged = UNCHANGED,
         refresh_on_open: bool | Unchanged = UNCHANGED,
         save_source_data: bool | Unchanged = UNCHANGED,
@@ -5795,6 +5797,8 @@ class Sheet:
                 (capture ``overwrites``, both platforms).
             grand_total_caption: The text of the Grand Total row and column, ``None`` for Excel's
                 own (``Grand Total``); likewise.
+            column_header_caption: The text of the column labels' header in the compact form,
+                ``None`` for Excel's own (``Column Labels``); likewise (capture ``overwrites_6``).
             auto_refresh: "Auto Refresh", of the copy of the source data: every pivot table that
                 shares it changes with this one, as with the next three.
             refresh_on_open: "Refresh data when opening the file".
@@ -5852,11 +5856,13 @@ class Sheet:
                 ("enable_show_details", enable_show_details), ("alt_title", alt_title),
                 ("alt_text", alt_text), ("row_header_caption", row_header_caption),
                 ("grand_total_caption", grand_total_caption),
+                ("column_header_caption", column_header_caption),
             ) if v is not UNCHANGED
         }  # fmt: skip
         nullable = {
             "values_position", "empty_text", "error_text", "style", "missing_items_limit",
             "alt_title", "alt_text", "row_header_caption", "grand_total_caption",
+            "column_header_caption",
         }  # fmt: skip
         if bad := [k for k, v in given.items() if v is None and k not in nullable]:
             raise TypeError(f"{bad[0]}=None: leave it out to keep it as it is")

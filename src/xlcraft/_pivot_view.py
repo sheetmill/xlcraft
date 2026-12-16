@@ -106,6 +106,7 @@ class PivotTableView:
         alt_text: Likewise.
         row_header_caption: Likewise.
         grand_total_caption: Likewise.
+        column_header_caption: Likewise.
     """
 
     name: str
@@ -160,6 +161,7 @@ class PivotTableView:
     alt_text: str | None
     row_header_caption: str | None
     grand_total_caption: str | None
+    column_header_caption: str | None
 
 
 # the forms that name an item of the base field

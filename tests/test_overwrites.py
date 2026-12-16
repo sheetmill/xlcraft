@@ -240,11 +240,7 @@ def test_as_excel(tmp_path: Path, platform: str, case: str) -> None:
 LABEL_RECORDINGS = {
     "windows": CAPTURES / "windows" / "overwrites_6.tsv", "mac": CAPTURES / "overwrites_6_mac.tsv",
 }  # fmt: skip
-LABELS_OTHERWISE = {
-    # the column labels' header: its caption is not written yet
-    "label_column_header": "pivot.change",
-    "label_column_header_type": "pivot.change",
-}
+LABELS_OTHERWISE: dict[str, str] = {}
 
 
 @pytest.mark.parametrize(("platform", "case"), [(p, c) for p in LABEL_RECORDINGS for c in LABELS])
@@ -304,8 +300,14 @@ def test_captions_of_a_pivot_table(tmp_path: Path) -> None:
             "Sheet1!A1:B3", "D3", rows=["R"], values=[("N", "sum")],
             row_header_caption="Rs", grand_total_caption="All",
         )  # fmt: skip
+        sheet.add_pivot_table(
+            "Sheet1!A1:B3", "H3", columns=["R"], values=[("N", "sum")],
+            column_header_caption="Kinds",
+        )  # fmt: skip
+        assert sheet.value("I3") == "Kinds"
+        assert book.pivot_tables[1].column_header_caption == "Kinds"
         assert [sheet.value("D3"), sheet.value("D6")] == ["Rs", "All"]
-        (view,) = book.pivot_tables
+        view = book.pivot_tables[0]
         assert (view.row_header_caption, view.grand_total_caption) == ("Rs", "All")
         sheet.change_pivot_table(view.name, row_header_caption=None)
         assert sheet.value("D3") == "Row Labels"
@@ -316,7 +318,7 @@ def test_captions_of_a_pivot_table(tmp_path: Path) -> None:
                 "Sheet1!A1:B3", "H3", rows=["R"], values=[("N", "sum")],
                 grand_total_caption=5,  # type: ignore[arg-type]
             )  # fmt: skip
-        assert len(book.pivot_tables) == 1  # nothing made
+        assert len(book.pivot_tables) == 2  # nothing made
 
 
 def test_labels_by_every_route() -> None:
