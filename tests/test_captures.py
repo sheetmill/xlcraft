@@ -647,6 +647,120 @@ def test_charts_drawings_and_sheet_places_move_as_excel_moves_them(tmp_path, pla
         assert cells == {rest for flag, rest in excel[name] if flag}, name
 
 
+def _chart_rows(lines: list[str], numbering: dict[str, str] | None = None) -> list[str]:
+    """Chart rows (``capture.chart_read``) without the part's name and digest, each series'
+    ``uniqueId`` (new at every Excel save) left out; ``numbering`` renames sheet parts."""
+    out = []
+    for line in lines:
+        if line.startswith("part\t"):
+            continue
+        _, owner, rest = line.split("\t", 2)
+        if rest.startswith("sha256\t"):
+            continue
+        sheet, _, chart = owner.partition(":")
+        rest = re.sub(r'uniqueId val="\{[0-9A-F-]+\}"', "uniqueId", rest)
+        # an extension as ElementTree writes it, whose prefixes depend on the namespaces another
+        # module registered in the same process: compared without them
+        rest = re.sub(r"(</?)[\w.-]+:|\sxmlns:[\w.-]+=\"[^\"]*\"", r"\1", rest)
+        out.append(f"{(numbering or {}).get(sheet, sheet)}:{chart}\t{rest}")
+    return out
+
+
+def _excel_numbering(path: Path) -> dict[str, str]:
+    """A workbook's sheet parts, each as Excel numbers it on a save: by its place in its kind."""
+    import xlio
+
+    out, counts = {}, {"worksheet": 0, "chartsheet": 0}
+    with xlio.open(path) as book:
+        for sheet in book:
+            if sheet.kind in counts:
+                counts[sheet.kind] += 1
+                folder = "worksheets" if sheet.kind == "worksheet" else "chartsheets"
+                out[sheet.part.removeprefix("xl/")] = f"{folder}/sheet{counts[sheet.kind]}.xml"
+    return out
+
+
+# The charts Excel had drawn when their references were lost (on the sheet the base opens on, S;
+# Other, shown once S is deleted), where Excel writes its drawn form: categories moved into c15
+# extensions, values with one point. xlcraft writes the form of a chart not drawn (capture
+# chart_undrawn), a listed difference (docs/differs.md). Sheet parts as Excel numbers them.
+CHARTS_DRAWN = {
+    "rows_delete_all": {"worksheets/sheet1.xml:Chart 1", "worksheets/sheet1.xml:Chart 2"},
+    "delete_s": {"worksheets/sheet1.xml:Chart 1"},
+}
+
+
+@pytest.mark.parametrize("platform", ["windows", "mac"])
+def test_chart_references_move_as_excel_moves_them(tmp_path, platform):
+    from capture.chart_read import rows
+    from capture.chart_structure import SEQUENCES, edit_with_xlcraft
+
+    folder, suffix = (CAPTURES / "windows", "") if platform == "windows" else (CAPTURES, "_mac")
+    base = folder / f"chart_structure_excel{suffix}.xlsx"  # the base as Excel saved it
+    excel: dict[str, list[str]] = {}
+    for line in (folder / f"chart_structure{suffix}.tsv").read_text("utf-8").splitlines()[1:]:
+        if not line.startswith("#"):
+            case, rest = line.split("\t", 1)
+            excel.setdefault(case, []).append(rest)
+
+    def references(lines: list[str]) -> set[str]:
+        return {r for r in lines if "\tf\t" in r or "sqref" in r}
+
+    assert set(_chart_rows(rows(base))) == set(_chart_rows(excel["none"]))
+    for name, steps in SEQUENCES.items():
+        out = tmp_path / f"{name}.xlsx"
+        codes = edit_with_xlcraft(base, out, platform, steps)
+        assert set(codes) <= {"references.lost"}, (name, codes)
+        assert ("references.lost" in codes) == (
+            name in ("rows_delete_all", "columns_delete", "delete_s")
+        ), name
+        ours = references(_chart_rows(rows(out), _excel_numbering(out)))
+        differ = ours ^ references(_chart_rows(excel[name]))
+        assert {r.split("\t")[0] for r in differ} == CHARTS_DRAWN.get(name, set()), name
+
+
+def _chart_replay(
+    tmp_path: Path, platform: str, suite: str
+) -> dict[str, tuple[set[str], set[str]]]:
+    """Each case of a chart capture made by xlcraft on Excel's unedited save of its base: the
+    rows Excel's save holds that xlcraft's does not, and the reverse."""
+    import importlib
+
+    from capture.chart_read import rows
+
+    module = importlib.import_module(f"capture.{suite}")
+    from capture.chart_structure import edit_with_xlcraft
+
+    folder, suffix = (CAPTURES / "windows", "") if platform == "windows" else (CAPTURES, "_mac")
+    base = folder / f"{suite}_excel{suffix}.xlsx"
+    excel: dict[str, list[str]] = {}
+    for line in (folder / f"{suite}{suffix}.tsv").read_text("utf-8").splitlines()[1:]:
+        if not line.startswith("#"):
+            case, rest = line.split("\t", 1)
+            excel.setdefault(case, []).append(rest)
+    assert set(_chart_rows(rows(base))) == set(_chart_rows(excel["none"]))
+    out = {}
+    for name, steps in module.SEQUENCES.items():
+        path = tmp_path / f"{suite}_{name}.xlsx"
+        codes = edit_with_xlcraft(base, path, platform, steps)
+        assert set(codes) <= {"references.lost"}, (name, codes)
+        ours = set(_chart_rows(rows(path), _excel_numbering(path)))
+        theirs = set(_chart_rows(excel[name]))
+        out[name] = (theirs - ours, ours - theirs)
+    return out
+
+
+# What xlcraft leaves as stored: the caches of series whose ranges an edit shrank.
+UNDRAWN_EXPECTED = {"rows_delete_area": 50}
+
+
+@pytest.mark.parametrize("platform", ["windows"])
+def test_lost_chart_references_take_excels_form_for_a_chart_not_drawn(tmp_path, platform):
+    for name, (excel_only, ours_only) in _chart_replay(tmp_path, platform, "chart_undrawn").items():
+        differ = excel_only | ours_only
+        assert len(differ) == UNDRAWN_EXPECTED.get(name, 0), (name, sorted(differ))
+
+
 def test_the_windows_rename_box_drops_what_a_name_cannot_hold():
     """Documented departure: xlcraft refuses these names (the object model's and the Mac's box's
     outcome), where Windows' rename box drops the characters as they are typed."""

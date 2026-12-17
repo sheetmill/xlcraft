@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- Charts' references move with rows, columns and sheets through xlio's chart model: each reference
+  element (series, titles and labels read from cells, extensions included) is rewritten alone, and the
+  rest of the chart part keeps its bytes. Charts of Excel 2016's newer kinds (`chartEx`) now move as the
+  others do, where such an edit was refused (`structure.chart`).
+- A series whose data an edit loses takes the form Excel writes in a chart it has not drawn: its
+  reference reads `#REF!` as before; lost categories become a multi-level reference without a cache;
+  other lost data drops its cache, or keeps one point where the reference names no sheet or several
+  areas. Before, the reference alone changed and the old cache stayed. See "A chart's lost references
+  take one form" in the documentation's departures from Excel.
+
 ## [0.3.1] - 2026-12-17
 
 ### Fixed

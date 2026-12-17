@@ -53,7 +53,8 @@ SEQUENCES: dict[str, list[dict[str, Any]]] = {
 }
 
 
-def base(path: Path) -> None:
+def base(path: Path, *, blank_first: bool = False) -> None:
+    """The base; ``blank_first``: with an empty first sheet ``Blank``, the one it opens on."""
     import openpyxl
     from openpyxl.chart import BarChart, LineChart, Reference, ScatterChart, Series
 
@@ -120,6 +121,11 @@ def base(path: Path) -> None:
     sheet_chart.set_categories(Reference(s, min_col=1, min_row=2, max_row=10))
     sheet_chart.title = "chart sheet"
     cs.add_chart(sheet_chart)
+    if blank_first:
+        blank = wb.create_sheet("Blank", 0)
+        for sheet in wb.worksheets:
+            sheet.sheet_view.tabSelected = sheet is blank
+        wb.active = 0
     path.parent.mkdir(parents=True, exist_ok=True)
     wb.save(path)
     _rewrite(path)
@@ -173,6 +179,47 @@ def job(stamp: str) -> dict[str, Any]:
         "requires": {"edition": "Microsoft 365"},
         "workbooks": books,
     }
+
+
+def edit_with_xlcraft(
+    base: Path, out: Path, platform: str, steps: list[dict[str, Any]]
+) -> list[str]:
+    """A sequence made by xlcraft on ``base``, saved to ``out``; the codes of its notices."""
+    import xlcraft
+    from xlcraft._refs import column_number
+
+    said: list[xlcraft.Notice] = []
+    with xlcraft.open(base, platform=platform, on_notice=said.append) as book:  # type: ignore[arg-type]
+        for step in steps:
+            op = step["op"]
+            if op == "rename_sheet":
+                book.rename_sheet(step["sheet"], step["name"])
+            elif op == "delete_sheet":
+                book.delete_sheet(step["sheet"])
+            elif op == "cut_range":
+                name, ref = step["range"].split("!")
+                book[name].move_range(ref, step["destination"].split("!")[1])
+            elif op == "sort":
+                name, ref = step["range"].split("!")
+                keys = [
+                    xlcraft.SortKey(
+                        re.sub(r"\d", "", k["key"]), descending=k["order"] == "descending"
+                    )
+                    for k in step["keys"]
+                ]
+                book[name].sort_range(ref, keys, header=step["header"] == "yes")
+            else:
+                name, ref = step["range"].split("!")
+                first, _, last = ref.partition(":")
+                sheet = book[name]
+                if first.isdigit():
+                    count = int(last or first) - int(first) + 1
+                    (sheet.insert_rows if op == "insert" else sheet.delete_rows)(first, count)
+                else:
+                    count = column_number(last or first) - column_number(first) + 1
+                    (sheet.insert_columns if op == "insert" else sheet.delete_columns)(first, count)
+        book.save(out)
+    return [n.code for n in said]
 
 
 def _mac_lines(step: dict[str, Any]) -> list[str]:

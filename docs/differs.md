@@ -62,6 +62,23 @@ edit and the same `#REF!`, and reports it: the notice `references.lost` says how
 charts, rules, sparklines and pivot tables the edit broke, and where the first formulas are. It counts
 what this edit broke, not what was broken before. {meth}`xlcraft.Sheet.delete_rows` has the details.
 
+## A chart's lost references take one form
+
+When an edit deletes every cell a chart's series reads, its sheet, or a column of its data, the series
+keeps a reference reading `#REF!` (`S!#REF!`, `#REF!` for a deleted sheet). Excel writes the rest in
+one of two forms, depending on whether it has drawn the chart since the workbook was opened, which
+nothing in the file says: a chart on the sheet the workbook opens on, or one shown later, gets one
+point `1` as its values and `#REF!` as its name wherever a reference was lost, and lost categories
+are moved into an extension; in a chart Excel has not drawn, a lost reference to an area of a sheet
+has no cache (only a deleted sheet's reference, or one of several areas, gets the one point), and lost
+categories become a multi-level reference without one (capture `chart_undrawn`, both platforms;
+`chart_structure` for the drawn form). xlcraft writes the second form for every chart, whichever sheet is shown. **This differs
+from Excel** for charts Excel would have drawn: the drawn form makes up points and a name that a
+program reading the caches would show as data. Excel draws such a chart again from its references
+when it shows it, so it looks the same either way. Excel also rewrites some of a chart's formatting
+when the chart loses references (a legend's overlay, a line's markers): xlcraft keeps the formatting
+as stored.
+
 ## Refused where Excel would drop or ask
 
 - {meth}`xlcraft.Sheet.move_range` onto cells that hold a value or a formula is refused unless the call

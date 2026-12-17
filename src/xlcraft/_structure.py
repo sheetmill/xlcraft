@@ -10,6 +10,7 @@ changes: nothing is left in place silently.
 
 from __future__ import annotations
 
+import html
 import io
 import re
 import zipfile
@@ -19,6 +20,7 @@ from dataclasses import dataclass
 import xlio
 from xlrecalc import structure
 
+from xlcraft import _chart_refs
 from xlcraft._errors import RefusedError, UnsupportedError
 from xlcraft._held import pivot_boxes
 from xlcraft._held import within as _within
@@ -41,13 +43,12 @@ _LATER = {
     "drawing": "structure.drawing",
     "pivotTable": "structure.pivot_table",
 }
-_CHART = re.compile(r"xl/charts/chart\d*\.xml")
+_PIVOT_NAME = re.compile(rb'<(?:\w+:)?pivotTableDefinition\b[^>]*?\sname="([^"]*)"')
 _PIVOT_CACHE = re.compile(r"xl/pivotCache/pivotCacheDefinition\d*\.xml")
 # Parts anywhere in the package that may name a sheet, and must change when that sheet's rows or
-# columns move, or when it is renamed or deleted. Charts and pivot caches are moved
-# (edit_chart, edit_pivot_cache) and not listed here.
+# columns move, or when it is renamed or deleted. Pivot caches are moved (edit_pivot_cache), and
+# charts a drawing shows through xlio's chart model (_chart_refs): neither is listed here.
 _NAMING = [
-    (re.compile(r"xl/charts/chartEx\d*\.xml"), "structure.chart"),
     (re.compile(r"xl/slicerCaches/.*\.xml"), "structure.slicer"),
     (re.compile(r"xl/timelineCaches/.*\.xml"), "structure.timeline"),
     (re.compile(r"xl/queryTables/.*\.xml"), "structure.query_table"),
@@ -156,8 +157,13 @@ def _mentions(data: bytes, name: str) -> bool:
 class Plan:
     """A structural edit on the package as it stands, checked and then applied."""
 
-    def __init__(self, package: xlio.edit.Package, data: bytes) -> None:
+    def __init__(
+        self, package: xlio.edit.Package, data: bytes, limits: xlio.ReadLimits | None = None
+    ) -> None:
         self._pkg = package
+        self._data = data
+        self._limits = limits
+        self._charts: dict[str, list[xlio.Chart]] | None = None
         with zipfile.ZipFile(io.BytesIO(data)) as z:
             self.names = z.namelist()
         self.sheets = {name: package.sheet(name).part for name in package.sheet_names}
@@ -224,6 +230,14 @@ class Plan:
         return UnsupportedError(
             code, f"{what}, which xlcraft does not move yet: nothing was changed", sheet=sheet
         )
+
+    @property
+    def charts(self) -> dict[str, list[xlio.Chart]]:
+        """Each sheet's charts, as its drawing shows them, before the edit."""
+        if self._charts is None:
+            parts = _chart_refs.chart_parts(self.names)
+            self._charts = _chart_refs.shown(self._data, self._limits) if parts else {}
+        return self._charts
 
     def check_naming(self, sheet: str, why: str) -> None:
         """Refuse when a part that may name ``sheet`` would have to change."""
@@ -304,12 +318,14 @@ class Plan:
         made_lines: bool = False,
         notes_moved: bool = False,
         platform: object = None,
+        charts: bool = True,
     ) -> None:
         """Make the edit on every part it changes, in xlrecalc's documented order.
 
         Every worksheet, the edited sheet's tables, drawing and pivot tables, every sheet's
         legacy drawing and form controls' properties, every chart and pivot cache, and the
-        workbook part.
+        workbook part. ``charts=False``: the charts are left as they are (a sort moves cells
+        alone, none of the ranges a chart reads).
         """
         sizes = None
         if edited is not None and (made_lines or notes_moved):
@@ -338,17 +354,19 @@ class Plan:
             here = name == edited
             moved = here and (made_lines or notes_moved)
             self._move_notes(name, made, notes=moved, sizes=sizes if here else None)
+        if charts:
+            _chart_refs.move(
+                self._pkg, self.charts, made, deleted=deleted,
+                kept=self._taken_pivots(made, edited, deleted),
+                unshown=self._unshown_charts(),
+            )  # fmt: skip
         for part in self.names:
-            if _CHART.fullmatch(part):
-                change_part = structure.edit_chart
-            elif _PIVOT_CACHE.fullmatch(part):
-                change_part = structure.edit_pivot_cache
-            else:
+            if not _PIVOT_CACHE.fullmatch(part):
                 continue
             if not self._pkg.exists(part):
                 continue  # a deleted sheet's
             old_part = self._pkg.read(part)
-            new_part = change_part(old_part, made)
+            new_part = structure.edit_pivot_cache(old_part, made)
             if new_part != old_part:
                 self._pkg.set(part, new_part)
         workbook = self._pkg.workbook_part
@@ -356,6 +374,25 @@ class Plan:
         new = structure.edit_workbook(old, made)
         if new != old:
             self._pkg.set(workbook, new)
+
+    def _unshown_charts(self) -> list[str]:
+        """The chart parts no sheet's drawing shows."""
+        shown = {c.part for held in self.charts.values() for c in held}
+        return [p for p in _chart_refs.chart_parts(self.names) if p not in shown]
+
+    def _taken_pivots(
+        self, made: structure.Edit, edited: str | None, deleted: str | None
+    ) -> set[tuple[str, str]]:
+        """The pivot tables the edit takes whole, as (sheet, name), each case aside."""
+        out = set()
+        for sheet in {s for s in (edited, deleted) if s is not None}:
+            for target in self.pivot_parts(sheet):
+                xml = self._pkg.read(target)
+                if sheet == deleted or structure.edit_pivot_table(xml, made) is None:
+                    name = _PIVOT_NAME.search(xml)
+                    if name is not None:
+                        out.add((sheet.casefold(), html.unescape(name[1].decode()).casefold()))
+        return out
 
     def _sizes(self, sheet: str, platform: object) -> structure.Sizes:
         """The sheet's row and column sizes before the edit, on ``platform``, to lay out anchors."""
@@ -675,15 +712,12 @@ class Paste:
         if notes:
             self._notes(made)
         if self.kind == "move":
+            _chart_refs.move(package, plan.charts, made, unshown=plan._unshown_charts())
             for part in plan.names:
-                if re.fullmatch(r"xl/charts/chart\d*\.xml", part):
-                    change_part = structure.edit_chart
-                elif re.fullmatch(r"xl/pivotCache/pivotCacheDefinition\d*\.xml", part):
-                    change_part = structure.edit_pivot_cache
-                else:
+                if not _PIVOT_CACHE.fullmatch(part):
                     continue
                 old = package.read(part)
-                new = change_part(old, made)
+                new = structure.edit_pivot_cache(old, made)
                 if new != old:
                     package.set(part, new)
         old = package.read(package.workbook_part)

@@ -550,7 +550,7 @@ class Workbook:
         Refusals (Excel's, and the parts xlcraft cannot move yet) come before any change.
         """
         data = self._rebase()
-        plan = Plan(self._pkg, data)
+        plan = Plan(self._pkg, data, _io_limits(self._limits))
         if lines is not None and sheet is not None:
             plan.check_pivots(sheet, lines)  # xlcraft's own refusal, first
             plan.check_lines(sheet, edit)
@@ -753,7 +753,7 @@ class Workbook:
         part xlrecalc's sort edit changes, the sheet's sort state, and xlcraft's own records.
         """
         data = self._rebase()
-        plan = Plan(self._pkg, data)
+        plan = Plan(self._pkg, data, _io_limits(self._limits))
         edit = structure.Edit.sort(sheet, box, order, by_columns=by_columns)
         tables = plan.tables(sheet)
         reason = structure.refusal(
@@ -794,7 +794,15 @@ class Workbook:
                 "changed", sheet=sheet,
             )  # fmt: skip
         made, cells, moved = plan.made(edit, sheet)
-        plan.apply(made, cells, moved, edited=sheet, notes_moved=True, platform=self._platform)
+        plan.apply(
+            made,
+            cells,
+            moved,
+            edited=sheet,
+            notes_moved=True,
+            platform=self._platform,
+            charts=False,
+        )
         if in_table is None:
             self._pkg.sheet(sheet).set_sort_state(state)
         else:
@@ -827,7 +835,8 @@ class Workbook:
 
     def _check_table_names(self, sheet: str, table: str) -> None:
         """Refuse where a part that names the table's columns cannot follow them yet."""
-        Plan(self._pkg, self._rebase()).check_naming(table, f"renaming a column of {sheet!r}'s")
+        plan = Plan(self._pkg, self._rebase(), _io_limits(self._limits))
+        plan.check_naming(table, f"renaming a column of {sheet!r}'s")
 
     def _table_edit(self, edit: Any, sheet: str, table: str, *, column: bool = False) -> None:
         """Convert or rename a table, or rename one of its columns, on every part it changes.
@@ -838,7 +847,7 @@ class Workbook:
         (xlrecalc's table edits, capture ``structure_table_names`` there, both platforms).
         """
         data = self._rebase()
-        plan = Plan(self._pkg, data)
+        plan = Plan(self._pkg, data, _io_limits(self._limits))
         part = plan.sheets[sheet]
         tables = {name: plan.tables(name) for name in plan.sheets}
         names = [
@@ -895,7 +904,7 @@ class Workbook:
             for i in range(repeat[0]) for j in range(repeat[1])
         ]  # fmt: skip
         data = self._rebase()
-        plan = Plan(self._pkg, data)
+        plan = Plan(self._pkg, data, _io_limits(self._limits))
         if to[0] + rows - 1 > MAX_ROW or to[1] + columns - 1 > MAX_COLUMN:
             raise RefusedError(
                 "range.off_grid", "Excel makes no such edit: the cells pasted run past the grid",
@@ -929,14 +938,14 @@ class Workbook:
             for tile in tiles:
                 writer.clear_notes(*tile)
             data = self._rebase()  # a new package: read it after
-            plan = Plan(self._pkg, data)
+            plan = Plan(self._pkg, data, _io_limits(self._limits))
             paste = Paste(plan, kind, sheet, box, to_sheet, tiles)
         if not by_copy and paste.notes_needed():
             # the other sheet gets its notes parts as xlio writes them, through a placeholder
             # on the target's first cell, which the paste writes over
             self._pkg.sheet(to_sheet).set_note(*to, "", box=_PLACEHOLDER_BOX)
             rebased = self._rebase()  # a new package: read it after
-            plan = Plan(self._pkg, rebased)
+            plan = Plan(self._pkg, rebased, _io_limits(self._limits))
             paste = Paste(plan, kind, sheet, box, to_sheet, tiles)
         whole_rows = (box[1], box[3]) == (1, MAX_COLUMN)
         whole_columns = (box[0], box[2]) == (1, MAX_ROW)
@@ -1269,7 +1278,7 @@ class Workbook:
         position = self._place(None, before, after)
         new = self._copy_name(actual, names)
         data = self._rebase()
-        plan = Plan(self._pkg, data)
+        plan = Plan(self._pkg, data, _io_limits(self._limits))
         part = plan.sheets[actual]
         # tables are made anew, named as Excel names a copy's (capture sheet_copy_parts)
         copies = plan.table_copies(actual, (1, 1, MAX_ROW, MAX_COLUMN))

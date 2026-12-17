@@ -104,6 +104,7 @@ under `tests/captures/`.
 | `windows/structure_objects.tsv`, `structure_objects_mac.tsv` | `structure_objects record windows RESULTS`, `record mac BUILD` |
 | `windows/chart_caches.tsv`, `chart_caches_mac.tsv` | `chart_caches record windows RESULTS STALE_RESULTS`, `record mac BUILD STALE_BUILD` |
 | `windows/chart_structure.tsv`, `chart_structure_mac.tsv` | `chart_structure record windows RESULTS`, `record mac BUILD` |
+| `windows/chart_undrawn.tsv` | `chart_undrawn record windows RESULTS` |
 | `windows/pivot_whole.tsv`, `pivot_whole_mac.tsv` | `pivot_whole record windows RESULTS`, `record mac BUILD` |
 | `windows/structure_ui.tsv`, `structure_ui_mac.tsv` | `structure_ui record-windows RESULTS`, `record BUILD` |
 | `windows/notes_accept.tsv`, `notes_accept_mac.tsv` | `notes_accept record windows RESULTS`, `record mac BUILD` |
@@ -208,6 +209,7 @@ under `tests/captures/`.
 | `xlio/*pivot_slicer_settings*` | `pivot_import slicer-settings XLIO` (recordings and job byte for byte) |
 | `xlio/files/pivot_grouped_slicers/`, `xlio/*pivot_grouped_slicers*` | `pivot_import grouped-slicers XLIO` (byte for byte) |
 | `xlio/files/pivot_conditions/`, `xlio/*pivot_conditions*` | `pivot_import conditions XLIO` (byte for byte) |
+| `xlio/files/pivot_chart_unlink/`, `xlio/*pivot_chart_unlink*` | `pivot_import chart-unlink XLIO` (byte for byte) |
 | `xlrecalc/files/sort_order.xlsx`, `xlrecalc/*sort_order*` | `sort_order_import build XLRECALC` (an archive of xlrecalc's main: the workbook built by xlrecalc's own `capture/sort_probe.py` `build`, its file times fixed and names scrubbed; the recordings and job copied byte for byte) |
 | `entry.tsv`, `refit.tsv` | written by `entry_probe run` and `refit_probe run` themselves, from the run's readings; no saved results to record from |
 
@@ -219,9 +221,11 @@ Workbooks Excel saved are each a run's saved file with names and paths removed, 
 `structure_notes scrub SAVED OUT`: on Windows `book_base.xlsx`, `book_excel.xlsx`,
 `clear_excel.xlsx`, `dv_overlap_base.xlsx`, `enter_accept_base.xlsx`, `layout_base.xlsx`,
 `layout_full_base.xlsx`, `new_workbook.xlsx`, `structure_more_pivot.xlsx`,
-`structure_notes_base.xlsx` and `structure_objects_excel.xlsx`; on the Mac `book_mac_base.xlsx`,
-`book_mac_excel.xlsx`, `clear_on_base_mac.xlsx`, `layout_mac_base.xlsx`, `new_workbook_mac.xlsx`
-and `structure_objects_excel_mac.xlsx`. Excel writes new ids and times into every save, so a new
+`structure_notes_base.xlsx`, `structure_objects_excel.xlsx`, `chart_structure_excel.xlsx` and
+`chart_undrawn_excel.xlsx`; on
+the Mac `book_mac_base.xlsx`, `book_mac_excel.xlsx`, `clear_on_base_mac.xlsx`,
+`layout_mac_base.xlsx`, `new_workbook_mac.xlsx`, `structure_objects_excel_mac.xlsx` and
+`chart_structure_excel_mac.xlsx`. Excel writes new ids and times into every save, so a new
 run gives an equal workbook, not the same bytes; a base that later jobs were run on stays as
 committed.
 
@@ -602,7 +606,9 @@ is new. A save without edits, a full recalculation and an edit of an unrelated c
 caches from the cells.
 
 `windows/chart_structure.tsv` (job in `windows/chart_structure.job.json`) and `chart_structure_mac.tsv`
-(`capture/chart_structure.py`, on `chart_structure_base.xlsx`, built with openpyxl): series, titles
+(`capture/chart_structure.py`, on `chart_structure_base.xlsx`, built with openpyxl; each
+platform's unedited save, case `none`, committed as `windows/chart_structure_excel.xlsx` and
+`chart_structure_excel_mac.xlsx`, the base xlcraft's edits are compared on): series, titles
 read from cells, a multi-level category and a two-area values reference, in charts on the edited
 sheet, on another sheet and on a chart sheet, through rows and columns inserted and deleted, a sheet
 renamed and deleted, a cut and a sort, the platforms alike. References move as cells' formulas do,
@@ -612,6 +618,23 @@ without a sheet's name. A lost values reference's cache becomes one point, `1`; 
 cache the text `#REF!`; lost categories become a `multiLvlStrRef` with no cache, even of one level;
 and the series and the chart gain `c15` extensions holding the lost references (`filteredSeriesTitle`,
 `filteredCategoryTitle`, `formulaRef`).
+
+`windows/chart_undrawn.tsv` (job in `windows/chart_undrawn.job.json`; `capture/chart_undrawn.py`,
+on `chart_undrawn_base.xlsx`: `chart_structure`'s base with an empty first sheet `Blank`, the one it
+opens on, so that Excel draws none of the charts; the unedited save committed as
+`windows/chart_undrawn_excel.xlsx`): every row of the series deleted, one of a reference's two areas,
+a series' column, the categories' column, the sheet the charts read, and another sheet. In a chart
+Excel has not drawn, a reference the edit loses keeps its text (`S!#REF!`, `(S!#REF!,S!$B$4:$B$7)`,
+`#REF!` for a deleted sheet); lost categories become a `multiLvlStrRef` without a cache, whatever kind
+they were; any other lost reference to one area of a sheet loses its cache, and one with no sheet or
+of several areas gets a cache of one point (`1` for values, under the cache's `formatCode`; `#REF!`
+for a name). No `c15` extension is written. These are the forms xlcraft writes for every chart;
+`chart_structure` shows the other form, which Excel writes for a chart it has drawn (on the sheet
+shown when the workbook opened, or shown later): a lost reference's values one point `1`, its name
+`#REF!`, categories moved into `c15:filteredCategoryTitle`, and a series' name into
+`filteredSeriesTitle` when nothing of the series is left. A chart that loses references also has some
+formatting rewritten by Excel in both forms (a legend's `overlay`, a line chart's `marker`), which
+xlcraft keeps as stored.
 
 `windows/pivot_whole.tsv` (job in `windows/pivot_whole.job.json`) and `pivot_whole_mac.tsv`
 (`capture/pivot_whole.py`, on `pivot_whole_base.xlsx`, built with xlcraft, its two pivot charts
@@ -735,6 +758,7 @@ Each is copied from the sibling package by the import step its row in "Regenerat
 | `xlio/pivot_slicer_settings.tsv`, `xlio/windows/pivot_slicer_settings.tsv` (with its job) | `capture/pivot_import.py` (xlio's `capture/pivot_slicer_settings.py`) | xlio's capture of Excel refreshing pivot tables whose slicers and timeline have settings of their own (15 cases, both platforms: the items descending, not by custom lists, those without data not marked, marked in their places or hidden, those gone from the source not shown; a slicer's and a timeline's captions, boxes, columns, button height, level and styles), each over a workbook of `pivot_slicers` |
 | `xlio/files/pivot_grouped_slicers/` (`<case>.<step>.xlsx`: each workbook a step starts from), `xlio/pivot_grouped_slicers.tsv`, `xlio/windows/pivot_grouped_slicers.tsv` (with its job) | `capture/pivot_import.py` (xlio's `capture/pivot_grouped_slicers.py`) | xlio's capture of slicers and timelines on grouped fields (dates by periods, numbers by a step, items by hand): added, chosen in, refreshed over a changed source, and the field grouped and ungrouped under them, step by step (Windows; the refreshes on the Mac too) |
 | `xlio/files/pivot_conditions/`, `xlio/pivot_conditions.tsv`, `xlio/windows/pivot_conditions.tsv` (with its job) | `capture/pivot_import.py` (xlio's `capture/pivot_conditions.py`) | xlio's capture of the conditional formats of a pivot table's fields: eight tables, each with color scales, data bars and rules on the cells' values given by the New Formatting Rule dialog's three "Apply Rule To" choices, then refreshed over the same, a grown and a shrunk source, fields moved, taken off and put back, values added and removed, the layout changed, a field grouped, the table moved: the pivot parts, the cells and the sheets' conditional formats after each step (Windows; the refreshes on the Mac too) |
+| `xlio/files/pivot_chart_unlink/`, `xlio/pivot_chart_unlink.tsv`, `xlio/windows/pivot_chart_unlink.tsv` (with its job) | `capture/pivot_import.py` (xlio's `capture/pivot_chart_unlink.py`) | xlio's capture of a pivot chart whose table's whole range is cleared or whose rows are deleted, both platforms: the chart stays as a plain chart with its references as stored, the deletion's included. `tests/test_chart_references.py` checks that a structural edit taking a pivot table whole leaves its charts' references as stored |
 | `xlio/files/pivot_calc_edits/`, `xlio/windows/pivot_calc_edits.tsv` (with its job) | `capture/pivot_import.py` (xlio's `capture/pivot_calc_edits.py`) | xlio's capture of calculated fields and items added, changed and deleted in Excel's Calculated Field and Calculated Item dialogs by key presses (16 cases: the first, beside another, on a cache two pivot tables share, an item on the columns and beside a slicer), not refreshed: the workbook before each edit, and the pivot and slicer parts and the cells after it. Windows only: Excel for Mac's AppleScript reaches neither dialog |
 | `xlio/files/pivot_outline/`, `xlio/files/pivot_header_labels/`, `xlio/files/pivot_three_fields/`, `xlio/<suite>.tsv`, `xlio/windows/<suite>.tsv` (with their jobs) | `capture/pivot_import.py` (xlio's `capture/pivot_outline.py`, `capture/pivot_header_labels.py` and `capture/pivot_three_fields.py`) | xlio's captures of Excel refreshing pivot tables in outline form, with fields but no values, with outline, tabular and compact fields mixed (what the header cells name), and with three fields on an axis, both platforms |
 | `xlio/files/<suite>/`, `xlio/<suite>.tsv`, `xlio/windows/<suite>.tsv` (with its job) for `pivot_totals`, `pivot_fields`, `pivot_filters`, `pivot_layouts`, `pivot_page_formats`, `pivot_values_first`, `pivot_values_rows`, `pivot_col_formats`, `pivot_combos`, `pivot_functions` | `capture/pivot_import.py` (xlio's `capture/<suite>.py`) | The rest of xlio's captures of Excel refreshing pivot tables after a changed source is copied over theirs, both platforms: grand totals and subtotals changed (`pivot_totals`), fields sorted by their items and other field settings (`pivot_fields`), items filtered out (`pivot_filters`), outline and other layouts with their formats (`pivot_layouts`), formats on page fields and a chosen page item leaving (`pivot_page_formats`), the values field before a column field (`pivot_values_first`), the values field anywhere among the row or column fields (`pivot_values_rows`, refreshed as they are), formats on tables with two column fields (`pivot_col_formats`, refreshed as they are): each case's base (built by xlio's own module) and the recordings; row, column and data field combinations (`pivot_combos`) and data functions (`pivot_functions`): Excel for Windows' workbooks before and after, and the recordings. `Sheet.refresh_pivot` is checked end to end against them (`tests/test_pivot_areas.py`) |
