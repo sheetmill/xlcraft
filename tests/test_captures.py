@@ -618,10 +618,10 @@ def test_a_sheet_copy_needs_a_place(tmp_path):
         assert [s.name for s in book.sheets] == ["Data", "Other"]
 
 
-# Left to xlrecalc, by sequence (both platforms): columns_delete, Excel writes a deleted series
-# title's reference as one #REF! with its cached text, where ours keeps a #REF! for each reference;
-# cells_right, the ignored error's ranges come in another order (B12:B13 A14); delete_s, Excel
-# rewrites a deleted sheet's series to one #REF! (with their cached values).
+# By sequence (both platforms): columns_delete and delete_s, the base opens on S, so Excel has drawn
+# its charts and writes their lost references in its drawn form, where xlcraft writes the form of a
+# chart not drawn (capture chart_undrawn; docs/differs.md); cells_right, the ignored error's ranges
+# come in another order (B12:B13 A14).
 OBJECTS_EXPECTED = {"columns_delete": 2, "delete_s": 2}
 
 
@@ -750,15 +750,30 @@ def _chart_replay(
     return out
 
 
-# What xlcraft leaves as stored: the caches of series whose ranges an edit shrank.
-UNDRAWN_EXPECTED = {"rows_delete_area": 50}
+# What xlcraft leaves to the cache writer: the caches of series whose ranges an edit shrank.
+UNDRAWN_CACHES = {"rows_delete_area": 50}
+# Excel for Mac writes its drawn form for the charts on the edited sheet, shown or not (S's charts,
+# here worksheets/sheet2.xml), where xlcraft writes the other form on both platforms
+# (docs/differs.md): how many rows differ, and in which charts.
+_ON_S = "worksheets/sheet2.xml:Chart"
+UNDRAWN_MAC = {
+    "rows_delete_all": (25, {f"{_ON_S} 1", f"{_ON_S} 2", f"{_ON_S} 3"}),
+    "columns_delete": (6, {f"{_ON_S} 1"}),
+    "columns_delete_categories": (8, {f"{_ON_S} 1"}),
+}
 
 
-@pytest.mark.parametrize("platform", ["windows"])
+@pytest.mark.parametrize("platform", ["windows", "mac"])
 def test_lost_chart_references_take_excels_form_for_a_chart_not_drawn(tmp_path, platform):
     for name, (excel_only, ours_only) in _chart_replay(tmp_path, platform, "chart_undrawn").items():
         differ = excel_only | ours_only
-        assert len(differ) == UNDRAWN_EXPECTED.get(name, 0), (name, sorted(differ))
+        if name in UNDRAWN_CACHES:
+            assert len(differ) == UNDRAWN_CACHES[name], (name, sorted(differ))
+            assert all("Cache\t" in r or "\tpts\t" in r or "\tlvl" in r for r in differ), name
+            continue
+        count, charts = UNDRAWN_MAC.get(name, (0, set())) if platform == "mac" else (0, set())
+        assert len(differ) == count, (name, sorted(differ))
+        assert {r.split("\t")[0] for r in differ} == charts, name
 
 
 def test_the_windows_rename_box_drops_what_a_name_cannot_hold():

@@ -72,8 +72,9 @@ point `1` as its values and `#REF!` as its name wherever a reference was lost, a
 are moved into an extension; in a chart Excel has not drawn, a lost reference to an area of a sheet
 has no cache (only a deleted sheet's reference, or one of several areas, gets the one point), and lost
 categories become a multi-level reference without one (capture `chart_undrawn`, both platforms;
-`chart_structure` for the drawn form). xlcraft writes the second form for every chart, whichever sheet is shown. **This differs
-from Excel** for charts Excel would have drawn: the drawn form makes up points and a name that a
+`chart_structure` for the drawn form). Excel for Mac also writes the drawn form for the charts on the
+sheet the edit is made on, shown or not. xlcraft writes the second form for every chart, whichever sheet is shown. **This differs
+from Excel** for charts Excel would have drawn, and on the Mac for charts on the edited sheet: the drawn form makes up points and a name that a
 program reading the caches would show as data. Excel draws such a chart again from its references
 when it shows it, so it looks the same either way. Excel also rewrites some of a chart's formatting
 when the chart loses references (a legend's overlay, a line's markers): xlcraft keeps the formatting

@@ -104,7 +104,7 @@ under `tests/captures/`.
 | `windows/structure_objects.tsv`, `structure_objects_mac.tsv` | `structure_objects record windows RESULTS`, `record mac BUILD` |
 | `windows/chart_caches.tsv`, `chart_caches_mac.tsv` | `chart_caches record windows RESULTS STALE_RESULTS`, `record mac BUILD STALE_BUILD` |
 | `windows/chart_structure.tsv`, `chart_structure_mac.tsv` | `chart_structure record windows RESULTS`, `record mac BUILD` |
-| `windows/chart_undrawn.tsv` | `chart_undrawn record windows RESULTS` |
+| `windows/chart_undrawn.tsv`, `chart_undrawn_mac.tsv` | `chart_undrawn record windows RESULTS`, `record mac BUILD` |
 | `windows/pivot_whole.tsv`, `pivot_whole_mac.tsv` | `pivot_whole record windows RESULTS`, `record mac BUILD` |
 | `windows/structure_ui.tsv`, `structure_ui_mac.tsv` | `structure_ui record-windows RESULTS`, `record BUILD` |
 | `windows/notes_accept.tsv`, `notes_accept_mac.tsv` | `notes_accept record windows RESULTS`, `record mac BUILD` |
@@ -224,8 +224,8 @@ Workbooks Excel saved are each a run's saved file with names and paths removed, 
 `structure_notes_base.xlsx`, `structure_objects_excel.xlsx`, `chart_structure_excel.xlsx` and
 `chart_undrawn_excel.xlsx`; on
 the Mac `book_mac_base.xlsx`, `book_mac_excel.xlsx`, `clear_on_base_mac.xlsx`,
-`layout_mac_base.xlsx`, `new_workbook_mac.xlsx`, `structure_objects_excel_mac.xlsx` and
-`chart_structure_excel_mac.xlsx`. Excel writes new ids and times into every save, so a new
+`layout_mac_base.xlsx`, `new_workbook_mac.xlsx`, `structure_objects_excel_mac.xlsx`,
+`chart_structure_excel_mac.xlsx` and `chart_undrawn_excel_mac.xlsx`. Excel writes new ids and times into every save, so a new
 run gives an equal workbook, not the same bytes; a base that later jobs were run on stays as
 committed.
 
@@ -583,9 +583,10 @@ both platforms.
 inserted and deleted, cells shifted, a sheet renamed or deleted, on a sheet with two charts (one
 moving and sizing with its cells, one moving only), a chart on another sheet reading it, an auto
 filter, page breaks, sparklines, an ignored error, a protected range, a scenario and a watched
-cell. Both platforms move every one of them as xlcraft moves them, but for three forms: a deleted
-series title's reference and a deleted sheet's series, which Excel writes as one `#REF!` with
-their cached values, and the order of an ignored error's ranges after a shift. Both drop the sort
+cell. Both platforms move every one of them as xlcraft moves them, but for two: the charts' lost
+references, which Excel writes in its form for a chart it has drawn (the base opens on `S`), where
+xlcraft writes the form of one it has not (`chart_undrawn`), and the order of an ignored error's
+ranges after a shift. Both drop the sort
 condition openpyxl writes in the auto filter on their first save, so a sort is not exercised here.
 
 `windows/chart_caches.tsv` (job in `windows/chart_caches.job.json`, its stale half in
@@ -619,16 +620,20 @@ cache the text `#REF!`; lost categories become a `multiLvlStrRef` with no cache,
 and the series and the chart gain `c15` extensions holding the lost references (`filteredSeriesTitle`,
 `filteredCategoryTitle`, `formulaRef`).
 
-`windows/chart_undrawn.tsv` (job in `windows/chart_undrawn.job.json`; `capture/chart_undrawn.py`,
+`windows/chart_undrawn.tsv` (job in `windows/chart_undrawn.job.json`) and `chart_undrawn_mac.tsv`
+(`capture/chart_undrawn.py`, Excel for Mac 16.115;
 on `chart_undrawn_base.xlsx`: `chart_structure`'s base with an empty first sheet `Blank`, the one it
 opens on, so that Excel draws none of the charts; the unedited save committed as
-`windows/chart_undrawn_excel.xlsx`): every row of the series deleted, one of a reference's two areas,
+`windows/chart_undrawn_excel.xlsx` and `chart_undrawn_excel_mac.xlsx`): every row of the series deleted, one of a reference's two areas,
 a series' column, the categories' column, the sheet the charts read, and another sheet. In a chart
 Excel has not drawn, a reference the edit loses keeps its text (`S!#REF!`, `(S!#REF!,S!$B$4:$B$7)`,
 `#REF!` for a deleted sheet); lost categories become a `multiLvlStrRef` without a cache, whatever kind
 they were; any other lost reference to one area of a sheet loses its cache, and one with no sheet or
 of several areas gets a cache of one point (`1` for values, under the cache's `formatCode`; `#REF!`
-for a name). No `c15` extension is written. These are the forms xlcraft writes for every chart;
+for a name). No `c15` extension is written. Excel for Windows writes this form for every chart
+here; Excel for Mac for the charts on other sheets than the edited one, and its drawn form (below)
+for the charts on the edited sheet `S`, though nothing showed them. These are the forms xlcraft
+writes for every chart, on both platforms;
 `chart_structure` shows the other form, which Excel writes for a chart it has drawn (on the sheet
 shown when the workbook opened, or shown later): a lost reference's values one point `1`, its name
 `#REF!`, categories moved into `c15:filteredCategoryTitle`, and a series' name into
