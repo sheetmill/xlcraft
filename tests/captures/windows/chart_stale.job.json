@@ -1,0 +1,77 @@
+{
+ "schema": 1,
+ "job_id": "xlcraft-20261217-115159-chart-stale",
+ "package": "xlcraft",
+ "purpose": "xlcraft charts: what Excel writes into chart caches after an edit or a save",
+ "requires": {
+  "edition": "Microsoft 365"
+ },
+ "workbooks": [
+  {
+   "file": "chart_stale_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "save_as",
+     "name": "stale_none.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_stale_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "calculate",
+     "kind": "full",
+     "id": "stale_full_0"
+    },
+    {
+     "op": "save_as",
+     "name": "stale_full.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_stale_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "write",
+     "range": "D!Z1",
+     "values": [
+      [
+       1
+      ]
+     ],
+     "id": "stale_other_0"
+    },
+    {
+     "op": "save_as",
+     "name": "stale_other.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  }
+ ]
+}

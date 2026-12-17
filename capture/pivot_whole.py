@@ -362,8 +362,9 @@ def record(platform: str, results: Path) -> Path:
         files = {n: results / f"pivot_whole_{n}_mac.xlsx" for n in CASES}
         lines = ["# capture/pivot_whole.py mac; Excel for Mac"]
         target = folder / "pivot_whole_mac.tsv"
+    stored = (folder / BASE).read_bytes()
     for n, path in files.items():
-        if not path.exists():
+        if not path.exists() or path.read_bytes() == stored:  # the copy Excel never saved
             lines.append(f"{n}\tnot saved")
             continue
         lines += [f"{n}\t{line}" for line in [*pivot_rows(path), *rows(path)]]

@@ -1,0 +1,279 @@
+{
+ "schema": 1,
+ "job_id": "xlcraft-20261217-112350-chart-structure",
+ "package": "xlcraft",
+ "purpose": "xlcraft charts: series references and caches after structural edits",
+ "requires": {
+  "edition": "Microsoft 365"
+ },
+ "workbooks": [
+  {
+   "file": "chart_structure_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "save_as",
+     "name": "none.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_structure_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "insert",
+     "range": "S!5:6",
+     "id": "rows_insert_through_0"
+    },
+    {
+     "op": "save_as",
+     "name": "rows_insert_through.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_structure_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "insert",
+     "range": "S!1:1",
+     "id": "rows_insert_above_0"
+    },
+    {
+     "op": "save_as",
+     "name": "rows_insert_above.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_structure_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "delete",
+     "range": "S!4:4",
+     "id": "rows_delete_through_0"
+    },
+    {
+     "op": "save_as",
+     "name": "rows_delete_through.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_structure_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "delete",
+     "range": "S!2:10",
+     "id": "rows_delete_all_0"
+    },
+    {
+     "op": "save_as",
+     "name": "rows_delete_all.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_structure_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "insert",
+     "range": "S!C:C",
+     "id": "columns_insert_0"
+    },
+    {
+     "op": "save_as",
+     "name": "columns_insert.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_structure_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "delete",
+     "range": "S!C:C",
+     "id": "columns_delete_0"
+    },
+    {
+     "op": "save_as",
+     "name": "columns_delete.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_structure_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "rename_sheet",
+     "sheet": "S",
+     "name": "Data S",
+     "id": "rename_0"
+    },
+    {
+     "op": "save_as",
+     "name": "rename.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_structure_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "delete_sheet",
+     "sheet": "S",
+     "id": "delete_s_0"
+    },
+    {
+     "op": "save_as",
+     "name": "delete_s.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_structure_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "delete_sheet",
+     "sheet": "Other",
+     "id": "delete_other_0"
+    },
+    {
+     "op": "save_as",
+     "name": "delete_other.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_structure_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "cut_range",
+     "range": "S!A1:D10",
+     "destination": "S!M20",
+     "id": "cut_0"
+    },
+    {
+     "op": "save_as",
+     "name": "cut.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_structure_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "sort",
+     "range": "S!A1:D10",
+     "keys": [
+      {
+       "key": "B1",
+       "order": "descending"
+      }
+     ],
+     "header": "yes",
+     "id": "sort_0"
+    },
+    {
+     "op": "save_as",
+     "name": "sort.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  }
+ ]
+}

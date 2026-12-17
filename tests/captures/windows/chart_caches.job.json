@@ -1,0 +1,203 @@
+{
+ "schema": 1,
+ "job_id": "xlcraft-20261217-114402-chart-caches",
+ "package": "xlcraft",
+ "purpose": "xlcraft charts: what Excel writes into chart caches after an edit or a save",
+ "requires": {
+  "edition": "Microsoft 365"
+ },
+ "workbooks": [
+  {
+   "file": "chart_caches_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "save_as",
+     "name": "none.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_caches_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "write",
+     "range": "D!B3",
+     "values": [
+      [
+       20
+      ]
+     ],
+     "id": "set_value_0"
+    },
+    {
+     "op": "save_as",
+     "name": "set_value.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_caches_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "write",
+     "range": "D!B4",
+     "values": [
+      [
+       "word"
+      ]
+     ],
+     "id": "set_text_0"
+    },
+    {
+     "op": "save_as",
+     "name": "set_text.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_caches_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "clear",
+     "range": "D!B5",
+     "what": "contents",
+     "id": "clear_value_0"
+    },
+    {
+     "op": "save_as",
+     "name": "clear_value.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_caches_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "format",
+     "range": "D!B2:B9",
+     "number_format": "0.00",
+     "id": "number_format_0"
+    },
+    {
+     "op": "save_as",
+     "name": "number_format.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_caches_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "write",
+     "range": "D!J3",
+     "values": [
+      [
+       "Lyon"
+      ]
+     ],
+     "id": "label_0"
+    },
+    {
+     "op": "save_as",
+     "name": "label.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_caches_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "hide",
+     "rows": "H!4:4",
+     "hidden": true,
+     "id": "hide_row_0"
+    },
+    {
+     "op": "save_as",
+     "name": "hide_row.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_caches_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "autofilter",
+     "range": "F!A1:B9",
+     "field": 2,
+     "operator": "and",
+     "criteria1": ">3",
+     "id": "filter_0"
+    },
+    {
+     "op": "save_as",
+     "name": "filter.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  }
+ ]
+}

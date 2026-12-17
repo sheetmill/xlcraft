@@ -102,6 +102,9 @@ under `tests/captures/`.
 | `windows/structure_more.tsv`, `structure_more_mac.tsv` | `structure_more record windows RESULTS`, `record mac BUILD` |
 | `windows/structure_notes.tsv`, `structure_notes_mac.tsv` | `structure_notes record windows RESULTS`, `record mac BUILD` |
 | `windows/structure_objects.tsv`, `structure_objects_mac.tsv` | `structure_objects record windows RESULTS`, `record mac BUILD` |
+| `windows/chart_caches.tsv`, `chart_caches_mac.tsv` | `chart_caches record windows RESULTS STALE_RESULTS`, `record mac BUILD STALE_BUILD` |
+| `windows/chart_structure.tsv`, `chart_structure_mac.tsv` | `chart_structure record windows RESULTS`, `record mac BUILD` |
+| `windows/pivot_whole.tsv`, `pivot_whole_mac.tsv` | `pivot_whole record windows RESULTS`, `record mac BUILD` |
 | `windows/structure_ui.tsv`, `structure_ui_mac.tsv` | `structure_ui record-windows RESULTS`, `record BUILD` |
 | `windows/notes_accept.tsv`, `notes_accept_mac.tsv` | `notes_accept record windows RESULTS`, `record mac BUILD` |
 | `windows/table_accept.tsv`, `table_accept_mac.tsv` | `table_accept record windows RESULTS`, `record mac BUILD` |
@@ -580,6 +583,49 @@ cell. Both platforms move every one of them as xlcraft moves them, but for three
 series title's reference and a deleted sheet's series, which Excel writes as one `#REF!` with
 their cached values, and the order of an ignored error's ranges after a shift. Both drop the sort
 condition openpyxl writes in the auto filter on their first save, so a sort is not exercised here.
+
+`windows/chart_caches.tsv` (job in `windows/chart_caches.job.json`, its stale half in
+`windows/chart_stale.job.json`) and `chart_caches_mac.tsv` (`capture/chart_caches.py`, on
+`chart_caches_base.xlsx`, built with openpyxl, which writes charts without caches; the stale halves
+on `windows/chart_stale_base.xlsx` and `chart_stale_base_mac.xlsx`, each platform's own save with two
+caches set to values their cells do not hold): what Excel writes into a chart's caches, the
+platforms alike. A value cache's `formatCode` is a cell's number format (dates escaped,
+`yyyy\-mm\-dd`); a point whose cell has another format carries its own `formatCode`; `ptCount` is
+the cells' count. A blank cell writes no point, whatever `dispBlanksAs` says; `#N/A` is written as
+`#N/A`, `#DIV/0!` and a text as `0`, a logical as `1` or `0`. Two columns of labels become a
+`multiLvlStrRef`, the inner level first, an outer label only at its group's first point. A text among
+a scatter chart's x values turns them into a `strRef`. With `plotVisOnly` on, a hidden or filtered
+row's point leaves both caches and the points after it are numbered on (`ptCount` 7 of 8); with it
+off, the caches keep every point. An edit rewrites the caches of the series that read its cells, and
+no other's; every chart part's bytes change at every save all the same, as each series' `c16:uniqueId`
+is new. A save without edits, a full recalculation and an edit of an unrelated cell each rewrite stale
+caches from the cells.
+
+`windows/chart_structure.tsv` (job in `windows/chart_structure.job.json`) and `chart_structure_mac.tsv`
+(`capture/chart_structure.py`, on `chart_structure_base.xlsx`, built with openpyxl): series, titles
+read from cells, a multi-level category and a two-area values reference, in charts on the edited
+sheet, on another sheet and on a chart sheet, through rows and columns inserted and deleted, a sheet
+renamed and deleted, a cut and a sort, the platforms alike. References move as cells' formulas do,
+each area of a two-area reference on its own; deleting every row of a series gives `S!#REF!`
+(`(S!#REF!,S!#REF!)` for two areas), deleting its column the same; deleting the sheet gives `#REF!`
+without a sheet's name. A lost values reference's cache becomes one point, `1`; a lost series name's
+cache the text `#REF!`; lost categories become a `multiLvlStrRef` with no cache, even of one level;
+and the series and the chart gain `c15` extensions holding the lost references (`filteredSeriesTitle`,
+`filteredCategoryTitle`, `formulaRef`).
+
+`windows/pivot_whole.tsv` (job in `windows/pivot_whole.job.json`) and `pivot_whole_mac.tsv`
+(`capture/pivot_whole.py`, on `pivot_whole_base.xlsx`, built with xlcraft, its two pivot charts
+written in as parts): a pivot table taken whole by deleting its rows or its columns, by Clear All and
+by a paste of values over it, the platforms alike but for the file name a pivot chart's
+`pivotSource` gives (the name the copy is saved under). The four give the same parts: the table and
+its cache go (a cache another table uses stays), a slicer or timeline of the table stays, connected
+to no table or to the others it filtered, a `GETPIVOTDATA` reading it becomes `#REF!`, and a pivot
+chart stays as a chart without `pivotSource`: on the table's sheet its categories become a
+`multiLvlStrRef` over the table's former item rows; on another sheet, its data became literals
+(`numLit`). Deleting the table's sheet takes the sheet's slicer and its cache too. Deleting the sheet
+`P1`, which holds a table whose slicer also filters a table on `P2` and a timeline, stopped Excel on
+both platforms (Windows: `Worksheet.Delete` raised `0xE0000002`, then Excel was gone; the Mac: the
+connection to Excel was lost): recorded as `not saved`.
 
 `copy_script_mac.tsv` and `copy_keys_mac.tsv` (`capture/copy_accept.py mac script` and
 `mac keys`, Excel for Mac 16.115, on `copy_base_mac.xlsx`): ranges copied and cut, and sheets

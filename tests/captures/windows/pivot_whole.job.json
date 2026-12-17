@@ -1,0 +1,192 @@
+{
+ "schema": 1,
+ "job_id": "xlcraft-20261217-115200-pivot-whole",
+ "package": "xlcraft",
+ "purpose": "xlcraft pivot tables: a deletion that takes a whole table, with its slicers, timelines, cache and pivot charts",
+ "requires": {
+  "edition": "Microsoft 365"
+ },
+ "workbooks": [
+  {
+   "file": "pivot_whole_base.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "none.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "pivot_whole_base.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "delete",
+     "range": "P3!1:20",
+     "id": "rows_p3_0"
+    },
+    {
+     "op": "save_as",
+     "name": "rows_p3.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "pivot_whole_base.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "delete",
+     "range": "P3!A:D",
+     "id": "columns_p3_0"
+    },
+    {
+     "op": "save_as",
+     "name": "columns_p3.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "pivot_whole_base.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "delete_sheet",
+     "sheet": "P3",
+     "id": "sheet_p3_0"
+    },
+    {
+     "op": "save_as",
+     "name": "sheet_p3.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "pivot_whole_base.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "clear",
+     "range": "P3!A1:D20",
+     "what": "all",
+     "id": "clear_p3_0"
+    },
+    {
+     "op": "save_as",
+     "name": "clear_p3.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "pivot_whole_base.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "copy_range",
+     "range": "Data!I1:L20",
+     "destination": "P3!A1",
+     "id": "paste_p3_0"
+    },
+    {
+     "op": "save_as",
+     "name": "paste_p3.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "pivot_whole_base.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "delete",
+     "range": "P1!1:20",
+     "id": "rows_p1_0"
+    },
+    {
+     "op": "save_as",
+     "name": "rows_p1.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "pivot_whole_base.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "delete_sheet",
+     "sheet": "P1",
+     "id": "sheet_p1_0"
+    },
+    {
+     "op": "save_as",
+     "name": "sheet_p1.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  }
+ ]
+}
