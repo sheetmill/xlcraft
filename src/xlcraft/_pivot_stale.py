@@ -18,7 +18,7 @@ from typing import TYPE_CHECKING, Any
 import xlio
 import xlrecalc
 
-from xlcraft import _pivots
+from xlcraft import _pivots, _reading
 from xlcraft._refs import area
 
 if TYPE_CHECKING:
@@ -75,7 +75,8 @@ def _stored(book: xlio.Workbook, box: Box) -> Values:
     """A source's cells as the file holds them, for one without formulas."""
     r1, c1, r2, c2 = area(box[1])
     held = {
-        (c.row, c.column): _pivots._engine(c.value) for c in book.sheet(box[0]).cells(box[1])
+        (c.row, c.column): _pivots._engine(c.value)
+        for c in _reading.cells(book, box[0], box[1])
     }  # fmt: skip
     return tuple(
         tuple(held.get((r, c)) for c in range(c1, c2 + 1)) for r in range(r1, r2 + 1)
@@ -88,7 +89,7 @@ class _File:
     def __init__(self, data: bytes, workbook: Workbook, *, edited: bool) -> None:
         self._data, self._workbook, self._edited = data, workbook, edited
         self._engine: xlrecalc.Workbook | None = None
-        self.book = xlio.open(io.BytesIO(data))
+        self.book = _reading.book(data)  # shared: left open for the steps after
         # formulas as typed, which the package holds only once they are computed
         self._entered = {
             name: sheet.entered for name, sheet in workbook._sheets.items() if edited
@@ -126,12 +127,11 @@ class Read:
 def sources(workbook: Workbook, data: bytes, boxes: Sequence[Box]) -> dict[Box, Read]:
     """The sources in ``boxes`` as the workbook, of the bytes ``data``, holds them now."""
     file = _File(data, workbook, edited=True)
-    with file.book:
-        out = {}
-        for box in boxes:
-            computed = file.computed(box)
-            out[box] = Read(file.values(box, computed=computed), computed)
-        return out
+    out = {}
+    for box in boxes:
+        computed = file.computed(box)
+        out[box] = Read(file.values(box, computed=computed), computed)
+    return out
 
 
 @dataclass(frozen=True, slots=True)
@@ -226,45 +226,44 @@ def stale(workbook: Workbook, engine: Any, data: bytes) -> list[Stale]:
     before = None if opened is None else _File(opened, workbook, edited=False)
     out: list[Stale] = []
     moved: list[tuple[Box, list[tuple[str, xlio.PivotTable]], set[tuple[int, int]] | None]] = []
-    with now.book:
-        first: dict[str, xlio.PivotTable] = {}
-        if before is not None:
-            for sheet in before.book:
-                for t in sheet.pivot_tables:
-                    if t.cache.source is not None:
-                        first.setdefault(t.cache.part, t)
-        groups: dict[str, list[tuple[str, xlio.PivotTable]]] = {}
-        for sheet in now.book:
+    first: dict[str, xlio.PivotTable] = {}
+    if before is not None:
+        for sheet in before.book:
             for t in sheet.pivot_tables:
                 if t.cache.source is not None:
-                    groups.setdefault(t.cache.part, []).append((sheet.name, t))
-        used: dict[str, list[tuple[int, int]]] = {}  # each source sheet's cells, read once
-        used_before: dict[str, list[tuple[int, int]]] = {}
-        for part, tables in groups.items():
-            table = tables[0][1]
-            box = _pivots.source_box(table, now.book)
-            if box is None:
+                    first.setdefault(t.cache.part, t)
+    groups: dict[str, list[tuple[str, xlio.PivotTable]]] = {}
+    for sheet in now.book:
+        for t in sheet.pivot_tables:
+            if t.cache.source is not None:
+                groups.setdefault(t.cache.part, []).append((sheet.name, t))
+    used: dict[str, list[tuple[int, int]]] = {}  # each source sheet's cells, read once
+    used_before: dict[str, list[tuple[int, int]]] = {}
+    for part, tables in groups.items():
+        table = tables[0][1]
+        box = _pivots.source_box(table, now.book)
+        if box is None:
+            continue
+        box = workbook._read_box(box, now.book, _name(table), used)
+        held = _held(workbook, tables)
+        if held is None:
+            if before is None or part not in first:
                 continue
-            box = workbook._read_box(box, now.book, _name(table), used)
-            held = _held(workbook, tables)
-            if held is None:
-                if before is None or part not in first:
-                    continue
-                then = _pivots.source_box(first[part], before.book)
-                if then is None:
-                    continue
-                then = _pivots.read_box(then, before.book, _name(first[part]), (), used_before)
-                computed = now.computed(box) or before.computed(then)
-                held = Read(before.values(then, computed=computed), computed)
-            computed = held.computed or now.computed(box)
-            if computed != held.computed:  # read as stored then, and a formula since
-                current = now.values(box, computed=True)
-            else:
-                current = now.values(box, computed=computed)
-            changed = _changed(held.values, current)
-            if changed is not None and not changed:
+            then = _pivots.source_box(first[part], before.book)
+            if then is None:
                 continue
-            moved.append((box, tables, changed))
+            then = _pivots.read_box(then, before.book, _name(first[part]), (), used_before)
+            computed = now.computed(box) or before.computed(then)
+            held = Read(before.values(then, computed=computed), computed)
+        computed = held.computed or now.computed(box)
+        if computed != held.computed:  # read as stored then, and a formula since
+            current = now.values(box, computed=True)
+        else:
+            current = now.values(box, computed=computed)
+        changed = _changed(held.values, current)
+        if changed is not None and not changed:
+            continue
+        moved.append((box, tables, changed))
 
     def counts(changed: set[tuple[int, int]] | None) -> Callable[[int, int], bool]:
         """Whether a cell that differs is the caller's: any is where a header or the shape is."""
@@ -277,8 +276,6 @@ def stale(workbook: Workbook, engine: Any, data: bytes) -> list[Stale]:
         if differs:
             name = _name(tables[0][1])
             out += [Stale(s, t, name or f"{box[0]}!{box[1]}") for s, t in tables]
-    if before is not None:
-        before.book.close()
     return out
 
 

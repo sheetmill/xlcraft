@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- An edit's steps read the package as written so far once, where each read it again: the layout of a
+  sheet, the formats of a range, the pivot tables and their sources share one reading of the same bytes,
+  and a sheet's cells are streamed once for all of them. Refreshing pivot tables and saving a workbook
+  that holds them take less time; what they write is the same.
+
 ## [0.3.0] - 2026-12-16
 
 ### Added

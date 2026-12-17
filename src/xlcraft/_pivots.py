@@ -22,6 +22,7 @@ import xlio.edit
 import xlrecalc
 from xlrecalc import pivot
 
+from xlcraft import _reading
 from xlcraft._errors import RefusedError, UnsupportedError
 from xlcraft._pivot_spec import (
     CalculatedItem,
@@ -1885,7 +1886,7 @@ def read_box(
     cells = None if used is None else used.get(sheet)
     if cells is None:
         cells = [
-            (c.row, c.column) for c in book.sheet(sheet).cells()
+            (c.row, c.column) for c in _reading.cells(book, sheet)
             if c.value is not None or c.formula is not None or c.style
         ]  # fmt: skip
         if used is not None:

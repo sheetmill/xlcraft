@@ -22,7 +22,16 @@ import xlio.edit
 import xlrecalc
 from xlrecalc import structure
 
-from xlcraft import _held, _lost, _pivot_stale, _pivot_view, _pivots, _slicer_edits, _slicers
+from xlcraft import (
+    _held,
+    _lost,
+    _pivot_stale,
+    _pivot_view,
+    _pivots,
+    _reading,
+    _slicer_edits,
+    _slicers,
+)
 from xlcraft._blank import blank_workbook
 from xlcraft._errors import (
     EditNoticeWarning,
@@ -2400,8 +2409,7 @@ class Workbook:
                         row, column, edit.formula, value=edit.value,
                         array_ref=edit.array_ref, dynamic=edit.dynamic,
                     )  # fmt: skip
-        edited.seek(0)
-        with xlio.open(edited, limits=_io_limits(self._limits)) as book:
+        with _reading.shared(edited.getvalue(), _io_limits(self._limits)) as book:
             formulas = {
                 name: [(f.row, f.column) for f in book.sheet(name).formulas()]
                 for name in updates.cached
@@ -2446,6 +2454,7 @@ class Workbook:
             self._package = None
             if self._closing is not None:
                 self._closing.close()
+            _reading.clear()
 
     def __enter__(self) -> Self:
         return self
@@ -2669,7 +2678,7 @@ def _own_lines(data: bytes, sheet: str, box: Box, rows: bool) -> LineOwn:
     Each as the change that gives another line the same.
     """
     out: LineOwn = {}
-    with xlio.open(io.BytesIO(data)) as book:
+    with _reading.shared(data) as book:
         read = book.sheet(sheet)
         if rows:
             for n, f in read.rows.items():

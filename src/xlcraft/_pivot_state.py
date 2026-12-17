@@ -10,14 +10,13 @@ from __future__ import annotations
 
 import dataclasses
 import datetime as dt
-import io
 import re
 from collections.abc import Sequence
 from typing import TYPE_CHECKING, Any
 
 import xlio
 
-from xlcraft import _pivots
+from xlcraft import _pivots, _reading
 from xlcraft._errors import UnsupportedError
 
 if TYPE_CHECKING:
@@ -59,7 +58,7 @@ class PivotState:
     def __init__(self, workbook: Workbook) -> None:
         self._workbook = workbook
         self.engine, self.data = workbook._engine_snapshot()
-        with xlio.open(io.BytesIO(self.data)) as book:
+        with _reading.shared(self.data) as book:
             self.tables: list[Table] = [(s.name, t) for s in book for t in s.pivot_tables]
             self._sources: dict[str, tuple[str, str] | None] = {}
             used: dict[str, list[tuple[int, int]]] = {}  # each source sheet's cells, read once
@@ -106,7 +105,7 @@ class PivotState:
             UnsupportedError: ``pivot.source``: none, of a cache saved without them ("Save source
                 data with file" off), of which Excel edits nothing before a refresh.
         """
-        with xlio.open(io.BytesIO(self.data)) as book:  # read from the open file
+        with _reading.shared(self.data) as book:  # read from the open file
             for sheet in book:
                 for t in sheet.pivot_tables:
                     if t.cache.part == table.cache.part and (held := list(t.cache.records())):

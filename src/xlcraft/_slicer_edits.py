@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import dataclasses
 import datetime as dt
-import io
 import math
 from collections.abc import Mapping, Sequence
 from typing import TYPE_CHECKING, Any, Literal
@@ -17,6 +16,7 @@ from typing import TYPE_CHECKING, Any, Literal
 import xlio
 from xlrecalc import pivot
 
+from xlcraft import _reading
 from xlcraft._errors import Notice, RefusedError, UnsupportedError
 from xlcraft._layout import drawn_box, picture_box
 from xlcraft._pivot_spec import UNCHANGED
@@ -441,7 +441,7 @@ def _box(
     place: Mapping[str, Any],
 ) -> xlio.edit.DrawingBox:  # fmt: skip
     """A slicer's or timeline's place with what ``place`` changes of it."""
-    with xlio.open(io.BytesIO(state.data)) as book:
+    with _reading.shared(state.data) as book:
         anchor = shape_anchor(book.sheet(sheet), kind, name)
     layout = workbook[sheet]._layout()
     drawn = None if anchor is None else drawn_box(layout, anchor)

@@ -3,13 +3,13 @@
 from __future__ import annotations
 
 import datetime as dt
-import io
 from collections.abc import Iterator, Mapping
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any, Literal
 
 import xlio
 
+from xlcraft import _reading
 from xlcraft._layout import Layout, drawn_box, picture_box
 from xlcraft._pivots import _engine, listed
 from xlcraft._refs import PlatformName, address
@@ -188,7 +188,7 @@ def _settings(cache: xlio.SlicerCache) -> tuple[Any, ...]:
 
 def slicers(data: bytes, platform: PlatformName) -> tuple[SlicerView, ...]:
     """The workbook's slicers, sheet by sheet."""
-    with xlio.open(io.BytesIO(data)) as book:
+    with _reading.shared(data) as book:
         shared, places = _items(book), _Places(data, platform)
         caches = {c.name.casefold(): c for c in book.slicer_caches}
         out = []
@@ -213,7 +213,7 @@ def slicers(data: bytes, platform: PlatformName) -> tuple[SlicerView, ...]:
 
 def timelines(data: bytes, platform: PlatformName) -> tuple[TimelineView, ...]:
     """The workbook's timelines, sheet by sheet."""
-    with xlio.open(io.BytesIO(data)) as book:
+    with _reading.shared(data) as book:
         caches = {c.name.casefold(): c for c in book.timeline_caches}
         places = _Places(data, platform)
         out = []

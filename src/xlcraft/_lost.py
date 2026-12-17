@@ -14,6 +14,7 @@ from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from html import unescape
 
+from xlcraft import _reading
 from xlcraft._errors import Notice
 from xlcraft._refs import address, area
 
@@ -260,13 +261,9 @@ def readers(
     its strings left out, reads it. A shared formula counts each cell of its group, by its first
     cell's text. ``sheets``: the sheets whose cells and rules are looked at (all by default).
     """
-    import io
-
-    import xlio
-
     counts = dict.fromkeys(_WHAT, 0)
     cells: list[str] = []
-    with xlio.open(io.BytesIO(data)) as book:
+    with _reading.shared(data) as book:
         for sheet in book:
             if sheets is not None and sheet.name not in sheets:
                 continue

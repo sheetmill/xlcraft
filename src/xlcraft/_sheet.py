@@ -39,6 +39,7 @@ from xlcraft import (
     _pivot_stale,
     _pivot_view,
     _pivots,
+    _reading,
     _validate,
     dv,
     filters,
@@ -579,11 +580,11 @@ class Sheet:
 
         The key ``None`` holds the default format.
         """
-        with xlio.open(io.BytesIO(data)) as book:
+        with _reading.shared(data) as book:
             styles = book.styles
             formats = styles.cell_formats
             out: dict[tuple[int, int] | None, xlio.CellFormat] = {None: formats[0]}
-            for c in book.sheet(self._name).cells(ref):
+            for c in _reading.cells(book, self._name, ref):
                 if c.style < len(formats):
                     out[(c.row, c.column)] = formats[c.style]
             normal = next((s for s in styles.cell_styles if s.builtin_id == 0), None)
@@ -1326,7 +1327,7 @@ class Sheet:
         if line_styles is not None and (line_styles[0] or line_styles[1]):
             self._workbook._rebase()  # a line's pending change would replace, not join, this one
         _, data = self._workbook._engine_snapshot()
-        with xlio.open(io.BytesIO(data)) as book:
+        with _reading.shared(data) as book:
             read = book.sheet(self._name)
             # lines keeping a format of their own after the clear: an emptied cell on one stays,
             # without a format, so as not to take the line's (capture clear_rows, B3)
@@ -1455,7 +1456,7 @@ class Sheet:
         _, data = self._workbook._engine_snapshot()
         hidden_rows: set[int] = set()
         hidden_columns: set[int] = set()
-        with xlio.open(io.BytesIO(data)) as book:
+        with _reading.shared(data) as book:
             sheet = book.sheet(self._name)
             last_row = max((c.row for c in sheet.cells()), default=0)
             if not include_hidden:
@@ -2231,7 +2232,7 @@ class Sheet:
         _, data = self._workbook._engine_snapshot()
         buttons: list[tuple[int, int]] = []
         bold: list[tuple[int, int]] = []
-        with xlio.open(io.BytesIO(data)) as book:
+        with _reading.shared(data) as book:
             sheet = book.sheet(self._name)
             own = {s.name: s for s in book.styles.table_styles.styles}
             for found in (sheet.autofilter, *(t.autofilter for t in sheet.tables)):
@@ -2489,7 +2490,7 @@ class Sheet:
         self._refuse_held((r1, c1, r2, c2))
         self._refuse_arrays((r1, c1, r2, c2), "merged cells")
         _, data = self._workbook._engine_snapshot()
-        with xlio.open(io.BytesIO(data)) as book:
+        with _reading.shared(data) as book:
             cells = list(book.sheet(self._name).cells(range))
         covered = [
             (c.row, c.column)
@@ -2597,7 +2598,7 @@ class Sheet:
         pattern = _find_pattern(what, match_case)
         engine, data = self._workbook._engine_snapshot()
         box = area(range) if range is not None else None
-        with xlio.open(io.BytesIO(data)) as book:
+        with _reading.shared(data) as book:
             sheet = book.sheet(self._name)
             notes: dict[tuple[int, int], str] = {}
             if look_in == "notes":
@@ -3101,7 +3102,7 @@ class Sheet:
         package = self._workbook._pkg
         if self._rules_in is None or self._rules_in[0] is not package:
             _, data = self._workbook._engine_snapshot()
-            with xlio.open(io.BytesIO(data)) as book:
+            with _reading.shared(data) as book:
                 own = [s.name.casefold() for s in book.sheets].index(self._name.casefold())
                 names = {  # the names this sheet's formulas see: its own over the workbook's
                     n.name.casefold(): n.text
@@ -3922,7 +3923,7 @@ class Sheet:
 
     def _filter_state(self) -> tuple[xlio.AutoFilter | None, tuple[xlio.Table, ...]]:
         _, data = self._workbook._engine_snapshot()
-        with xlio.open(io.BytesIO(data)) as book:
+        with _reading.shared(data) as book:
             sheet = book.sheet(self._name)
             return sheet.autofilter, sheet.tables
 
@@ -4078,7 +4079,7 @@ class Sheet:
 
     def _show_rows(self, first: int, last: int) -> None:
         _, data = self._workbook._engine_snapshot()
-        with xlio.open(io.BytesIO(data)) as book:
+        with _reading.shared(data) as book:
             rows = book.sheet(self._name).rows
             hidden = [r for r, f in rows.items() if f.hidden and first <= r <= last]
         for start, end in _row_runs(hidden):
@@ -4090,7 +4091,7 @@ class Sheet:
     def _filter_context(self) -> tuple[_filter.Context, dict[int, str | None]]:
         """The context criteria are evaluated in, and the dxfs made in this call."""
         _, data = self._workbook._engine_snapshot()
-        with xlio.open(io.BytesIO(data)) as book:
+        with _reading.shared(data) as book:
             dxfs = book.styles.differential_formats
             theme = book.theme.colors if book.theme is not None else None
             palette = book.styles.indexed_colors
@@ -4130,7 +4131,7 @@ class Sheet:
         """A criterion's color as ``RRGGBB``, a theme color through the workbook's theme."""
         if isinstance(color, ThemeColor):
             _, data = self._workbook._engine_snapshot()
-            with xlio.open(io.BytesIO(data)) as book:
+            with _reading.shared(data) as book:
                 theme = book.theme.colors if book.theme is not None else None
             rgb = _filter.rgb_of(color, theme, None, font=False)
             return rgb or "000000"
@@ -4150,7 +4151,7 @@ class Sheet:
             for i, keep in enumerate(_filter.keeps(fc, entries, ctx)):
                 shown[i] = shown[i] and keep
         _, data = self._workbook._engine_snapshot()
-        with xlio.open(io.BytesIO(data)) as book:
+        with _reading.shared(data) as book:
             rows = book.sheet(self._name).rows
             now = {r for r, f in rows.items() if f.hidden and r1 < r <= r2}
         hide = [r1 + 1 + i for i, s in enumerate(shown) if not s and r1 + 1 + i not in now]
@@ -4169,7 +4170,7 @@ class Sheet:
         formats, normal = self._formats(data, ref)
         date1904 = self._workbook.date1904
         platform = self._workbook.platform
-        with xlio.open(io.BytesIO(data)) as book:
+        with _reading.shared(data) as book:
             sheet = book.sheet(self._name)
             covered = set()
             for merge in sheet.merges:
@@ -4611,7 +4612,7 @@ class Sheet:
         source_sheet, ref = split_sheet(source)
         self._workbook._rebase()  # pending cells, names and merges in, where xlio looks for them
         engine, data = self._workbook._engine_snapshot()
-        with xlio.open(io.BytesIO(data)) as book:
+        with _reading.shared(data) as book:
             if source_sheet is None:
                 found = _pivots.named_source(source, book)
                 if found is None:
@@ -4717,7 +4718,7 @@ class Sheet:
         names = [*header, *added, *(calculated_fields or {})]
         row, column = cell_position(cell)
         if style is None:
-            with xlio.open(io.BytesIO(data)) as book:
+            with _reading.shared(data) as book:
                 style = book.styles.table_styles.default_pivot_style or "PivotStyleLight16"
 
         def add(
@@ -4803,7 +4804,7 @@ class Sheet:
             CalculatedItem(header[c.field], c.name, c.formula) for c in refresh.calculated_items
             if c.field < len(header)
         ]  # fmt: skip
-        with xlio.open(io.BytesIO(data)) as book:
+        with _reading.shared(data) as book:
             every = [(s.name, t) for s in book for t in s.pivot_tables]
 
             def current(table: xlio.PivotTable) -> bool:
@@ -4823,7 +4824,7 @@ class Sheet:
         """Excel's fit of a table it builds, when the table fits its columns."""
         data = self._workbook._rebase()
         part = None
-        with xlio.open(io.BytesIO(data)) as book:
+        with _reading.shared(data) as book:
             for t in book.sheet(self._name).pivot_tables:
                 if t.name == name:
                     part = t.part
@@ -4903,7 +4904,7 @@ class Sheet:
         out: dict[int | None, tuple[str, int]] = {}
         if b"conditionalFormatting" not in self._read_part(data, self._xlio().part):
             return out
-        with xlio.open(io.BytesIO(data)) as book:
+        with _reading.shared(data) as book:
             for f in book.sheet(self._name).conditional_formats:
                 boxes = [area(r) for r in f.sqref.split()]
                 held = sum((b[2] - b[0] + 1) * (b[3] - b[1] + 1) for b in boxes)
@@ -4956,7 +4957,7 @@ class Sheet:
         if needed is None:
             return  # a table drawn in one cell
         box = f"{ref}:{address(row + needed[0] - 1, column + needed[1] - 1)}"
-        with xlio.open(io.BytesIO(data)) as book:
+        with _reading.shared(data) as book:
             held = tuple(
                 address(c.row, c.column) for c in book.sheet(self._name).cells(box)
                 if c.value is not None and (c.row, c.column) != (row, column)
@@ -5007,7 +5008,7 @@ class Sheet:
         self._workbook._edited()  # the table's cells as the refresh wrote them
         self._cells = None
         self._formulas = None
-        with xlio.open(io.BytesIO(data)) as book:
+        with _reading.shared(data) as book:
             table = next(t for t in book.sheet(self._name).pivot_tables if t.name == name)
         r1, c1, r2, c2 = area(table.location.ref)
         head = re.search(
@@ -5159,7 +5160,7 @@ class Sheet:
 
         row, column = cell_position(cell)
         _, data = self._workbook._engine_snapshot()
-        with xlio.open(io.BytesIO(data)) as book:
+        with _reading.shared(data) as book:
             tables = list(book.sheet(self._name).pivot_tables)
             custom = dict(book.styles.number_formats)
             found = self._details(
@@ -5412,7 +5413,7 @@ class Sheet:
         self._guard("sheet")
         state = self._workbook._pivot_state()
         named = state.table(self._name, name)
-        with xlio.open(io.BytesIO(state.data)) as book:
+        with _reading.shared(state.data) as book:
             custom = dict(book.styles.number_formats)
             default = book.styles.table_styles.default_pivot_style or "PivotStyleLight16"
         part = self._read_part(state.data, named.part)
@@ -5645,7 +5646,7 @@ class Sheet:
         """``table`` over another source, as Change Data Source points it, and its refresh."""
         sheet, ref = split_sheet(source)
         if sheet is None:
-            with xlio.open(io.BytesIO(state.data)) as book:
+            with _reading.shared(state.data) as book:
                 found = _pivots.named_source(source, book)
             if found is None:
                 raise ValueError(f"the source {source!r} is no range with its sheet, nor a table "
@@ -5655,7 +5656,7 @@ class Sheet:
             r1, c1, r2, c2 = area(ref)
             box = (self._workbook[sheet].name, f"{address(r1, c1)}:{address(r2, c2)}")
             at = xlio.PivotSource("worksheet", *box)
-        with xlio.open(io.BytesIO(state.data)) as book:
+        with _reading.shared(state.data) as book:
             box = self._workbook._read_box(box, book, at.name)
         wanted = dataclasses.replace(table, cache=dataclasses.replace(table.cache, source=at))
         return wanted, state.plans([(self._name, wanted)], source=box)
@@ -6522,7 +6523,7 @@ class Sheet:
         """This sheet's filled cells in ``target``, those of the block ``box`` itself aside."""
         r1, c1, r2, c2 = target
         _, data = self._workbook._engine_snapshot()
-        with xlio.open(io.BytesIO(data)) as book:
+        with _reading.shared(data) as book:
             return [
                 (c.row, c.column)
                 for c in book.sheet(self._name).cells(f"{address(r1, c1)}:{address(r2, c2)}")
@@ -6724,7 +6725,7 @@ class Sheet:
             engine, data = self._workbook._engine_snapshot()
             ref = address(first, column) + ":" + address(last, column)
             values = [row[0] for row in engine.values(self._ref(ref))]
-            with xlio.open(io.BytesIO(data)) as book:
+            with _reading.shared(data) as book:
                 found = [
                     (cf, rule)
                     for cf in book.sheet(self._name).conditional_formats
@@ -6777,7 +6778,7 @@ class Sheet:
             fill = xlio.PatternFill("solid", foreground=color, background=xlio.Color(indexed=65))
             return xlio.DifferentialFormat(fill=fill)
         _, data = self._workbook._engine_snapshot()
-        with xlio.open(io.BytesIO(data)) as book:
+        with _reading.shared(data) as book:
             styles = book.styles
             normal = next((s for s in styles.cell_styles if s.builtin_id == 0), None)
             xf = styles.cell_style_formats[normal.xf_id if normal is not None else 0]

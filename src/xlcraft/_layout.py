@@ -6,7 +6,6 @@ the fitting come from xlformat, in the workbook's Normal font for the workbook's
 
 from __future__ import annotations
 
-import io
 import math
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
@@ -15,6 +14,7 @@ from decimal import ROUND_FLOOR, ROUND_HALF_UP, Decimal
 import xlformat
 import xlio
 
+from xlcraft import _reading
 from xlcraft._measure import Estimates, Measure
 from xlcraft._refs import Line, PlatformName, area, column_number, row_number
 
@@ -127,7 +127,7 @@ class Layout:
         """``strict``: a fit asked for, which a font without a measured face stops (_measure)."""
         self.platform = platform
         self.measure = Measure(platform, strict=strict)
-        with xlio.open(io.BytesIO(data)) as book:
+        with _reading.shared(data) as book:
             styles = book.styles
             normal = next((s for s in styles.cell_styles if s.builtin_id == 0), None)
             xf = normal.xf_id if normal is not None else 0
@@ -164,7 +164,7 @@ class Layout:
                     for c in range(span.min, min(span.max, 16_384) + 1):
                         self.column_formats[c] = formats[span.style]
             self.merges = [area(ref) for ref in s.merges]
-            self.records = {(c.row, c.column) for c in s.cells()}
+            self.records = {(c.row, c.column) for c in _reading.cells(book, sheet)}
             self.last_row = max((r for r, _ in self.records), default=0)
             self.last_column = max((c for _, c in self.records), default=0)
 

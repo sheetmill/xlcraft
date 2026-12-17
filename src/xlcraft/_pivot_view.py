@@ -15,7 +15,7 @@ import xlio
 import xlrecalc
 from xlrecalc import pivot
 
-from xlcraft import _pivots
+from xlcraft import _pivots, _reading
 from xlcraft._pivot_spec import (
     STYLE_BOXES,
     TABLE_OPTIONS,
@@ -429,7 +429,7 @@ def off_table(
 
 def views(data: bytes, *, date1904: bool, platform: object) -> tuple[PivotTableView, ...]:
     """The workbook's pivot tables, sheet by sheet."""
-    with zipfile.ZipFile(io.BytesIO(data)) as z, xlio.open(io.BytesIO(data)) as book:
+    with zipfile.ZipFile(io.BytesIO(data)) as z, _reading.shared(data) as book:
         custom = dict(book.styles.number_formats)
         return tuple(
             view_of(sheet.name, table, z.read(table.part.lstrip("/")), custom, date1904, platform)
