@@ -81,7 +81,8 @@ def _anchor(rid: str, col: int, row: int, ident: int) -> str:
         '</xdr:nvGraphicFramePr><xdr:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/></xdr:xfrm>'
         '<a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/chart">'
         '<c:chart xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" '
-        f'r:id="{rid}"/></a:graphicData></a:graphic></xdr:graphicFrame><xdr:clientData/>'
+        f'xmlns:r="{_REL}" r:id="{rid}"/></a:graphicData></a:graphic></xdr:graphicFrame>'
+        "<xdr:clientData/>"
         "</xdr:twoCellAnchor>"
     )
 
