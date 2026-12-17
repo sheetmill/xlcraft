@@ -47,7 +47,7 @@ SEQUENCES: dict[str, list[dict[str, Any]]] = {
             "op": "sort",
             "range": "S!A1:D10",
             "keys": [{"key": "B1", "order": "descending"}],
-            "header": True,
+            "header": "yes",
         }
     ],
 }
