@@ -7,16 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-17
+
 ### Fixed
 - A date and time with a time zone is refused up front with a `ValueError`, as a cell's value is: as
   `now=` of `open` and `new`, a pivot group's `start` or `end`, and a pivot filter's `value1` or `value2`.
   It was taken, and a later save or pivot refresh failed with a bare `TypeError`.
 
 ### Changed
-- An edit's steps read the package as written so far once, where each read it again: the layout of a
-  sheet, the formats of a range, the pivot tables and their sources share one reading of the same bytes,
-  and a sheet's cells are streamed once for all of them. Refreshing pivot tables and saving a workbook
-  that holds them take less time; what they write is the same.
+- Refreshing pivot tables, and saving a workbook that holds them, take less time, with the same results:
+  the steps of an edit share one reading of the workbook as written so far, where each step read it
+  again. The readings stay in memory meanwhile: up to four per thread, each keeping up to 200,000 of
+  its cells, let go when the workbook is closed.
 
 ## [0.3.0] - 2026-12-16
 
@@ -459,7 +461,8 @@ First release.
   inches; a validation rule's place in the file) are listed with their evidence in
   `CAPTURING.md`.
 
-[Unreleased]: https://github.com/sheetmill/xlcraft/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/sheetmill/xlcraft/compare/v0.3.1...HEAD
+[0.3.1]: https://github.com/sheetmill/xlcraft/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/sheetmill/xlcraft/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/sheetmill/xlcraft/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/sheetmill/xlcraft/releases/tag/v0.1.0
