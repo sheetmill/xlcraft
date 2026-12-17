@@ -160,6 +160,21 @@ def base(path: Path) -> None:
     f.auto_filter.ref = "A1:B9"
     path.parent.mkdir(parents=True, exist_ok=True)
     wb.save(path)
+    _plot_hidden(path)
+
+
+def _plot_hidden(path: Path) -> None:
+    """``plotVisOnly`` off in the chart titled ``visible_only_False`` (openpyxl writes it on)."""
+    with zipfile.ZipFile(path) as z:
+        parts = [(info, z.read(info)) for info in z.infolist()]
+    done = 0
+    with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:
+        for info, data in parts:
+            if info.filename.startswith("xl/charts/chart") and b"visible_only_False" in data:
+                data, n = re.subn(rb'<plotVisOnly val="1"\s*/>', b'<plotVisOnly val="0"/>', data)
+                done += n
+            z.writestr(info, data)
+    assert done == 1, done
 
 
 def _job(
