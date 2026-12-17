@@ -66,6 +66,10 @@ These scripts produce no committed capture; the others import them:
 - `capture/excel.py`: Excel for Mac driven through AppleScript, a list of steps on a new
   workbook, and the paths of the Mac's build folder and Excel's container.
 - `capture/archives.py`: packs a suite's workbooks into one archive and reads them back (above).
+- `capture/chart_read.py`: what a saved workbook's chart parts hold (each series' references,
+  caches and points, titles read from cells, `plotVisOnly`, `dispBlanksAs`, `c:pivotSource`, the
+  extensions), as rows of text, read with the standard library only; for the chart captures'
+  record steps.
 - `capture/keys_probe.py`: runs AppleScript and checks that the screen is unlocked before typing,
   for every Mac script. Its own `run` writes `keys_mac.tsv`, which is not committed.
 - `capture/mac_helper.py`: the Mac capture helper, `CaptureHelper.xlsm` (VBA macros for what
