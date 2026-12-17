@@ -92,7 +92,8 @@ class PivotFilter:
             year ``"date_quarter_1"``, ``"date_january"``, ...
         value1: What it compares with: a text (``*``, ``?`` and ``~`` as wildcards), a number or a
             date for labels, a number for values (a Top 10's count, percentage or sum), a date for
-            dates; none for the relative ones.
+            dates; none for the relative ones. A date and time holds no time zone, as a cell's
+            does: a naive ``datetime``.
         value2: The second, for the ``between`` kinds.
 
             For ``"label_equals"`` the type decides what is compared, a choice Excel's menu guesses
@@ -139,7 +140,8 @@ class PivotGroup:
             a tuple of periods, or ``"discrete"`` (items grouped by hand, ``groups``).
         start: The first group's start; ``None`` for the field's smallest value, followed on
             each refresh.
-        end: The last group's end; ``None`` for the field's largest value, likewise.
+        end: The last group's end; ``None`` for the field's largest value, likewise. A date
+            bound holds no time zone, as a cell's date does: a naive ``datetime``.
         step: The step: a number for ``"range"``, a whole number of days for ``"days"`` alone.
         groups: With ``"discrete"``, each group's name and its items (two or more: Excel
             makes no group of one), in the order the groups are made. Excel numbers the groups

@@ -4554,7 +4554,8 @@ class Sheet:
                 without records or with a column without a header, a field its header
                 lacks, a function or a form xlrecalc does not name, a report filter's items on
                 another field, a setting of an item the field has not, an order by hand beside a
-                sort, or a name this sheet's pivot tables hold.
+                sort, a group's bound or a filter's date with a time zone, or a name this sheet's
+                pivot tables hold.
             RefusedError: ``pivot.destination``: the table would cover a value, a table,
                 another pivot table or merged cells (capture ``pivot_destination``: Excel
                 refuses over a pivot table and builds none over the others; where a person
@@ -5836,7 +5837,7 @@ class Sheet:
             KeyError: The sheet has no pivot table of that name, or no sheet of ``cell``'s name.
             TypeError: ``None`` for an argument it means nothing to.
             ValueError: A setting that names a field, a value or an item the table has not, or that
-                contradicts another.
+                contradicts another; a group's bound or a filter's date with a time zone.
             RefusedError: ``pivot.filter``: a filter Excel refuses. ``pivot.destination``: a
                 ``cell`` over a value, a table, another pivot table or merged cells, or without
                 room above it for the report filters. ``pivot.calculated``: a field with calculated
@@ -5967,7 +5968,8 @@ class Sheet:
         Raises:
             KeyError: The sheet has no pivot table of that name.
             ValueError: A field the table does not show, or an item, a value or a function it has
-                not; filters on a report filter, or report filter items elsewhere.
+                not; filters on a report filter, or report filter items elsewhere; a group's bound
+                or a filter's date with a time zone.
             RefusedError: ``pivot.filter``: a filter Excel refuses: a second label or date filter,
                 or a second value filter; a label filter on a field of dates, or grouped by periods
                 or ranges; a date filter on a field without dates. ``protection.sheet``.

@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- A date and time with a time zone is refused up front with a `ValueError`, as a cell's value is: as
+  `now=` of `open` and `new`, a pivot group's `start` or `end`, and a pivot filter's `value1` or `value2`.
+  It was taken, and a later save or pivot refresh failed with a bare `TypeError`.
+
 ### Changed
 - An edit's steps read the package as written so far once, where each read it again: the layout of a
   sheet, the formats of a range, the pivot tables and their sources share one reading of the same bytes,

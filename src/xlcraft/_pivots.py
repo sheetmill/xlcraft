@@ -206,6 +206,8 @@ def _group_fields(f: PivotField, header: Sequence[str]) -> dict[str, Group]:
         for bound in (g.start, g.end):
             if bound is not None and isinstance(bound, dt.datetime) == (by == ("range",)):
                 raise ValueError(f"{f.name!r} grouped by {g.by!r} with the bound {bound!r}")
+            if isinstance(bound, dt.datetime) and bound.tzinfo is not None:
+                raise ValueError("a group's bound holds no time zone: give a naive datetime")
         if by == ("range",):
             return {f.name: Group(f.name, "range", g)}
         added = [f"{p.capitalize()} ({f.name})" for p in _PERIODS if p in by]
@@ -1693,6 +1695,8 @@ def xlio_filter(f: PivotFilter, field: int, names: Sequence[str]) -> xlio.PivotF
     }[family]  # fmt: skip
     if bad := [v for v in values if not takes(v)]:
         raise ValueError(f"a {f.kind} filter by {bad[0]!r}")
+    if any(isinstance(v, dt.datetime) and v.tzinfo is not None for v in values):
+        raise ValueError("a filter's date holds no time zone: give a naive datetime")
     data_field = None
     if family == "value":
         if f.by is None:

@@ -2546,6 +2546,12 @@ def _quoted(name: str) -> str:
     return "'" + name.replace("'", "''") + "'"
 
 
+def _naive_now(now: dt.datetime | None) -> None:
+    """Refuse a clock with a time zone: the edits read local time, as Excel does."""
+    if now is not None and now.tzinfo is not None:
+        raise ValueError("the clock holds no time zone: give now= as a naive datetime")
+
+
 def open(  # noqa: A001 - the module's verb, as xlio.open
     source: str | os.PathLike[str] | BinaryIO,
     *,
@@ -2599,11 +2605,14 @@ def open(  # noqa: A001 - the module's verb, as xlio.open
             was created (:func:`new`) and saved (``dcterms:modified``), and when a comment or
             reply was written, and when a pivot table was refreshed. Give one for values that do
             not change from run to run; the ids Excel makes anew (a new workbook's GUIDs, revision
-            and thread ids) stay random, as Excel's are.
+            and thread ids) stay random, as Excel's are. It holds no time zone, as a cell's time
+            holds none: a naive ``datetime``.
 
     Raises:
         xlio.PackageError: The file is refused (not a workbook, encrypted, past the limits).
+        ValueError: ``now`` with a time zone; nothing is opened.
     """
+    _naive_now(now)
     closing = contextlib.ExitStack()
     package = closing.enter_context(
         xlio.edit.open(source, limits=_io_limits(limits), platform=platform)
@@ -2642,7 +2651,11 @@ def new(
     for Mac a 12-point font and 16-point rows). ``author`` is written as the creator and the
     last author, as Excel writes the signed-in name; empty, neither is written. The other
     arguments are :func:`open`'s.
+
+    Raises:
+        ValueError: ``platform`` is neither Excel's, or ``now`` has a time zone.
     """
+    _naive_now(now)
     name = str(getattr(platform, "name", platform or "windows")).lower()
     if name not in ("windows", "mac"):
         raise ValueError(f"platform must be 'windows' or 'mac': {platform!r}")
