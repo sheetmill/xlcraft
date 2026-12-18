@@ -105,6 +105,7 @@ under `tests/captures/`.
 | `windows/chart_caches.tsv`, `chart_caches_mac.tsv` | `chart_caches record windows RESULTS STALE_RESULTS`, `record mac BUILD STALE_BUILD` |
 | `windows/chart_structure.tsv`, `chart_structure_mac.tsv` | `chart_structure record windows RESULTS`, `record mac BUILD` |
 | `windows/chart_undrawn.tsv`, `chart_undrawn_mac.tsv`, `chart_undrawn_rule_mac.tsv` | `chart_undrawn record windows RESULTS`, `record mac BUILD`, `record-rule BUILD` |
+| `windows/pivot_chart_refresh.tsv`, `pivot_chart_refresh_mac.tsv` | `pivot_chart_refresh record windows RESULTS`, `record mac BUILD` |
 | `windows/chart_shapes.tsv`, `chart_shapes_mac.tsv` | `chart_shapes record windows RESULTS`, `record mac BUILD` |
 | `windows/chart_undrawn_formatted.tsv`, `chart_undrawn_formatted_mac.tsv` | `chart_undrawn record-formatted windows RESULTS`, `record-formatted mac BUILD` |
 | `windows/pivot_whole.tsv`, `pivot_whole_mac.tsv` | `pivot_whole record windows RESULTS`, `record mac BUILD` |
@@ -224,11 +225,13 @@ Workbooks Excel saved are each a run's saved file with names and paths removed, 
 `clear_excel.xlsx`, `dv_overlap_base.xlsx`, `enter_accept_base.xlsx`, `layout_base.xlsx`,
 `layout_full_base.xlsx`, `new_workbook.xlsx`, `structure_more_pivot.xlsx`,
 `structure_notes_base.xlsx`, `structure_objects_excel.xlsx`, `chart_structure_excel.xlsx`,
-`chart_undrawn_excel.xlsx`, `chart_undrawn_formatted_excel.xlsx` and `chart_shapes_excel.xlsx`; on
+`chart_undrawn_excel.xlsx`, `chart_undrawn_formatted_excel.xlsx`, `chart_shapes_excel.xlsx` and
+`pivot_chart_refresh_excel.xlsx`; on
 the Mac `book_mac_base.xlsx`, `book_mac_excel.xlsx`, `clear_on_base_mac.xlsx`,
 `layout_mac_base.xlsx`, `new_workbook_mac.xlsx`, `structure_objects_excel_mac.xlsx`,
 `chart_structure_excel_mac.xlsx`, `chart_undrawn_excel_mac.xlsx`,
-`chart_undrawn_formatted_excel_mac.xlsx` and `chart_shapes_excel_mac.xlsx`. Excel writes new ids and times into every save, so a new
+`chart_undrawn_formatted_excel_mac.xlsx`, `chart_shapes_excel_mac.xlsx` and
+`pivot_chart_refresh_excel_mac.xlsx`. Excel writes new ids and times into every save, so a new
 run gives an equal workbook, not the same bytes; a base that later jobs were run on stays as
 committed.
 
@@ -668,9 +671,17 @@ shown when the workbook opened, or shown later): a lost reference's values one p
 formatting rewritten by Excel in both forms (a legend's `overlay`, a line chart's `marker`), which
 xlcraft keeps as stored.
 
-`capture/pivot_chart_refresh.py`, on `pivot_chart_refresh_base.xlsx` (built with xlcraft, its two
-pivot charts written in as parts by `pivot_whole`'s writer): a pivot chart's references and caches
-after its table is refreshed over a source that gains a region, loses one, and renames one.
+`windows/pivot_chart_refresh.tsv` (job in `windows/pivot_chart_refresh.job.json`) and
+`pivot_chart_refresh_mac.tsv` (`capture/pivot_chart_refresh.py`, on `pivot_chart_refresh_base.xlsx`,
+built with xlcraft, its two pivot charts written in as parts by `pivot_whole`'s writer; each
+platform's unedited save committed as `windows/pivot_chart_refresh_excel.xlsx` and
+`pivot_chart_refresh_excel_mac.xlsx`): a pivot chart's references and caches after its table is
+refreshed over a source that gains a region, loses one, and renames one, the platforms alike but for
+the file name `pivotSource` gives. The chart's references span the table's item rows and its grand
+total row (`P!$A$4:$A$8` for four items), growing and shrinking with the table; its caches hold the
+items alone (`ptCount` 4), in the table's order (a new item last); the series' name, read from the
+value field's header, is cached as `Total`. The chart on the table's sheet and the one on another
+sheet are written alike.
 
 `windows/pivot_whole.tsv` (job in `windows/pivot_whole.job.json`) and `pivot_whole_mac.tsv`
 (`capture/pivot_whole.py`, on `pivot_whole_base.xlsx`, built with xlcraft, its two pivot charts
