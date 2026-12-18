@@ -6519,7 +6519,8 @@ class Sheet:
         :meth:`copy_range`. References to the moved cells follow them, on every sheet, in names
         and in charts; formulas moved keep their targets. The source cells are left empty.
         A picture, a shape or a chart moves with the block where the block reaches to within one
-        cell of each of its edges, unless it is fixed to the sheet (capture ``drawing_cut``).
+        cell of each of its edges, unless it is fixed to the sheet (capture ``drawing_cut``, both
+        platforms).
 
         Cells that hold a value or a formula where the block lands, its own cells aside, are
         replaced with ``replace=True`` alone. Their values go, and the formulas that read them

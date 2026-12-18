@@ -108,7 +108,7 @@ under `tests/captures/`.
 | `windows/pivot_chart_refresh.tsv`, `pivot_chart_refresh_mac.tsv` | `pivot_chart_refresh record windows RESULTS`, `record mac BUILD` |
 | `windows/chart_combo.tsv`, `chart_combo_mac.tsv` | `chart_combo record windows RESULTS`, `record mac BUILD` |
 | `windows/chart_copy.tsv`, `chart_copy_mac.tsv` | `chart_copy record windows RESULTS`, `record mac BUILD` |
-| `drawing_cut_mac.tsv` | `drawing_cut record mac BUILD` |
+| `windows/drawing_cut.tsv`, `drawing_cut_mac.tsv` | `drawing_cut record windows RESULTS`, `record mac BUILD` |
 | `xlio/chart_format.tsv` | `pivot_import chart-format XLIO` (byte for byte; xlio's capture, on `chart_change_excel_mac.xlsx`) |
 | `windows/chart_open.tsv`, `chart_open_mac.tsv` | `chart_open record windows RESULTS`, `record mac BUILD` |
 | `chart_change_mac.tsv`, `chart_change_excel_mac.xlsx`, `windows/chart_change.tsv` | `chart_change record BUILD`, `record-windows RESULTS` |
@@ -739,8 +739,8 @@ references, its data copied with it or not, and takes the next id. A block cut t
 place along, and every chart's references follow the data.
 
 `capture/drawing_cut.py` (on `drawing_cut_base.xlsx`, its drawing part written by the script): the
-drawings a block of cells cut within its sheet takes along, in Excel for Mac
-(`drawing_cut_mac.tsv`). Pictures, shapes, a text box, a group and a chart
+drawings a block of cells cut within its sheet takes along, on both platforms
+(`windows/drawing_cut.tsv`, `drawing_cut_mac.tsv`), alike but for the widths of columns. Pictures, shapes, a text box, a group and a chart
 follow one rule: one goes where the block reaches to within one cell of each of its edges, and
 stays where it does not, or where it is fixed to the sheet. Its place among the others stays. Over
 rows and columns of other sizes, one that sizes with its cells covers as many of them, and a picture

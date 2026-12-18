@@ -40,7 +40,7 @@ def _drawing(path: Path) -> str:
         return z.read("xl/drawings/drawing1.xml").decode()
 
 
-@pytest.mark.parametrize("platform", ["mac"])
+@pytest.mark.parametrize("platform", ["windows", "mac"])
 @pytest.mark.parametrize("case", list(CASES))
 def test_a_block_takes_the_drawings_excel_takes(case: str, platform: str, tmp_path: Path) -> None:
     """Pictures, shapes, a text box, a group and a chart, where Excel puts them."""
