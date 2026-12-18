@@ -781,13 +781,17 @@ def test_lost_chart_references_take_excels_form_for_a_chart_not_drawn(tmp_path, 
         assert {r.split("\t")[0] for r in differ} == charts, name
 
 
-@pytest.mark.parametrize("platform", ["windows"])
+@pytest.mark.parametrize("platform", ["windows", "mac"])
 def test_a_lost_references_one_point_is_general_whatever_its_format(tmp_path, platform):
     """The values of B and D shown as 0.0%: a lost reference's one point is under General."""
     found = _chart_replay(
         tmp_path, platform, "chart_undrawn", "FORMATTED", "chart_undrawn_formatted"
     )
-    assert {name: a | b for name, (a, b) in found.items()} == {n: set() for n in found}
+    for name, (excel_only, ours_only) in found.items():
+        differ = excel_only | ours_only
+        count, charts = UNDRAWN_MAC.get(name, (0, set())) if platform == "mac" else (0, set())
+        assert len(differ) == count, (name, sorted(differ))
+        assert {r.split("\t")[0] for r in differ} == charts, name
 
 
 def test_excel_for_mac_draws_s_charts_whatever_sheet_is_edited(tmp_path):
