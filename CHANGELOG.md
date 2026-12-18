@@ -20,6 +20,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   are set as Excel's Add Chart Element and Format panes set them;
   an axis's title, bounds, units, number format, reverse order or date kind is refused
   (`chart.feature`) until a capture records it.
+  `series=` takes the series by their references (`ChartSeries`) in place of a range; a line series
+  in a column chart, on the primary or a secondary axis, makes a combination as Change Chart Type >
+  Combo makes it (on the Mac the bar group keeps its overlap, as Excel for Mac writes it).
 - `Workbook.charts` reads every chart a sheet shows, a chart sheet's included (`ChartView`,
   `ChartSeriesView`, `ChartAxis`): its place, kind, grouping, title, legend, axes, and its series with
   their references and cached values; a pivot chart names its table. `modelled` and `reasons` say

@@ -15,6 +15,8 @@ platforms), a pie its legend with one series too.
 
 from __future__ import annotations
 
+import re
+from collections.abc import Sequence
 from dataclasses import dataclass, fields
 from typing import Any
 
@@ -24,7 +26,7 @@ import xlio
 from xlcraft import _chart_caches
 from xlcraft._chart_view import ChartAxis
 from xlcraft._errors import UnsupportedError
-from xlcraft._refs import PlatformName, address, area
+from xlcraft._refs import PlatformName, address, area, cell_position
 
 KINDS = {
     "column": ("barChart", "col"),
@@ -46,6 +48,7 @@ class Planned:
     categories: str | None  # a scatter chart's x values
     values: str
     numbers: bool = False  # categories of dates or numbers alone, written as numbers
+    text: str | None = None  # a name given as a text
 
 
 def _kind_of(value: Any, code: str) -> str:
@@ -149,7 +152,11 @@ def caches(
             )
         categories = None
         if p.categories is not None:
-            typed = "numRef" if kind == "scatter" or p.numbers else "strRef"
+            typed = (
+                "numRef"
+                if kind == "scatter" or p.numbers or _numbers(cells, p.categories)
+                else "strRef"
+            )
             categories = _chart_caches.compute(
                 xlio.ChartData("", typed), p.categories, cells, visible_only=True,
                 x_values=kind == "scatter",
@@ -256,3 +263,87 @@ def labels_of(kind: str, labels: DataLabels | None) -> dict[str, Any] | None:
             f"{labels.position!r}"
         )
     return {"show_val": True, "position": _POSITIONS[labels.position]}
+
+
+@dataclass(frozen=True, slots=True)
+class ChartSeries:
+    """A chart's series, given by its references, as :meth:`xlcraft.Sheet.add_chart` takes it.
+
+    Attributes:
+        values: The values' range (a scatter chart's y values), with its sheet or on the chart's.
+        categories: The categories' range (column, bar, line, pie).
+        x_values: A scatter chart's x values' range.
+        name: Its name: a reference to a cell (``"Data!B1"``) or a text.
+        kind: ``"line"`` for a line series in a column chart (a combination, as Insert > Combo
+            makes it); ``None``: the chart's kind.
+        secondary: With ``kind="line"``, plotted on a secondary value axis.
+    """
+
+    values: str
+    categories: str | None = None
+    x_values: str | None = None
+    name: str | None = None
+    kind: str | None = None
+    secondary: bool = False
+
+
+_REF = re.compile(
+    r"(?:(?:'(?:[^']|'')+'|[^'!(),\s]+)!)?\$?[A-Za-z]{1,3}\$?\d+(?::\$?[A-Za-z]{1,3}\$?\d+)?"
+)
+
+
+def absolute(ref: str, sheet: str) -> str:
+    """A range as a chart's reference: its sheet named as Excel names it, every part absolute."""
+    if not _REF.fullmatch(ref):
+        raise ValueError(f"not a range: {ref!r}")
+    at, _, cells = ref.rpartition("!")
+    named = _chart_caches._sheet(at.strip("'").replace("''", "'") if at else sheet)
+
+    def place(cell: str) -> str:
+        r, c = cell_position(cell.replace("$", "").upper())
+        return f"${address(1, c)[:-1]}${r}"
+
+    return f"{named}!" + ":".join(place(c) for c in cells.split(":"))
+
+
+def given(kind: str, series: Sequence[ChartSeries], sheet: str) -> list[Planned]:
+    """The series given, as the data rule's are (references absolute, with their sheets).
+
+    Raises:
+        ValueError: No series; a reference that is not a range; categories on a scatter
+            chart or x values on another; a kind or secondary axis for a series of a chart
+            other than a column chart, or other than a line.
+        UnsupportedError: ``chart.data``: a series without categories (x values) or a name.
+    """
+    if not series:
+        raise ValueError("no series")
+    out = []
+    for s in series:
+        if kind == "scatter" and s.categories is not None:
+            raise ValueError("a scatter chart's series take x_values, not categories")
+        if kind != "scatter" and s.x_values is not None:
+            raise ValueError(f"a {kind} chart's series take categories, not x_values")
+        if (s.kind is not None or s.secondary) and (kind != "column" or s.kind != "line"):
+            raise ValueError("a series of another kind: a line in a column chart alone")
+        categories = s.x_values if kind == "scatter" else s.categories
+        if categories is None or s.name is None:
+            raise UnsupportedError(
+                "chart.data", "a series without a name or categories, which xlcraft does not "
+                "write yet: nothing was changed", sheet=sheet,
+            )  # fmt: skip
+        name = absolute(s.name, sheet) if _REF.fullmatch(s.name) and "!" in s.name else None
+        out.append(Planned(
+            name, absolute(categories, sheet), absolute(s.values, sheet), text=None if name
+            else s.name,
+        ))  # fmt: skip
+    return out
+
+
+def _numbers(cells: _chart_caches.Cells, reference: str) -> bool:
+    """Whether a reference's cells are dates or numbers alone, some of them filled."""
+    at, _, ref = reference.rpartition("!")
+    grid = cells.area(at.strip("'").replace("''", "'"), ref)
+    if grid is None:
+        return False
+    found = [_kind_of(c.value, c.format) for row in grid for c in row]
+    return any(f != "blank" for f in found) and all(f in ("date", "number", "blank") for f in found)

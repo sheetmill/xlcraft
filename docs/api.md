@@ -186,6 +186,8 @@ and caches, which edits move and write as Excel does; an edit that reaches one i
 .. autoclass:: xlcraft.ChartAxis
 
 .. autoclass:: xlcraft.DataLabels
+
+.. autoclass:: xlcraft.ChartSeries
 ```
 
 ## Refusals and notices

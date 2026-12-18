@@ -19,7 +19,7 @@ from xlformat import BuiltinFormat
 from xlrecalc import Quirks
 
 from xlcraft import cf, dv, filters
-from xlcraft._chart_add import DataLabels
+from xlcraft._chart_add import ChartSeries, DataLabels
 from xlcraft._chart_view import ChartAxis, ChartSeriesView, ChartView
 from xlcraft._errors import (
     EditError,
@@ -66,6 +66,7 @@ __all__ = [
     "CalculatedItem",
     "CellView",
     "ChartAxis",
+    "ChartSeries",
     "ChartSeriesView",
     "ChartView",
     "DataLabels",

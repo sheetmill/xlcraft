@@ -46,7 +46,7 @@ from xlcraft import (
     dv,
     filters,
 )
-from xlcraft._chart_add import DataLabels
+from xlcraft._chart_add import ChartSeries, DataLabels
 from xlcraft._chart_view import ChartAxis
 from xlcraft._convert import change, file_value
 from xlcraft._errors import Notice, RefusedError, UnsupportedError
@@ -7703,8 +7703,9 @@ class Sheet:
         self,
         cell: str,
         kind: str,
-        data: str,
+        data: str | None = None,
         *,
+        series: Sequence[ChartSeries] | None = None,
         series_in: Literal["rows", "columns"] | None = None,
         grouping: str | None = None,
         title: str | None = "auto",
@@ -7740,7 +7741,14 @@ class Sheet:
         Args:
             cell: The cell of its top-left corner.
             kind: ``"column"``, ``"bar"``, ``"line"``, ``"pie"`` or ``"scatter"``.
-            data: The range, on this sheet or another (``"Data!A1:C8"``).
+            data: The range, on this sheet or another (``"Data!A1:C8"``); or ``series``.
+            series: The series by their references (:class:`ChartSeries`), in place of
+                ``data``: each with a name and categories (a scatter chart's x values). A line
+                series in a column chart makes a combination, as Change Chart Type > Combo
+                makes one of the column chart Insert > Chart inserts (xlio's capture
+                ``chart_features``: on Windows the bar group without its overlap, on the Mac
+                with it). Insert > Combo writes the axes otherwise (without ``crosses``), which
+                xlcraft does not write yet.
             series_in: ``"rows"`` or ``"columns"``, over the rule's choice.
             grouping: ``"clustered"``, ``"stacked"``, ``"percent_stacked"`` (column and bar;
                 line: ``"standard"``, ``"stacked"``, ``"percent_stacked"``); ``None``: the
@@ -7821,11 +7829,15 @@ class Sheet:
             raise ValueError(
                 f"a chart's width and height are positive numbers: {width!r}, {height!r}"
             )
-        if "," in data:
+        if (data is None) == (series is None):
+            raise ValueError("give data or series, one of them")
+        if series is not None and series_in is not None:
+            raise ValueError("series_in is for data, not for series")
+        if data is not None and "," in data:
             raise RefusedError(
                 "chart.data", f"a range of several areas: {data!r}", sheet=self._name
             )
-        on, ref = split_sheet(data)
+        on, ref = split_sheet(data) if data is not None else (None, "")
         source = self._workbook[on].name if on is not None else self._name
         row, column = cell_position(cell)
         snapshot = self._workbook._engine_snapshot()[1]
@@ -7833,10 +7845,13 @@ class Sheet:
             held = [c.frame.name for c in book.sheet(self._name).charts if c.frame is not None]
         if name is not None and name.casefold() in {(n or "").casefold() for n in held}:
             raise ValueError(f"the sheet {self._name!r} has a chart named {name!r}")
-        planned = _chart_add.plan(snapshot, source, ref, kind, series_in)
+        planned = (
+            _chart_add.plan(snapshot, source, ref, kind, series_in) if series is None
+            else _chart_add.given(kind, series, self._name)
+        )  # fmt: skip
         if not planned:
             raise RefusedError("chart.data", f"a range of blank cells: {data!r}", sheet=source)
-        if any(p.name is None or p.categories is None for p in planned):
+        if any((p.name is None and p.text is None) or p.categories is None for p in planned):
             raise UnsupportedError(
                 "chart.data", f"the series of {data!r} would have no name or no categories, "
                 "which xlcraft does not write yet: nothing was changed", sheet=source,
@@ -7849,16 +7864,17 @@ class Sheet:
         edited = self._workbook._pkg.chart(added.part)
         group = f"chart/plotArea/{element}"
         scatter = kind == "scatter"
-        for k, (series, (named, categories, values)) in enumerate(
-            zip(planned, caches, strict=True)
-        ):
+        for k, (one, (named, categories, values)) in enumerate(zip(planned, caches, strict=True)):
             where = f"{group}/ser" if k == 0 else edited.add_series(group)
-            edited.set_data(f"{where}/tx", "strRef", reference=series.name, cache=named)
+            if one.name is None and one.text is not None:
+                edited.set_data(f"{where}/tx", "v", text=one.text)
+            else:
+                edited.set_data(f"{where}/tx", "strRef", reference=one.name, cache=named)
             typed = "strRef" if isinstance(categories, xlio.StrCache) else "numRef"
             edited.set_data(f"{where}/{'xVal' if scatter else 'cat'}", typed,
-                            reference=series.categories, cache=categories)  # fmt: skip
+                            reference=one.categories, cache=categories)  # fmt: skip
             edited.set_data(f"{where}/{'yVal' if scatter else 'val'}", "numRef",
-                            reference=series.values, cache=values)  # fmt: skip
+                            reference=one.values, cache=values)  # fmt: skip
         if title is None:
             edited.set_title()
         elif title != "auto":
@@ -7902,6 +7918,27 @@ class Sheet:
                     place, marker=None if markers is None else "circle" if markers else "none",
                     smooth=smooth, line=lines,
                 )  # fmt: skip
+        lines_given = [k for k, s in enumerate(series or ()) if s.kind == "line"]
+        if lines_given:  # Change Chart Type > Combo on the inserted chart (xlio's chart_features)
+            self._workbook._rebase()  # the series added in, for move_series to find them
+            edited = self._workbook._pkg.chart(added.part)
+            primary = [k for k in lines_given if not series[k].secondary]  # type: ignore[index]
+            secondary = [k for k in lines_given if series[k].secondary]  # type: ignore[index]
+            moved = 0
+            for ks, on_secondary in ((primary, False), (secondary, True)):
+                if not ks:
+                    continue
+                line = edited.add_group("lineChart", secondary=on_secondary)
+                for k in ks:  # each move renumbers the bar series after it
+                    index = k - moved
+                    edited.move_series(
+                        f"{group}/ser" if index == 0 else f"{group}/ser[{index}]", line
+                    )
+                    moved += 1
+            if _platform_name(self._workbook.platform) == "mac":  # Excel for Mac keeps it
+                held_overlap = overlap if overlap is not None else 100 if stacked else -27
+                edited.set_group(group, overlap=held_overlap)
+
         self._workbook._edited()
         return added.name
 

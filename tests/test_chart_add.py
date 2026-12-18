@@ -206,3 +206,78 @@ def test_a_feature_is_written_as_excel_writes_it(case: str, folder: str, tmp_pat
         theirs, mine = ({k: gap.sub("", v) for k, v in d.items()} for d in (theirs, mine))
     for name in compared:
         assert mine[name] == theirs[name], (case, name)
+
+
+def _two(line: bool = False, secondary: bool = False) -> list[xlcraft.ChartSeries]:
+    return [
+        xlcraft.ChartSeries("Data!B2:B8", categories="Data!A2:A8", name="Data!B1"),
+        xlcraft.ChartSeries(
+            "C2:C8", categories="A2:A8", name="Data!C1", kind="line" if line else None,
+            secondary=secondary,
+        ),
+    ]  # fmt: skip
+
+
+def test_series_given_by_reference_are_those_the_rule_gives(tmp_path: Path) -> None:
+    with xlcraft.open(BASE) as book:
+        book["Data"].add_chart("K2", "column", series=_two())
+        book["Data"].add_chart("K20", "column", "A1:C8")
+        first, second = book.charts
+    assert first.series == second.series
+
+
+def test_a_series_named_by_a_text() -> None:
+    with xlcraft.open(BASE) as book:
+        book["Data"].add_chart("K2", "line", series=[
+            xlcraft.ChartSeries("B2:B8", categories="A2:A8", name="North and South"),
+        ])  # fmt: skip
+        assert _one(book).series[0].name == "North and South"
+
+
+@pytest.mark.parametrize(
+    "series",
+    [
+        [xlcraft.ChartSeries("B2:B8", categories="A2:A8")],  # no name: not written yet
+        [xlcraft.ChartSeries("B2:B8", name="Data!B1")],  # no categories
+    ],
+)
+def test_a_series_without_a_name_or_categories_is_refused(series: list) -> None:
+    with xlcraft.open(BASE) as book:
+        with pytest.raises(xlcraft.UnsupportedError) as caught:
+            book["Data"].add_chart("K2", "column", series=series)
+        assert caught.value.code == "chart.data"
+        assert book.charts == ()
+
+
+@pytest.mark.parametrize(
+    ("folder", "case"),
+    [("windows", "combo_change_line"), ("windows", "combo_change_secondary"),
+     ("", "combo_line"), ("", "combo_secondary")],
+)  # fmt: skip
+def test_a_combination_is_written_as_excel_writes_it(
+    case: str, folder: str, tmp_path: Path
+) -> None:
+    """A column chart's second series a line, on the primary or a secondary axis (xlio's
+    capture chart_features: Change Chart Type > Combo on Windows, which drops the bar group's
+    overlap; the Mac's object model, which keeps it)."""
+    excel = _excel_chart(folder, case)
+    assert excel is not None
+    out = tmp_path / "out.xlsx"
+    with xlcraft.open(BASE, platform="windows" if folder else "mac") as book:
+        book["Data"].add_chart(
+            "K2", "column", series=_two(line=True, secondary=case.endswith("secondary"))
+        )
+        book.save(out)
+        (view,) = book.charts
+    assert [(s.kind, s.secondary) for s in view.series] == [
+        ("column", False), ("line", case.endswith("secondary")),
+    ]  # fmt: skip
+    with zipfile.ZipFile(out) as z:
+        ours = z.read("xl/charts/chart1.xml").decode()
+    for element in ("barChart", "lineChart"):
+        theirs, mine = _elements(excel, element), _elements(ours, element)
+        assert mine["group"] == theirs["group"], (case, element)
+        assert mine["series"] == theirs["series"], (case, element)
+        assert {k: v for k, v in mine.items() if k.startswith("axis")} == {
+            k: v for k, v in theirs.items() if k.startswith("axis")
+        }, case
