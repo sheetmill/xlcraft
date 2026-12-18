@@ -231,6 +231,9 @@ def compute(
         grids.append(grid)
     if source.type == "multiLvlStrRef":
         return _multi_level(grids, cells, visible_only)
+    if name and len(grids) == 1:  # one point: the texts of the cells, by a space (chart_shapes)
+        shown = [_shown(c, cells) for row in grids[0] for c in row if c.value is not None]
+        return xlio.StrCache(1, (xlio.CachePoint(0, " ".join(shown)),) if shown else ())
     if not _captured_shape(grids, name=name):
         return None
     line = [cell for grid in grids for cell in _line(grid)]
@@ -243,18 +246,18 @@ def compute(
             if cell.value is not None
         )  # fmt: skip
         return xlio.StrCache(len(line), points)
-    return _numbers(line, source.cache)
+    return _numbers(line)
 
 
 def _captured_shape(grids: list[list[list[_Cell]]], *, name: bool) -> bool:
     """Whether a reference's shape is one the captures settle: areas each a line of cells.
 
-    A name is one cell. A name over several cells, or data over rows and columns at once, is
-    written in a form no capture shows.
+    A name is any (written by :func:`compute` as one point). Data over rows and columns at once
+    in a single-level reference (``strRef``, ``numRef``) is written in a form no capture shows:
+    Excel's own save turns such categories into a multi-level reference (``chart_shapes``).
     """
-    cells = sum(len(row) for grid in grids for row in grid)
     if name:
-        return cells == 1
+        return True
     return all(len(grid) == 1 or all(len(row) == 1 for row in grid) for grid in grids)
 
 
@@ -264,14 +267,13 @@ def _line(grid: list[list[_Cell]]) -> Iterator[_Cell]:
         yield from row
 
 
-def _numbers(line: list[_Cell], stored: Any) -> xlio.NumCache:
-    formats = [cell.format for cell in line if cell.value is not None] or ["General"]
-    if len(set(formats)) == 1:
-        code = formats[0]
-    elif isinstance(stored, xlio.NumCache) and stored.format_code is not None:
-        code = stored.format_code
-    else:
-        code = formats[0]
+def _numbers(line: list[_Cell]) -> xlio.NumCache:
+    """A value cache, its ``formatCode`` the second cell's format, whatever the others'.
+
+    Capture ``chart_shapes``: the most common format and the first cell's lose to it; so in
+    ``chart_caches``' column of a format a cell.
+    """
+    code = line[1].format if len(line) > 1 else line[0].format if line else "General"
     points = []
     for i, cell in enumerate(line):
         value = cell.value
@@ -302,10 +304,17 @@ def _shown(cell: _Cell, cells: Cells) -> str:
 
 
 def _multi_level(grids: list[list[list[_Cell]]], cells: Cells, visible_only: bool) -> Cache | None:
-    """Levels as columns, points down the rows, the form captured; ``None`` for another shape."""
-    if len(grids) != 1 or not grids[0] or len(grids[0]) < len(grids[0][0]):
+    """A multi-level cache: a level a line along the shorter side, the innermost first.
+
+    The points go along the longer side (capture ``chart_shapes``: three columns by five rows,
+    five by three, two rows of labels); ``None`` for a square or several areas, which no
+    capture shows.
+    """
+    if len(grids) != 1 or not grids[0] or len(grids[0]) == len(grids[0][0]):
         return None
     grid = grids[0]
+    if len(grid) < len(grid[0]):  # levels by rows: the points along the columns
+        grid = [list(column) for column in zip(*grid, strict=True)]
     rows = [row for row in grid if row and (row[0].shown or not visible_only)]
     columns = len(grid[0]) if grid else 0
     levels = [  # the innermost labels first

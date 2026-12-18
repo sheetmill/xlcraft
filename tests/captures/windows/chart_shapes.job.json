@@ -1,0 +1,85 @@
+{
+ "schema": 1,
+ "job_id": "xlcraft-20261217-183509-chart-shapes",
+ "package": "xlcraft",
+ "purpose": "xlcraft charts: what Excel writes into chart caches after an edit or a save",
+ "requires": {
+  "edition": "Microsoft 365"
+ },
+ "workbooks": [
+  {
+   "file": "chart_shapes_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "save_as",
+     "name": "none.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_shapes_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "write",
+     "range": "D!B20",
+     "values": [
+      [
+       "b2"
+      ]
+     ],
+     "id": "edit_0"
+    },
+    {
+     "op": "write",
+     "range": "D!B31",
+     "values": [
+      [
+       "new"
+      ]
+     ],
+     "id": "edit_1"
+    },
+    {
+     "op": "write",
+     "range": "D!C51",
+     "values": [
+      [
+       "z"
+      ]
+     ],
+     "id": "edit_2"
+    },
+    {
+     "op": "write",
+     "range": "D!C3",
+     "values": [
+      [
+       0.25
+      ]
+     ],
+     "id": "edit_3"
+    },
+    {
+     "op": "save_as",
+     "name": "edit.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  }
+ ]
+}

@@ -834,6 +834,31 @@ def test_chart_caches_are_written_as_excel_writes_them(tmp_path, platform):
         assert all(r.split("\t")[3] in ("pts", "strCache", "numCache") for r in differ), name
 
 
+@pytest.mark.parametrize("platform", ["windows", "mac"])
+def test_caches_of_rarer_shapes_are_written_as_excel_writes_them(tmp_path, platform):
+    """Mixed formats, names over several cells, categories over rows and columns at once."""
+    from capture.chart_caches import edit_with_xlcraft
+    from capture.chart_read import rows
+    from capture.chart_shapes import CASES
+
+    folder, suffix = (CAPTURES / "windows", "") if platform == "windows" else (CAPTURES, "_mac")
+    base = folder / f"chart_shapes_excel{suffix}.xlsx"  # Excel's save of the base
+    excel: dict[str, list[str]] = {}
+    for line in (folder / f"chart_shapes{suffix}.tsv").read_text("utf-8").splitlines()[1:]:
+        if not line.startswith("#"):
+            case, rest = line.split("\t", 1)
+            excel.setdefault(case, []).append(rest)
+    assert set(_chart_rows(rows(base))) == set(_chart_rows(excel["none"]))
+    for name, steps in CASES.items():
+        out = tmp_path / f"{name}.xlsx"
+        edit_with_xlcraft(base, out, platform, steps)
+        ours = set(_chart_rows(rows(out), _excel_numbering(out)))
+        assert ours == set(_chart_rows(excel[name])), (
+            name,
+            sorted(ours ^ set(_chart_rows(excel[name]))),
+        )
+
+
 def test_the_windows_rename_box_drops_what_a_name_cannot_hold():
     """Documented departure: xlcraft refuses these names (the object model's and the Mac's box's
     outcome), where Windows' rename box drops the characters as they are typed."""

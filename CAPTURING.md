@@ -105,6 +105,7 @@ under `tests/captures/`.
 | `windows/chart_caches.tsv`, `chart_caches_mac.tsv` | `chart_caches record windows RESULTS STALE_RESULTS`, `record mac BUILD STALE_BUILD` |
 | `windows/chart_structure.tsv`, `chart_structure_mac.tsv` | `chart_structure record windows RESULTS`, `record mac BUILD` |
 | `windows/chart_undrawn.tsv`, `chart_undrawn_mac.tsv`, `chart_undrawn_rule_mac.tsv` | `chart_undrawn record windows RESULTS`, `record mac BUILD`, `record-rule BUILD` |
+| `windows/chart_shapes.tsv`, `chart_shapes_mac.tsv` | `chart_shapes record windows RESULTS`, `record mac BUILD` |
 | `windows/chart_undrawn_formatted.tsv`, `chart_undrawn_formatted_mac.tsv` | `chart_undrawn record-formatted windows RESULTS`, `record-formatted mac BUILD` |
 | `windows/pivot_whole.tsv`, `pivot_whole_mac.tsv` | `pivot_whole record windows RESULTS`, `record mac BUILD` |
 | `windows/structure_ui.tsv`, `structure_ui_mac.tsv` | `structure_ui record-windows RESULTS`, `record BUILD` |
@@ -223,11 +224,11 @@ Workbooks Excel saved are each a run's saved file with names and paths removed, 
 `clear_excel.xlsx`, `dv_overlap_base.xlsx`, `enter_accept_base.xlsx`, `layout_base.xlsx`,
 `layout_full_base.xlsx`, `new_workbook.xlsx`, `structure_more_pivot.xlsx`,
 `structure_notes_base.xlsx`, `structure_objects_excel.xlsx`, `chart_structure_excel.xlsx`,
-`chart_undrawn_excel.xlsx` and `chart_undrawn_formatted_excel.xlsx`; on
+`chart_undrawn_excel.xlsx`, `chart_undrawn_formatted_excel.xlsx` and `chart_shapes_excel.xlsx`; on
 the Mac `book_mac_base.xlsx`, `book_mac_excel.xlsx`, `clear_on_base_mac.xlsx`,
 `layout_mac_base.xlsx`, `new_workbook_mac.xlsx`, `structure_objects_excel_mac.xlsx`,
-`chart_structure_excel_mac.xlsx`, `chart_undrawn_excel_mac.xlsx` and
-`chart_undrawn_formatted_excel_mac.xlsx`. Excel writes new ids and times into every save, so a new
+`chart_structure_excel_mac.xlsx`, `chart_undrawn_excel_mac.xlsx`,
+`chart_undrawn_formatted_excel_mac.xlsx` and `chart_shapes_excel_mac.xlsx`. Excel writes new ids and times into every save, so a new
 run gives an equal workbook, not the same bytes; a base that later jobs were run on stays as
 committed.
 
@@ -608,11 +609,17 @@ no other's; every chart part's bytes change at every save all the same, as each 
 is new. A save without edits, a full recalculation and an edit of an unrelated cell each rewrite stale
 caches from the cells.
 
-`capture/chart_shapes.py`, on `chart_shapes_base.xlsx` (built with openpyxl): what Excel writes into
-the caches of references of rarer shapes: series over cells of mixed number formats (which cell's
-format the series' `formatCode` takes), series names read from three cells, categories over three
-columns and five rows and over five columns and three rows, and two rows of labels as the categories
-of a series along a row; unedited, and with a cell of each changed.
+`windows/chart_shapes.tsv` (job in `windows/chart_shapes.job.json`) and `chart_shapes_mac.tsv`
+(`capture/chart_shapes.py`, on `chart_shapes_base.xlsx`, built with openpyxl; each platform's
+unedited save committed as `windows/chart_shapes_excel.xlsx` and `chart_shapes_excel_mac.xlsx`):
+what Excel writes into the caches of references of rarer shapes, the platforms alike row for row. A
+series over cells of mixed number formats takes the second cell's format as its `formatCode`, the
+most common and the first cell's notwithstanding, each other cell's point carrying its own. A name
+read from three cells is one point, the cells' texts joined by a space (`a b c`; `x 5` for a text, a
+number and a blank). Categories over rows and columns at once become a `multiLvlStrRef`, a level for
+each line along the shorter side, the innermost (last) first, the points along the longer side
+(three columns by five rows, five by three, and two rows of labels with a series along a row). An
+edit of a cell of each rewrites its cache in the same forms.
 
 `windows/chart_structure.tsv` (job in `windows/chart_structure.job.json`) and `chart_structure_mac.tsv`
 (`capture/chart_structure.py`, on `chart_structure_base.xlsx`, built with openpyxl; each
@@ -927,6 +934,11 @@ What xlcraft writes differently from Excel, each with its evidence:
   cache as the cell stores it, 17 digits for a computed one (`295.83999999999997`).
   xlio does not give a cell's stored text, so a cache xlcraft writes again holds the
   shortest text that gives the same number (`295.84`), as xlio writes the cells this save changes.
+
+- **A chart cache's number formats are written as the file spells them.** Excel writes a cache's
+  `formatCode` in the spelling of the system it runs on: where digits are grouped by a space,
+  `#,##0.0` is `#\ ##0.0`. xlcraft writes the format as the file's styles hold it (escaped as every
+  cache's is).
 
 - **No printer settings.** Excel writes a printer settings part and its default printer's paper
   size, orientation and resolutions with every page setup (`windows/page_setup.tsv`: A4 from the

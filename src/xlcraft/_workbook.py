@@ -2257,9 +2257,9 @@ class Workbook:
         edit moved, has its cached values written again from the cells, as Excel writes them
         (capture ``chart_caches``, both platforms); every other cache is kept as stored, a stale one
         too. A series reading cells through a defined name, or whose cells an edit changed in a
-        shape no capture shows Excel's cache for (a name over several cells, categories over rows
-        and columns), keeps its cache, reported once a sheet: ``chart.cache_kept`` (outcome
-        ``kept``).
+        shape no capture shows Excel's cache for (a single-level reference over rows and columns,
+        square multi-level labels), keeps its cache, reported once a sheet: ``chart.cache_kept``
+        (outcome ``kept``).
 
         Columns fitted in another face than their font's own are reported, one notice a sheet and
         code: ``font.fallback`` for a font measured in the face Excel draws where it is not
@@ -2333,8 +2333,8 @@ class Workbook:
             self._notice(Notice(
                 "chart.cache_kept", "kept",
                 f"{', '.join(charts)} read{'s' if len(charts) == 1 else ''} cells through a "
-                "defined name, or in a shape whose cache xlcraft does not write (a name over "
-                "several cells, categories over rows and columns): the cached values are kept "
+                "defined name, or in a shape whose cache xlcraft does not write (a single-level "
+                "reference over rows and columns, square labels): the cached values are kept "
                 "as they were, and Excel reads the cells again when it draws the chart",
                 sheet=sheet, count=len(charts),
             ))  # fmt: skip
