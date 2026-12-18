@@ -94,6 +94,15 @@ A series the file gives no cache at all (as files from other programs do) keeps 
 edit moves its reference, where Excel's save writes one for it. **This differs from Excel**, so that
 an edit elsewhere in such a file leaves its charts' parts as they were.
 
+A pivot chart is written from its pivot table where an edit or a refresh changed the table, as
+Excel writes it after a refresh (capture `pivot_chart_refresh`, both platforms): the series reads
+the table's item rows and its grand total row, the caches hold the items alone, and the series'
+name is cached as `Total`. Excel writes that form at any save; xlcraft where an edit reaches the
+table. The chart's `pivotSource` keeps the file name it was stored with (`[Book.xlsx]P!PT`), where
+Excel writes the name of the file it saves; Excel reads the chart's table from the sheet and the
+table's name. A pivot chart of a table with column fields, several values or no grand total row
+keeps its caches, reported as `chart.cache_kept`: no capture shows Excel's form for those yet.
+
 ## Refused where Excel would drop or ask
 
 - {meth}`xlcraft.Sheet.move_range` onto cells that hold a value or a formula is refused unless the call

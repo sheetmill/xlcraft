@@ -213,6 +213,10 @@ def edit_with_xlcraft(base: Path, out: Path, platform: str, steps: list[dict[str
             op = step["op"]
             if op == "calculate":
                 continue  # the save recomputes what Excel would
+            if op == "refresh_pivot":
+                held = next(t for t in book.pivot_tables if t.name == step["pivot"])
+                book[held.sheet].refresh_pivot(held.name)
+                continue
             if op == "hide":
                 name, rows = step["rows"].split("!")
                 book[name].hide_rows(rows.split(":")[0])

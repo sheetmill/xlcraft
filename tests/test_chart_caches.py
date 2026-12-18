@@ -73,13 +73,56 @@ def test_a_series_read_through_a_defined_name_keeps_its_cache(tmp_path):
     assert "Chart 1" in kept[0].message
 
 
-def test_a_pivot_charts_caches_are_left_to_its_table(tmp_path):
-    """A refresh changes the cells it reads; Excel writes its caches without the grand total row
-    and names it Total (capture pivot_chart_refresh), which xlcraft does not write yet."""
+def test_a_pivot_chart_is_written_from_its_table_after_a_refresh(tmp_path):
+    """Excel's form (capture pivot_chart_refresh): the items' caches without the grand total row,
+    which the references span, and the name cached as Total."""
     base = Path(__file__).parent / "captures" / "windows" / "pivot_chart_refresh_excel.xlsx"
     out = tmp_path / "out.xlsx"
     with xlcraft.open(base, on_notice="ignore") as book:
         book["Data"].set("A2", "Central")
         book.refresh_pivots()
         book.save(out)
+    for part in ("xl/charts/chart1.xml", "xl/charts/chart2.xml"):
+        data = _parts(out)[part].decode()
+        assert re.findall(r"<c:f>([^<]*)</c:f>", data) == ["P!$B$3", "P!$A$4:$A$9", "P!$B$4:$B$9"]
+        assert re.findall(r'<c:ptCount val="(\d+)"/>', data) == ["1", "5", "5"]
+        assert "<c:v>Total</c:v>" in data
+        assert "<c:v>Central</c:v>" in data
+
+
+def test_a_pivot_chart_keeps_its_parts_where_no_edit_reaches_its_table(tmp_path):
+    base = Path(__file__).parent / "captures" / "windows" / "pivot_chart_refresh_excel.xlsx"
+    out = tmp_path / "out.xlsx"
+    with xlcraft.open(base, on_notice="ignore") as book:
+        book["Data"].set("Z99", 1)
+        book.refresh_pivots()
+        book.save(out)
     assert _parts(out) == _parts(base)
+
+
+def test_a_pivot_chart_of_a_table_of_two_values_keeps_its_caches(tmp_path):
+    """No capture shows Excel's form for a table of several values: reported, kept."""
+    import datetime as dt
+
+    from capture.pivot_whole import _add_pivot_charts
+
+    base, out = tmp_path / "base.xlsx", tmp_path / "out.xlsx"
+    with xlcraft.new(now=dt.datetime(2026, 12, 17, 9, 0)) as book:
+        book["Sheet1"].set_values(
+            "A1", [["Region", "Amount"], ["North", 1], ["South", 2], ["East", 3], ["West", 4]]
+        )
+        book.create_sheet("P")
+        book["P"].add_pivot_table(
+            "Sheet1!A1:B5", "A3", rows=["Region"],
+            values=[("Amount", "sum"), ("Amount", "count")], name="PT",
+        )  # fmt: skip
+        book.save(base)
+    _add_pivot_charts(base, [("P", "PT", "P", 5, 8, 4, 10)], "base.xlsx")
+    said: list[xlcraft.Notice] = []
+    with xlcraft.open(base, on_notice=said.append) as book:
+        book["Sheet1"].set("B2", 10)
+        book.refresh_pivots()
+        book.save(out)
+    assert _parts(out)["xl/charts/chart1.xml"] == _parts(base)["xl/charts/chart1.xml"]
+    kept = [n for n in said if n.code == "chart.cache_kept"]
+    assert [(n.sheet, n.count) for n in kept] == [("P", 1)]

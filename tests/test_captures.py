@@ -859,6 +859,44 @@ def test_caches_of_rarer_shapes_are_written_as_excel_writes_them(tmp_path, platf
         )
 
 
+@pytest.mark.parametrize("platform", ["windows", "mac"])
+def test_pivot_charts_are_written_from_their_table_as_excel_writes_them(tmp_path, platform):
+    """A refresh that grows, shrinks or reorders the table: references over the item rows and the
+    grand total row, caches of the items alone, the name cached as Total (pivot_chart_refresh)."""
+    from capture.chart_caches import edit_with_xlcraft
+    from capture.chart_read import rows
+    from capture.pivot_chart_refresh import CASES
+
+    folder, suffix = (CAPTURES / "windows", "") if platform == "windows" else (CAPTURES, "_mac")
+    base = folder / f"pivot_chart_refresh_excel{suffix}.xlsx"  # Excel's save of the base
+    excel: dict[str, list[str]] = {}
+    for line in (folder / f"pivot_chart_refresh{suffix}.tsv").read_text("utf-8").splitlines()[1:]:
+        if not line.startswith("#"):
+            case, rest = line.split("\t", 1)
+            excel.setdefault(case, []).append(rest)
+
+    def compared(lines: list[str]) -> set[str]:
+        # pivotSource names the file Excel saved (``[grow.xlsx]P!PT``); xlcraft keeps it as stored
+        return {r for r in _chart_rows(lines) if "\tpivotSource\t" not in r}
+
+    def sources(lines: list[str]) -> set[str]:
+        return {r for r in _chart_rows(lines) if "\tpivotSource\t" in r}
+
+    assert len(sources(rows(base))) == 2
+    references = set()
+    for name, steps in CASES.items():
+        out = tmp_path / f"{name}.xlsx"
+        edit_with_xlcraft(base, out, platform, steps)
+        ours = rows(out)
+        assert compared(ours) == compared(excel[name]), (
+            name,
+            sorted(compared(ours) ^ compared(excel[name])),
+        )
+        assert sources(ours) == sources(rows(base)), name
+        references.add(frozenset(r for r in compared(ours) if "\tcat\tstrRef\t" in r))
+    assert len(references) == 3  # four items (none, rename), five, three: the cases differ
+
+
 def test_the_windows_rename_box_drops_what_a_name_cannot_hold():
     """Documented departure: xlcraft refuses these names (the object model's and the Mac's box's
     outcome), where Windows' rename box drops the characters as they are typed."""

@@ -2259,7 +2259,11 @@ class Workbook:
         too. A series reading cells through a defined name, or whose cells an edit changed in a
         shape no capture shows Excel's cache for (a single-level reference over rows and columns,
         square multi-level labels), keeps its cache, reported once a sheet: ``chart.cache_kept``
-        (outcome ``kept``).
+        (outcome ``kept``). A pivot chart whose table an edit or a refresh changed is written as
+        Excel writes it after a refresh (capture ``pivot_chart_refresh``): references over the
+        item rows and the grand total row, caches of the items, the name cached as ``Total``; one
+        of a table with column fields, several values or no grand total row keeps its caches,
+        reported as ``chart.cache_kept``.
 
         Columns fitted in another face than their font's own are reported, one notice a sheet and
         code: ``font.fallback`` for a font measured in the face Excel draws where it is not
@@ -2334,8 +2338,9 @@ class Workbook:
                 "chart.cache_kept", "kept",
                 f"{', '.join(charts)} read{'s' if len(charts) == 1 else ''} cells through a "
                 "defined name, or in a shape whose cache xlcraft does not write (a single-level "
-                "reference over rows and columns, square labels): the cached values are kept "
-                "as they were, and Excel reads the cells again when it draws the chart",
+                "reference over rows and columns, square labels, a pivot chart of a table with "
+                "column fields, several values or no grand total row): the cached values are "
+                "kept as they were, and Excel reads the cells again when it draws the chart",
                 sheet=sheet, count=len(charts),
             ))  # fmt: skip
 
