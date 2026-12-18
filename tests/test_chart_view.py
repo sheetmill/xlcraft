@@ -6,7 +6,10 @@ from __future__ import annotations
 import zipfile
 from pathlib import Path
 
+import xlio
+
 import xlcraft
+from xlcraft import _chart_view
 
 CAPTURES = Path(__file__).parent / "captures"
 # Excel's save of a workbook with charts on S, Other and a chart sheet CS
@@ -136,3 +139,13 @@ def test_a_crafted_point_count_does_not_make_room_for_its_points(tmp_path):
     with xlcraft.open(base) as book:
         series = book.charts[0].series[0]
     assert len(series.cached_values) == 9
+
+
+def test_every_kind_is_in_snake_case() -> None:
+    names = {"areaChart": "area", "area3DChart": "area_3d", "bar3DChart": "bar_3d",
+             "bubbleChart": "bubble", "doughnutChart": "doughnut", "line3DChart": "line_3d",
+             "ofPieChart": "of_pie", "pie3DChart": "pie_3d", "pieChart": "pie",
+             "radarChart": "radar", "stockChart": "stock", "surfaceChart": "surface",
+             "surface3DChart": "surface_3d"}  # fmt: skip
+    for element, kind in names.items():
+        assert _chart_view.kind_of(xlio.ChartGroup("", element)) == kind

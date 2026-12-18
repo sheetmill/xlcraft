@@ -73,7 +73,6 @@ def _fields(axis: ChartAxis | None) -> dict[str, object]:
     return {f: getattr(axis, f) for f in axis.__dataclass_fields__}
 
 
-@pytest.mark.xfail(strict=True, reason="xlio shows again only an axis with its own formatting")
 def test_an_axis_openpyxl_leaves_hidden_is_shown(tmp_path: Path) -> None:
     path = _written(chart_defaults.cases()["openpyxl-as_written"], tmp_path / "in.xlsx")
     with xlcraft.open(path, on_notice="ignore") as book:
@@ -81,7 +80,12 @@ def test_an_axis_openpyxl_leaves_hidden_is_shown(tmp_path: Path) -> None:
         axis = book.charts[0].value_axis
         assert axis is not None
         assert axis.deleted is False
+        assert book.charts[0].category_axis == ChartAxis(
+            **{**_fields(book.charts[0].category_axis), "deleted": True}
+        )
         book.save(tmp_path / "out.xlsx")
+    with xlcraft.open(tmp_path / "out.xlsx") as book:
+        assert book.charts[0].value_axis == axis
 
 
 def test_varied_colors_the_file_leaves_out_are_not_passed_over(tmp_path: Path) -> None:

@@ -98,8 +98,8 @@ still listed, kept, and follows your edits of the cells.
 
 A series' `color` is its own fill: `"RRGGBB"`, a {class}`xlcraft.ThemeColor` or a
 {class}`xlcraft.Gradient`. `None` is Excel's automatic color. `"other"` is a color xlcraft cannot
-describe: a tint, a pattern, a picture, or a line series' own line or marker color. It is only read:
-to keep such a color, leave `color` out of a change.
+describe, such as a tint, a pattern or a picture. It is only read: to keep such a color, leave `color`
+out of a change.
 
 ## Changing a chart
 
@@ -202,8 +202,7 @@ changes, with an {class}`xlcraft.UnsupportedError` whose `code` says why:
 
 and when changing one, also:
 
-- an axis title changed or removed, a value axis set back in order, a date axis made another kind, and an
-  axis shown again that a file leaves hidden;
+- an axis title changed or removed, a value axis set back in order, a date axis made another kind;
 - a title made automatic again, a stacked chart made clustered, a gap width or overlap reset to the default;
 - `lines=`, `smooth=False`, a scatter chart's markers shown, `vary_colors=False` where colors vary;
 - a series added to a line, pie or scatter chart, a chart's only series removed, and a combination's range,
@@ -230,4 +229,4 @@ Charts written by openpyxl and XlsxWriter are read, changed and copied like Exce
 know: such files leave some settings out, and Excel then decides by what the file says wrote it
 (capture `chart_defaults`, both platforms). So Excel hides the axes of a chart that a recent openpyxl
 wrote, unless the script set `chart.x_axis.delete = False`, and shows those of a chart XlsxWriter wrote.
-`ChartAxis.deleted` reads what Excel shows.
+`ChartAxis.deleted` reads what Excel shows, and `ChartAxis(deleted=False)` brings a hidden axis back.

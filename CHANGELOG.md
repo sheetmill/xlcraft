@@ -8,53 +8,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
-- `Sheet.add_chart` inserts a column, bar, line, pie or scatter chart of a range as Insert > Chart does:
-  the series, their names and their categories or x values by Excel's rule for the range's shape and
-  contents (`series_in` to choose rows or columns), an automatic title, a legend at the bottom for two
-  series or more and for a pie, 5 by 3 inches, with `grouping`, `title`, `legend`, `width`, `height` and `name`.
-  A new chart has no style or colors part (see the documentation's departures from Excel). Its axes
-  (`category_axis`, `value_axis`, `x_axis`, `y_axis` as `ChartAxis`: deleted, gridlines, bounds and
-  units, a value axis's number format, a category axis reversed or of text or dates), `gap_width`, `overlap`,
-  `vary_colors` for one series of columns or bars, and a line or scatter chart's
-  `markers`, `smooth` and `lines`, and `data_labels` (`DataLabels`: the values shown at a position)
-  are set as Excel's Add Chart Element and Format panes set them;
-  `vary_colors` elsewhere and other
-  data labels are refused (`chart.feature`) until a capture records them.
-  `series=` takes the series by their references (`ChartSeries`) in place of a range; a line series
-  in a column chart, on the primary or a secondary axis, makes a combination as Insert > Combo makes
-  it, `secondary_axis` setting the secondary axis (with `platform="mac"`, as Excel for Mac's object
-  model makes it, the bar group keeping its overlap).
-- `Sheet.change_chart`, `Sheet.set_chart_data`, `Sheet.add_chart_series`, `Sheet.change_chart_series`,
-  `Sheet.remove_chart_series` and `Sheet.delete_chart` change a chart the sheet
-  holds, its formatting kept, each change as Excel makes it on a formatted chart: titles and axis titles,
-  the legend, gridlines and data labels added, moved or removed, a clustered column or bar chart stacked, gap width and
-  overlap, an axis's bounds, units, number format, logarithmic scale, kind and order, colors,
-  markers, another range, a
-  series' references and name. A change xlcraft does not write yet is refused (`chart.feature`)
-  before anything changes, and so are a chart with elements outside the model (`chart.not_modelled`)
-  and a name two charts of the sheet have (`chart.name_ambiguous`; give the chart itself, from
-  `Workbook.charts`).
-- Trendlines, error bars and gradient fills of a chart's series, on a new chart (`ChartSeries`) and on
-  one the sheet holds (`Sheet.change_chart_series`): `trendlines` (`Trendline`: the six kinds, forecasts,
-  intercept, equation, R-squared value, name), `error_bars` as Excel's menu gives them, or by axis,
-  `y_error_bars` and a scatter chart's `x_error_bars` (`ErrorBars`: standard error, percent, standard
-  deviation, fixed, custom), and `color` as a `Gradient`. `Workbook.charts` gives each series' own; a
-  fill these do not describe (a tint, a pattern, a picture) reads `"other"`, `None` being Excel's
-  automatic color alone. A combination's line series take them too.
-- `Workbook.copy_sheet` copies a sheet's charts, which read the copy where they read the sheet.
-- `Sheet.copy_range` copies the charts its block covers, which go on reading the cells the originals
-  read, and `Sheet.move_range` to another sheet takes the block's pictures, shapes and charts along,
-  the charts' references following the cells. A PivotChart goes along too, and goes on showing its
-  table. All were refused (`copy.drawing`).
-- `Workbook.add_chart_sheet` adds a chart sheet showing a new chart, as Move Chart > New sheet does.
-- A save writes the file's name into each pivot chart's source, as Excel does.
-- `Workbook.charts` reads every chart a sheet shows, a chart sheet's included (`ChartView`,
-  `ChartSeriesView`, `ChartAxis`): its place, kind, grouping, title, legend, axes, and its series with
-  their references and cached values; a pivot chart names its table. What a file leaves out is read as
-  Excel takes it: an axis is `deleted` in openpyxl's charts of today where the script did not say, and
-  not in XlsxWriter's or Excel 2007's. `modelled` and `reasons` say
-  whether xlcraft reads and changes every element of a chart, and a save reports one outside the model
-  that an edit reached with the notice `chart.not_modelled`.
+- **Charts.** The documentation's new page, "Charts", shows each of these with examples, what is refused
+  and why, and where they differ from Excel.
+  - `Sheet.add_chart` inserts a column, bar, line, pie or scatter chart as Insert > Chart does: of a
+    range, read by Excel's rule for which cells are series, names and categories (`series_in=` to
+    choose), or of `series=`, a list of `ChartSeries`. A line series in a column chart makes a
+    combination, on a secondary axis where asked. Arguments set the title, legend, grouping, size, axes
+    (`ChartAxis`), data labels (`DataLabels`), gap width, overlap, varied colors, markers, smoothing and lines.
+  - `Workbook.add_chart_sheet` puts a new chart on a sheet of its own, as Move Chart > New sheet does.
+  - `Workbook.charts` reads every chart of the workbook, whatever program wrote it (`ChartView`,
+    `ChartSeriesView`, `ChartAxis`): its place, kind, title, legend, axes, and each series' references,
+    stored values, color, trendlines and error bars. `modelled` says whether xlcraft can change the chart, and
+    `reasons` why not. What a file leaves out is read as Excel takes it: the axes a recent openpyxl leaves
+    hidden read `deleted`.
+  - `Sheet.change_chart`, `set_chart_data`, `change_chart_series`, `add_chart_series`,
+    `remove_chart_series` and `delete_chart` change a chart the sheet holds and keep the rest of it,
+    formatting included, as Excel does.
+  - A series takes trendlines (`Trendline`), error bars (`ErrorBars`) and a color or a gradient (`Gradient`), on
+    a new chart or a stored one. A color these cannot describe, such as a tint or a pattern, reads `"other"`.
+  - Charts are copied: with their sheet by `Workbook.copy_sheet`, and with a block by `Sheet.copy_range`, or by
+    `Sheet.move_range` to another sheet, which takes pictures and shapes along too. A PivotChart goes with a
+    block and goes on showing its table. All of these were refused (`copy.drawing`).
+  - What xlcraft cannot write as Excel does is refused before anything changes: `chart.feature` for a
+    setting, `chart.not_modelled` for a chart holding what it does not change, `chart.name_ambiguous`
+    where two charts of a sheet have the name given, and `chart.data` for a range that makes no chart.
 
 ### Fixed
 - `Sheet.move_range` within a sheet takes along the pictures, shapes and charts its block covers, as
@@ -62,43 +39,38 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `Sheet.copy_range` copies the pictures and shapes Excel copies: those the block reaches to within one
   cell of each edge of, and none fixed to the sheet. It copied any whose top-left cell was in the
   block, and left one that began a cell outside it.
-- `Sheet.insert_picture` adds a picture to a sheet whose drawing part another program wrote, as
-  openpyxl does; `save` raised `ValueError` there.
+- `Sheet.insert_picture` adds a picture to a sheet whose drawing another program wrote, as
+  openpyxl does for a chart; `save` raised `ValueError` there.
 - A `GETPIVOTDATA` formula reading a pivot table that `delete_pivot_table` removed is computed again
   at the save, to `#REF!` as in Excel; it kept its old value.
-- The cached values of a chart's dates in the built-in short date format, alone or with a time, are
-  written under `m/d/yy` on the Mac, as Excel for Mac writes them (`m/d/yyyy` on Windows).
+- On the Mac, the stored values of a chart's dates in the built-in short date format, alone or with a
+  time, are written under `m/d/yy`, as Excel for Mac writes them (`m/d/yyyy` on Windows).
 
 ### Changed
-- `Sheet.change_pivot_table` renames a pivot table with PivotCharts, or moves it, its charts naming and
-  reading it as Excel writes them; a new name, or another sheet, was refused
-  (`pivot.chart`), as it still is with a PivotChart of one of Excel 2016's newer kinds.
-- An edit that takes a whole pivot table, its report filters too, removes it as Excel does, where it
-  was refused: deleting its rows, columns or sheet, Clear All, Clear Contents, and a paste, copy or cut
-  over it, each with the notice `pivot.lost`. A sheet's deletion takes its slicers and timelines and
-  their caches. A PivotChart of a removed table, which `delete_pivot_table` refused, stays as a plain
-  chart showing its last values, as Excel leaves it, with the notice `pivot.chart_unlinked`.
-- Charts' references move with rows, columns and sheets through xlio's chart model: each reference
-  element (series, titles and labels read from cells, extensions included) is rewritten alone, and the
-  rest of the chart part keeps its bytes. Charts of Excel 2016's newer kinds (`chartEx`) now move as the
-  others do, where such an edit was refused (`structure.chart`).
-- Charts' cached values are written again at a save where an edit or the recalculation changed the
-  cells a series reads, or moved its reference, as Excel writes them: number formats, blanks,
-  errors, texts as their formats show them, multi-level labels, hidden and filtered rows of a chart that plots visible cells
-  only; a series' format code from its second cell, a name over several cells as one text, and
-  categories over rows and columns as a multi-level reference. Every other cache is kept as stored.
-  A series read through a defined name keeps its cache, with the notice `chart.cache_kept`.
-- A pivot chart whose table an edit or a refresh changes is written as Excel writes it after a
-  refresh: a series a value or a column item of the table (added where the chart has fewer),
-  references over the item rows and the grand total row, caches of the items alone, each name cached
-  as Excel caches it (`Total` for a table of one value). A pivot chart of a table of another shape
-  (two row or column fields, values on the rows) keeps its caches, with the notice
-  `chart.cache_kept`.
-- A series whose data an edit loses takes the form Excel writes in a chart it has not drawn: its
-  reference reads `#REF!` as before; lost categories become a multi-level reference without a cache;
-  other lost data drops its cache, or keeps one point where the reference names no sheet or several
-  areas. Before, the reference alone changed and the old cache stayed. See "A chart's lost references
-  take one form" in the documentation's departures from Excel.
+- A save writes a chart's stored values again where an edit or the recalculation changed the cells
+  it reads, as Excel writes them: numbers, texts and dates in their formats, blanks, errors, hidden rows
+  and labels on several levels. 0.3.1 left the old ones, which programs that do not recalculate show. Every
+  other chart keeps its stored values. Where xlcraft cannot work them out (a series read through a
+  defined name, for one), they stay as they were, with the notice `chart.cache_kept`.
+- A PivotChart whose table an edit or a refresh changes is written again from the table, series added
+  where the table has more, as Excel writes it. One of a table with two row or column fields, or with
+  values on the rows, keeps its stored values, with the notice `chart.cache_kept`. Every save writes the file's
+  name into a PivotChart's source, as Excel's does.
+- An edit that takes a whole pivot table removes it as Excel does, where it was refused: deleting its
+  rows, columns or sheet, Clear All, Clear Contents, and a paste, copy or cut over it, each with the notice
+  `pivot.lost`. A sheet's deletion takes its slicers and timelines along.
+- `Sheet.delete_pivot_table` removes a table that has a PivotChart, which it refused: the chart stays as a
+  plain chart showing its last values, as Excel leaves it, with the notice `pivot.chart_unlinked`.
+- `Sheet.change_pivot_table` renames a pivot table with PivotCharts, or moves it to another sheet, its
+  charts following; both were refused (`pivot.chart`), as they still are with a PivotChart of one of
+  Excel 2016's newer kinds.
+- Edits of rows, columns and sheets go through in a workbook with charts of Excel 2016's newer kinds
+  (a waterfall, a map), whose references move as other charts' do; they were refused (`structure.chart`).
+- A chart series whose cells an edit deletes takes the form Excel writes in a chart it has not drawn:
+  its reference reads `#REF!`, as before, and its old stored values go, where they stayed. See "A
+  chart's lost references take one form" in the documentation's departures from Excel.
+- A save reports a chart that holds what xlcraft does not model, where an edit reached it, with the notice
+  `chart.not_modelled`: its references and stored values are written, and the rest is kept.
 
 ## [0.3.1] - 2026-12-17
 

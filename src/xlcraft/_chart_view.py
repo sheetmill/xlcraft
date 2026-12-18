@@ -135,9 +135,8 @@ class ChartSeriesView:
         x_error_bars: A scatter series' error bars along the x axis, likewise.
         color: Its own fill: ``"RRGGBB"``, a :class:`ThemeColor` or a :class:`Gradient`; ``None``
             for Excel's automatic color, and nothing else. ``"other"`` is a fill these do not
-            describe (a tint, a pattern, a picture, no fill), or a line or scatter series' own
-            line or marker color. It is only read: as an argument it is refused
-            (``chart.feature``), and leaving ``color`` out keeps the fill as stored.
+            describe (a tint, a pattern, a picture, no fill). It is only read: as an argument it is
+            refused (``chart.feature``), and leaving ``color`` out keeps the fill as stored.
     """
 
     position: int
@@ -167,7 +166,7 @@ class ChartView:
         position: Its place in z-order among the sheet's charts, from 1 (the back first).
         kind: Its first group's kind: ``"column"``, ``"bar"``, ``"line"``, ``"pie"`` or
             ``"scatter"``; another kind by Excel's element name without ``Chart`` (``"area"``,
-            ``"doughnut"``, ``"bar3D"``); ``None`` for a chart of Excel 2016's newer kinds
+            ``"doughnut"``, ``"bar_3d"``); ``None`` for a chart of Excel 2016's newer kinds
             (a waterfall, a histogram, a map...).
         grouping: Its first group's grouping: ``"standard"``, ``"clustered"``, ``"stacked"`` or
             ``"percent_stacked"``; ``None`` for a kind without one (pie, scatter).
@@ -211,10 +210,14 @@ class ChartView:
 
 
 def kind_of(group: xlio.ChartGroup) -> str:
-    """A chart group's kind: one of the five, else Excel's element name without ``Chart``."""
+    """A chart group's kind: one of the five, else Excel's element name in snake case.
+
+    ``ofPieChart`` is ``of_pie``, ``bar3DChart`` ``bar_3d``.
+    """
     if group.type == "barChart":
         return "bar" if group.bar_dir == "bar" else "column"
-    return group.type.removesuffix("Chart")
+    name = group.type.removesuffix("Chart").replace("3D", "_3d")
+    return re.sub(r"(?<=[a-z])[A-Z]", lambda m: "_" + m[0].lower(), name)
 
 
 def _unparsed(chart: xlio.Chart, where: str) -> Iterator[ET.Element]:
@@ -325,27 +328,20 @@ def _by_excel_2007(book: xlio.Workbook) -> bool:
 
 
 def settled(chart: xlio.Chart, book: xlio.Workbook, known: list[bool] | None = None) -> xlio.Chart:
-    """The chart with the flags its part leaves out as Excel takes them.
+    """The chart with the varied colors its part leaves out as Excel takes them.
 
-    An axis without ``delete`` and a group without ``varyColors`` (the file's are ``None``):
-    off in a workbook Excel 2007 saved, on in any other, as the schema's default has it (capture
-    ``chart_defaults``, both platforms). ``known`` keeps the answer for the book's other charts.
+    A group without ``varyColors`` (the file's is ``None``): off in a workbook Excel 2007 saved, on
+    in any other, as the schema's default has it (capture ``chart_defaults``, both platforms; xlio
+    reads an axis without ``delete`` so). ``known`` keeps the answer for the book's other charts.
     """
-    if all(a.delete is not None for a in chart.axes) and all(
-        g.vary_colors is not None for g in chart.groups
-    ):
+    if all(g.vary_colors is not None for g in chart.groups):
         return chart
     known = [] if known is None else known
     if not known:
         known.append(not _by_excel_2007(book))
     (on,) = known
-    return replace(
-        chart,
-        axes=tuple(a if a.delete is not None else replace(a, delete=on) for a in chart.axes),
-        groups=tuple(
-            g if g.vary_colors is not None else replace(g, vary_colors=on) for g in chart.groups
-        ),
-    )
+    groups = (g if g.vary_colors is not None else replace(g, vary_colors=on) for g in chart.groups)
+    return replace(chart, groups=tuple(groups))
 
 
 def axis_of(chart: xlio.Chart, axis: xlio.ChartAxis) -> ChartAxis:
