@@ -283,12 +283,16 @@ def compute(
     *,
     visible_only: bool,
     x_values: bool = False,
+    labels: bool = False,
     name: bool = False,
 ) -> Cache | None:
     """The cache Excel writes for ``source`` reading ``reference``; ``None``: not computable.
 
     ``x_values``: the data is a scatter chart's x values, which a text among them turns into a
-    text cache (capture ``chart_caches``, ``set_text``). ``name``: it is a series' name, written
+    text cache (capture ``chart_caches``, ``set_text``). ``labels``: it is a series' categories,
+    which a text among them turns into one too, whatever reference another program gave them
+    (openpyxl's are ``numRef``; capture ``chart_cache_formats``). ``name``: it is a series' name,
+    written
     though its cell is hidden.
     """
     areas = _areas(reference)
@@ -310,7 +314,7 @@ def compute(
     line = [cell for grid in grids for cell in _line(grid)]
     if visible_only and not name:  # a series' name is written though its cell is hidden
         line = [cell for cell in line if cell.shown]
-    texts = x_values and any(isinstance(cell.value, str) for cell in line)
+    texts = (x_values or labels) and any(isinstance(cell.value, str) for cell in line)
     if source.type == "strRef" or texts:
         points = tuple(
             xlio.CachePoint(i, text) for i, cell in enumerate(line)
@@ -318,7 +322,7 @@ def compute(
         )  # fmt: skip
         # labels end at the last that shows a text (captures chart_change, series_longer, and
         # chart_cache_formats), values at the last cell, blank or not
-        count = points[-1].idx + 1 if points and not texts else len(line)
+        count = points[-1].idx + 1 if points and not x_values else len(line)
         return xlio.StrCache(count, points)
     return _numbers(line)
 
@@ -479,9 +483,10 @@ def rewrite(
             for source in _sources(chart):
                 assert source.reference is not None
                 xs = source.where in x_values
+                labels = source.where.rsplit("/", 1)[-1] == "cat"
                 named_data = source.where.rsplit("/", 1)[-1] == "tx"
                 made = compute(source, source.reference, current, visible_only=visible,
-                               x_values=xs, name=named_data)  # fmt: skip
+                               x_values=xs, labels=labels, name=named_data)  # fmt: skip
                 if made is None:
                     areas = _areas(source.reference)
                     reached = (
@@ -500,7 +505,7 @@ def rewrite(
                     continue  # a series the file gives no cache keeps none
                 if not moved and old is not None and then is not None:
                     was = compute(old, source.reference, then, visible_only=visible,
-                                  x_values=xs, name=named_data)  # fmt: skip
+                                  x_values=xs, labels=labels, name=named_data)  # fmt: skip
                     if same(was, made):
                         continue  # nothing this session changed reaches it
                 if isinstance(made, xlio.StrCache) and source.type == "numRef":

@@ -364,6 +364,22 @@ def markers(
     return [lambda c: c.set_series(series.where, marker="circle" if shown else "none")]
 
 
+def same_reference(one: str | None, other: str | None) -> bool:
+    """Whether two references name the same cells, ``'Data'!B1`` and ``Data!$B$1`` too."""
+
+    def plain(text: str | None) -> tuple[str, str] | None:
+        if text is None:
+            return None
+        at, _, cells = text.rpartition("!")
+        if "!" in at or "," in cells:  # several areas
+            return "", text
+        if at[:1] == "'" and at[-1:] == "'":
+            at = at[1:-1].replace("''", "'")
+        return at.casefold(), cells.replace("$", "").upper()
+
+    return plain(one) == plain(other)
+
+
 def _share_cells(one: str | None, other: str) -> bool:
     """Whether two references share cells of one row or column: Excel keeps the formatting.
 
@@ -398,7 +414,7 @@ def _rewired(
               if r is not None and c is None]  # fmt: skip
     held = old.y_val if scatter else old.val
     was = None if held is None else held.reference
-    if new.values != was:
+    if not same_reference(new.values, was):
         if formatted(chart, old.where) and not _share_cells(was, new.values):
             # its fill, outline and points' own go, its markers and labels stay
             out.append(lambda c: c.remove_format(old.where))
@@ -411,14 +427,14 @@ def _rewired(
     elif new.name is None:
         if old.tx is not None:
             out.append(lambda c: c.remove_data(place))
-    elif old.tx is None or old.tx.reference != new.name:
+    elif old.tx is None or not same_reference(old.tx.reference, new.name):
         out.append(lambda c: c.set_data(place, "strRef", reference=new.name, cache=name))
     data = old.x_val if scatter else old.cat
     spot = f"{old.where}/{'xVal' if scatter else 'cat'}"
     if new.categories is None:
         if data is not None:
             out.append(lambda c: c.remove_data(spot))
-    elif data is None or data.reference != new.categories:
+    elif data is None or not same_reference(data.reference, new.categories):
         typed = "strRef" if isinstance(across, xlio.StrCache) else "numRef"
         out.append(lambda c: c.set_data(spot, typed, reference=new.categories, cache=across))
     if out and unread:
@@ -526,7 +542,7 @@ def add(
     held = _read(chart.groups[0].series[0], False, sheet)
     if given.categories is None:  # one series' categories are every series'
         new = dataclasses.replace(new, categories=held.categories)
-    elif new.categories != held.categories:
+    elif not same_reference(new.categories, held.categories):
         raise feature("a series added with other categories than the chart's", sheet)
     (cached,) = _chart_add.caches(snapshot, kind, [new], platform)
     return [_added(chart.groups[0], new, cached, sheet)]

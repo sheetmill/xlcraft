@@ -86,8 +86,10 @@ def test_a_drawing_of_another_programs_spelling_goes_too(tmp_path: Path) -> None
     )  # fmt: skip
 
 
-def test_a_drawing_xlio_does_not_copy_is_refused_where_the_block_takes_it(tmp_path: Path) -> None:
-    """Another program's spelling, copied or cut to another sheet; elsewhere the paste is made."""
+@pytest.mark.parametrize("act", ["copy_range", "move_range"])
+def test_a_block_takes_drawings_of_another_spelling_to_another_sheet(
+    act: str, tmp_path: Path
+) -> None:
     plain = tmp_path / "plain.xlsx"
     with zipfile.ZipFile(BASE) as z, zipfile.ZipFile(plain, "w") as made:
         for n in z.namelist():
@@ -96,20 +98,28 @@ def test_a_drawing_xlio_does_not_copy_is_refused_where_the_block_takes_it(tmp_pa
                 body = body.replace(b"<xdr:", b"<").replace(b"</xdr:", b"</")
                 body = body.replace(b"xmlns:xdr=", b"xmlns=")
             made.writestr(n, body)
-    with xlcraft.open(plain) as book:
-        book.create_sheet("Other")
-        sheet = book["Data"]
-        for goes, to in (
-            (sheet.copy_range, "L2"),
-            (sheet.copy_range, "Other!L2"),
-            (sheet.move_range, "Other!L2"),
-        ):
-            for block in ("C2:G9", "E4:E7"):  # the drawing's corner in it, and a cell outside it
-                with pytest.raises(xlcraft.UnsupportedError) as caught:
-                    goes(block, to)
-                assert caught.value.code == "copy.drawing"
-        sheet.copy_range("D3:D3", "L2")  # its corner alone
-        sheet.copy_range("A1:B1", "Other!L2")
+    names = []
+    for source in (BASE, plain):
+        out = tmp_path / "out.xlsx"
+        with xlcraft.open(source) as book:
+            book.create_sheet("Other")
+            for k in range(len(OBJECTS)):
+                getattr(book["Data"], act)(f"C{2 + 20 * k}:G{9 + 20 * k}", f"Other!L{2 + 20 * k}")
+            book.save(out)
+        with zipfile.ZipFile(out) as z:
+            drawing = z.read("xl/drawings/drawing2.xml").decode()
+        names.append(re.findall(r'cNvPr id="(\d+)" name="([^"]*)"', drawing))
+    assert names[0] == names[1]
+    assert len(names[0]) > 4
+
+
+def test_a_block_with_a_pivot_chart_is_refused() -> None:
+    with xlcraft.open(CAPTURES / "pivot_chart_shapes_excel_mac.xlsx") as book:
+        chart = next(c for c in book.charts if c.pivot_table is not None)
+        assert chart.anchor is not None
+        with pytest.raises(xlcraft.UnsupportedError) as caught:
+            book[chart.sheet].copy_range(chart.anchor, "AA100")
+        assert caught.value.code == "copy.drawing"
 
 
 def test_a_form_control_is_not_left_behind() -> None:

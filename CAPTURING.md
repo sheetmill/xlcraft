@@ -757,6 +757,11 @@ chart along where it holds all of it, not its corner alone (how much it must hol
 references, its data copied with it or not, and takes the next id. A block cut takes the chart's
 place along, to another sheet too, and every chart's references follow the data.
 
+`capture/chart_writers.py` (on `chart_openpyxl_base.xlsx` and `chart_xlsxwriter_base.xlsx`, which openpyxl
+3.1.5 and XlsxWriter 3.3.5 write by the script's `base`): every chart operation xlcraft has, on charts another
+program wrote. `tests/test_chart_writers.py` makes each, and makes it again on openpyxl's file respelled with
+Excel's prefixes, which must give the same elements.
+
 `capture/drawing_cut.py` (on `drawing_cut_base.xlsx`, its drawing part written by the script): the
 drawings a block of cells cut within its sheet takes along, on both platforms
 (`windows/drawing_cut.tsv`, `drawing_cut_mac.tsv`), alike but for the widths of columns. Pictures, shapes, a text box, a group and a chart

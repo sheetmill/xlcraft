@@ -598,7 +598,7 @@ class Paste:
             raise UnsupportedError(  # one whose corner is outside the block goes with it too
                 "copy.drawing",
                 "the block takes a drawing along that xlcraft does not copy yet (a slicer or a "
-                "timeline, a pivot chart, a drawing not as Excel writes it): nothing was changed",
+                "timeline, a pivot chart): nothing was changed",
                 sheet=self.sheet,
             )  # fmt: skip
         if self.kind == "move":
@@ -631,21 +631,19 @@ class Paste:
         """Whether xlio copies, or takes to the other sheet, every drawing the block takes along.
 
         Tried on a package of its own, so that a drawing it does not write (a slicer, a pivot
-        chart, an object related to anything but an image or a chart, a drawing named otherwise
-        than Excel names it) is refused before any change.
+        chart, an object related to anything but an image or a chart) is refused before any
+        change.
         """
         if self._by_copy is None:
             self._by_copy = self._taken() == [] or self._drawings_tried()
         return self._by_copy
 
     def _drawings_tried(self) -> bool:
-        for _, part in self._related(self.to_sheet, "drawing"):
-            if not _excel_drawing(self.plan._pkg.read(part)):
-                return False
         tried = xlio.edit.open(io.BytesIO(self.plan._data), limits=self.plan._limits)
         with tried as package:
             try:
                 self.copy_drawings(package)
+                package.save_to(io.BytesIO())  # what xlio checks as it writes a drawing
             except ValueError:
                 return False
         return True
@@ -907,15 +905,6 @@ _PLACE = (
 _CORNER_FROM = re.compile(rb"(?<=from>)" + _PLACE)
 _CORNER_TO = re.compile(rb"(?<=[<:]to>)" + _PLACE)
 _EXTENT = re.compile(rb'<(?:[\w.-]+:)?ext cx="(\d+)" cy="(\d+)"')
-_DRAWING_ROOT = re.compile(rb"<((?:[\w.-]+:)?)wsDr\b[^>]*?/?>")
-_XDR = b'xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing"'
-_A = b'xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"'
-
-
-def _excel_drawing(xml: bytes) -> bool:
-    """A drawing part whose root names its namespaces as Excel's does (as xlio copies them)."""
-    root = _DRAWING_ROOT.search(xml)
-    return root is not None and root[1] == b"xdr:" and _XDR in root[0] and _A in root[0]
 
 
 def _inside(box: Box, row: int, column: int) -> bool:

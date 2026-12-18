@@ -1557,10 +1557,10 @@ class Workbook:
                 self._pkg.add(own, b"", _DRAWING_TYPE)
                 root = re.search(rb"<(?:\w+:)?wsDr\b[^>]*>", data_of)
                 if root is not None and b"xmlns:a=" in root[0]:  # as Excel writes the copy's frame
-                    data_of = data_of.replace(
-                        b"<xdr:cNvGraphicFramePr/>",
-                        b"<xdr:cNvGraphicFramePr><a:graphicFrameLocks/></xdr:cNvGraphicFramePr>",
-                    )
+                    data_of = re.sub(
+                        rb"<((?:[\w.-]+:)?cNvGraphicFramePr)\s*/>",
+                        rb"<\1><a:graphicFrameLocks/></\1>", data_of,
+                    )  # fmt: skip
                 images = {}
                 for image_rid, image_kind, image, image_external in plan.rels(target):
                     if _kind_of(image_kind) == "chart":
@@ -1596,6 +1596,7 @@ class Workbook:
             writer = self._pkg.sheet(new)
             for table, (copy_name, down, right) in copies.items():
                 writer.copy_table(actual, table, name=copy_name, row=1 + down, column=1 + right)
+        if copies or copied_charts:  # written: the charts' caches are changed on top, at the save
             buffer = io.BytesIO()
             self._write_to(buffer)
             self._reopen(buffer.getvalue())

@@ -52,6 +52,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `Sheet.copy_range` copies the pictures and shapes Excel copies: those the block reaches to within one
   cell of each edge of, and none fixed to the sheet. It copied any whose top-left cell was in the
   block, and left one that began a cell outside it.
+- `Sheet.insert_picture` adds a picture to a sheet whose drawing part another program wrote, as
+  openpyxl does; `save` raised `ValueError` there.
 - A `GETPIVOTDATA` formula reading a pivot table that `delete_pivot_table` removed is computed again
   at the save, to `#REF!` as in Excel; it kept its old value.
 - The cached values of a chart's dates in the built-in short date format, alone or with a time, are
