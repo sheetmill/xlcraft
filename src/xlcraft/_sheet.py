@@ -6513,8 +6513,8 @@ class Sheet:
                 changed. ``copy.table_growth`` (a paste reaching the row below a table or the
                 column after it, or its totals row: not captured),
                 ``copy.threaded_comments`` (a thread pasted onto its own block),
-                ``copy.hyperlink``, ``copy.drawing`` (a slicer or timeline, a pivot chart, a
-                chart of Excel 2016's newer kinds, one in a group of shapes or with shapes drawn
+                ``copy.hyperlink``, ``copy.drawing`` (a slicer or timeline, a chart of
+                Excel 2016's newer kinds, one in a group of shapes or with shapes drawn
                 in it, or a drawing not spelled as Excel spells it), ``copy.conditional_format``.
             ValueError: Not a range, or several areas.
         """
@@ -7930,15 +7930,12 @@ class Sheet:
             secondary=any(s.secondary for s in series or ()),
         )  # fmt: skip
         extras = [
-            _chart_extras.checked(
-                kind, _chart_extras.given(s), stacked=grouping in ("stacked", "percent_stacked")
+            _chart_extras.checked(  # a combination's lines are not stacked with its columns
+                s.kind or kind, _chart_extras.given(s),
+                stacked=s.kind is None and grouping in ("stacked", "percent_stacked"),
             )
             for s in series or ()
-        ]
-        if any(e and s.kind == "line" for e, s in zip(extras, series or (), strict=True)):
-            raise _chart_change.feature(
-                "trendlines or error bars of a combination's line series", self._name
-            )
+        ]  # fmt: skip
         labels = _chart_add.labels_of(kind, data_labels)
         if (gap_width is not None or overlap is not None) and kind not in ("column", "bar"):
             raise ValueError(f"a {kind} chart has no gap width or overlap")
@@ -8022,29 +8019,31 @@ class Sheet:
                     place, marker=None if markers is None else "circle" if markers else "none",
                     smooth=smooth, line=lines,
                 )  # fmt: skip
-        for k, extra in enumerate(extras):
-            place = f"{group}/ser" if k == 0 else f"{group}/ser[{k}]"
+        lines_given = [k for k, s in enumerate(series or ()) if s.kind == "line"]
+
+        def fit(k: int, place: str) -> None:
             for call in _chart_extras.calls(
-                place, extra, None, self._name, snapshot, self._workbook.platform
+                place, extras[k], None, self._name, snapshot, self._workbook.platform
             ):
                 call(edited)
-        lines_given = [k for k, s in enumerate(series or ()) if s.kind == "line"]
+
+        for k in range(len(extras)):
+            if k not in lines_given:  # a line's once it is in its own group, below
+                fit(k, f"{group}/ser" if k == 0 else f"{group}/ser[{k}]")
         if lines_given:  # made a combination as Excel makes one (xlio's chart_features)
-            self._workbook._rebase()  # the series added in, for move_series to find them
-            edited = self._workbook._pkg.chart(added.part)
             primary = [k for k in lines_given if not series[k].secondary]  # type: ignore[index]
             secondary = [k for k in lines_given if series[k].secondary]  # type: ignore[index]
-            moved = 0
+            placed: dict[int, str] = {}
             for ks, on_secondary in ((primary, False), (secondary, True)):
                 if not ks:
                     continue
                 line = edited.add_group("lineChart", secondary=on_secondary)
-                for k in ks:  # each move renumbers the bar series after it
-                    index = k - moved
+                for n, k in enumerate(ks):  # each move renumbers the bar series after it
+                    index = k - sum(m < k for m in placed)
+                    placed[k] = f"{line}/ser" if n == 0 else f"{line}/ser[{n}]"
                     edited.move_series(
                         f"{group}/ser" if index == 0 else f"{group}/ser[{index}]", line
                     )
-                    moved += 1
             for where, axis in axes:
                 if where == second:
                     _chart_add.set_axis(edited, where, axis)
@@ -8058,6 +8057,8 @@ class Sheet:
             if _platform_name(self._workbook.platform) == "mac":  # Excel for Mac keeps it
                 held_overlap = overlap if overlap is not None else 100 if stacked else -27
                 edited.set_group(group, overlap=held_overlap)
+            for k, place in placed.items():
+                fit(k, place)
 
         self._workbook._edited()
         return added
@@ -8289,7 +8290,9 @@ class Sheet:
             markers: ``False``: a line or scatter series' markers hidden; ``True``: a line
                 series' shown.
             color: A column or bar series' fill: ``"RRGGBB"``, a theme color without a tint or a
-                :class:`Gradient`; ``None``: Excel's automatic one.
+                :class:`Gradient`; ``None``: Excel's automatic one. ``"other"``, which a view
+                gives for a fill these do not describe, is refused (``chart.feature``): left out,
+                ``color`` keeps the fill as stored.
             trendlines: Every trendline the series has from then on (:class:`Trendline`), ``None``
                 for none. One that takes the place of another keeps its look, as Excel's pane
                 does (xlio's capture ``chart_additions``, both platforms).

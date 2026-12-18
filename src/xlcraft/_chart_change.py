@@ -27,6 +27,7 @@ from xlcraft._chart_view import (
     formatted,
     labels_of,
     secondary_of,
+    settled,
     views,
 )
 from xlcraft._errors import RefusedError, UnsupportedError
@@ -85,7 +86,7 @@ def find(
             f"({', '.join(view.reasons)}): nothing was changed", sheet=sheet,
         )  # fmt: skip
     with _reading.shared(data) as book:
-        return _at(book.sheet(sheet), view.position), view
+        return settled(_at(book.sheet(sheet), view.position), book), view
 
 
 def _at(sheet: xlio.Sheet, position: int) -> xlio.Chart:
@@ -148,7 +149,8 @@ def axis_settings(
                          }.get(f.name)  # fmt: skip
             if value != getattr(now, f.name):
                 wanted[f.name] = "auto" if value is None and f.name in _AUTOMATIC else value
-        _chart_add.check_axis(argument, wanted)
+        shown = {k: v for k, v in wanted.items() if k != "deleted" or v}
+        _chart_add.check_axis(argument, shown)  # xlio says which axis can be shown again
         if "title" in wanted and now.title is not None:
             raise feature(f"the {argument}'s title changed or removed", sheet)
         if "kind" in wanted and now.kind == "date":
@@ -594,6 +596,7 @@ def series(
     """The calls that change the series at ``position`` as ``given`` says."""
     group, one = series_at(chart, position)
     kind, sheet = view.series[position - 1].kind, view.sheet
+    _chart_extras.check_color(given.get("color"), sheet)
     scatter = kind == "scatter"
     if scatter and "categories" in given:
         raise ValueError("a scatter chart's series take x_values, not categories")

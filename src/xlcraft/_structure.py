@@ -598,7 +598,7 @@ class Paste:
             raise UnsupportedError(  # one whose corner is outside the block goes with it too
                 "copy.drawing",
                 "the block takes a drawing along that xlcraft does not copy yet (a slicer or a "
-                "timeline, a pivot chart): nothing was changed",
+                "timeline, a chart of a newer kind): nothing was changed",
                 sheet=self.sheet,
             )  # fmt: skip
         if self.kind == "move":

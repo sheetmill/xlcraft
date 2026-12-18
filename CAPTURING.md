@@ -107,6 +107,9 @@ under `tests/captures/`.
 | `windows/chart_undrawn.tsv`, `chart_undrawn_mac.tsv`, `chart_undrawn_rule_mac.tsv` | `chart_undrawn record windows RESULTS`, `record mac BUILD`, `record-rule BUILD` |
 | `windows/pivot_chart_refresh.tsv`, `pivot_chart_refresh_mac.tsv` | `pivot_chart_refresh record windows RESULTS`, `record mac BUILD` |
 | `windows/chart_combo.tsv`, `chart_combo_mac.tsv` | `chart_combo record windows RESULTS`, `record mac BUILD` |
+| `windows/chart_combo_fitted.tsv`, `chart_combo_fitted_mac.tsv` | `chart_combo_fitted record windows RESULTS`, `record mac BUILD` |
+| `windows/chart_defaults.tsv`, `chart_defaults_mac.tsv` | `chart_defaults record windows RESULTS`, `record mac BUILD` |
+| `windows/chart_writers.tsv`, `chart_writers_mac.tsv` | `chart_writers record windows EDITED RESULTS`, `record mac EDITED BUILD` (`EDITED`: what `chart_writers edited` makes) |
 | `windows/chart_copy.tsv`, `chart_copy_mac.tsv` | `chart_copy record windows RESULTS`, `record mac BUILD` |
 | `windows/drawing_cut.tsv`, `drawing_cut_mac.tsv` | `drawing_cut record windows RESULTS`, `record mac BUILD` |
 | `xlio/chart_format.tsv`, `xlio/windows/chart_format.*` | `pivot_import chart-format XLIO` (byte for byte; xlio's capture, on `chart_change_excel_mac.xlsx`) |
@@ -749,6 +752,24 @@ secondary axis, by the object model on both platforms (`windows/chart_combo.tsv`
 a primary one, on that axis alone; reversed, it moves the secondary category axis to the other side.
 Excel's save also writes the secondary category axis's `crosses`, which the form it inserts lacks.
 
+`capture/chart_combo_fitted.py` (on `chart_combo_fitted_base.xlsx`): trendlines and error bars given to
+the series of a combination whose line is on the primary axes, and of one on a secondary axis
+(`windows/chart_combo_fitted.tsv`, by Add Chart Element's menus; `chart_combo_fitted_mac.tsv`, by the
+object model), written alike: each series' as a chart of its kind alone has them, a line's error bars
+with a direction (`y`) and a column's without. On Windows also in the combinations Insert > Combo makes
+(`inserted_`), which have a style part: there the trendline is dotted in its series' color and the error
+bars are gray, as in a plain chart Insert > Chart makes.
+
+`capture/chart_defaults.py` (made by the script from the two bases of `chart_writers`): what Excel takes
+a flag for where a chart part leaves its element out, read from Excel's save
+(`windows/chart_defaults.tsv`, `chart_defaults_mac.tsv`). Every such flag (an axis's `delete`, `varyColors`,
+`smooth`, `roundedCorners`, a title's `overlay`, `noMultiLvlLbl`, `invertIfNegative`) is off in a workbook
+Excel takes for Excel 2007's, and on in any other, whoever wrote the chart part (`other_charts`). It is
+Excel 2007's where the workbook part's `fileVersion` has `lastEdited` 4, or where `docProps/app.xml` names
+Microsoft Excel with a version up to 12 (12.0000 and 3.1 recorded; 14 and 16, another program's name, or no
+version are not). Both platforms alike, but for the pie chart without a title in XlsxWriter's file
+(`untitled`), which Excel for Windows gives its automatic title and Excel for Mac does not.
+
 `capture/chart_copy.py` (on `chart_copy_base.xlsx`): charts copied with their sheet, and copied or cut
 with a block of cells, on both platforms (`windows/chart_copy.tsv`, `chart_copy_mac.tsv`), written
 alike. A copied chart's part is the original's but for its series' `uniqueId`s. In a sheet's copy,
@@ -760,8 +781,9 @@ place along, to another sheet too, and every chart's references follow the data.
 
 `capture/chart_writers.py` (on `chart_openpyxl_base.xlsx` and `chart_xlsxwriter_base.xlsx`, which openpyxl
 3.1.5 and XlsxWriter 3.3.5 write by the script's `base`): every chart operation xlcraft has, on charts another
-program wrote. `tests/test_chart_writers.py` makes each, and makes it again on openpyxl's file respelled with
-Excel's prefixes, which must give the same elements.
+program wrote, opened by Excel with repairs refused, and saved (`windows/chart_writers.tsv`,
+`chart_writers_mac.tsv`): Excel opens every file. `tests/test_chart_writers.py` makes each, and makes it
+again on openpyxl's file respelled with Excel's prefixes, which must give the same elements.
 
 `capture/drawing_cut.py` (on `drawing_cut_base.xlsx`, its drawing part written by the script): the
 drawings a block of cells cut within its sheet takes along, on both platforms

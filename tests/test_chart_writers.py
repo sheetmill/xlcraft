@@ -148,10 +148,20 @@ def test_a_picture_goes_beside_openpyxl_s_charts(tmp_path: Path) -> None:
     assert "xl/media/image1.png" in _parts(tmp_path / "out.xlsx")
 
 
-@pytest.mark.xfail(strict=True, reason="xlio does not add an autoTitleDeleted the file leaves out")
 @pytest.mark.parametrize("writer", WRITERS)
 def test_a_title_removed_leaves_no_automatic_one(writer: str, tmp_path: Path) -> None:
     """Excel gives a chart of one series an automatic title unless the file says it is deleted."""
     out = tmp_path / "out.xlsx"
     assert _made(CAPTURES / base_name(writer), "title_none", "pie", out) == ""
     assert re.search(rb'autoTitleDeleted val="1"', _parts(out)["xl/charts/chart4.xml"])
+
+
+@pytest.mark.parametrize("recording", ["chart_writers_mac.tsv", "windows/chart_writers.tsv"])
+def test_excel_opens_every_file_made(recording: str) -> None:
+    """Excel opened each with repairs refused, and its save holds series."""
+    rows = [r.split("\t") for r in
+            (CAPTURES / recording).read_text("utf-8").splitlines()[2:]]  # fmt: skip
+    made = {(w, n) for w in WRITERS for n in (*WHOLE, *CHANGES)}
+    assert {(r[0], r[1]) for r in rows} == made
+    assert {r[2] for r in rows} == {"opened"}
+    assert all(int(r[3]) > 0 for r in rows)

@@ -38,16 +38,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   one the sheet holds (`Sheet.change_chart_series`): `trendlines` (`Trendline`: the six kinds, forecasts,
   intercept, equation, R-squared value, name), `error_bars` as Excel's menu gives them, or by axis,
   `y_error_bars` and a scatter chart's `x_error_bars` (`ErrorBars`: standard error, percent, standard
-  deviation, fixed, custom), and `color` as a `Gradient`. `Workbook.charts` gives each series' own.
+  deviation, fixed, custom), and `color` as a `Gradient`. `Workbook.charts` gives each series' own; a
+  fill these do not describe (a tint, a pattern, a picture) reads `"other"`, `None` being Excel's
+  automatic color alone. A combination's line series take them too.
 - `Workbook.copy_sheet` copies a sheet's charts, which read the copy where they read the sheet.
 - `Sheet.copy_range` copies the charts its block covers, which go on reading the cells the originals
   read, and `Sheet.move_range` to another sheet takes the block's pictures, shapes and charts along,
-  the charts' references following the cells. Both were refused (`copy.drawing`).
+  the charts' references following the cells. A PivotChart goes along too, and goes on showing its
+  table. All were refused (`copy.drawing`).
 - `Workbook.add_chart_sheet` adds a chart sheet showing a new chart, as Move Chart > New sheet does.
 - A save writes the file's name into each pivot chart's source, as Excel does.
 - `Workbook.charts` reads every chart a sheet shows, a chart sheet's included (`ChartView`,
   `ChartSeriesView`, `ChartAxis`): its place, kind, grouping, title, legend, axes, and its series with
-  their references and cached values; a pivot chart names its table. `modelled` and `reasons` say
+  their references and cached values; a pivot chart names its table. What a file leaves out is read as
+  Excel takes it: an axis is `deleted` in openpyxl's charts of today where the script did not say, and
+  not in XlsxWriter's or Excel 2007's. `modelled` and `reasons` say
   whether xlcraft reads and changes every element of a chart, and a save reports one outside the model
   that an edit reached with the notice `chart.not_modelled`.
 

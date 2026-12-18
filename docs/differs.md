@@ -86,7 +86,17 @@ Excel's Insert > Chart writes a chart with a style part and a colors part (`char
 `chartColorStyle`), which say how the chart's formatting buttons restyle it. A chart xlcraft adds
 has neither: no published license covers Excel's, so xlio ships the chart part alone. **This differs
 from Excel** in those parts only: Excel opens the chart without them, draws it alike, and does not
-write them when it saves the workbook (xlio's capture `chart_add`, both platforms).
+write them when it saves the workbook (xlio's capture `chart_add`, both platforms). What is added later
+to a chart without a style part (a legend, gridlines, a trendline) has no look of its own, in Excel as
+here (capture `chart_change`, both platforms); what {meth}`xlcraft.Sheet.add_chart` makes with the chart
+has Insert > Chart's.
+
+## A combination on the Mac is the object model's
+
+A line among a column chart's series is written as Insert > Combo makes it, as captured on Windows
+(xlio's `chart_features`). With `platform="mac"` it is written as Excel for Mac's object model makes a
+series of a column chart a line, with another gap width, overlap and tick marks: what Insert > Combo
+writes on the Mac has not been captured, so whether this **differs from Excel** there is not known.
 
 ## A new chart is placed at the cell given
 

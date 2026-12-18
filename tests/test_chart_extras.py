@@ -261,3 +261,65 @@ def test_what_a_series_does_not_take_is_refused(kind: str, given: dict[str, Any]
         with pytest.raises(ValueError):  # noqa: PT011
             book["Data"].add_chart("Z2", kind, series=[made])
         assert book.charts == before
+
+
+def _filled(source: Path, target: Path, chart: str, look: str) -> Path:
+    """``source`` with the first series of the chart part given the formatting ``look``."""
+    with zipfile.ZipFile(source) as old, zipfile.ZipFile(target, "w") as new:
+        for name in old.namelist():
+            data = old.read(name)
+            if name == f"xl/charts/{chart}.xml":
+                text, count = re.subn(
+                    r"(<c:ser>.*?</c:tx>)(<c:spPr>.*?</c:spPr>)?",
+                    lambda m: m[1] + (f"<c:spPr>{look}</c:spPr>" if look else ""),
+                    data.decode(), count=1, flags=re.S,
+                )  # fmt: skip
+                assert count == 1
+                data = text.encode()
+            new.writestr(name, data)
+    return target
+
+
+_RED = '<a:srgbClr val="FF0000"/>'
+_TINTED = '<a:schemeClr val="accent1"><a:lumMod val="50000"/></a:schemeClr>'
+
+
+@pytest.mark.parametrize(
+    ("chart", "look", "color"),
+    [
+        ("chart1", "", None),
+        ("chart1", f"<a:ln><a:solidFill>{_RED}</a:solidFill></a:ln>", None),  # the outline's
+        ("chart1", f"<a:solidFill>{_RED}</a:solidFill>", "FF0000"),
+        ("chart1", f"<a:solidFill>{_TINTED}</a:solidFill>", "other"),
+        ("chart1", "<a:noFill/>", "other"),
+        (
+            "chart1",
+            '<a:pattFill prst="pct50"><a:fgClr>' + _RED + "</a:fgClr></a:pattFill>",
+            "other",
+        ),
+        ("chart3", "", None),
+        ("chart3", f"<a:ln><a:solidFill>{_RED}</a:solidFill></a:ln>", "other"),
+    ],
+)
+def test_a_fill_the_api_cannot_say_reads_other(
+    tmp_path: Path, chart: str, look: str, color: str | None
+) -> None:
+    source = CAPTURES / "chart_xlsxwriter_base.xlsx"
+    with xlcraft.open(_filled(source, tmp_path / "in.xlsx", chart, look)) as book:
+        view = book.charts[{"chart1": 0, "chart3": 2}[chart]]
+        assert view.series[0].color == color
+        assert view.modelled
+        if color != "other":
+            return
+        before = book.charts
+        sheet = book["Data"]
+        with pytest.raises(xlcraft.UnsupportedError, match="leave color out") as refused:
+            sheet.change_chart_series(view, 1, values="D2:D8", color="other")
+        assert refused.value.code == "chart.feature"
+        with pytest.raises(xlcraft.UnsupportedError, match="leave color out"):
+            sheet.add_chart("Z2", "column", series=[ChartSeries("B2:B8", color="other")])
+        with pytest.raises(xlcraft.UnsupportedError, match="leave color out"):
+            sheet.add_chart_series(book.charts[0], ChartSeries("D2:D8", color="other"))
+        assert book.charts == before
+        sheet.change_chart_series(view, 1, name="First")
+        assert book.charts[view.position - 1].series[0].color == "other"

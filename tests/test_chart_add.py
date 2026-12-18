@@ -425,3 +425,19 @@ def test_a_new_series_takes_the_color_given() -> None:
             sheet.add_chart("K20", "line", series=[red])
         chart = next(c for c in book.charts if c.name == "Red")
         assert chart.modelled
+
+
+@pytest.mark.parametrize("ref", ["M1", "M1:P1", "M1:N5"])
+def test_a_range_of_blank_cells_is_refused(ref: str) -> None:
+    with xlcraft.open(BASE) as book:
+        sheet = book["Data"]
+        name = sheet.add_chart("K2", "column", "A1:C8")
+        before = book.charts
+        for kind in ("column", "scatter"):
+            with pytest.raises(xlcraft.RefusedError) as caught:
+                sheet.add_chart("K2", kind, ref)
+            assert caught.value.code == "chart.data"
+        with pytest.raises(xlcraft.RefusedError) as caught:
+            sheet.set_chart_data(name, ref)
+        assert caught.value.code == "chart.data"
+        assert book.charts == before

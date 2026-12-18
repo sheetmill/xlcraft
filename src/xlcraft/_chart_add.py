@@ -23,7 +23,7 @@ from typing import Any
 import xlformat
 import xlio
 
-from xlcraft import _chart_caches
+from xlcraft import _chart_caches, _chart_extras
 from xlcraft._chart_extras import ErrorBars, Gradient, Trendline
 from xlcraft._chart_view import ChartAxis
 from xlcraft._errors import UnsupportedError
@@ -69,7 +69,7 @@ def _kind_of(value: Any, code: str) -> str:
 def plan(
     data: bytes, sheet: str, ref: str, kind: str, series_in: str | None = None
 ) -> list[Planned]:  # fmt: skip
-    """The series Insert > Chart makes of ``ref`` on ``sheet`` (module doc).
+    """The series Insert > Chart makes of ``ref`` on ``sheet`` (module doc); none of blank cells.
 
     ``series_in``: ``"rows"`` or ``"columns"`` over the rule's choice.
     """
@@ -77,6 +77,8 @@ def plan(
     grid = cells.area(sheet, ref)
     assert grid is not None
     kinds = [[_kind_of(c.value, c.format) for c in row] for row in grid]
+    if all(kind == "blank" for row in kinds for kind in row):
+        return []
     r1, c1, r2, c2 = area(ref.replace("$", ""))
     rows, columns = r2 - r1 + 1, c2 - c1 + 1
     by_columns = rows > columns if series_in is None else series_in == "columns"
@@ -366,7 +368,8 @@ class ChartSeries:
             makes it); ``None``: the chart's kind.
         secondary: With ``kind="line"``, plotted on a secondary value axis.
         color: The fill of a column or bar series: ``"RRGGBB"``, a theme color without a tint or
-            a :class:`Gradient`; ``None``: Excel's automatic one, by its place.
+            a :class:`Gradient`; ``None``: Excel's automatic one, by its place. ``"other"``, which
+            :class:`ChartSeriesView` may read, is refused (``chart.feature``).
         trendlines: Its trendlines (:class:`Trendline`): a column, bar, line or scatter series',
             not a stacked chart's.
         error_bars: Error bars (:class:`ErrorBars`) as Excel's Error Bars menu gives them: along
@@ -445,6 +448,7 @@ def given(kind: str, series: Sequence[ChartSeries], sheet: str) -> list[Planned]
             raise ValueError(f"a {kind} chart's series take categories, not x_values")
         if (s.kind is not None or s.secondary) and (kind != "column" or s.kind != "line"):
             raise ValueError("a series of another kind: a line in a column chart alone")
+        _chart_extras.check_color(s.color, sheet)
         if s.color is not None and (kind not in ("column", "bar") or s.kind == "line"):
             raise UnsupportedError(
                 "chart.feature", "the color of a series other than columns or bars: xlcraft does "

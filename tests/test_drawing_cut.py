@@ -113,15 +113,6 @@ def test_a_block_takes_drawings_of_another_spelling_to_another_sheet(
     assert len(names[0]) > 4
 
 
-def test_a_block_with_a_pivot_chart_is_refused() -> None:
-    with xlcraft.open(CAPTURES / "pivot_chart_shapes_excel_mac.xlsx") as book:
-        chart = next(c for c in book.charts if c.pivot_table is not None)
-        assert chart.anchor is not None
-        with pytest.raises(xlcraft.UnsupportedError) as caught:
-            book[chart.sheet].copy_range(chart.anchor, "AA100")
-        assert caught.value.code == "copy.drawing"
-
-
 def test_a_form_control_is_not_left_behind() -> None:
     """A sheet with controls, whose places other parts hold too, refuses the cut."""
     with xlcraft.open(CAPTURES / "structure_controls_base.xlsx") as book:

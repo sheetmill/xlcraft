@@ -15,6 +15,7 @@ import xlio
 
 from xlcraft import _chart_caches
 from xlcraft._convert import _color
+from xlcraft._errors import UnsupportedError
 from xlcraft._refs import PlatformName
 from xlcraft._styles import Color, ThemeColor
 
@@ -114,6 +115,24 @@ def placed(gradient: Gradient) -> tuple[tuple[float, Color], ...]:
     if pairs[0]:
         return tuple((float(p), c) for p, c in stops)
     return tuple((k / (len(stops) - 1), c) for k, c in enumerate(stops))
+
+
+OTHER = "other"
+"""What a view gives for a series' own color that the API has no value for."""
+
+
+def check_color(color: object, sheet: str | None = None) -> None:
+    """Refuse what only a view gives, ``"other"``.
+
+    Raises:
+        UnsupportedError: ``chart.feature``.
+    """
+    if color == OTHER:
+        raise UnsupportedError(
+            "chart.feature", 'color="other" is what a view gives for a fill xlcraft cannot '
+            "describe, not one it can write: leave color out to keep the fill as stored: "
+            "nothing was changed", sheet=sheet,
+        )  # fmt: skip
 
 
 def fill(color: Color | Gradient | None) -> Any:
@@ -335,7 +354,10 @@ def error_bars(series: xlio.ChartSeries | None) -> tuple[ErrorBars | None, Error
 
 
 def color_of(series: xlio.ChartSeries) -> Color | Gradient | None:
-    """A series' own fill where the API can say it: a color, or a linear gradient of them."""
+    """A series' own fill: a color, a linear gradient of them, or ``"other"`` (:data:`OTHER`).
+
+    ``None``: it has none, so Excel's automatic color.
+    """
 
     def plain(color: xlio.DrawingColor | None) -> Color | None:
         if color is None or color.modifiers or color.value is None:
@@ -349,13 +371,13 @@ def color_of(series: xlio.ChartSeries) -> Color | Gradient | None:
     if held is None:
         return None
     if held.kind == "solidFill":
-        return plain(held.color)
+        return plain(held.color) or OTHER
     if held.kind != "gradFill" or held.path is not None:
-        return None
+        return OTHER
     stops = []
     for stop in held.stops:
         color = plain(stop.color)
         if color is None or stop.position is None:
-            return None
+            return OTHER
         stops.append((stop.position, color))
-    return Gradient(tuple(stops), held.angle or 0) if len(stops) > 1 else None
+    return Gradient(tuple(stops), held.angle or 0) if len(stops) > 1 else OTHER
