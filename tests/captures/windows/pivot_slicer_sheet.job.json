@@ -1,0 +1,371 @@
+{
+ "schema": 1,
+ "job_id": "xlcraft-20261217-214521-pivot-slicer-sheet",
+ "package": "xlcraft",
+ "purpose": "xlcraft pivot tables: a sheet deleted through the ribbon whose slicer, with items chosen, also filters a table on another sheet",
+ "requires": {
+  "edition": "Microsoft 365"
+ },
+ "workbooks": [
+  {
+   "file": "pivot_slicer_sheet_base.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:C13",
+     "destination": "P1!A3",
+     "name": "PT1",
+     "rows": [
+      "Region"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ],
+     "id": "built_region_0"
+    },
+    {
+     "op": "copy_sheet",
+     "sheet": "P1",
+     "after": "P1",
+     "id": "built_region_1"
+    },
+    {
+     "op": "rename_sheet",
+     "sheet": "P1 (2)",
+     "name": "P2",
+     "id": "built_region_2"
+    },
+    {
+     "op": "slicer",
+     "pivot": "PT1",
+     "field": "Region",
+     "sheet": "P1",
+     "id": "built_region_3"
+    },
+    {
+     "op": "connect_slicer",
+     "slicer": "Region",
+     "sheet": "P2",
+     "pivot": "PT1",
+     "id": "built_region_4"
+    },
+    {
+     "op": "slicer_select",
+     "cache": "Slicer_Region",
+     "selected": [
+      "North",
+      "South"
+     ],
+     "id": "built_region_5"
+    },
+    {
+     "op": "save_as",
+     "name": "built_region.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "pivot_slicer_sheet_base.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:C13",
+     "destination": "P1!A3",
+     "name": "PT1",
+     "rows": [
+      "Region"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ],
+     "id": "menu_region_0"
+    },
+    {
+     "op": "copy_sheet",
+     "sheet": "P1",
+     "after": "P1",
+     "id": "menu_region_1"
+    },
+    {
+     "op": "rename_sheet",
+     "sheet": "P1 (2)",
+     "name": "P2",
+     "id": "menu_region_2"
+    },
+    {
+     "op": "slicer",
+     "pivot": "PT1",
+     "field": "Region",
+     "sheet": "P1",
+     "id": "menu_region_3"
+    },
+    {
+     "op": "connect_slicer",
+     "slicer": "Region",
+     "sheet": "P2",
+     "pivot": "PT1",
+     "id": "menu_region_4"
+    },
+    {
+     "op": "slicer_select",
+     "cache": "Slicer_Region",
+     "selected": [
+      "North",
+      "South"
+     ],
+     "id": "menu_region_5"
+    },
+    {
+     "op": "select_sheets",
+     "sheets": [
+      "P1"
+     ],
+     "id": "menu_region_6"
+    },
+    {
+     "op": "press_keys",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "h",
+      {
+       "wait": 1
+      },
+      "d",
+      {
+       "wait": 1
+      },
+      "s",
+      {
+       "wait": 2
+      },
+      {
+       "picture": "confirmation"
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 3
+      },
+      {
+       "picture": "after"
+      }
+     ],
+     "id": "menu_region_7"
+    },
+    {
+     "op": "save_as",
+     "name": "menu_region.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "pivot_slicer_sheet_base.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:C13",
+     "destination": "P1!A3",
+     "name": "PT1",
+     "rows": [
+      "Region"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ],
+     "id": "built_kind_0"
+    },
+    {
+     "op": "copy_sheet",
+     "sheet": "P1",
+     "after": "P1",
+     "id": "built_kind_1"
+    },
+    {
+     "op": "rename_sheet",
+     "sheet": "P1 (2)",
+     "name": "P2",
+     "id": "built_kind_2"
+    },
+    {
+     "op": "slicer",
+     "pivot": "PT1",
+     "field": "Kind",
+     "sheet": "P1",
+     "id": "built_kind_3"
+    },
+    {
+     "op": "connect_slicer",
+     "slicer": "Kind",
+     "sheet": "P2",
+     "pivot": "PT1",
+     "id": "built_kind_4"
+    },
+    {
+     "op": "slicer_select",
+     "cache": "Slicer_Kind",
+     "selected": [
+      "A"
+     ],
+     "id": "built_kind_5"
+    },
+    {
+     "op": "save_as",
+     "name": "built_kind.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "pivot_slicer_sheet_base.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "pivot_table",
+     "source": "Data!A1:C13",
+     "destination": "P1!A3",
+     "name": "PT1",
+     "rows": [
+      "Region"
+     ],
+     "values": [
+      {
+       "field": "Amount",
+       "function": "sum"
+      }
+     ],
+     "id": "menu_kind_0"
+    },
+    {
+     "op": "copy_sheet",
+     "sheet": "P1",
+     "after": "P1",
+     "id": "menu_kind_1"
+    },
+    {
+     "op": "rename_sheet",
+     "sheet": "P1 (2)",
+     "name": "P2",
+     "id": "menu_kind_2"
+    },
+    {
+     "op": "slicer",
+     "pivot": "PT1",
+     "field": "Kind",
+     "sheet": "P1",
+     "id": "menu_kind_3"
+    },
+    {
+     "op": "connect_slicer",
+     "slicer": "Kind",
+     "sheet": "P2",
+     "pivot": "PT1",
+     "id": "menu_kind_4"
+    },
+    {
+     "op": "slicer_select",
+     "cache": "Slicer_Kind",
+     "selected": [
+      "A"
+     ],
+     "id": "menu_kind_5"
+    },
+    {
+     "op": "select_sheets",
+     "sheets": [
+      "P1"
+     ],
+     "id": "menu_kind_6"
+    },
+    {
+     "op": "press_keys",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "h",
+      {
+       "wait": 1
+      },
+      "d",
+      {
+       "wait": 1
+      },
+      "s",
+      {
+       "wait": 2
+      },
+      {
+       "picture": "confirmation"
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 3
+      },
+      {
+       "picture": "after"
+      }
+     ],
+     "id": "menu_kind_7"
+    },
+    {
+     "op": "save_as",
+     "name": "menu_kind.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  }
+ ]
+}

@@ -148,7 +148,7 @@ def rows(path: Path) -> list[str]:
         for part in sorted(n for n in z.namelist() if re.fullmatch(r"xl/pivotTables/\w+\.xml", n)):
             xml = z.read(part).decode()
             name = re.search(r'<pivotTableDefinition [^>]*name="([^"]*)"', xml)
-            fields = re.findall(r"<pivotField\b.*?(?:/>|</pivotField>)", xml, re.S)
+            fields = re.findall(r"<pivotField\b[^>]*?(?:/>|>.*?</pivotField>)", xml, re.S)
             hidden = [str(f.count('h="1"')) for f in fields]
             out.append(f"{part}\t{name[1] if name else ''}\thidden={','.join(hidden)}")
     with xlio.open(path) as book:

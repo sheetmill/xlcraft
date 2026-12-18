@@ -106,6 +106,8 @@ under `tests/captures/`.
 | `windows/chart_structure.tsv`, `chart_structure_mac.tsv` | `chart_structure record windows RESULTS`, `record mac BUILD` |
 | `windows/chart_undrawn.tsv`, `chart_undrawn_mac.tsv`, `chart_undrawn_rule_mac.tsv` | `chart_undrawn record windows RESULTS`, `record mac BUILD`, `record-rule BUILD` |
 | `windows/pivot_chart_refresh.tsv`, `pivot_chart_refresh_mac.tsv` | `pivot_chart_refresh record windows RESULTS`, `record mac BUILD` |
+| `windows/pivot_chart_shapes.tsv`, `pivot_chart_shapes_mac.tsv` | `pivot_chart_shapes record windows RESULTS`, `record mac BUILD` |
+| `windows/pivot_slicer_sheet.tsv`, `pivot_slicer_sheet_mac.tsv` | `pivot_slicer_sheet record windows RESULTS`, `record mac BUILD` |
 | `windows/chart_shapes.tsv`, `chart_shapes_mac.tsv` | `chart_shapes record windows RESULTS`, `record mac BUILD` |
 | `windows/chart_undrawn_formatted.tsv`, `chart_undrawn_formatted_mac.tsv` | `chart_undrawn record-formatted windows RESULTS`, `record-formatted mac BUILD` |
 | `windows/pivot_whole.tsv`, `pivot_whole_mac.tsv` | `pivot_whole record windows RESULTS`, `record mac BUILD` |
@@ -226,7 +228,8 @@ Workbooks Excel saved are each a run's saved file with names and paths removed, 
 `layout_full_base.xlsx`, `new_workbook.xlsx`, `structure_more_pivot.xlsx`,
 `structure_notes_base.xlsx`, `structure_objects_excel.xlsx`, `chart_structure_excel.xlsx`,
 `chart_undrawn_excel.xlsx`, `chart_undrawn_formatted_excel.xlsx`, `chart_shapes_excel.xlsx`,
-`pivot_chart_refresh_excel.xlsx` and `pivot_whole_excel.xlsx`; on
+`pivot_chart_refresh_excel.xlsx`, `pivot_whole_excel.xlsx`,
+`pivot_slicer_sheet_built_region.xlsx` and `pivot_slicer_sheet_built_kind.xlsx`; on
 the Mac `book_mac_base.xlsx`, `book_mac_excel.xlsx`, `clear_on_base_mac.xlsx`,
 `layout_mac_base.xlsx`, `new_workbook_mac.xlsx`, `structure_objects_excel_mac.xlsx`,
 `chart_structure_excel_mac.xlsx`, `chart_undrawn_excel_mac.xlsx`,
@@ -687,12 +690,22 @@ sheet are written alike.
 `capture/pivot_chart_shapes.py` (on `pivot_chart_shapes_base.xlsx`, built with xlcraft, its three
 pivot charts written in as parts): pivot charts of a table with a column field, of a table of two
 values and of a table without its grand total row, after a refresh that gives each table a row
-more, on both platforms.
+more (`windows/pivot_chart_shapes.tsv`, `pivot_chart_shapes_mac.tsv`), the platforms alike but for
+the file name `pivotSource` gives. Excel writes each chart from its table: a series per column item
+of a column field, its name over the column labels' header and the item (`'C'!$B$3:$B$4`) cached
+as the item; a series per value of a table of two values, its name the value's header cached as
+its text; references over the item rows and the grand total row where there is one, over the item
+rows alone where there is none (that series' name cached as `Total`); caches of the items, a blank
+cell no point. Excel quotes the sheet names `C` and `P1` in these references, and not `V` or `N`.
 
 `capture/pivot_slicer_sheet.py` (on `pivot_slicer_sheet_base.xlsx`, the data alone, built with
 xlcraft; Excel builds the tables and the slicer by the job format's operations): a sheet deleted
 through the ribbon (Windows) and the Edit menu (the Mac, on the workbooks Excel for Windows built)
-whose slicer, with items chosen, also filters a pivot table on another sheet.
+whose slicer, with items chosen, also filters a pivot table on another sheet
+(`windows/pivot_slicer_sheet.tsv`). The sheet goes with its table, its slicer and the slicer's
+cache; the other sheet's table, on the same pivot cache, stays: with a slicer on its rows' field
+it keeps hidden the items the slicer hid; with one on a field on no axis it shows every record
+again, its field keeping the items marked hidden. The pivot cache stays.
 
 `windows/pivot_whole.tsv` (job in `windows/pivot_whole.job.json`) and `pivot_whole_mac.tsv`
 (`capture/pivot_whole.py`, on `pivot_whole_base.xlsx`, built with xlcraft, its two pivot charts
