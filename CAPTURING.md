@@ -688,6 +688,10 @@ items alone (`ptCount` 4), in the table's order (a new item last); the series' n
 value field's header, is cached as `Total`. The chart on the table's sheet and the one on another
 sheet are written alike.
 
+`capture/chart_data_rule.py` (on `chart_data_rule_base.xlsx`, built with xlcraft): Insert > Chart's
+data rule, ranges of thirteen shapes and contents each given to Insert > Chart as a column chart and as
+a scatter chart, by the ribbon's key tips on Windows and the Insert menu on the Mac.
+
 `capture/pivot_chart_shapes.py` (on `pivot_chart_shapes_base.xlsx`, built with xlcraft, its three
 pivot charts written in as parts): pivot charts of a table with a column field, of a table of two
 values and of a table without its grand total row, after a refresh that gives each table a row

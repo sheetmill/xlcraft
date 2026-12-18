@@ -98,9 +98,10 @@ A pivot chart is written from its pivot table where an edit or a refresh changed
 Excel writes it after a refresh (captures `pivot_chart_refresh` and `pivot_chart_shapes`, both
 platforms): a series a value or a column item, reading the table's item rows and its grand total
 row, its caches holding the items alone. Excel writes that form at any save; xlcraft where an edit
-reaches the table. The chart's `pivotSource` keeps the file name it was stored with (`[Book.xlsx]P!PT`), where
-Excel writes the name of the file it saves; Excel reads the chart's table from the sheet and the
-table's name. A pivot chart of a table of two row or column fields, or of values on the rows,
+reaches the table. The chart's `pivotSource` keeps the file name it was stored with (`[Book.xlsx]P!PT`). Excel
+writes there the name of the file it saves: Excel for Windows at every save, Excel for Mac after a
+refresh of the chart's table (captures `pivot_whole`, `pivot_chart_refresh`, `pivot_chart_shapes`);
+Excel reads the chart's table from the sheet and the table's name, whatever the file name says. A pivot chart of a table of two row or column fields, or of values on the rows,
 keeps its caches, reported as `chart.cache_kept`: no capture shows Excel's form for those yet.
 
 ## Refused where Excel would drop or ask
