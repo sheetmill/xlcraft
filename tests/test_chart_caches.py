@@ -71,3 +71,15 @@ def test_a_series_read_through_a_defined_name_keeps_its_cache(tmp_path):
     assert kept[0].sheet == "S"
     assert kept[0].outcome == "kept"
     assert "Chart 1" in kept[0].message
+
+
+def test_a_pivot_charts_caches_are_left_to_its_table(tmp_path):
+    """A refresh changes the cells it reads; Excel writes its caches without the grand total row
+    and names it Total (capture pivot_chart_refresh), which xlcraft does not write yet."""
+    base = Path(__file__).parent / "captures" / "windows" / "pivot_chart_refresh_excel.xlsx"
+    out = tmp_path / "out.xlsx"
+    with xlcraft.open(base, on_notice="ignore") as book:
+        book["Data"].set("A2", "Central")
+        book.refresh_pivots()
+        book.save(out)
+    assert _parts(out) == _parts(base)

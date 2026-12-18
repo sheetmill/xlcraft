@@ -13,12 +13,14 @@ Excel writes from those cells (capture ``chart_caches``, both platforms):
 - with ``plotVisOnly``, a hidden row's or column's point leaves the cache, the points after it
   numbered on, and ``ptCount`` counts the cells shown.
 
-A series the file gives no cache (a file another program wrote) is given none, unless an edit
-moved its reference. Every other cache is kept as stored: a save without edits keeps them all, a
-stale one included (Excel rewrites those on its own save: a listed difference), and so does a
-reference this
-workbook's cells cannot give (another workbook's, ``#REF!``, a literal, a defined name), reported
-as ``chart.cache_kept`` where it may read what an edit changed.
+A pivot chart's caches are left as stored: its table's refresh writes them otherwise (capture
+``pivot_chart_refresh``: references over the grand total row, caches without it, the name
+``Total``), which xlcraft does not write yet. A series the file gives no cache (a file another
+program wrote) is given none, unless an edit moved its reference. Every other cache is kept as
+stored: a save without edits keeps them all, a stale one included (Excel rewrites those on its own
+save: a listed difference), and so does a reference this workbook's cells cannot give (another
+workbook's, ``#REF!``, a literal, a defined name), reported as ``chart.cache_kept`` where it may
+read what an edit changed.
 """
 
 from __future__ import annotations
@@ -385,6 +387,8 @@ def rewrite(
     for sheet, held in charts.items():
         unknown: list[str] = []
         for chart in held:
+            if chart.pivot_source is not None:
+                continue  # its table writes it: references with the grand total, a name "Total"
             visible = chart.plot_vis_only is not False
             x_values = {s.x_val.where for s in chart.series if s.x_val is not None}
             for source in _sources(chart):
