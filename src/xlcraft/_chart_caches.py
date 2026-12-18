@@ -194,15 +194,23 @@ def _areas(reference: str) -> list[tuple[str, str]] | None:
 
 
 def number_text(value: float) -> str:
-    """A number as xlio writes a cell's: the shortest text that gives it back (``1E-05``).
+    """A number as a cache writes it, from the value alone.
 
-    Excel writes a cache's number as its cell holds it; xlio does not give the stored
-    text, so a cell written in this save and its cache agree, and an unchanged cell stored at 17
-    digits (``295.83999999999997``) is written the shortest way, the same number.
+    Seventeen significant digits (``.17g``), in Excel's exponent form below 0.1
+    (``3.5000000000000003E-2``); a whole number as one.
+
+    Excel writes a cache's number as its cell stores it, and keeps how the value came in, so no
+    rule from the value gives it every time (constants are stored at 17 digits too): the number is
+    the same, its spelling a known deviation.
     """
     if value.is_integer() and abs(value) < 1e15:
         return str(int(value))
-    return repr(value).upper()
+    text = format(value, ".17g")
+    if value != 0 and abs(value) < 0.1 and "e" not in text:
+        mantissa, exponent = format(value, ".16e").split("e")
+        return f"{mantissa.rstrip('0').rstrip('.')}E{int(exponent)}"
+    mantissa, _, exponent = text.partition("e")
+    return mantissa if not exponent else f"{mantissa}E{int(exponent):+d}"
 
 
 def compute(

@@ -930,10 +930,12 @@ What xlcraft writes differently from Excel, each with its evidence:
   (`g_cell_nofill`, `g_font_auto`); Excel's object model gives them a format of their own (a
   `none` pattern; an `auto` foreground: `o_nofill`, `o_autofont`), which keeps the same rows.
 
-- **A chart cache's numbers are written the shortest way.** Excel writes a number into a chart's
-  cache as the cell stores it, 17 digits for a computed one (`295.83999999999997`).
-  xlio does not give a cell's stored text, so a cache xlcraft writes again holds the
-  shortest text that gives the same number (`295.84`), as xlio writes the cells this save changes.
+- **A chart cache's numbers are spelled from the value.** Excel writes a number into a chart's
+  cache as its cell stores it, and the cell keeps how the value came in: the same number is stored
+  at 17 digits (`295.83999999999997`) or the shortest way (`0.6`), a formula's or a constant's alike.
+  xlcraft writes 17 significant digits, in Excel's exponent form below 0.1 (`3.5000000000000003E-2`).
+  A number Excel's cell holds the shortest way is then spelled otherwise than in Excel's cache; the
+  number is the same.
 
 - **A chart cache's number formats are written as the file spells them.** Excel writes a cache's
   `formatCode` in the spelling of the system it runs on: where digits are grouped by a space,
