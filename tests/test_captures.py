@@ -722,6 +722,7 @@ def test_chart_references_move_as_excel_moves_them(tmp_path, platform):
 def _chart_replay(
     tmp_path: Path, platform: str, suite: str, cases: str = "SEQUENCES", recording: str = ""
 ) -> dict[str, tuple[set[str], set[str]]]:
+    """``recording``: the recording's name, its base Excel's save named after it."""
     """Each case of a chart capture made by xlcraft on Excel's unedited save of its base: the
     rows Excel's save holds that xlcraft's does not, and the reverse."""
     import importlib
@@ -732,9 +733,11 @@ def _chart_replay(
     from capture.chart_structure import edit_with_xlcraft
 
     folder, suffix = (CAPTURES / "windows", "") if platform == "windows" else (CAPTURES, "_mac")
-    base = folder / f"{suite}_excel{suffix}.xlsx"
+    base = folder / f"{recording.removesuffix('_mac') or suite}_excel{suffix}.xlsx"
+    if not base.exists():  # a capture whose cases share another's base
+        base = folder / f"{suite}_excel{suffix}.xlsx"
     excel: dict[str, list[str]] = {}
-    named = recording or f"{suite}{suffix}"
+    named = f"{recording or suite}{suffix}" if not recording.endswith("_mac") else recording
     for line in (folder / f"{named}.tsv").read_text("utf-8").splitlines()[1:]:
         if not line.startswith("#"):
             case, rest = line.split("\t", 1)
@@ -776,6 +779,15 @@ def test_lost_chart_references_take_excels_form_for_a_chart_not_drawn(tmp_path, 
         count, charts = UNDRAWN_MAC.get(name, (0, set())) if platform == "mac" else (0, set())
         assert len(differ) == count, (name, sorted(differ))
         assert {r.split("\t")[0] for r in differ} == charts, name
+
+
+@pytest.mark.parametrize("platform", ["windows"])
+def test_a_lost_references_one_point_is_general_whatever_its_format(tmp_path, platform):
+    """The values of B and D shown as 0.0%: a lost reference's one point is under General."""
+    found = _chart_replay(
+        tmp_path, platform, "chart_undrawn", "FORMATTED", "chart_undrawn_formatted"
+    )
+    assert {name: a | b for name, (a, b) in found.items()} == {n: set() for n in found}
 
 
 def test_excel_for_mac_draws_s_charts_whatever_sheet_is_edited(tmp_path):

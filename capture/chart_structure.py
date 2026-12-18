@@ -53,8 +53,9 @@ SEQUENCES: dict[str, list[dict[str, Any]]] = {
 }
 
 
-def base(path: Path, *, blank_first: bool = False) -> None:
-    """The base; ``blank_first``: with an empty first sheet ``Blank``, the one it opens on."""
+def base(path: Path, *, blank_first: bool = False, number_format: str | None = None) -> None:
+    """The base; ``blank_first``: with an empty first sheet ``Blank``, the one it opens on;
+    ``number_format``: the numbers of columns B and D shown in it."""
     import openpyxl
     from openpyxl.chart import BarChart, LineChart, Reference, ScatterChart, Series
 
@@ -64,6 +65,9 @@ def base(path: Path, *, blank_first: bool = False) -> None:
     s.append(["Item", "North", "South", "East"])
     for k in range(1, 10):
         s.append([f"i{k}", k, 10 * k, k * k])
+        if number_format is not None:
+            for column in (2, 4):
+                s.cell(k + 1, column).number_format = number_format
     for r, (outer, inner) in enumerate(
         [
             ("A", "a1"),

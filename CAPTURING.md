@@ -105,6 +105,7 @@ under `tests/captures/`.
 | `windows/chart_caches.tsv`, `chart_caches_mac.tsv` | `chart_caches record windows RESULTS STALE_RESULTS`, `record mac BUILD STALE_BUILD` |
 | `windows/chart_structure.tsv`, `chart_structure_mac.tsv` | `chart_structure record windows RESULTS`, `record mac BUILD` |
 | `windows/chart_undrawn.tsv`, `chart_undrawn_mac.tsv`, `chart_undrawn_rule_mac.tsv` | `chart_undrawn record windows RESULTS`, `record mac BUILD`, `record-rule BUILD` |
+| `windows/chart_undrawn_formatted.tsv` | `chart_undrawn record-formatted windows RESULTS` |
 | `windows/pivot_whole.tsv`, `pivot_whole_mac.tsv` | `pivot_whole record windows RESULTS`, `record mac BUILD` |
 | `windows/structure_ui.tsv`, `structure_ui_mac.tsv` | `structure_ui record-windows RESULTS`, `record BUILD` |
 | `windows/notes_accept.tsv`, `notes_accept_mac.tsv` | `notes_accept record windows RESULTS`, `record mac BUILD` |
@@ -221,8 +222,8 @@ Workbooks Excel saved are each a run's saved file with names and paths removed, 
 `structure_notes scrub SAVED OUT`: on Windows `book_base.xlsx`, `book_excel.xlsx`,
 `clear_excel.xlsx`, `dv_overlap_base.xlsx`, `enter_accept_base.xlsx`, `layout_base.xlsx`,
 `layout_full_base.xlsx`, `new_workbook.xlsx`, `structure_more_pivot.xlsx`,
-`structure_notes_base.xlsx`, `structure_objects_excel.xlsx`, `chart_structure_excel.xlsx` and
-`chart_undrawn_excel.xlsx`; on
+`structure_notes_base.xlsx`, `structure_objects_excel.xlsx`, `chart_structure_excel.xlsx`,
+`chart_undrawn_excel.xlsx` and `chart_undrawn_formatted_excel.xlsx`; on
 the Mac `book_mac_base.xlsx`, `book_mac_excel.xlsx`, `clear_on_base_mac.xlsx`,
 `layout_mac_base.xlsx`, `new_workbook_mac.xlsx`, `structure_objects_excel_mac.xlsx`,
 `chart_structure_excel_mac.xlsx` and `chart_undrawn_excel_mac.xlsx`. Excel writes new ids and times into every save, so a new
@@ -629,8 +630,12 @@ a series' column, the categories' column, the sheet the charts read, and another
 Excel has not drawn, a reference the edit loses keeps its text (`S!#REF!`, `(S!#REF!,S!$B$4:$B$7)`,
 `#REF!` for a deleted sheet); lost categories become a `multiLvlStrRef` without a cache, whatever kind
 they were; any other lost reference to one area of a sheet loses its cache, and one with no sheet or
-of several areas gets a cache of one point (`1` for values, under the cache's `formatCode`; `#REF!`
-for a name). No `c15` extension is written. Excel for Windows writes this form for every chart
+of several areas gets a cache of one point (`1` for values, under `General` whatever format the
+cache had; `#REF!` for a name). `windows/chart_undrawn_formatted.tsv` (job in
+`windows/chart_undrawn_formatted.job.json`; `chart_undrawn job-formatted`, on
+`chart_undrawn_formatted_base.xlsx`, the same base with the numbers of B and D shown as `0.0%`, its
+unedited save committed as `windows/chart_undrawn_formatted_excel.xlsx`) shows that `General`: the
+two areas of B lost, and the sheet that `Other`'s and the chart sheet's charts read deleted. No `c15` extension is written. Excel for Windows writes this form for every chart
 here; Excel for Mac for the charts on `Other` and the chart sheet, and its drawn form (below) for
 the charts on `S`, though nothing showed them. `chart_undrawn_rule_mac.tsv` (`capture/chart_undrawn.py
 mac-rule`, Excel for Mac 16.115, the same base) shows that this follows neither the sheet the edit

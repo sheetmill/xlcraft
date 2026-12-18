@@ -4,8 +4,12 @@
     uv run python -m capture.chart_undrawn job DIR        # Windows job: every sequence
     uv run python -m capture.chart_undrawn mac            # drive Excel for Mac
     uv run python -m capture.chart_undrawn mac-rule       # the Mac's rule: RULE_SEQUENCES
+    uv run python -m capture.chart_undrawn base-formatted # FORMATTED's base
+    uv run python -m capture.chart_undrawn job-formatted DIR
+    uv run python -m capture.chart_undrawn mac-formatted
     uv run python -m capture.chart_undrawn record PLATFORM RESULTS
     uv run python -m capture.chart_undrawn record-rule BUILD
+    uv run python -m capture.chart_undrawn record-formatted PLATFORM RESULTS
 
 The base is ``chart_structure``'s (``capture.chart_structure.base``) with a first sheet ``Blank``,
 empty and without charts, the one the workbook opens on: Excel draws a chart only when its sheet
@@ -37,6 +41,14 @@ from pathlib import Path
 from typing import Any
 
 BASE = "chart_undrawn_base.xlsx"
+FORMATTED_BASE = "chart_undrawn_formatted_base.xlsx"
+# The base with the numbers of B and D shown as 0.0%: the format a lost reference's one-point cache
+# takes (the two areas of B lost; the sheet read by Other's and the chart sheet's charts deleted).
+FORMATTED: dict[str, list[dict[str, Any]]] = {
+    "none": [],
+    "rows_delete_all": [{"op": "delete", "range": "S!2:10"}],
+    "delete_s": [{"op": "delete_sheet", "sheet": "S"}],
+}
 SEQUENCES: dict[str, list[dict[str, Any]]] = {
     "none": [],
     "rows_delete_all": [{"op": "delete", "range": "S!2:10"}],
@@ -54,16 +66,17 @@ RULE_SEQUENCES: dict[str, list[dict[str, Any]]] = {
 }
 
 
-def base(path: Path) -> None:
+def base(path: Path, *, formatted: bool = False) -> None:
     from capture.chart_structure import base as structure_base
 
-    structure_base(path, blank_first=True)
+    structure_base(path, blank_first=True, number_format="0.0%" if formatted else None)
 
 
-def job(stamp: str) -> dict[str, Any]:
+def job(stamp: str, formatted: bool = False) -> dict[str, Any]:
+    cases = FORMATTED if formatted else SEQUENCES
     books = [
         {
-            "file": BASE,
+            "file": FORMATTED_BASE if formatted else BASE,
             "steps": [
                 {"op": "open"},
                 *({**s, "id": f"{n}_{i}"} for i, s in enumerate(steps)),
@@ -71,11 +84,11 @@ def job(stamp: str) -> dict[str, Any]:
                 {"op": "close", "save": False},
             ],
         }
-        for n, steps in SEQUENCES.items()
+        for n, steps in cases.items()
     ]
     return {
         "schema": 1,
-        "job_id": f"xlcraft-{stamp}-chart-undrawn",
+        "job_id": f"xlcraft-{stamp}-chart-undrawn{'-formatted' if formatted else ''}",
         "package": "xlcraft",
         "purpose": "xlcraft charts: lost references in charts Excel has not drawn",
         "requires": {"edition": "Microsoft 365"},
@@ -95,17 +108,18 @@ def _mac_lines(step: dict[str, Any]) -> list[str]:
     return lines(step)
 
 
-def mac(rule: bool = False) -> None:
+def mac(suite: str = "") -> None:
+    """Every sequence of ``suite`` (``""``, ``rule`` or ``formatted``) made by Excel for Mac."""
     from capture.excel import BUILD, CONTAINER, ROOT
     from capture.keys_probe import osascript
 
     CONTAINER.mkdir(parents=True, exist_ok=True)
     BUILD.mkdir(parents=True, exist_ok=True)
-    source = ROOT / "tests" / "captures" / BASE
+    source = ROOT / "tests" / "captures" / (FORMATTED_BASE if suite == "formatted" else BASE)
     log: dict[str, list[str]] = {}
     osascript('tell application "Microsoft Excel"\nset display alerts to false\nend tell')
-    prefix = "chartrule" if rule else "chartund"
-    for name, steps in (RULE_SEQUENCES if rule else SEQUENCES).items():
+    prefix = _PREFIXES[suite]
+    for name, steps in _CASES[suite].items():
         path = CONTAINER / f"{prefix}_{name}_mac.xlsx"
         shutil.copy(source, path)
         osascript(
@@ -129,37 +143,31 @@ def mac(rule: bool = False) -> None:
     print(json.dumps(log, indent=1)[:3000])
 
 
-def record_rule(build: Path) -> Path:
-    from capture.chart_read import rows
-    from capture.excel import ROOT
-
-    target = ROOT / "tests" / "captures" / "chart_undrawn_rule_mac.tsv"
-    lines = ["# capture/chart_undrawn.py mac-rule; Excel for Mac"]
-    for n in RULE_SEQUENCES:
-        lines += [f"{n}\t{line}" for line in rows(build / f"chartrule_{n}_mac.xlsx")]
-    target.write_text(
-        "case\tpart\twhere\tfield\tvalues\n" + "\n".join(lines) + "\n", encoding="utf-8"
-    )
-    return target
+_CASES = {"": SEQUENCES, "rule": RULE_SEQUENCES, "formatted": FORMATTED}
+_PREFIXES = {"": "chartund", "rule": "chartrule", "formatted": "chartfmt"}
+_NAMES = {"": "chart_undrawn", "rule": "chart_undrawn_rule", "formatted": "chart_undrawn_formatted"}
 
 
-def record(platform: str, results: Path) -> Path:
+def record(platform: str, results: Path, suite: str = "") -> Path:
+    """The recording of ``suite`` from a Windows job's results or a Mac run's build folder."""
     from capture.chart_read import rows
     from capture.excel import ROOT
 
     folder = ROOT / "tests" / "captures"
+    cases, name = _CASES[suite], _NAMES[suite]
     if platform == "windows":
         result = json.loads((results / "result.json").read_text(encoding="utf-8"))
-        files = {n: results / "artifacts" / f"{n}.xlsx" for n in SEQUENCES}
+        files = {n: results / "artifacts" / f"{n}.xlsx" for n in cases}
         lines = [
             f"# capture/chart_undrawn.py job {result['job_id']} (manifest_sha256 "
             f"{result['manifest_sha256']}); Excel {result['environment']['excel']['build']}"
         ]
-        target = folder / "windows" / "chart_undrawn.tsv"
+        target = folder / "windows" / f"{name}.tsv"
     else:
-        files = {n: results / f"chartund_{n}_mac.xlsx" for n in SEQUENCES}
-        lines = ["# capture/chart_undrawn.py mac; Excel for Mac"]
-        target = folder / "chart_undrawn_mac.tsv"
+        files = {n: results / f"{_PREFIXES[suite]}_{n}_mac.xlsx" for n in cases}
+        action = {"": "mac", "rule": "mac-rule", "formatted": "mac-formatted"}[suite]
+        lines = [f"# capture/chart_undrawn.py {action}; Excel for Mac"]
+        target = folder / f"{name}_mac.tsv"
     lines += [f"{n}\t{line}" for n, path in files.items() for line in rows(path)]
     target.write_text(
         "case\tpart\twhere\tfield\tvalues\n" + "\n".join(lines) + "\n", encoding="utf-8"
@@ -169,29 +177,34 @@ def record(platform: str, results: Path) -> Path:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    actions = ["base", "job", "mac", "mac-rule", "record", "record-rule"]
+    actions = ["base", "base-formatted", "job", "job-formatted", "mac", "mac-rule",
+               "mac-formatted", "record", "record-rule", "record-formatted"]  # fmt: skip
     parser.add_argument("action", choices=actions)
     parser.add_argument("paths", nargs="*")
     args = parser.parse_args()
     from capture.excel import ROOT
 
     folder = ROOT / "tests" / "captures"
-    if args.action == "base":
-        base(folder / BASE)
-        print(folder / BASE)
-    elif args.action == "job":
+    if args.action in ("base", "base-formatted"):
+        formatted = args.action == "base-formatted"
+        target = folder / (FORMATTED_BASE if formatted else BASE)
+        base(target, formatted=formatted)
+        print(target)
+    elif args.action in ("job", "job-formatted"):
         from capture.accept import write_job
 
+        formatted = args.action == "job-formatted"
         stamp = dt.datetime.now().strftime("%Y%m%d-%H%M%S")
-        print(write_job(Path(args.paths[0]), job(stamp), [folder / BASE]))
-    elif args.action == "mac":
-        mac()
-    elif args.action == "mac-rule":
-        mac(rule=True)
-    elif args.action == "record-rule":
-        print(record_rule(Path(args.paths[0])))
-    else:
+        given = [folder / (FORMATTED_BASE if formatted else BASE)]
+        print(write_job(Path(args.paths[0]), job(stamp, formatted), given))
+    elif args.action.startswith("mac"):
+        mac(args.action.removeprefix("mac").removeprefix("-"))
+    elif args.action == "record":
         print(record(args.paths[0], Path(args.paths[1])))
+    else:  # record-rule BUILD, record-formatted PLATFORM RESULTS
+        suite = args.action.removeprefix("record-")
+        given = ["mac", *args.paths] if suite == "rule" else args.paths
+        print(record(given[0], Path(given[1]), suite))
 
 
 if __name__ == "__main__":

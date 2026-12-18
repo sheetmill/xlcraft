@@ -90,16 +90,15 @@ def _lost_cache(source: xlio.ChartData, moved: str) -> xlio.NumCache | xlio.StrC
     """The cache Excel writes for a series' data that an edit lost, in a chart it has not drawn.
 
     A reference left one area of a sheet (``S!#REF!``) has none; one left no sheet (``#REF!``,
-    its sheet deleted) or several areas has one point: ``1`` for numbers, ``#REF!`` for text
-    (capture ``chart_undrawn``, both platforms).
+    its sheet deleted) or several areas has one point: ``1`` for numbers, under ``General``
+    whatever format the cache had, ``#REF!`` for text (capture ``chart_undrawn``, its formatted
+    cases too, both platforms).
     """
     if re.fullmatch(r"(?:'(?:[^']|'')+'|[^'!(),]+)!#REF!", moved):
         return None
     if source.type == "strRef":
         return xlio.StrCache(1, (xlio.CachePoint(0, "#REF!"),))
-    stored = source.cache
-    code = stored.format_code if isinstance(stored, xlio.NumCache) else None
-    return xlio.NumCache(code or "General", 1, (xlio.CachePoint(0, "1", 1.0),))
+    return xlio.NumCache("General", 1, (xlio.CachePoint(0, "1", 1.0),))
 
 
 def _table(source: str) -> tuple[str, str]:
