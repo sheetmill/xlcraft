@@ -106,6 +106,7 @@ under `tests/captures/`.
 | `windows/chart_structure.tsv`, `chart_structure_mac.tsv` | `chart_structure record windows RESULTS`, `record mac BUILD` |
 | `windows/chart_undrawn.tsv`, `chart_undrawn_mac.tsv`, `chart_undrawn_rule_mac.tsv` | `chart_undrawn record windows RESULTS`, `record mac BUILD`, `record-rule BUILD` |
 | `windows/pivot_chart_refresh.tsv`, `pivot_chart_refresh_mac.tsv` | `pivot_chart_refresh record windows RESULTS`, `record mac BUILD` |
+| `windows/chart_open.tsv`, `chart_open_mac.tsv` | `chart_open record windows RESULTS`, `record mac BUILD` |
 | `windows/chart_data_rule.tsv`, `chart_data_rule_mac.tsv` | `chart_data_rule record windows RESULTS`, `record mac BUILD` |
 | `windows/pivot_chart_shapes.tsv`, `pivot_chart_shapes_mac.tsv` | `pivot_chart_shapes record windows RESULTS`, `record mac BUILD` |
 | `windows/pivot_slicer_sheet.tsv`, `pivot_slicer_sheet_mac.tsv` | `pivot_slicer_sheet record windows RESULTS`, `record mac BUILD` |
@@ -691,7 +692,11 @@ sheet are written alike.
 
 `capture/chart_open.py` (on `chart_open_base.xlsx`, `chart_data_rule`'s base with nine charts
 `Sheet.add_chart` inserts): the charts xlcraft writes, opened by Excel with repairs refused and saved,
-on both platforms.
+on both platforms (`windows/chart_open.tsv`, `chart_open_mac.tsv`). Excel opens the workbook without a
+repair and saves every chart's series, names and caches as written, but for a title's reference,
+which it stores absolute (`Data!$A$1` for the `Data!A1` given): `add_chart` now writes it so, and the
+committed base, the file Excel opened, holds the form given. Excel for Mac's save writes its own short
+date (`m/d/yy`) into the date caches of the base, written for Windows.
 
 `capture/chart_data_rule.py` (on `chart_data_rule_base.xlsx`, built with xlcraft): Insert > Chart's
 data rule, ranges of thirteen shapes and contents each given to Insert > Chart as a column chart and as

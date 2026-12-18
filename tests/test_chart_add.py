@@ -46,7 +46,7 @@ def test_grouping_title_legend_size_and_name(tmp_path: Path) -> None:
         "Sales chart", "stacked", "Sales", "right",
     )  # fmt: skip
     assert first.anchor == "K2:N9"  # half the size
-    assert (second.title, second.legend, second.grouping) == ("Data!A1", None, "standard")
+    assert (second.title, second.legend, second.grouping) == ("Data!$A$1", None, "standard")
     assert third.title is None
     assert len(third.series) == 7  # a series a row
 

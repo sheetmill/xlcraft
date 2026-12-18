@@ -7824,6 +7824,10 @@ class Sheet:
             edited.set_title()
         elif title != "auto":
             if re.fullmatch(r"(?:'(?:[^']|'')+'|[^'!(),\s]+)!\$?[A-Z]{1,3}\$?\d+", title):
+                # absolute, as Excel stores a title's reference (capture chart_open)
+                at, _, typed = title.rpartition("!")
+                r, c = cell_position(typed.replace("$", ""))
+                title = f"{at}!${address(1, c)[:-1]}${r}"
                 edited.set_title(reference=title)
                 cached = _chart_caches.compute(
                     xlio.ChartData("", "strRef"), title,

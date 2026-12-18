@@ -1390,3 +1390,26 @@ def test_charts_are_inserted_with_insert_charts_data_rule(tmp_path, platform):
         assert view.legend == ("bottom" if len(view.series) > 1 else None)
         made += 1
     assert (made, refused) == (17, 9)
+
+
+@pytest.mark.parametrize("platform", ["windows", "mac"])
+def test_charts_xlcraft_inserts_open_in_excel_as_written(platform):
+    """Capture chart_open: Excel opens the workbook without a repair (Windows refuses one) and
+    saves its nine charts' series, names and caches as xlcraft wrote them. The base was written
+    for Windows: Excel for Mac's save writes its own short date (m/d/yy) into the date caches."""
+    from capture.chart_read import rows
+
+    tsv = CAPTURES / ("windows/chart_open.tsv" if platform == "windows" else "chart_open_mac.tsv")
+    saved = [line.split("\t", 1)[1] for line in tsv.read_text("utf-8").splitlines()[1:]
+             if line.startswith("saved\t")]  # fmt: skip
+    assert saved != ["not saved"]
+    ours = set(_chart_rows(rows(CAPTURES / "chart_open_base.xlsx")))
+    theirs = set(_chart_rows(saved))
+    if platform == "mac":
+        theirs = {r.replace("formatCode=m/d/yy\t", "formatCode=m/d/yyyy\t") for r in theirs}
+    # the base as Excel opened it gave the title's reference as typed: Excel stores it absolute,
+    # as add_chart now writes it
+    theirs = {r.replace("\ttitle0\ttx\tstrRef\tf\tData!$A$1", "\ttitle0\ttx\tstrRef\tf\tData!A1")
+              for r in theirs}  # fmt: skip
+    assert ours == theirs, sorted(ours ^ theirs)
+    assert len({r.split("\t")[0] for r in ours}) == 9
