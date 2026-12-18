@@ -26,7 +26,7 @@ import xlio
 from xlcraft import _chart_caches
 from xlcraft._chart_view import ChartAxis
 from xlcraft._errors import UnsupportedError
-from xlcraft._pivot_spec import UNCHANGED
+from xlcraft._pivot_spec import UNCHANGED, Unchanged
 from xlcraft._refs import PlatformName, address, area, cell_position
 
 KINDS = {
@@ -171,8 +171,8 @@ def caches(
 
 # what xlio's set_axis writes of an axis (xlio's capture chart_features); the rest is refused
 _AXIS_WRITTEN = ("deleted", "major_gridlines", "minor_gridlines", "kind", "min", "max",
-                 "major_unit", "minor_unit", "reversed")  # fmt: skip
-_AXIS_SCALE = ("min", "max", "major_unit", "minor_unit")  # a value axis's
+                 "major_unit", "minor_unit", "reversed", "number_format")  # fmt: skip
+_AXIS_SCALE = ("min", "max", "major_unit", "minor_unit", "number_format")  # a value axis's
 
 
 def check_axis(argument: str, settings: Mapping[str, Any]) -> None:
@@ -207,8 +207,12 @@ def check_axis(argument: str, settings: Mapping[str, Any]) -> None:
         )  # fmt: skip
 
 
-def axes_of(kind: str, **given: ChartAxis | None) -> list[tuple[str, dict[str, Any]]]:
+def axes_of(
+    kind: str, *, secondary: bool = False, **given: ChartAxis | None
+) -> list[tuple[str, dict[str, Any]]]:
     """Each axis given, at its place in the kind's template, with the settings xlio writes.
+
+    ``secondary``: the chart has a series on a secondary axis, the second value axis.
 
     Raises:
         ValueError: An axis the kind has not.
@@ -218,6 +222,8 @@ def axes_of(kind: str, **given: ChartAxis | None) -> list[tuple[str, dict[str, A
         "scatter": {"x_axis": "chart/plotArea/valAx", "y_axis": "chart/plotArea/valAx[1]"},
         "pie": {},
     }.get(kind, {"category_axis": "chart/plotArea/catAx", "value_axis": "chart/plotArea/valAx"})
+    if secondary:
+        places = {**places, "secondary_axis": "chart/plotArea/valAx[1]"}
     out = []
     for argument, axis in given.items():
         if axis is None:
@@ -231,8 +237,27 @@ def axes_of(kind: str, **given: ChartAxis | None) -> list[tuple[str, dict[str, A
             if v is not None and v is not UNCHANGED and not (k in ("reversed", "deleted") and not v)
         }  # fmt: skip
         check_axis(argument, settings)
+        if argument == "secondary_axis" and {"major_gridlines", "minor_gridlines"} & {
+            k for k, v in settings.items() if v
+        }:
+            raise UnsupportedError(
+                "chart.feature", "gridlines of a secondary axis: how Excel writes them is not "
+                "recorded yet: nothing was changed",
+            )  # fmt: skip
         out.append((places[argument], settings))
     return out
+
+
+def check_vary_colors(vary: bool | None, kind: str, count: int, sheet: str) -> None:
+    """Refuse a chart's colors varied by point but where Excel's form is recorded.
+
+    One series of a column or bar chart (xlio's capture ``chart_features``, ``vary_colors``).
+    """
+    if vary is not None and not (vary and kind in ("column", "bar") and count == 1):
+        raise UnsupportedError(
+            "chart.feature", f"vary_colors={vary!r} on a {kind} chart of {count} series: how Excel "
+            "writes it is not recorded yet: nothing was changed", sheet=sheet,
+        )  # fmt: skip
 
 
 @dataclass(frozen=True, slots=True)
@@ -251,18 +276,20 @@ class DataLabels:
             pie chart; another is refused (``chart.feature``).
         number_format: Their own number format.
 
-    A field ``None`` is Excel's default when adding.
+    A field ``None`` is Excel's default when adding, and a reset to it in
+    :meth:`xlcraft.Sheet.change_chart`, where a field left out (:data:`xlcraft.UNCHANGED`) stays
+    as the chart has it.
     """
 
-    value: bool | None = None
-    category: bool | None = None
-    series_name: bool | None = None
-    percent: bool | None = None
-    position: str | None = None
-    number_format: str | None = None
+    value: bool | Unchanged | None = UNCHANGED
+    category: bool | Unchanged | None = UNCHANGED
+    series_name: bool | Unchanged | None = UNCHANGED
+    percent: bool | Unchanged | None = UNCHANGED
+    position: str | Unchanged | None = UNCHANGED
+    number_format: str | Unchanged | None = UNCHANGED
 
 
-_POSITIONS = {"center": "ctr", "inside_end": "inEnd", "inside_base": "inBase",
+POSITIONS = {"center": "ctr", "inside_end": "inEnd", "inside_base": "inBase",
               "outside_end": "outEnd", "best_fit": "bestFit", "left": "l", "right": "r",
               "above": "t", "below": "b"}  # fmt: skip
 _POSITIONS_BY_KIND = {  # those Excel was recorded writing (xlio's capture chart_features)
@@ -272,8 +299,15 @@ _POSITIONS_BY_KIND = {  # those Excel was recorded writing (xlio's capture chart
 }  # fmt: skip
 
 
+def check_position(labels: DataLabels) -> None:
+    """``ValueError`` for a position that is none of Excel's nine."""
+    at = labels.position
+    if not (at is None or isinstance(at, Unchanged) or at in POSITIONS):
+        raise ValueError(f"a position is one of {', '.join(POSITIONS)}: {at!r}")
+
+
 def labels_of(kind: str, labels: DataLabels | None) -> dict[str, Any] | None:
-    """``set_data_labels``' arguments for ``labels`` (xlio's capture ``chart_features``).
+    """``set_data_labels``' arguments for a new chart's ``labels`` (xlio's ``chart_features``).
 
     Raises:
         ValueError: A position that is none of Excel's nine, or one for labels not shown.
@@ -281,8 +315,9 @@ def labels_of(kind: str, labels: DataLabels | None) -> dict[str, Any] | None:
     """
     if labels is None:
         return None
-    if labels.position is not None and labels.position not in _POSITIONS:
-        raise ValueError(f"a position is one of {', '.join(_POSITIONS)}: {labels.position!r}")
+    check_position(labels)
+    given = [getattr(labels, f.name) for f in fields(labels)]
+    labels = DataLabels(*(None if isinstance(v, Unchanged) else v for v in given))
     unrecorded = [k for k in ("category", "series_name", "percent", "number_format")
                   if getattr(labels, k) is not None]  # fmt: skip
     if labels.value and labels.position not in _POSITIONS_BY_KIND[kind]:
@@ -296,7 +331,7 @@ def labels_of(kind: str, labels: DataLabels | None) -> dict[str, Any] | None:
         if labels.position is not None:
             raise ValueError("a position for labels not shown")
         return None if labels.value is None else {"show_val": False}
-    return {"show_val": True, "position": _POSITIONS[str(labels.position)]}
+    return {"show_val": True, "position": POSITIONS[str(labels.position)]}
 
 
 @dataclass(frozen=True, slots=True)

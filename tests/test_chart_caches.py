@@ -90,6 +90,13 @@ def test_a_pivot_chart_is_written_from_its_table_after_a_refresh(tmp_path):
         assert "<c:v>Central</c:v>" in data
 
 
+def _saved_as(part: bytes, file: str) -> bytes:
+    """A pivot chart's part with the file's name a save writes into its source."""
+    new, count = re.subn(rb"(<c:pivotSource><c:name>\[)[^\]]*", rb"\g<1>" + file.encode(), part)
+    assert count == 1
+    return new
+
+
 def test_a_pivot_chart_keeps_its_parts_where_no_edit_reaches_its_table(tmp_path):
     base = Path(__file__).parent / "captures" / "windows" / "pivot_chart_refresh_excel.xlsx"
     out = tmp_path / "out.xlsx"
@@ -97,7 +104,7 @@ def test_a_pivot_chart_keeps_its_parts_where_no_edit_reaches_its_table(tmp_path)
         book["Data"].set("Z99", 1)
         book.refresh_pivots()
         book.save(out)
-    assert _parts(out) == _parts(base)
+    assert _parts(out) == {k: _saved_as(v, "out.xlsx") for k, v in _parts(base).items()}
 
 
 def test_a_pivot_chart_of_a_shape_not_captured_keeps_its_caches(tmp_path):
@@ -124,6 +131,7 @@ def test_a_pivot_chart_of_a_shape_not_captured_keeps_its_caches(tmp_path):
         book["Sheet1"].set("B2", 10)
         book.refresh_pivots()
         book.save(out)
-    assert _parts(out)["xl/charts/chart1.xml"] == _parts(base)["xl/charts/chart1.xml"]
+    kept_part = _saved_as(_parts(base)["xl/charts/chart1.xml"], "out.xlsx")
+    assert _parts(out)["xl/charts/chart1.xml"] == kept_part
     kept = [n for n in said if n.code == "chart.cache_kept"]
     assert [(n.sheet, n.count) for n in kept] == [("P", 1)]

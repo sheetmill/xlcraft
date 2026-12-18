@@ -106,6 +106,8 @@ under `tests/captures/`.
 | `windows/chart_structure.tsv`, `chart_structure_mac.tsv` | `chart_structure record windows RESULTS`, `record mac BUILD` |
 | `windows/chart_undrawn.tsv`, `chart_undrawn_mac.tsv`, `chart_undrawn_rule_mac.tsv` | `chart_undrawn record windows RESULTS`, `record mac BUILD`, `record-rule BUILD` |
 | `windows/pivot_chart_refresh.tsv`, `pivot_chart_refresh_mac.tsv` | `pivot_chart_refresh record windows RESULTS`, `record mac BUILD` |
+| `windows/chart_combo.tsv`, `chart_combo_mac.tsv` | `chart_combo record windows RESULTS`, `record mac BUILD` |
+| `windows/chart_copy.tsv`, `chart_copy_mac.tsv` | `chart_copy record windows RESULTS`, `record mac BUILD` |
 | `windows/chart_open.tsv`, `chart_open_mac.tsv` | `chart_open record windows RESULTS`, `record mac BUILD` |
 | `chart_change_mac.tsv`, `chart_change_excel_mac.xlsx`, `windows/chart_change.tsv` | `chart_change record BUILD`, `record-windows RESULTS` |
 | `windows/chart_data_rule.tsv`, `chart_data_rule_mac.tsv` | `chart_data_rule record windows RESULTS`, `record mac BUILD` |
@@ -719,6 +721,20 @@ Windows (`windows/chart_change.tsv`, on the same file), Add Chart Element's menu
 titles, legends, gridlines and labels without a look too, and an axis changed by the object
 model is written as on the Mac. Labels removed by the menu leave no `dLbls` in the series; the Mac's
 object model leaves them marked deleted.
+
+`capture/chart_combo.py` (on `chart_combo_base.xlsx`): changes to a combination whose line is on a
+secondary axis, by the object model on both platforms (`windows/chart_combo.tsv`,
+`chart_combo_mac.tsv`), written alike. Each setting of the secondary value axis writes what it writes on
+a primary one, on that axis alone; reversed, it moves the secondary category axis to the other side.
+Excel's save also writes the secondary category axis's `crosses`, which the form it inserts lacks.
+
+`capture/chart_copy.py` (on `chart_copy_base.xlsx`): charts copied with their sheet, and copied or cut
+with a block of cells, on both platforms (`windows/chart_copy.tsv`, `chart_copy_mac.tsv`), written
+alike. A copied chart's part is the original's but for its series' `uniqueId`s. In a sheet's copy,
+references to the copied sheet name the copy, and the charts keep their names and ids. A block takes a
+chart along where it holds all of it, not its corner alone; the copy keeps the chart's name and its
+references, its data copied with it or not, and takes the next id. A block cut takes the chart's
+place along, and every chart's references follow the data.
 
 `capture/chart_data_rule.py` (on `chart_data_rule_base.xlsx`, built with xlcraft): Insert > Chart's
 data rule, ranges of thirteen shapes and contents each given to Insert > Chart as a column chart and as

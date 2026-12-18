@@ -18,7 +18,7 @@ from typing import Any
 import xlio
 
 from xlcraft import _chart_add, _reading
-from xlcraft._chart_view import ChartAxis, ChartView, axis_of, formatted, views
+from xlcraft._chart_view import ChartAxis, ChartView, axis_of, formatted, labels_of, views
 from xlcraft._errors import RefusedError, UnsupportedError
 from xlcraft._pivot_spec import UNCHANGED, Unchanged
 from xlcraft._refs import PlatformName, area
@@ -106,6 +106,10 @@ def axis_settings(
     elif kind != "pie":
         for a in held:
             places["value_axis" if a.type == "valAx" else "category_axis"] = a
+        others = {i for g in chart.groups[1:] for i in g.ax_ids} - set(chart.groups[0].ax_ids)
+        second = [by_id[i] for i in others if i in by_id and by_id[i].type == "valAx"]
+        if len(second) == 1:
+            places["secondary_axis"] = second[0]
     out = []
     for argument, axis in given.items():
         if isinstance(axis, Unchanged):
@@ -122,7 +126,8 @@ def axis_settings(
             if value is None:  # Excel's default
                 value = {"kind": "auto" if argument == "category_axis" else None,
                          "deleted": False, "reversed": False, "minor_gridlines": False,
-                         "major_gridlines": argument != "category_axis"}.get(f.name)  # fmt: skip
+                         "major_gridlines": argument not in ("category_axis", "secondary_axis"),
+                         }.get(f.name)  # fmt: skip
             if value != getattr(now, f.name):
                 wanted[f.name] = value
         _chart_add.check_axis(argument, wanted)
@@ -218,9 +223,10 @@ def settings(
     of_group = ("grouping", "gap_width", "overlap", "vary_colors", "markers", "smooth", "lines",
                 "data_labels")  # fmt: skip
     one = {k: v for k, v in given.items() if k in of_group}
-    if one and mixed:
+    bars = [g for g in chart.groups if g.type == "barChart"]
+    if one and mixed and not (set(one) == {"gap_width"} and bars == [group]):
         raise feature(f"a combination's {', '.join(one)}", sheet)
-    out += _group(group, kind, view, one)
+    out += _group(chart, group, kind, view, one)
     axes = {k: v for k, v in given.items() if k.endswith("_axis")}
     for where, values in axis_settings(chart, kind, sheet, **axes):
         out.append(lambda c, w=where, v=values: c.set_axis(w, **v))  # type: ignore[misc]
@@ -228,7 +234,7 @@ def settings(
 
 
 def _group(
-    group: xlio.ChartGroup, kind: str, view: ChartView, given: dict[str, Any]
+    chart: xlio.Chart, group: xlio.ChartGroup, kind: str, view: ChartView, given: dict[str, Any]
 ) -> list[Callable[[xlio.edit.Chart], None]]:
     """The calls for the settings of a chart's one group and its series."""
     out: list[Callable[[xlio.edit.Chart], None]] = []
@@ -265,14 +271,43 @@ def _group(
             if kind != "scatter":
                 raise ValueError("smooth and lines are a scatter chart's")
             raise feature(f"{name} of a chart the sheet holds", view.sheet)
-    if "data_labels" in given:
-        labels = given["data_labels"]
-        wanted = _chart_add.labels_of(kind, labels or _chart_add.DataLabels(value=False))
-        if wanted is not None:
-            if wanted["show_val"]:  # bare without a style part, as gridlines
-                raise feature("data labels shown", view.sheet)
-            out.append(lambda c: c.set_data_labels(group.where, **wanted))
+    if "data_labels" in given and _labels_go(chart, group, given["data_labels"], view.sheet):
+        out.append(lambda c: c.set_data_labels(group.where, show_val=False))
     return out
+
+
+def _labels_go(
+    chart: xlio.Chart, group: xlio.ChartGroup, labels: _chart_add.DataLabels | None, sheet: str
+) -> bool:
+    """Whether the change takes the data labels off; ``False``: the chart has what is asked.
+
+    ``labels``: ``None`` for none; a field left out stays, ``None`` is Excel's default (not
+    shown, no position or number format of its own). Every other change is refused.
+    """
+    held = [labels_of(chart, s.where) for s in group.series]
+    if labels is None:
+        return any(h is not None for h in held)
+    _chart_add.check_position(labels)
+    asked: dict[str, Any] = {}
+    for f in fields(labels):
+        value = getattr(labels, f.name)
+        if isinstance(value, Unchanged):
+            continue
+        if f.name == "position":
+            value = None if value is None else _chart_add.POSITIONS[value]
+        elif f.name != "number_format":
+            value = bool(value)
+        asked[f.name] = value
+    bare: dict[str, Any] = dict.fromkeys(("value", "category", "series_name", "percent"), False)
+    bare |= dict.fromkeys(("position", "number_format"))
+    differing = [{k for k, v in asked.items() if v != (h or bare)[k]} for h in held]
+    if not any(differing):
+        return False
+    others = any(h is not None and (h["own"] or h["category"] or h["series_name"] or h["percent"])
+                 for h in held)  # fmt: skip
+    if asked.get("value") is False and not others and all(d <= {"value"} for d in differing):
+        return True
+    raise feature("data labels changed", sheet)
 
 
 def markers(

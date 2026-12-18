@@ -1,0 +1,237 @@
+{
+ "schema": 1,
+ "job_id": "xlcraft-20261218-095220-chart-combo",
+ "package": "xlcraft",
+ "purpose": "xlcraft charts: what changes to a combination's axes write",
+ "requires": {
+  "edition": "Microsoft 365"
+ },
+ "workbooks": [
+  {
+   "file": "chart_combo_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "save_as",
+     "name": "none.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_combo_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "chart_axis",
+     "sheet": "Data",
+     "chart": "Combo",
+     "axis": "value",
+     "group": "secondary",
+     "minimum_scale": 5,
+     "id": "second_min_0"
+    },
+    {
+     "op": "save_as",
+     "name": "second_min.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_combo_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "chart_axis",
+     "sheet": "Data",
+     "chart": "Combo",
+     "axis": "value",
+     "group": "secondary",
+     "maximum_scale": 40,
+     "id": "second_max_0"
+    },
+    {
+     "op": "save_as",
+     "name": "second_max.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_combo_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "chart_axis",
+     "sheet": "Data",
+     "chart": "Combo",
+     "axis": "value",
+     "group": "secondary",
+     "major_unit": 10,
+     "minor_unit": 2.5,
+     "id": "second_units_0"
+    },
+    {
+     "op": "save_as",
+     "name": "second_units.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_combo_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "chart_axis",
+     "sheet": "Data",
+     "chart": "Combo",
+     "axis": "value",
+     "group": "secondary",
+     "number_format": "0.0",
+     "id": "second_format_0"
+    },
+    {
+     "op": "save_as",
+     "name": "second_format.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_combo_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "chart_axis",
+     "sheet": "Data",
+     "chart": "Combo",
+     "axis": "value",
+     "group": "secondary",
+     "reverse_plot_order": true,
+     "id": "second_reversed_0"
+    },
+    {
+     "op": "save_as",
+     "name": "second_reversed.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_combo_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "chart_axis",
+     "sheet": "Data",
+     "chart": "Combo",
+     "axis": "value",
+     "group": "primary",
+     "minimum_scale": 5,
+     "id": "first_min_0"
+    },
+    {
+     "op": "save_as",
+     "name": "first_min.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_combo_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "chart_axis",
+     "sheet": "Data",
+     "chart": "Combo",
+     "axis": "category",
+     "group": "primary",
+     "reverse_plot_order": true,
+     "id": "category_reversed_0"
+    },
+    {
+     "op": "save_as",
+     "name": "category_reversed.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_combo_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "chart_axis",
+     "sheet": "Data",
+     "chart": "Combo",
+     "axis": "category",
+     "group": "primary",
+     "category_type": "category",
+     "id": "category_text_0"
+    },
+    {
+     "op": "save_as",
+     "name": "category_text.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  }
+ ]
+}

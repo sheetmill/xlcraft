@@ -2366,6 +2366,7 @@ class Workbook:
         if recalculate == "off" and self._has_stale_pivots():
             self._note_stale(*self._engine_snapshot())
         self._set_core_properties()
+        self._name_pivot_sources(target.name)
         if self._reads_source and target.exists() and os.path.samefile(target, self._source):  # type: ignore[arg-type]
             # the file is replaced, and xlio would read the parts of later saves from the new one
             buffer = io.BytesIO()
@@ -2388,6 +2389,25 @@ class Workbook:
             )
         self._unsaved = False
         return SaveReport(target, notices, report)
+
+    def _name_pivot_sources(self, file: str) -> None:
+        """Write the saved file's name into each pivot chart's source, as Excel does at a save.
+
+        ``[grow.xlsx]P!PT``: at every save, refreshed or not (captures ``pivot_chart_refresh``,
+        ``pivot_chart_shapes`` and ``pivot_whole``). Not yet with ``platform="mac"``.
+        """
+        stored = self._base is not None or self._source is not None  # else a new workbook
+        if self._platform == "mac" or not stored or not _pivot_stale.has_pivots(self._pkg):
+            return
+        data = self._base if self._base is not None else _bytes_of(self._source)
+        if not _chart_refs.pivot_charts(data):
+            return
+        if not self._untouched:  # a table removed takes its chart's source with it
+            data = self._rebase()
+        for part, source in _chart_refs.pivot_charts(data).items():
+            named = f"[{file}]{source.rpartition(']')[2]}"
+            if named != source:
+                self._pkg.chart(part).set_pivot_source(named)
 
     def _rewrite_chart_caches(self, data: bytes, engine: xlrecalc.Workbook | None) -> None:
         """Write again the chart caches an edit or a recalculation reached (``_chart_caches``)."""

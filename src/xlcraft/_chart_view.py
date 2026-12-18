@@ -14,7 +14,7 @@ from __future__ import annotations
 import xml.etree.ElementTree as ET
 from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
-from typing import Literal
+from typing import Any, Literal
 
 import xlio
 
@@ -206,6 +206,33 @@ def _unparsed(chart: xlio.Chart, where: str) -> Iterator[ET.Element]:
     for u in chart.unparsed:
         if u.path.startswith(prefix) and "/" not in u.path[len(prefix) :]:
             yield u.element
+
+
+def labels_of(chart: xlio.Chart, where: str) -> dict[str, Any] | None:
+    """The data labels of the series at ``where``, by :class:`DataLabels`' fields.
+
+    ``None`` for a series without labels. ``own``: a point has labels of its own.
+    """
+    held = next((e for e in _unparsed(chart, where) if _local(e.tag) == "dLbls"), None)
+
+    def at(name: str) -> str | None:
+        e = None if held is None else held.find(f"{_C}{name}")
+        return None if e is None else e.get("val", "1")
+
+    if held is None or at("delete") in ("1", "true"):
+        return None
+    number = held.find(f"{_C}numFmt")
+    linked = number is None or number.get("sourceLinked") in ("1", "true")
+    shown = {
+        "value": "showVal", "category": "showCatName", "series_name": "showSerName",
+        "percent": "showPercent",
+    }  # fmt: skip
+    return {
+        **{field: at(name) in ("1", "true") for field, name in shown.items()},
+        "position": at("dLblPos"),
+        "number_format": None if linked or number is None else number.get("formatCode"),
+        "own": held.find(f"{_C}dLbl") is not None,
+    }
 
 
 def formatted(chart: xlio.Chart, where: str) -> bool:

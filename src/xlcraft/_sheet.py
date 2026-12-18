@@ -7716,6 +7716,7 @@ class Sheet:
         name: str | None = None,
         category_axis: ChartAxis | None = None,
         value_axis: ChartAxis | None = None,
+        secondary_axis: ChartAxis | None = None,
         x_axis: ChartAxis | None = None,
         y_axis: ChartAxis | None = None,
         gap_width: int | None = None,
@@ -7767,14 +7768,17 @@ class Sheet:
                 ``reversed`` as Add Chart Element and the Format Axis pane set them (xlio's
                 capture ``chart_features``); a field ``None`` is Insert > Chart's.
             value_axis: Its value axis, likewise: ``deleted``, the gridlines, ``min``, ``max``,
-                ``major_unit`` and ``minor_unit``.
+                ``major_unit``, ``minor_unit`` and ``number_format``.
+            secondary_axis: The value axis of a combination's series with ``secondary``, as
+                ``value_axis`` but for its gridlines (capture ``chart_combo``, both platforms).
             x_axis: A scatter chart's x axis, as ``value_axis``.
             y_axis: A scatter chart's y axis, likewise.
             gap_width: A column or bar chart's gap width, in percent; ``None``: Insert > Chart's
                 (150; with a stacked grouping, 150 and an overlap of 100).
             overlap: Its overlap, in percent; ``None``: Insert > Chart's.
-            vary_colors: Each point its own color; ``None``: Insert > Chart's. Refused
-                (``chart.feature``) until a capture records it.
+            vary_colors: ``True``: each point of a column or bar chart's one series its own
+                color; ``None``: Insert > Chart's. Elsewhere refused (``chart.feature``) until a
+                capture records it.
             markers: A line or scatter chart's markers (circles, or none); ``None``: the
                 gallery's (a line chart none, a scatter chart circles).
             smooth: A scatter chart's smoothed lines; ``None``: the gallery's (none).
@@ -7791,8 +7795,9 @@ class Sheet:
                 a width or height that is not a positive number.
             RefusedError: ``chart.data``: a range of several areas, or of blank cells alone.
             UnsupportedError: ``chart.feature``: a setting whose form no capture records yet:
-                an axis's title, number format or logarithmic scale, a category axis's bounds
-                and units, a value axis in reverse order, ``vary_colors``, and data labels'
+                an axis's title or logarithmic scale, a category axis's bounds, units and
+                number format, a value axis in reverse order, ``vary_colors`` but for one series
+                of columns or bars, and data labels'
                 category, series name, percentage, number format and other positions. Nothing is
                 changed.
         """
@@ -7815,16 +7820,12 @@ class Sheet:
             )
         axes = _chart_add.axes_of(
             kind, category_axis=category_axis, value_axis=value_axis, x_axis=x_axis,
-            y_axis=y_axis,
+            y_axis=y_axis, secondary_axis=secondary_axis,
+            secondary=any(s.secondary for s in series or ()),
         )  # fmt: skip
         labels = _chart_add.labels_of(kind, data_labels)
         if (gap_width is not None or overlap is not None) and kind not in ("column", "bar"):
             raise ValueError(f"a {kind} chart has no gap width or overlap")
-        if vary_colors is not None:
-            raise UnsupportedError(
-                "chart.feature", "vary_colors: how Excel writes it is not recorded yet: nothing "
-                "was changed", sheet=self._name,
-            )  # fmt: skip
         if markers is not None and kind not in ("line", "scatter"):
             raise ValueError(f"a {kind} chart has no markers")
         if (smooth is not None or lines is not None) and kind != "scatter":
@@ -7859,6 +7860,7 @@ class Sheet:
         )  # fmt: skip
         if not planned:
             raise RefusedError("chart.data", f"a range of blank cells: {data!r}", sheet=source)
+        _chart_add.check_vary_colors(vary_colors, kind, len(planned), self._name)
         caches = _chart_add.caches(snapshot, kind, planned, self._workbook.platform)
         element, bar_dir = _chart_add.KINDS[kind]
         template = xlio.chart_template(element, bar_dir=bar_dir)  # type: ignore[arg-type]
@@ -7894,14 +7896,17 @@ class Sheet:
             edited.set_legend(position)  # type: ignore[arg-type]
         plain = grouping is None or grouping == ("standard" if kind == "line" else "clustered")
         stacked = not plain and kind in ("column", "bar")
-        if not plain or gap_width is not None or overlap is not None:
+        if not plain or gap_width is not None or overlap is not None or vary_colors:
             edited.set_group(
                 group, grouping=None if plain else _chart_add.GROUPINGS[str(grouping)],
                 gap_width=gap_width if gap_width is not None else 150 if stacked else None,
                 overlap=overlap if overlap is not None else 100 if stacked else None,
+                vary_colors=vary_colors,
             )  # fmt: skip
+        second = "chart/plotArea/valAx[1]" if kind != "scatter" else None
         for where, axis in axes:
-            edited.set_axis(where, **axis)
+            if where != second:  # the secondary axis comes with its group, below
+                edited.set_axis(where, **axis)
         if labels is not None:
             edited.set_data_labels(group, **labels)
         if markers is not None or smooth is not None or lines is not None:
@@ -7928,6 +7933,9 @@ class Sheet:
                         f"{group}/ser" if index == 0 else f"{group}/ser[{index}]", line
                     )
                     moved += 1
+            for where, axis in axes:
+                if where == second:
+                    edited.set_axis(where, **axis)
             if _platform_name(self._workbook.platform) == "mac":  # Excel for Mac keeps it
                 held_overlap = overlap if overlap is not None else 100 if stacked else -27
                 edited.set_group(group, overlap=held_overlap)
@@ -7978,13 +7986,15 @@ class Sheet:
 
     def change_chart(
         self,
-        name: str | ChartView,
+        chart: str | ChartView,
+        /,
         *,
         title: str | Unchanged | None = UNCHANGED,
         legend: str | Unchanged | None = UNCHANGED,
         grouping: str | Unchanged = UNCHANGED,
         category_axis: ChartAxis | Unchanged = UNCHANGED,
         value_axis: ChartAxis | Unchanged = UNCHANGED,
+        secondary_axis: ChartAxis | Unchanged = UNCHANGED,
         x_axis: ChartAxis | Unchanged = UNCHANGED,
         y_axis: ChartAxis | Unchanged = UNCHANGED,
         gap_width: int | Unchanged | None = UNCHANGED,
@@ -7999,12 +8009,13 @@ class Sheet:
 
         Each as Excel makes the change on a chart with formatting of its own (capture
         ``chart_change``). A setting left out (:data:`xlcraft.UNCHANGED`) stays as the chart has
-        it, and so does a field left out of a :class:`ChartAxis`, whose ``None`` is a reset to
-        Excel's default. A change whose form Excel was not recorded writing, or that xlcraft does
-        not write yet, is refused with ``chart.feature`` before anything changes.
+        it, and so does a field left out of a :class:`ChartAxis` or a :class:`DataLabels`, whose
+        ``None`` is a reset to Excel's default. A change whose form Excel was not recorded
+        writing, or that xlcraft does not write yet, is refused with ``chart.feature`` before
+        anything changes.
 
         Args:
-            name: The chart's name (case aside), or the chart itself, from
+            chart: The chart's name (case aside), or the chart itself, from
                 :attr:`Workbook.charts`, where two of the sheet's have the name.
             title: A text, a reference to a cell with its sheet (``"Data!B1"``), or ``None`` for
                 none. Written today: none, and a reference where the title is Excel's automatic
@@ -8015,8 +8026,10 @@ class Sheet:
                 which gives it an overlap of 100 and keeps its gap width.
             category_axis: ``kind``, ``reversed``, ``deleted``, and ``major_gridlines`` and
                 ``minor_gridlines`` to remove them (``False``), as :meth:`add_chart` takes them.
-            value_axis: ``min``, ``max``, ``major_unit``, ``minor_unit``, ``deleted``, and the
+            value_axis: ``min``, ``max``, ``major_unit``, ``minor_unit``, ``number_format``,
+                ``deleted``, and the
                 gridlines likewise.
+            secondary_axis: A combination's secondary value axis, as ``value_axis``.
             x_axis: A scatter chart's x axis, as ``value_axis``.
             y_axis: Its y axis, likewise.
             gap_width: A column or bar chart's gap width, in percent.
@@ -8039,19 +8052,21 @@ class Sheet:
         given = {
             k: v for k, v in {
                 "title": title, "legend": legend, "grouping": grouping,
-                "category_axis": category_axis, "value_axis": value_axis, "x_axis": x_axis,
+                "category_axis": category_axis, "value_axis": value_axis,
+                "secondary_axis": secondary_axis, "x_axis": x_axis,
                 "y_axis": y_axis, "gap_width": gap_width, "overlap": overlap,
                 "vary_colors": vary_colors, "markers": markers, "smooth": smooth, "lines": lines,
                 "data_labels": data_labels,
             }.items() if not isinstance(v, Unchanged)
         }  # fmt: skip
-        self._change_chart(name, lambda chart, view, data: _chart_change.settings(
-            chart, view, given, lambda edited, text: self._set_chart_title(edited, text, data),
+        self._change_chart(chart, lambda held, view, data: _chart_change.settings(
+            held, view, given, lambda edited, text: self._set_chart_title(edited, text, data),
         ))  # fmt: skip
 
     def set_chart_data(
         self,
-        name: str | ChartView,
+        chart: str | ChartView,
+        /,
         data: str,
         *,
         series_in: Literal["rows", "columns"] | None = None,
@@ -8062,7 +8077,7 @@ class Sheet:
         chart's series of the same position, its formatting kept (capture ``chart_change``).
 
         Args:
-            name: The chart's name (case aside), or the chart itself, from
+            chart: The chart's name (case aside), or the chart itself, from
                 :attr:`Workbook.charts`.
             data: The range, on this sheet or another (``"Data!A1:C8"``).
             series_in: ``"rows"`` or ``"columns"``, over the rule's choice.
@@ -8085,8 +8100,8 @@ class Sheet:
             )
         on, ref = split_sheet(data)
         source = self._workbook[on].name if on is not None else self._name
-        self._change_chart(name, lambda chart, view, snapshot: _chart_change.data(
-            chart, view, snapshot, source, ref, series_in, self._workbook.platform,
+        self._change_chart(chart, lambda held, view, snapshot: _chart_change.data(
+            held, view, snapshot, source, ref, series_in, self._workbook.platform,
         ))  # fmt: skip
 
     def change_chart_series(

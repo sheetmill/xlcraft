@@ -877,7 +877,6 @@ def test_pivot_charts_are_written_from_their_table_as_excel_writes_them(tmp_path
             excel.setdefault(case, []).append(rest)
 
     def compared(lines: list[str]) -> set[str]:
-        # pivotSource names the file Excel saved (``[grow.xlsx]P!PT``); xlcraft keeps it as stored
         return {r for r in _chart_rows(lines) if "\tpivotSource\t" not in r}
 
     def sources(lines: list[str]) -> set[str]:
@@ -893,7 +892,8 @@ def test_pivot_charts_are_written_from_their_table_as_excel_writes_them(tmp_path
             name,
             sorted(compared(ours) ^ compared(excel[name])),
         )
-        assert sources(ours) == sources(rows(base)), name
+        # the file saved (``[grow.xlsx]P!PT``); with platform="mac" xlcraft keeps it as stored
+        assert sources(ours) == sources(excel[name] if platform == "windows" else rows(base)), name
         references.add(frozenset(r for r in compared(ours) if "\tcat\tstrRef\t" in r))
     assert len(references) == 3  # four items (none, rename), five, three: the cases differ
 

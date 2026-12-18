@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import io
 import re
+import zipfile
 from collections.abc import Collection
 
 import xlio
@@ -43,6 +44,17 @@ def shown(data: bytes, limits: xlio.ReadLimits | None = None) -> dict[str, list[
                     seen.add(chart.part)
                     out.setdefault(sheet.name, []).append(chart)
     return out
+
+
+def pivot_charts(data: bytes) -> dict[str, str]:
+    """The pivot charts' parts in ``data``, shown by a drawing or not, and each one's source."""
+    with zipfile.ZipFile(io.BytesIO(data)) as z:
+        parts = [n for n in chart_parts(z.namelist()) if b"pivotSource" in z.read(n)]
+    if not parts:
+        return {}
+    with xlio.open(io.BytesIO(data)) as book:
+        held = {p: book.chart(p).pivot_source for p in parts}
+    return {p: source for p, source in held.items() if source is not None}
 
 
 def unshown(

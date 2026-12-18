@@ -75,7 +75,7 @@ def test_one_series_has_no_legend_by_default() -> None:
                 {"vary_colors": True},
                 {"vary_colors": False},
                 {"value_axis": xlcraft.ChartAxis(reversed=True)},
-                {"value_axis": xlcraft.ChartAxis(number_format="0%")},
+                {"category_axis": xlcraft.ChartAxis(number_format="0%")},
                 {"value_axis": xlcraft.ChartAxis(log_base=10)},
                 {"category_axis": xlcraft.ChartAxis(title="Region")},
                 {"category_axis": xlcraft.ChartAxis(min=0)},
@@ -181,6 +181,8 @@ _FEATURE_CASES = {
     "axis_val_max": ("column", {"value_axis": xlcraft.ChartAxis(max=30)}, ("axis1",)),
     "axis_val_major": ("column", {"value_axis": xlcraft.ChartAxis(major_unit=4)}, ("axis1",)),
     "axis_val_minor": ("column", {"value_axis": xlcraft.ChartAxis(minor_unit=1)}, ("axis1",)),
+    "axis_val_format": ("column", {"value_axis": xlcraft.ChartAxis(number_format="0.0")},
+                        ("axis1",)),
     "line_markers": ("line", {"markers": True}, ("group", "series")),
     "scatter_lines": ("scatter", {"markers": False, "lines": True}, ("group", "series")),
     "scatter_lines_markers": ("scatter", {"lines": True}, ("group", "series")),
@@ -212,8 +214,7 @@ _FEATURE_CASES = {
 def test_a_feature_is_written_as_excel_writes_it(case: str, folder: str, tmp_path: Path) -> None:
     """Each argument against Excel making the same change (xlio's capture chart_features)."""
     excel = _excel_chart(folder, case)
-    if excel is None or (folder and case.startswith("axis_val_m")):
-        # on Windows the bounds' and units' keys did not reach the pane's fields: unchanged there
+    if excel is None:
         pytest.skip(f"{case}: not recorded on this platform")
     kind, given, compared = _FEATURE_CASES[case]
     out = tmp_path / "out.xlsx"
@@ -332,3 +333,23 @@ def test_a_legend_is_written_as_excel_writes_it(
     held = [re.findall(r"<c:legend>.*?</c:legend>", xml, re.S) for xml in (excel, ours)]
     assert len(held[0]) == 1
     assert held[1] == held[0]
+
+
+@pytest.mark.parametrize("folder", ["windows", ""])
+def test_colors_varied_by_point_are_written_as_excel_writes_them(
+    folder: str, tmp_path: Path
+) -> None:
+    """One series of columns, a point in each color (xlio's capture chart_features)."""
+    excel = _excel_chart(folder, "vary_colors")
+    assert excel is not None
+    out = tmp_path / "out.xlsx"
+    points = len(re.findall(r"<c:dPt>", excel))
+    with xlcraft.open(BASE, platform="windows" if folder else "mac") as book:
+        book["Data"].add_chart("K2", "column", f"A1:B{points + 1}", vary_colors=True)
+        book.save(out)
+    with zipfile.ZipFile(out) as z:
+        ours = z.read("xl/charts/chart1.xml").decode()
+    theirs, mine = _elements(excel, "barChart"), _elements(ours, "barChart")
+    assert points == 3
+    assert mine["group"] == theirs["group"]
+    assert mine["series"] == theirs["series"]

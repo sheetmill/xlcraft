@@ -47,6 +47,7 @@ WRITTEN = {
     "val_max": _value(max=40),
     "val_units": _value(major_unit=10, minor_unit=2.5),
     "val_min_fixed": _value("Fixed", min=2),
+    "val_number_format": _value(number_format="0.0"),
     "val_deleted": _value(deleted=True),
     "cat_reversed": _category(reversed=True),
     "cat_text": _category(kind="text"),
@@ -95,7 +96,6 @@ REFUSED = {
     "legend_added": _chart("Bare", legend="right"),
     "val_bounds_auto": _value("Fixed", min=None, max=None),
     "val_units_auto": _value("Fixed", major_unit=None, minor_unit=None),
-    "val_number_format": _value(number_format="0.0"),
     "val_log": _value(log_base=10),
     "val_reversed": _value(reversed=True),
     "val_title": _value(title="Units"),
@@ -289,3 +289,52 @@ def test_a_chart_outside_the_model_is_refused() -> None:
         with pytest.raises(xlcraft.UnsupportedError) as caught:
             book[chart.sheet].change_chart(chart, legend=None)
         assert caught.value.code == "chart.not_modelled"
+
+
+def test_a_label_field_left_out_stays_and_none_resets() -> None:
+    """``Fixed`` shows its values at the outside end: what it has is no change."""
+    with xlcraft.open(EXCEL, platform="mac") as book:
+        sheet, before = book["Data"], book.charts
+        for has in (
+            DataLabels(),
+            DataLabels(value=True),
+            DataLabels(position="outside_end"),
+            DataLabels(value=True, category=None, percent=False, number_format=None),
+        ):
+            sheet.change_chart("Fixed", data_labels=has)
+        for other in (
+            DataLabels(position="center"),
+            DataLabels(position=None),
+            DataLabels(category=True),
+            DataLabels(value=False, category=True),
+            DataLabels(number_format="0.0"),
+        ):
+            with pytest.raises(xlcraft.UnsupportedError) as caught:
+                sheet.change_chart("Fixed", data_labels=other)
+            assert caught.value.code == "chart.feature"
+        with pytest.raises(ValueError, match="position"):
+            sheet.change_chart("Fixed", data_labels=DataLabels(position="middle"))
+        assert book.charts == before
+
+
+@pytest.mark.parametrize("labels", [DataLabels(value=False), DataLabels(value=None), None])
+def test_labels_reset_are_removed(labels: DataLabels | None, tmp_path: Path) -> None:
+    from capture.chart_change import charts
+
+    out = tmp_path / "out.xlsx"
+    with xlcraft.open(EXCEL) as book:
+        book["Data"].change_chart("Fixed", data_labels=labels)
+        book.save(out)
+    excel = _recorded(CAPTURES / "windows" / "chart_change.tsv")["ribbon_labels_none"][2]
+    assert _same(charts(out)["Fixed"]) == _same(excel)
+
+
+def test_the_chart_is_given_by_position_alone() -> None:
+    """``name=`` is always a name to set: never the chart to change."""
+    import inspect
+
+    for method in (
+        xlcraft.Sheet.change_chart, xlcraft.Sheet.set_chart_data, xlcraft.Sheet.change_chart_series
+    ):  # fmt: skip
+        _, chart, *_ = inspect.signature(method).parameters.values()
+        assert (chart.name, chart.kind) == ("chart", inspect.Parameter.POSITIONAL_ONLY)
