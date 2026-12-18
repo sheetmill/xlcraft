@@ -25,7 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `Sheet.change_chart`, `Sheet.set_chart_data` and `Sheet.change_chart_series` change a chart the sheet
   holds, its formatting kept, each change as Excel makes it on a formatted chart: the title or the
   legend removed, the legend moved, a clustered column or bar chart stacked, gap width and
-  overlap, an axis's bounds, units, gridlines, kind and order, another range of as many series, a
+  overlap, an axis's bounds, units, kind and order, gridlines and data labels removed, another range of as many series, a
   series' references and name. A change xlcraft does not write yet is refused (`chart.feature`)
   before anything changes, and so are a chart with elements outside the model (`chart.not_modelled`)
   and a name two charts of the sheet have (`chart.name_ambiguous`; give the chart itself, from

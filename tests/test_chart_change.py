@@ -75,8 +75,19 @@ WRITTEN = {
     "series_second_categories": _series("Columns", 2, categories="D2:D8"),
     "auto_title_reference": _chart("Auto", title="Data!A1"),
 }
+# those a person makes by the ribbon, recorded on Windows
+RIBBON = {
+    "ribbon_title_none": _chart("Columns", title=None),
+    "ribbon_legend_top": _chart("Columns", legend="top"),
+    "ribbon_legend_none": _chart("Columns", legend=None),
+    "ribbon_grid_major_off": _value(major_gridlines=False),
+    "ribbon_labels_none": _chart("Fixed", data_labels=None),
+}
 # the recorded changes xlcraft does not write yet
 REFUSED = {
+    "grid_minor_on": _value(minor_gridlines=True),
+    "grid_category_on": _category(major_gridlines=True),
+    "labels_added": _chart("Columns", data_labels=DataLabels(value=True, position="outside_end")),
     "title_text": _chart("Columns", title="Total"),
     "title_reference": _chart("Columns", title="Data!A1"),
     "title_text_over_reference": _chart("Fixed", title="Total"),
@@ -115,18 +126,38 @@ def _same(xml: str) -> str:
     return re.sub(r'uniqueId val="\{[^}]*\}"', "uniqueId", xml)
 
 
-@pytest.mark.parametrize("case", sorted(WRITTEN))
-def test_a_change_is_written_as_excel_writes_it(case: str, tmp_path: Path) -> None:
+def test_every_recorded_change_is_written_or_refused() -> None:
+    """No recorded change is left out: one that differs from Excel's would go unseen."""
+    mac = _recorded(CAPTURES / "chart_change_mac.tsv")
+    windows = _recorded(CAPTURES / "windows" / "chart_change.tsv")
+    # no call makes these: no method yet, or the same change by the object model as by the ribbon
+    uncalled = {"none", "labels_none", "markers_line_none", "series_color", "series_added",
+                "series_removed", "series_first_removed", "deleted"}  # fmt: skip
+    assert set(mac) == {*WRITTEN, *REFUSED, *uncalled}
+    bare = {"title_added", "legend_added", "grid_minor_on", "grid_category_on", "labels_added",
+            "labels_moved"}  # fmt: skip
+    ribbon = {c for c in windows if c.startswith("ribbon_")}
+    assert ribbon == {*RIBBON, *(f"ribbon_{c}" for c in bare)}
+    for case in set(windows) - ribbon:  # chart_axis writes what the Mac's object model writes
+        assert _same(windows[case][2]) == _same(mac[case][2]), case
+
+
+@pytest.mark.parametrize(
+    ("platform", "case"),
+    [("mac", c) for c in sorted(WRITTEN)] + [("windows", c) for c in sorted(RIBBON)],
+)
+def test_a_change_is_written_as_excel_writes_it(platform: str, case: str, tmp_path: Path) -> None:
     """The changed chart's part is Excel's, and every other chart's is as it was."""
     from capture.chart_change import charts
 
-    name, change = WRITTEN[case]
-    recorded = _recorded(CAPTURES / "chart_change_mac.tsv")
+    name, change = (WRITTEN | RIBBON)[case]
+    part = "chart_change_mac.tsv" if platform == "mac" else "windows/chart_change.tsv"
+    recorded = _recorded(CAPTURES / part)
     chart, kind, value = recorded[case]
     assert (chart, kind) == (name, "part")
     assert _same(value) != _same(recorded["none"][2]) or name != "Columns"  # a change is recorded
     out = tmp_path / "out.xlsx"
-    with xlcraft.open(EXCEL, platform="mac") as book:
+    with xlcraft.open(EXCEL, platform=platform) as book:
         change(book["Data"])
         book.save(out)
     ours, before = charts(out), charts(EXCEL)
@@ -151,21 +182,23 @@ def test_a_change_not_written_yet_changes_nothing(case: str, tmp_path: Path) -> 
 
 
 def test_what_xlio_refuses_as_it_writes_leaves_the_workbook_as_it_was(tmp_path: Path) -> None:
-    """Labels on series that have their own: found only at the write, earlier edits kept."""
-    from capture.chart_change import charts
-
+    """A name for a series without one: found only at the write, earlier edits kept."""
     out = tmp_path / "out.xlsx"
     with xlcraft.open(EXCEL, platform="mac") as book:
         sheet = book["Data"]
+        sheet.change_chart_series("Columns", 1, name=None)
         sheet.set("H200", 5)
-        with pytest.raises(xlcraft.UnsupportedError) as caught:
-            sheet.change_chart(
-                "Fixed", gap_width=80, data_labels=DataLabels(value=True, position="center")
-            )
+        before = book.charts
+        with pytest.raises(xlcraft.UnsupportedError, match="this change of this chart") as caught:
+            sheet.change_chart_series("Columns", 1, values="B2:B5", name="Again")
         assert caught.value.code == "chart.feature"
         assert sheet.value("H200") == 5
+        assert book.charts == before
+        sheet.change_chart("Columns", gap_width=80)  # and the workbook goes on
         book.save(out)
-    assert charts(out) == charts(EXCEL)
+    with xlcraft.open(out) as book:
+        assert book["Data"].value("H200") == 5
+        assert next(c for c in book.charts if c.name == "Columns").series == before[0].series
 
 
 def test_settings_the_chart_has_change_nothing() -> None:

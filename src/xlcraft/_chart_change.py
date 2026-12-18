@@ -126,6 +126,10 @@ def axis_settings(
             if value != getattr(now, f.name):
                 wanted[f.name] = value
         _chart_add.check_axis(argument, wanted)
+        if wanted.get("major_gridlines") or wanted.get("minor_gridlines"):
+            # bare on a chart without a style part (capture chart_change, both platforms), in the
+            # style's look on one with it: xlio writes the look alone
+            raise feature(f"gridlines added to the {argument}", sheet)
         if "kind" in wanted and now.kind == "date":
             raise feature("a date axis made another kind", sheet)
         if wanted:
@@ -265,6 +269,8 @@ def _group(
         labels = given["data_labels"]
         wanted = _chart_add.labels_of(kind, labels or _chart_add.DataLabels(value=False))
         if wanted is not None:
+            if wanted["show_val"]:  # bare without a style part, as gridlines
+                raise feature("data labels shown", view.sheet)
             out.append(lambda c: c.set_data_labels(group.where, **wanted))
     return out
 

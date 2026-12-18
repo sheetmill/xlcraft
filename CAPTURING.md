@@ -107,7 +107,7 @@ under `tests/captures/`.
 | `windows/chart_undrawn.tsv`, `chart_undrawn_mac.tsv`, `chart_undrawn_rule_mac.tsv` | `chart_undrawn record windows RESULTS`, `record mac BUILD`, `record-rule BUILD` |
 | `windows/pivot_chart_refresh.tsv`, `pivot_chart_refresh_mac.tsv` | `pivot_chart_refresh record windows RESULTS`, `record mac BUILD` |
 | `windows/chart_open.tsv`, `chart_open_mac.tsv` | `chart_open record windows RESULTS`, `record mac BUILD` |
-| `chart_change_mac.tsv`, `chart_change_excel_mac.xlsx` | `chart_change record BUILD` |
+| `chart_change_mac.tsv`, `chart_change_excel_mac.xlsx`, `windows/chart_change.tsv` | `chart_change record BUILD`, `record-windows RESULTS` |
 | `windows/chart_data_rule.tsv`, `chart_data_rule_mac.tsv` | `chart_data_rule record windows RESULTS`, `record mac BUILD` |
 | `windows/chart_data_rule_more.tsv`, `chart_data_rule_more_mac.tsv` | `chart_data_rule record-more windows RESULTS`, `record-more mac BUILD` |
 | `windows/pivot_chart_shapes.tsv`, `pivot_chart_shapes_mac.tsv` | `pivot_chart_shapes record windows RESULTS`, `record mac BUILD` |
@@ -714,7 +714,11 @@ one row or column with the old, and loses it where they do not (`series_other_ce
 `series_values`). One series' categories become every series'. Labels end at the last that is not
 blank, values do not (`series_longer`). A text typed over a title Excel made, or one read from a cell,
 takes the place of its text properties. An element added to these charts, which have no style
-part, is written without a look of its own (`grid_minor_on`, `legend_added`, `title_added`).
+part, is written without a look of its own (`grid_minor_on`, `legend_added`, `title_added`). On
+Windows (`windows/chart_change.tsv`, on the same file), Add Chart Element's menus write added
+titles, legends, gridlines and labels without a look too, and an axis changed by the object
+model is written as on the Mac. Labels removed by the menu leave no `dLbls` in the series; the Mac's
+object model leaves them marked deleted.
 
 `capture/chart_data_rule.py` (on `chart_data_rule_base.xlsx`, built with xlcraft): Insert > Chart's
 data rule, ranges of thirteen shapes and contents each given to Insert > Chart as a column chart and as

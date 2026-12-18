@@ -8013,10 +8013,10 @@ class Sheet:
                 ``None`` for none.
             grouping: ``"stacked"`` or ``"percent_stacked"`` for a clustered column or bar chart,
                 which gives it an overlap of 100 and keeps its gap width.
-            category_axis: ``major_gridlines``, ``minor_gridlines``, ``kind``, ``reversed`` and
-                ``deleted``, as :meth:`add_chart` takes them.
-            value_axis: ``min``, ``max``, ``major_unit``, ``minor_unit``, the gridlines and
-                ``deleted``.
+            category_axis: ``kind``, ``reversed``, ``deleted``, and ``major_gridlines`` and
+                ``minor_gridlines`` to remove them (``False``), as :meth:`add_chart` takes them.
+            value_axis: ``min``, ``max``, ``major_unit``, ``minor_unit``, ``deleted``, and the
+                gridlines likewise.
             x_axis: A scatter chart's x axis, as ``value_axis``.
             y_axis: Its y axis, likewise.
             gap_width: A column or bar chart's gap width, in percent.
@@ -8025,7 +8025,7 @@ class Sheet:
             markers: ``False``: a line or scatter chart's markers hidden.
             smooth: A scatter chart's smoothed lines.
             lines: A scatter chart's lines between points.
-            data_labels: Its data labels; ``None`` removes them.
+            data_labels: ``None`` removes its data labels; showing them is not written yet.
 
         Raises:
             KeyError: No chart of that name on the sheet.
