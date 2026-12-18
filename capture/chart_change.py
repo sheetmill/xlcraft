@@ -5,6 +5,8 @@
     uv run python -m capture.chart_change record BUILD  # chart_change_mac.tsv and Excel's file
     uv run python -m capture.chart_change job DIR       # Windows job, on the file Excel saved
     uv run python -m capture.chart_change record-windows RESULTS  # windows/chart_change.tsv
+    uv run python -m capture.chart_change job-data DIR  # Windows job: other cells, by Select Data
+    uv run python -m capture.chart_change record-data RESULTS  # windows/chart_change_data.tsv
 
 The base (``chart_change_base.xlsx``, built with xlcraft): a sheet ``Data`` of seven regions and
 three quarters, four rows of numbers, and eight charts: ``Columns``, ``Lines``, ``Points`` (a
@@ -16,7 +18,9 @@ the workbook, committed as ``chart_change_excel_mac.xlsx``; then each case (``CA
 file, makes one change to one chart through the object model, and saves. On Windows (``WINDOWS``),
 the same file: titles, legends, gridlines and data labels by Chart Design > Add Chart Element's key
 tips on the chart selected, and an axis's scale, order and kind by the job format's
-``chart_axis``. Recorded per case: the changed chart's part as saved, whole, or that the chart is
+``chart_axis``. A second Windows job (``DATA``) gives a series, the categories or the whole chart
+other cells by Chart Design > Select Data's access keys, the cases named as the Mac's that set the
+same references. Recorded per case: the changed chart's part as saved, whole, or that the chart is
 gone, or the error where Excel refused a statement. ``none`` changes nothing. Nothing here drives
 Excel unless told to.
 """
@@ -268,11 +272,88 @@ WINDOWS: dict[str, tuple[str, list[dict[str, Any]]]] = {
 }
 
 
+def _select_data(chart: str, *keys: object) -> list[dict[str, Any]]:
+    """Select Data opened on a chart, ``keys`` in it, and its OK."""
+    (step,) = _design(chart)
+    select = step["keys"][: 2 + 2 * _PLACES.index(chart)]
+    opened = [{"key": "alt"}, _W, "JC", _W, "E", {"wait": 2}]
+    # the list of series takes the focus, where Enter is OK
+    done = [{"chord": ["alt", "s"]}, _W, {"picture": "data"}, {"key": "enter"}, _W]
+    return [{**step, "keys": [*select, *opened, *keys, *done, {"picture": "after"},
+                              {"key": "escape"}]}]  # fmt: skip
+
+
+def _fields(button: str, *fields: tuple[str, str], down: int = 0) -> list[object]:
+    """A button of Select Data by its letter, and references typed over its box's fields."""
+    keys: list[object] = []
+    if down:  # another series than the first, in their list
+        keys += [{"chord": ["alt", "s"]}, _W, *[{"key": "down"}, _W] * down]
+    keys += [{"chord": ["alt", button]}, {"wait": 2}]
+    for letter, text in fields:
+        keys += [{"chord": ["alt", letter]}, _W, text, _W] if letter else [text, _W]
+    return [*keys, {"picture": "box"}, {"key": "enter"}, _W]
+
+
+def _range(text: str, *then: object) -> list[dict[str, Any]]:
+    """The chart's whole data range given, in its field at the top; Tab takes it in."""
+    return _select_data("Columns", {"chord": ["alt", "d"]}, _W, text, {"key": "tab"}, _W, *then)
+
+
+def _labels(text: str) -> list[object]:
+    return _fields("t", ("", text))
+
+
+# Windows: the Mac's cases of the same name, by Select Data
+DATA: dict[str, tuple[str, list[dict[str, Any]]]] = {
+    "none": ("Columns", []),
+    "series_values": (
+        "Columns", _select_data("Columns", *_fields("e", ("v", f"={_V3}"), down=1)),
+    ),
+    "series_other_cells": ("Columns", _select_data("Columns", *_fields("e", ("v", f"={_V3}")))),
+    "series_shorter": (
+        "Columns",
+        _select_data("Columns", *_fields("e", ("v", "=Data!$B$2:$B$5")),
+                     *_labels("=Data!$A$2:$A$5")),
+    ),
+    "series_longer": (
+        "Columns",
+        _select_data("Columns", *_fields("e", ("v", "=Data!$B$2:$B$9")),
+                     *_labels("=Data!$A$2:$A$9")),
+    ),
+    "series_later_start": (
+        "Columns",
+        _select_data("Columns", *_fields("e", ("v", "=Data!$B$4:$B$8")),
+                     *_labels("=Data!$A$4:$A$8")),
+    ),
+    "series_name_cell": (
+        "Columns", _select_data("Columns", *_fields("e", ("n", "=Data!$D$1"))),
+    ),
+    "series_name_text": ("Columns", _select_data("Columns", *_fields("e", ("n", "First")))),
+    "series_first_categories": ("Columns", _select_data("Columns", *_labels(f"={_V3}"))),
+    "x_values_other": (
+        "Points", _select_data("Points", *_fields("e", ("x", "=Data!$C$13:$C$16"))),
+    ),
+    "data_wider": ("Columns", _range("=Data!$A$1:$D$8")),
+    "data_narrower": ("Columns", _range("=Data!$A$1:$B$8")),
+    "data_shorter": ("Columns", _range("=Data!$A$1:$C$5")),
+    "data_longer": ("Columns", _range("=Data!$A$1:$C$9")),
+    "data_rows": ("Columns", _range("=Data!$A$1:$C$3", {"chord": ["alt", "w"]}, _W)),
+}  # fmt: skip
+
+
 def job(stamp: str) -> dict[str, Any]:
     from capture.chart_caches import _job
 
     made = _job(stamp, "chart-change", EXCEL, {c: steps for c, (_, steps) in WINDOWS.items()})
     made["purpose"] = "xlcraft charts: what changes to a formatted chart write"
+    return made
+
+
+def job_data(stamp: str) -> dict[str, Any]:
+    from capture.chart_caches import _job
+
+    made = _job(stamp, "chart-change-data", EXCEL, {c: steps for c, (_, steps) in DATA.items()})
+    made["purpose"] = "xlcraft charts: what giving a formatted chart other cells writes"
     return made
 
 
@@ -374,7 +455,9 @@ def _rows(case: str, chart: str, saved: Path) -> str:
     return f"{case}\t{chart}\tgone\t{' '.join(found)}"
 
 
-def record_windows(results: Path) -> Path:
+def record_windows(
+    results: Path, name: str = "chart_change", cases: dict[str, Any] = WINDOWS
+) -> Path:
     from capture.excel import ROOT
 
     result = json.loads((results / "result.json").read_text(encoding="utf-8"))
@@ -383,12 +466,12 @@ def record_windows(results: Path) -> Path:
         f"{result['manifest_sha256']}); Excel {result['environment']['excel']['build']}",
         "case\tchart\tkind\tvalue",
     ]
-    for case, (chart, _) in WINDOWS.items():
+    for case, (chart, _) in cases.items():
         saved = results / "artifacts" / f"{case}.xlsx"
         lines.append(
             _rows(case, chart, saved) if saved.exists() else f"{case}\t{chart}\tnot saved\t"
         )
-    target = ROOT / "tests" / "captures" / "windows" / "chart_change.tsv"
+    target = ROOT / "tests" / "captures" / "windows" / f"{name}.tsv"
     target.write_text("\n".join(lines) + "\n", encoding="utf-8")
     return target
 
@@ -415,7 +498,8 @@ def record(results: Path) -> Path:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("action", choices=["base", "mac", "job", "record", "record-windows"])
+    actions = ["base", "mac", "job", "job-data", "record", "record-windows", "record-data"]
+    parser.add_argument("action", choices=actions)
     parser.add_argument("paths", nargs="*", help="mac: cases, all if none; else the folder")
     args = parser.parse_args()
     from capture.excel import ROOT
@@ -425,12 +509,15 @@ def main() -> None:
         print(ROOT / "tests" / "captures" / BASE)
     elif args.action == "mac":
         mac(args.paths)
-    elif args.action == "job":
+    elif args.action in ("job", "job-data"):
         from capture.accept import write_job
 
         stamp = dt.datetime.now().strftime("%Y%m%d-%H%M%S")
         source = ROOT / "tests" / "captures" / EXCEL
-        print(write_job(Path(args.paths[0]), job(stamp), [source]))
+        print(write_job(Path(args.paths[0]),
+                        (job if args.action == "job" else job_data)(stamp), [source]))  # fmt: skip
+    elif args.action == "record-data":
+        print(record_windows(Path(args.paths[0]), "chart_change_data", DATA))
     else:
         print((record if args.action == "record" else record_windows)(Path(args.paths[0])))
 

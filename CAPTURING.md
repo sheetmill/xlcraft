@@ -118,6 +118,7 @@ under `tests/captures/`.
 | `windows/pivot_slicer_sheet.tsv`, `pivot_slicer_sheet_mac.tsv` | `pivot_slicer_sheet record windows RESULTS`, `record mac BUILD` |
 | `windows/chart_shapes.tsv`, `chart_shapes_mac.tsv` | `chart_shapes record windows RESULTS`, `record mac BUILD` |
 | `windows/chart_cache_formats.tsv`, `chart_cache_formats_mac.tsv` | `chart_cache_formats record windows RESULTS`, `record mac BUILD` |
+| `windows/chart_change_data.tsv` | `chart_change record-data RESULTS` |
 | `windows/chart_undrawn_formatted.tsv`, `chart_undrawn_formatted_mac.tsv` | `chart_undrawn record-formatted windows RESULTS`, `record-formatted mac BUILD` |
 | `windows/pivot_whole.tsv`, `pivot_whole_mac.tsv` | `pivot_whole record windows RESULTS`, `record mac BUILD` |
 | `windows/structure_ui.tsv`, `structure_ui_mac.tsv` | `structure_ui record-windows RESULTS`, `record BUILD` |
@@ -737,7 +738,9 @@ part, is written without a look of its own (`grid_minor_on`, `legend_added`, `ti
 Windows (`windows/chart_change.tsv`, on the same file), Add Chart Element's menus write added
 titles, legends, gridlines and labels without a look too, and an axis changed by the object
 model is written as on the Mac. Labels removed by the menu leave no `dLbls` in the series; the Mac's
-object model leaves them marked deleted.
+object model leaves them marked deleted. Chart Design > Select Data (`windows/chart_change_data.tsv`, the
+series, the categories or the whole range given by its access keys) writes fourteen of these changes
+as the Mac's object model does, part for part.
 
 `capture/chart_combo.py` (on `chart_combo_base.xlsx`): changes to a combination whose line is on a
 secondary axis, by the object model on both platforms (`windows/chart_combo.tsv`,

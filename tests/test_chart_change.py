@@ -175,6 +175,26 @@ def test_a_change_is_written_as_excel_writes_it(platform: str, case: str, tmp_pa
     assert ours == before
 
 
+def test_select_data_writes_what_the_object_model_writes(tmp_path: Path) -> None:
+    """A series, the categories or the whole chart given other cells by a person on Windows (capture
+    chart_change_data): each case as the Mac's object model writes it, and as xlcraft does."""
+    from capture.chart_change import DATA, charts
+
+    mac = _recorded(CAPTURES / "chart_change_mac.tsv")
+    windows = _recorded(CAPTURES / "windows" / "chart_change_data.tsv")
+    assert set(windows) == set(DATA)
+    for case, (chart, kind, value) in windows.items():
+        assert kind == "part", case
+        assert _same(value) == _same(mac[case][2]), case
+        if case == "none" or case in REFUSED:
+            continue
+        out = tmp_path / f"{case}.xlsx"
+        with xlcraft.open(EXCEL, platform="windows") as book:
+            WRITTEN[case][1](book["Data"])
+            book.save(out)
+        assert _same(charts(out)[chart]) == _same(value), case
+
+
 @pytest.mark.parametrize("case", sorted(REFUSED))
 def test_a_change_not_written_yet_changes_nothing(case: str, tmp_path: Path) -> None:
     from capture.chart_change import charts
