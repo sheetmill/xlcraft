@@ -20,7 +20,7 @@ import dataclasses
 import io
 import re
 import zipfile
-from collections.abc import Collection
+from collections.abc import Collection, Iterable
 
 import xlio
 from xlrecalc import structure
@@ -45,6 +45,40 @@ def shown(data: bytes, limits: xlio.ReadLimits | None = None) -> dict[str, list[
                     seen.add(chart.part)
                     out.setdefault(sheet.name, []).append(chart)
     return out
+
+
+def drawn(book: xlio.Workbook) -> dict[str, list[str]]:
+    """The chart parts each sheet's drawing names, found without reading the sheets' cells.
+
+    A sheet's part names its drawing after its cells, so that :func:`shown` passes over them all;
+    here its relationships give it.
+    """
+    out: dict[str, list[str]] = {}
+    seen: set[str] = set()
+    for sheet in book:
+        for r in sheet.relationships:
+            drawing = r.target_part
+            if not r.type.endswith("/drawing") or drawing is None or drawing not in book.parts:
+                continue
+            written = book.parts.read(drawing)
+            for held in book.parts.relationships(drawing):
+                part = held.target_part
+                if (
+                    part is None or part in seen or part not in book.parts
+                    or not _CHART.fullmatch(part) or f'"{held.id}"'.encode() not in written
+                ):  # fmt: skip
+                    continue
+                seen.add(part)
+                out.setdefault(sheet.name, []).append(part)
+    return out
+
+
+def names(book: xlio.Workbook, sheets: Iterable[str]) -> dict[str, str]:
+    """The name of the object showing each chart part, on the sheets given."""
+    return {
+        c.part: c.frame.name for s in sheets for c in book.sheet(s).charts
+        if c.frame is not None and c.frame.name
+    }  # fmt: skip
 
 
 def pivot_charts(data: bytes) -> dict[str, str]:

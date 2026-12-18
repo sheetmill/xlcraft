@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import contextlib
 import io
+import itertools
 import re
 import threading
 from collections import OrderedDict
@@ -79,10 +80,17 @@ def cells(book: xlio.Workbook, sheet: str, ref: str | None = None) -> Iterable[x
         return book.sheet(sheet).cells(ref)
     held = reading.cells.get(sheet)
     if held is None:
-        held = list(book.sheet(sheet).cells())
-        if reading.held + len(held) <= _CELLS_KEPT:
-            reading.cells[sheet] = held
-            reading.held += len(held)
+        room = _CELLS_KEPT - reading.held
+        stream = book.sheet(sheet).cells()
+        held = list(itertools.islice(stream, room + 1))
+        if len(held) > room:  # streamed on, not held whole
+            rest = itertools.chain(held, stream)
+            if box is None:
+                return rest
+            r1, c1, r2, c2 = box
+            return (c for c in rest if r1 <= c.row <= r2 and c1 <= c.column <= c2)
+        reading.cells[sheet] = held
+        reading.held += len(held)
     if box is None:
         return held
     r1, c1, r2, c2 = box

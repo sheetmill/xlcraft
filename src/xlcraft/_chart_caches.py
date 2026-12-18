@@ -33,6 +33,7 @@ cells cannot give (another workbook's, ``#REF!``, a literal, a defined name), re
 
 from __future__ import annotations
 
+import html
 import re
 from collections.abc import Callable, Iterable, Iterator
 from dataclasses import dataclass
@@ -43,6 +44,7 @@ import xlio
 import xlrecalc
 
 from xlcraft import _chart_refs, _reading
+from xlcraft._chart_reach import Reach
 from xlcraft._layout import _platform_name
 from xlcraft._lost import quoted
 from xlcraft._refs import PlatformName, address, area
@@ -75,7 +77,7 @@ class Cells:
     """A workbook's cells as a chart reads them: values, number formats, hidden lines.
 
     ``engine``: the values as computed now; without it, the values the file holds.
-    ``references``: those that will be read, so that each sheet's cells are read once for all.
+    ``references``, ``areas``: those that will be read, so that each sheet is read once for all.
     """
 
     def __init__(
@@ -84,8 +86,11 @@ class Cells:
         engine: xlrecalc.Workbook | None = None,
         platform: PlatformName = None,
         references: Iterable[str] = (),
+        areas: Iterable[tuple[str, str]] = (),
     ) -> None:
         self._wanted: dict[str, set[str]] = {}
+        for sheet, ref in areas:
+            self._wanted.setdefault(sheet, set()).add(ref.replace("$", ""))
         for reference in references:
             for sheet, ref in _areas(reference) or ():
                 self._wanted.setdefault(sheet, set()).add(ref.replace("$", ""))
@@ -122,6 +127,12 @@ class Cells:
                     self._sheets[name] = (rows, columns)
         return self._sheets[name]
 
+    def _worksheet(self, name: str) -> bool:
+        try:
+            return self.book.sheet(name).kind == "worksheet"
+        except KeyError:
+            return False
+
     def _line_style(self, sheet: str, row: int, column: int) -> int | None:
         """The format of a cell the file does not hold: its row's, else its column's."""
         if sheet not in self._line_styles:
@@ -137,7 +148,11 @@ class Cells:
     def _stored(self, sheet: str, plain: str) -> dict[tuple[int, int], xlio.Cell]:
         """The cells the file holds in one area, the sheet read once for every area expected."""
         wanted = self._wanted.get(sheet, set())
-        if plain not in wanted:
+        r1, c1, r2, c2 = area(plain)
+        if not any(
+            t <= r1 and left <= c1 and r2 <= b and c2 <= right
+            for t, left, b, right in map(area, wanted)
+        ):
             return {(c.row, c.column): c for c in _reading.cells(self.book, sheet, plain)}
         if sheet not in self._held:
             rows: dict[int, list[tuple[int, int]]] = {}  # each column's, by the areas over it
@@ -153,11 +168,13 @@ class Cells:
 
     def area(self, sheet: str, ref: str) -> list[list[_Cell]] | None:
         """The cells of one area, row by row; ``None`` where the sheet is not a worksheet."""
+        plain = ref.replace("$", "")
+        if sheet in self._wanted and sheet not in self._sheets and self._worksheet(sheet):
+            self._stored(sheet, plain)  # first: the rows are read in the same pass
         held = self._sheet(sheet)
         if held is None:
             return None
         hidden_rows, hidden_columns = held
-        plain = ref.replace("$", "")
         if (sheet, plain) in self._areas_read:
             return self._areas_read[sheet, plain]
         r1, c1, r2, c2 = area(plain)
@@ -446,45 +463,119 @@ def rewrite(
     opened: bytes | None,
     kept: Callable[[str, list[str]], None],
     platform: PlatformName = None,
+    updates: xlrecalc.CachedUpdates | None = None,
 ) -> set[str]:
     """Give each series an edit or a recalculation reached the cache Excel writes (module doc).
 
-    ``now``: the package as it is saved, ``engine`` its values; ``opened``: the file as opened.
-    ``kept`` is told each chart whose references this workbook's cells cannot give, by its sheet.
-    Returns the chart parts written.
+    ``now``: the package as it is saved, ``engine`` its values, ``updates`` what it writes;
+    ``opened``: the file as opened. ``kept`` is told each chart whose references this workbook's
+    cells cannot give, by its sheet. Returns the chart parts written.
+
+    The work follows what was reached: a series whose cells :class:`~xlcraft._chart_reach.Reach`
+    finds as they were is passed over, and the sheets are read for the others alone, each once.
     """
     written: set[str] = set()
-    if not _chart_refs.chart_parts(_reading.book(now).parts):
+    book = _reading.book(now)
+    if not _chart_refs.chart_parts(book.parts):
         return written
-    charts = _chart_refs.shown(now)
-    before_charts = _chart_refs.shown(opened) if opened is not None else {}
-    before_sources = {
-        (c.part, s.where): s for held in before_charts.values() for c in held for s in _sources(c)
-    }  # fmt: skip
-    read = {
-        s.reference
-        for where in (charts, before_charts)
-        for held in where.values() for c in held for s in _sources(c) if s.reference is not None
-    }  # fmt: skip
-    current = Cells(now, engine, platform, read)
-    then = Cells(opened, None, platform, read) if opened is not None else None
-    linked = {c.part for held in before_charts.values() for c in held if c.pivot_source}
+    first = _reading.book(opened) if opened is not None else None
+    drawn = _chart_refs.drawn(book)
+    # a chart whose part is as it was, reading cells alone: its references, from the part's bytes
+    plain: dict[str, list[tuple[str, str]]] = {}
+    for part in (p for parts in drawn.values() for p in parts):
+        if first is not None and part in first.parts:
+            data = book.parts.read(part)
+            if data == first.parts.read(part) and (areas := _plain_areas(data)) is not None:
+                plain[part] = areas
+    reach: Reach | None = None
+    if first is not None and opened is not None:
+        asked = [a for areas in plain.values() for a in areas]
+        reach = Reach(book, now, first, opened, engine, updates, asked)
+        drawn = {
+            s: [p for p in parts if p not in plain or any(reach(*a) for a in plain[p])]
+            for s, parts in drawn.items()
+        }  # fmt: skip
+    if not any(drawn.values()):
+        return written
+    charts = {s: [book.chart(p) for p in parts] for s, parts in drawn.items()}
+    before: dict[str, xlio.Chart] = {}
+    if first is not None:
+        left_now = {p for parts in drawn.values() for p in parts}
+        for parts in _chart_refs.drawn(first).values():
+            before.update((p, first.chart(p)) for p in parts if p in left_now)
+    before_sources = {(p, s.where): s for p, c in before.items() for s in _sources(c)}
+    linked = {p for p, c in before.items() if c.pivot_source}
+
+    def unmoved(chart: xlio.Chart, source: xlio.ChartData) -> bool:
+        old = before_sources.get((chart.part, source.where))
+        return old is not None and (old.reference, old.type) == (source.reference, source.type)
+
+    if first is not None and opened is not None:
+        asked = [
+            a for held in charts.values() for c in held for s in _sources(c)
+            if c.pivot_source is not None or unmoved(c, s)
+            for a in _areas(s.reference or "") or ()
+        ]  # fmt: skip
+        asked += [
+            box for held in charts.values() for c in held
+            if c.pivot_source is not None and (box := _table_box(c, book, first)) is not None
+        ]  # fmt: skip
+        reach = Reach(book, now, first, opened, engine, updates, asked)
+
+    def as_it_was(chart: xlio.Chart, source: xlio.ChartData) -> bool:
+        """Whether nothing this session changed reaches a source: it keeps its cache."""
+        areas = _areas(source.reference or "")
+        return (
+            reach is not None and areas is not None and unmoved(chart, source)
+            and not any(reach(*a) for a in areas)
+        )  # fmt: skip
+
+    left: dict[str, list[tuple[xlio.Chart, list[xlio.ChartData]]]] = {}
     for sheet, held in charts.items():
-        unknown: list[str] = []
         for chart in held:
             if chart.pivot_source is None and chart.part in linked:
                 continue  # unlinked from its removed table: written as Excel leaves it
+            sources = list(_sources(chart))
+            if chart.pivot_source is not None:
+                box = _table_box(chart, book, first)
+                if (
+                    reach is not None and box is not None and not reach(*box)
+                    and all(_areas(s.reference or "") is not None for s in sources)
+                    and not any(reach(*a) for s in sources for a in _areas(s.reference or "") or ())
+                ):  # fmt: skip
+                    continue
+            else:
+                sources = [s for s in sources if not as_it_was(chart, s)]
+            if sources or chart.pivot_source is not None:
+                left.setdefault(sheet, []).append((chart, sources))
+    if not left:
+        return written
+    read = {s.reference for held in left.values() for _, ss in held for s in ss if s.reference}
+    boxes = [_table_box(c, book, None) for held in left.values() for c, _ in held
+             if c.pivot_source is not None]  # fmt: skip
+    current = Cells(now, engine, platform, read, [b for b in boxes if b is not None])
+    then = None
+    if opened is not None:
+        compared = {
+            s.reference for held in left.values() for c, ss in held for s in ss
+            if s.reference and (c.pivot_source is not None or unmoved(c, s))
+        }  # fmt: skip
+        boxes = [_table_box(c, first, None) for held in left.values() for c, _ in held
+                 if c.pivot_source is not None]  # fmt: skip
+        then = Cells(opened, None, platform, compared, [b for b in boxes if b is not None])
+    unknown: dict[str, set[str]] = {}  # by sheet, the parts of the charts kept as they were
+    for sheet, charted in left.items():
+        for chart, sources in charted:
             if chart.pivot_source is not None:
                 done = _pivot_chart(package, chart, current, then)
                 if done is None and source_reached(chart, current, then):
-                    named = chart.frame.name if chart.frame is not None else None
-                    unknown.append(named or chart.part)
+                    unknown.setdefault(sheet, set()).add(chart.part)
                 elif done:
                     written.add(chart.part)
                 continue
             visible = chart.plot_vis_only is not False
             x_values = {s.x_val.where for s in chart.series if s.x_val is not None}
-            for source in _sources(chart):
+            for source in sources:
                 assert source.reference is not None
                 xs = source.where in x_values
                 labels = source.where.rsplit("/", 1)[-1] == "cat"
@@ -500,8 +591,7 @@ def rewrite(
                         )
                     )  # fmt: skip
                     if reached and source.cache is not None:
-                        named = chart.frame.name if chart.frame is not None else None
-                        unknown.append(named or chart.part)
+                        unknown.setdefault(sheet, set()).add(chart.part)
                     continue
                 old = before_sources.get((chart.part, source.where))
                 moved = old is None or old.reference != source.reference
@@ -520,9 +610,57 @@ def rewrite(
                 elif not same(made, source.cache):
                     package.chart(chart.part).set_cache(source.where, made)
                     written.add(chart.part)
-        if unknown:
-            kept(sheet, sorted(set(unknown)))
+    if unknown:
+        names = _chart_refs.names(book, unknown)
+        for sheet, missed in unknown.items():
+            kept(sheet, sorted({names.get(part) or part for part in missed}))
     return written
+
+
+_F = re.compile(rb"<(?:\w+:)?f>([^<]*)</(?:\w+:)?f>")
+
+
+def _plain_areas(part: bytes) -> list[tuple[str, str]] | None:
+    """Every area a chart part names, its titles' too; ``None`` for one to be read in full.
+
+    That is a pivot chart's, one naming anything but cells of this workbook, and one in which
+    no reference is found (another encoding than UTF-8, say).
+    """
+    found = dict.fromkeys(_F.findall(part))
+    if not found or b"pivotSource" in part or b"<!" in part:
+        return None
+    out = []
+    for reference in found:
+        try:
+            areas = _areas(html.unescape(reference.decode()))
+        except UnicodeDecodeError:
+            return None
+        if areas is None:
+            return None
+        out += areas
+    return out
+
+
+def _table_box(
+    chart: xlio.Chart, book: xlio.Workbook | None, other: xlio.Workbook | None
+) -> tuple[str, str] | None:
+    """The sheet and range of a pivot chart's table; given ``other``, only one it holds alike."""
+    if chart.pivot_source is None or book is None:
+        return None
+    sheet_name, table_name = _chart_refs.pivot_table(chart.pivot_source)
+
+    def table(of: xlio.Workbook) -> tuple[str, xlio.PivotTable] | None:
+        for sheet in of:
+            if sheet.name.casefold() == sheet_name and sheet.kind == "worksheet":
+                for t in sheet.pivot_tables:
+                    if t.name.casefold() == table_name:
+                        return sheet.name, t
+        return None
+
+    found = table(book)
+    if found is None or (other is not None and table(other) != found):
+        return None
+    return found[0], found[1].location.ref
 
 
 def source_reached(chart: xlio.Chart, current: Cells, then: Cells | None) -> bool:

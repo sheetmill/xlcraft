@@ -2515,13 +2515,13 @@ class Workbook:
             self._write_updates(updates, report, edited)
             self._note_stale(engine, edited.getvalue())
             if not self._untouched:
-                self._rewrite_chart_caches(edited.getvalue(), engine)
+                self._rewrite_chart_caches(edited.getvalue(), engine, updates)
         elif any(sheet.entered for sheet in self._sheets.values()):
             self._write_entered()
         if recalculate == "off" and not self._untouched:
             buffer = io.BytesIO()
             self._write_to(buffer)
-            self._rewrite_chart_caches(buffer.getvalue(), None)
+            self._rewrite_chart_caches(buffer.getvalue(), None, None)
         if recalculate == "off" and self._has_stale_pivots():
             self._note_stale(*self._engine_snapshot())
         self._set_core_properties()
@@ -2579,7 +2579,9 @@ class Workbook:
             for chart in charts:
                 _chart_caches._pivot_chart(self._pkg, chart, current, then)
 
-    def _rewrite_chart_caches(self, data: bytes, engine: xlrecalc.Workbook | None) -> None:
+    def _rewrite_chart_caches(
+        self, data: bytes, engine: xlrecalc.Workbook | None, updates: xlrecalc.CachedUpdates | None
+    ) -> None:
         """Write again the chart caches an edit or a recalculation reached (``_chart_caches``)."""
         self._notices = [n for n in self._notices if n.code != "chart.cache_kept"]
 
@@ -2594,7 +2596,9 @@ class Workbook:
                 sheet=sheet, count=len(charts),
             ))  # fmt: skip
 
-        written = _chart_caches.rewrite(self._pkg, data, engine, self._opened, kept, self._platform)
+        written = _chart_caches.rewrite(
+            self._pkg, data, engine, self._opened, kept, self._platform, updates
+        )
         self._note_not_modelled(data, written)
 
     def _note_not_modelled(self, data: bytes, written: set[str]) -> None:
@@ -2615,11 +2619,11 @@ class Workbook:
         if not reached:
             return
         by_sheet: dict[str, list[str]] = {}
-        for sheet, held in _chart_refs.shown(data, self._read_limits).items():
-            for chart in held:
-                if chart.part in reached and _chart_view.reasons_of(chart):
-                    named = chart.frame.name if chart.frame is not None else None
-                    by_sheet.setdefault(sheet, []).append(named or chart.part)
+        for sheet, parts in _chart_refs.drawn(now).items():
+            outside = [p for p in parts if p in reached and _chart_view.reasons_of(now.chart(p))]
+            if outside:
+                names_of = _chart_refs.names(now, [sheet])
+                by_sheet[sheet] = [names_of.get(p) or p for p in outside]
         for sheet, charts in by_sheet.items():
             names = sorted(set(charts))
             self._notice(Notice(
