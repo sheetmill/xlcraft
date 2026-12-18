@@ -229,6 +229,9 @@ class Workbook:
         self._quirks = quirks
         self._on_notice = on_notice
         self._notices: list[Notice] = []
+        # chart parts of pivot charts whose tables the structural edit under way removed first
+        self._unlinked: set[str] = set()
+        self._deleting: str | None = None  # the sheet a deletion under way empties first
         self._sheets: dict[str, Sheet] = {}
         self._date1904: bool | None = None
         self._number_formats: dict[int, tuple[int | str, bool]] | None = None
@@ -565,9 +568,17 @@ class Workbook:
         """
         data = self._rebase()
         plan = Plan(self._pkg, data, _io_limits(self._limits))
+        self._unlinked = set()
         if lines is not None and sheet is not None:
-            plan.check_pivots(sheet, lines)  # xlcraft's own refusal, first
             plan.check_lines(sheet, edit)
+            taken = plan.whole_pivots(sheet, lines)
+            if taken:  # Excel removes them first, as Clear All (capture pivot_whole)
+                what = "its rows" if lines.rows else "its columns"
+                self[sheet]._remove_pivots(None, f"{what}, deleted", names=taken)
+                data = self._rebase()
+                plan = Plan(self._pkg, data, _io_limits(self._limits))
+        if deleted is not None:
+            data, plan = self._empty_for_deletion(deleted, data, plan)
         named = renamed[0] if renamed else deleted
         if named is not None:
             plan.check_naming(named, "renaming it" if renamed else "deleting it")
@@ -576,8 +587,9 @@ class Workbook:
         before = self._formula_cells(data)
         plan.apply(
             made, cells, tables, edited=sheet, deleted=deleted, made_lines=lines is not None,
-            platform=self._platform,
+            platform=self._platform, unlinked=self._unlinked,
         )  # fmt: skip
+        self._unlinked = set()
         if deleted is not None:
             self._pkg.remove(plan.sheets[deleted])
             for part in gone:
@@ -604,6 +616,38 @@ class Workbook:
                 return None if to is None else (name, to)
 
             self._note_lost(data, buffer.getvalue(), before, after, place, deleted or sheet or "")
+
+    def _empty_for_deletion(self, sheet: str, data: bytes, plan: Plan) -> tuple[bytes, Plan]:
+        """Remove what a sheet's deletion takes before the sheet goes.
+
+        Its slicers and timelines, as Delete takes each, then its pivot tables, as Clear All over
+        each.
+
+        Capture ``pivot_whole`` (both platforms): the sheet's tables go, their caches where nothing
+        else reads them; the sheet takes its slicer and the slicer's cache. Deleting a sheet whose
+        slicer also filters another sheet's table, Excel's menu route takes the slicer and its
+        cache, the other table kept (the object model's route stopped Excel on both platforms).
+        """
+        found: list[SlicerView | TimelineView] = [v for v in self.slicers if v.sheet == sheet]
+        found += [v for v in self.timelines if v.sheet == sheet]
+        if not plan.pivots(sheet) and not found:
+            return data, plan
+        plan.check_naming(sheet, "deleting it")
+        self._deleting = sheet
+        try:
+            self._remove_for_deletion(sheet, found)
+        finally:
+            self._deleting = None
+        data = self._rebase()
+        return data, Plan(self._pkg, data, _io_limits(self._limits))
+
+    def _remove_for_deletion(self, sheet: str, found: Sequence[SlicerView | TimelineView]) -> None:
+        for view in found:  # first, so that a cache they alone read goes with its last table
+            if isinstance(view, SlicerView):
+                self.delete_slicer(view.name)
+            else:
+                self.delete_timeline(view.name)
+        self[sheet]._remove_pivots(None, "its sheet, deleted")
 
     def _note_lost(
         self,

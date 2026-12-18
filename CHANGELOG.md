@@ -15,6 +15,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   that an edit reached with the notice `chart.not_modelled`.
 
 ### Changed
+- An edit that takes a whole pivot table, its report filters too, removes it as Excel does, where it
+  was refused: deleting its rows, columns or sheet, Clear All, Clear Contents, and a paste, copy or cut
+  over it, each with the notice `pivot.lost`. A sheet's deletion takes its slicers and timelines and
+  their caches. A PivotChart of a removed table, which `delete_pivot_table` refused, stays as a plain
+  chart reading the table's item rows, without caches, with the notice `pivot.chart_unlinked`. A
+  `GETPIVOTDATA` reading a removed table is computed again, to `#REF!`.
 - Charts' references move with rows, columns and sheets through xlio's chart model: each reference
   element (series, titles and labels read from cells, extensions included) is rewritten alone, and the
   rest of the chart part keeps its bytes. Charts of Excel 2016's newer kinds (`chartEx`) now move as the

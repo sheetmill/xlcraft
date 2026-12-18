@@ -71,6 +71,10 @@ _KNOWN = frozenset({
 class ChartAxis:
     """An axis of a chart, as :class:`xlcraft.ChartView` reads it.
 
+    A view gives each of ``major_gridlines``, ``minor_gridlines``, ``deleted`` and ``reversed`` as
+    ``True`` or ``False``; ``None`` is for an axis given as an argument, where it leaves Excel's
+    default.
+
     Attributes:
         title: Its title: a text, a reference to a cell (``"Data!$B$1"``), ``"auto"`` for a
             title without text of its own, or ``None`` for none.

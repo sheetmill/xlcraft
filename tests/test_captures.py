@@ -2,6 +2,7 @@
 
 import csv
 import re
+from collections import Counter
 from pathlib import Path
 from typing import Any
 
@@ -1176,3 +1177,76 @@ def test_links_are_added_as_excels_object_model_adds_them(tmp_path, platform):
         want = {k: v for k, v in excel[case].items() if k != "cell"}
         assert got == want, (case, got, want)
     assert URL.startswith("https://")
+
+
+def _whole_rows(lines: list[str]) -> Counter[str]:
+    """The rows of ``capture.pivot_whole`` without what each save numbers anew: part numbers,
+    cache ids, relationship ids, digests, uniqueIds, and the file name ``pivotSource`` gives."""
+    out: Counter[str] = Counter()
+    for line in lines:
+        if "\tsha256\t" in line or "\text\t" in line or line == "part\txl/calcChain.xml":
+            continue  # the calculation chain is not rebuilt (CAPTURING.md, known deviations)
+        line = re.sub(r"\[[^\]]*\]", "[]", line)  # pivotSource's file name
+        line = re.sub(r"\t(pivotCache|slicerCache|timelineCache)\t\S+$", r"\t\1", line)
+        line = re.sub(r"\tcache=\d+$", "", line)
+        line = re.sub(r"(xl/[\w/]*?|worksheets/sheet|charts/chart)\d+", r"\1N", line)
+        line = re.sub(r"'(P\d)'!", r"\1!", line)  # Excel quotes these sheets' names on its save
+        out[line] += 1
+    return out
+
+
+# What xlcraft writes otherwise than Excel, per case (docs/differs.md): a pivot chart on another
+# sheet than its table keeps the references it read, without caches, where Excel writes its last
+# values as literals; xlio writes the one form for every chart (its capture pivot_chart_unlink).
+_WHOLE_OTHERWISE = {"rows_p1": {"worksheets/sheetN.xml:Chart 2"}}
+
+
+@pytest.mark.parametrize("platform", ["windows", "mac"])
+def test_a_deletion_taking_a_whole_pivot_table_is_made_as_excel_makes_it(tmp_path, platform):
+    """Rows, columns, the sheet, Clear All and a paste over a whole table (capture pivot_whole):
+    the table and its cache go where nothing else reads it, its sheet takes its slicer, a
+    GETPIVOTDATA reads #REF!, and its pivot chart stays as a plain chart."""
+    from capture.chart_read import rows
+    from capture.pivot_whole import CASES, pivot_rows
+
+    import xlcraft
+
+    tsv = CAPTURES / ("windows/pivot_whole.tsv" if platform == "windows" else "pivot_whole_mac.tsv")
+    excel: dict[str, list[str]] = {}
+    for line in tsv.read_text("utf-8").splitlines()[1:]:
+        if not line.startswith("#"):
+            case, rest = line.split("\t", 1)
+            excel.setdefault(case, []).append(rest)
+    base = CAPTURES / (
+        "windows/pivot_whole_excel.xlsx" if platform == "windows" else "pivot_whole_excel_mac.xlsx"
+    )  # Excel's save of the base
+    assert _whole_rows(pivot_rows(base) + rows(base)) == _whole_rows(excel["none"])
+    compared = 0
+    for name, steps in CASES.items():
+        if name == "none" or excel[name] == ["not saved"]:
+            continue
+        out = tmp_path / f"{name}.xlsx"
+        with xlcraft.open(base, platform=platform, on_notice="ignore") as book:  # type: ignore[arg-type]
+            for step in steps:
+                if step["op"] == "delete_sheet":
+                    book.delete_sheet(step["sheet"])
+                    continue
+                sheet, ref = step["range"].split("!")
+                if step["op"] == "delete" and ref[0].isdigit():
+                    first, last = (int(n) for n in ref.split(":"))
+                    book[sheet].delete_rows(first, last - first + 1)
+                elif step["op"] == "delete":
+                    first, last = ref.split(":")
+                    book[sheet].delete_columns(first, ord(last) - ord(first) + 1)
+                elif step["op"] == "clear":
+                    book[sheet].clear(ref, step["what"])
+                else:
+                    book[sheet].copy_range(ref, step["destination"])
+            book.save(out)
+        ours, theirs = _whole_rows(pivot_rows(out) + rows(out)), _whole_rows(excel[name])
+        differ = {f"+{k}" for k in ours - theirs} | {f"-{k}" for k in theirs - ours}
+        charts = {r[1:].split("\t")[1] for r in differ if r[1:].startswith("xl/charts/")}
+        assert charts == _WHOLE_OTHERWISE.get(name, set()), (name, sorted(differ))
+        assert all(r[1:].startswith("xl/charts/") for r in differ), (name, sorted(differ))
+        compared += 1
+    assert compared == 6  # sheet_p1 stopped Excel on both platforms: not saved

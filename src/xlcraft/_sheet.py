@@ -27,6 +27,7 @@ import xlrecalc
 from xlrecalc import pivot, structure
 
 from xlcraft import (
+    _chart_caches,
     _chart_refs,
     _filter,
     _held,
@@ -1290,22 +1291,23 @@ class Sheet:
 
         Raises:
             RefusedError: With ``"contents"`` or ``"all"``: ``range.legacy_array``, part of an
-                array formula, which Excel refuses; ``range.pivot_table``, cells of a pivot table.
-                Excel refuses part of one, and removes the table where the range holds it whole,
-                its report filters too: call :meth:`delete_pivot_table` for that. Nothing is
-                changed. ``"contents"`` or ``"all"`` over the whole sheet (``"A:XFD"``) asks for
-                everything on it, and deletes its pivot tables, with the notice ``pivot.lost``
-                for each.
+                array formula, which Excel refuses; ``range.pivot_table``, part of a pivot table's
+                cells, which Excel refuses. Nothing is changed. A pivot table the range holds
+                whole, its report filters too, goes, as Excel removes it (captures ``overwrites``
+                and ``pivot_whole``, both platforms; :meth:`delete_pivot_table`), with the notice
+                ``pivot.lost``.
             ValueError: Not a range, or ``what`` is not one of the five.
             UnsupportedError: ``format.whole_lines``: ``"formats"`` or ``"all"`` on the whole
                 sheet over rows that have a format of their own (not captured yet): nothing is
                 changed. Whole columns and whole rows lose their own format, as Excel clears
                 them (captures ``whole_lines`` and ``clear_rows``), a row keeping its height.
         """
-        if what in ("contents", "all") and area(range) == (1, 1, MAX_ROW, MAX_COLUMN):
-            self._remove_pivots()  # the whole sheet asked for: its tables go with it
         if what in ("contents", "all"):
-            self._guard_cells(range_of=range)
+            self._guard_cells(range_of=range, whole_pivots=True)
+            if what == "all":
+                self._guard("format_cells", range)
+                self._guard("edit_objects", range)
+            self._remove_pivots(area(range), "the cells cleared")  # Excel removes them first
             self._clear_spills(area(range))
         if what in ("formats", "all"):
             self._guard("format_cells", range)
@@ -2921,11 +2923,17 @@ class Sheet:
         return self._held_in[1]
 
     def _refuse_held(
-        self, box: tuple[int, int, int, int], *, but: tuple[int, int, int, int] | None = None
+        self,
+        box: tuple[int, int, int, int],
+        *,
+        but: tuple[int, int, int, int] | None = None,
+        whole_pivots: bool = False,
     ) -> None:
         """Refuse writing over part of an array formula, or over a pivot table's cells.
 
-        ``but``: cells moved away meanwhile, with the arrays they hold whole.
+        ``but``: cells moved away meanwhile, with the arrays they hold whole. ``whole_pivots``: a
+        pivot table whose cells all lie in ``box``, its report filters too, is not refused (the
+        edit removes it, :meth:`_remove_pivots`).
         """
         held = self._held()
         for array in held.arrays.meeting(box):
@@ -2938,8 +2946,12 @@ class Sheet:
                     sheet=self._name,
                     cells=(at,),
                 )
+        whole = {
+            name for name, boxes in _pivot_tables(held.pivots)
+            if whole_pivots and all(_held.within(b, box) for b in boxes)
+        }  # fmt: skip
         for name, cells in held.pivots:
-            if _held.meets(cells, box):
+            if _held.meets(cells, box) and name not in whole:
                 at = f"{address(*cells[:2])}:{address(*cells[2:])}"
                 raise RefusedError(
                     "range.pivot_table",
@@ -2969,14 +2981,28 @@ class Sheet:
             self._name, cells[:1000], len(cells), {"table": table},
         ))  # fmt: skip
 
-    def _remove_pivots(self) -> None:
-        """Delete the sheet's pivot tables, each with a notice (``pivot.lost``)."""
+    def _remove_pivots(
+        self,
+        box: tuple[int, int, int, int] | None = None,
+        how: str = "the whole sheet's cells",
+        *,
+        names: Collection[str] | None = None,
+    ) -> None:
+        """Delete the pivot tables ``box`` holds whole (all: ``None``), each with ``pivot.lost``.
+
+        As Excel removes a table an edit takes whole: Clear All over it, then the edit (captures
+        ``overwrites`` and ``pivot_whole``, both platforms).
+        """
         for name, boxes in _pivot_tables(self._held().pivots):
+            if box is not None and not all(_held.within(b, box) for b in boxes):
+                continue
+            if names is not None and name not in names:
+                continue
             self.delete_pivot_table(name)
             cells = tuple(f"{address(*b[:2])}:{address(*b[2:])}" for b in boxes)
             self._workbook._notice(Notice(
                 "pivot.lost", "changed",
-                f"pivot table {name!r} was removed with the whole sheet's cells, as the call asked",
+                f"pivot table {name!r} was removed with {how}, as Excel removes it",
                 sheet=self._name, cells=cells, count=1, context={"table": name, "lost": name},
             ))  # fmt: skip
 
@@ -3392,11 +3418,13 @@ class Sheet:
         range_of: str | None = None,
         box: tuple[int, int, int, int] | None = None,
         held: bool = True,
+        whole_pivots: bool = False,
     ) -> None:
         """Refuse changing cells of which one is locked (``protection.locked``).
 
         With ``held``, part of an array formula (``range.legacy_array``) and a pivot table's cells
-        (``range.pivot_table``) too.
+        (``range.pivot_table``) too; with ``whole_pivots``, a pivot table the cells hold whole is
+        not refused.
         """
         if range_of is not None:
             box = area(split_sheet(range_of)[1] if "!" in range_of else range_of)
@@ -3404,7 +3432,7 @@ class Sheet:
         if held:
             for table in self._held().named_in(box):  # its columns' names change with the cells
                 self._workbook._check_table_names(self._name, table)
-            self._refuse_held(box)
+            self._refuse_held(box, whole_pivots=whole_pivots)
         if self._guarded() and self._any_locked(*box):
             raise RefusedError(
                 "protection.locked",
@@ -5360,33 +5388,53 @@ class Sheet:
         none;
         :meth:`Workbook.delete_slicer` and :meth:`Workbook.delete_timeline` delete them.
 
+        A PivotChart of the table stays, as a plain chart of the cells the table held, its link
+        to the table gone, with the notice ``pivot.chart_unlinked`` (capture ``pivot_whole``,
+        both platforms). Its series read those cells without caches, the form Excel writes for
+        a chart on the table's sheet; Excel writes a chart on another sheet with its last values
+        as literals instead (xlio's ``remove_pivot_table``; ``docs/differs.md``).
+
         Raises:
             KeyError: The sheet has no pivot table of that name (case aside).
             RefusedError: ``protection.sheet``: the sheet is protected.
-            UnsupportedError: ``pivot.chart``: the table has a PivotChart. Nothing is changed.
         """
         self._guard("sheet")
         found = self._workbook._pivot_state().table(self._name, name)
         data = self._workbook._rebase()
         charts = _chart_refs.shown(data, self._workbook._read_limits)
         key = (self._name.casefold(), found.name.casefold())
-        if any(
-            c.pivot_source is not None and _chart_refs.pivot_table(c.pivot_source) == key
-            for held in charts.values() for c in held
-        ):  # fmt: skip
-            raise UnsupportedError(
-                "pivot.chart", f"pivot table {found.name!r} has a PivotChart, which xlcraft does "
-                "not change: nothing was changed", sheet=self._name,
-            )  # fmt: skip
-        try:
-            self._xlio().remove_pivot_table(found.name)
-        except ValueError as exc:  # an xlio that refuses a PivotChart itself
-            if "PivotChart" not in str(exc):
-                raise
-            raise UnsupportedError(
-                "pivot.chart", f"pivot table {found.name!r} has a PivotChart, which xlcraft does "
-                "not change: nothing was changed", sheet=self._name,
-            ) from exc  # fmt: skip
+        unlinked = {
+            sheet: sorted((c.frame.name if c.frame is not None else None) or c.part for c in held
+                          if c.pivot_source is not None
+                          and _chart_refs.pivot_table(c.pivot_source) == key)
+            for sheet, held in charts.items()
+        }  # fmt: skip
+        cells = _chart_caches.Cells(data)
+        reading = [
+            (c, _chart_caches.item_references(c, cells)) for held in charts.values() for c in held
+            if c.pivot_source is not None and _chart_refs.pivot_table(c.pivot_source) == key
+        ]  # fmt: skip
+        self._xlio().remove_pivot_table(found.name)
+        for chart, items in reading:  # the item rows alone, as Excel leaves the chart
+            if items is not None and len(chart.series) == 1:
+                series, edited = chart.series[0], self._workbook._pkg.chart(chart.part)
+                if series.cat is not None:
+                    edited.set_data(series.cat.where, "multiLvlStrRef", reference=items[0])
+                if series.val is not None:
+                    edited.set_data(series.val.where, "numRef", reference=items[1])
+        self._workbook._unlinked.update(
+            c.part for held in charts.values() for c in held
+            if c.pivot_source is not None and _chart_refs.pivot_table(c.pivot_source) == key
+        )  # fmt: skip
+        for sheet, names in unlinked.items():
+            if names and sheet != self._workbook._deleting:  # a chart there goes with its sheet
+                self._workbook._notice(Notice(
+                    "pivot.chart_unlinked", "changed",
+                    f"{', '.join(names)} showed the pivot table {found.name!r}, removed: "
+                    f"{'it stays' if len(names) == 1 else 'they stay'} as a plain chart of the "
+                    "cells the table held, without its link to the table, as Excel leaves it",
+                    sheet=sheet, count=len(names), context={"table": found.name},
+                ))  # fmt: skip
         self._workbook._edited()
         self._note_pivot_readers(data, found.name, area(found.location.ref))
 
@@ -5397,6 +5445,7 @@ class Sheet:
         one of its cells. A formula counts where a reference in it falls inside the table.
         """
         here = self._name.casefold()
+        named: set[tuple[int, int]] = set()
 
         def reads(sheet: str, text: str) -> bool:
             if "getpivotdata(" not in text.casefold():
@@ -5405,10 +5454,12 @@ class Sheet:
                 on = (m["sheet"] or "").strip("'").replace("''", "'").casefold() or sheet.casefold()
                 row, column = cell_position(m["cell"].replace("$", ""))
                 if on == here and box[0] <= row <= box[2] and box[1] <= column <= box[3]:
+                    named.add((row, column))
                     return True
             return False
 
         counts, cells = _lost.readers(data, reads)
+        self.marked.update(named)  # the table they named is gone: they are computed anew
         counts["names"] = 0  # a name holds no GETPIVOTDATA that Excel computes
         if any(counts.values()):
             self._workbook._notice(
@@ -6497,9 +6548,11 @@ class Sheet:
             target = (*target[:2], *last)
         if kind == "move":
             self._guard_cells(box=box)
-        target_sheet._guard_cells(box=target, held=kind == "copy" or target_sheet is not self)
+        target_sheet._guard_cells(
+            box=target, held=kind == "copy" or target_sheet is not self, whole_pivots=True
+        )
         if kind == "move" and target_sheet is self:
-            target_sheet._refuse_held(target, but=box)
+            target_sheet._refuse_held(target, but=box, whole_pivots=True)
         if not replace:
             target_sheet._refuse_filled(box, target, moved_here=target_sheet is self)
         grown = kind == "copy" and ":" not in to_cells and (down, across) != (1, 1)
@@ -6510,6 +6563,7 @@ class Sheet:
         for head in heads:  # the text of the block's cell landing on a header
             r, c = (head[0] - target[0]) % down + box[0], (head[1] - target[1]) % across + box[1]
             target_sheet._refuse_long_headers([(head, self.texts(address(r, c))[0][0])])
+        target_sheet._remove_pivots(target, "the cells pasted over it")  # Excel removes it first
         target_sheet._free_spills(target)
         self._workbook._paste(kind, self._name, box, target_sheet._name, target)
         if replaced:

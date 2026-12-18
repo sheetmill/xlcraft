@@ -62,6 +62,7 @@ def move(
     deleted: str | None = None,
     kept: Collection[tuple[str, str]] = (),
     unshown: Collection[xlio.Chart] = (),
+    kept_parts: Collection[str] = (),
 ) -> None:
     """Move the references of ``charts`` (:func:`shown`) and of the ``unshown`` parts by ``made``.
 
@@ -69,6 +70,8 @@ def move(
     (sheet and name, case aside) the edit takes whole: a pivot chart of one becomes a plain chart
     whose references stay as stored, Excel's form (xlio's capture ``pivot_chart_unlink``).
     ``unshown``: the chart parts no sheet's drawing shows (:func:`unshown`), moved the same way.
+    ``kept_parts``: chart parts whose references stay as stored (pivot charts whose tables the
+    edit removed first).
     """
     for sheet, held in charts.items():
         if sheet == deleted:
@@ -76,8 +79,12 @@ def move(
         for chart in held:
             if chart.pivot_source is not None and pivot_table(chart.pivot_source) in kept:
                 continue
+            if chart.part in kept_parts:
+                continue
             _move_chart(package, chart, made)
     for chart in unshown:
+        if chart.part in kept_parts:
+            continue
         if chart.pivot_source is None or pivot_table(chart.pivot_source) not in kept:
             _move_chart(package, chart, made)
 

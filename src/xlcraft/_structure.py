@@ -31,6 +31,9 @@ from xlcraft._refs import area
 # A sheet's relationships, by the last segment of their type, for an edit of its rows or columns.
 # Kept: nothing in them depends on a cell's place. Tables move (``edit_table``).
 _KEPT = {"printerSettings", "hyperlink", "image", "package", "oleObject"}
+# A slicer's and a timeline's parts name their caches and hold no cell, so an edit of rows or
+# columns keeps them; their shapes move in the drawing, as every object's.
+_SLICERS = {"slicer", "timeline"}
 # A form control's properties: its links move (``edit_control_properties``) on every sheet.
 _CONTROLS = {"ctrlProp"}
 # Moved with the sheet's notes (``edit_notes``, ``edit_note_shapes``, ``edit_threaded_comments``).
@@ -246,27 +249,24 @@ class Plan:
                 if pattern.fullmatch(part) and _mentions(self._pkg.read(part), sheet):
                     raise self.unsupported(code, sheet, f"{why} would change {part}")
 
-    def check_pivots(self, sheet: str, lines: Lines) -> None:
-        """Refuse a deletion that takes a whole pivot table, with its report filters.
+    def whole_pivots(self, sheet: str, lines: Lines) -> list[str]:
+        """The pivot tables of ``sheet`` a deletion of ``lines`` takes whole, report filters too.
 
-        Excel makes it, deleting the table; xlcraft does not remove a table's parts with its cells,
-        and names ``delete_pivot_table``. It comes before Excel's refusals: xlrecalc's
-        ``refusal`` refuses a deletion through part of a table (``rows.pivot_table``), as Excel
-        makes none, and a whole one too, as an edit it does not make.
+        Excel removes them, as Clear All over each, then deletes the lines (capture
+        ``pivot_whole``, both platforms). xlrecalc's ``refusal`` refuses a deletion through part
+        of a table (``rows.pivot_table``), as Excel makes none.
         """
         if lines.count >= 0:
-            return
+            return []
+        out = []
         for xml in self.pivots(sheet):
             name, boxes = pivot_boxes(xml)
             if boxes and all(
                 lines.cell(r, c) is None
                 for r1, c1, r2, c2 in boxes for r in (r1, r2) for c in (c1, c2)
             ):  # fmt: skip
-                raise UnsupportedError(
-                    "structure.pivot_table", f"the edit would delete the cells of the pivot "
-                    f"table {name!r}, which Excel removes with them: call "
-                    "delete_pivot_table first; nothing was changed", sheet=sheet,
-                )  # fmt: skip
+                out.append(name)
+        return out
 
     def check_lines(self, sheet: str, edit: structure.Edit) -> None:
         """Excel's refusals, then the parts a row or column edit of ``sheet`` cannot move yet."""
@@ -278,7 +278,7 @@ class Plan:
             raise RefusedError(reason.code, f"Excel makes no such edit: {reason}", sheet=sheet)
         for _, kind, target, external in self.rels(part):
             k = _kind(kind)
-            if external or k in (_KEPT | _NOTES | _MOVED | _CONTROLS) or k == "table":
+            if external or k in (_KEPT | _NOTES | _MOVED | _CONTROLS | _SLICERS) or k == "table":
                 continue
             raise self.unsupported(f"structure.{k}", sheet, f"the edit would move {target}")
         for table, _ in self.tables(sheet):
@@ -319,13 +319,16 @@ class Plan:
         notes_moved: bool = False,
         platform: object = None,
         charts: bool = True,
+        unlinked: Collection[str] = (),
     ) -> None:
         """Make the edit on every part it changes, in xlrecalc's documented order.
 
         Every worksheet, the edited sheet's tables, drawing and pivot tables, every sheet's
         legacy drawing and form controls' properties, every chart and pivot cache, and the
         workbook part. ``charts=False``: the charts are left as they are (a sort moves cells
-        alone, none of the ranges a chart reads).
+        alone, none of the ranges a chart reads). ``unlinked``: the chart parts of pivot charts
+        whose tables this edit removed first, which keep their references as stored, as a pivot
+        chart of a table an edit takes whole does (xlio's capture ``pivot_chart_unlink``).
         """
         sizes = None
         if edited is not None and (made_lines or notes_moved):
@@ -358,7 +361,7 @@ class Plan:
             _chart_refs.move(
                 self._pkg, self.charts, made, deleted=deleted,
                 kept=self._taken_pivots(made, edited, deleted),
-                unshown=self._unshown_charts(),
+                unshown=self._unshown_charts(), kept_parts=unlinked,
             )  # fmt: skip
         for part in self.names:
             if not _PIVOT_CACHE.fullmatch(part):
@@ -433,7 +436,10 @@ class Plan:
             if k == "drawing":
                 new = structure.edit_drawing(old, made, sizes=sizes)
             else:
-                new = structure.edit_pivot_table(old, made)
+                moved = structure.edit_pivot_table(old, made)
+                # a table the edit takes whole was removed before it (Workbook._structural)
+                assert moved is not None, target
+                new = moved
             if new != old:
                 self._pkg.set(target, new)
 

@@ -109,18 +109,14 @@ keeps its caches, reported as `chart.cache_kept`: no capture shows Excel's form 
   says `replace=True`. Excel asks when the cells are dragged there ("There's already data here. Do you
   want to replace it?", capture `overwrites`, Excel for Mac) and not at a cut and paste. The moved
   block's own cells don't count, so moving a block down one row needs no `replace`.
-- Clearing, pasting or moving cells over a whole pivot table, or deleting its rows, columns or cells,
-  is refused, where Excel removes the table without a word (captures `overwrites` and `overwrites_4`,
-  both platforms). **This differs from Excel** on purpose: the call named cells, not the table, its copy
-  of the source and its slicers' connections, and no single call brings those back. To remove one, call
-  {meth}`xlcraft.Sheet.delete_pivot_table`. A call that asks for everything on a sheet removes its
-  tables, each with the notice `pivot.lost`: {meth}`xlcraft.Sheet.clear` over the whole sheet, and
-  {meth}`xlcraft.Workbook.write_dataframe` with `if_sheet_exists="replace"`. Over part of a table Excel refuses too, except for its
-  labels, which a value written over changes as in Excel ({meth}`xlcraft.Sheet.set`).
-- {meth}`xlcraft.Workbook.delete_sheet` of a sheet that holds a pivot table is refused
-  (`structure.pivot_table`), where Excel deletes the sheet and the table with it: xlcraft does not yet
-  remove a pivot table's parts with its sheet. Call {meth}`xlcraft.Sheet.delete_pivot_table` for each
-  of the sheet's tables first, then delete the sheet.
+- Over part of a pivot table Excel refuses clearing, pasting or deleting, and so does xlcraft, except
+  for its labels, which a value written over changes as in Excel ({meth}`xlcraft.Sheet.set`). A
+  table the edit takes whole goes, as Excel removes it (captures `overwrites`, `overwrites_4` and
+  `pivot_whole`, both platforms), each with the notice `pivot.lost`. A PivotChart of it stays as a
+  plain chart reading the cells of the table's items, without caches, with the notice
+  `pivot.chart_unlinked`. **This differs from Excel** for a chart on another sheet than its table,
+  which Excel writes with its last values as literals: xlcraft keeps the references, which lose
+  nothing (xlio's capture `pivot_chart_unlink`).
 - A second label, date or value filter on a pivot field is refused; Excel's menus put it in the first
   one's place.
 - A pivot table over filled cells is refused where Excel asks a person whether to replace them.

@@ -17,7 +17,9 @@ A pivot chart (``pivotSource``) is written from its table, where an edit or a re
 table's place or cells (capture ``pivot_chart_refresh``, both platforms): for a table of one row
 field and one value field with its grand total row, the series reads the item rows and the grand
 total row (``P!$A$4:$A$8`` for four items), its caches hold the items alone, in the table's order,
-and its name, read from the value field's header, is cached as ``Total``. A pivot chart of a table
+and its name, read from the value field's header, is cached as ``Total``. A pivot chart whose
+table this session removed is a plain chart reading the item rows, without caches (capture
+``pivot_whole``), and is left so. A pivot chart of a table
 laid out otherwise (column fields, several values, no grand total row) keeps its caches, reported
 as ``chart.cache_kept``. A series the file gives no cache (a file another program wrote) is given
 none, unless an edit moved its reference. Every other cache is kept as
@@ -391,9 +393,12 @@ def rewrite(
     }  # fmt: skip
     current = Cells(now, engine)
     then = Cells(opened) if opened is not None else None
+    linked = {c.part for held in before_charts.values() for c in held if c.pivot_source}
     for sheet, held in charts.items():
         unknown: list[str] = []
         for chart in held:
+            if chart.pivot_source is None and chart.part in linked:
+                continue  # unlinked from its removed table: Excel writes it without caches
             if chart.pivot_source is not None:
                 done = _pivot_chart(package, chart, current, then)
                 if done is None and source_reached(chart, current, then):
@@ -512,6 +517,23 @@ def _pivot_form(chart: xlio.Chart, cells: Cells) -> _PivotForm | None:
         f"{quoted(sheet.name)}!${letters}${first - 1}",
         ref(c1, first, r2), ref(value_column, first, r2), categories, values,
     )  # fmt: skip
+
+
+def item_references(chart: xlio.Chart, cells: Cells) -> tuple[str, str] | None:
+    """A pivot chart's categories and values over its table's item rows alone.
+
+    Without the grand total row: what it reads once its table is removed (capture
+    ``pivot_whole``, both platforms); ``None`` for a table of a shape no capture shows.
+    """
+    made = _pivot_form(chart, cells)
+    if made is None:
+        return None
+
+    def items(reference: str) -> str:
+        head, _, last = reference.rpartition("$")
+        return f"{head}${int(last) - 1}"
+
+    return items(made.categories), items(made.values)
 
 
 _TOTAL = xlio.StrCache(1, (xlio.CachePoint(0, "Total"),))
