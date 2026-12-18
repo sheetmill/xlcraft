@@ -171,7 +171,8 @@ re-exported: `sheet.format("A1", number_format=xlcraft.BuiltinFormat.DECIMAL_2)`
 their names and categories by Excel's rule for the range's shape, its automatic title and legend,
 its size of 5 by 3 inches. {meth}`xlcraft.Sheet.change_chart` changes the settings of a chart the
 sheet holds, {meth}`xlcraft.Sheet.set_chart_data` its range, and
-{meth}`xlcraft.Sheet.change_chart_series` one series; what xlcraft does not write yet is refused as
+{meth}`xlcraft.Sheet.change_chart_series` one series, and
+{meth}`xlcraft.Sheet.add_chart_series` adds one; what xlcraft does not write yet is refused as
 `chart.feature` before anything changes. `Workbook.charts` reads every chart a sheet shows, a chart sheet's
 included. A chart is
 *modelled* where xlcraft reads and changes every element it holds: column, bar, line, pie and

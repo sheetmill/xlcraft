@@ -15,12 +15,13 @@ from xlcraft import ChartAxis, ChartSeries
 CAPTURES = Path(__file__).parent / "captures"
 BASE = CAPTURES / "chart_combo_base.xlsx"
 RECORDED = {"mac": "chart_combo_mac.tsv", "windows": "windows/chart_combo.tsv"}
-# the recorded changes xlcraft writes, and those it does not yet
+# every recorded change: xlcraft writes each
 WRITTEN: dict[str, dict[str, Any]] = {
     "second_min": {"secondary_axis": ChartAxis(min=5)},
     "second_max": {"secondary_axis": ChartAxis(max=40)},
     "second_units": {"secondary_axis": ChartAxis(major_unit=10, minor_unit=2.5)},
     "second_format": {"secondary_axis": ChartAxis(number_format="0.0")},
+    "second_reversed": {"secondary_axis": ChartAxis(reversed=True)},
     "second_deleted": {"secondary_axis": ChartAxis(deleted=True)},
     "first_min": {"value_axis": ChartAxis(min=5)},
     "category_reversed": {"category_axis": ChartAxis(reversed=True)},
@@ -28,7 +29,6 @@ WRITTEN: dict[str, dict[str, Any]] = {
     "gap_width": {"gap_width": 50},
     "legend_top": {"legend": "top"},
 }
-REFUSED = {"second_reversed": {"secondary_axis": ChartAxis(reversed=True)}}
 
 
 def _excel(platform: str) -> dict[str, str]:
@@ -45,8 +45,8 @@ def _drawn(xml: str) -> str:
     return re.sub(r'uniqueId val="[^"]*"|<c:crosses val="autoZero"/>', "", found)
 
 
-def test_every_recorded_change_is_written_or_refused() -> None:
-    assert set(_excel("mac")) == {"none", *WRITTEN, *REFUSED}
+def test_every_recorded_change_is_written() -> None:
+    assert set(_excel("mac")) == {"none", *WRITTEN}
     assert set(_excel("windows")) < set(_excel("mac"))
 
 
@@ -84,8 +84,8 @@ def test_what_is_refused_changes_nothing() -> None:
     series = [ChartSeries("B2:B5", categories="A2:A5", name="Data!B1")]
     with xlcraft.open(BASE) as book:
         sheet, before = book["Data"], book.charts
-        for given in (*REFUSED.values(), {"secondary_axis": ChartAxis(major_gridlines=True)},
-                      {"overlap": 10}, {"grouping": "stacked"}):  # fmt: skip
+        for given in ({"secondary_axis": ChartAxis(log_base=10)}, {"overlap": 10},
+                      {"grouping": "stacked"}):  # fmt: skip
             with pytest.raises(xlcraft.UnsupportedError) as caught:
                 sheet.change_chart("Combo", **given)
             assert caught.value.code == "chart.feature"
@@ -96,3 +96,17 @@ def test_what_is_refused_changes_nothing() -> None:
         with pytest.raises(ValueError, match="secondary_axis"):
             sheet.add_chart("F40", "column", series=series, secondary_axis=ChartAxis(min=1))
         assert book.charts == before
+
+
+def test_a_view_reads_the_secondary_axis() -> None:
+    with xlcraft.open(BASE) as book:
+        sheet = book["Data"]
+        sheet.change_chart("Combo", secondary_axis=ChartAxis(min=5, max=40))
+        sheet.add_chart("F40", "column", "A1:C5", name="Plain")
+        sheet.add_chart("F60", "scatter", "A1:C5", name="Points")
+        combo, plain, points = book.charts
+    assert combo.secondary_axis is not None
+    assert (combo.secondary_axis.min, combo.secondary_axis.max) == (5, 40)
+    assert combo.value_axis is not None
+    assert combo.value_axis.min is None
+    assert (plain.secondary_axis, points.secondary_axis) == (None, None)

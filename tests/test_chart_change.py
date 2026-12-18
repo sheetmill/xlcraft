@@ -58,6 +58,19 @@ WRITTEN = {
     "bars_min": _value("Bars", min=5),
     "bars_stacked": _chart("Bars", grouping="stacked"),
     "bars_gap": _chart("Bars", gap_width=50),
+    "title_text": _chart("Columns", title="Total"),
+    "title_reference": _chart("Columns", title="Data!A1"),
+    "title_text_over_reference": _chart("Fixed", title="Total"),
+    "auto_title_text": _chart("Auto", title="Total"),
+    "title_added": _chart("Bare", title="Total"),
+    "legend_added": _chart("Bare", legend="right"),
+    "val_reversed": _value(reversed=True),
+    "val_title": _value(title="Units"),
+    "cat_reversed_off": _category("Fixed", reversed=False),
+    "vary_colors": _chart("Bare", vary_colors=True),
+    "markers_one": _series("Lines", 1, markers=True),
+    "grid_minor_on": _value(minor_gridlines=True),
+    "grid_category_on": _category(major_gridlines=True),
     "gap_width": _chart("Columns", gap_width=50),
     "overlap": _chart("Columns", overlap=20),
     "stacked": _chart("Columns", grouping="stacked"),
@@ -72,6 +85,7 @@ WRITTEN = {
     "series_first_categories": _series("Columns", 1, categories="D2:D8"),
     "x_values_other": _series("Points", 1, x_values="C13:C16"),
     "data_shorter": _data("Columns", "A1:C5"),
+    "data_wider": _data("Columns", "A1:D8"),
     "series_later_start": _series("Columns", 1, values="B4:B8", categories="A4:A8"),
     "series_second_categories": _series("Columns", 2, categories="D2:D8"),
     "auto_title_reference": _chart("Auto", title="Data!A1"),
@@ -83,31 +97,22 @@ RIBBON = {
     "ribbon_legend_none": _chart("Columns", legend=None),
     "ribbon_grid_major_off": _value(major_gridlines=False),
     "ribbon_labels_none": _chart("Fixed", data_labels=None),
+    "ribbon_legend_added": _chart("Bare", legend="right"),
+    "ribbon_grid_minor_on": _value(minor_gridlines=True),
+    "ribbon_grid_category_on": _category(major_gridlines=True),
+    "ribbon_labels_added": _chart(
+        "Columns", data_labels=DataLabels(value=True, position="outside_end")
+    ),
+    "ribbon_labels_moved": _chart("Fixed", data_labels=DataLabels(position="center")),
 }
 # the recorded changes xlcraft does not write yet
 REFUSED = {
-    "grid_minor_on": _value(minor_gridlines=True),
-    "grid_category_on": _category(major_gridlines=True),
-    "labels_added": _chart("Columns", data_labels=DataLabels(value=True, position="outside_end")),
-    "title_text": _chart("Columns", title="Total"),
-    "title_reference": _chart("Columns", title="Data!A1"),
-    "title_text_over_reference": _chart("Fixed", title="Total"),
-    "title_added": _chart("Bare", title="Total"),
-    "legend_added": _chart("Bare", legend="right"),
     "val_bounds_auto": _value("Fixed", min=None, max=None),
     "val_units_auto": _value("Fixed", major_unit=None, minor_unit=None),
     "val_log": _value(log_base=10),
-    "val_reversed": _value(reversed=True),
-    "val_title": _value(title="Units"),
-    "cat_reversed_off": _category("Fixed", reversed=False),
-    "vary_colors": _chart("Bare", vary_colors=True),
-    "markers_one": _series("Lines", 1, markers=True),
-    "smooth_one": _chart("Points", smooth=True),
     "series_values": _series("Columns", 2, values="D2:D8"),
     "series_other_cells": _series("Columns", 1, values="D2:D8"),
-    "auto_title_text": _chart("Auto", title="Total"),
     "data_longer": _data("Columns", "A1:C9"),  # a blank label: the labels become a series
-    "data_wider": _data("Columns", "A1:D8"),
     "data_narrower": _data("Columns", "A1:B8"),
     "data_rows": _data("Columns", "A1:C3", series_in="rows"),
 }
@@ -130,14 +135,16 @@ def test_every_recorded_change_is_written_or_refused() -> None:
     """No recorded change is left out: one that differs from Excel's would go unseen."""
     mac = _recorded(CAPTURES / "chart_change_mac.tsv")
     windows = _recorded(CAPTURES / "windows" / "chart_change.tsv")
-    # no call makes these: no method yet, or the same change by the object model as by the ribbon
-    uncalled = {"none", "labels_none", "markers_line_none", "series_color", "series_added",
-                "series_removed", "series_first_removed", "deleted"}  # fmt: skip
+    # no call makes these: no method yet; the object model's own form, where the ribbon's is
+    # written (``labels_added``, ``labels_none``); one series of a chart-wide setting
+    # (``smooth_one``, compared below)
+    uncalled = {"none", "labels_none", "labels_added", "smooth_one", "markers_line_none",
+                "series_color", "series_added", "series_removed", "series_first_removed",
+                "deleted"}  # fmt: skip
     assert set(mac) == {*WRITTEN, *REFUSED, *uncalled}
-    bare = {"title_added", "legend_added", "grid_minor_on", "grid_category_on", "labels_added",
-            "labels_moved"}  # fmt: skip
     ribbon = {c for c in windows if c.startswith("ribbon_")}
-    assert ribbon == {*RIBBON, *(f"ribbon_{c}" for c in bare)}
+    # added with Excel's own words, "Chart Title", which a call gives as the title's text
+    assert ribbon == {*RIBBON, "ribbon_title_added"}
     for case in set(windows) - ribbon:  # chart_axis writes what the Mac's object model writes
         assert _same(windows[case][2]) == _same(mac[case][2]), case
 
@@ -303,7 +310,6 @@ def test_a_label_field_left_out_stays_and_none_resets() -> None:
         ):
             sheet.change_chart("Fixed", data_labels=has)
         for other in (
-            DataLabels(position="center"),
             DataLabels(position=None),
             DataLabels(category=True),
             DataLabels(value=False, category=True),
@@ -334,7 +340,70 @@ def test_the_chart_is_given_by_position_alone() -> None:
     import inspect
 
     for method in (
-        xlcraft.Sheet.change_chart, xlcraft.Sheet.set_chart_data, xlcraft.Sheet.change_chart_series
+        xlcraft.Sheet.change_chart, xlcraft.Sheet.set_chart_data,
+        xlcraft.Sheet.add_chart_series, xlcraft.Sheet.change_chart_series,
     ):  # fmt: skip
         _, chart, *_ = inspect.signature(method).parameters.values()
         assert (chart.name, chart.kind) == ("chart", inspect.Parameter.POSITIONAL_ONLY)
+
+
+def test_smoothed_lines_are_each_series_as_excel_smooths_one(tmp_path: Path) -> None:
+    from capture.chart_change import charts
+
+    out = tmp_path / "out.xlsx"
+    with xlcraft.open(EXCEL, platform="mac") as book:
+        book["Data"].change_chart("Points", smooth=True)
+        book.save(out)
+    ours, before = _same(charts(out)["Points"]), _same(charts(EXCEL)["Points"])
+    excel = _same(_recorded(CAPTURES / "chart_change_mac.tsv")["smooth_one"][2])
+    one = '<c:smooth val="1"/>'
+    assert (excel.count(one), ours.count(one), before.count(one)) == (1, 2, 0)
+    assert ours.replace(one, '<c:smooth val="0"/>') == before
+    assert excel.replace(one, '<c:smooth val="0"/>') == before
+
+
+def test_what_no_capture_shows_stays_refused() -> None:
+    """Beside the recorded changes: their neighbors, whose form is not known."""
+    with xlcraft.open(EXCEL, platform="mac") as book:
+        sheet = book["Data"]
+        sheet.change_chart("Columns", value_axis=ChartAxis(title="Units", reversed=True))
+        before = book.charts
+        for name, given in (
+            ("Columns", {"value_axis": ChartAxis(title="Other")}),
+            ("Columns", {"value_axis": ChartAxis(title=None)}),
+            ("Columns", {"value_axis": ChartAxis(reversed=False)}),
+            ("Columns", {"category_axis": ChartAxis(title="Data!A1")}),
+            ("Points", {"x_axis": ChartAxis(reversed=True)}),
+            ("Points", {"markers": True, "smooth": False}),
+            ("Points", {"lines": True}),
+            ("Columns", {"vary_colors": True}),
+            ("Share", {"data_labels": DataLabels(value=True, position="center")}),
+            ("Columns", {"title": "auto"}),
+        ):
+            with pytest.raises(xlcraft.UnsupportedError) as caught:
+                sheet.change_chart(name, **given)  # type: ignore[arg-type]
+            assert caught.value.code == "chart.feature", (name, given)
+        assert book.charts == before
+
+
+@pytest.mark.parametrize("categories", [None, "A2:A8"])
+def test_a_series_added_is_the_one_a_wider_range_gives(
+    categories: str | None, tmp_path: Path
+) -> None:
+    from capture.chart_change import charts
+
+    out = tmp_path / "out.xlsx"
+    with xlcraft.open(EXCEL, platform="mac") as book:
+        sheet = book["Data"]
+        new = xlcraft.ChartSeries("D2:D8", categories=categories, name="Data!D1")
+        sheet.add_chart_series("Columns", new)
+        for chart, refused in (
+            ("Lines", new),
+            ("Columns", xlcraft.ChartSeries("D2:D8", categories="B2:B8")),
+            ("Columns", xlcraft.ChartSeries("D2:D8", kind="line")),
+        ):
+            with pytest.raises(xlcraft.UnsupportedError):
+                sheet.add_chart_series(chart, refused)
+        book.save(out)
+    excel = _recorded(CAPTURES / "chart_change_mac.tsv")["data_wider"][2]
+    assert _same(charts(out)["Columns"]) == _same(excel)

@@ -18,21 +18,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `vary_colors` for one series of columns or bars, and a line or scatter chart's
   `markers`, `smooth` and `lines`, and `data_labels` (`DataLabels`: the values shown at a position)
   are set as Excel's Add Chart Element and Format panes set them;
-  an axis's title or logarithmic scale, a value axis reversed, `vary_colors` elsewhere and other
+  an axis's logarithmic scale, `vary_colors` elsewhere and other
   data labels are refused (`chart.feature`) until a capture records them.
   `series=` takes the series by their references (`ChartSeries`) in place of a range; a line series
   in a column chart, on the primary or a secondary axis, makes a combination as Change Chart Type >
   Combo makes it, `secondary_axis` setting the secondary axis (on the Mac the bar group keeps its overlap, as Excel for Mac writes it).
-- `Sheet.change_chart`, `Sheet.set_chart_data` and `Sheet.change_chart_series` change a chart the sheet
-  holds, its formatting kept, each change as Excel makes it on a formatted chart: the title or the
-  legend removed, the legend moved, a clustered column or bar chart stacked, gap width and
-  overlap, an axis's bounds, units, number format, kind and order, gridlines and data labels removed, another range of as many series, a
+- `Sheet.change_chart`, `Sheet.set_chart_data`, `Sheet.add_chart_series` and `Sheet.change_chart_series` change a chart the sheet
+  holds, its formatting kept, each change as Excel makes it on a formatted chart: titles and axis titles,
+  the legend, gridlines and data labels added, moved or removed, a clustered column or bar chart stacked, gap width and
+  overlap, an axis's bounds, units, number format, kind and order, colors by point, markers, another range, a
   series' references and name. A change xlcraft does not write yet is refused (`chart.feature`)
   before anything changes, and so are a chart with elements outside the model (`chart.not_modelled`)
   and a name two charts of the sheet have (`chart.name_ambiguous`; give the chart itself, from
   `Workbook.charts`).
-- A save writes the file's name into each pivot chart's source, as Excel does (not yet with
-  `platform="mac"`).
+- `Workbook.copy_sheet` copies a sheet's charts, which read the copy where they read the sheet, and
+  `Sheet.move_range` within a sheet takes the charts its block holds whole along, as Excel does.
+- A save writes the file's name into each pivot chart's source, as Excel does.
 - `Workbook.charts` reads every chart a sheet shows, a chart sheet's included (`ChartView`,
   `ChartSeriesView`, `ChartAxis`): its place, kind, grouping, title, legend, axes, and its series with
   their references and cached values; a pivot chart names its table. `modelled` and `reasons` say
@@ -50,7 +51,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   was refused: deleting its rows, columns or sheet, Clear All, Clear Contents, and a paste, copy or cut
   over it, each with the notice `pivot.lost`. A sheet's deletion takes its slicers and timelines and
   their caches. A PivotChart of a removed table, which `delete_pivot_table` refused, stays as a plain
-  chart reading the table's item rows, without caches, with the notice `pivot.chart_unlinked`.
+  chart showing its last values, as Excel leaves it, with the notice `pivot.chart_unlinked`.
 - Charts' references move with rows, columns and sheets through xlio's chart model: each reference
   element (series, titles and labels read from cells, extensions included) is rewritten alone, and the
   rest of the chart part keeps its bytes. Charts of Excel 2016's newer kinds (`chartEx`) now move as the

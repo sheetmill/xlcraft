@@ -101,6 +101,16 @@ def move(
             _move_chart(package, chart, made)
 
 
+def rename_sheet(
+    package: xlio.edit.Package, data: bytes, parts: Collection[str], old: str, new: str
+) -> None:
+    """Make the references of the chart ``parts`` to the sheet ``old`` read ``new``."""
+    renamed = structure.Edit.rename_sheet(old, new)
+    with xlio.open(io.BytesIO(data)) as book:
+        for part in parts:
+            _move_chart(package, book.chart(part), renamed)
+
+
 def errors(text: str) -> int:
     """How many ``#REF!`` a reference holds, texts in quotes left out."""
     return _QUOTED.sub("", text).count("#REF!")

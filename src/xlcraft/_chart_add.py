@@ -192,19 +192,33 @@ def check_axis(argument: str, settings: Mapping[str, Any]) -> None:
         raise ValueError(f"an axis's kind is auto, text or date: {kind!r}")
     unrecorded = []
     for name, value in settings.items():
-        if (
-            name not in _AXIS_WRITTEN
-            or value is None
-            or (category and name in _AXIS_SCALE)
-            or (name == "reversed" and not (category and value))
-            or (name == "deleted" and not value)
-        ):
+        if name == "title":  # a text added (``val_title``); not read from a cell
+            fine = isinstance(value, str) and value != "auto" and not TITLE_CELL.fullmatch(value)
+        elif name == "reversed":  # a scatter chart's axes are not recorded
+            fine = argument == "category_axis" or (
+                bool(value) and argument in ("value_axis", "secondary_axis")
+            )
+        elif name == "deleted":
+            fine = bool(value)
+        else:
+            fine = name in _AXIS_WRITTEN and value is not None
+            fine = fine and not (category and name in _AXIS_SCALE)
+        if not fine:
             unrecorded.append(f"{name}={value!r}")
     if unrecorded:
         raise UnsupportedError(
             "chart.feature", f"the {argument}'s {', '.join(unrecorded)}: how Excel writes it is "
             "not recorded yet: nothing was changed",
         )  # fmt: skip
+
+
+def set_axis(edited: xlio.edit.Chart, where: str, settings: Mapping[str, Any]) -> None:
+    """Give the axis at ``where`` the settings :func:`check_axis` passed, its title apart."""
+    others = {k: v for k, v in settings.items() if k != "title"}
+    if others:
+        edited.set_axis(where, **others)
+    if "title" in settings:
+        edited.set_title(where, text=settings["title"])
 
 
 def axes_of(
@@ -292,7 +306,7 @@ class DataLabels:
 POSITIONS = {"center": "ctr", "inside_end": "inEnd", "inside_base": "inBase",
               "outside_end": "outEnd", "best_fit": "bestFit", "left": "l", "right": "r",
               "above": "t", "below": "b"}  # fmt: skip
-_POSITIONS_BY_KIND = {  # those Excel was recorded writing (xlio's capture chart_features)
+POSITIONS_BY_KIND = {  # those Excel was recorded writing (xlio's capture chart_features)
     "column": ("center", "inside_end", "inside_base", "outside_end"),
     "bar": ("center", "inside_end", "inside_base", "outside_end"),
     "line": ("center", "right"), "scatter": ("center", "right"), "pie": ("center", "outside_end"),
@@ -320,7 +334,7 @@ def labels_of(kind: str, labels: DataLabels | None) -> dict[str, Any] | None:
     labels = DataLabels(*(None if isinstance(v, Unchanged) else v for v in given))
     unrecorded = [k for k in ("category", "series_name", "percent", "number_format")
                   if getattr(labels, k) is not None]  # fmt: skip
-    if labels.value and labels.position not in _POSITIONS_BY_KIND[kind]:
+    if labels.value and labels.position not in POSITIONS_BY_KIND[kind]:
         unrecorded.append(f"position={labels.position!r} on a {kind} chart")
     if unrecorded:
         raise UnsupportedError(

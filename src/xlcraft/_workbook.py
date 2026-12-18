@@ -130,12 +130,29 @@ def _keep_person_ids(source: bytes, copied: bytes) -> bytes:
 
 
 def _copyable_drawing(plan: Plan, drawing: str) -> bool:
-    """A drawing whose objects relate to images only, no chart among them (copied as a part)."""
-    if b"<xdr:graphicFrame" in plan._pkg.read(drawing):
-        return False
-    return all(
-        not external and _kind_of(kind) == "image" for _, kind, _, external in plan.rels(drawing)
-    )
+    """A drawing whose objects relate to images and plain charts only (copied as parts).
+
+    Not a pivot chart, a chart of Excel 2016's newer kinds, or one with parts of its own other
+    than its style and colors: no capture shows their copies.
+    """
+    for _, kind, target, external in plan.rels(drawing):
+        if external or _kind_of(kind) not in ("image", "chart"):
+            return False
+        if _kind_of(kind) == "chart" and (
+            b"pivotSource>" in plan._pkg.read(target)
+            or any(ext or _kind_of(k) not in _CHART_PARTS for _, k, _, ext in plan.rels(target))
+        ):
+            return False
+    return True
+
+
+# the parts a chart is copied with: their names and content types
+_CHART_TYPE = "application/vnd.openxmlformats-officedocument.drawingml.chart+xml"
+_CHART_PARTS = {
+    "chartStyle": ("xl/charts/style{}.xml", "application/vnd.ms-office.chartstyle+xml"),
+    "chartColorStyle": ("xl/charts/colors{}.xml", "application/vnd.ms-office.chartcolorstyle+xml"),
+}
+_CHART_SERIES_ID = re.compile(rb'(uniqueId val=")\{[^"]*\}(")')
 
 
 def _kind_of(rel_type: str) -> str:
@@ -943,6 +960,19 @@ class Workbook:
         if held is not None:
             held.marked.update(_cell_places(cells))
 
+    def _copy_chart(self, plan: Plan, part: str) -> str:
+        """Copy a chart part with its style and colors parts, each series with a new id."""
+        own = self._pkg.free_name("xl/charts/chart{}.xml")
+        data = _CHART_SERIES_ID.sub(lambda m: m[1] + _new_guid() + m[2], self._pkg.read(part))
+        self._pkg.add(own, data, _CHART_TYPE)
+        ids = {}
+        for rid, kind, target, _ in plan.rels(part):
+            name, content_type = _CHART_PARTS[_kind_of(kind)]
+            beside = self._pkg.free_name(name)
+            self._pkg.add(beside, self._pkg.read(target), content_type)
+            ids[rid] = self._pkg.relate(own, beside, kind)
+        return own
+
     def _paste(self, kind: str, sheet: str, box: Box, to_sheet: str, target: Box) -> None:
         """Copy (``kind`` ``"copy"``) or move the cells of ``box`` onto ``target``, as Excel pastes.
 
@@ -988,6 +1018,7 @@ class Workbook:
         paste = Paste(plan, kind, sheet, box, to_sheet, tiles)
         handled = paste.handled(bool(copies))
         paste.check(edit, handled=handled)
+        paste.check_charts(LineSizes(data, self._platform))
         # notes, threads and drawings copied as xlio copies them, onto cells whose notes and
         # threads go first (a note on a cell written over goes: capture structure_copy)
         by_copy = "copy.threaded_comments" in handled
@@ -1314,19 +1345,22 @@ class Workbook:
 
         The copy is named as Excel names it, the name then `` (2)`` (or the next free number),
         and becomes the active sheet unless ``activate`` is false. Its cells, formats, merges,
-        notes, threaded comments, pictures and shapes, conditional formats, validation and
+        notes, threaded comments, pictures, shapes and charts, conditional formats, validation and
         layout are the sheet's; its formulas that name the sheet read the copy; its own defined
         names, and the workbook's names that read the sheet, are copied for it, each reading the
         copy. Its tables are made anew, named as Excel names a copy (``Sales`` to ``Sales3``),
         and the copy's formulas name them; threads, notes and drawings keep their places and
-        take new ids (capture ``sheet_copy_parts``, both platforms). Nothing else changes.
+        take new ids (capture ``sheet_copy_parts``, both platforms). Its charts keep their names
+        and read the copy where they read the sheet (capture ``chart_copy``, both platforms).
+        Nothing else changes.
 
         Raises:
             KeyError: No such sheet, or no sheet ``before`` or ``after``.
             ValueError: Neither or both of ``before`` and ``after``.
             UnsupportedError: The sheet holds a part xlcraft does not copy yet
-                (``copy.pivot_table``; ``copy.drawing`` for a chart or an object related to
-                anything but an image), or its copy's name would need shortening
+                (``copy.pivot_table``; ``copy.drawing`` for a pivot chart, a chart of Excel
+                2016's newer kinds, or an object related to anything but an image or a
+                chart), or its copy's name would need shortening
                 (``copy.sheet_name``): nothing is changed.
         """
         actual = self[name].name
@@ -1388,6 +1422,7 @@ class Workbook:
         target_part = self._pkg.free_name("xl/worksheets/sheet{}.xml")
         self._pkg.add(target_part, b"", _WORKSHEET_TYPE)
         ids = {}
+        copied_charts: list[str] = []
         for rid, kind, target, external in copied:
             k = _kind_of(kind)
             if not external and k in _COPIED_PARTS:
@@ -1409,8 +1444,17 @@ class Workbook:
                     lambda m: m[1] + _new_guid() + m[2], self._pkg.read(target)
                 )
                 self._pkg.add(own, b"", _DRAWING_TYPE)
+                root = re.search(rb"<(?:\w+:)?wsDr\b[^>]*>", data_of)
+                if root is not None and b"xmlns:a=" in root[0]:  # as Excel writes the copy's frame
+                    data_of = data_of.replace(
+                        b"<xdr:cNvGraphicFramePr/>",
+                        b"<xdr:cNvGraphicFramePr><a:graphicFrameLocks/></xdr:cNvGraphicFramePr>",
+                    )
                 images = {}
                 for image_rid, image_kind, image, image_external in plan.rels(target):
+                    if _kind_of(image_kind) == "chart":
+                        image = self._copy_chart(plan, image)
+                        copied_charts.append(image)
                     images[image_rid] = self._pkg.relate(
                         own, image, image_kind, external=image_external
                     )
@@ -1435,6 +1479,8 @@ class Workbook:
         buffer = io.BytesIO()
         self._write_to(buffer)
         self._reopen(buffer.getvalue())
+        if copied_charts:  # their references to the sheet name the copy (capture chart_copy)
+            _chart_refs.rename_sheet(self._pkg, buffer.getvalue(), copied_charts, actual, new)
         if copies:
             writer = self._pkg.sheet(new)
             for table, (copy_name, down, right) in copies.items():
@@ -2394,10 +2440,10 @@ class Workbook:
         """Write the saved file's name into each pivot chart's source, as Excel does at a save.
 
         ``[grow.xlsx]P!PT``: at every save, refreshed or not (captures ``pivot_chart_refresh``,
-        ``pivot_chart_shapes`` and ``pivot_whole``). Not yet with ``platform="mac"``.
+        ``pivot_chart_shapes`` and ``pivot_whole``, both platforms).
         """
         stored = self._base is not None or self._source is not None  # else a new workbook
-        if self._platform == "mac" or not stored or not _pivot_stale.has_pivots(self._pkg):
+        if not stored or not _pivot_stale.has_pivots(self._pkg):
             return
         data = self._base if self._base is not None else _bytes_of(self._source)
         if not _chart_refs.pivot_charts(data):
@@ -2408,6 +2454,17 @@ class Workbook:
             named = f"[{file}]{source.rpartition(']')[2]}"
             if named != source:
                 self._pkg.chart(part).set_pivot_source(named)
+
+    def _pivot_chart_caches(self, charts: list[xlio.Chart], data: bytes) -> None:
+        """Write pivot charts' caches as their tables are now, where an edit changed the tables."""
+        current = _chart_caches.Cells(data, None, self._platform)
+        then = (
+            _chart_caches.Cells(self._opened, None, self._platform)
+            if self._opened is not None else None
+        )  # fmt: skip
+        if then is not None:
+            for chart in charts:
+                _chart_caches._pivot_chart(self._pkg, chart, current, then)
 
     def _rewrite_chart_caches(self, data: bytes, engine: xlrecalc.Workbook | None) -> None:
         """Write again the chart caches an edit or a recalculation reached (``_chart_caches``)."""

@@ -24,7 +24,7 @@ from xlcraft import _chart_refs
 from xlcraft._errors import RefusedError, UnsupportedError
 from xlcraft._held import pivot_boxes
 from xlcraft._held import within as _within
-from xlcraft._layout import Layout
+from xlcraft._layout import Layout, LineSizes
 from xlcraft._measure import LARGEST
 from xlcraft._refs import area
 
@@ -647,6 +647,56 @@ class Paste:
             out.add("copy.drawing")
         return out
 
+    def _whole_charts(self) -> list[tuple[str, int, int, tuple[int, ...]]]:
+        """The sheet's charts the block holds whole: part, the anchor's span, its corner cells.
+
+        A chart goes with a block that holds all of it, not its corner alone (capture
+        ``chart_copy``). An edge on a line's start ends in the line before it.
+        """
+        out: list[tuple[str, int, int, tuple[int, ...]]] = []
+        for _, part in self._related(self.sheet, "drawing"):
+            xml = self.plan._pkg.read(part)
+            for anchor in _ANCHOR.finditer(xml):
+                cells = _CORNERS.search(anchor[0])
+                if cells is None or b"<xdr:graphicFrame" not in anchor[0]:
+                    continue
+                c1, r1, c2, c_off, r2, r_off = (int(n) for n in cells.groups())
+                last = (r2 + (r_off > 0), c2 + (c_off > 0))
+                if _inside(self.box, r1 + 1, c1 + 1) and _inside(self.box, *last):
+                    out.append((part, anchor.start(), anchor.end(), (r1 + 1, c1 + 1, *last)))
+        return out
+
+    def check_charts(self, sizes: LineSizes) -> None:
+        """Refuse a chart moved over rows or columns of other sizes: its size there is unknown."""
+        if self.kind != "move" or self.across:
+            return
+        down, right = self.targets[0][0] - self.box[0], self.targets[0][1] - self.box[1]
+        for _, _, _, (r1, c1, r2, c2) in self._whole_charts():
+            if any(
+                abs(sizes.row_height(self.sheet, r) - sizes.row_height(self.sheet, r + down)) > 1e-6
+                for r in range(r1, r2 + 1)
+            ) or any(
+                abs(sizes.column_width(self.sheet, c) - sizes.column_width(self.sheet, c + right))
+                > 1e-6
+                for c in range(c1, c2 + 1)
+            ):
+                raise UnsupportedError(
+                    "copy.drawing", "a chart moved with its block over rows or columns of other "
+                    "sizes, which xlcraft does not write yet: nothing was changed",
+                    sheet=self.sheet,
+                )  # fmt: skip
+
+    def _move_charts(self) -> None:
+        """Move the charts the block holds whole with it, their place in z-order kept."""
+        down, right = self.targets[0][0] - self.box[0], self.targets[0][1] - self.box[1]
+        for part, start, end, _ in reversed(self._whole_charts()):
+            xml = self.plan._pkg.read(part)
+            moved = _COLUMN_ROW.sub(
+                lambda m: m[1] + str(int(m[3]) + (right if m[2] == b"col" else down)).encode()
+                + m[4], xml[start:end], count=4,
+            )  # fmt: skip
+            self.plan._pkg.set(part, xml[:start] + moved + xml[end:])
+
     def inside_tables(self) -> bool:
         """Whether every table the paste meets, or lands beside, holds each tile it meets.
 
@@ -717,6 +767,8 @@ class Paste:
                 package.set(part, new)
         if notes:
             self._notes(made)
+        if self.kind == "move" and not self.across:
+            self._move_charts()
         if self.kind == "move":
             _chart_refs.move(package, plan.charts, made, unshown=plan._unshown_charts())
             for part in plan.names:
@@ -778,6 +830,14 @@ _FROM = re.compile(
     rb"<xdr:row>(\d+)</xdr:row>",
     re.S,
 )
+_CORNERS = re.compile(  # the cells a two-cell anchor's corners lie in, and the last's offsets
+    rb"<xdr:from>\s*<xdr:col>(\d+)</xdr:col>\s*<xdr:colOff>-?\d+</xdr:colOff>\s*"
+    rb"<xdr:row>(\d+)</xdr:row>.*?<xdr:to>\s*<xdr:col>(\d+)</xdr:col>\s*"
+    rb"<xdr:colOff>(-?\d+)</xdr:colOff>\s*<xdr:row>(\d+)</xdr:row>\s*"
+    rb"<xdr:rowOff>(-?\d+)</xdr:rowOff>",
+    re.S,
+)
+_COLUMN_ROW = re.compile(rb"(<xdr:(col|row)>)(\d+)(</xdr:(?:col|row)>)")
 _ANCHOR_RID = re.compile(rb'\br:(?:embed|link|id)="([^"]*)"')
 _DRAWING_ROOT = re.compile(rb"<((?:[\w.-]+:)?)wsDr\b[^>]*?/?>")
 _XDR = b'xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing"'

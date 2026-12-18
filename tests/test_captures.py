@@ -892,8 +892,10 @@ def test_pivot_charts_are_written_from_their_table_as_excel_writes_them(tmp_path
             name,
             sorted(compared(ours) ^ compared(excel[name])),
         )
-        # the file saved (``[grow.xlsx]P!PT``); with platform="mac" xlcraft keeps it as stored
-        assert sources(ours) == sources(excel[name] if platform == "windows" else rows(base)), name
+        # the file saved (``[grow.xlsx]P!PT``), refreshed or not, under the Mac run's own name
+        saved_as = {r.replace(f"pcrefresh_{name}_mac.xlsx", f"{name}.xlsx")
+                    for r in sources(excel[name])}  # fmt: skip
+        assert sources(ours) == saved_as, name
         references.add(frozenset(r for r in compared(ours) if "\tcat\tstrRef\t" in r))
     assert len(references) == 3  # four items (none, rename), five, three: the cases differ
 
@@ -1250,10 +1252,37 @@ def _whole_rows(lines: list[str]) -> Counter[str]:
     return out
 
 
-# What xlcraft writes otherwise than Excel, per case (docs/differs.md): a pivot chart on another
-# sheet than its table keeps the references it read, without caches, where Excel writes its last
-# values as literals; xlio writes the one form for every chart (its capture pivot_chart_unlink).
+# What xlcraft writes otherwise than Excel, per case: these charts hold no caches, where Excel
+# writes one of two forms by the sheet the workbook opened on, and xlcraft keeps every chart's
+# references (xlio's capture pivot_chart_unlink).
 _WHOLE_OTHERWISE = {"rows_p1": {"worksheets/sheetN.xml:Chart 2"}}
+
+
+def _with_charts_of(source: Path, saved: Path, target: Path, table: str) -> Path:
+    """``saved``, ``table``'s charts reading what ``source``'s read: those Excel started from.
+
+    ``pivot_whole``'s base has charts without caches, which decides the form Excel gives them;
+    Excel's save of it has caches.
+    """
+    import xlio
+
+    def charts(path: Path) -> dict[tuple[str, str], Any]:
+        with xlio.open(path) as book:
+            return {(s.name, c.frame.name): c for s in book.sheets for c in s.charts}  # type: ignore[union-attr]
+
+    given = charts(source)
+    with xlio.edit.open(saved) as package:
+        for key, chart in charts(saved).items():
+            if not (chart.pivot_source or "").endswith(f"!{table}"):
+                continue
+            edited = package.chart(chart.part)
+            for old, new in zip(chart.series, given[key].series, strict=True):
+                for field in ("tx", "cat", "val"):
+                    was, to = getattr(old, field), getattr(new, field)
+                    assert to.cache is None
+                    edited.set_data(was.where, to.type, reference=to.reference, text=to.text)
+        package.save(target)
+    return target
 
 
 @pytest.mark.parametrize("platform", ["windows", "mac"])
@@ -1281,7 +1310,11 @@ def test_a_deletion_taking_a_whole_pivot_table_is_made_as_excel_makes_it(tmp_pat
         if name == "none" or excel[name] == ["not saved"]:
             continue
         out = tmp_path / f"{name}.xlsx"
-        with xlcraft.open(base, platform=platform, on_notice="ignore") as book:  # type: ignore[arg-type]
+        started = _with_charts_of(
+            CAPTURES / "pivot_whole_base.xlsx", base, tmp_path / "started.xlsx",
+            f"PT{name[-1]}",
+        )  # fmt: skip
+        with xlcraft.open(started, platform=platform, on_notice="ignore") as book:  # type: ignore[arg-type]
             for step in steps:
                 if step["op"] == "delete_sheet":
                     book.delete_sheet(step["sheet"])

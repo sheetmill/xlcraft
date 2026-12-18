@@ -409,7 +409,7 @@ def rewrite(
         unknown: list[str] = []
         for chart in held:
             if chart.pivot_source is None and chart.part in linked:
-                continue  # unlinked from its removed table: Excel writes it without caches
+                continue  # unlinked from its removed table: written as Excel leaves it
             if chart.pivot_source is not None:
                 done = _pivot_chart(package, chart, current, then)
                 if done is None and source_reached(chart, current, then):
@@ -568,23 +568,6 @@ def _pivot_form(chart: xlio.Chart, cells: Cells) -> tuple[_PivotSeries, ...] | N
             name, name_cache, categories, ref(column, first, r2), category_cache, value_cache
         ))  # fmt: skip
     return tuple(out)
-
-
-def item_references(chart: xlio.Chart, cells: Cells) -> tuple[str, str] | None:
-    """A pivot chart's categories and values over its table's item rows alone.
-
-    Without the grand total row: what it reads once its table is removed (capture
-    ``pivot_whole``, both platforms, a table of one value field); ``None`` for another shape.
-    """
-    made = _pivot_form(chart, cells)
-    if made is None or len(made) != 1 or len(chart.series) != 1:
-        return None
-
-    def items(reference: str) -> str:
-        head, _, last = reference.rpartition("$")
-        return f"{head}${int(last) - 1}"
-
-    return items(made[0].categories), items(made[0].values)
 
 
 _TOTAL = xlio.StrCache(1, (xlio.CachePoint(0, "Total"),))

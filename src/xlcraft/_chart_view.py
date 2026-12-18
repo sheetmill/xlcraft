@@ -163,6 +163,7 @@ class ChartView:
         pivot_table: For a pivot chart, its pivot table (``"Sheet!PivotTable1"``); else ``None``.
         category_axis: Its category axis, or ``None`` (a pie, a scatter).
         value_axis: Its value axis, or ``None``.
+        secondary_axis: The secondary value axis some of its series are plotted on, or ``None``.
         x_axis: A scatter's x axis, or ``None``.
         y_axis: A scatter's y axis, or ``None``.
         modelled: xlcraft reads and changes every element it holds (module doc).
@@ -187,6 +188,7 @@ class ChartView:
     pivot_table: str | None
     category_axis: ChartAxis | None
     value_axis: ChartAxis | None
+    secondary_axis: ChartAxis | None
     x_axis: ChartAxis | None
     y_axis: ChartAxis | None
     modelled: bool
@@ -328,6 +330,15 @@ def _axes(chart: xlio.Chart) -> tuple[ChartAxis | None, ...]:
     category = next((a for a in held if a.type in ("catAx", "dateAx")), None)
     value = next((a for a in held if a.type == "valAx"), None)
     return *(None if a is None else axis_of(chart, a) for a in (category, value)), None, None
+
+
+def secondary_of(chart: xlio.Chart) -> xlio.ChartAxis | None:
+    """The value axis of the chart's groups that are not on its first group's axes."""
+    if not chart.groups or chart.groups[0].type in ("scatterChart", "bubbleChart"):
+        return None
+    others = {i for g in chart.groups[1:] for i in g.ax_ids} - set(chart.groups[0].ax_ids)
+    found = [a for a in chart.axes if a.ax_id in others and a.type == "valAx"]
+    return found[0] if len(found) == 1 else None
 
 
 class _Room:
@@ -497,6 +508,7 @@ def view_of(
         grouping = _GROUPING.get(first.grouping, first.grouping)
     rich = chart.title is not None and chart.title.rich
     axes = _axes(chart)
+    second = secondary_of(chart)
     return ChartView(
         sheet=sheet.name,
         name=None if on_chart_sheet or chart.frame is None else chart.frame.name,
@@ -511,6 +523,7 @@ def view_of(
         else chart.pivot_source.rpartition("]")[2],
         category_axis=axes[0],
         value_axis=axes[1],
+        secondary_axis=None if second is None else axis_of(chart, second),
         x_axis=axes[2],
         y_axis=axes[3],
         modelled=not reasons,

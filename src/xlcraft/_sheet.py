@@ -5391,11 +5391,11 @@ class Sheet:
         none;
         :meth:`Workbook.delete_slicer` and :meth:`Workbook.delete_timeline` delete them.
 
-        A PivotChart of the table stays, as a plain chart of the cells the table held, its link
-        to the table gone, with the notice ``pivot.chart_unlinked`` (capture ``pivot_whole``,
-        both platforms). Its series read those cells without caches, the form Excel writes for
-        a chart on the table's sheet; Excel writes a chart on another sheet with its last values
-        as literals instead (xlio's ``remove_pivot_table``; ``docs/differs.md``).
+        A PivotChart of the table stays, as a plain chart, with the notice
+        ``pivot.chart_unlinked``: its series' names, labels and values are fixed at the last ones
+        it showed, and no longer follow the cells (xlio's capture ``pivot_chart_unlink``, both
+        platforms; ``docs/differs.md`` for Excel for Mac). A chart whose file holds none of its
+        last values, as another program may write it, keeps its references instead.
 
         Raises:
             KeyError: The sheet has no pivot table of that name (case aside).
@@ -5404,40 +5404,43 @@ class Sheet:
         self._guard("sheet")
         found = self._workbook._pivot_state().table(self._name, name)
         data = self._workbook._rebase()
-        charts = _chart_refs.shown(data, self._workbook._read_limits)
         key = (self._name.casefold(), found.name.casefold())
-        unlinked = {
-            sheet: sorted((c.frame.name if c.frame is not None else None) or c.part for c in held
-                          if c.pivot_source is not None
-                          and _chart_refs.pivot_table(c.pivot_source) == key)
-            for sheet, held in charts.items()
-        }  # fmt: skip
-        cells = _chart_caches.Cells(data)
-        reading = [
-            (c, _chart_caches.item_references(c, cells)) for held in charts.values() for c in held
-            if c.pivot_source is not None and _chart_refs.pivot_table(c.pivot_source) == key
-        ]  # fmt: skip
+
+        def showing(data: bytes) -> list[tuple[str, xlio.Chart]]:
+            return [
+                (sheet, c)
+                for sheet, held in _chart_refs.shown(data, self._workbook._read_limits).items()
+                for c in held
+                if c.pivot_source is not None and _chart_refs.pivot_table(c.pivot_source) == key
+            ]
+
+        charts = showing(data)
+        if charts:  # fixed at the values the table shows now, not at those of the last save
+            self._workbook._pivot_chart_caches([c for _, c in charts], data)
+            data = self._workbook._rebase()
+            charts = showing(data)
         self._xlio().remove_pivot_table(found.name)
-        for chart, items in reading:  # the item rows alone, as Excel leaves the chart
-            if items is not None and len(chart.series) == 1:
-                series, edited = chart.series[0], self._workbook._pkg.chart(chart.part)
-                if series.cat is not None:
-                    edited.set_data(series.cat.where, "multiLvlStrRef", reference=items[0])
-                if series.val is not None:
-                    edited.set_data(series.val.where, "numRef", reference=items[1])
-        self._workbook._unlinked.update(
-            c.part for held in charts.values() for c in held
-            if c.pivot_source is not None and _chart_refs.pivot_table(c.pivot_source) == key
-        )  # fmt: skip
-        for sheet, names in unlinked.items():
-            if names and sheet != self._workbook._deleting:  # a chart there goes with its sheet
-                self._workbook._notice(Notice(
-                    "pivot.chart_unlinked", "changed",
-                    f"{', '.join(names)} showed the pivot table {found.name!r}, removed: "
-                    f"{'it stays' if len(names) == 1 else 'they stay'} as a plain chart of the "
-                    "cells the table held, without its link to the table, as Excel leaves it",
-                    sheet=sheet, count=len(names), context={"table": found.name},
-                ))  # fmt: skip
+        self._workbook._unlinked.update(c.part for _, c in charts)
+        unlinked: dict[tuple[str, bool], list[str]] = {}
+        for sheet, c in charts:
+            if sheet != self._workbook._deleting:  # a chart there goes with its sheet
+                fixed = all(s.val is None or s.val.cache is not None for s in c.series)
+                named = (c.frame.name if c.frame is not None else None) or c.part
+                unlinked.setdefault((sheet, fixed), []).append(named)
+        for (sheet, fixed), names in unlinked.items():
+            it, its = ("it", "its") if len(names) == 1 else ("they", "their")
+            shows = (
+                f"now {'shows' if it == 'it' else 'show'} {its} last values, and no longer "
+                f"{'follows' if it == 'it' else 'follow'} the cells"
+                if fixed else f"still {'reads' if it == 'it' else 'read'} the cells the table held"
+            )  # fmt: skip
+            self._workbook._notice(Notice(
+                "pivot.chart_unlinked", "changed",
+                f"{', '.join(sorted(names))} showed the pivot table {found.name!r}, removed: {it} "
+                f"{'stays' if it == 'it' else 'stay'} as "
+                f"{'a plain chart' if it == 'it' else 'plain charts'}, which {shows}",
+                sheet=sheet, count=len(names), context={"table": found.name},
+            ))  # fmt: skip
         self._workbook._edited()
         self._note_pivot_readers(data, found.name, area(found.location.ref))
 
@@ -6492,6 +6495,8 @@ class Sheet:
         top-left, and a merge it lands on is unmerged. ``source`` and ``destination`` as for
         :meth:`copy_range`. References to the moved cells follow them, on every sheet, in names
         and in charts; formulas moved keep their targets. The source cells are left empty.
+        A chart the block holds whole moves with it (capture ``chart_copy``, both platforms); one
+        it holds in part stays.
 
         Cells that hold a value or a formula where the block lands, its own cells aside, are
         replaced with ``replace=True`` alone. Their values go, and the formulas that read them
@@ -7795,8 +7800,8 @@ class Sheet:
                 a width or height that is not a positive number.
             RefusedError: ``chart.data``: a range of several areas, or of blank cells alone.
             UnsupportedError: ``chart.feature``: a setting whose form no capture records yet:
-                an axis's title or logarithmic scale, a category axis's bounds, units and
-                number format, a value axis in reverse order, ``vary_colors`` but for one series
+                an axis's logarithmic scale or its title read from a cell, a category axis's
+                bounds, units and number format, ``vary_colors`` but for one series
                 of columns or bars, and data labels'
                 category, series name, percentage, number format and other positions. Nothing is
                 changed.
@@ -7906,7 +7911,7 @@ class Sheet:
         second = "chart/plotArea/valAx[1]" if kind != "scatter" else None
         for where, axis in axes:
             if where != second:  # the secondary axis comes with its group, below
-                edited.set_axis(where, **axis)
+                _chart_add.set_axis(edited, where, axis)
         if labels is not None:
             edited.set_data_labels(group, **labels)
         if markers is not None or smooth is not None or lines is not None:
@@ -7935,7 +7940,7 @@ class Sheet:
                     moved += 1
             for where, axis in axes:
                 if where == second:
-                    edited.set_axis(where, **axis)
+                    _chart_add.set_axis(edited, where, axis)
             if _platform_name(self._workbook.platform) == "mac":  # Excel for Mac keeps it
                 held_overlap = overlap if overlap is not None else 100 if stacked else -27
                 edited.set_group(group, overlap=held_overlap)
@@ -8014,31 +8019,33 @@ class Sheet:
         writing, or that xlcraft does not write yet, is refused with ``chart.feature`` before
         anything changes.
 
+        What is added to a chart without a style part (every chart :meth:`add_chart` made) has no
+        look of its own, as in Excel.
+
         Args:
             chart: The chart's name (case aside), or the chart itself, from
                 :attr:`Workbook.charts`, where two of the sheet's have the name.
             title: A text, a reference to a cell with its sheet (``"Data!B1"``), or ``None`` for
-                none. Written today: none, and a reference where the title is Excel's automatic
-                one or a cell's.
+                none; its look stays.
             legend: ``"right"``, ``"left"``, ``"top"``, ``"bottom"``, ``"top_right"``, or
                 ``None`` for none.
             grouping: ``"stacked"`` or ``"percent_stacked"`` for a clustered column or bar chart,
                 which gives it an overlap of 100 and keeps its gap width.
-            category_axis: ``kind``, ``reversed``, ``deleted``, and ``major_gridlines`` and
-                ``minor_gridlines`` to remove them (``False``), as :meth:`add_chart` takes them.
+            category_axis: ``kind``, ``reversed``, ``deleted``, the gridlines, and a ``title``
+                where it has none (a text).
             value_axis: ``min``, ``max``, ``major_unit``, ``minor_unit``, ``number_format``,
-                ``deleted``, and the
-                gridlines likewise.
+                ``reversed`` (``True``), ``deleted``, the gridlines, and a ``title`` likewise.
             secondary_axis: A combination's secondary value axis, as ``value_axis``.
-            x_axis: A scatter chart's x axis, as ``value_axis``.
+            x_axis: A scatter chart's x axis, as ``value_axis`` but ``reversed``.
             y_axis: Its y axis, likewise.
             gap_width: A column or bar chart's gap width, in percent.
             overlap: Its overlap, in percent.
-            vary_colors: Each point its own color.
-            markers: ``False``: a line or scatter chart's markers hidden.
-            smooth: A scatter chart's smoothed lines.
-            lines: A scatter chart's lines between points.
-            data_labels: ``None`` removes its data labels; showing them is not written yet.
+            vary_colors: ``True``: each point of a column or bar chart's one series its own color.
+            markers: ``False``: a line or scatter chart's markers hidden; ``True``: a line
+                chart's shown.
+            smooth: ``True``: a scatter chart's lines smoothed.
+            lines: A scatter chart's lines between points; not written yet.
+            data_labels: The values shown at a position, the labels moved, or ``None`` for none.
 
         Raises:
             KeyError: No chart of that name on the sheet.
@@ -8087,10 +8094,11 @@ class Sheet:
             ValueError: An unknown ``series_in``.
             RefusedError: ``chart.data``: a range of several areas, or of blank cells alone;
                 ``protection.edit_objects``.
-            UnsupportedError: ``chart.feature``: a range that gives more or fewer series than the
-                chart has, or a series values none of whose cells it read before, which takes
-                its formatting off in Excel; a combination; ``chart.not_modelled`` and
-                ``chart.name_ambiguous``, as :meth:`change_chart`. Nothing is changed.
+            UnsupportedError: ``chart.feature``: a range that gives fewer series than the chart
+                has, or more but for a column or bar chart, or a series values none of whose
+                cells it read before, which takes its formatting off in Excel; a combination;
+                ``chart.not_modelled`` and ``chart.name_ambiguous``, as :meth:`change_chart`.
+                Nothing is changed.
         """
         if series_in not in (None, "rows", "columns"):
             raise ValueError(f"series_in is rows or columns: {series_in!r}")
@@ -8102,6 +8110,31 @@ class Sheet:
         source = self._workbook[on].name if on is not None else self._name
         self._change_chart(chart, lambda held, view, snapshot: _chart_change.data(
             held, view, snapshot, source, ref, series_in, self._workbook.platform,
+        ))  # fmt: skip
+
+    def add_chart_series(self, chart: str | ChartView, series: ChartSeries, /) -> None:
+        """Add a series to a column or bar chart of the sheet, after its own.
+
+        As Excel adds one for a wider data range (capture ``chart_change``, ``data_wider``):
+        numbered after the last, without formatting of its own in a chart without a style part,
+        which Excel draws in the next color.
+
+        Args:
+            chart: The chart's name (case aside), or the chart itself, from
+                :attr:`Workbook.charts`.
+            series: Its references (:class:`ChartSeries`); ``categories`` left out: the chart's,
+                which every series of a chart has.
+
+        Raises:
+            KeyError: No chart of that name on the sheet.
+            ValueError: A reference that is not a range, or ``x_values``.
+            RefusedError: ``protection.edit_objects``.
+            UnsupportedError: ``chart.feature``: another kind of chart or series, or categories
+                other than the chart's; ``chart.not_modelled`` and ``chart.name_ambiguous``, as
+                :meth:`change_chart`. Nothing is changed.
+        """
+        self._change_chart(chart, lambda held, view, snapshot: _chart_change.add(
+            held, view, snapshot, series, self._workbook.platform,
         ))  # fmt: skip
 
     def change_chart_series(

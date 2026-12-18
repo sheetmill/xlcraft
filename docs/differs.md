@@ -111,11 +111,7 @@ A pivot chart is written from its pivot table where an edit or a refresh changed
 Excel writes it after a refresh (captures `pivot_chart_refresh` and `pivot_chart_shapes`, both
 platforms): a series a value or a column item, reading the table's item rows and its grand total
 row, its caches holding the items alone. Excel writes that form at any save; xlcraft where an edit
-reaches the table. A save
-writes the file's name into each pivot chart's `pivotSource` (`[Book.xlsx]P!PT`), edits or not, as Excel does
-(captures `pivot_chart_refresh` and `pivot_chart_shapes`, both platforms). **This differs from Excel**
-with `platform="mac"`, where xlcraft keeps the name stored; Excel reads the chart's table from the sheet
-and the table's name, whatever the file name says. A pivot chart of a table of two row or column fields, or of values on the rows,
+reaches the table. A pivot chart of a table of two row or column fields, or of values on the rows,
 keeps its caches, reported as `chart.cache_kept`: no capture shows Excel's form for those yet.
 
 ## Refused where Excel would drop or ask
@@ -128,10 +124,12 @@ keeps its caches, reported as `chart.cache_kept`: no capture shows Excel's form 
   for its labels, which a value written over changes as in Excel ({meth}`xlcraft.Sheet.set`). A
   table the edit takes whole goes, as Excel removes it (captures `overwrites`, `overwrites_4` and
   `pivot_whole`, both platforms), each with the notice `pivot.lost`. A PivotChart of it stays as a
-  plain chart reading the cells of the table's items, without caches, with the notice
-  `pivot.chart_unlinked`. **This differs from Excel** for a chart on another sheet than its table,
-  which Excel writes with its last values as literals: xlcraft keeps the references, which lose
-  nothing (xlio's capture `pivot_chart_unlink`).
+  plain chart that shows its last values, its names, labels and values fixed as Excel fixes them (xlio's
+  capture `pivot_chart_unlink`), with the notice `pivot.chart_unlinked`. **This differs from Excel** for
+  Mac where the chart is on the table's own sheet: there Excel numbers the series and the labels
+  (`Series1`, `1`) instead of naming them, unless the workbook opened on another sheet with a chart of the
+  table; xlcraft writes the names, with `platform="mac"` too. A chart whose file holds none of its values,
+  which no Excel saved, keeps its references.
 - A second label, date or value filter on a pivot field is refused; Excel's menus put it in the first
   one's place.
 - A pivot table over filled cells is refused where Excel asks a person whether to replace them.
