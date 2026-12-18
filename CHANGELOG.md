@@ -58,6 +58,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   written under `m/d/yy` on the Mac, as Excel for Mac writes them (`m/d/yyyy` on Windows).
 
 ### Changed
+- `Sheet.change_pivot_table` renames a pivot table with PivotCharts, or moves it, its charts naming and
+  reading it as Excel writes them; a new name, or another sheet, was refused
+  (`pivot.chart`), as it still is with a PivotChart of one of Excel 2016's newer kinds.
 - An edit that takes a whole pivot table, its report filters too, removes it as Excel does, where it
   was refused: deleting its rows, columns or sheet, Clear All, Clear Contents, and a paste, copy or cut
   over it, each with the notice `pivot.lost`. A sheet's deletion takes its slicers and timelines and

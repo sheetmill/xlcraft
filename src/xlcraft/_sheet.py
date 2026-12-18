@@ -5934,8 +5934,9 @@ class Sheet:
                 room above it for the report filters. ``pivot.calculated``: a field with calculated
                 items moved to the report filters. ``protection.sheet``.
             UnsupportedError: ``pivot.change``: a change not written yet; ``pivot.chart``: a table
-                with a PivotChart renamed or moved to another sheet; ``pivot.source``: a cache saved
-                without its records; what :meth:`refresh_pivot` refuses. Nothing is changed.
+                with a PivotChart of one of Excel 2016's newer kinds renamed or moved;
+                ``pivot.source``: a cache saved without its records; what
+                :meth:`refresh_pivot` refuses. Nothing is changed.
         """
         given = {
             k: v for k, v in (
@@ -8250,7 +8251,7 @@ class Sheet:
         As Excel makes the change (capture ``chart_change``): the references and their caches
         are written. The series keeps its formatting where its new values share cells of one row
         or column with the old; given other cells, it loses its fill, its outline and its points'
-        own (xlio's capture ``chart_format``, Excel for Mac), and keeps its markers and labels.
+        own (xlio's capture ``chart_format``, both platforms), and keeps its markers and labels.
 
         Args:
             chart: The chart's name (case aside), or the chart itself, from

@@ -2223,8 +2223,8 @@ class Workbook:
 
         Raises:
             RefusedError: ``pivot.destination``: no room there.
-            UnsupportedError: ``pivot.chart``: a PivotChart names the table, or what
-                :meth:`_written` refuses.
+            UnsupportedError: ``pivot.chart``: a PivotChart of a newer kind names the table, or
+                what :meth:`_written` refuses.
         """
         sheet, plan = plans[0]
         key = (sheet.name, plan.name)
@@ -2235,8 +2235,9 @@ class Workbook:
             except ValueError as exc:
                 if "PivotChart" in str(exc):
                     raise UnsupportedError(
-                        "pivot.chart", f"pivot table {plan.name!r} has a PivotChart, which names "
-                        "it: nothing was changed", sheet=sheet.name,
+                        "pivot.chart", f"pivot table {plan.name!r} has a PivotChart of one of "
+                        "Excel 2016's newer kinds, which names it: nothing was changed",
+                        sheet=sheet.name,
                     ) from exc  # fmt: skip
                 if cell is not None and str(exc).startswith("a pivot table at "):
                     raise RefusedError(
