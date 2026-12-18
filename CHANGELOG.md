@@ -13,7 +13,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   contents (`series_in` to choose rows or columns), an automatic title, a legend at the bottom for two
   series or more and for a pie, 5 by 3 inches, with `grouping`, `title`, `legend`, `width`, `height` and `name`.
   A new chart has no style or colors part (see the documentation's departures from Excel). A range
-  whose series would have no name or no categories is not written yet (`chart.data`).
+  whose series would have no name or no categories is not written yet (`chart.data`). Its axes
+  (`category_axis`, `value_axis`, `x_axis`, `y_axis` as `ChartAxis`: deleted, gridlines, a text or
+  automatic category axis), `gap_width`, `overlap`, `vary_colors`, and a line or scatter chart's
+  `markers`, `smooth` and `lines` are set as Excel's Add Chart Element and Format panes set them;
+  an axis's title, bounds, units, number format, reverse order or date kind is refused
+  (`chart.feature`) until a capture records it.
 - `Workbook.charts` reads every chart a sheet shows, a chart sheet's included (`ChartView`,
   `ChartSeriesView`, `ChartAxis`): its place, kind, grouping, title, legend, axes, and its series with
   their references and cached values; a pivot chart names its table. `modelled` and `reasons` say

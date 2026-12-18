@@ -646,6 +646,7 @@ def main() -> None:
             "grouped-slicers",
             "conditions",
             "chart-unlink",
+            "chart-features",
         ],
     )
     parser.add_argument("xlio", help="an xlio checkout (tabular: an archive of its main)")
@@ -677,6 +678,7 @@ def main() -> None:
         "grouped-slicers": lambda xlio: copied(xlio, "pivot_grouped_slicers"),
         "conditions": lambda xlio: copied(xlio, "pivot_conditions"),
         "chart-unlink": lambda xlio: copied(xlio, "pivot_chart_unlink"),
+        "chart-features": lambda xlio: copied(xlio, "chart_features"),
     }[args.action]
     for path in archives.settled(run(Path(args.xlio))):
         print(path)

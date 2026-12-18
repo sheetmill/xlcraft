@@ -15,13 +15,15 @@ platforms), a pie its legend with one series too.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, fields
 from typing import Any
 
 import xlformat
 import xlio
 
 from xlcraft import _chart_caches
+from xlcraft._chart_view import ChartAxis
+from xlcraft._errors import UnsupportedError
 from xlcraft._refs import PlatformName, address, area
 
 KINDS = {
@@ -156,4 +158,39 @@ def caches(
             xlio.ChartData("", "numRef"), p.values, cells, visible_only=True
         )
         out.append((name, categories, values))
+    return out
+
+
+# what xlio's set_axis writes of an axis (xlio's capture chart_features); the rest is refused
+_AXIS_WRITTEN = ("deleted", "major_gridlines", "minor_gridlines", "kind")
+
+
+def axes_of(kind: str, **given: ChartAxis | None) -> list[tuple[str, dict[str, Any]]]:
+    """Each axis given, at its place in the kind's template, with the settings xlio writes.
+
+    Raises:
+        ValueError: An axis the kind has not.
+        UnsupportedError: ``chart.feature``: a setting whose form no capture records yet.
+    """
+    places = {
+        "scatter": {"x_axis": "chart/plotArea/valAx", "y_axis": "chart/plotArea/valAx[1]"},
+        "pie": {},
+    }.get(kind, {"category_axis": "chart/plotArea/catAx", "value_axis": "chart/plotArea/valAx"})
+    out = []
+    for argument, axis in given.items():
+        if axis is None:
+            continue
+        if argument not in places:
+            raise ValueError(f"a {kind} chart has no {argument}")
+        settings = {f.name: getattr(axis, f.name) for f in fields(axis)}
+        unrecorded = [k for k, v in settings.items() if v is not None and k not in _AXIS_WRITTEN]
+        if axis.kind == "date" or (axis.kind is not None and argument != "category_axis"):
+            unrecorded.append(f"kind={axis.kind!r}")
+        if unrecorded:
+            raise UnsupportedError(
+                "chart.feature", f"an axis's {', '.join(unrecorded)}: how Excel writes it is not "
+                "recorded yet: nothing was changed",
+            )  # fmt: skip
+        out.append((places[argument], {k: settings[k] for k in _AXIS_WRITTEN
+                                       if settings[k] is not None}))  # fmt: skip
     return out

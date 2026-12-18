@@ -218,6 +218,7 @@ under `tests/captures/`.
 | `xlio/files/pivot_grouped_slicers/`, `xlio/*pivot_grouped_slicers*` | `pivot_import grouped-slicers XLIO` (byte for byte) |
 | `xlio/files/pivot_conditions/`, `xlio/*pivot_conditions*` | `pivot_import conditions XLIO` (byte for byte) |
 | `xlio/files/pivot_chart_unlink/`, `xlio/*pivot_chart_unlink*` | `pivot_import chart-unlink XLIO` (byte for byte) |
+| `xlio/chart_features.tsv`, `xlio/windows/chart_features.*` | `pivot_import chart-features XLIO` (byte for byte; xlio's capture of Excel's chart features, both platforms, which `tests/test_chart_add.py` compares `Sheet.add_chart`'s arguments with) |
 | `xlrecalc/files/sort_order.xlsx`, `xlrecalc/*sort_order*` | `sort_order_import build XLRECALC` (an archive of xlrecalc's main: the workbook built by xlrecalc's own `capture/sort_probe.py` `build`, its file times fixed and names scrubbed; the recordings and job copied byte for byte) |
 | `entry.tsv`, `refit.tsv` | written by `entry_probe run` and `refit_probe run` themselves, from the run's readings; no saved results to record from |
 

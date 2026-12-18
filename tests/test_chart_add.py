@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import re
+import zipfile
 from pathlib import Path
 
 import pytest
@@ -68,7 +70,17 @@ def test_one_series_has_no_legend_by_default() -> None:
         (("K2", "column", "A1:B4,A6:B8"), xlcraft.RefusedError),
         (("K2", "column", "Z1:Z9"), xlcraft.RefusedError),
         (("K2", "column", "A42:C46"), xlcraft.UnsupportedError),  # numbers alone: no names
-        (("K2", "bar", "A1:C8", {"grouping": "stacked"}), xlcraft.UnsupportedError),
+        (
+            ("K2", "column", "A1:C8", {"value_axis": xlcraft.ChartAxis(min=0)}),
+            xlcraft.UnsupportedError,
+        ),
+        (
+            ("K2", "column", "A1:C8", {"value_axis": xlcraft.ChartAxis(kind="date")}),
+            xlcraft.UnsupportedError,
+        ),
+        (("K2", "pie", "A1:C8", {"value_axis": xlcraft.ChartAxis(deleted=True)}), ValueError),
+        (("K2", "column", "A1:C8", {"x_axis": xlcraft.ChartAxis(deleted=True)}), ValueError),
+        (("K2", "column", "A1:C8", {"smooth": True}), ValueError),
     ],
 )
 def test_what_is_refused_changes_nothing(args: tuple, error: type[Exception]) -> None:
@@ -77,7 +89,7 @@ def test_what_is_refused_changes_nothing(args: tuple, error: type[Exception]) ->
         with pytest.raises(error) as caught:
             book["Data"].add_chart(*given, **extra)
         if isinstance(caught.value, xlcraft.EditError):
-            assert caught.value.code in ("chart.data", "chart.kind")
+            assert caught.value.code in ("chart.data", "chart.feature")
         assert book.charts == ()
 
 
@@ -94,3 +106,80 @@ def test_a_pie_of_one_series_has_its_legend_by_default() -> None:
     with xlcraft.open(BASE) as book:
         book["Data"].add_chart("K2", "pie", "A1:B8")
         assert _one(book).legend == "bottom"
+
+
+# xlio's capture chart_features (copied unchanged): Excel's own chart parts after each change
+FEATURES = Path(__file__).parent / "captures" / "xlio"
+_IDS = re.compile(r'((?:axId|crossAx) val=")\d+"|((?:uniqueId val|id)=")\{[^"]*\}"')
+_DATA = re.compile(r"<c:(tx|cat|val|xVal|yVal|extLst)>.*?</c:\1>", re.S)
+
+
+def _excel_chart(folder: str, case: str) -> str | None:
+    path = FEATURES / folder / "chart_features.tsv"
+    for line in path.read_text("utf-8").splitlines():
+        part = line.split("\t", 3)
+        if part[:3] == [case, "part", "xl/charts/chart1.xml"]:
+            return part[3].replace("\\r\\n", "\n")
+    return None
+
+
+def _elements(xml: str, kind: str) -> dict[str, str]:
+    """The group without its series, each axis, and the first series without its data."""
+    xml = _IDS.sub(r"\1\2", xml)
+    out = {}
+    group = re.search(rf"<c:{kind}>.*?</c:{kind}>", xml, re.S)
+    assert group is not None
+    out["group"] = re.sub(r"<c:ser>.*?</c:ser>", "", group[0], flags=re.S)
+    first = re.search(r"<c:ser>.*?</c:ser>", group[0], re.S)
+    assert first is not None
+    out["series"] = re.sub(r"<c:(idx|order) val=\"\d+\"/>", "", _DATA.sub("", first[0]))
+    for k, axis in enumerate(
+        re.findall(r"<c:(?:catAx|valAx|dateAx)>.*?</c:(?:catAx|valAx|dateAx)>", xml, re.S)
+    ):
+        out[f"axis{k}"] = axis
+    return out
+
+
+_FEATURE_CASES = {
+    "grouping_stacked": ("column", {"grouping": "stacked"}, ("group", "axis1")),
+    "grouping_percent": ("column", {"grouping": "percent_stacked"}, ("group", "axis1")),
+    "grouping_bar_stacked": ("bar", {"grouping": "stacked"}, ("group", "axis1")),
+    "grouping_bar_percent": ("bar", {"grouping": "percent_stacked"}, ("group", "axis1")),
+    "grid_major_none": ("column", {"value_axis": xlcraft.ChartAxis(major_gridlines=False)},
+                        ("axis1",)),
+    "grid_major_vertical": ("column", {"category_axis": xlcraft.ChartAxis(major_gridlines=True)},
+                            ("axis0",)),
+    "grid_minor_horizontal": ("column", {"value_axis": xlcraft.ChartAxis(minor_gridlines=True)},
+                              ("axis1",)),
+    "axis_val_deleted": ("column", {"value_axis": xlcraft.ChartAxis(deleted=True)}, ("axis1",)),
+    "axis_cat_deleted": ("column", {"category_axis": xlcraft.ChartAxis(deleted=True)},
+                         ("axis0",)),
+    "axis_cat_text": ("column", {"category_axis": xlcraft.ChartAxis(kind="text")}, ("axis0",)),
+    "line_markers": ("line", {"markers": True}, ("group", "series")),
+}  # fmt: skip
+
+
+@pytest.mark.parametrize("folder", ["windows", ""])
+@pytest.mark.parametrize("case", sorted(_FEATURE_CASES))
+def test_a_feature_is_written_as_excel_writes_it(case: str, folder: str, tmp_path: Path) -> None:
+    """Each argument against Excel making the same change (xlio's capture chart_features)."""
+    excel = _excel_chart(folder, case)
+    if excel is None:
+        pytest.skip(f"{case}: not recorded on this platform")
+    kind, given, compared = _FEATURE_CASES[case]
+    out = tmp_path / "out.xlsx"
+    platform = "windows" if folder else "mac"
+    with xlcraft.open(BASE, platform=platform) as book:
+        book["Data"].add_chart("K2", kind, "A1:C8", **given)
+        book.save(out)
+    with zipfile.ZipFile(out) as z:
+        ours = z.read("xl/charts/chart1.xml").decode()
+    element = {"column": "barChart", "bar": "barChart", "line": "lineChart"}[kind]
+    theirs, mine = _elements(excel, element), _elements(ours, element)
+    if not folder and case.startswith("grouping_"):
+        # the Mac's cases change a clustered chart's type, which keeps its gap width (219);
+        # Insert > Chart's stacked gallery, which Windows recorded, writes 150
+        gap = re.compile(r'<c:gapWidth val="\d+"/>')
+        theirs, mine = ({k: gap.sub("", v) for k, v in d.items()} for d in (theirs, mine))
+    for name in compared:
+        assert mine[name] == theirs[name], (case, name)

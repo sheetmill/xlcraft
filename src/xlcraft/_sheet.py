@@ -46,6 +46,7 @@ from xlcraft import (
     dv,
     filters,
 )
+from xlcraft._chart_view import ChartAxis
 from xlcraft._convert import change, file_value
 from xlcraft._errors import Notice, RefusedError, UnsupportedError
 from xlcraft._frames import frame_cells
@@ -7710,6 +7711,16 @@ class Sheet:
         width: float | None = None,
         height: float | None = None,
         name: str | None = None,
+        category_axis: ChartAxis | None = None,
+        value_axis: ChartAxis | None = None,
+        x_axis: ChartAxis | None = None,
+        y_axis: ChartAxis | None = None,
+        gap_width: int | None = None,
+        overlap: int | None = None,
+        vary_colors: bool | None = None,
+        markers: bool | None = None,
+        smooth: bool | None = None,
+        lines: bool | None = None,
     ) -> str:
         """Insert a chart of the range ``data``, as Insert > Chart inserts one, at ``cell``.
 
@@ -7740,6 +7751,21 @@ class Sheet:
             width: In points; ``None``: Insert > Chart's 360 (5 inches).
             height: In points; ``None``: Insert > Chart's 216 (3 inches).
             name: The chart's name; ``None``: the next ``Chart N``, as Excel names it.
+            category_axis: A column, bar or line chart's category axis: of :class:`ChartAxis`,
+                ``deleted``, ``major_gridlines``, ``minor_gridlines`` and ``kind`` (``"auto"``,
+                ``"text"``) as Add Chart Element and the Format Axis pane set them (xlio's
+                capture ``chart_features``); a field ``None`` is Insert > Chart's.
+            value_axis: Its value axis, likewise.
+            x_axis: A scatter chart's x axis, likewise (``kind`` aside).
+            y_axis: A scatter chart's y axis, likewise.
+            gap_width: A column or bar chart's gap width, in percent; ``None``: Insert > Chart's
+                (150; with a stacked grouping, 150 and an overlap of 100).
+            overlap: Its overlap, in percent; ``None``: Insert > Chart's.
+            vary_colors: Each point its own color; ``None``: Insert > Chart's.
+            markers: A line or scatter chart's markers (circles, or none); ``None``: the
+                gallery's (a line chart none, a scatter chart circles).
+            smooth: A scatter chart's smoothed lines; ``None``: the gallery's (none).
+            lines: A scatter chart's lines between points; ``None``: the gallery's (none).
 
         Returns:
             The chart's name.
@@ -7750,8 +7776,9 @@ class Sheet:
                 a width or height that is not a positive number.
             RefusedError: ``chart.data``: a range of several areas, or of blank cells alone.
             UnsupportedError: ``chart.data``: a range whose series would have no name or no
-                categories (xlcraft writes neither yet); ``chart.kind``: a stacked or 100%
-                stacked bar chart (not captured yet). Nothing is changed.
+                categories (xlcraft writes neither yet); ``chart.feature``: an axis's title,
+                bounds, units, number format, reverse order, logarithmic scale or date kind,
+                whose form no capture records yet. Nothing is changed.
         """
         import re
 
@@ -7767,14 +7794,19 @@ class Sheet:
                 "clustered", "stacked", "percent_stacked")  # fmt: skip
             if grouping not in allowed:
                 raise ValueError(f"grouping is one of {', '.join(allowed)}: {grouping!r}")
-            if kind == "bar" and grouping != "clustered":
-                raise UnsupportedError(
-                    "chart.kind", f"a {grouping} bar chart, whose overlap no capture records yet: "
-                    "nothing was changed", sheet=self._name,
-                )  # fmt: skip
         legends = {"auto": "auto", "right": "r", "left": "l", "top": "t", "bottom": "b", None: None}
         if legend not in legends:
             raise ValueError(f"legend is auto, right, left, top, bottom or None: {legend!r}")
+        axes = _chart_add.axes_of(
+            kind, category_axis=category_axis, value_axis=value_axis, x_axis=x_axis,
+            y_axis=y_axis,
+        )  # fmt: skip
+        if (gap_width is not None or overlap is not None) and kind not in ("column", "bar"):
+            raise ValueError(f"a {kind} chart has no gap width or overlap")
+        if markers is not None and kind not in ("line", "scatter"):
+            raise ValueError(f"a {kind} chart has no markers")
+        if (smooth is not None or lines is not None) and kind != "scatter":
+            raise ValueError("smooth and lines are a scatter chart's")
         if series_in not in (None, "rows", "columns"):
             raise ValueError(f"series_in is rows or columns: {series_in!r}")
         size = [_chart_add.WIDTH if width is None else width,
@@ -7844,12 +7876,24 @@ class Sheet:
             position = "b" if len(planned) > 1 or kind == "pie" else None
         if position is not None:
             edited.set_legend(position)  # type: ignore[arg-type]
-        if grouping is not None and grouping != ("standard" if kind == "line" else "clustered"):
-            stacked = kind in ("column", "bar")
+        plain = grouping is None or grouping == ("standard" if kind == "line" else "clustered")
+        stacked = not plain and kind in ("column", "bar")
+        if not plain or gap_width is not None or overlap is not None or vary_colors is not None:
             edited.set_group(
-                group, grouping=_chart_add.GROUPINGS[grouping],
-                gap_width=150 if stacked else None, overlap=100 if stacked else None,
+                group, grouping=None if plain else _chart_add.GROUPINGS[str(grouping)],
+                gap_width=gap_width if gap_width is not None else 150 if stacked else None,
+                overlap=overlap if overlap is not None else 100 if stacked else None,
+                vary_colors=vary_colors,
             )  # fmt: skip
+        for where, axis in axes:
+            edited.set_axis(where, **axis)
+        if markers is not None or smooth is not None or lines is not None:
+            places = [f"{group}/ser"] + [f"{group}/ser[{k}]" for k in range(1, len(planned))]
+            for place in places:
+                edited.set_series(
+                    place, marker=None if markers is None else "circle" if markers else "none",
+                    smooth=smooth, line=lines,
+                )  # fmt: skip
         self._workbook._edited()
         return added.name
 
