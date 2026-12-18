@@ -16,7 +16,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   whose series would have no name or no categories is not written yet (`chart.data`). Its axes
   (`category_axis`, `value_axis`, `x_axis`, `y_axis` as `ChartAxis`: deleted, gridlines, a text or
   automatic category axis), `gap_width`, `overlap`, `vary_colors`, and a line or scatter chart's
-  `markers`, `smooth` and `lines` are set as Excel's Add Chart Element and Format panes set them;
+  `markers`, `smooth` and `lines`, and `data_labels` (`DataLabels`: the values shown at a position)
+  are set as Excel's Add Chart Element and Format panes set them;
   an axis's title, bounds, units, number format, reverse order or date kind is refused
   (`chart.feature`) until a capture records it.
 - `Workbook.charts` reads every chart a sheet shows, a chart sheet's included (`ChartView`,

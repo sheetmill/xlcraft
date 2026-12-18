@@ -194,3 +194,65 @@ def axes_of(kind: str, **given: ChartAxis | None) -> list[tuple[str, dict[str, A
         out.append((places[argument], {k: settings[k] for k in _AXIS_WRITTEN
                                        if settings[k] is not None}))  # fmt: skip
     return out
+
+
+@dataclass(frozen=True, slots=True)
+class DataLabels:
+    """A chart's data labels, as :meth:`xlcraft.Sheet.add_chart` takes them.
+
+    Attributes:
+        value: Each point's value shown (``True``), or no labels (``False``).
+        category: The category's name shown.
+        series_name: The series' name shown.
+        percent: A pie's percentages shown.
+        position: Where the labels go: ``"center"``, ``"inside_end"``, ``"inside_base"`` or
+            ``"outside_end"`` for a column or bar chart; ``"center"`` or ``"right"`` for a line
+            or scatter chart; ``"center"`` or ``"outside_end"`` for a pie chart.
+        number_format: Their own number format.
+
+    A field ``None`` is Excel's default when adding.
+    """
+
+    value: bool | None = None
+    category: bool | None = None
+    series_name: bool | None = None
+    percent: bool | None = None
+    position: str | None = None
+    number_format: str | None = None
+
+
+_POSITIONS = {"center": "ctr", "inside_end": "inEnd", "inside_base": "inBase",
+              "outside_end": "outEnd", "right": "r"}  # fmt: skip
+_POSITIONS_BY_KIND = {
+    "column": ("center", "inside_end", "inside_base", "outside_end"),
+    "bar": ("center", "inside_end", "inside_base", "outside_end"),
+    "line": ("center", "right"), "scatter": ("center", "right"), "pie": ("center", "outside_end"),
+}  # fmt: skip
+
+
+def labels_of(kind: str, labels: DataLabels | None) -> dict[str, Any] | None:
+    """``set_data_labels``' arguments for ``labels`` (xlio's capture ``chart_features``).
+
+    Raises:
+        ValueError: A position the kind has not, or labels shown without one.
+        UnsupportedError: ``chart.feature``: a setting whose form no capture records yet.
+    """
+    if labels is None:
+        return None
+    unrecorded = [k for k in ("category", "series_name", "percent", "number_format")
+                  if getattr(labels, k) is not None]  # fmt: skip
+    if unrecorded:
+        raise UnsupportedError(
+            "chart.feature", f"data labels' {', '.join(unrecorded)}: how Excel writes them is "
+            "not recorded yet: nothing was changed",
+        )  # fmt: skip
+    if not labels.value:
+        if labels.position is not None:
+            raise ValueError("a position for labels not shown")
+        return None if labels.value is None else {"show_val": False}
+    if labels.position not in _POSITIONS_BY_KIND[kind]:
+        raise ValueError(
+            f"a {kind} chart's labels go at {', '.join(_POSITIONS_BY_KIND[kind])}: "
+            f"{labels.position!r}"
+        )
+    return {"show_val": True, "position": _POSITIONS[labels.position]}

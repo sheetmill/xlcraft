@@ -10,7 +10,7 @@ def test_public_names():
         [
             "UNCHANGED",
             "Alignment", "Border", "BuiltinFormat", "CalculatedItem", "CellView", "ChartAxis",
-            "ChartSeriesView", "ChartView", "EditError",
+            "ChartSeriesView", "ChartView", "DataLabels", "EditError",
             "EditNoticeWarning", "Fill", "Font", "HeaderFooter", "IndexedColor", "Margins",
             "Notice", "Quirks", "ResolvedAlignment", "ResolvedBorder",
             "ResolvedFill", "ResolvedFont", "ResolvedFormat", "ResolvedProtection", "ResolvedSide",

@@ -46,6 +46,7 @@ from xlcraft import (
     dv,
     filters,
 )
+from xlcraft._chart_add import DataLabels
 from xlcraft._chart_view import ChartAxis
 from xlcraft._convert import change, file_value
 from xlcraft._errors import Notice, RefusedError, UnsupportedError
@@ -7721,6 +7722,7 @@ class Sheet:
         markers: bool | None = None,
         smooth: bool | None = None,
         lines: bool | None = None,
+        data_labels: DataLabels | None = None,
     ) -> str:
         """Insert a chart of the range ``data``, as Insert > Chart inserts one, at ``cell``.
 
@@ -7766,6 +7768,8 @@ class Sheet:
                 gallery's (a line chart none, a scatter chart circles).
             smooth: A scatter chart's smoothed lines; ``None``: the gallery's (none).
             lines: A scatter chart's lines between points; ``None``: the gallery's (none).
+            data_labels: Its data labels (:class:`DataLabels`): the values shown at a position,
+                as Add Chart Element > Data Labels shows them; ``None``: none.
 
         Returns:
             The chart's name.
@@ -7778,7 +7782,8 @@ class Sheet:
             UnsupportedError: ``chart.data``: a range whose series would have no name or no
                 categories (xlcraft writes neither yet); ``chart.feature``: an axis's title,
                 bounds, units, number format, reverse order, logarithmic scale or date kind,
-                whose form no capture records yet. Nothing is changed.
+                data labels' category, series name, percentage or number format, whose form no
+                capture records yet. Nothing is changed.
         """
         import re
 
@@ -7801,6 +7806,7 @@ class Sheet:
             kind, category_axis=category_axis, value_axis=value_axis, x_axis=x_axis,
             y_axis=y_axis,
         )  # fmt: skip
+        labels = _chart_add.labels_of(kind, data_labels)
         if (gap_width is not None or overlap is not None) and kind not in ("column", "bar"):
             raise ValueError(f"a {kind} chart has no gap width or overlap")
         if markers is not None and kind not in ("line", "scatter"):
@@ -7887,6 +7893,8 @@ class Sheet:
             )  # fmt: skip
         for where, axis in axes:
             edited.set_axis(where, **axis)
+        if labels is not None:
+            edited.set_data_labels(group, **labels)
         if markers is not None or smooth is not None or lines is not None:
             places = [f"{group}/ser"] + [f"{group}/ser[{k}]" for k in range(1, len(planned))]
             for place in places:

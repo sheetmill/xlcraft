@@ -156,6 +156,28 @@ _FEATURE_CASES = {
                          ("axis0",)),
     "axis_cat_text": ("column", {"category_axis": xlcraft.ChartAxis(kind="text")}, ("axis0",)),
     "line_markers": ("line", {"markers": True}, ("group", "series")),
+    "scatter_lines": ("scatter", {"markers": False, "lines": True}, ("group", "series")),
+    "scatter_lines_markers": ("scatter", {"lines": True}, ("group", "series")),
+    "scatter_smooth": ("scatter", {"markers": False, "smooth": True, "lines": True},
+                       ("group", "series")),
+    "scatter_smooth_markers": ("scatter", {"smooth": True, "lines": True}, ("group", "series")),
+    **{
+        case: (kind, {"data_labels": xlcraft.DataLabels(value=True, position=position)},
+               ("group", "series"))
+        for case, kind, position in (
+            ("labels_center", "column", "center"), ("labels_inside_end", "column", "inside_end"),
+            ("labels_inside_base", "column", "inside_base"),
+            ("labels_outside_end", "column", "outside_end"),
+            ("barChart_bar_labels_center", "bar", "center"),
+            ("barChart_bar_labels_outside_end", "bar", "outside_end"),
+            ("lineChart_labels_center", "line", "center"),
+            ("lineChart_labels_right", "line", "right"),
+            ("pieChart_labels_center", "pie", "center"),
+            ("pieChart_labels_outside_end", "pie", "outside_end"),
+            ("scatterChart_labels_center", "scatter", "center"),
+            ("scatterChart_labels_right", "scatter", "right"),
+        )
+    },
 }  # fmt: skip
 
 
@@ -174,7 +196,8 @@ def test_a_feature_is_written_as_excel_writes_it(case: str, folder: str, tmp_pat
         book.save(out)
     with zipfile.ZipFile(out) as z:
         ours = z.read("xl/charts/chart1.xml").decode()
-    element = {"column": "barChart", "bar": "barChart", "line": "lineChart"}[kind]
+    element = {"column": "barChart", "bar": "barChart", "line": "lineChart",
+               "scatter": "scatterChart", "pie": "pieChart"}[kind]  # fmt: skip
     theirs, mine = _elements(excel, element), _elements(ours, element)
     if not folder and case.startswith("grouping_"):
         # the Mac's cases change a clustered chart's type, which keeps its gap width (219);
