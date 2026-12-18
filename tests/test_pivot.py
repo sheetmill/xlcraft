@@ -296,3 +296,7 @@ def test_formats_xlio_does_not_lay_out_are_refused_before_any_change(
     assert _normal(records((tmp_path / "out.xlsx").read_bytes())) == _normal(
         records(base.read_bytes())
     )
+
+
+# The saves here report notices to the default warning; what they say is not what is tested.
+pytestmark = pytest.mark.filterwarnings("ignore::xlcraft.EditNoticeWarning")

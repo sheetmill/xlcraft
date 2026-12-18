@@ -147,3 +147,7 @@ def test_a_grouping_that_fails_changes_nothing():
         assert book.pivot_tables == before
         assert book.notices == ()
         assert re.match(r"A5:B\d+$", before[0].range)
+
+
+# The saves here report notices to the default warning; what they say is not what is tested.
+pytestmark = pytest.mark.filterwarnings("ignore::xlcraft.EditNoticeWarning")

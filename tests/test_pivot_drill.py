@@ -145,3 +145,7 @@ def test_the_period_that_stands_for_its_dates_filter():
             "Date": 0, "Num": 1, "Amount": 2, "Months (Date)": 0, "Quarters (Date)": None,
             "Years (Date)": None,
         }  # fmt: skip
+
+
+# The saves here report notices to the default warning; what they say is not what is tested.
+pytestmark = pytest.mark.filterwarnings("ignore::xlcraft.EditNoticeWarning")

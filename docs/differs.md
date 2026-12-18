@@ -86,9 +86,13 @@ A chart part keeps the values it last read beside each reference, which programs
 compute formulas show. Excel writes them all again from the cells at every save, also a save
 without any edit, a stale cache included (capture `chart_caches`, both platforms). xlcraft writes a
 series' cache again only where an edit or the recalculation changed the cells it reads, or moved
-its reference; a save without edits keeps every chart part as it was, and a series the file gives
-no cache keeps none. **This differs from Excel** for caches that disagreed with their cells
-before the edit: Excel draws the chart from its cells either way.
+its reference; a save without edits keeps every chart part as it was. **This differs from Excel**
+for caches that disagreed with their cells before the edit: Excel draws the chart from its cells
+either way.
+
+A series the file gives no cache at all (as files from other programs do) keeps none, unless an
+edit moves its reference, where Excel's save writes one for it. **This differs from Excel**, so that
+an edit elsewhere in such a file leaves its charts' parts as they were.
 
 ## Refused where Excel would drop or ask
 
