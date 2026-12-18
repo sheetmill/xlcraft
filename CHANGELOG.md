@@ -22,6 +22,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `series=` takes the series by their references (`ChartSeries`) in place of a range; a line series
   in a column chart, on the primary or a secondary axis, makes a combination as Change Chart Type >
   Combo makes it (on the Mac the bar group keeps its overlap, as Excel for Mac writes it).
+- `Sheet.change_chart`, `Sheet.set_chart_data` and `Sheet.change_chart_series` change a chart the sheet
+  holds, its formatting kept, each change as Excel makes it on a formatted chart: the title or the
+  legend removed, the legend moved, a clustered column or bar chart stacked, gap width and
+  overlap, an axis's bounds, units, gridlines, kind and order, another range of as many series, a
+  series' references and name. A change xlcraft does not write yet is refused (`chart.feature`)
+  before anything changes, and so are a chart with elements outside the model (`chart.not_modelled`)
+  and a name two charts of the sheet have (`chart.name_ambiguous`; give the chart itself, from
+  `Workbook.charts`).
 - `Workbook.charts` reads every chart a sheet shows, a chart sheet's included (`ChartView`,
   `ChartSeriesView`, `ChartAxis`): its place, kind, grouping, title, legend, axes, and its series with
   their references and cached values; a pivot chart names its table. `modelled` and `reasons` say

@@ -270,7 +270,9 @@ def compute(
             xlio.CachePoint(i, _shown(cell, cells)) for i, cell in enumerate(line)
             if cell.value is not None
         )  # fmt: skip
-        return xlio.StrCache(len(line), points)
+        # labels end at the last that is not blank (capture chart_change, series_longer)
+        count = points[-1].idx + 1 if points and not texts else len(line)
+        return xlio.StrCache(count, points)
     return _numbers(line)
 
 

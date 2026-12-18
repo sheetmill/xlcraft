@@ -1,0 +1,434 @@
+"""Changes to a chart a sheet holds, through xlio's setters (private module).
+
+What Excel writes for each change is the capture ``chart_change`` (on charts with formatting of
+their own): the element the setting lives in changes, the rest of the part stays. A change Excel
+was not recorded making, or whose recorded form xlio does not write, is refused with
+``chart.feature`` before anything changes.
+"""
+
+from __future__ import annotations
+
+import io
+import xml.etree.ElementTree as ET
+import zipfile
+from collections.abc import Callable
+from dataclasses import fields
+from typing import Any
+
+import xlio
+
+from xlcraft import _chart_add, _reading
+from xlcraft._chart_view import ChartAxis, ChartView, axis_of, formatted, views
+from xlcraft._errors import RefusedError, UnsupportedError
+from xlcraft._pivot_spec import UNCHANGED, Unchanged
+from xlcraft._refs import PlatformName, area
+
+LEGENDS = {"right": "r", "left": "l", "top": "t", "bottom": "b", "top_right": "tr", None: None}
+
+
+def feature(message: str, sheet: str) -> UnsupportedError:
+    """The refusal of a change xlcraft has no recorded form for, or does not write yet."""
+    return UnsupportedError(
+        "chart.feature", f"{message}: xlcraft does not write this yet: nothing was changed",
+        sheet=sheet,
+    )  # fmt: skip
+
+
+def find(
+    data: bytes, sheet: str, name: str | ChartView, platform: PlatformName
+) -> tuple[xlio.Chart, ChartView]:
+    """The sheet's chart ``name`` names (case aside), or a view of :attr:`Workbook.charts`.
+
+    Raises:
+        KeyError: No such chart on the sheet.
+        ValueError: A view of another sheet's chart.
+        UnsupportedError: ``chart.name_ambiguous``: two charts of the sheet have the name;
+            ``chart.not_modelled``: a chart outside the model.
+    """
+    held = [v for v in views(data, platform) if v.sheet == sheet]
+    if isinstance(name, ChartView):
+        if name.sheet != sheet:
+            raise ValueError(f"a chart of the sheet {name.sheet!r}, not of {sheet!r}")
+        found = [v for v in held if (v.position, v.name, v.kind) ==
+                 (name.position, name.name, name.kind)]  # fmt: skip
+        called = name.name
+    else:
+        found = [v for v in held if (v.name or "").casefold() == name.casefold()]
+        called = name
+    if not found:
+        raise KeyError(f"no chart named {called!r} on the sheet {sheet!r}")
+    if len(found) > 1:
+        raise UnsupportedError(
+            "chart.name_ambiguous", f"{len(found)} charts of the sheet are named {called!r}, at "
+            f"{', '.join(str(v.anchor) for v in found)}: give the chart itself, from "
+            "Workbook.charts: nothing was changed", sheet=sheet,
+        )  # fmt: skip
+    (view,) = found
+    if not view.modelled:
+        raise UnsupportedError(
+            "chart.not_modelled", f"the chart {called!r} holds what xlcraft does not change "
+            f"({', '.join(view.reasons)}): nothing was changed", sheet=sheet,
+        )  # fmt: skip
+    with _reading.shared(data) as book:
+        return _at(book.sheet(sheet), view.position), view
+
+
+def _at(sheet: xlio.Sheet, position: int) -> xlio.Chart:
+    """The sheet's chart at ``position`` in z-order, as the views number them."""
+    frames: list[int] = []
+    for chart in sheet.charts:
+        key = id(chart.frame) if chart.frame is not None else id(chart)
+        if key not in frames:
+            frames.append(key)
+        if frames.index(key) == position - 1:
+            return chart
+    raise KeyError(position)  # pragma: no cover - the views number the same charts
+
+
+def axis_settings(
+    chart: xlio.Chart, kind: str, sheet: str, **given: ChartAxis | Unchanged
+) -> list[tuple[str, dict[str, Any]]]:  # fmt: skip
+    """Each axis given, at its place in the chart, with what ``set_axis`` is to write.
+
+    An omitted field stays; a ``None`` resets to Excel's default, which is written where the
+    chart differs from it and Excel's form is recorded.
+    """
+    by_id = {a.ax_id: a for a in chart.axes if a.ax_id is not None}
+    held = [by_id[i] for i in chart.groups[0].ax_ids if i in by_id]
+    places: dict[str, xlio.ChartAxis] = {}
+    if kind == "scatter":
+        across = next((a for a in held if a.ax_pos in ("b", "t")), held[0] if held else None)
+        if across is not None:
+            places["x_axis"] = across
+        up = next((a for a in held if a is not across), None)
+        if up is not None:
+            places["y_axis"] = up
+    elif kind != "pie":
+        for a in held:
+            places["value_axis" if a.type == "valAx" else "category_axis"] = a
+    out = []
+    for argument, axis in given.items():
+        if isinstance(axis, Unchanged):
+            continue
+        if argument not in places:
+            raise ValueError(f"the chart has no {argument}")
+        at = places[argument]
+        now = axis_of(chart, at)
+        wanted: dict[str, Any] = {}
+        for f in fields(axis):
+            value = getattr(axis, f.name)
+            if isinstance(value, Unchanged):
+                continue
+            if value is None:  # Excel's default
+                value = {"kind": "auto" if argument == "category_axis" else None,
+                         "deleted": False, "reversed": False, "minor_gridlines": False,
+                         "major_gridlines": argument != "category_axis"}.get(f.name)  # fmt: skip
+            if value != getattr(now, f.name):
+                wanted[f.name] = value
+        _chart_add.check_axis(argument, wanted)
+        if "kind" in wanted and now.kind == "date":
+            raise feature("a date axis made another kind", sheet)
+        if wanted:
+            out.append((at.where, wanted))
+    return out
+
+
+def written(
+    package: xlio.edit.Package,
+    data: bytes,
+    reopen: Callable[[bytes], object],
+    change: Callable[[xlio.edit.Chart], None],
+    part: str,
+    sheet: str,
+) -> None:
+    """Make ``change`` to the chart ``part`` and write it, or leave the package as ``data``.
+
+    xlio checks what a part can take as it writes it: what it refuses there is refused here,
+    with the package as it was.
+    """
+    buffer = io.BytesIO()
+    try:
+        change(package.chart(part))
+        package.save_to(buffer)
+        with zipfile.ZipFile(buffer) as z:  # an element xlio adds to a part spelled otherwise
+            ET.fromstring(z.read(part.lstrip("/")))
+    except (KeyError, ValueError, ET.ParseError) as exc:
+        reopen(data)
+        said = str(exc.args[0] if exc.args else exc)
+        raise feature(f"this change of this chart ({said})", sheet) from exc
+    except BaseException:
+        reopen(data)
+        raise
+    reopen(buffer.getvalue())
+
+
+def series_at(chart: xlio.Chart, position: int) -> tuple[xlio.ChartGroup, xlio.ChartSeries]:
+    """The series at ``position`` in plot order, from 1, across the chart's groups."""
+    held = [(g, s) for g in chart.groups for s in g.series]
+    if not 1 <= position <= len(held):
+        raise IndexError(f"the chart has {len(held)} series: no series {position}")
+    order = [(n if s.order is None else s.order, n) for n, (_, s) in enumerate(held)]
+    return held[sorted(order)[position - 1][1]]
+
+
+def settings(
+    chart: xlio.Chart,
+    view: ChartView,
+    given: dict[str, Any],
+    set_title: Callable[[xlio.edit.Chart, str], None],
+) -> list[Callable[[xlio.edit.Chart], None]]:
+    """The setter calls that give ``chart`` the settings of ``given`` that it has not.
+
+    ``given``: :meth:`xlcraft.Sheet.change_chart`'s arguments, those left out aside.
+    """
+    out: list[Callable[[xlio.edit.Chart], None]] = []
+    kind, sheet = str(view.kind), view.sheet
+    group = chart.groups[0]
+    mixed = len(chart.groups) > 1
+
+    if "title" in given and given["title"] != view.title:
+        title = given["title"]
+        if title is None:
+            out.append(lambda c: c.set_title())
+        elif title == "auto":
+            raise feature("a title made automatic again", sheet)
+        elif chart.title is None:
+            raise feature("a title added to a chart without one", sheet)
+        elif chart.title.rich:
+            raise feature("a typed title changed", sheet)
+        elif not _chart_add.TITLE_CELL.fullmatch(title):
+            raise feature("a title given a text", sheet)
+        else:
+            out.append(lambda c: set_title(c, title))
+    if "legend" in given:
+        if given["legend"] not in LEGENDS:
+            raise ValueError(
+                "legend is right, left, top, bottom, top_right or None: " + repr(given["legend"])
+            )
+        if given["legend"] != view.legend:
+            if view.legend is None:
+                raise feature("a legend added to a chart without one", sheet)
+            position: Any = LEGENDS[given["legend"]]
+            out.append(lambda c: c.set_legend(position))
+
+    of_group = ("grouping", "gap_width", "overlap", "vary_colors", "markers", "smooth", "lines",
+                "data_labels")  # fmt: skip
+    one = {k: v for k, v in given.items() if k in of_group}
+    if one and mixed:
+        raise feature(f"a combination's {', '.join(one)}", sheet)
+    out += _group(group, kind, view, one)
+    axes = {k: v for k, v in given.items() if k.endswith("_axis")}
+    for where, values in axis_settings(chart, kind, sheet, **axes):
+        out.append(lambda c, w=where, v=values: c.set_axis(w, **v))  # type: ignore[misc]
+    return out
+
+
+def _group(
+    group: xlio.ChartGroup, kind: str, view: ChartView, given: dict[str, Any]
+) -> list[Callable[[xlio.edit.Chart], None]]:
+    """The calls for the settings of a chart's one group and its series."""
+    out: list[Callable[[xlio.edit.Chart], None]] = []
+    bars = kind in ("column", "bar")
+    values: dict[str, Any] = {}
+    for name in ("gap_width", "overlap"):
+        if name in given:
+            if not bars:
+                raise ValueError(f"a {kind} chart has no gap width or overlap")
+            if given[name] is None:
+                raise feature(f"{name} made Excel's default again", view.sheet)
+            if given[name] != getattr(group, name):
+                values[name] = given[name]
+    if "grouping" in given and given["grouping"] != view.grouping:
+        wanted = given["grouping"]
+        if kind in ("pie", "scatter"):
+            raise ValueError(f"a {kind} chart has no grouping: {wanted!r}")
+        allowed = ("clustered" if bars else "standard", "stacked", "percent_stacked")
+        if wanted not in allowed:
+            raise ValueError(f"grouping is one of {', '.join(allowed)}: {wanted!r}")
+        if not bars or view.grouping != "clustered":
+            raise feature(f"a {view.grouping} {kind} chart made {wanted}", view.sheet)
+        values["grouping"] = _chart_add.GROUPINGS[wanted]
+        values.setdefault("overlap", 100)  # the gap width stays (capture chart_change)
+    if values:
+        out.append(lambda c: c.set_group(group.where, **values))
+    vary = given.get("vary_colors", UNCHANGED)
+    if vary is not UNCHANGED and (vary is None or vary != bool(group.vary_colors)):
+        raise feature("vary_colors", view.sheet)
+    if "markers" in given:
+        out += [m for s in group.series for m in markers(kind, s, given["markers"], view.sheet)]
+    for name in ("smooth", "lines"):
+        if name in given:
+            if kind != "scatter":
+                raise ValueError("smooth and lines are a scatter chart's")
+            raise feature(f"{name} of a chart the sheet holds", view.sheet)
+    if "data_labels" in given:
+        labels = given["data_labels"]
+        wanted = _chart_add.labels_of(kind, labels or _chart_add.DataLabels(value=False))
+        if wanted is not None:
+            out.append(lambda c: c.set_data_labels(group.where, **wanted))
+    return out
+
+
+def markers(
+    kind: str, series: xlio.ChartSeries, shown: bool | None, sheet: str
+) -> list[Callable[[xlio.edit.Chart], None]]:
+    """The call that hides a series' markers; showing them on a chart held is refused."""
+    if kind not in ("line", "scatter"):
+        raise ValueError(f"a {kind} chart has no markers")
+    if shown is not False:
+        raise feature("markers shown on a chart the sheet holds", sheet)
+    return [lambda c: c.set_series(series.where, marker="none")]
+
+
+def _share_cells(one: str | None, other: str) -> bool:
+    """Whether two references share cells of one row or column: Excel keeps the formatting.
+
+    A series given other cells loses its own (capture ``chart_change``: ``series_later_start``
+    keeps it; ``series_other_cells`` does not, nor ``data_rows``, whose row crosses the column the
+    series read in one cell).
+    """
+    if one is None or "," in one or "," in other or "#" in one:
+        return False
+    (at, _, cells), (on, _, others) = one.rpartition("!"), other.rpartition("!")
+    if at.strip("'").casefold() != on.strip("'").casefold():
+        return False
+    r1, c1, r2, c2 = area(cells.replace("$", ""))
+    s1, d1, s2, d2 = area(others.replace("$", ""))
+    column = c1 == c2 == d1 == d2 and r1 <= s2 and s1 <= r2
+    row = r1 == r2 == s1 == s2 and c1 <= d2 and d1 <= c2
+    return column or row
+
+
+def _rewired(
+    chart: xlio.Chart,
+    old: xlio.ChartSeries,
+    new: _chart_add.Planned,
+    cached: tuple[Any, Any, Any],
+    scatter: bool,
+    sheet: str,
+) -> list[Callable[[xlio.edit.Chart], None]]:
+    """The calls that make the series ``old`` read what ``new`` names, where it does not."""
+    out: list[Callable[[xlio.edit.Chart], None]] = []
+    name, across, values = cached
+    unread = [r for r, c in ((new.name, name), (new.categories, across), (new.values, values))
+              if r is not None and c is None]  # fmt: skip
+    held = old.y_val if scatter else old.val
+    was = None if held is None else held.reference
+    if new.values != was:
+        if formatted(chart, old.where) and not _share_cells(was, new.values):
+            raise feature(
+                "a formatted series given other cells (Excel takes its formatting off)", sheet,
+            )  # fmt: skip
+        where = f"{old.where}/{'yVal' if scatter else 'val'}"
+        out.append(lambda c: c.set_data(where, "numRef", reference=new.values, cache=values))
+    place = f"{old.where}/tx"
+    if new.text is not None:
+        if old.tx is None or old.tx.text != new.text:
+            out.append(lambda c: c.set_data(place, "v", text=new.text))
+    elif new.name is None:
+        if old.tx is not None:
+            out.append(lambda c: c.remove_data(place))
+    elif old.tx is None or old.tx.reference != new.name:
+        out.append(lambda c: c.set_data(place, "strRef", reference=new.name, cache=name))
+    data = old.x_val if scatter else old.cat
+    spot = f"{old.where}/{'xVal' if scatter else 'cat'}"
+    if new.categories is None:
+        if data is not None:
+            out.append(lambda c: c.remove_data(spot))
+    elif data is None or data.reference != new.categories:
+        typed = "strRef" if isinstance(across, xlio.StrCache) else "numRef"
+        out.append(lambda c: c.set_data(spot, typed, reference=new.categories, cache=across))
+    if out and unread:
+        raise feature(f"a series reading {', '.join(unread)}", sheet)
+    return out
+
+
+def _read(series: xlio.ChartSeries, scatter: bool, sheet: str) -> _chart_add.Planned:
+    """What a series of a chart reads now, as the data rule gives a series."""
+    values = series.y_val if scatter else series.val
+    across = series.x_val if scatter else series.cat
+    if values is None or values.reference is None or (
+        across is not None and across.reference is None
+    ):  # fmt: skip
+        raise feature("a series that holds values of its own", sheet)
+    name = series.tx
+    return _chart_add.Planned(
+        None if name is None else name.reference, None if across is None else across.reference,
+        values.reference, text=None if name is None else name.text,
+    )  # fmt: skip
+
+
+def data(
+    chart: xlio.Chart,
+    view: ChartView,
+    snapshot: bytes,
+    source: str,
+    ref: str,
+    series_in: str | None,
+    platform: PlatformName,
+) -> list[Callable[[xlio.edit.Chart], None]]:
+    """The calls that give the chart the series of the range ``ref`` on ``source``."""
+    kind = str(view.kind)
+    if len(chart.groups) > 1:
+        raise feature("a combination's data range", view.sheet)
+    planned = _chart_add.plan(snapshot, source, ref, kind, series_in)
+    if not planned:
+        raise RefusedError("chart.data", f"a range of blank cells: {ref!r}", sheet=source)
+    if len(planned) != len(view.series):
+        raise feature(
+            f"a range of {len(planned)} series for a chart of {len(view.series)}", view.sheet
+        )
+    caches = _chart_add.caches(snapshot, kind, planned, platform)
+    out = []
+    for k, (new, cached) in enumerate(zip(planned, caches, strict=True), start=1):
+        _, old = series_at(chart, k)
+        out += _rewired(chart, old, new, cached, kind == "scatter", view.sheet)
+    return out
+
+
+def series(
+    chart: xlio.Chart,
+    view: ChartView,
+    snapshot: bytes,
+    position: int,
+    given: dict[str, Any],
+    platform: PlatformName,
+) -> list[Callable[[xlio.edit.Chart], None]]:
+    """The calls that change the series at ``position`` as ``given`` says."""
+    group, one = series_at(chart, position)
+    kind, sheet = view.series[position - 1].kind, view.sheet
+    scatter = kind == "scatter"
+    if scatter and "categories" in given:
+        raise ValueError("a scatter chart's series take x_values, not categories")
+    if not scatter and "x_values" in given:
+        raise ValueError(f"a {kind} chart's series take categories, not x_values")
+    out: list[Callable[[xlio.edit.Chart], None]] = []
+    sources = {k: v for k, v in given.items() if k != "markers"}
+    if sources:
+        now = _read(one, scatter, sheet)
+        name, text = now.name, now.text
+        if "name" in given:
+            label = given["name"]
+            cell = label is not None and "!" in label and _chart_add.is_reference(label)
+            name, text = (_chart_add.absolute(label, sheet), None) if cell else (None, label)
+        across = now.categories
+        wider = "x_values" if scatter else "categories"
+        if wider in given:
+            asked = given[wider]
+            across = None if asked is None else _chart_add.absolute(asked, sheet)
+        values = _chart_add.absolute(given["values"], sheet) if "values" in given else now.values
+        new = _chart_add.Planned(name, across, values, text=text)
+        (cached,) = _chart_add.caches(snapshot, kind, [new], platform)
+        out += _rewired(chart, one, new, cached, scatter, sheet)
+        if not scatter and across != now.categories:
+            if len(chart.groups) > 1:
+                raise feature("a combination's categories", sheet)
+            for other in group.series:  # one series' categories are every series'
+                if other is not one:
+                    held = _read(other, scatter, sheet)
+                    made = _chart_add.Planned(held.name, across, held.values, text=held.text)
+                    (theirs,) = _chart_add.caches(snapshot, kind, [made], platform)
+                    out += _rewired(chart, other, made, theirs, scatter, sheet)
+    if "markers" in given:
+        out += markers(kind, one, given["markers"], sheet)
+    return out

@@ -20,6 +20,7 @@ import xlio
 
 from xlcraft import _reading
 from xlcraft._layout import Layout, drawn_box, picture_box
+from xlcraft._pivot_spec import UNCHANGED, Unchanged
 from xlcraft._refs import PlatformName, address
 
 __all__ = ["ChartAxis", "ChartSeriesView", "ChartView", "reasons_of", "views"]
@@ -71,9 +72,10 @@ _KNOWN = frozenset({
 class ChartAxis:
     """An axis of a chart, as :class:`xlcraft.ChartView` reads it.
 
-    A view gives each of ``major_gridlines``, ``minor_gridlines``, ``deleted`` and ``reversed`` as
-    ``True`` or ``False``; ``None`` is for an axis given as an argument, where it leaves Excel's
-    default.
+    A view gives every field, each of ``major_gridlines``, ``minor_gridlines``, ``deleted`` and
+    ``reversed`` as ``True`` or ``False``. Given as an argument, a field left out
+    (:data:`xlcraft.UNCHANGED`) stays as the chart has it, and ``None`` is Excel's default: what a
+    new chart has when adding one, and a reset to it in :meth:`xlcraft.Sheet.change_chart`.
 
     Attributes:
         title: Its title: a text, a reference to a cell (``"Data!$B$1"``), ``"auto"`` for a
@@ -92,18 +94,18 @@ class ChartAxis:
         log_base: The base of a logarithmic scale, or ``None``.
     """
 
-    title: str | None = None
-    min: float | None = None
-    max: float | None = None
-    major_unit: float | None = None
-    minor_unit: float | None = None
-    number_format: str | None = None
-    kind: AxisKind | None = None
-    major_gridlines: bool | None = None
-    minor_gridlines: bool | None = None
-    deleted: bool | None = None
-    reversed: bool | None = None
-    log_base: float | None = None
+    title: str | Unchanged | None = UNCHANGED
+    min: float | Unchanged | None = UNCHANGED
+    max: float | Unchanged | None = UNCHANGED
+    major_unit: float | Unchanged | None = UNCHANGED
+    minor_unit: float | Unchanged | None = UNCHANGED
+    number_format: str | Unchanged | None = UNCHANGED
+    kind: AxisKind | Unchanged | None = UNCHANGED
+    major_gridlines: bool | Unchanged | None = UNCHANGED
+    minor_gridlines: bool | Unchanged | None = UNCHANGED
+    deleted: bool | Unchanged | None = UNCHANGED
+    reversed: bool | Unchanged | None = UNCHANGED
+    log_base: float | Unchanged | None = UNCHANGED
 
 
 @dataclass(frozen=True, slots=True)
@@ -206,6 +208,12 @@ def _unparsed(chart: xlio.Chart, where: str) -> Iterator[ET.Element]:
             yield u.element
 
 
+def formatted(chart: xlio.Chart, where: str) -> bool:
+    """Whether the series at ``where`` has formatting of its own."""
+    held = {_local(e.tag) for e in _unparsed(chart, where)}
+    return not held.isdisjoint({"spPr", "marker", "dPt", "dLbls", "pictureOptions"})
+
+
 def _local(tag: str) -> str:
     return tag.rpartition("}")[2]
 
@@ -244,7 +252,8 @@ def _chart_title(chart: xlio.Chart, part: bytes | None) -> str | None:
     return _title_of(found)
 
 
-def _axis(chart: xlio.Chart, axis: xlio.ChartAxis) -> ChartAxis:
+def axis_of(chart: xlio.Chart, axis: xlio.ChartAxis) -> ChartAxis:
+    """An axis as a view gives it, every field read."""
     held = {_local(e.tag): e for e in _unparsed(chart, axis.where)}
 
     def unit(name: str) -> float | None:
@@ -288,10 +297,10 @@ def _axes(chart: xlio.Chart) -> tuple[ChartAxis | None, ...]:
         across = [a for a in values if a.ax_pos in ("b", "t")]
         x = across[0] if across else values[0] if values else None
         y = next((a for a in values if a is not x), None)
-        return None, None, *(None if a is None else _axis(chart, a) for a in (x, y))
+        return None, None, *(None if a is None else axis_of(chart, a) for a in (x, y))
     category = next((a for a in held if a.type in ("catAx", "dateAx")), None)
     value = next((a for a in held if a.type == "valAx"), None)
-    return *(None if a is None else _axis(chart, a) for a in (category, value)), None, None
+    return *(None if a is None else axis_of(chart, a) for a in (category, value)), None, None
 
 
 class _Room:

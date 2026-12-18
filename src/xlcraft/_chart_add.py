@@ -16,7 +16,7 @@ platforms), a pie its legend with one series too.
 from __future__ import annotations
 
 import re
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, fields
 from typing import Any
 
@@ -26,6 +26,7 @@ import xlio
 from xlcraft import _chart_caches
 from xlcraft._chart_view import ChartAxis
 from xlcraft._errors import UnsupportedError
+from xlcraft._pivot_spec import UNCHANGED
 from xlcraft._refs import PlatformName, address, area, cell_position
 
 KINDS = {
@@ -174,6 +175,38 @@ _AXIS_WRITTEN = ("deleted", "major_gridlines", "minor_gridlines", "kind", "min",
 _AXIS_SCALE = ("min", "max", "major_unit", "minor_unit")  # a value axis's
 
 
+def check_axis(argument: str, settings: Mapping[str, Any]) -> None:
+    """Refuse a setting ``set_axis`` has no recorded form for, of those to be written.
+
+    ``argument``: the axis by its argument's name; a value ``None``: Excel's automatic one again.
+
+    Raises:
+        ValueError: A kind for an axis that is no category axis, or an unknown one.
+        UnsupportedError: ``chart.feature``.
+    """
+    category = argument == "category_axis"
+    kind = settings.get("kind")
+    if kind is not None and not category:
+        raise ValueError(f"the {argument} is no category axis: kind={kind!r}")
+    if kind not in (None, "auto", "text", "date"):
+        raise ValueError(f"an axis's kind is auto, text or date: {kind!r}")
+    unrecorded = []
+    for name, value in settings.items():
+        if (
+            name not in _AXIS_WRITTEN
+            or value is None
+            or (category and name in _AXIS_SCALE)
+            or (name == "reversed" and not (category and value))
+            or (name == "deleted" and not value)
+        ):
+            unrecorded.append(f"{name}={value!r}")
+    if unrecorded:
+        raise UnsupportedError(
+            "chart.feature", f"the {argument}'s {', '.join(unrecorded)}: how Excel writes it is "
+            "not recorded yet: nothing was changed",
+        )  # fmt: skip
+
+
 def axes_of(kind: str, **given: ChartAxis | None) -> list[tuple[str, dict[str, Any]]]:
     """Each axis given, at its place in the kind's template, with the settings xlio writes.
 
@@ -192,25 +225,13 @@ def axes_of(kind: str, **given: ChartAxis | None) -> list[tuple[str, dict[str, A
         if argument not in places:
             raise ValueError(f"a {kind} chart has no {argument}")
         settings = {f.name: getattr(axis, f.name) for f in fields(axis)}
-        unrecorded = [k for k, v in settings.items() if v is not None and k not in _AXIS_WRITTEN]
-        category = argument == "category_axis"
-        if axis.kind is not None and not category:
-            raise ValueError(f"the {argument} is no category axis: kind={axis.kind!r}")
-        if axis.kind not in (None, "auto", "text", "date"):
-            raise ValueError(f"an axis's kind is auto, text or date: {axis.kind!r}")
-        if category:
-            unrecorded += [k for k in _AXIS_SCALE if settings[k] is not None]
-        elif axis.reversed:
-            unrecorded.append("reversed")
-        if not axis.reversed:
-            settings["reversed"] = None  # a new chart's axes are in order
-        if unrecorded:
-            raise UnsupportedError(
-                "chart.feature", f"an axis's {', '.join(unrecorded)}: how Excel writes it is not "
-                "recorded yet: nothing was changed",
-            )  # fmt: skip
-        out.append((places[argument], {k: settings[k] for k in _AXIS_WRITTEN
-                                       if settings[k] is not None}))  # fmt: skip
+        # what a new chart has already: nothing to write
+        settings = {
+            k: v for k, v in settings.items()
+            if v is not None and v is not UNCHANGED and not (k in ("reversed", "deleted") and not v)
+        }  # fmt: skip
+        check_axis(argument, settings)
+        out.append((places[argument], settings))
     return out
 
 
@@ -300,13 +321,25 @@ class ChartSeries:
     secondary: bool = False
 
 
+# a title that is a reference to a cell, its sheet named
+TITLE_CELL = re.compile(r"(?:'(?:[^']|'')+'|[^'!(),\s]+)!\$?[A-Z]{1,3}\$?\d+")
 _REF = re.compile(
     r"(?:(?:'(?:[^']|'')+'|[^'!(),\s]+)!)?\$?[A-Za-z]{1,3}\$?\d+(?::\$?[A-Za-z]{1,3}\$?\d+)?"
 )
 
 
+def is_reference(text: str) -> bool:
+    """Whether a text is a range's reference, with its sheet or without."""
+    return _REF.fullmatch(text) is not None
+
+
 def absolute(ref: str, sheet: str) -> str:
-    """A range as a chart's reference: its sheet named as Excel names it, every part absolute."""
+    """A range as a chart's reference: its sheet named as Excel names it, every part absolute.
+
+    Raises:
+        ValueError: No range.
+        UnsupportedError: ``chart.feature``: a range of several rows and columns.
+    """
     if not _REF.fullmatch(ref):
         raise ValueError(f"not a range: {ref!r}")
     at, _, cells = ref.rpartition("!")
@@ -316,6 +349,12 @@ def absolute(ref: str, sheet: str) -> str:
         r, c = cell_position(cell.replace("$", "").upper())
         return f"${address(1, c)[:-1]}${r}"
 
+    r1, c1, r2, c2 = area(cells.replace("$", "").upper())
+    if r1 != r2 and c1 != c2:
+        raise UnsupportedError(
+            "chart.feature", f"a series reading several rows and columns ({ref!r}): xlcraft does "
+            "not write this yet: nothing was changed", sheet=sheet,
+        )  # fmt: skip
     return f"{named}!" + ":".join(place(c) for c in cells.split(":"))
 
 

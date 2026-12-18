@@ -1,0 +1,258 @@
+"""Changes to a chart a sheet holds, against Excel making them (capture chart_change)."""
+
+from __future__ import annotations
+
+import re
+from collections.abc import Callable
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+import xlcraft
+from xlcraft import ChartAxis, DataLabels
+
+CAPTURES = Path(__file__).parent / "captures"
+EXCEL = CAPTURES / "chart_change_excel_mac.xlsx"  # formatted charts, as Excel for Mac saved them
+Change = Callable[[xlcraft.Sheet], None]
+
+
+def _chart(chart: str, /, **given: Any) -> tuple[str, Change]:
+    return chart, lambda sheet: sheet.change_chart(chart, **given)
+
+
+def _series(chart: str, position: int, /, **given: Any) -> tuple[str, Change]:
+    return chart, lambda sheet: sheet.change_chart_series(chart, position, **given)
+
+
+def _data(name: str, data: str, **given: Any) -> tuple[str, Change]:
+    return name, lambda sheet: sheet.set_chart_data(name, data, **given)
+
+
+def _value(name: str = "Columns", **given: Any) -> tuple[str, Change]:
+    return _chart(name, value_axis=ChartAxis(**given))
+
+
+def _category(name: str = "Columns", **given: Any) -> tuple[str, Change]:
+    return _chart(name, category_axis=ChartAxis(**given))
+
+
+# the recorded changes xlcraft writes, each part as Excel saves it
+WRITTEN = {
+    "title_none": _chart("Columns", title=None),
+    "legend_top": _chart("Columns", legend="top"),
+    "legend_top_right": _chart("Columns", legend="top_right"),
+    "legend_none": _chart("Columns", legend=None),
+    "val_min": _value(min=5),
+    "val_max": _value(max=40),
+    "val_units": _value(major_unit=10, minor_unit=2.5),
+    "val_min_fixed": _value("Fixed", min=2),
+    "val_deleted": _value(deleted=True),
+    "cat_reversed": _category(reversed=True),
+    "cat_text": _category(kind="text"),
+    "cat_date": _category(kind="date"),
+    "grid_major_off": _value(major_gridlines=False),
+    "x_bounds": _chart("Points", x_axis=ChartAxis(min=5, max=50)),
+    "bars_reversed": _category("Bars", reversed=True),
+    "bars_min": _value("Bars", min=5),
+    "bars_stacked": _chart("Bars", grouping="stacked"),
+    "bars_gap": _chart("Bars", gap_width=50),
+    "gap_width": _chart("Columns", gap_width=50),
+    "overlap": _chart("Columns", overlap=20),
+    "stacked": _chart("Columns", grouping="stacked"),
+    "percent_stacked": _chart("Columns", grouping="percent_stacked"),
+    "markers_none": _series("Points", 1, markers=False),
+    "series_shorter": _series("Columns", 1, values="B2:B5", categories="A2:A5"),
+    "series_longer": _series("Columns", 1, values="B2:B9", categories="A2:A9"),
+    "series_name_text": _series("Columns", 1, name="First"),
+    "series_name_cell": _series("Columns", 1, name="Data!D1"),
+    "series_name_none": _series("Columns", 1, name=None),
+    "series_categories_none": _series("Columns", 1, categories=None),
+    "series_first_categories": _series("Columns", 1, categories="D2:D8"),
+    "x_values_other": _series("Points", 1, x_values="C13:C16"),
+    "data_shorter": _data("Columns", "A1:C5"),
+    "series_later_start": _series("Columns", 1, values="B4:B8", categories="A4:A8"),
+    "series_second_categories": _series("Columns", 2, categories="D2:D8"),
+    "auto_title_reference": _chart("Auto", title="Data!A1"),
+}
+# the recorded changes xlcraft does not write yet
+REFUSED = {
+    "title_text": _chart("Columns", title="Total"),
+    "title_reference": _chart("Columns", title="Data!A1"),
+    "title_text_over_reference": _chart("Fixed", title="Total"),
+    "title_added": _chart("Bare", title="Total"),
+    "legend_added": _chart("Bare", legend="right"),
+    "val_bounds_auto": _value("Fixed", min=None, max=None),
+    "val_units_auto": _value("Fixed", major_unit=None, minor_unit=None),
+    "val_number_format": _value(number_format="0.0"),
+    "val_log": _value(log_base=10),
+    "val_reversed": _value(reversed=True),
+    "val_title": _value(title="Units"),
+    "cat_reversed_off": _category("Fixed", reversed=False),
+    "vary_colors": _chart("Bare", vary_colors=True),
+    "markers_one": _series("Lines", 1, markers=True),
+    "smooth_one": _chart("Points", smooth=True),
+    "series_values": _series("Columns", 2, values="D2:D8"),
+    "series_other_cells": _series("Columns", 1, values="D2:D8"),
+    "auto_title_text": _chart("Auto", title="Total"),
+    "data_longer": _data("Columns", "A1:C9"),  # a blank label: the labels become a series
+    "data_wider": _data("Columns", "A1:D8"),
+    "data_narrower": _data("Columns", "A1:B8"),
+    "data_rows": _data("Columns", "A1:C3", series_in="rows"),
+}
+
+
+def _recorded(path: Path) -> dict[str, tuple[str, str, str]]:
+    out = {}
+    for line in path.read_text("utf-8").splitlines()[2:]:
+        case, chart, kind, value = line.split("\t", 3)
+        out[case] = (chart, kind, value)
+    return out
+
+
+def _same(xml: str) -> str:
+    """A chart part but for each series' ``uniqueId``, new at every Excel save."""
+    return re.sub(r'uniqueId val="\{[^}]*\}"', "uniqueId", xml)
+
+
+@pytest.mark.parametrize("case", sorted(WRITTEN))
+def test_a_change_is_written_as_excel_writes_it(case: str, tmp_path: Path) -> None:
+    """The changed chart's part is Excel's, and every other chart's is as it was."""
+    from capture.chart_change import charts
+
+    name, change = WRITTEN[case]
+    recorded = _recorded(CAPTURES / "chart_change_mac.tsv")
+    chart, kind, value = recorded[case]
+    assert (chart, kind) == (name, "part")
+    assert _same(value) != _same(recorded["none"][2]) or name != "Columns"  # a change is recorded
+    out = tmp_path / "out.xlsx"
+    with xlcraft.open(EXCEL, platform="mac") as book:
+        change(book["Data"])
+        book.save(out)
+    ours, before = charts(out), charts(EXCEL)
+    assert _same(ours.pop(name)) == _same(value)
+    before.pop(name)
+    assert ours == before
+
+
+@pytest.mark.parametrize("case", sorted(REFUSED))
+def test_a_change_not_written_yet_changes_nothing(case: str, tmp_path: Path) -> None:
+    from capture.chart_change import charts
+
+    _, change = REFUSED[case]
+    assert case in _recorded(CAPTURES / "chart_change_mac.tsv")
+    out = tmp_path / "out.xlsx"
+    with xlcraft.open(EXCEL, platform="mac") as book:
+        with pytest.raises(xlcraft.UnsupportedError) as caught:
+            change(book["Data"])
+        assert caught.value.code == "chart.feature"
+        book.save(out)
+    assert charts(out) == charts(EXCEL)
+
+
+def test_what_xlio_refuses_as_it_writes_leaves_the_workbook_as_it_was(tmp_path: Path) -> None:
+    """Labels on series that have their own: found only at the write, earlier edits kept."""
+    from capture.chart_change import charts
+
+    out = tmp_path / "out.xlsx"
+    with xlcraft.open(EXCEL, platform="mac") as book:
+        sheet = book["Data"]
+        sheet.set("H200", 5)
+        with pytest.raises(xlcraft.UnsupportedError) as caught:
+            sheet.change_chart(
+                "Fixed", gap_width=80, data_labels=DataLabels(value=True, position="center")
+            )
+        assert caught.value.code == "chart.feature"
+        assert sheet.value("H200") == 5
+        book.save(out)
+    assert charts(out) == charts(EXCEL)
+
+
+def test_settings_the_chart_has_change_nothing() -> None:
+    with xlcraft.open(EXCEL, platform="mac") as book:
+        before = book.charts
+        book["Data"].change_chart(
+            "columns", title="Sales", legend="right", grouping="clustered", gap_width=219,
+            value_axis=ChartAxis(min=None, major_gridlines=True), vary_colors=False,
+        )  # fmt: skip
+        book["Data"].set_chart_data("Columns", "A1:C8")
+        assert book.charts == before
+
+
+def test_several_settings_go_in_together_and_read_back() -> None:
+    with xlcraft.open(EXCEL, platform="mac") as book:
+        sheet = book["Data"]
+        sheet.change_chart(
+            "Columns", legend="left", grouping="stacked", gap_width=60,
+            value_axis=ChartAxis(min=0, max=60, major_unit=20),
+        )  # fmt: skip
+        view = next(c for c in book.charts if c.name == "Columns")
+        sheet.change_chart(view, title=None)  # a chart by its view
+        view = next(c for c in book.charts if c.name == "Columns")
+    assert (view.legend, view.grouping, view.title) == ("left", "stacked", None)
+    assert view.value_axis is not None
+    assert (view.value_axis.min, view.value_axis.max, view.value_axis.major_unit) == (0, 60, 20)
+
+
+def test_caches_of_a_changed_series_follow_the_cells() -> None:
+    with xlcraft.open(EXCEL, platform="mac") as book:
+        sheet = book["Data"]
+        sheet.set("B2", 99)
+        sheet.change_chart_series("Columns", 1, values="B2:B4", categories="A2:A4")
+        view = next(c for c in book.charts if c.name == "Columns")
+    assert view.series[0].cached_values == (99, 13, 16)
+    assert view.series[1].cached_categories == ("North", "South", "East")
+
+
+@pytest.mark.parametrize(
+    ("change", "error"),
+    [
+        (_chart("Nothing", title=None), KeyError),
+        (_chart("Columns", legend="middle"), ValueError),
+        (_chart("Columns", grouping="standard"), ValueError),
+        (_chart("Columns", markers=False), ValueError),
+        (_chart("Share", gap_width=5), ValueError),
+        (_chart("Share", value_axis=ChartAxis(min=1)), ValueError),
+        (_series("Columns", 3, name="x"), IndexError),
+        (_series("Columns", 0, name="x"), IndexError),
+        (_series("Columns", 1, x_values="A2:A8"), ValueError),
+        (_series("Points", 1, categories="A2:A8"), ValueError),
+        (_series("Columns", 1, values="nothing"), ValueError),
+        (_data("Columns", "Z1:Z5"), xlcraft.RefusedError),
+        (_data("Columns", "A1:B4,A6:B8"), xlcraft.RefusedError),
+    ],
+)
+def test_what_is_wrong_is_refused(change: tuple[str, Change], error: type[Exception]) -> None:
+    with xlcraft.open(EXCEL, platform="mac") as book:
+        before = book.charts
+        with pytest.raises(error):
+            change[1](book["Data"])
+        assert book.charts == before
+
+
+def test_two_charts_of_one_name_need_the_chart_itself(tmp_path: Path) -> None:
+    import zipfile
+
+    path = tmp_path / "twice.xlsx"
+    with zipfile.ZipFile(EXCEL) as z, zipfile.ZipFile(path, "w") as out:
+        for n in z.namelist():
+            data = z.read(n)
+            if n == "xl/drawings/drawing1.xml":
+                assert data.count(b'name="Lines"') == 1
+                data = data.replace(b'name="Lines"', b'name="Columns"')
+            out.writestr(n, data)
+    with xlcraft.open(path) as book:
+        with pytest.raises(xlcraft.UnsupportedError) as caught:
+            book["Data"].change_chart("Columns", legend=None)
+        assert caught.value.code == "chart.name_ambiguous"
+        line = next(c for c in book.charts if c.kind == "line")
+        book["Data"].change_chart(line, legend=None)
+        assert [c.legend for c in book.charts if c.name == "Columns"] == ["right", None]
+
+
+def test_a_chart_outside_the_model_is_refused() -> None:
+    with xlcraft.open(CAPTURES / "pivot_chart_shapes_excel_mac.xlsx") as book:
+        chart = next(c for c in book.charts if c.pivot_table is not None)
+        with pytest.raises(xlcraft.UnsupportedError) as caught:
+            book[chart.sheet].change_chart(chart, legend=None)
+        assert caught.value.code == "chart.not_modelled"

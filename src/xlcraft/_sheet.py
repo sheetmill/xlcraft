@@ -28,6 +28,7 @@ from xlrecalc import pivot, structure
 
 from xlcraft import (
     _chart_caches,
+    _chart_change,
     _chart_refs,
     _filter,
     _held,
@@ -47,7 +48,7 @@ from xlcraft import (
     filters,
 )
 from xlcraft._chart_add import ChartSeries, DataLabels
-from xlcraft._chart_view import ChartAxis
+from xlcraft._chart_view import ChartAxis, ChartView
 from xlcraft._convert import change, file_value
 from xlcraft._errors import Notice, RefusedError, UnsupportedError
 from xlcraft._frames import frame_cells
@@ -7756,8 +7757,8 @@ class Sheet:
             title: ``"auto"`` (Insert > Chart's automatic title), a text, a reference to a cell
                 with its sheet (``"Data!B1"``), or ``None`` for none.
             legend: ``"auto"`` (Insert > Chart's: at the bottom with two series or more, or for
-                a pie chart, else none), ``"right"``, ``"left"``, ``"top"``, ``"bottom"``, or
-                ``None`` for none.
+                a pie chart, else none), ``"right"``, ``"left"``, ``"top"``, ``"bottom"``,
+                ``"top_right"``, or ``None`` for none.
             width: In points; ``None``: Insert > Chart's 360 (5 inches).
             height: In points; ``None``: Insert > Chart's 216 (3 inches).
             name: The chart's name; ``None``: the next ``Chart N``, as Excel names it.
@@ -7795,8 +7796,6 @@ class Sheet:
                 category, series name, percentage, number format and other positions. Nothing is
                 changed.
         """
-        import re
-
         from xlcraft import _chart_add
 
         self._guard("edit_objects", cell)
@@ -7809,9 +7808,11 @@ class Sheet:
                 "clustered", "stacked", "percent_stacked")  # fmt: skip
             if grouping not in allowed:
                 raise ValueError(f"grouping is one of {', '.join(allowed)}: {grouping!r}")
-        legends = {"auto": "auto", "right": "r", "left": "l", "top": "t", "bottom": "b", None: None}
+        legends = {"auto": "auto", **_chart_change.LEGENDS}
         if legend not in legends:
-            raise ValueError(f"legend is auto, right, left, top, bottom or None: {legend!r}")
+            raise ValueError(
+                f"legend is auto, right, left, top, bottom, top_right or None: {legend!r}"
+            )
         axes = _chart_add.axes_of(
             kind, category_axis=category_axis, value_axis=value_axis, x_axis=x_axis,
             y_axis=y_axis,
@@ -7885,21 +7886,7 @@ class Sheet:
         if title is None:
             edited.set_title()
         elif title != "auto":
-            if re.fullmatch(r"(?:'(?:[^']|'')+'|[^'!(),\s]+)!\$?[A-Z]{1,3}\$?\d+", title):
-                # absolute, as Excel stores a title's reference (capture chart_open)
-                at, _, typed = title.rpartition("!")
-                r, c = cell_position(typed.replace("$", ""))
-                title = f"{at}!${address(1, c)[:-1]}${r}"
-                edited.set_title(reference=title)
-                cached = _chart_caches.compute(
-                    xlio.ChartData("", "strRef"), title,
-                    _chart_caches.Cells(snapshot, None, self._workbook.platform),
-                    visible_only=True, name=True,
-                )  # fmt: skip
-                if cached is not None:
-                    edited.set_cache("chart/title/tx", cached)
-            else:
-                edited.set_title(text=title)
+            self._set_chart_title(edited, title, snapshot)
         position = legends[legend]
         if position == "auto":  # a pie's legend lists its points (capture chart_data_rule_more)
             position = "b" if len(planned) > 1 or kind == "pie" else None
@@ -7947,6 +7934,209 @@ class Sheet:
 
         self._workbook._edited()
         return added.name
+
+    def _set_chart_title(self, edited: xlio.edit.Chart, title: str, data: bytes) -> None:
+        """Give a chart's title a text, or a reference to a cell with the cell's text cached."""
+        from xlcraft._chart_add import TITLE_CELL
+
+        if not TITLE_CELL.fullmatch(title):
+            edited.set_title(text=title)
+            return
+        # absolute, as Excel stores a title's reference (capture chart_open)
+        at, _, typed = title.rpartition("!")
+        r, c = cell_position(typed.replace("$", ""))
+        title = f"{at}!${address(1, c)[:-1]}${r}"
+        edited.set_title(reference=title)
+        cached = _chart_caches.compute(
+            xlio.ChartData("", "strRef"), title,
+            _chart_caches.Cells(data, None, self._workbook.platform), visible_only=True, name=True,
+        )  # fmt: skip
+        if cached is not None:
+            edited.set_cache("chart/title/tx", cached)
+
+    def _change_chart(
+        self,
+        name: str | ChartView,
+        plan: Callable[[xlio.Chart, ChartView, bytes], list[Callable[[xlio.edit.Chart], None]]],
+    ) -> None:
+        """Make the setter calls ``plan`` gives for a chart of the sheet, all of them or none."""
+        self._guard("edit_objects")
+        book = self._workbook
+        snapshot = book._engine_snapshot()[1]
+        chart, view = _chart_change.find(snapshot, self._name, name, book.platform)
+        calls = plan(chart, view, snapshot)
+        if not calls:
+            return
+        data = book._rebase()
+
+        def change(edited: xlio.edit.Chart) -> None:
+            for call in calls:
+                call(edited)
+
+        _chart_change.written(book._pkg, data, book._reopen, change, chart.part, self._name)
+        book._edited()
+
+    def change_chart(
+        self,
+        name: str | ChartView,
+        *,
+        title: str | Unchanged | None = UNCHANGED,
+        legend: str | Unchanged | None = UNCHANGED,
+        grouping: str | Unchanged = UNCHANGED,
+        category_axis: ChartAxis | Unchanged = UNCHANGED,
+        value_axis: ChartAxis | Unchanged = UNCHANGED,
+        x_axis: ChartAxis | Unchanged = UNCHANGED,
+        y_axis: ChartAxis | Unchanged = UNCHANGED,
+        gap_width: int | Unchanged | None = UNCHANGED,
+        overlap: int | Unchanged | None = UNCHANGED,
+        vary_colors: bool | Unchanged | None = UNCHANGED,
+        markers: bool | Unchanged | None = UNCHANGED,
+        smooth: bool | Unchanged | None = UNCHANGED,
+        lines: bool | Unchanged | None = UNCHANGED,
+        data_labels: DataLabels | Unchanged | None = UNCHANGED,
+    ) -> None:
+        """Change settings of a chart of the sheet, its formatting kept.
+
+        Each as Excel makes the change on a chart with formatting of its own (capture
+        ``chart_change``). A setting left out (:data:`xlcraft.UNCHANGED`) stays as the chart has
+        it, and so does a field left out of a :class:`ChartAxis`, whose ``None`` is a reset to
+        Excel's default. A change whose form Excel was not recorded writing, or that xlcraft does
+        not write yet, is refused with ``chart.feature`` before anything changes.
+
+        Args:
+            name: The chart's name (case aside), or the chart itself, from
+                :attr:`Workbook.charts`, where two of the sheet's have the name.
+            title: A text, a reference to a cell with its sheet (``"Data!B1"``), or ``None`` for
+                none. Written today: none, and a reference where the title is Excel's automatic
+                one or a cell's.
+            legend: ``"right"``, ``"left"``, ``"top"``, ``"bottom"``, ``"top_right"``, or
+                ``None`` for none.
+            grouping: ``"stacked"`` or ``"percent_stacked"`` for a clustered column or bar chart,
+                which gives it an overlap of 100 and keeps its gap width.
+            category_axis: ``major_gridlines``, ``minor_gridlines``, ``kind``, ``reversed`` and
+                ``deleted``, as :meth:`add_chart` takes them.
+            value_axis: ``min``, ``max``, ``major_unit``, ``minor_unit``, the gridlines and
+                ``deleted``.
+            x_axis: A scatter chart's x axis, as ``value_axis``.
+            y_axis: Its y axis, likewise.
+            gap_width: A column or bar chart's gap width, in percent.
+            overlap: Its overlap, in percent.
+            vary_colors: Each point its own color.
+            markers: ``False``: a line or scatter chart's markers hidden.
+            smooth: A scatter chart's smoothed lines.
+            lines: A scatter chart's lines between points.
+            data_labels: Its data labels; ``None`` removes them.
+
+        Raises:
+            KeyError: No chart of that name on the sheet.
+            ValueError: A setting the chart's kind has not, or an unknown value.
+            RefusedError: ``protection.edit_objects``.
+            UnsupportedError: ``chart.feature`` (above); ``chart.not_modelled``: a chart that
+                holds what xlcraft does not change (its view's ``reasons``);
+                ``chart.name_ambiguous``: two charts of the sheet have the name. Nothing is
+                changed.
+        """
+        given = {
+            k: v for k, v in {
+                "title": title, "legend": legend, "grouping": grouping,
+                "category_axis": category_axis, "value_axis": value_axis, "x_axis": x_axis,
+                "y_axis": y_axis, "gap_width": gap_width, "overlap": overlap,
+                "vary_colors": vary_colors, "markers": markers, "smooth": smooth, "lines": lines,
+                "data_labels": data_labels,
+            }.items() if not isinstance(v, Unchanged)
+        }  # fmt: skip
+        self._change_chart(name, lambda chart, view, data: _chart_change.settings(
+            chart, view, given, lambda edited, text: self._set_chart_title(edited, text, data),
+        ))  # fmt: skip
+
+    def set_chart_data(
+        self,
+        name: str | ChartView,
+        data: str,
+        *,
+        series_in: Literal["rows", "columns"] | None = None,
+    ) -> None:
+        """Give a chart of the sheet another range, as Select Data's chart data range does.
+
+        The series come from ``data`` by the rule :meth:`add_chart` follows, each in place of the
+        chart's series of the same position, its formatting kept (capture ``chart_change``).
+
+        Args:
+            name: The chart's name (case aside), or the chart itself, from
+                :attr:`Workbook.charts`.
+            data: The range, on this sheet or another (``"Data!A1:C8"``).
+            series_in: ``"rows"`` or ``"columns"``, over the rule's choice.
+
+        Raises:
+            KeyError: No chart of that name on the sheet.
+            ValueError: An unknown ``series_in``.
+            RefusedError: ``chart.data``: a range of several areas, or of blank cells alone;
+                ``protection.edit_objects``.
+            UnsupportedError: ``chart.feature``: a range that gives more or fewer series than the
+                chart has, or a series values none of whose cells it read before, which takes
+                its formatting off in Excel; a combination; ``chart.not_modelled`` and
+                ``chart.name_ambiguous``, as :meth:`change_chart`. Nothing is changed.
+        """
+        if series_in not in (None, "rows", "columns"):
+            raise ValueError(f"series_in is rows or columns: {series_in!r}")
+        if "," in data:
+            raise RefusedError(
+                "chart.data", f"a range of several areas: {data!r}", sheet=self._name
+            )
+        on, ref = split_sheet(data)
+        source = self._workbook[on].name if on is not None else self._name
+        self._change_chart(name, lambda chart, view, snapshot: _chart_change.data(
+            chart, view, snapshot, source, ref, series_in, self._workbook.platform,
+        ))  # fmt: skip
+
+    def change_chart_series(
+        self,
+        chart: str | ChartView,
+        position: int,
+        /,
+        *,
+        values: str | Unchanged = UNCHANGED,
+        categories: str | Unchanged | None = UNCHANGED,
+        x_values: str | Unchanged | None = UNCHANGED,
+        name: str | Unchanged | None = UNCHANGED,
+        markers: bool | Unchanged = UNCHANGED,
+    ) -> None:
+        """Change a series of a chart of the sheet: what it reads, its name, its markers.
+
+        As Excel makes the change (capture ``chart_change``): the references and their caches
+        are written, the series' formatting kept.
+
+        Args:
+            chart: The chart's name (case aside), or the chart itself, from
+                :attr:`Workbook.charts`.
+            position: The series' place in plot order, from 1, as Excel's
+                ``SeriesCollection(i)`` and :class:`ChartSeriesView` number it.
+            values: The range of its values (a scatter chart's y values).
+            categories: The range of its categories, or ``None`` for none. They become every
+                series' of the chart, as in Excel.
+            x_values: A scatter chart's x values, likewise for this series alone.
+            name: Its name: a reference to a cell with its sheet (``"Data!B1"``), a text, or
+                ``None`` for none.
+            markers: ``False``: a line or scatter series' markers hidden.
+
+        Raises:
+            KeyError: No chart of that name on the sheet.
+            IndexError: No series at ``position``.
+            ValueError: A reference that is not a range; categories of a scatter chart or x
+                values of another; markers of another kind.
+            UnsupportedError: ``chart.feature``: values none of whose cells the series read
+                before, which takes its formatting off in Excel, and what else xlcraft does not
+                write yet; ``chart.not_modelled`` and ``chart.name_ambiguous``, as
+                :meth:`change_chart`. Nothing is changed.
+        """
+        given = {
+            k: v for k, v in {"values": values, "categories": categories, "x_values": x_values,
+                              "name": name, "markers": markers}.items()
+            if not isinstance(v, Unchanged)
+        }  # fmt: skip
+        self._change_chart(chart, lambda held, view, snapshot: _chart_change.series(
+            held, view, snapshot, position, given, self._workbook.platform,
+        ))  # fmt: skip
 
     def add_slicer(
         self,

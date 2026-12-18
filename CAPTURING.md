@@ -107,6 +107,7 @@ under `tests/captures/`.
 | `windows/chart_undrawn.tsv`, `chart_undrawn_mac.tsv`, `chart_undrawn_rule_mac.tsv` | `chart_undrawn record windows RESULTS`, `record mac BUILD`, `record-rule BUILD` |
 | `windows/pivot_chart_refresh.tsv`, `pivot_chart_refresh_mac.tsv` | `pivot_chart_refresh record windows RESULTS`, `record mac BUILD` |
 | `windows/chart_open.tsv`, `chart_open_mac.tsv` | `chart_open record windows RESULTS`, `record mac BUILD` |
+| `chart_change_mac.tsv`, `chart_change_excel_mac.xlsx` | `chart_change record BUILD` |
 | `windows/chart_data_rule.tsv`, `chart_data_rule_mac.tsv` | `chart_data_rule record windows RESULTS`, `record mac BUILD` |
 | `windows/chart_data_rule_more.tsv`, `chart_data_rule_more_mac.tsv` | `chart_data_rule record-more windows RESULTS`, `record-more mac BUILD` |
 | `windows/pivot_chart_shapes.tsv`, `pivot_chart_shapes_mac.tsv` | `pivot_chart_shapes record windows RESULTS`, `record mac BUILD` |
@@ -238,7 +239,7 @@ Workbooks Excel saved are each a run's saved file with names and paths removed, 
 the Mac `book_mac_base.xlsx`, `book_mac_excel.xlsx`, `clear_on_base_mac.xlsx`,
 `layout_mac_base.xlsx`, `new_workbook_mac.xlsx`, `structure_objects_excel_mac.xlsx`,
 `chart_structure_excel_mac.xlsx`, `chart_undrawn_excel_mac.xlsx`,
-`chart_undrawn_formatted_excel_mac.xlsx`, `chart_shapes_excel_mac.xlsx`,
+`chart_undrawn_formatted_excel_mac.xlsx`, `chart_change_excel_mac.xlsx`, `chart_shapes_excel_mac.xlsx`,
 `pivot_chart_refresh_excel_mac.xlsx`, `pivot_whole_excel_mac.xlsx` and
 `pivot_chart_shapes_excel_mac.xlsx` (each run's `none` case). Excel writes new ids and times into every save, so a new
 run gives an equal workbook, not the same bytes; a base that later jobs were run on stays as
@@ -699,6 +700,21 @@ repair and saves every chart's series, names and caches as written, but for a ti
 which it stores absolute (`Data!$A$1` for the `Data!A1` given): `add_chart` now writes it so, and the
 committed base, the file Excel opened, holds the form given. Excel for Mac's save writes its own short
 date (`m/d/yy`) into the date caches of the base, written for Windows.
+
+`capture/chart_change.py` (on `chart_change_base.xlsx`, eight charts `Sheet.add_chart` inserts): what
+Excel writes when a chart with formatting of its own is changed. Excel for Mac gives the charts
+formatting and saves them (`chart_change_excel_mac.xlsx`, scrubbed); then each of 68 cases opens that
+file and makes one change to one chart through AppleScript's object model (`chart_change_mac.tsv`:
+the changed chart's part, whole; Excel refused one statement, `series_added`'s). A save
+without a change rewrites nothing but each series' `uniqueId`, and no change touches another
+chart. A setting changes its own element: a bound or a unit goes in or, made automatic, out; a
+stacked chart gets an overlap of 100 and keeps its gap width; an axis reversed moves the axis
+crossing it to the other side. A series keeps its own formatting where its new values share cells of
+one row or column with the old, and loses it where they do not (`series_other_cells`, `data_rows`,
+`series_values`). One series' categories become every series'. Labels end at the last that is not
+blank, values do not (`series_longer`). A text typed over a title Excel made, or one read from a cell,
+takes the place of its text properties. An element added to these charts, which have no style
+part, is written without a look of its own (`grid_minor_on`, `legend_added`, `title_added`).
 
 `capture/chart_data_rule.py` (on `chart_data_rule_base.xlsx`, built with xlcraft): Insert > Chart's
 data rule, ranges of thirteen shapes and contents each given to Insert > Chart as a column chart and as

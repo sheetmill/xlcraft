@@ -65,7 +65,7 @@ def test_one_series_has_no_legend_by_default() -> None:
         (("K2", "area", "A1:C8"), ValueError),
         (("K2", "pie", "A1:C8", {"grouping": "stacked"}), ValueError),
         (("K2", "line", "A1:C8", {"grouping": "clustered"}), ValueError),
-        (("K2", "column", "A1:C8", {"legend": "top_right"}), ValueError),
+        (("K2", "column", "A1:C8", {"legend": "middle"}), ValueError),
         (("K2", "column", "A1:C8", {"width": 0}), ValueError),
         (("K2", "column", "A1:B4,A6:B8"), xlcraft.RefusedError),
         (("K2", "column", "Z1:Z9"), xlcraft.RefusedError),
@@ -310,3 +310,25 @@ def test_a_combination_is_written_as_excel_writes_it(
         assert {k: v for k, v in mine.items() if k.startswith("axis")} == {
             k: v for k, v in theirs.items() if k.startswith("axis")
         }, case
+
+
+@pytest.mark.parametrize("folder", ["windows", ""])
+@pytest.mark.parametrize(
+    ("case", "legend"),
+    [("legend_r", "right"), ("legend_l", "left"), ("legend_t", "top"), ("legend_b", "bottom"),
+     ("legend_tr", "top_right")],
+)  # fmt: skip
+def test_a_legend_is_written_as_excel_writes_it(
+    case: str, legend: str, folder: str, tmp_path: Path
+) -> None:
+    excel = _excel_chart(folder, case)
+    assert excel is not None
+    out = tmp_path / "out.xlsx"
+    with xlcraft.open(BASE) as book:
+        book["Data"].add_chart("K2", "column", "A1:B8", legend=legend)
+        book.save(out)
+    with zipfile.ZipFile(out) as z:
+        ours = z.read("xl/charts/chart1.xml").decode()
+    held = [re.findall(r"<c:legend>.*?</c:legend>", xml, re.S) for xml in (excel, ours)]
+    assert len(held[0]) == 1
+    assert held[1] == held[0]
