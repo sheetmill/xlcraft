@@ -6,10 +6,14 @@ import re
 import zipfile
 from pathlib import Path
 
-import xlcraft
+import pytest
 
+import xlcraft
+from xlcraft import _chart_caches, _chart_refs
+
+CAPTURES = Path(__file__).parent / "captures"
 # Excel's save of a workbook with charts on S, Other and a chart sheet, every cache Excel's own
-BASE = Path(__file__).parent / "captures" / "windows" / "chart_structure_excel.xlsx"
+BASE = CAPTURES / "windows" / "chart_structure_excel.xlsx"
 
 
 def _parts(path: Path) -> dict[str, bytes]:
@@ -135,3 +139,25 @@ def test_a_pivot_chart_of_a_shape_not_captured_keeps_its_caches(tmp_path):
     assert _parts(out)["xl/charts/chart1.xml"] == kept_part
     kept = [n for n in said if n.code == "chart.cache_kept"]
     assert [(n.sheet, n.count) for n in kept] == [("P", 1)]
+
+
+@pytest.mark.parametrize("platform", ["windows", "mac"])
+@pytest.mark.parametrize("suite", ["chart_shapes", "chart_cache_formats"])
+def test_every_cache_excel_wrote_is_computed_from_its_cells(suite: str, platform: str) -> None:
+    """Without an edit: an edit's replay rewrites only the caches it reaches."""
+    folder, suffix = (CAPTURES / "windows", "") if platform == "windows" else (CAPTURES, "_mac")
+    data = (folder / f"{suite}_excel{suffix}.xlsx").read_bytes()
+    held = [c for charts in _chart_refs.shown(data).values() for c in charts]
+    sources = [(c, s) for c in held for s in _chart_caches._sources(c)]
+    references = [s.reference for _, s in sources if s.reference is not None]
+    at_once = _chart_caches.Cells(data, None, platform, references)
+    one_by_one = _chart_caches.Cells(data, None, platform)
+    for chart, source in sources:
+        assert source.reference is not None
+        for cells in (at_once, one_by_one):
+            made = _chart_caches.compute(
+                source, source.reference, cells, visible_only=chart.plot_vis_only is not False,
+                name=source.where.endswith("/tx"),
+            )  # fmt: skip
+            assert _chart_caches.same(made, source.cache), (source.reference, made, source.cache)
+    assert len(sources) >= 20

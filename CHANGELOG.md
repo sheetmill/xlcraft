@@ -54,8 +54,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   block, and left one that began a cell outside it.
 - A `GETPIVOTDATA` formula reading a pivot table that `delete_pivot_table` removed is computed again
   at the save, to `#REF!` as in Excel; it kept its old value.
-- The cached values of a chart's dates in the built-in short date format are written under `m/d/yy`
-  on the Mac, as Excel for Mac writes them (`m/d/yyyy` on Windows).
+- The cached values of a chart's dates in the built-in short date format, alone or with a time, are
+  written under `m/d/yy` on the Mac, as Excel for Mac writes them (`m/d/yyyy` on Windows).
 
 ### Changed
 - An edit that takes a whole pivot table, its report filters too, removes it as Excel does, where it
@@ -69,7 +69,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   others do, where such an edit was refused (`structure.chart`).
 - Charts' cached values are written again at a save where an edit or the recalculation changed the
   cells a series reads, or moved its reference, as Excel writes them: number formats, blanks,
-  errors, texts, multi-level labels, hidden and filtered rows of a chart that plots visible cells
+  errors, texts as their formats show them, multi-level labels, hidden and filtered rows of a chart that plots visible cells
   only; a series' format code from its second cell, a name over several cells as one text, and
   categories over rows and columns as a multi-level reference. Every other cache is kept as stored.
   A series read through a defined name keeps its cache, with the notice `chart.cache_kept`.

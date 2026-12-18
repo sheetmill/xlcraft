@@ -1,6 +1,7 @@
 """The committed captures hold what later code is checked against."""
 
 import csv
+import importlib
 import re
 from collections import Counter
 from pathlib import Path
@@ -836,21 +837,23 @@ def test_chart_caches_are_written_as_excel_writes_them(tmp_path, platform):
 
 
 @pytest.mark.parametrize("platform", ["windows", "mac"])
-def test_caches_of_rarer_shapes_are_written_as_excel_writes_them(tmp_path, platform):
-    """Mixed formats, names over several cells, categories over rows and columns at once."""
+@pytest.mark.parametrize("suite", ["chart_shapes", "chart_cache_formats"])
+def test_caches_of_rarer_shapes_are_written_as_excel_writes_them(tmp_path, suite, platform):
+    """``chart_shapes``: mixed formats, names over several cells, categories over rows and columns
+    at once; ``chart_cache_formats``: the formats of blank cells and of texts, hidden ones too."""
     from capture.chart_caches import edit_with_xlcraft
     from capture.chart_read import rows
-    from capture.chart_shapes import CASES
 
+    cases = importlib.import_module(f"capture.{suite}").CASES
     folder, suffix = (CAPTURES / "windows", "") if platform == "windows" else (CAPTURES, "_mac")
-    base = folder / f"chart_shapes_excel{suffix}.xlsx"  # Excel's save of the base
+    base = folder / f"{suite}_excel{suffix}.xlsx"  # Excel's save of the base
     excel: dict[str, list[str]] = {}
-    for line in (folder / f"chart_shapes{suffix}.tsv").read_text("utf-8").splitlines()[1:]:
+    for line in (folder / f"{suite}{suffix}.tsv").read_text("utf-8").splitlines()[1:]:
         if not line.startswith("#"):
             case, rest = line.split("\t", 1)
             excel.setdefault(case, []).append(rest)
     assert set(_chart_rows(rows(base))) == set(_chart_rows(excel["none"]))
-    for name, steps in CASES.items():
+    for name, steps in cases.items():
         out = tmp_path / f"{name}.xlsx"
         edit_with_xlcraft(base, out, platform, steps)
         ours = set(_chart_rows(rows(out), _excel_numbering(out)))

@@ -8,7 +8,7 @@ Excel writes from those cells (capture ``chart_caches``, both platforms):
 - a value cache's ``formatCode`` is its cells' number format; a cell of another format gives its
   point a ``formatCode`` of its own; a blank cell writes no point; ``#N/A`` is written as ``#N/A``,
   any other error and a text as ``0``, a logical as ``1`` or ``0``;
-- a text cache holds each cell's text as shown;
+- a text cache holds each cell's text as its format shows it, and no point where it shows none;
 - a multi-level cache holds one level a column, the innermost first, each with the labels written;
 - with ``plotVisOnly``, a hidden row's or column's point leaves the cache, the points after it
   numbered on, and ``ptCount`` counts the cells shown.
@@ -34,7 +34,7 @@ cells cannot give (another workbook's, ``#REF!``, a literal, a defined name), re
 from __future__ import annotations
 
 import re
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Iterable, Iterator
 from dataclasses import dataclass
 from typing import Any
 
@@ -49,10 +49,10 @@ from xlcraft._refs import PlatformName, address, area
 
 Cache = xlio.NumCache | xlio.StrCache | xlio.MultiLevelStrCache
 # Built-in number formats a cache writes otherwise than the styles' table spells them: the short
-# date as the system's (m/d/yyyy on Windows); the rest
-# as spelled, then escaped as every code is (cache_format).
-_CACHED_BUILTINS = (14,)  # as xlformat spells it on the platform: m/d/yy on the Mac (capture
-# chart_data_rule, the Mac's dates_first cases)
+# date, alone or with a time, as the system's (m/d/yyyy on Windows); the rest as spelled, then
+# escaped as every code is (cache_format).
+_CACHED_BUILTINS = (14, 22)  # as xlformat spells them on the platform: m/d/yy on the Mac (captures
+# chart_data_rule, the Mac's dates_first cases, and chart_cache_formats)
 _ESCAPED = frozenset("-() ")
 _AREA = re.compile(
     r"(?:'((?:[^']|'')+)'|([^'!(),\s]+))!(\$?[A-Z]{1,3}\$?\d+(?::\$?[A-Z]{1,3}\$?\d+)?)"
@@ -75,11 +75,22 @@ class Cells:
     """A workbook's cells as a chart reads them: values, number formats, hidden lines.
 
     ``engine``: the values as computed now; without it, the values the file holds.
+    ``references``: those that will be read, so that each sheet's cells are read once for all.
     """
 
     def __init__(
-        self, data: bytes, engine: xlrecalc.Workbook | None = None, platform: PlatformName = None
+        self,
+        data: bytes,
+        engine: xlrecalc.Workbook | None = None,
+        platform: PlatformName = None,
+        references: Iterable[str] = (),
     ) -> None:
+        self._wanted: dict[str, set[str]] = {}
+        for reference in references:
+            for sheet, ref in _areas(reference) or ():
+                self._wanted.setdefault(sheet, set()).add(ref.replace("$", ""))
+        self._held: dict[str, dict[tuple[int, int], xlio.Cell]] = {}
+        self._areas_read: dict[tuple[str, str], list[list[_Cell]]] = {}
         self.book = _reading.book(data)
         self._engine = engine
         name = _platform_name(platform)
@@ -88,6 +99,7 @@ class Cells:
         self._custom = dict(self.book.styles.number_formats)
         self.date1904 = bool(getattr(self.book, "date1904", False))
         self._sheets: dict[str, tuple[set[int], set[int]] | None] = {}
+        self._line_styles: dict[str, tuple[dict[int, int], list[xlio.ColumnRange]]] = {}
 
     def _sheet(self, name: str) -> tuple[set[int], set[int]] | None:
         """A worksheet's hidden rows and columns; ``None`` for another kind of sheet, or none."""
@@ -110,6 +122,35 @@ class Cells:
                     self._sheets[name] = (rows, columns)
         return self._sheets[name]
 
+    def _line_style(self, sheet: str, row: int, column: int) -> int | None:
+        """The format of a cell the file does not hold: its row's, else its column's."""
+        if sheet not in self._line_styles:
+            held = self.book.sheet(sheet)
+            rows = {r: f.style for r, f in held.rows.items()
+                    if f.custom_format and f.style is not None}  # fmt: skip
+            self._line_styles[sheet] = rows, [c for c in held.columns if c.style]
+        rows, columns = self._line_styles[sheet]
+        if row in rows:
+            return rows[row]
+        return next((c.style for c in columns if c.min <= column <= c.max), None)
+
+    def _stored(self, sheet: str, plain: str) -> dict[tuple[int, int], xlio.Cell]:
+        """The cells the file holds in one area, the sheet read once for every area expected."""
+        wanted = self._wanted.get(sheet, set())
+        if plain not in wanted:
+            return {(c.row, c.column): c for c in _reading.cells(self.book, sheet, plain)}
+        if sheet not in self._held:
+            rows: dict[int, list[tuple[int, int]]] = {}  # each column's, by the areas over it
+            for r1, c1, r2, c2 in {area(ref) for ref in wanted}:
+                for column in range(c1, c2 + 1):
+                    rows.setdefault(column, []).append((r1, r2))
+            self._held[sheet] = {
+                (c.row, c.column): c
+                for c in _reading.cells(self.book, sheet)
+                if c.column in rows and any(r1 <= c.row <= r2 for r1, r2 in rows[c.column])
+            }
+        return self._held[sheet]
+
     def area(self, sheet: str, ref: str) -> list[list[_Cell]] | None:
         """The cells of one area, row by row; ``None`` where the sheet is not a worksheet."""
         held = self._sheet(sheet)
@@ -117,8 +158,10 @@ class Cells:
             return None
         hidden_rows, hidden_columns = held
         plain = ref.replace("$", "")
+        if (sheet, plain) in self._areas_read:
+            return self._areas_read[sheet, plain]
         r1, c1, r2, c2 = area(plain)
-        stored = {(c.row, c.column): c for c in _reading.cells(self.book, sheet, plain)}
+        stored = self._stored(sheet, plain)
         computed = None
         if self._engine is not None:
             quoted = sheet.replace("'", "''")
@@ -133,10 +176,13 @@ class Cells:
                     value = computed[r - r1][c - c1]
                 line.append(_Cell(
                     _plain(value),
-                    cache_format(self._format(cell.style if cell is not None else None)),
+                    cache_format(self._format(
+                        cell.style if cell is not None else self._line_style(sheet, r, c)
+                    )),
                     r not in hidden_rows and c not in hidden_columns,
                 ))  # fmt: skip
             out.append(line)
+        self._areas_read[sheet, plain] = out
         return out
 
     def _format(self, style: int | None) -> str:
@@ -257,7 +303,7 @@ def compute(
     if source.type == "multiLvlStrRef":
         return _multi_level(grids, cells, visible_only)
     if name and len(grids) == 1:  # one point: the texts of the cells, by a space (chart_shapes)
-        shown = [_shown(c, cells) for row in grids[0] for c in row if c.value is not None]
+        shown = [t for row in grids[0] for c in row if (t := _shown(c, cells))]
         return xlio.StrCache(1, (xlio.CachePoint(0, " ".join(shown)),) if shown else ())
     if not _captured_shape(grids, name=name):
         return None
@@ -267,10 +313,11 @@ def compute(
     texts = x_values and any(isinstance(cell.value, str) for cell in line)
     if source.type == "strRef" or texts:
         points = tuple(
-            xlio.CachePoint(i, _shown(cell, cells)) for i, cell in enumerate(line)
-            if cell.value is not None
+            xlio.CachePoint(i, text) for i, cell in enumerate(line)
+            if (text := _shown(cell, cells))
         )  # fmt: skip
-        # labels end at the last that is not blank (capture chart_change, series_longer)
+        # labels end at the last that shows a text (captures chart_change, series_longer, and
+        # chart_cache_formats), values at the last cell, blank or not
         count = points[-1].idx + 1 if points and not texts else len(line)
         return xlio.StrCache(count, points)
     return _numbers(line)
@@ -298,7 +345,8 @@ def _numbers(line: list[_Cell]) -> xlio.NumCache:
     """A value cache, its ``formatCode`` the second cell's format, whatever the others'.
 
     Capture ``chart_shapes``: the most common format and the first cell's lose to it; so in
-    ``chart_caches``' column of a format a cell.
+    ``chart_caches``' column of a format a cell. A blank second cell gives it too, by its own
+    format, its row's or its column's (capture ``chart_cache_formats``).
     """
     code = line[1].format if len(line) > 1 else line[0].format if line else "General"
     points = []
@@ -320,11 +368,14 @@ def _numbers(line: list[_Cell]) -> xlio.NumCache:
 
 
 def _shown(cell: _Cell, cells: Cells) -> str:
+    """A cell's text as its format shows it: ``_(@_)`` puts a space on each side of a text.
+
+    Empty for a blank cell, or a text its format hides (``;;;``): neither writes a point
+    (capture ``chart_cache_formats``, both platforms).
+    """
     value = cell.value
-    if isinstance(value, str):
-        return value
-    if isinstance(value, bool):
-        return "TRUE" if value else "FALSE"
+    if value is None:
+        return ""
     if isinstance(value, _Error):
         return value.text
     return xlformat.format_value(value, cell.format, date1904=cells.date1904)
@@ -346,8 +397,8 @@ def _multi_level(grids: list[list[list[_Cell]]], cells: Cells, visible_only: boo
     columns = len(grid[0]) if grid else 0
     levels = [  # the innermost labels first
         tuple(
-            xlio.CachePoint(i, _shown(row[c], cells)) for i, row in enumerate(rows)
-            if row[c].value is not None
+            xlio.CachePoint(i, text) for i, row in enumerate(rows)
+            if (text := _shown(row[c], cells))
         )
         for c in reversed(range(columns))
     ]  # fmt: skip
@@ -402,8 +453,13 @@ def rewrite(
     before_sources = {
         (c.part, s.where): s for held in before_charts.values() for c in held for s in _sources(c)
     }  # fmt: skip
-    current = Cells(now, engine, platform)
-    then = Cells(opened, None, platform) if opened is not None else None
+    read = {
+        s.reference
+        for where in (charts, before_charts)
+        for held in where.values() for c in held for s in _sources(c) if s.reference is not None
+    }  # fmt: skip
+    current = Cells(now, engine, platform, read)
+    then = Cells(opened, None, platform, read) if opened is not None else None
     linked = {c.part for held in before_charts.values() for c in held if c.pivot_source}
     for sheet, held in charts.items():
         unknown: list[str] = []

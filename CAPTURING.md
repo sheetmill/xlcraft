@@ -117,6 +117,7 @@ under `tests/captures/`.
 | `windows/pivot_chart_shapes.tsv`, `pivot_chart_shapes_mac.tsv` | `pivot_chart_shapes record windows RESULTS`, `record mac BUILD` |
 | `windows/pivot_slicer_sheet.tsv`, `pivot_slicer_sheet_mac.tsv` | `pivot_slicer_sheet record windows RESULTS`, `record mac BUILD` |
 | `windows/chart_shapes.tsv`, `chart_shapes_mac.tsv` | `chart_shapes record windows RESULTS`, `record mac BUILD` |
+| `windows/chart_cache_formats.tsv`, `chart_cache_formats_mac.tsv` | `chart_cache_formats record windows RESULTS`, `record mac BUILD` |
 | `windows/chart_undrawn_formatted.tsv`, `chart_undrawn_formatted_mac.tsv` | `chart_undrawn record-formatted windows RESULTS`, `record-formatted mac BUILD` |
 | `windows/pivot_whole.tsv`, `pivot_whole_mac.tsv` | `pivot_whole record windows RESULTS`, `record mac BUILD` |
 | `windows/structure_ui.tsv`, `structure_ui_mac.tsv` | `structure_ui record-windows RESULTS`, `record BUILD` |
@@ -239,14 +240,14 @@ Workbooks Excel saved are each a run's saved file with names and paths removed, 
 `layout_full_base.xlsx`, `new_workbook.xlsx`, `structure_more_pivot.xlsx`,
 `structure_notes_base.xlsx`, `structure_objects_excel.xlsx`, `chart_structure_excel.xlsx`,
 `chart_undrawn_excel.xlsx`, `chart_undrawn_formatted_excel.xlsx`, `chart_shapes_excel.xlsx`,
-`pivot_chart_refresh_excel.xlsx`, `pivot_whole_excel.xlsx`,
+`chart_cache_formats_excel.xlsx`, `pivot_chart_refresh_excel.xlsx`, `pivot_whole_excel.xlsx`,
 `pivot_slicer_sheet_built_region.xlsx`, `pivot_slicer_sheet_built_kind.xlsx` and
 `pivot_chart_shapes_excel.xlsx`; on
 the Mac `book_mac_base.xlsx`, `book_mac_excel.xlsx`, `clear_on_base_mac.xlsx`,
 `layout_mac_base.xlsx`, `new_workbook_mac.xlsx`, `structure_objects_excel_mac.xlsx`,
 `chart_structure_excel_mac.xlsx`, `chart_undrawn_excel_mac.xlsx`,
 `chart_undrawn_formatted_excel_mac.xlsx`, `chart_change_excel_mac.xlsx`, `chart_shapes_excel_mac.xlsx`,
-`pivot_chart_refresh_excel_mac.xlsx`, `pivot_whole_excel_mac.xlsx` and
+`chart_cache_formats_excel_mac.xlsx`, `pivot_chart_refresh_excel_mac.xlsx`, `pivot_whole_excel_mac.xlsx` and
 `pivot_chart_shapes_excel_mac.xlsx` (each run's `none` case). Excel writes new ids and times into every save, so a new
 run gives an equal workbook, not the same bytes; a base that later jobs were run on stays as
 committed.
@@ -639,6 +640,17 @@ number and a blank). Categories over rows and columns at once become a `multiLvl
 each line along the shorter side, the innermost (last) first, the points along the longer side
 (three columns by five rows, five by three, and two rows of labels with a series along a row). An
 edit of a cell of each rewrites its cache in the same forms.
+
+`windows/chart_cache_formats.tsv` (job in `windows/chart_cache_formats.job.json`) and
+`chart_cache_formats_mac.tsv` (`capture/chart_cache_formats.py`, on `chart_cache_formats_base.xlsx`,
+built with openpyxl; each platform's unedited save committed as
+`windows/chart_cache_formats_excel.xlsx` and `chart_cache_formats_excel_mac.xlsx`): what blank cells and
+texts give a cache, the platforms alike but for the short date's spelling. The second cell gives the
+series its `formatCode` though it is blank, by its own format, its column's, or `General`; a values
+cache counts the blanks it ends in (`ptCount` 6 for three values and three blanks). A text cache holds a
+text as its format shows it: ` padded ` under `_(@_)`, `<marked>` under `"<"@">"`. One its format
+hides (`;;;`) writes no point, in labels and in a name, and labels end before it as before a blank. The
+built-in date with a time (format 22) is written with the system's short date, as format 14 is.
 
 `windows/chart_structure.tsv` (job in `windows/chart_structure.job.json`) and `chart_structure_mac.tsv`
 (`capture/chart_structure.py`, on `chart_structure_base.xlsx`, built with openpyxl; each

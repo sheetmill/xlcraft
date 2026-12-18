@@ -1,0 +1,362 @@
+case	part	where	field	values
+# capture/chart_cache_formats.py mac; Excel for Mac
+none	xl/charts/chart1.xml	worksheets/sheet2.xml:Chart 1	sha256	e650d9cac10cff6e
+none	xl/charts/chart1.xml	worksheets/sheet2.xml:Chart 1	plotVisOnly	1
+none	xl/charts/chart1.xml	worksheets/sheet2.xml:Chart 1	dispBlanksAs	gap
+none	xl/charts/chart1.xml	worksheets/sheet2.xml:Chart 1	ser0	tx	strRef	f	D!$B$1
+none	xl/charts/chart1.xml	worksheets/sheet2.xml:Chart 1	ser0	tx	strCache	formatCode=None	ptCount=1
+none	xl/charts/chart1.xml	worksheets/sheet2.xml:Chart 1	ser0	tx	pts	0=values B
+none	xl/charts/chart1.xml	worksheets/sheet2.xml:Chart 1	ser0	val	numRef	f	D!$B$2:$B$7
+none	xl/charts/chart1.xml	worksheets/sheet2.xml:Chart 1	ser0	val	numCache	formatCode=General	ptCount=6
+none	xl/charts/chart1.xml	worksheets/sheet2.xml:Chart 1	ser0	val	pts	0|0.0=1.5 2|0.00=3.5 3|0%=4.5 4|0%=5.5 5|0%=6.5
+none	xl/charts/chart1.xml	worksheets/sheet2.xml:Chart 1	ser0	ext	{C3380CC4-5D6E-409C-BE32-E72D297353CC}	<ns0:ext xmlns:ns0="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:ns1="http://schemas.microsoft.com/office/drawing/2014/chart" uri="{C3380CC4-5D6E-409C-BE32-E72D297353CC}"><ns1:uniqueId val="{00000000-1B8A-544E-A879-C27E99D77B80}" /></ns0:ext>
+none	xl/charts/chart10.xml	worksheets/sheet2.xml:Chart 10	sha256	036ddc29975905f1
+none	xl/charts/chart10.xml	worksheets/sheet2.xml:Chart 10	plotVisOnly	1
+none	xl/charts/chart10.xml	worksheets/sheet2.xml:Chart 10	dispBlanksAs	gap
+none	xl/charts/chart10.xml	worksheets/sheet2.xml:Chart 10	ser0	cat	strRef	f	D!$A$21:$A$27
+none	xl/charts/chart10.xml	worksheets/sheet2.xml:Chart 10	ser0	cat	strCache	formatCode=None	ptCount=6
+none	xl/charts/chart10.xml	worksheets/sheet2.xml:Chart 10	ser0	cat	pts	0=plain 1= padded  2=<marked> 3=numbers 5=12.50
+none	xl/charts/chart10.xml	worksheets/sheet2.xml:Chart 10	ser0	val	numRef	f	D!$K$21:$K$27
+none	xl/charts/chart10.xml	worksheets/sheet2.xml:Chart 10	ser0	val	numCache	formatCode=General	ptCount=7
+none	xl/charts/chart10.xml	worksheets/sheet2.xml:Chart 10	ser0	val	pts	0=1 1=2 2=3 3=4 4=5 5=6 6=7
+none	xl/charts/chart10.xml	worksheets/sheet2.xml:Chart 10	ser0	ext	{C3380CC4-5D6E-409C-BE32-E72D297353CC}	<ns0:ext xmlns:ns0="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:ns1="http://schemas.microsoft.com/office/drawing/2014/chart" uri="{C3380CC4-5D6E-409C-BE32-E72D297353CC}"><ns1:uniqueId val="{00000000-BDF2-B548-BD11-EDDFA84E656F}" /></ns0:ext>
+none	xl/charts/chart11.xml	worksheets/sheet2.xml:Chart 11	sha256	867df0d0ea852f8b
+none	xl/charts/chart11.xml	worksheets/sheet2.xml:Chart 11	plotVisOnly	1
+none	xl/charts/chart11.xml	worksheets/sheet2.xml:Chart 11	dispBlanksAs	gap
+none	xl/charts/chart11.xml	worksheets/sheet2.xml:Chart 11	ser0	tx	strRef	f	D!$A$30
+none	xl/charts/chart11.xml	worksheets/sheet2.xml:Chart 11	ser0	tx	strCache	formatCode=None	ptCount=1
+none	xl/charts/chart11.xml	worksheets/sheet2.xml:Chart 11	ser0	tx	pts	0=plain
+none	xl/charts/chart11.xml	worksheets/sheet2.xml:Chart 11	ser0	val	numRef	f	D!$K$21:$K$27
+none	xl/charts/chart11.xml	worksheets/sheet2.xml:Chart 11	ser0	val	numCache	formatCode=General	ptCount=7
+none	xl/charts/chart11.xml	worksheets/sheet2.xml:Chart 11	ser0	val	pts	0=1 1=2 2=3 3=4 4=5 5=6 6=7
+none	xl/charts/chart11.xml	worksheets/sheet2.xml:Chart 11	ser0	ext	{C3380CC4-5D6E-409C-BE32-E72D297353CC}	<ns0:ext xmlns:ns0="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:ns1="http://schemas.microsoft.com/office/drawing/2014/chart" uri="{C3380CC4-5D6E-409C-BE32-E72D297353CC}"><ns1:uniqueId val="{00000000-35F7-1646-BAF7-E09EB199B26B}" /></ns0:ext>
+none	xl/charts/chart11.xml	worksheets/sheet2.xml:Chart 11	ser1	tx	strRef	f	D!$B$30
+none	xl/charts/chart11.xml	worksheets/sheet2.xml:Chart 11	ser1	tx	strCache	formatCode=None	ptCount=1
+none	xl/charts/chart11.xml	worksheets/sheet2.xml:Chart 11	ser1	tx	pts	0= padded 
+none	xl/charts/chart11.xml	worksheets/sheet2.xml:Chart 11	ser1	val	numRef	f	D!$K$21:$K$27
+none	xl/charts/chart11.xml	worksheets/sheet2.xml:Chart 11	ser1	val	numCache	formatCode=General	ptCount=7
+none	xl/charts/chart11.xml	worksheets/sheet2.xml:Chart 11	ser1	val	pts	0=1 1=2 2=3 3=4 4=5 5=6 6=7
+none	xl/charts/chart11.xml	worksheets/sheet2.xml:Chart 11	ser1	ext	{C3380CC4-5D6E-409C-BE32-E72D297353CC}	<ns0:ext xmlns:ns0="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:ns1="http://schemas.microsoft.com/office/drawing/2014/chart" uri="{C3380CC4-5D6E-409C-BE32-E72D297353CC}"><ns1:uniqueId val="{00000001-35F7-1646-BAF7-E09EB199B26B}" /></ns0:ext>
+none	xl/charts/chart11.xml	worksheets/sheet2.xml:Chart 11	ser2	tx	strRef	f	D!$C$30
+none	xl/charts/chart11.xml	worksheets/sheet2.xml:Chart 11	ser2	tx	strCache	formatCode=None	ptCount=1
+none	xl/charts/chart11.xml	worksheets/sheet2.xml:Chart 11	ser2	tx	pts	0=<marked>
+none	xl/charts/chart11.xml	worksheets/sheet2.xml:Chart 11	ser2	val	numRef	f	D!$K$21:$K$27
+none	xl/charts/chart11.xml	worksheets/sheet2.xml:Chart 11	ser2	val	numCache	formatCode=General	ptCount=7
+none	xl/charts/chart11.xml	worksheets/sheet2.xml:Chart 11	ser2	val	pts	0=1 1=2 2=3 3=4 4=5 5=6 6=7
+none	xl/charts/chart11.xml	worksheets/sheet2.xml:Chart 11	ser2	ext	{C3380CC4-5D6E-409C-BE32-E72D297353CC}	<ns0:ext xmlns:ns0="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:ns1="http://schemas.microsoft.com/office/drawing/2014/chart" uri="{C3380CC4-5D6E-409C-BE32-E72D297353CC}"><ns1:uniqueId val="{00000002-35F7-1646-BAF7-E09EB199B26B}" /></ns0:ext>
+none	xl/charts/chart11.xml	worksheets/sheet2.xml:Chart 11	ser3	tx	strRef	f	D!$D$30
+none	xl/charts/chart11.xml	worksheets/sheet2.xml:Chart 11	ser3	tx	strCache	formatCode=None	ptCount=1
+none	xl/charts/chart11.xml	worksheets/sheet2.xml:Chart 11	ser3	tx	pts	0=numbers
+none	xl/charts/chart11.xml	worksheets/sheet2.xml:Chart 11	ser3	val	numRef	f	D!$K$21:$K$27
+none	xl/charts/chart11.xml	worksheets/sheet2.xml:Chart 11	ser3	val	numCache	formatCode=General	ptCount=7
+none	xl/charts/chart11.xml	worksheets/sheet2.xml:Chart 11	ser3	val	pts	0=1 1=2 2=3 3=4 4=5 5=6 6=7
+none	xl/charts/chart11.xml	worksheets/sheet2.xml:Chart 11	ser3	ext	{C3380CC4-5D6E-409C-BE32-E72D297353CC}	<ns0:ext xmlns:ns0="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:ns1="http://schemas.microsoft.com/office/drawing/2014/chart" uri="{C3380CC4-5D6E-409C-BE32-E72D297353CC}"><ns1:uniqueId val="{00000003-35F7-1646-BAF7-E09EB199B26B}" /></ns0:ext>
+none	xl/charts/chart11.xml	worksheets/sheet2.xml:Chart 11	ser4	tx	strRef	f	D!$E$30
+none	xl/charts/chart11.xml	worksheets/sheet2.xml:Chart 11	ser4	tx	strCache	formatCode=None	ptCount=1
+none	xl/charts/chart11.xml	worksheets/sheet2.xml:Chart 11	ser4	tx	pts	
+none	xl/charts/chart11.xml	worksheets/sheet2.xml:Chart 11	ser4	val	numRef	f	D!$K$21:$K$27
+none	xl/charts/chart11.xml	worksheets/sheet2.xml:Chart 11	ser4	val	numCache	formatCode=General	ptCount=7
+none	xl/charts/chart11.xml	worksheets/sheet2.xml:Chart 11	ser4	val	pts	0=1 1=2 2=3 3=4 4=5 5=6 6=7
+none	xl/charts/chart11.xml	worksheets/sheet2.xml:Chart 11	ser4	ext	{C3380CC4-5D6E-409C-BE32-E72D297353CC}	<ns0:ext xmlns:ns0="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:ns1="http://schemas.microsoft.com/office/drawing/2014/chart" uri="{C3380CC4-5D6E-409C-BE32-E72D297353CC}"><ns1:uniqueId val="{00000004-35F7-1646-BAF7-E09EB199B26B}" /></ns0:ext>
+none	xl/charts/chart11.xml	worksheets/sheet2.xml:Chart 11	ser5	tx	strRef	f	D!$F$30
+none	xl/charts/chart11.xml	worksheets/sheet2.xml:Chart 11	ser5	tx	strCache	formatCode=None	ptCount=1
+none	xl/charts/chart11.xml	worksheets/sheet2.xml:Chart 11	ser5	tx	pts	0=12.50
+none	xl/charts/chart11.xml	worksheets/sheet2.xml:Chart 11	ser5	val	numRef	f	D!$K$21:$K$27
+none	xl/charts/chart11.xml	worksheets/sheet2.xml:Chart 11	ser5	val	numCache	formatCode=General	ptCount=7
+none	xl/charts/chart11.xml	worksheets/sheet2.xml:Chart 11	ser5	val	pts	0=1 1=2 2=3 3=4 4=5 5=6 6=7
+none	xl/charts/chart11.xml	worksheets/sheet2.xml:Chart 11	ser5	ext	{C3380CC4-5D6E-409C-BE32-E72D297353CC}	<ns0:ext xmlns:ns0="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:ns1="http://schemas.microsoft.com/office/drawing/2014/chart" uri="{C3380CC4-5D6E-409C-BE32-E72D297353CC}"><ns1:uniqueId val="{00000005-35F7-1646-BAF7-E09EB199B26B}" /></ns0:ext>
+none	xl/charts/chart11.xml	worksheets/sheet2.xml:Chart 11	ser6	tx	strRef	f	D!$G$30
+none	xl/charts/chart11.xml	worksheets/sheet2.xml:Chart 11	ser6	tx	strCache	formatCode=None	ptCount=1
+none	xl/charts/chart11.xml	worksheets/sheet2.xml:Chart 11	ser6	tx	pts	
+none	xl/charts/chart11.xml	worksheets/sheet2.xml:Chart 11	ser6	val	numRef	f	D!$K$21:$K$27
+none	xl/charts/chart11.xml	worksheets/sheet2.xml:Chart 11	ser6	val	numCache	formatCode=General	ptCount=7
+none	xl/charts/chart11.xml	worksheets/sheet2.xml:Chart 11	ser6	val	pts	0=1 1=2 2=3 3=4 4=5 5=6 6=7
+none	xl/charts/chart11.xml	worksheets/sheet2.xml:Chart 11	ser6	ext	{C3380CC4-5D6E-409C-BE32-E72D297353CC}	<ns0:ext xmlns:ns0="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:ns1="http://schemas.microsoft.com/office/drawing/2014/chart" uri="{C3380CC4-5D6E-409C-BE32-E72D297353CC}"><ns1:uniqueId val="{00000006-35F7-1646-BAF7-E09EB199B26B}" /></ns0:ext>
+none	xl/charts/chart2.xml	worksheets/sheet2.xml:Chart 2	sha256	edcb33d07c145cfc
+none	xl/charts/chart2.xml	worksheets/sheet2.xml:Chart 2	plotVisOnly	1
+none	xl/charts/chart2.xml	worksheets/sheet2.xml:Chart 2	dispBlanksAs	gap
+none	xl/charts/chart2.xml	worksheets/sheet2.xml:Chart 2	ser0	tx	strRef	f	D!$C$1
+none	xl/charts/chart2.xml	worksheets/sheet2.xml:Chart 2	ser0	tx	strCache	formatCode=None	ptCount=1
+none	xl/charts/chart2.xml	worksheets/sheet2.xml:Chart 2	ser0	tx	pts	0=values C
+none	xl/charts/chart2.xml	worksheets/sheet2.xml:Chart 2	ser0	val	numRef	f	D!$C$2:$C$7
+none	xl/charts/chart2.xml	worksheets/sheet2.xml:Chart 2	ser0	val	numCache	formatCode=0.000	ptCount=6
+none	xl/charts/chart2.xml	worksheets/sheet2.xml:Chart 2	ser0	val	pts	0|0.0=1.5 2|0.00=3.5 3|0%=4.5 4|0%=5.5 5|0%=6.5
+none	xl/charts/chart2.xml	worksheets/sheet2.xml:Chart 2	ser0	ext	{C3380CC4-5D6E-409C-BE32-E72D297353CC}	<ns0:ext xmlns:ns0="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:ns1="http://schemas.microsoft.com/office/drawing/2014/chart" uri="{C3380CC4-5D6E-409C-BE32-E72D297353CC}"><ns1:uniqueId val="{00000000-A4B0-DE4D-866A-E9D520E9E64D}" /></ns0:ext>
+none	xl/charts/chart3.xml	worksheets/sheet2.xml:Chart 3	sha256	057466ff62e0005f
+none	xl/charts/chart3.xml	worksheets/sheet2.xml:Chart 3	plotVisOnly	1
+none	xl/charts/chart3.xml	worksheets/sheet2.xml:Chart 3	dispBlanksAs	gap
+none	xl/charts/chart3.xml	worksheets/sheet2.xml:Chart 3	ser0	tx	strRef	f	D!$D$1
+none	xl/charts/chart3.xml	worksheets/sheet2.xml:Chart 3	ser0	tx	strCache	formatCode=None	ptCount=1
+none	xl/charts/chart3.xml	worksheets/sheet2.xml:Chart 3	ser0	tx	pts	0=values D
+none	xl/charts/chart3.xml	worksheets/sheet2.xml:Chart 3	ser0	val	numRef	f	D!$D$2:$D$7
+none	xl/charts/chart3.xml	worksheets/sheet2.xml:Chart 3	ser0	val	numCache	formatCode=General	ptCount=6
+none	xl/charts/chart3.xml	worksheets/sheet2.xml:Chart 3	ser0	val	pts	2|0.0=3.5 3|0.00=4.5 4|0%=5.5 5|0%=6.5
+none	xl/charts/chart3.xml	worksheets/sheet2.xml:Chart 3	ser0	ext	{C3380CC4-5D6E-409C-BE32-E72D297353CC}	<ns0:ext xmlns:ns0="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:ns1="http://schemas.microsoft.com/office/drawing/2014/chart" uri="{C3380CC4-5D6E-409C-BE32-E72D297353CC}"><ns1:uniqueId val="{00000000-EC1C-0C4A-A040-635B7CB73FB4}" /></ns0:ext>
+none	xl/charts/chart4.xml	worksheets/sheet2.xml:Chart 4	sha256	10b42fdcd51bd3cf
+none	xl/charts/chart4.xml	worksheets/sheet2.xml:Chart 4	plotVisOnly	1
+none	xl/charts/chart4.xml	worksheets/sheet2.xml:Chart 4	dispBlanksAs	gap
+none	xl/charts/chart4.xml	worksheets/sheet2.xml:Chart 4	ser0	tx	strRef	f	D!$E$1
+none	xl/charts/chart4.xml	worksheets/sheet2.xml:Chart 4	ser0	tx	strCache	formatCode=None	ptCount=1
+none	xl/charts/chart4.xml	worksheets/sheet2.xml:Chart 4	ser0	tx	pts	0=values E
+none	xl/charts/chart4.xml	worksheets/sheet2.xml:Chart 4	ser0	val	numRef	f	D!$E$2:$E$7
+none	xl/charts/chart4.xml	worksheets/sheet2.xml:Chart 4	ser0	val	numCache	formatCode=0.000	ptCount=6
+none	xl/charts/chart4.xml	worksheets/sheet2.xml:Chart 4	ser0	val	pts	2|0.0=3.5 3|0.00=4.5 4|0%=5.5 5|0%=6.5
+none	xl/charts/chart4.xml	worksheets/sheet2.xml:Chart 4	ser0	ext	{C3380CC4-5D6E-409C-BE32-E72D297353CC}	<ns0:ext xmlns:ns0="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:ns1="http://schemas.microsoft.com/office/drawing/2014/chart" uri="{C3380CC4-5D6E-409C-BE32-E72D297353CC}"><ns1:uniqueId val="{00000000-B3D1-1E49-8D8B-7579EE79EC45}" /></ns0:ext>
+none	xl/charts/chart5.xml	worksheets/sheet2.xml:Chart 5	sha256	5a295c479762b9ff
+none	xl/charts/chart5.xml	worksheets/sheet2.xml:Chart 5	plotVisOnly	1
+none	xl/charts/chart5.xml	worksheets/sheet2.xml:Chart 5	dispBlanksAs	gap
+none	xl/charts/chart5.xml	worksheets/sheet2.xml:Chart 5	ser0	tx	strRef	f	D!$F$1
+none	xl/charts/chart5.xml	worksheets/sheet2.xml:Chart 5	ser0	tx	strCache	formatCode=None	ptCount=1
+none	xl/charts/chart5.xml	worksheets/sheet2.xml:Chart 5	ser0	tx	pts	0=values F
+none	xl/charts/chart5.xml	worksheets/sheet2.xml:Chart 5	ser0	val	numRef	f	D!$F$2:$F$7
+none	xl/charts/chart5.xml	worksheets/sheet2.xml:Chart 5	ser0	val	numCache	formatCode=0.00	ptCount=6
+none	xl/charts/chart5.xml	worksheets/sheet2.xml:Chart 5	ser0	val	pts	
+none	xl/charts/chart5.xml	worksheets/sheet2.xml:Chart 5	ser0	ext	{C3380CC4-5D6E-409C-BE32-E72D297353CC}	<ns0:ext xmlns:ns0="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:ns1="http://schemas.microsoft.com/office/drawing/2014/chart" uri="{C3380CC4-5D6E-409C-BE32-E72D297353CC}"><ns1:uniqueId val="{00000000-45B8-5A43-9374-326E0A7C66D3}" /></ns0:ext>
+none	xl/charts/chart6.xml	worksheets/sheet2.xml:Chart 6	sha256	95b14d560eda9ed4
+none	xl/charts/chart6.xml	worksheets/sheet2.xml:Chart 6	plotVisOnly	1
+none	xl/charts/chart6.xml	worksheets/sheet2.xml:Chart 6	dispBlanksAs	gap
+none	xl/charts/chart6.xml	worksheets/sheet2.xml:Chart 6	ser0	tx	strRef	f	D!$G$1
+none	xl/charts/chart6.xml	worksheets/sheet2.xml:Chart 6	ser0	tx	strCache	formatCode=None	ptCount=1
+none	xl/charts/chart6.xml	worksheets/sheet2.xml:Chart 6	ser0	tx	pts	0=values G
+none	xl/charts/chart6.xml	worksheets/sheet2.xml:Chart 6	ser0	val	numRef	f	D!$G$2:$G$7
+none	xl/charts/chart6.xml	worksheets/sheet2.xml:Chart 6	ser0	val	numCache	formatCode=0.000	ptCount=6
+none	xl/charts/chart6.xml	worksheets/sheet2.xml:Chart 6	ser0	val	pts	
+none	xl/charts/chart6.xml	worksheets/sheet2.xml:Chart 6	ser0	ext	{C3380CC4-5D6E-409C-BE32-E72D297353CC}	<ns0:ext xmlns:ns0="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:ns1="http://schemas.microsoft.com/office/drawing/2014/chart" uri="{C3380CC4-5D6E-409C-BE32-E72D297353CC}"><ns1:uniqueId val="{00000000-30FB-F14F-B25D-31BBEC07DAC8}" /></ns0:ext>
+none	xl/charts/chart7.xml	worksheets/sheet2.xml:Chart 7	sha256	7364a092d6b686d4
+none	xl/charts/chart7.xml	worksheets/sheet2.xml:Chart 7	plotVisOnly	1
+none	xl/charts/chart7.xml	worksheets/sheet2.xml:Chart 7	dispBlanksAs	gap
+none	xl/charts/chart7.xml	worksheets/sheet2.xml:Chart 7	ser0	tx	strRef	f	D!$H$1
+none	xl/charts/chart7.xml	worksheets/sheet2.xml:Chart 7	ser0	tx	strCache	formatCode=None	ptCount=1
+none	xl/charts/chart7.xml	worksheets/sheet2.xml:Chart 7	ser0	tx	pts	0=values H
+none	xl/charts/chart7.xml	worksheets/sheet2.xml:Chart 7	ser0	val	numRef	f	D!$H$2:$H$7
+none	xl/charts/chart7.xml	worksheets/sheet2.xml:Chart 7	ser0	val	numCache	formatCode=0.00	ptCount=6
+none	xl/charts/chart7.xml	worksheets/sheet2.xml:Chart 7	ser0	val	pts	0|0.0=1.5 1=2.5 2|0%=3.5
+none	xl/charts/chart7.xml	worksheets/sheet2.xml:Chart 7	ser0	ext	{C3380CC4-5D6E-409C-BE32-E72D297353CC}	<ns0:ext xmlns:ns0="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:ns1="http://schemas.microsoft.com/office/drawing/2014/chart" uri="{C3380CC4-5D6E-409C-BE32-E72D297353CC}"><ns1:uniqueId val="{00000000-EB37-D344-AB6E-C8C4DD8CDE4E}" /></ns0:ext>
+none	xl/charts/chart8.xml	worksheets/sheet2.xml:Chart 8	sha256	f144285efbdd762e
+none	xl/charts/chart8.xml	worksheets/sheet2.xml:Chart 8	plotVisOnly	1
+none	xl/charts/chart8.xml	worksheets/sheet2.xml:Chart 8	dispBlanksAs	gap
+none	xl/charts/chart8.xml	worksheets/sheet2.xml:Chart 8	ser0	tx	strRef	f	D!$I$1
+none	xl/charts/chart8.xml	worksheets/sheet2.xml:Chart 8	ser0	tx	strCache	formatCode=None	ptCount=1
+none	xl/charts/chart8.xml	worksheets/sheet2.xml:Chart 8	ser0	tx	pts	0=values I
+none	xl/charts/chart8.xml	worksheets/sheet2.xml:Chart 8	ser0	val	numRef	f	D!$I$2:$I$7
+none	xl/charts/chart8.xml	worksheets/sheet2.xml:Chart 8	ser0	val	numCache	formatCode=General	ptCount=6
+none	xl/charts/chart8.xml	worksheets/sheet2.xml:Chart 8	ser0	val	pts	3|0.0=4.5
+none	xl/charts/chart8.xml	worksheets/sheet2.xml:Chart 8	ser0	ext	{C3380CC4-5D6E-409C-BE32-E72D297353CC}	<ns0:ext xmlns:ns0="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:ns1="http://schemas.microsoft.com/office/drawing/2014/chart" uri="{C3380CC4-5D6E-409C-BE32-E72D297353CC}"><ns1:uniqueId val="{00000000-DD14-DD48-BA53-2EA222DF85A1}" /></ns0:ext>
+none	xl/charts/chart9.xml	worksheets/sheet2.xml:Chart 9	sha256	bd44027ab22fc434
+none	xl/charts/chart9.xml	worksheets/sheet2.xml:Chart 9	plotVisOnly	1
+none	xl/charts/chart9.xml	worksheets/sheet2.xml:Chart 9	dispBlanksAs	gap
+none	xl/charts/chart9.xml	worksheets/sheet2.xml:Chart 9	ser0	tx	strRef	f	D!$J$1
+none	xl/charts/chart9.xml	worksheets/sheet2.xml:Chart 9	ser0	tx	strCache	formatCode=None	ptCount=1
+none	xl/charts/chart9.xml	worksheets/sheet2.xml:Chart 9	ser0	tx	pts	0=times
+none	xl/charts/chart9.xml	worksheets/sheet2.xml:Chart 9	ser0	cat	numRef	f	D!$J$2:$J$7
+none	xl/charts/chart9.xml	worksheets/sheet2.xml:Chart 9	ser0	cat	numCache	formatCode=m/d/yy\ h:mm	ptCount=6
+none	xl/charts/chart9.xml	worksheets/sheet2.xml:Chart 9	ser0	cat	pts	0=44900.25 1=44901.25 2=44902.25 3=44903.25 4=44904.25 5=44905.25
+none	xl/charts/chart9.xml	worksheets/sheet2.xml:Chart 9	ser0	val	numRef	f	D!$J$2:$J$7
+none	xl/charts/chart9.xml	worksheets/sheet2.xml:Chart 9	ser0	val	numCache	formatCode=m/d/yy\ h:mm	ptCount=6
+none	xl/charts/chart9.xml	worksheets/sheet2.xml:Chart 9	ser0	val	pts	0=44900.25 1=44901.25 2=44902.25 3=44903.25 4=44904.25 5=44905.25
+none	xl/charts/chart9.xml	worksheets/sheet2.xml:Chart 9	ser0	ext	{C3380CC4-5D6E-409C-BE32-E72D297353CC}	<ns0:ext xmlns:ns0="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:ns1="http://schemas.microsoft.com/office/drawing/2014/chart" uri="{C3380CC4-5D6E-409C-BE32-E72D297353CC}"><ns1:uniqueId val="{00000000-C6FD-7D4E-9380-63F3732255F6}" /></ns0:ext>
+none	part	[Content_Types].xml
+none	part	_rels/.rels
+none	part	docProps/app.xml
+none	part	docProps/core.xml
+none	part	xl/_rels/workbook.xml.rels
+none	part	xl/charts/chart1.xml
+none	part	xl/charts/chart10.xml
+none	part	xl/charts/chart11.xml
+none	part	xl/charts/chart2.xml
+none	part	xl/charts/chart3.xml
+none	part	xl/charts/chart4.xml
+none	part	xl/charts/chart5.xml
+none	part	xl/charts/chart6.xml
+none	part	xl/charts/chart7.xml
+none	part	xl/charts/chart8.xml
+none	part	xl/charts/chart9.xml
+none	part	xl/drawings/_rels/drawing1.xml.rels
+none	part	xl/drawings/drawing1.xml
+none	part	xl/sharedStrings.xml
+none	part	xl/styles.xml
+none	part	xl/theme/theme1.xml
+none	part	xl/workbook.xml
+none	part	xl/worksheets/_rels/sheet2.xml.rels
+none	part	xl/worksheets/sheet1.xml
+none	part	xl/worksheets/sheet2.xml
+edit	xl/charts/chart1.xml	worksheets/sheet2.xml:Chart 1	sha256	6b82796358cd302f
+edit	xl/charts/chart1.xml	worksheets/sheet2.xml:Chart 1	plotVisOnly	1
+edit	xl/charts/chart1.xml	worksheets/sheet2.xml:Chart 1	dispBlanksAs	gap
+edit	xl/charts/chart1.xml	worksheets/sheet2.xml:Chart 1	ser0	tx	strRef	f	D!$B$1
+edit	xl/charts/chart1.xml	worksheets/sheet2.xml:Chart 1	ser0	tx	strCache	formatCode=None	ptCount=1
+edit	xl/charts/chart1.xml	worksheets/sheet2.xml:Chart 1	ser0	tx	pts	0=values B
+edit	xl/charts/chart1.xml	worksheets/sheet2.xml:Chart 1	ser0	val	numRef	f	D!$B$2:$B$7
+edit	xl/charts/chart1.xml	worksheets/sheet2.xml:Chart 1	ser0	val	numCache	formatCode=General	ptCount=6
+edit	xl/charts/chart1.xml	worksheets/sheet2.xml:Chart 1	ser0	val	pts	0|0.0=1.5 2|0.00=3.5 3|0%=7.5 4|0%=5.5 5|0%=6.5
+edit	xl/charts/chart1.xml	worksheets/sheet2.xml:Chart 1	ser0	ext	{C3380CC4-5D6E-409C-BE32-E72D297353CC}	<ns0:ext xmlns:ns0="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:ns1="http://schemas.microsoft.com/office/drawing/2014/chart" uri="{C3380CC4-5D6E-409C-BE32-E72D297353CC}"><ns1:uniqueId val="{00000000-E68B-ED4A-BE90-94A1F3E51CB9}" /></ns0:ext>
+edit	xl/charts/chart10.xml	worksheets/sheet2.xml:Chart 10	sha256	2313d59d75c057e4
+edit	xl/charts/chart10.xml	worksheets/sheet2.xml:Chart 10	plotVisOnly	1
+edit	xl/charts/chart10.xml	worksheets/sheet2.xml:Chart 10	dispBlanksAs	gap
+edit	xl/charts/chart10.xml	worksheets/sheet2.xml:Chart 10	ser0	cat	strRef	f	D!$A$21:$A$27
+edit	xl/charts/chart10.xml	worksheets/sheet2.xml:Chart 10	ser0	cat	strCache	formatCode=None	ptCount=6
+edit	xl/charts/chart10.xml	worksheets/sheet2.xml:Chart 10	ser0	cat	pts	0=plain 1= spaced  2=<marked> 3=numbers 5=12.50
+edit	xl/charts/chart10.xml	worksheets/sheet2.xml:Chart 10	ser0	val	numRef	f	D!$K$21:$K$27
+edit	xl/charts/chart10.xml	worksheets/sheet2.xml:Chart 10	ser0	val	numCache	formatCode=General	ptCount=7
+edit	xl/charts/chart10.xml	worksheets/sheet2.xml:Chart 10	ser0	val	pts	0=1 1=2 2=3 3=4 4=5 5=6 6=7
+edit	xl/charts/chart10.xml	worksheets/sheet2.xml:Chart 10	ser0	ext	{C3380CC4-5D6E-409C-BE32-E72D297353CC}	<ns0:ext xmlns:ns0="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:ns1="http://schemas.microsoft.com/office/drawing/2014/chart" uri="{C3380CC4-5D6E-409C-BE32-E72D297353CC}"><ns1:uniqueId val="{00000000-E018-D941-8BF2-0BDE5D8E6E67}" /></ns0:ext>
+edit	xl/charts/chart11.xml	worksheets/sheet2.xml:Chart 11	sha256	570f5163c77b67cd
+edit	xl/charts/chart11.xml	worksheets/sheet2.xml:Chart 11	plotVisOnly	1
+edit	xl/charts/chart11.xml	worksheets/sheet2.xml:Chart 11	dispBlanksAs	gap
+edit	xl/charts/chart11.xml	worksheets/sheet2.xml:Chart 11	ser0	tx	strRef	f	D!$A$30
+edit	xl/charts/chart11.xml	worksheets/sheet2.xml:Chart 11	ser0	tx	strCache	formatCode=None	ptCount=1
+edit	xl/charts/chart11.xml	worksheets/sheet2.xml:Chart 11	ser0	tx	pts	0=plain
+edit	xl/charts/chart11.xml	worksheets/sheet2.xml:Chart 11	ser0	val	numRef	f	D!$K$21:$K$27
+edit	xl/charts/chart11.xml	worksheets/sheet2.xml:Chart 11	ser0	val	numCache	formatCode=General	ptCount=7
+edit	xl/charts/chart11.xml	worksheets/sheet2.xml:Chart 11	ser0	val	pts	0=1 1=2 2=3 3=4 4=5 5=6 6=7
+edit	xl/charts/chart11.xml	worksheets/sheet2.xml:Chart 11	ser0	ext	{C3380CC4-5D6E-409C-BE32-E72D297353CC}	<ns0:ext xmlns:ns0="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:ns1="http://schemas.microsoft.com/office/drawing/2014/chart" uri="{C3380CC4-5D6E-409C-BE32-E72D297353CC}"><ns1:uniqueId val="{00000000-193A-094E-BB6E-E6050FEE956C}" /></ns0:ext>
+edit	xl/charts/chart11.xml	worksheets/sheet2.xml:Chart 11	ser1	tx	strRef	f	D!$B$30
+edit	xl/charts/chart11.xml	worksheets/sheet2.xml:Chart 11	ser1	tx	strCache	formatCode=None	ptCount=1
+edit	xl/charts/chart11.xml	worksheets/sheet2.xml:Chart 11	ser1	tx	pts	0= boxed 
+edit	xl/charts/chart11.xml	worksheets/sheet2.xml:Chart 11	ser1	val	numRef	f	D!$K$21:$K$27
+edit	xl/charts/chart11.xml	worksheets/sheet2.xml:Chart 11	ser1	val	numCache	formatCode=General	ptCount=7
+edit	xl/charts/chart11.xml	worksheets/sheet2.xml:Chart 11	ser1	val	pts	0=1 1=2 2=3 3=4 4=5 5=6 6=7
+edit	xl/charts/chart11.xml	worksheets/sheet2.xml:Chart 11	ser1	ext	{C3380CC4-5D6E-409C-BE32-E72D297353CC}	<ns0:ext xmlns:ns0="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:ns1="http://schemas.microsoft.com/office/drawing/2014/chart" uri="{C3380CC4-5D6E-409C-BE32-E72D297353CC}"><ns1:uniqueId val="{00000001-193A-094E-BB6E-E6050FEE956C}" /></ns0:ext>
+edit	xl/charts/chart11.xml	worksheets/sheet2.xml:Chart 11	ser2	tx	strRef	f	D!$C$30
+edit	xl/charts/chart11.xml	worksheets/sheet2.xml:Chart 11	ser2	tx	strCache	formatCode=None	ptCount=1
+edit	xl/charts/chart11.xml	worksheets/sheet2.xml:Chart 11	ser2	tx	pts	0=<signed>
+edit	xl/charts/chart11.xml	worksheets/sheet2.xml:Chart 11	ser2	val	numRef	f	D!$K$21:$K$27
+edit	xl/charts/chart11.xml	worksheets/sheet2.xml:Chart 11	ser2	val	numCache	formatCode=General	ptCount=7
+edit	xl/charts/chart11.xml	worksheets/sheet2.xml:Chart 11	ser2	val	pts	0=1 1=2 2=3 3=4 4=5 5=6 6=7
+edit	xl/charts/chart11.xml	worksheets/sheet2.xml:Chart 11	ser2	ext	{C3380CC4-5D6E-409C-BE32-E72D297353CC}	<ns0:ext xmlns:ns0="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:ns1="http://schemas.microsoft.com/office/drawing/2014/chart" uri="{C3380CC4-5D6E-409C-BE32-E72D297353CC}"><ns1:uniqueId val="{00000002-193A-094E-BB6E-E6050FEE956C}" /></ns0:ext>
+edit	xl/charts/chart11.xml	worksheets/sheet2.xml:Chart 11	ser3	tx	strRef	f	D!$D$30
+edit	xl/charts/chart11.xml	worksheets/sheet2.xml:Chart 11	ser3	tx	strCache	formatCode=None	ptCount=1
+edit	xl/charts/chart11.xml	worksheets/sheet2.xml:Chart 11	ser3	tx	pts	0=numbers
+edit	xl/charts/chart11.xml	worksheets/sheet2.xml:Chart 11	ser3	val	numRef	f	D!$K$21:$K$27
+edit	xl/charts/chart11.xml	worksheets/sheet2.xml:Chart 11	ser3	val	numCache	formatCode=General	ptCount=7
+edit	xl/charts/chart11.xml	worksheets/sheet2.xml:Chart 11	ser3	val	pts	0=1 1=2 2=3 3=4 4=5 5=6 6=7
+edit	xl/charts/chart11.xml	worksheets/sheet2.xml:Chart 11	ser3	ext	{C3380CC4-5D6E-409C-BE32-E72D297353CC}	<ns0:ext xmlns:ns0="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:ns1="http://schemas.microsoft.com/office/drawing/2014/chart" uri="{C3380CC4-5D6E-409C-BE32-E72D297353CC}"><ns1:uniqueId val="{00000003-193A-094E-BB6E-E6050FEE956C}" /></ns0:ext>
+edit	xl/charts/chart11.xml	worksheets/sheet2.xml:Chart 11	ser4	tx	strRef	f	D!$E$30
+edit	xl/charts/chart11.xml	worksheets/sheet2.xml:Chart 11	ser4	tx	strCache	formatCode=None	ptCount=1
+edit	xl/charts/chart11.xml	worksheets/sheet2.xml:Chart 11	ser4	tx	pts	
+edit	xl/charts/chart11.xml	worksheets/sheet2.xml:Chart 11	ser4	val	numRef	f	D!$K$21:$K$27
+edit	xl/charts/chart11.xml	worksheets/sheet2.xml:Chart 11	ser4	val	numCache	formatCode=General	ptCount=7
+edit	xl/charts/chart11.xml	worksheets/sheet2.xml:Chart 11	ser4	val	pts	0=1 1=2 2=3 3=4 4=5 5=6 6=7
+edit	xl/charts/chart11.xml	worksheets/sheet2.xml:Chart 11	ser4	ext	{C3380CC4-5D6E-409C-BE32-E72D297353CC}	<ns0:ext xmlns:ns0="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:ns1="http://schemas.microsoft.com/office/drawing/2014/chart" uri="{C3380CC4-5D6E-409C-BE32-E72D297353CC}"><ns1:uniqueId val="{00000004-193A-094E-BB6E-E6050FEE956C}" /></ns0:ext>
+edit	xl/charts/chart11.xml	worksheets/sheet2.xml:Chart 11	ser5	tx	strRef	f	D!$F$30
+edit	xl/charts/chart11.xml	worksheets/sheet2.xml:Chart 11	ser5	tx	strCache	formatCode=None	ptCount=1
+edit	xl/charts/chart11.xml	worksheets/sheet2.xml:Chart 11	ser5	tx	pts	0=12.50
+edit	xl/charts/chart11.xml	worksheets/sheet2.xml:Chart 11	ser5	val	numRef	f	D!$K$21:$K$27
+edit	xl/charts/chart11.xml	worksheets/sheet2.xml:Chart 11	ser5	val	numCache	formatCode=General	ptCount=7
+edit	xl/charts/chart11.xml	worksheets/sheet2.xml:Chart 11	ser5	val	pts	0=1 1=2 2=3 3=4 4=5 5=6 6=7
+edit	xl/charts/chart11.xml	worksheets/sheet2.xml:Chart 11	ser5	ext	{C3380CC4-5D6E-409C-BE32-E72D297353CC}	<ns0:ext xmlns:ns0="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:ns1="http://schemas.microsoft.com/office/drawing/2014/chart" uri="{C3380CC4-5D6E-409C-BE32-E72D297353CC}"><ns1:uniqueId val="{00000005-193A-094E-BB6E-E6050FEE956C}" /></ns0:ext>
+edit	xl/charts/chart11.xml	worksheets/sheet2.xml:Chart 11	ser6	tx	strRef	f	D!$G$30
+edit	xl/charts/chart11.xml	worksheets/sheet2.xml:Chart 11	ser6	tx	strCache	formatCode=None	ptCount=1
+edit	xl/charts/chart11.xml	worksheets/sheet2.xml:Chart 11	ser6	tx	pts	
+edit	xl/charts/chart11.xml	worksheets/sheet2.xml:Chart 11	ser6	val	numRef	f	D!$K$21:$K$27
+edit	xl/charts/chart11.xml	worksheets/sheet2.xml:Chart 11	ser6	val	numCache	formatCode=General	ptCount=7
+edit	xl/charts/chart11.xml	worksheets/sheet2.xml:Chart 11	ser6	val	pts	0=1 1=2 2=3 3=4 4=5 5=6 6=7
+edit	xl/charts/chart11.xml	worksheets/sheet2.xml:Chart 11	ser6	ext	{C3380CC4-5D6E-409C-BE32-E72D297353CC}	<ns0:ext xmlns:ns0="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:ns1="http://schemas.microsoft.com/office/drawing/2014/chart" uri="{C3380CC4-5D6E-409C-BE32-E72D297353CC}"><ns1:uniqueId val="{00000006-193A-094E-BB6E-E6050FEE956C}" /></ns0:ext>
+edit	xl/charts/chart2.xml	worksheets/sheet2.xml:Chart 2	sha256	0317d2618d74927a
+edit	xl/charts/chart2.xml	worksheets/sheet2.xml:Chart 2	plotVisOnly	1
+edit	xl/charts/chart2.xml	worksheets/sheet2.xml:Chart 2	dispBlanksAs	gap
+edit	xl/charts/chart2.xml	worksheets/sheet2.xml:Chart 2	ser0	tx	strRef	f	D!$C$1
+edit	xl/charts/chart2.xml	worksheets/sheet2.xml:Chart 2	ser0	tx	strCache	formatCode=None	ptCount=1
+edit	xl/charts/chart2.xml	worksheets/sheet2.xml:Chart 2	ser0	tx	pts	0=values C
+edit	xl/charts/chart2.xml	worksheets/sheet2.xml:Chart 2	ser0	val	numRef	f	D!$C$2:$C$7
+edit	xl/charts/chart2.xml	worksheets/sheet2.xml:Chart 2	ser0	val	numCache	formatCode=0.000	ptCount=6
+edit	xl/charts/chart2.xml	worksheets/sheet2.xml:Chart 2	ser0	val	pts	0|0.0=1.5 2|0.00=3.5 3|0%=7.5 4|0%=5.5 5|0%=6.5
+edit	xl/charts/chart2.xml	worksheets/sheet2.xml:Chart 2	ser0	ext	{C3380CC4-5D6E-409C-BE32-E72D297353CC}	<ns0:ext xmlns:ns0="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:ns1="http://schemas.microsoft.com/office/drawing/2014/chart" uri="{C3380CC4-5D6E-409C-BE32-E72D297353CC}"><ns1:uniqueId val="{00000000-1D2A-7646-B355-E6EE588D9CF0}" /></ns0:ext>
+edit	xl/charts/chart3.xml	worksheets/sheet2.xml:Chart 3	sha256	2a862f3b16657843
+edit	xl/charts/chart3.xml	worksheets/sheet2.xml:Chart 3	plotVisOnly	1
+edit	xl/charts/chart3.xml	worksheets/sheet2.xml:Chart 3	dispBlanksAs	gap
+edit	xl/charts/chart3.xml	worksheets/sheet2.xml:Chart 3	ser0	tx	strRef	f	D!$D$1
+edit	xl/charts/chart3.xml	worksheets/sheet2.xml:Chart 3	ser0	tx	strCache	formatCode=None	ptCount=1
+edit	xl/charts/chart3.xml	worksheets/sheet2.xml:Chart 3	ser0	tx	pts	0=values D
+edit	xl/charts/chart3.xml	worksheets/sheet2.xml:Chart 3	ser0	val	numRef	f	D!$D$2:$D$7
+edit	xl/charts/chart3.xml	worksheets/sheet2.xml:Chart 3	ser0	val	numCache	formatCode=General	ptCount=6
+edit	xl/charts/chart3.xml	worksheets/sheet2.xml:Chart 3	ser0	val	pts	2|0.0=3.5 3|0.00=7.5 4|0%=5.5 5|0%=6.5
+edit	xl/charts/chart3.xml	worksheets/sheet2.xml:Chart 3	ser0	ext	{C3380CC4-5D6E-409C-BE32-E72D297353CC}	<ns0:ext xmlns:ns0="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:ns1="http://schemas.microsoft.com/office/drawing/2014/chart" uri="{C3380CC4-5D6E-409C-BE32-E72D297353CC}"><ns1:uniqueId val="{00000000-19AD-2B4C-9807-6A5503A616A2}" /></ns0:ext>
+edit	xl/charts/chart4.xml	worksheets/sheet2.xml:Chart 4	sha256	3a582de6fb5d32af
+edit	xl/charts/chart4.xml	worksheets/sheet2.xml:Chart 4	plotVisOnly	1
+edit	xl/charts/chart4.xml	worksheets/sheet2.xml:Chart 4	dispBlanksAs	gap
+edit	xl/charts/chart4.xml	worksheets/sheet2.xml:Chart 4	ser0	tx	strRef	f	D!$E$1
+edit	xl/charts/chart4.xml	worksheets/sheet2.xml:Chart 4	ser0	tx	strCache	formatCode=None	ptCount=1
+edit	xl/charts/chart4.xml	worksheets/sheet2.xml:Chart 4	ser0	tx	pts	0=values E
+edit	xl/charts/chart4.xml	worksheets/sheet2.xml:Chart 4	ser0	val	numRef	f	D!$E$2:$E$7
+edit	xl/charts/chart4.xml	worksheets/sheet2.xml:Chart 4	ser0	val	numCache	formatCode=0.000	ptCount=6
+edit	xl/charts/chart4.xml	worksheets/sheet2.xml:Chart 4	ser0	val	pts	2|0.0=3.5 3|0.00=7.5 4|0%=5.5 5|0%=6.5
+edit	xl/charts/chart4.xml	worksheets/sheet2.xml:Chart 4	ser0	ext	{C3380CC4-5D6E-409C-BE32-E72D297353CC}	<ns0:ext xmlns:ns0="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:ns1="http://schemas.microsoft.com/office/drawing/2014/chart" uri="{C3380CC4-5D6E-409C-BE32-E72D297353CC}"><ns1:uniqueId val="{00000000-6C8F-A94C-A21B-44A4CDFF6D26}" /></ns0:ext>
+edit	xl/charts/chart5.xml	worksheets/sheet2.xml:Chart 5	sha256	35dd6a5362987476
+edit	xl/charts/chart5.xml	worksheets/sheet2.xml:Chart 5	plotVisOnly	1
+edit	xl/charts/chart5.xml	worksheets/sheet2.xml:Chart 5	dispBlanksAs	gap
+edit	xl/charts/chart5.xml	worksheets/sheet2.xml:Chart 5	ser0	tx	strRef	f	D!$F$1
+edit	xl/charts/chart5.xml	worksheets/sheet2.xml:Chart 5	ser0	tx	strCache	formatCode=None	ptCount=1
+edit	xl/charts/chart5.xml	worksheets/sheet2.xml:Chart 5	ser0	tx	pts	0=values F
+edit	xl/charts/chart5.xml	worksheets/sheet2.xml:Chart 5	ser0	val	numRef	f	D!$F$2:$F$7
+edit	xl/charts/chart5.xml	worksheets/sheet2.xml:Chart 5	ser0	val	numCache	formatCode=0.00	ptCount=6
+edit	xl/charts/chart5.xml	worksheets/sheet2.xml:Chart 5	ser0	val	pts	
+edit	xl/charts/chart5.xml	worksheets/sheet2.xml:Chart 5	ser0	ext	{C3380CC4-5D6E-409C-BE32-E72D297353CC}	<ns0:ext xmlns:ns0="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:ns1="http://schemas.microsoft.com/office/drawing/2014/chart" uri="{C3380CC4-5D6E-409C-BE32-E72D297353CC}"><ns1:uniqueId val="{00000000-C82E-6E45-9545-15E7781820A8}" /></ns0:ext>
+edit	xl/charts/chart6.xml	worksheets/sheet2.xml:Chart 6	sha256	3b62adcd338d2102
+edit	xl/charts/chart6.xml	worksheets/sheet2.xml:Chart 6	plotVisOnly	1
+edit	xl/charts/chart6.xml	worksheets/sheet2.xml:Chart 6	dispBlanksAs	gap
+edit	xl/charts/chart6.xml	worksheets/sheet2.xml:Chart 6	ser0	tx	strRef	f	D!$G$1
+edit	xl/charts/chart6.xml	worksheets/sheet2.xml:Chart 6	ser0	tx	strCache	formatCode=None	ptCount=1
+edit	xl/charts/chart6.xml	worksheets/sheet2.xml:Chart 6	ser0	tx	pts	0=values G
+edit	xl/charts/chart6.xml	worksheets/sheet2.xml:Chart 6	ser0	val	numRef	f	D!$G$2:$G$7
+edit	xl/charts/chart6.xml	worksheets/sheet2.xml:Chart 6	ser0	val	numCache	formatCode=0.000	ptCount=6
+edit	xl/charts/chart6.xml	worksheets/sheet2.xml:Chart 6	ser0	val	pts	
+edit	xl/charts/chart6.xml	worksheets/sheet2.xml:Chart 6	ser0	ext	{C3380CC4-5D6E-409C-BE32-E72D297353CC}	<ns0:ext xmlns:ns0="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:ns1="http://schemas.microsoft.com/office/drawing/2014/chart" uri="{C3380CC4-5D6E-409C-BE32-E72D297353CC}"><ns1:uniqueId val="{00000000-8193-E545-8957-3741B9BAD26B}" /></ns0:ext>
+edit	xl/charts/chart7.xml	worksheets/sheet2.xml:Chart 7	sha256	b98a32e411e18be9
+edit	xl/charts/chart7.xml	worksheets/sheet2.xml:Chart 7	plotVisOnly	1
+edit	xl/charts/chart7.xml	worksheets/sheet2.xml:Chart 7	dispBlanksAs	gap
+edit	xl/charts/chart7.xml	worksheets/sheet2.xml:Chart 7	ser0	tx	strRef	f	D!$H$1
+edit	xl/charts/chart7.xml	worksheets/sheet2.xml:Chart 7	ser0	tx	strCache	formatCode=None	ptCount=1
+edit	xl/charts/chart7.xml	worksheets/sheet2.xml:Chart 7	ser0	tx	pts	0=values H
+edit	xl/charts/chart7.xml	worksheets/sheet2.xml:Chart 7	ser0	val	numRef	f	D!$H$2:$H$7
+edit	xl/charts/chart7.xml	worksheets/sheet2.xml:Chart 7	ser0	val	numCache	formatCode=0.00	ptCount=6
+edit	xl/charts/chart7.xml	worksheets/sheet2.xml:Chart 7	ser0	val	pts	0|0.0=1.5 1=2.5 2|0%=3.5 3|General=7.5
+edit	xl/charts/chart7.xml	worksheets/sheet2.xml:Chart 7	ser0	ext	{C3380CC4-5D6E-409C-BE32-E72D297353CC}	<ns0:ext xmlns:ns0="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:ns1="http://schemas.microsoft.com/office/drawing/2014/chart" uri="{C3380CC4-5D6E-409C-BE32-E72D297353CC}"><ns1:uniqueId val="{00000000-0CA9-C04A-8CFD-CDD2749070E8}" /></ns0:ext>
+edit	xl/charts/chart8.xml	worksheets/sheet2.xml:Chart 8	sha256	8f07f9063943e420
+edit	xl/charts/chart8.xml	worksheets/sheet2.xml:Chart 8	plotVisOnly	1
+edit	xl/charts/chart8.xml	worksheets/sheet2.xml:Chart 8	dispBlanksAs	gap
+edit	xl/charts/chart8.xml	worksheets/sheet2.xml:Chart 8	ser0	tx	strRef	f	D!$I$1
+edit	xl/charts/chart8.xml	worksheets/sheet2.xml:Chart 8	ser0	tx	strCache	formatCode=None	ptCount=1
+edit	xl/charts/chart8.xml	worksheets/sheet2.xml:Chart 8	ser0	tx	pts	0=values I
+edit	xl/charts/chart8.xml	worksheets/sheet2.xml:Chart 8	ser0	val	numRef	f	D!$I$2:$I$7
+edit	xl/charts/chart8.xml	worksheets/sheet2.xml:Chart 8	ser0	val	numCache	formatCode=General	ptCount=6
+edit	xl/charts/chart8.xml	worksheets/sheet2.xml:Chart 8	ser0	val	pts	3|0.0=7.5
+edit	xl/charts/chart8.xml	worksheets/sheet2.xml:Chart 8	ser0	ext	{C3380CC4-5D6E-409C-BE32-E72D297353CC}	<ns0:ext xmlns:ns0="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:ns1="http://schemas.microsoft.com/office/drawing/2014/chart" uri="{C3380CC4-5D6E-409C-BE32-E72D297353CC}"><ns1:uniqueId val="{00000000-567E-2D49-840D-022856E78AE6}" /></ns0:ext>
+edit	xl/charts/chart9.xml	worksheets/sheet2.xml:Chart 9	sha256	d948eb96a9f987f5
+edit	xl/charts/chart9.xml	worksheets/sheet2.xml:Chart 9	plotVisOnly	1
+edit	xl/charts/chart9.xml	worksheets/sheet2.xml:Chart 9	dispBlanksAs	gap
+edit	xl/charts/chart9.xml	worksheets/sheet2.xml:Chart 9	ser0	tx	strRef	f	D!$J$1
+edit	xl/charts/chart9.xml	worksheets/sheet2.xml:Chart 9	ser0	tx	strCache	formatCode=None	ptCount=1
+edit	xl/charts/chart9.xml	worksheets/sheet2.xml:Chart 9	ser0	tx	pts	0=times
+edit	xl/charts/chart9.xml	worksheets/sheet2.xml:Chart 9	ser0	cat	numRef	f	D!$J$2:$J$7
+edit	xl/charts/chart9.xml	worksheets/sheet2.xml:Chart 9	ser0	cat	numCache	formatCode=m/d/yy\ h:mm	ptCount=6
+edit	xl/charts/chart9.xml	worksheets/sheet2.xml:Chart 9	ser0	cat	pts	0=44900.25 1=45000.5 2=44902.25 3=44903.25 4=44904.25 5=44905.25
+edit	xl/charts/chart9.xml	worksheets/sheet2.xml:Chart 9	ser0	val	numRef	f	D!$J$2:$J$7
+edit	xl/charts/chart9.xml	worksheets/sheet2.xml:Chart 9	ser0	val	numCache	formatCode=m/d/yy\ h:mm	ptCount=6
+edit	xl/charts/chart9.xml	worksheets/sheet2.xml:Chart 9	ser0	val	pts	0=44900.25 1=45000.5 2=44902.25 3=44903.25 4=44904.25 5=44905.25
+edit	xl/charts/chart9.xml	worksheets/sheet2.xml:Chart 9	ser0	ext	{C3380CC4-5D6E-409C-BE32-E72D297353CC}	<ns0:ext xmlns:ns0="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:ns1="http://schemas.microsoft.com/office/drawing/2014/chart" uri="{C3380CC4-5D6E-409C-BE32-E72D297353CC}"><ns1:uniqueId val="{00000000-D0F1-8640-9BEA-03F4C3372F25}" /></ns0:ext>
+edit	part	[Content_Types].xml
+edit	part	_rels/.rels
+edit	part	docProps/app.xml
+edit	part	docProps/core.xml
+edit	part	xl/_rels/workbook.xml.rels
+edit	part	xl/charts/chart1.xml
+edit	part	xl/charts/chart10.xml
+edit	part	xl/charts/chart11.xml
+edit	part	xl/charts/chart2.xml
+edit	part	xl/charts/chart3.xml
+edit	part	xl/charts/chart4.xml
+edit	part	xl/charts/chart5.xml
+edit	part	xl/charts/chart6.xml
+edit	part	xl/charts/chart7.xml
+edit	part	xl/charts/chart8.xml
+edit	part	xl/charts/chart9.xml
+edit	part	xl/drawings/_rels/drawing1.xml.rels
+edit	part	xl/drawings/drawing1.xml
+edit	part	xl/sharedStrings.xml
+edit	part	xl/styles.xml
+edit	part	xl/theme/theme1.xml
+edit	part	xl/workbook.xml
+edit	part	xl/worksheets/_rels/sheet2.xml.rels
+edit	part	xl/worksheets/sheet1.xml
+edit	part	xl/worksheets/sheet2.xml
