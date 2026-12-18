@@ -14,19 +14,21 @@ Excel writes from those cells (capture ``chart_caches``, both platforms):
   numbered on, and ``ptCount`` counts the cells shown.
 
 A pivot chart (``pivotSource``) is written from its table, where an edit or a refresh changed the
-table's place or cells (capture ``pivot_chart_refresh``, both platforms): for a table of one row
-field and one value field with its grand total row, the series reads the item rows and the grand
-total row (``P!$A$4:$A$8`` for four items), its caches hold the items alone, in the table's order,
-and its name, read from the value field's header, is cached as ``Total``. A pivot chart whose
-table this session removed is a plain chart reading the item rows, without caches (capture
-``pivot_whole``), and is left so. A pivot chart of a table
-laid out otherwise (column fields, several values, no grand total row) keeps its caches, reported
-as ``chart.cache_kept``. A series the file gives no cache (a file another program wrote) is given
-none, unless an edit moved its reference. Every other cache is kept as
-stored: a save without edits keeps them all, a stale one included (Excel rewrites those on its own
-save: a listed difference), and so does a reference this workbook's cells cannot give (another
-workbook's, ``#REF!``, a literal, a defined name), reported as ``chart.cache_kept`` where it may
-read what an edit changed.
+table's place or cells (captures ``pivot_chart_refresh`` and ``pivot_chart_shapes``, both
+platforms): for a table of one row field, a series a value column (``_pivot_form``) reads the item
+rows and the grand total row where there is one (``P!$A$4:$A$8`` for four items), its caches hold
+the items alone, in the table's order, and its name is cached as ``Total`` (one value), as its
+header's text (several values) or as its column item (a column field); a chart of fewer series
+gains them as Excel adds them. A pivot chart whose table this session removed is a plain chart
+reading the item rows, without caches (capture ``pivot_whole``), and is left so. A pivot chart of
+a table laid out otherwise (two row or column fields, a column field beside several values, several
+values or a column field without the grand totals, values on the rows), or of more series than
+its table gives, keeps its caches, reported as ``chart.cache_kept``. A series the file gives no
+cache (a file another program wrote) is given none, unless an edit moved its reference. Every
+other cache is kept as stored: a save without edits keeps them all, a stale one included (Excel
+rewrites those on its own save: a listed difference), and so does a reference this workbook's
+cells cannot give (another workbook's, ``#REF!``, a literal, a defined name), reported as
+``chart.cache_kept`` where it may read what an edit changed.
 """
 
 from __future__ import annotations
@@ -464,76 +466,116 @@ def source_reached(chart: xlio.Chart, current: Cells, then: Cells | None) -> boo
 
 
 @dataclass(frozen=True, slots=True)
-class _PivotForm:
-    """What a pivot chart's one series reads, and its caches, as Excel writes them."""
+class _PivotSeries:
+    """What one series of a pivot chart reads, and its caches, as Excel writes them."""
 
     name: str
+    name_cache: Cache
     categories: str
     values: str
     category_cache: Cache
     value_cache: Cache
 
 
-def _pivot_form(chart: xlio.Chart, cells: Cells) -> _PivotForm | None:
+_A1 = re.compile(r"[A-Za-z]{1,3}\d+")
+_R1C1 = re.compile(r"(?:R\d*C?\d*|C\d*)", re.IGNORECASE)
+
+
+def _sheet(name: str) -> str:
+    """A sheet's name as a pivot chart's reference spells it: quoted where it reads as a cell.
+
+    Excel quotes ``C`` and ``P1`` there, and not ``P``, ``V`` or ``N`` (captures
+    ``pivot_chart_shapes``, ``pivot_whole``).
+    """
+    if _A1.fullmatch(name) or _R1C1.fullmatch(name):
+        return "'" + name.replace("'", "''") + "'"
+    return quoted(name)
+
+
+def _pivot_form(chart: xlio.Chart, cells: Cells) -> tuple[_PivotSeries, ...] | None:
     """Excel's form of a pivot chart from its table in ``cells``; ``None``: not a captured shape.
 
-    The shape captured (``pivot_chart_refresh``): one series; its table on a worksheet, of one
-    row field and one value field on no column, the grand total row shown.
+    The shapes captured, each a table on a worksheet with one row field (``pivot_chart_refresh``,
+    ``pivot_chart_shapes``): one value field, the grand total row shown or not, one series named
+    ``Total``; several value fields on the columns, a series a value named by its header; one
+    column field and one value field, the grand totals shown, a series a column item named by the
+    column labels' header and the item, cached as the item. Each series reads the item rows and
+    the grand total row where there is one; its caches hold the items alone.
     """
     assert chart.pivot_source is not None
-    if len(chart.series) != 1:
-        return None
     sheet_name, table_name = _chart_refs.pivot_table(chart.pivot_source)
     sheet = next((s for s in cells.book if s.name.casefold() == sheet_name), None)
     if sheet is None or sheet.kind != "worksheet":
         return None
     table = next((t for t in sheet.pivot_tables if t.name.casefold() == table_name), None)
-    if (
-        table is None or len(table.row_fields) != 1 or table.row_fields[0] < 0
-        or table.column_fields or len(table.data_fields) != 1 or not table.row_grand_totals
-    ):  # fmt: skip
+    if table is None or len(table.row_fields) != 1 or table.row_fields[0] < 0:
         return None
+    values, columns = len(table.data_fields), [f for f in table.column_fields if f >= 0]
     r1, c1, r2, c2 = area(table.location.ref)
     first = r1 + table.location.first_data_row
-    value_column = c1 + table.location.first_data_column
-    if first < r1 + 1 or first > r2 - 1 or value_column > c2:
-        return None  # no item row above the grand total's
+    left = c1 + table.location.first_data_column
+    if columns:  # a column field: a series a column item, the grand total column aside
+        if len(columns) != 1 or values != 1 or not table.column_grand_totals:
+            return None
+        if not table.row_grand_totals or len(table.column_fields) != 1:
+            return None
+        series = range(left, c2)  # c2: the grand total column
+    elif values > 1:
+        if not table.row_grand_totals or table.data_on_rows:
+            return None
+        series = range(left, left + values)
+    else:
+        series = range(left, left + 1)
+    last = r2 - 1 if table.row_grand_totals else r2  # the last item's row
+    if first > last or not series or series[-1] > c2:
+        return None
+    named = _sheet(sheet.name)
+    visible = chart.plot_vis_only is not False
 
     def ref(column: int, top: int, bottom: int) -> str:
         letters = address(1, column)[:-1]
-        return f"{quoted(sheet.name)}!${letters}${top}:${letters}${bottom}"
+        if top == bottom:
+            return f"{named}!${letters}${top}"
+        return f"{named}!${letters}${top}:${letters}${bottom}"
 
-    def cache(source: xlio.ChartData | None, kind: str, column: int) -> Cache | None:
-        data = xlio.ChartData(source.where if source is not None else "", kind)
-        visible = chart.plot_vis_only is not False
-        return compute(data, ref(column, first, r2 - 1), cells, visible_only=visible)
+    def cache(kind: str, reference: str, name: bool = False) -> Cache | None:
+        return compute(xlio.ChartData("", kind), reference, cells, visible_only=visible, name=name)
 
-    series = chart.series[0]
-    categories, values = cache(series.cat, "strRef", c1), cache(series.val, "numRef", value_column)
-    if categories is None or values is None:
-        return None
-    letters = address(1, value_column)[:-1]
-    return _PivotForm(
-        f"{quoted(sheet.name)}!${letters}${first - 1}",
-        ref(c1, first, r2), ref(value_column, first, r2), categories, values,
-    )  # fmt: skip
+    out = []
+    categories = ref(c1, first, r2)
+    category_cache = cache("strRef", ref(c1, first, last))
+    for column in series:
+        value_cache = cache("numRef", ref(column, first, last))
+        name = ref(column, r1 if columns else first - 1, first - 1)
+        if columns:  # the item's text, without the header's (capture pivot_chart_shapes)
+            name_cache = cache("strRef", ref(column, first - 1, first - 1), name=True)
+        elif values > 1:
+            name_cache = cache("strRef", name, name=True)
+        else:
+            name_cache = _TOTAL
+        if category_cache is None or value_cache is None or name_cache is None:
+            return None
+        out.append(_PivotSeries(
+            name, name_cache, categories, ref(column, first, r2), category_cache, value_cache
+        ))  # fmt: skip
+    return tuple(out)
 
 
 def item_references(chart: xlio.Chart, cells: Cells) -> tuple[str, str] | None:
     """A pivot chart's categories and values over its table's item rows alone.
 
     Without the grand total row: what it reads once its table is removed (capture
-    ``pivot_whole``, both platforms); ``None`` for a table of a shape no capture shows.
+    ``pivot_whole``, both platforms, a table of one value field); ``None`` for another shape.
     """
     made = _pivot_form(chart, cells)
-    if made is None:
+    if made is None or len(made) != 1 or len(chart.series) != 1:
         return None
 
     def items(reference: str) -> str:
         head, _, last = reference.rpartition("$")
         return f"{head}${int(last) - 1}"
 
-    return items(made.categories), items(made.values)
+    return items(made[0].categories), items(made[0].values)
 
 
 _TOTAL = xlio.StrCache(1, (xlio.CachePoint(0, "Total"),))
@@ -544,29 +586,38 @@ def _pivot_chart(
 ) -> bool | None:
     """Write a pivot chart from its table where it changed.
 
-    Returns whether it was written; ``None`` for a table of a shape no capture shows.
+    A series for each the table gives, added as Excel formats a series it adds (xlio's
+    ``add_series``). Returns whether it was written; ``None`` for a table of a shape no capture
+    shows, or a chart of more series or groups than the table gives.
     """
     made = _pivot_form(chart, current)
-    if made is None:
+    if made is None or len(chart.groups) != 1 or len(chart.series) > len(made):
         return None
     if then is not None and _pivot_form(chart, then) == made:
         return False  # nothing this session changed reaches it
-    series = chart.series[0]
     edited = package.chart(chart.part)
-    for source, kind, reference, cache in (
-        (series.tx, "strRef", made.name, _TOTAL),
-        (series.cat, "strRef", made.categories, made.category_cache),
-        (series.val, "numRef", made.values, made.value_cache),
-    ):
-        if source is None:
-            continue
-        if source.type != kind or source.reference is None:
-            edited.set_data(source.where, kind, reference=reference, cache=cache)
-            continue
-        if source.reference != reference:
-            edited.set_reference(f"{source.where}/{kind}/f", reference)
-        if not same(cache, source.cache):
-            edited.set_cache(source.where, cache)
+    held: list[xlio.ChartSeries | str] = list(chart.series)
+    while len(held) < len(made):
+        held.append(edited.add_series(chart.groups[0].where))
+    for series, form in zip(held, made, strict=True):
+        for name, kind, reference, cache in (
+            ("tx", "strRef", form.name, form.name_cache),
+            ("cat", "strRef", form.categories, form.category_cache),
+            ("val", "numRef", form.values, form.value_cache),
+        ):
+            source = getattr(series, name) if not isinstance(series, str) else None
+            if source is None:
+                where = f"{series}/{name}" if isinstance(series, str) else None
+                if where is not None:
+                    edited.set_data(where, kind, reference=reference, cache=cache)
+                continue
+            if source.type != kind or source.reference is None:
+                edited.set_data(source.where, kind, reference=reference, cache=cache)
+                continue
+            if source.reference != reference:
+                edited.set_reference(f"{source.where}/{kind}/f", reference)
+            if not same(cache, source.cache):
+                edited.set_cache(source.where, cache)
     return True
 
 

@@ -229,13 +229,14 @@ Workbooks Excel saved are each a run's saved file with names and paths removed, 
 `structure_notes_base.xlsx`, `structure_objects_excel.xlsx`, `chart_structure_excel.xlsx`,
 `chart_undrawn_excel.xlsx`, `chart_undrawn_formatted_excel.xlsx`, `chart_shapes_excel.xlsx`,
 `pivot_chart_refresh_excel.xlsx`, `pivot_whole_excel.xlsx`,
-`pivot_slicer_sheet_built_region.xlsx` and `pivot_slicer_sheet_built_kind.xlsx`; on
+`pivot_slicer_sheet_built_region.xlsx`, `pivot_slicer_sheet_built_kind.xlsx` and
+`pivot_chart_shapes_excel.xlsx`; on
 the Mac `book_mac_base.xlsx`, `book_mac_excel.xlsx`, `clear_on_base_mac.xlsx`,
 `layout_mac_base.xlsx`, `new_workbook_mac.xlsx`, `structure_objects_excel_mac.xlsx`,
 `chart_structure_excel_mac.xlsx`, `chart_undrawn_excel_mac.xlsx`,
 `chart_undrawn_formatted_excel_mac.xlsx`, `chart_shapes_excel_mac.xlsx`,
-`pivot_chart_refresh_excel_mac.xlsx` and `pivot_whole_excel_mac.xlsx` (each `pivot_whole` run's
-`none` case). Excel writes new ids and times into every save, so a new
+`pivot_chart_refresh_excel_mac.xlsx`, `pivot_whole_excel_mac.xlsx` and
+`pivot_chart_shapes_excel_mac.xlsx` (each run's `none` case). Excel writes new ids and times into every save, so a new
 run gives an equal workbook, not the same bytes; a base that later jobs were run on stays as
 committed.
 

@@ -898,6 +898,61 @@ def test_pivot_charts_are_written_from_their_table_as_excel_writes_them(tmp_path
     assert len(references) == 3  # four items (none, rename), five, three: the cases differ
 
 
+@pytest.mark.parametrize("platform", ["windows", "mac"])
+def test_pivot_charts_of_more_table_shapes_are_written_as_excel_writes_them(tmp_path, platform):
+    """A column field, two values, no grand total row (capture pivot_chart_shapes): a series a
+    column item or a value, each name as Excel caches it, references over the item rows and the
+    grand total row where there is one."""
+    from capture.chart_caches import edit_with_xlcraft
+    from capture.chart_read import rows
+    from capture.pivot_chart_shapes import CASES
+
+    folder, suffix = (CAPTURES / "windows", "") if platform == "windows" else (CAPTURES, "_mac")
+    base = folder / f"pivot_chart_shapes_excel{suffix}.xlsx"  # Excel's save of the base
+    excel: dict[str, list[str]] = {}
+    for line in (folder / f"pivot_chart_shapes{suffix}.tsv").read_text("utf-8").splitlines()[1:]:
+        if not line.startswith("#"):
+            case, rest = line.split("\t", 1)
+            excel.setdefault(case, []).append(rest)
+
+    def compared(lines: list[str]) -> set[str]:
+        return {r for r in _chart_rows(lines) if "\tpivotSource\t" not in r}
+
+    assert compared(rows(base)) == compared(excel["none"])
+    for name, steps in CASES.items():
+        out = tmp_path / f"{name}.xlsx"
+        edit_with_xlcraft(base, out, platform, steps)
+        ours = compared(rows(out))
+        assert ours == compared(excel[name]), (name, sorted(ours ^ compared(excel[name])))
+    assert compared(excel["grow"]) != compared(excel["none"])
+
+
+def test_a_pivot_chart_with_fewer_series_than_its_table_gains_them(tmp_path):
+    """The base's charts, written with one series each: Excel's save gives them a series a
+    column item or a value (capture pivot_chart_shapes); xlcraft adds them after a refresh."""
+    from capture.chart_read import rows
+
+    import xlcraft
+
+    base = CAPTURES / "pivot_chart_shapes_base.xlsx"
+    out = tmp_path / "out.xlsx"
+    with xlcraft.open(base, on_notice="ignore") as book:
+        book["Data"].set("A2", "Central")
+        book.refresh_pivots()
+        book.save(out)
+    ours = {r for r in _chart_rows(rows(out)) if "\tpivotSource\t" not in r}
+    theirs = CAPTURES / "windows" / "pivot_chart_shapes.tsv"
+    grow = [
+        line.split("\t", 1)[1] for line in theirs.read_text("utf-8").splitlines()[1:]
+        if line.startswith("grow\t")
+    ]  # fmt: skip
+    data = {r for r in _chart_rows(grow) if "\tpivotSource\t" not in r}
+    kept = ("\tplotVisOnly\t", "\tdispBlanksAs\t", "\text\t")  # Excel's own save writes these
+    assert {r for r in ours if not any(k in r for k in kept)} == {
+        r for r in data if not any(k in r for k in kept)
+    }
+
+
 def test_the_windows_rename_box_drops_what_a_name_cannot_hold():
     """Documented departure: xlcraft refuses these names (the object model's and the Mac's box's
     outcome), where Windows' rename box drops the characters as they are typed."""

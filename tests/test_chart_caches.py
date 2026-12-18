@@ -100,8 +100,8 @@ def test_a_pivot_chart_keeps_its_parts_where_no_edit_reaches_its_table(tmp_path)
     assert _parts(out) == _parts(base)
 
 
-def test_a_pivot_chart_of_a_table_of_two_values_keeps_its_caches(tmp_path):
-    """No capture shows Excel's form for a table of several values: reported, kept."""
+def test_a_pivot_chart_of_a_shape_not_captured_keeps_its_caches(tmp_path):
+    """No capture shows Excel's form for two values without the grand total row: kept, reported."""
     import datetime as dt
 
     from capture.pivot_whole import _add_pivot_charts
@@ -115,6 +115,7 @@ def test_a_pivot_chart_of_a_table_of_two_values_keeps_its_caches(tmp_path):
         book["P"].add_pivot_table(
             "Sheet1!A1:B5", "A3", rows=["Region"],
             values=[("Amount", "sum"), ("Amount", "count")], name="PT",
+            grand_totals_for_columns=False,
         )  # fmt: skip
         book.save(base)
     _add_pivot_charts(base, [("P", "PT", "P", 5, 8, 4, 10)], "base.xlsx")
