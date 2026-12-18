@@ -55,5 +55,6 @@ differs
 oddities
 frames
 pictures
+charts
 changelog
 ```

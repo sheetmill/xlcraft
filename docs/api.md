@@ -167,20 +167,20 @@ re-exported: `sheet.format("A1", number_format=xlcraft.BuiltinFormat.DECIMAL_2)`
 
 ## Charts
 
-{meth}`xlcraft.Sheet.add_chart` inserts a chart of a range as Insert > Chart does: the series,
-their names and categories by Excel's rule for the range's shape, its automatic title and legend,
-its size of 5 by 3 inches. {meth}`xlcraft.Sheet.change_chart` changes the settings of a chart the
-sheet holds, {meth}`xlcraft.Sheet.set_chart_data` its range, and
-{meth}`xlcraft.Sheet.change_chart_series` one series, and
-{meth}`xlcraft.Sheet.add_chart_series` adds one; what xlcraft does not write yet is refused as
-`chart.feature` before anything changes. `Workbook.charts` reads every chart a sheet shows, a chart sheet's
-included. A chart is
-*modelled* where xlcraft reads and changes every element it holds: column, bar, line, pie and
-scatter charts with the base features (titles, legend, axes and gridlines, number formats, data
-labels, markers, smoothing, gap and overlap, varied colors, per-point formatting, and the
-formatting Excel stores beside them). Every other chart is kept as stored but for its references
-and caches, which edits move and write as Excel does; an edit that reaches one is reported as
-`chart.not_modelled`, and `reasons` says what keeps it out.
+{doc}`charts` shows how to add, read, change, copy and delete charts, what is refused and why, and
+where they differ from Excel. The methods are {meth}`xlcraft.Sheet.add_chart`,
+{meth}`xlcraft.Workbook.add_chart_sheet`, {meth}`xlcraft.Sheet.change_chart`,
+{meth}`xlcraft.Sheet.set_chart_data`, {meth}`xlcraft.Sheet.add_chart_series`,
+{meth}`xlcraft.Sheet.change_chart_series`, {meth}`xlcraft.Sheet.remove_chart_series` and
+{meth}`xlcraft.Sheet.delete_chart`. `Workbook.charts` reads every chart a sheet shows, a chart sheet's
+included.
+
+A chart is *modelled* where xlcraft reads and changes every element it holds: column, bar, line, pie
+and scatter charts with the base features (titles, legend, axes and gridlines, number formats, data
+labels, markers, smoothing, gap and overlap, varied colors, per-point formatting, trendlines, error
+bars, gradient fills, and the formatting Excel stores beside them). Every other chart is kept as
+stored but for its references and caches, which edits move and write as Excel does; an edit that
+reaches one is reported as `chart.not_modelled`, and `reasons` says what keeps it out.
 
 ```{eval-rst}
 .. autoclass:: xlcraft.ChartView
