@@ -1176,8 +1176,10 @@ class Workbook:
                     sheet, source, rows=down, columns=right,
                     column_width=sizes.column_width, row_height=sizes.row_height,
                 )  # fmt: skip
-            if "copy.drawing" in handled:
-                writer.copy_drawings(sheet, source, rows=down, columns=right)
+        if "copy.drawing" in handled:
+            charts = paste.copy_drawings(self._pkg)
+            if kind == "move":  # a cut's references follow the cells, in the chart moved too
+                _chart_refs.move_parts(self._pkg, plan.charts, charts, made)
         if kind == "copy" and layout is not None:
             self._copy_sizes(layout, box, tiles, to_sheet, whole_rows)
         if moved_lines:

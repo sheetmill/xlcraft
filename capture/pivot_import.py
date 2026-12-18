@@ -25,6 +25,8 @@
     uv run python -m capture.pivot_import slicer-settings XLIO  # pivot_slicer_settings, copied
     uv run python -m capture.pivot_import grouped-slicers XLIO  # pivot_grouped_slicers, copied
     uv run python -m capture.pivot_import conditions XLIO  # pivot_conditions, copied
+    uv run python -m capture.pivot_import chart-edges XLIO  # chart_copy_edges, built and copied
+    uv run python -m capture.pivot_import drawing-move XLIO  # drawing_move, copied
 
 Nothing is driven here. xlio's captures ``pivot_refresh`` and ``pivot_spill`` (Excel for Windows by
 a job, Excel for Mac by AppleScript) keep each case's workbook before the refresh, Excel's
@@ -344,10 +346,66 @@ def copied(xlio: Path, suite: str) -> list[Path]:
     return made
 
 
-def chart_format(xlio: Path) -> list[Path]:
-    """Copy ``chart_format``, recorded on the Mac from a workbook of this repository."""
-    name = "chart_format.tsv"
-    return [Path(shutil.copyfile(xlio / "tests" / "captures" / name, TARGET / name))]
+_EDGES_BUILD = """
+import sys
+from pathlib import Path
+from capture import chart_copy_edges as suite
+suite.RESULT[:] = [Path()]
+NS = 'xmlns:cs="http://schemas.microsoft.com/office/drawing/2012/chartStyle"'
+suite.chart_template.excel_part = lambda _, part, __: (
+    f"<cs:{'chartStyle' if 'style' in part else 'colorStyle'} {NS}/>".encode())
+for case in suite.CASES:
+    (Path(sys.argv[1]) / f"{case}.xlsx").write_bytes(suite.base(case))
+"""
+
+
+def chart_edges(xlio: Path) -> list[Path]:
+    """Import xlio's capture ``chart_copy_edges``: its bases built in xlio's own tree, each once
+    (``cases.tsv`` names every case's), and its recordings and job. Excel's style and colors
+    parts, which xlio does not ship, are an empty element in the ``styled`` bases."""
+    suite = "chart_copy_edges"
+    target = TARGET / "files" / suite
+    target.mkdir(parents=True, exist_ok=True)
+    made = []
+    with tempfile.TemporaryDirectory() as scratch:
+        subprocess.run(["uv", "run", "-q", "--locked", "python", "-c", _EDGES_BUILD, scratch],
+                       cwd=xlio, check=True)  # fmt: skip
+        named: dict[bytes, str] = {}
+        rows = []
+        for built in sorted(Path(scratch).glob("*.xlsx")):
+            data = _alike(_unnamed(_steady(built.read_bytes())))
+            if data not in named:
+                named[data] = built.name
+                (target / built.name).write_bytes(data)
+                made.append(target / built.name)
+            rows.append(f"{built.stem}\t{named[data]}")
+    (target / "cases.tsv").write_text("\n".join(["case\tworkbook", *rows]) + "\n")
+    return [*made, target / "cases.tsv", *recordings(xlio, suite)]
+
+
+def _alike(data: bytes) -> bytes:
+    """``data`` with its random ids (``creationId``) numbered, so that two builds agree."""
+    count = itertools.count(1)
+    out = io.BytesIO()
+    with zipfile.ZipFile(io.BytesIO(data)) as src, zipfile.ZipFile(out, "w") as dst:
+        for info in src.infolist():
+            body = re.sub(
+                rb'(creationId\b[^>]*?\bid="|uniqueId val="\{[0-9A-F]{8}-)[^"]*(")',
+                lambda m: m[1] + (b"{00000000-0000-4000-9000-%012d}" % next(count)
+                                  if m[1].startswith(b"creation")
+                                  else b"0000-4000-9000-000000000000}") + m[2],
+                src.read(info),
+            )  # fmt: skip
+            dst.writestr(info, body, compress_type=zipfile.ZIP_DEFLATED)
+    return out.getvalue()
+
+
+def recordings(xlio: Path, suite: str) -> list[Path]:
+    """Copy ``suite``'s recordings and job alone, byte for byte: its base is this repository's."""
+    return [
+        Path(shutil.copyfile(xlio / "tests" / "captures" / name, TARGET / name))
+        for name in (f"{suite}.tsv", f"windows/{suite}.tsv", f"windows/{suite}.job.json")
+    ]
 
 
 AREAS_BUILT = ("pivot_totals", "pivot_fields", "pivot_filters", "pivot_layouts",
@@ -654,6 +712,8 @@ def main() -> None:
             "chart-unlink",
             "chart-features",
             "chart-format",
+            "chart-edges",
+            "drawing-move",
         ],
     )
     parser.add_argument("xlio", help="an xlio checkout (tabular: an archive of its main)")
@@ -686,7 +746,9 @@ def main() -> None:
         "conditions": lambda xlio: copied(xlio, "pivot_conditions"),
         "chart-unlink": lambda xlio: copied(xlio, "pivot_chart_unlink"),
         "chart-features": lambda xlio: copied(xlio, "chart_features"),
-        "chart-format": chart_format,
+        "chart-format": lambda xlio: recordings(xlio, "chart_format"),
+        "chart-edges": chart_edges,
+        "drawing-move": lambda xlio: recordings(xlio, "drawing_move"),
     }[args.action]
     for path in archives.settled(run(Path(args.xlio))):
         print(path)

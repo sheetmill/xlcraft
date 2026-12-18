@@ -69,15 +69,23 @@ def test_a_combination_is_changed_as_excel_changes_it(
 
 @pytest.mark.parametrize("case", [c for c in sorted(WRITTEN) if c.startswith("second_")])
 def test_a_new_combination_takes_its_secondary_axis(case: str, tmp_path: Path) -> None:
-    """Set as the chart is made, the axis is the one a change gives."""
-    out = tmp_path / "out.xlsx"
-    with xlcraft.open(BASE, platform="windows") as book:
-        book["Data"].add_chart("F40", "column", name="New", title="Sales", series=[
-            ChartSeries("B2:B5", categories="A2:A5", name="Data!B1"),
-            ChartSeries("C2:C5", categories="A2:A5", name="Data!C1", kind="line", secondary=True),
-        ], **WRITTEN[case])  # fmt: skip
-        book.save(out)
-    assert _drawn(charts(out)["New"]) == _drawn(_excel("mac")[case])
+    """Set as the chart is made, the axis is the one a change gives, which Excel's is above."""
+    drawn = []
+    series = [
+        ChartSeries("B2:B5", categories="A2:A5", name="Data!B1"),
+        ChartSeries("C2:C5", categories="A2:A5", name="Data!C1", kind="line", secondary=True),
+    ]
+    given = WRITTEN[case]
+    for at_once, changed in ((given, {}), ({}, given), ({}, {})):
+        out = tmp_path / "out.xlsx"
+        with xlcraft.open(BASE, platform="windows") as book:
+            sheet = book["Data"]
+            sheet.add_chart("F40", "column", name="New", title="Sales", series=series, **at_once)
+            if changed:
+                sheet.change_chart("New", **changed)
+            book.save(out)
+        drawn.append(_drawn(charts(out)["New"]))
+    assert drawn[0] == drawn[1] != drawn[2]
 
 
 def test_what_is_refused_changes_nothing() -> None:

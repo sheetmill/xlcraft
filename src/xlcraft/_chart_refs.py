@@ -16,6 +16,7 @@ file, and is not written (``docs/differs.md``).
 
 from __future__ import annotations
 
+import dataclasses
 import io
 import re
 import zipfile
@@ -99,6 +100,22 @@ def move(
             continue
         if chart.pivot_source is None or pivot_table(chart.pivot_source) not in kept:
             _move_chart(package, chart, made)
+
+
+def move_parts(
+    package: xlio.edit.Package,
+    charts: dict[str, list[xlio.Chart]],
+    parts: dict[str, str],
+    made: structure.Edit,
+) -> None:
+    """Move by ``made`` the references of charts whose parts were made anew as they were stored.
+
+    ``parts``: each chart part of ``charts`` (:func:`shown`), and its new one.
+    """
+    for held in charts.values():
+        for chart in held:
+            if chart.part in parts:
+                _move_chart(package, dataclasses.replace(chart, part=parts[chart.part]), made)
 
 
 def rename_sheet(

@@ -6487,8 +6487,14 @@ class Sheet:
         a formula), the formulas that name the column following it (captures ``overwrites`` and
         ``overwrites_2``, both platforms). A note or thread goes
         with a new box at its new cell's default place, the source's size kept, as Excel places
-        it on the workbook's platform; pictures and shapes whose top-left cell is in the block
-        are copied with new ids (xlio's captures ``copies`` and ``note_copy``, both platforms).
+        it on the workbook's platform (xlio's captures ``copies`` and ``note_copy``, both
+        platforms). A picture, a shape or a chart is copied with the block where the block reaches
+        to within one cell of each of its edges, unless it is fixed to the sheet (xlio's captures
+        ``drawing_move`` and ``chart_copy_edges``, both platforms). A chart copied reads the cells
+        the original reads, copied with it or not (capture ``chart_copy``, both platforms), and
+        keeps its name, but for Excel's own (``Chart 1``), numbered anew: two charts of the sheet
+        can then have one name, told apart by giving the chart itself, from
+        :attr:`Workbook.charts`.
 
         Raises:
             KeyError: No such destination sheet.
@@ -6504,8 +6510,9 @@ class Sheet:
                 changed. ``copy.table_growth`` (a paste reaching the row below a table or the
                 column after it, or its totals row: not captured),
                 ``copy.threaded_comments`` (a thread pasted onto its own block),
-                ``copy.hyperlink``, ``copy.drawing`` (a chart, or an object related to anything
-                but a picture), ``copy.conditional_format``.
+                ``copy.hyperlink``, ``copy.drawing`` (a slicer or timeline, a pivot chart, a
+                chart of Excel 2016's newer kinds, one in a group of shapes or with shapes drawn
+                in it, or a drawing not spelled as Excel spells it), ``copy.conditional_format``.
             ValueError: Not a range, or several areas.
         """
         self._paste("copy", source, destination)
@@ -6519,8 +6526,8 @@ class Sheet:
         :meth:`copy_range`. References to the moved cells follow them, on every sheet, in names
         and in charts; formulas moved keep their targets. The source cells are left empty.
         A picture, a shape or a chart moves with the block where the block reaches to within one
-        cell of each of its edges, unless it is fixed to the sheet (capture ``drawing_cut``, both
-        platforms).
+        cell of each of its edges, unless it is fixed to the sheet (captures ``drawing_cut`` and, to
+        another sheet, xlio's ``drawing_move``, both platforms).
 
         Cells that hold a value or a formula where the block lands, its own cells aside, are
         replaced with ``replace=True`` alone. Their values go, and the formulas that read them
@@ -7775,10 +7782,11 @@ class Sheet:
             data: The range, on this sheet or another (``"Data!A1:C8"``); or ``series``.
             series: The series by their references (:class:`ChartSeries`), in place of
                 ``data``. A line
-                series in a column chart makes a combination, as Insert > Combo makes one on
-                Windows (xlio's capture ``chart_features``, ``combo_line``). With a series on a
-                secondary axis, and with ``platform="mac"``, it is the one Change Chart Type >
-                Combo makes of a column chart, whose gap width and tick marks differ.
+                series in a column chart, on the primary or a secondary axis, makes a
+                combination, as Insert > Combo makes one on Windows (xlio's capture
+                ``chart_features``, ``combo_line`` and ``combo_secondary``). With
+                ``platform="mac"`` it is the one Excel for Mac's object model makes of a column
+                chart, whose gap width, overlap and tick marks differ.
             series_in: ``"rows"`` or ``"columns"``, over the rule's choice.
             grouping: ``"clustered"``, ``"stacked"``, ``"percent_stacked"`` (column and bar;
                 line: ``"standard"``, ``"stacked"``, ``"percent_stacked"``); ``None``: the
@@ -8002,7 +8010,7 @@ class Sheet:
                     smooth=smooth, line=lines,
                 )  # fmt: skip
         lines_given = [k for k, s in enumerate(series or ()) if s.kind == "line"]
-        if lines_given:  # Change Chart Type > Combo on the inserted chart (xlio's chart_features)
+        if lines_given:  # made a combination as Excel makes one (xlio's chart_features)
             self._workbook._rebase()  # the series added in, for move_series to find them
             edited = self._workbook._pkg.chart(added.part)
             primary = [k for k in lines_given if not series[k].secondary]  # type: ignore[index]
@@ -8021,11 +8029,13 @@ class Sheet:
             for where, axis in axes:
                 if where == second:
                     _chart_add.set_axis(edited, where, axis)
-            inserted = not secondary and _platform_name(self._workbook.platform) != "mac"
-            if inserted:  # Insert > Combo's own form (``combo_line``)
+            if _platform_name(self._workbook.platform) != "mac":
+                # Insert > Combo's own form (``combo_line``, ``combo_secondary``)
                 edited.set_group(group, gap_width=150 if gap_width is None else gap_width)
                 for axis_place in ("chart/plotArea/catAx", "chart/plotArea/valAx"):
                     edited.set_axis(axis_place, crosses="auto")
+                    if secondary:
+                        edited.set_axis(f"{axis_place}[1]", major_tick_mark="none")
             if _platform_name(self._workbook.platform) == "mac":  # Excel for Mac keeps it
                 held_overlap = overlap if overlap is not None else 100 if stacked else -27
                 edited.set_group(group, overlap=held_overlap)
@@ -8328,26 +8338,18 @@ class Sheet:
         Raises:
             KeyError: No chart of that name on the sheet.
             RefusedError: ``protection.edit_objects``.
-            UnsupportedError: ``chart.name_ambiguous``: two charts of the sheet have the name,
-                which xlcraft does not tell apart to delete one, given the chart itself too;
-                ``chart.feature``: a chart in a group of shapes. Nothing is changed.
+            UnsupportedError: ``chart.name_ambiguous``: two charts of the sheet have the name
+                (give the chart itself); ``chart.feature``: a chart in a group of shapes. Nothing
+                is changed.
         """
         self._guard("edit_objects")
         book = self._workbook
         snapshot = book._engine_snapshot()[1]
-        _, view = _chart_change.find(snapshot, self._name, chart, book.platform, changed=False)
-        name = view.name or ""
-        twins = [c for c in book.charts if c.sheet == self._name
-                 and (c.name or "").casefold() == name.casefold()]  # fmt: skip
-        if len(twins) > 1:
-            raise UnsupportedError(
-                "chart.name_ambiguous", f"{len(twins)} charts of the sheet are named {name!r}: "
-                "xlcraft does not delete one of them yet: nothing was changed", sheet=self._name,
-            )  # fmt: skip
+        held, _ = _chart_change.find(snapshot, self._name, chart, book.platform, changed=False)
         data = book._rebase()
         _chart_change.saved(
             book._pkg, data, book._reopen,
-            lambda package: package.sheet(self._name).remove_chart(name), self._name,
+            lambda package: package.sheet(self._name).remove_chart(part=held.part), self._name,
         )  # fmt: skip
         book._edited()
 

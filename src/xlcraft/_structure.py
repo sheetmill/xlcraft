@@ -24,9 +24,9 @@ from xlcraft import _chart_refs
 from xlcraft._errors import RefusedError, UnsupportedError
 from xlcraft._held import pivot_boxes
 from xlcraft._held import within as _within
-from xlcraft._layout import Layout, drawn_box, picture_box
+from xlcraft._layout import Layout, LineSizes, drawn_box, picture_box
 from xlcraft._measure import LARGEST
-from xlcraft._refs import MAX_COLUMN, MAX_ROW, PlatformName, area
+from xlcraft._refs import MAX_COLUMN, MAX_ROW, PlatformName, address, area
 
 # A sheet's relationships, by the last segment of their type, for an edit of its rows or columns.
 # Kept: nothing in them depends on a cell's place. Tables move (``edit_table``).
@@ -502,6 +502,8 @@ class Plan:
 
 
 Box = tuple[int, int, int, int]
+# a drawing a block takes along: its part, its anchor, the corner it starts at, the cells it covers
+_Going = tuple[str, re.Match[bytes], re.Match[bytes], Box | None]
 
 
 _REF = re.compile(rb'\bref="([A-Z]+[0-9]+(?::[A-Z]+[0-9]+)?)"')
@@ -548,6 +550,8 @@ class Paste:
         self.across = to_sheet != sheet
         self._platform = platform
         self._sizes: Layout | None = None
+        self._going: list[_Going] | None = None
+        self._by_copy: bool | None = None
 
     @property
     def _lines(self) -> Layout:
@@ -590,6 +594,13 @@ class Paste:
                     sheet=self.sheet,
                 )  # fmt: skip
             raise RefusedError(reason.code, f"Excel makes no such edit: {reason}", sheet=self.sheet)
+        if self._drawings_by_xlio and "copy.drawing" not in handled:
+            raise UnsupportedError(  # one whose corner is outside the block goes with it too
+                "copy.drawing",
+                "the block takes a drawing along that xlcraft does not copy yet (a slicer or a "
+                "timeline, a pivot chart, a drawing not as Excel writes it): nothing was changed",
+                sheet=self.sheet,
+            )  # fmt: skip
         if self.kind == "move":
             plan.check_naming(self.sheet, "moving its cells")
             for part in plan.names:
@@ -617,34 +628,52 @@ class Paste:
         return not any(_meets(tile, self.box) for tile in self.targets)
 
     def drawings_by_copy(self) -> bool:
-        """Whether xlio's ``copy_drawings`` copies every object anchored in the block.
+        """Whether xlio copies, or takes to the other sheet, every drawing the block takes along.
 
-        Not for a move, nor for a chart or an object related to anything but an image, nor
-        a drawing named otherwise than Excel names it, which xlio does not copy.
+        Tried on a package of its own, so that a drawing it does not write (a slicer, a pivot
+        chart, an object related to anything but an image or a chart, a drawing named otherwise
+        than Excel names it) is refused before any change.
         """
-        if self.kind != "copy":
-            return False
-        source = self._related(self.sheet, "drawing")
-        if not source:
-            return True
-        target = self._related(self.to_sheet, "drawing")
-        for _, part in source + target:
+        if self._by_copy is None:
+            self._by_copy = self._taken() == [] or self._drawings_tried()
+        return self._by_copy
+
+    def _drawings_tried(self) -> bool:
+        for _, part in self._related(self.to_sheet, "drawing"):
             if not _excel_drawing(self.plan._pkg.read(part)):
                 return False
-        _, part = source[0]
-        images = {
-            rid for rid, kind, _, external in self.plan.rels(part)
-            if not external and _kind(kind) == "image"
-        }  # fmt: skip
-        for anchor in _ANCHOR.finditer(self.plan._pkg.read(part)):
-            at = _FROM.search(anchor[0])
-            if at is None or not _inside(self.box, int(at[2]) + 1, int(at[1]) + 1):
-                continue
-            if b"<xdr:graphicFrame" in anchor[0] or b"/chart" in anchor[0]:
-                return False
-            if any(r.decode() not in images for r in _ANCHOR_RID.findall(anchor[0])):
+        tried = xlio.edit.open(io.BytesIO(self.plan._data), limits=self.plan._limits)
+        with tried as package:
+            try:
+                self.copy_drawings(package)
+            except ValueError:
                 return False
         return True
+
+    def copy_drawings(self, package: xlio.edit.Package) -> dict[str, str]:
+        """Copy the drawings the block takes along, or move them to the other sheet, by xlio.
+
+        Gives each chart part that went with its new part (a cut's, or the last tile's).
+        """
+        charts: dict[str, str] = {}
+        if not self._taken():
+            return charts
+        writer = package.sheet(self.to_sheet)
+        goes = writer.copy_drawings if self.kind == "copy" else writer.move_drawings
+        box = self.box
+        sizes = LineSizes(self.plan._data, self._platform)
+        for tile in self.targets:
+            charts = goes(
+                self.sheet, address(box[0], box[1]) + ":" + address(box[2], box[3]),
+                rows=tile[0] - box[0], columns=tile[1] - box[1],
+                column_width=sizes.column_width, row_height=sizes.row_height,
+            )  # fmt: skip
+        return charts
+
+    @property
+    def _drawings_by_xlio(self) -> bool:
+        """Whether the block's drawings become new parts: copied, or cut to another sheet."""
+        return self.kind == "copy" or self.across
 
     def handled(self, tables: bool) -> set[str]:
         """The ``copy.`` codes whose parts xlio makes for this paste."""
@@ -653,20 +682,20 @@ class Paste:
             out.add("copy.table_growth")
         if self.comments_by_copy():
             out.add("copy.threaded_comments")
-        if self.drawings_by_copy():
+        if self._drawings_by_xlio and self.drawings_by_copy():
             out.add("copy.drawing")
         return out
 
-    def _taken(self) -> list[tuple[str, re.Match[bytes], re.Match[bytes], Box | None]]:
-        """The drawings a block cut within its sheet takes along, whatever they are.
+    def _taken(self) -> list[_Going]:
+        """The drawings a block copied or cut takes along, whatever they are.
 
         Each with its part, its anchor, the corner it starts at, and for a two-cell anchor the
         cells it covers. One goes where the block reaches to within one cell of each of its
         edges, unless it is fixed to the sheet (capture ``drawing_cut``; a chart
-        too, as in xlio's ``chart_copy_edges``).
+        too, copied too, as in xlio's ``chart_copy_edges`` and ``drawing_move``).
         """
-        if self.kind != "move" or self.across:
-            return []
+        if self._going is not None:
+            return self._going
         out = []
         box = self.box
         near = (box[0] - 1, box[1] - 1, box[2] + 1, box[3] + 1)
@@ -694,6 +723,7 @@ class Paste:
                 )  # fmt: skip
                 if _inside(near, *covered[:2]) and _inside(near, *covered[2:]):
                     out.append((part, anchor, start, None if end is None else covered))
+        self._going = out
         return out
 
     def _move_drawings(self) -> None:
@@ -868,16 +898,6 @@ class Paste:
                     package.set(target, new)
 
 
-_ANCHOR = re.compile(
-    rb"<xdr:(?:twoCellAnchor|oneCellAnchor|absoluteAnchor)\b[^>]*>.*?"
-    rb"</xdr:(?:twoCellAnchor|oneCellAnchor|absoluteAnchor)>",
-    re.S,
-)
-_FROM = re.compile(
-    rb"<xdr:from>\s*<xdr:col>(\d+)</xdr:col>\s*<xdr:colOff>-?\d+</xdr:colOff>\s*"
-    rb"<xdr:row>(\d+)</xdr:row>",
-    re.S,
-)
 # an anchor of a drawing whatever its root's prefix, and its corners' cells and offsets
 _ANY_ANCHOR = re.compile(rb"<((?:[\w.-]+:)?)(twoCellAnchor|oneCellAnchor)\b[^>]*>.*?</\1\2>", re.S)
 _PLACE = (
@@ -887,7 +907,6 @@ _PLACE = (
 _CORNER_FROM = re.compile(rb"(?<=from>)" + _PLACE)
 _CORNER_TO = re.compile(rb"(?<=[<:]to>)" + _PLACE)
 _EXTENT = re.compile(rb'<(?:[\w.-]+:)?ext cx="(\d+)" cy="(\d+)"')
-_ANCHOR_RID = re.compile(rb'\br:(?:embed|link|id)="([^"]*)"')
 _DRAWING_ROOT = re.compile(rb"<((?:[\w.-]+:)?)wsDr\b[^>]*?/?>")
 _XDR = b'xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing"'
 _A = b'xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"'

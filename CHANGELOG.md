@@ -21,8 +21,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `vary_colors` elsewhere and other
   data labels are refused (`chart.feature`) until a capture records them.
   `series=` takes the series by their references (`ChartSeries`) in place of a range; a line series
-  in a column chart, on the primary or a secondary axis, makes a combination as Change Chart Type >
-  Combo makes it, `secondary_axis` setting the secondary axis (on the Mac the bar group keeps its overlap, as Excel for Mac writes it).
+  in a column chart, on the primary or a secondary axis, makes a combination as Insert > Combo makes
+  it, `secondary_axis` setting the secondary axis (with `platform="mac"`, as Excel for Mac's object
+  model makes it, the bar group keeping its overlap).
 - `Sheet.change_chart`, `Sheet.set_chart_data`, `Sheet.add_chart_series`, `Sheet.change_chart_series`,
   `Sheet.remove_chart_series` and `Sheet.delete_chart` change a chart the sheet
   holds, its formatting kept, each change as Excel makes it on a formatted chart: titles and axis titles,
@@ -34,6 +35,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   and a name two charts of the sheet have (`chart.name_ambiguous`; give the chart itself, from
   `Workbook.charts`).
 - `Workbook.copy_sheet` copies a sheet's charts, which read the copy where they read the sheet.
+- `Sheet.copy_range` copies the charts its block covers, which go on reading the cells the originals
+  read, and `Sheet.move_range` to another sheet takes the block's pictures, shapes and charts along,
+  the charts' references following the cells. Both were refused (`copy.drawing`).
 - `Workbook.add_chart_sheet` adds a chart sheet showing a new chart, as Move Chart > New sheet does.
 - A save writes the file's name into each pivot chart's source, as Excel does.
 - `Workbook.charts` reads every chart a sheet shows, a chart sheet's included (`ChartView`,
@@ -45,6 +49,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - `Sheet.move_range` within a sheet takes along the pictures, shapes and charts its block covers, as
   Excel does. 0.3.1 left them where they were, without a notice.
+- `Sheet.copy_range` copies the pictures and shapes Excel copies: those the block reaches to within one
+  cell of each edge of, and none fixed to the sheet. It copied any whose top-left cell was in the
+  block, and left one that began a cell outside it.
 - A `GETPIVOTDATA` formula reading a pivot table that `delete_pivot_table` removed is computed again
   at the save, to `#REF!` as in Excel; it kept its old value.
 - The cached values of a chart's dates in the built-in short date format are written under `m/d/yy`

@@ -21,9 +21,6 @@ WRITTEN: dict[str, Callable[[xlcraft.Workbook], object]] = {
     "copy_data": lambda book: book["Data"].copy_range("A1:C8", "A60"),
     "cut_both": lambda book: book["Data"].move_range("A1:M18", "A60"),
     "cut_chart": lambda book: book["Data"].move_range("E1:M18", "P1"),
-}
-# a block copied, or cut to another sheet, with a drawing in it: not written yet
-REFUSED: dict[str, Callable[[xlcraft.Workbook], object]] = {
     "copy_both": lambda book: book["Data"].copy_range("A1:M18", "A60"),
     "copy_chart": lambda book: book["Data"].copy_range("E1:M18", "P1"),
     "copy_corner": lambda book: book["Data"].copy_range("E1:G6", "P1"),
@@ -99,10 +96,10 @@ def _ours(path: Path) -> Charts:
     return _shown(sheets, parts)
 
 
-def test_every_recorded_case_is_written_or_refused() -> None:
+def test_every_recorded_case_is_written() -> None:
     from capture.chart_copy import CASES
 
-    assert set(CASES) == {*WRITTEN, *REFUSED}
+    assert set(CASES) == set(WRITTEN)
 
 
 @pytest.mark.parametrize("platform", ["windows", "mac"])
@@ -119,18 +116,8 @@ def test_charts_go_where_excel_takes_them(case: str, platform: str, tmp_path: Pa
         assert [c[0] for c in ours[sheet]] == [c[0] for c in charts], sheet
         assert [c[1] for c in ours[sheet]] == [c[1] for c in charts], sheet
     assert sum(len(charts) for charts in excel.values()) >= 4
-    if case not in ("none", "copy_data"):
+    if case not in ("none", "copy_data", "copy_corner", "copy_far_across"):
         assert excel != _excel(platform, "none")
-
-
-@pytest.mark.parametrize("case", sorted(REFUSED))
-def test_a_block_xlio_is_to_copy_is_refused(case: str, tmp_path: Path) -> None:
-    with xlcraft.open(BASE) as book:
-        before = book.charts
-        with pytest.raises(xlcraft.UnsupportedError) as caught:
-            REFUSED[case](book)
-        assert caught.value.code == "copy.drawing"
-        assert book.charts == before
 
 
 def test_a_copied_chart_has_its_own_style_and_ids(tmp_path: Path) -> None:

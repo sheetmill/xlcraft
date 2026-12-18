@@ -292,6 +292,32 @@ def test_two_charts_of_one_name_need_the_chart_itself(tmp_path: Path) -> None:
         assert [c.legend for c in book.charts if c.name == "Columns"] == ["right", None]
 
 
+def test_one_of_several_charts_of_one_name_is_deleted_given_itself(tmp_path: Path) -> None:
+    """A copy on the same sheet keeps the name (capture chart_copy): the view given goes."""
+    out = tmp_path / "out.xlsx"
+    with xlcraft.open(CAPTURES / "chart_copy_base.xlsx") as book:
+        sheet = book["Data"]
+        sheet.copy_range("E1:M18", "P1")
+        sheet.copy_range("E1:M18", "P40")
+        twins = [c for c in book.charts if c.sheet == "Data" and c.name == "Own"]
+        others = len(book.charts) - 3
+        assert len({c.anchor for c in twins}) == 3
+        with pytest.raises(xlcraft.UnsupportedError) as caught:
+            sheet.delete_chart("Own")
+        assert caught.value.code == "chart.name_ambiguous"
+        sheet.delete_chart(twins[0])
+        with pytest.raises(KeyError):  # the second is now the first: no other is taken for it
+            sheet.delete_chart(twins[1])
+        left = [c for c in book.charts if c.sheet == "Data" and c.name == "Own"]
+        assert [c.anchor for c in left] == [c.anchor for c in twins[1:]]
+        sheet.delete_chart(left[0])
+        sheet.delete_chart("Own")  # one left: its name does again
+        assert len(book.charts) == others
+        book.save(out)
+    with xlcraft.open(out) as book:
+        assert len(book.charts) == others
+
+
 def test_a_chart_outside_the_model_is_refused() -> None:
     with xlcraft.open(CAPTURES / "pivot_chart_shapes_excel_mac.xlsx") as book:
         chart = next(c for c in book.charts if c.pivot_table is not None)
@@ -412,20 +438,28 @@ def test_a_series_added_is_the_one_a_wider_range_gives(
     assert _same(charts(out)["Columns"]) == _same(excel)
 
 
-def _format(case: str) -> str:
-    """A case of xlio's capture chart_format: Excel for Mac, on this same workbook."""
-    for line in (CAPTURES / "xlio" / "chart_format.tsv").read_text("utf-8").splitlines():
+def _format(case: str, platform: str) -> str:
+    """A case of xlio's capture chart_format: Excel on this same workbook."""
+    folder = CAPTURES / "xlio" / ("windows" if platform == "windows" else "")
+    for line in (folder / "chart_format.tsv").read_text("utf-8").splitlines():
         row = line.split("\t", 3)
         if row[:2] == [case, "part"]:
-            return _same(row[3].replace("\\r\\n", " "))
+            xml = _same(row[3].replace("\\r\\n", " "))
+            if platform == "windows" and case == "cells_color":  # a color of the menu's there
+                menu = '<a:schemeClr val="bg1"><a:lumMod val="85000"/></a:schemeClr>'
+                assert menu in xml
+                xml = xml.replace(menu, '<a:srgbClr val="FF0000"/>')
+            return xml
     raise AssertionError(case)
 
 
+@pytest.mark.parametrize("platform", ["windows", "mac"])
 @pytest.mark.parametrize(
     ("case", "change"),
     [
         ("auto", _series("Columns", 1, color=None)),
         ("auto_bars", _series("Bars", 1, color=None)),
+        ("series_cells", _series("Columns", 1, values="D2:D8")),
         ("line_cells", _series("Lines", 1, values="D2:D8")),
         ("scatter_cells", _series("Points", 1, values="D2:D5")),
         ("pie_cells", _series("Share", 1, values="D2:D8")),
@@ -434,15 +468,17 @@ def _format(case: str) -> str:
     ],
 )
 def test_a_series_formatting_goes_as_excel_takes_it(
-    case: str, change: tuple[str, Change], tmp_path: Path
+    case: str, change: tuple[str, Change], platform: str, tmp_path: Path
 ) -> None:
     from capture.chart_change import charts
 
+    if (platform, case) in (("windows", "auto_bars"), ("mac", "series_cells")):
+        pytest.skip("recorded on the other platform")
     out = tmp_path / "out.xlsx"
-    with xlcraft.open(EXCEL, platform="mac") as book:
+    with xlcraft.open(EXCEL, platform=platform) as book:  # type: ignore[arg-type]
         change[1](book["Data"])
         book.save(out)
-    assert _same(charts(out)[change[0]]) == _format(case)
+    assert _same(charts(out)[change[0]]) == _format(case, platform)
 
 
 def test_a_chart_is_deleted_the_others_kept(tmp_path: Path) -> None:

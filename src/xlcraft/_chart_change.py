@@ -51,7 +51,8 @@ def find(
     """The sheet's chart ``name`` names (case aside), or a view of :attr:`Workbook.charts`.
 
     Raises:
-        KeyError: No such chart on the sheet.
+        KeyError: No such chart on the sheet, or no longer where a view of one of two charts
+            with its name shows it.
         ValueError: A view of another sheet's chart.
         UnsupportedError: ``chart.name_ambiguous``: two charts of the sheet have the name;
             ``chart.not_modelled``: a chart outside the model.
@@ -63,6 +64,9 @@ def find(
         found = [v for v in held if (v.position, v.name, v.kind) ==
                  (name.position, name.name, name.kind)]  # fmt: skip
         called = name.name
+        if len([v for v in held if (v.name or "").casefold() == (called or "").casefold()]) > 1:
+            # a view taken before another of the name was deleted or moved names no other
+            found = [v for v in found if v.anchor == name.anchor]
     else:
         found = [v for v in held if (v.name or "").casefold() == name.casefold()]
         called = name

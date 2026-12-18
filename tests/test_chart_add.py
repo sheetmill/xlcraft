@@ -284,15 +284,14 @@ def test_a_series_without_a_name_or_categories_holds_neither(tmp_path: Path) -> 
 
 @pytest.mark.parametrize(
     ("folder", "case"),
-    [("windows", "combo_line"), ("windows", "combo_change_secondary"),
+    [("windows", "combo_line"), ("windows", "combo_secondary"),
      ("", "combo_line"), ("", "combo_secondary")],
 )  # fmt: skip
 def test_a_combination_is_written_as_excel_writes_it(
     case: str, folder: str, tmp_path: Path
 ) -> None:
     """A column chart's second series a line, on the primary or a secondary axis (xlio's
-    capture chart_features): on Windows Insert > Combo's own form, and with a secondary axis
-    Change Chart Type > Combo's, whose tick marks differ; the Mac's object model."""
+    capture chart_features): Insert > Combo's own form on Windows; the Mac's object model."""
     excel = _excel_chart(folder, case)
     assert excel is not None
     out = tmp_path / "out.xlsx"
