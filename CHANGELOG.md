@@ -12,6 +12,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   element (series, titles and labels read from cells, extensions included) is rewritten alone, and the
   rest of the chart part keeps its bytes. Charts of Excel 2016's newer kinds (`chartEx`) now move as the
   others do, where such an edit was refused (`structure.chart`).
+- Charts' cached values are written again at a save where an edit or the recalculation changed the
+  cells a series reads, or moved its reference, as Excel writes them: number formats, blanks,
+  errors, texts, multi-level labels, hidden and filtered rows of a chart that plots visible cells
+  only. Every other cache is kept as stored. A series read through a defined name keeps its cache,
+  with the notice `chart.cache_kept`.
 - A series whose data an edit loses takes the form Excel writes in a chart it has not drawn: its
   reference reads `#REF!` as before; lost categories become a multi-level reference without a cache;
   other lost data drops its cache, or keeps one point where the reference names no sheet or several

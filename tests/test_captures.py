@@ -754,8 +754,6 @@ def _chart_replay(
     return out
 
 
-# What xlcraft leaves to the cache writer: the caches of series whose ranges an edit shrank.
-UNDRAWN_CACHES = {"rows_delete_area": 50}
 # Excel for Mac writes its drawn form for S's charts (here worksheets/sheet2.xml), though none is
 # shown, for a reason neither the file nor the call gives (chart_undrawn_rule_mac.tsv), where
 # xlcraft writes the other form on both platforms (docs/differs.md): how many rows differ, and in
@@ -772,10 +770,6 @@ UNDRAWN_MAC = {
 def test_lost_chart_references_take_excels_form_for_a_chart_not_drawn(tmp_path, platform):
     for name, (excel_only, ours_only) in _chart_replay(tmp_path, platform, "chart_undrawn").items():
         differ = excel_only | ours_only
-        if name in UNDRAWN_CACHES:
-            assert len(differ) == UNDRAWN_CACHES[name], (name, sorted(differ))
-            assert all("Cache\t" in r or "\tpts\t" in r or "\tlvl" in r for r in differ), name
-            continue
         count, charts = UNDRAWN_MAC.get(name, (0, set())) if platform == "mac" else (0, set())
         assert len(differ) == count, (name, sorted(differ))
         assert {r.split("\t")[0] for r in differ} == charts, name
@@ -804,6 +798,40 @@ def test_excel_for_mac_draws_s_charts_whatever_sheet_is_edited(tmp_path):
     )
     charts = {name: {r.split("\t")[0] for r in a | b} for name, (a, b) in found.items()}
     assert charts == {"none": set(), "cells_up": drawn, "touch_other": drawn, "rows_other": set()}
+
+
+# The stale base's two caches set to values their cells do not hold (capture chart_caches): Excel
+# writes them again at any save; xlcraft only where an edit reaches them (docs/differs.md).
+_STALE = {"worksheets/sheet2.xml:Chart 1\tser0", "worksheets/sheet2.xml:Chart 11\tser0"}
+_REACHES = {  # the stale cache each case's edit reaches
+    "set_value": "worksheets/sheet2.xml:Chart 1\tser0",
+    "set_text": "worksheets/sheet2.xml:Chart 1\tser0",
+    "clear_value": "worksheets/sheet2.xml:Chart 1\tser0",
+    "number_format": "worksheets/sheet2.xml:Chart 1\tser0",
+    "label": "worksheets/sheet2.xml:Chart 11\tser0",
+}
+
+
+@pytest.mark.parametrize("platform", ["windows", "mac"])
+def test_chart_caches_are_written_as_excel_writes_them(tmp_path, platform):
+    from capture.chart_caches import CASES, STALE, edit_with_xlcraft
+    from capture.chart_read import rows
+
+    folder, suffix = (CAPTURES / "windows", "") if platform == "windows" else (CAPTURES, "_mac")
+    base = folder / f"chart_stale_base{suffix}.xlsx"  # Excel's save, two caches made stale
+    excel: dict[str, list[str]] = {}
+    for line in (folder / f"chart_caches{suffix}.tsv").read_text("utf-8").splitlines()[1:]:
+        if not line.startswith("#"):
+            case, rest = line.split("\t", 1)
+            excel.setdefault(case, []).append(rest)
+    for name, steps in {**CASES, **STALE}.items():
+        out = tmp_path / f"{name}.xlsx"
+        edit_with_xlcraft(base, out, platform, steps)
+        ours = set(_chart_rows(rows(out), _excel_numbering(out)))
+        theirs = set(_chart_rows(excel[name]))
+        differ = ours ^ theirs
+        assert {"\t".join(r.split("\t")[:2]) for r in differ} == _STALE - {_REACHES.get(name)}, name
+        assert all(r.split("\t")[3] in ("pts", "strCache", "numCache") for r in differ), name
 
 
 def test_the_windows_rename_box_drops_what_a_name_cannot_hold():

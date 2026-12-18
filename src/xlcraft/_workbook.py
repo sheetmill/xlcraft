@@ -10,6 +10,7 @@ import os
 import re
 import uuid
 import warnings
+import zipfile
 from collections.abc import Callable, Iterator, Sequence
 from dataclasses import dataclass
 from pathlib import Path
@@ -23,6 +24,8 @@ import xlrecalc
 from xlrecalc import structure
 
 from xlcraft import (
+    _chart_caches,
+    _chart_refs,
     _held,
     _lost,
     _pivot_stale,
@@ -159,6 +162,12 @@ class SaveReport:
     """What the recalculation could not compute; ``None`` with ``recalculate="off"``."""
 
 
+def _has_charts(data: bytes) -> bool:
+    """Whether a package's bytes hold a chart part."""
+    with zipfile.ZipFile(io.BytesIO(data)) as z:
+        return bool(_chart_refs.chart_parts(z.namelist()))
+
+
 def _io_limits(limits: xlrecalc.ReadLimits | None) -> xlio.ReadLimits | None:
     """The limits for reading, from the fields xlrecalc's limits share with xlio's."""
     if limits is None:
@@ -225,7 +234,8 @@ class Workbook:
         self._snapshot: tuple[xlrecalc.Workbook, bytes] | None = None
         self._tables: list[tuple[str, bytes]] | None = None
         self._opened: bytes | None = None
-        """The file as opened, where it holds pivot tables (:mod:`xlcraft._pivot_stale`)."""
+        """The file as opened, where it holds pivot tables or charts (:mod:`xlcraft._pivot_stale`,
+        :mod:`xlcraft._chart_caches`)."""
         self._untouched = True
         self._unsaved = False  # an edit since the last save
         self._sources_read: dict[tuple[Sheet, str], _pivot_stale.Read] = {}
@@ -259,8 +269,10 @@ class Workbook:
         self._unsaved = True
         if self._untouched:
             self._untouched = False
-            if self._source is not None and _pivot_stale.has_pivots(self._pkg):
-                self._opened = _bytes_of(self._source)
+            if self._source is not None:
+                data = _bytes_of(self._source)
+                if _pivot_stale.has_pivots(self._pkg) or _has_charts(data):
+                    self._opened = data
 
     def _engine_snapshot(self) -> tuple[xlrecalc.Workbook, bytes]:
         """The formula engine over the edited workbook, and the edited package's bytes.
@@ -2241,6 +2253,14 @@ class Workbook:
         whose formulas look up the pivot table itself changes as the table is refreshed: the table
         is reported again after one :meth:`refresh_pivots`, and a second call settles it.
 
+        Each chart series whose cells an edit or the recalculation changed, or whose reference an
+        edit moved, has its cached values written again from the cells, as Excel writes them
+        (capture ``chart_caches``, both platforms); every other cache is kept as stored, a stale one
+        too. A series reading cells through a defined name, or whose cells an edit changed in a
+        shape no capture shows Excel's cache for (a name over several cells, categories over rows
+        and columns), keeps its cache, reported once a sheet: ``chart.cache_kept`` (outcome
+        ``kept``).
+
         Columns fitted in another face than their font's own are reported, one notice a sheet and
         code: ``font.fallback`` for a font measured in the face Excel draws where it is not
         installed (where it is, Excel's widths differ), ``font.no_metrics`` for one xlformat does
@@ -2271,8 +2291,14 @@ class Workbook:
                 report = engine.recalculate()
             self._write_updates(updates, report, edited)
             self._note_stale(engine, edited.getvalue())
+            if not self._untouched:
+                self._rewrite_chart_caches(edited.getvalue(), engine)
         elif any(sheet.entered for sheet in self._sheets.values()):
             self._write_entered()
+        if recalculate == "off" and not self._untouched:
+            buffer = io.BytesIO()
+            self._write_to(buffer)
+            self._rewrite_chart_caches(buffer.getvalue(), None)
         if recalculate == "off" and self._has_stale_pivots():
             self._note_stale(*self._engine_snapshot())
         self._set_core_properties()
@@ -2298,6 +2324,22 @@ class Workbook:
             )
         self._unsaved = False
         return SaveReport(target, notices, report)
+
+    def _rewrite_chart_caches(self, data: bytes, engine: xlrecalc.Workbook | None) -> None:
+        """Write again the chart caches an edit or a recalculation reached (``_chart_caches``)."""
+        self._notices = [n for n in self._notices if n.code != "chart.cache_kept"]
+
+        def kept(sheet: str, charts: list[str]) -> None:
+            self._notice(Notice(
+                "chart.cache_kept", "kept",
+                f"{', '.join(charts)} read{'s' if len(charts) == 1 else ''} cells through a "
+                "defined name, or in a shape whose cache xlcraft does not write (a name over "
+                "several cells, categories over rows and columns): the cached values are kept "
+                "as they were, and Excel reads the cells again when it draws the chart",
+                sheet=sheet, count=len(charts),
+            ))  # fmt: skip
+
+        _chart_caches.rewrite(self._pkg, data, engine, self._opened, kept)
 
     def _has_stale_pivots(self) -> bool:
         """Whether a pivot table may be older than its source: there is one, and an edit."""

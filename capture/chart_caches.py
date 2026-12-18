@@ -203,6 +203,41 @@ def _job(
     }
 
 
+def edit_with_xlcraft(base: Path, out: Path, platform: str, steps: list[dict[str, Any]]) -> None:
+    """A case made by xlcraft on ``base``, saved to ``out``."""
+    import xlcraft
+    from xlcraft import filters
+
+    with xlcraft.open(base, platform=platform, on_notice="ignore") as book:  # type: ignore[arg-type]
+        for step in steps:
+            op = step["op"]
+            if op == "calculate":
+                continue  # the save recomputes what Excel would
+            if op == "hide":
+                name, rows = step["rows"].split("!")
+                book[name].hide_rows(rows.split(":")[0])
+                continue
+            name, ref = step["range"].split("!")
+            sheet = book[name]
+            if op == "write":
+                sheet.set(ref, step["values"][0][0])
+            elif op == "clear":
+                sheet.clear(ref, "contents")
+            elif op == "format":
+                sheet.format(ref, number_format=step["number_format"])
+            elif op == "autofilter":
+                criterion = step["criteria1"]
+                assert criterion.startswith(">")
+                if sheet._filter_state()[0] is None:
+                    sheet.add_autofilter(ref)
+                first = ref.split(":")[0].rstrip("0123456789")
+                column = chr(ord(first) + step["field"] - 1)
+                sheet.filter_column(column, filters.Compare("greater_than", float(criterion[1:])))
+            else:
+                raise ValueError(op)
+        book.save(out)
+
+
 def _mac_line(step: dict[str, Any]) -> list[str]:
     def at(ref: str) -> str:
         sheet, cells = ref.split("!")

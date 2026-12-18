@@ -917,6 +917,11 @@ What xlcraft writes differently from Excel, each with its evidence:
   (`g_cell_nofill`, `g_font_auto`); Excel's object model gives them a format of their own (a
   `none` pattern; an `auto` foreground: `o_nofill`, `o_autofont`), which keeps the same rows.
 
+- **A chart cache's numbers are written the shortest way.** Excel writes a number into a chart's
+  cache as the cell stores it, 17 digits for a computed one (`295.83999999999997`).
+  xlio does not give a cell's stored text, so a cache xlcraft writes again holds the
+  shortest text that gives the same number (`295.84`), as xlio writes the cells this save changes.
+
 - **No printer settings.** Excel writes a printer settings part and its default printer's paper
   size, orientation and resolutions with every page setup (`windows/page_setup.tsv`: A4 from the
   capture machine's printer); they describe the machine, not the workbook, and xlcraft writes

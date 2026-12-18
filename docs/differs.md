@@ -80,6 +80,16 @@ when it shows it, so it looks the same either way. Excel also rewrites some of a
 when the chart loses references (a legend's overlay, a line's markers): xlcraft keeps the formatting
 as stored.
 
+## A chart's cached values change where an edit reaches them
+
+A chart part keeps the values it last read beside each reference, which programs that do not
+compute formulas show. Excel writes them all again from the cells at every save, also a save
+without any edit, a stale cache included (capture `chart_caches`, both platforms). xlcraft writes a
+series' cache again only where an edit or the recalculation changed the cells it reads, or moved
+its reference; a save without edits keeps every chart part as it was, and a series the file gives
+no cache keeps none. **This differs from Excel** for caches that disagreed with their cells
+before the edit: Excel draws the chart from its cells either way.
+
 ## Refused where Excel would drop or ask
 
 - {meth}`xlcraft.Sheet.move_range` onto cells that hold a value or a formula is refused unless the call
