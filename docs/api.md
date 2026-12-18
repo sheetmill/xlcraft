@@ -165,6 +165,24 @@ re-exported: `sheet.format("A1", number_format=xlcraft.BuiltinFormat.DECIMAL_2)`
 .. autoclass:: xlcraft.TimelineView
 ```
 
+## Charts
+
+`Workbook.charts` reads every chart a sheet shows, a chart sheet's included. A chart is
+*modelled* where xlcraft reads and changes every element it holds: column, bar, line, pie and
+scatter charts with the base features (titles, legend, axes and gridlines, number formats, data
+labels, markers, smoothing, gap and overlap, varied colors, per-point formatting, and the
+formatting Excel stores beside them). Every other chart is kept as stored but for its references
+and caches, which edits move and write as Excel does; an edit that reaches one is reported as
+`chart.not_modelled`, and `reasons` says what keeps it out.
+
+```{eval-rst}
+.. autoclass:: xlcraft.ChartView
+
+.. autoclass:: xlcraft.ChartSeriesView
+
+.. autoclass:: xlcraft.ChartAxis
+```
+
 ## Refusals and notices
 
 ```{eval-rst}

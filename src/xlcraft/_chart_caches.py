@@ -374,14 +374,16 @@ def rewrite(
     engine: xlrecalc.Workbook | None,
     opened: bytes | None,
     kept: Callable[[str, list[str]], None],
-) -> None:
+) -> set[str]:
     """Give each series an edit or a recalculation reached the cache Excel writes (module doc).
 
     ``now``: the package as it is saved, ``engine`` its values; ``opened``: the file as opened.
     ``kept`` is told each chart whose references this workbook's cells cannot give, by its sheet.
+    Returns the chart parts written.
     """
+    written: set[str] = set()
     if not _chart_refs.chart_parts(_reading.book(now).parts):
-        return
+        return written
     charts = _chart_refs.shown(now)
     before_charts = _chart_refs.shown(opened) if opened is not None else {}
     before_sources = {
@@ -393,11 +395,12 @@ def rewrite(
         unknown: list[str] = []
         for chart in held:
             if chart.pivot_source is not None:
-                if not _pivot_chart(package, chart, current, then) and source_reached(
-                    chart, current, then
-                ):
+                done = _pivot_chart(package, chart, current, then)
+                if done is None and source_reached(chart, current, then):
                     named = chart.frame.name if chart.frame is not None else None
                     unknown.append(named or chart.part)
+                elif done:
+                    written.add(chart.part)
                 continue
             visible = chart.plot_vis_only is not False
             x_values = {s.x_val.where for s in chart.series if s.x_val is not None}
@@ -432,10 +435,13 @@ def rewrite(
                     package.chart(chart.part).set_data(
                         source.where, "strRef", reference=source.reference, cache=made
                     )
+                    written.add(chart.part)
                 elif not same(made, source.cache):
                     package.chart(chart.part).set_cache(source.where, made)
+                    written.add(chart.part)
         if unknown:
             kept(sheet, sorted(set(unknown)))
+    return written
 
 
 def source_reached(chart: xlio.Chart, current: Cells, then: Cells | None) -> bool:
@@ -513,13 +519,16 @@ _TOTAL = xlio.StrCache(1, (xlio.CachePoint(0, "Total"),))
 
 def _pivot_chart(
     package: xlio.edit.Package, chart: xlio.Chart, current: Cells, then: Cells | None
-) -> bool:
-    """Write a pivot chart from its table where it changed; ``False``: a shape not captured."""
+) -> bool | None:
+    """Write a pivot chart from its table where it changed.
+
+    Returns whether it was written; ``None`` for a table of a shape no capture shows.
+    """
     made = _pivot_form(chart, current)
     if made is None:
-        return False
+        return None
     if then is not None and _pivot_form(chart, then) == made:
-        return True  # nothing this session changed reaches it
+        return False  # nothing this session changed reaches it
     series = chart.series[0]
     edited = package.chart(chart.part)
     for source, kind, reference, cache in (

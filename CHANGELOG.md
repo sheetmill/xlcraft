@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- `Workbook.charts` reads every chart a sheet shows, a chart sheet's included (`ChartView`,
+  `ChartSeriesView`, `ChartAxis`): its place, kind, grouping, title, legend, axes, and its series with
+  their references and cached values; a pivot chart names its table. `modelled` and `reasons` say
+  whether xlcraft reads and changes every element of a chart, and a save reports one outside the model
+  that an edit reached with the notice `chart.not_modelled`.
+
 ### Changed
 - Charts' references move with rows, columns and sheets through xlio's chart model: each reference
   element (series, titles and labels read from cells, extensions included) is rewritten alone, and the

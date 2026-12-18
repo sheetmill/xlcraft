@@ -26,6 +26,7 @@ from xlrecalc import structure
 from xlcraft import (
     _chart_caches,
     _chart_refs,
+    _chart_view,
     _held,
     _lost,
     _pivot_stale,
@@ -36,6 +37,7 @@ from xlcraft import (
     _slicers,
 )
 from xlcraft._blank import blank_workbook
+from xlcraft._chart_view import ChartView
 from xlcraft._errors import (
     EditNoticeWarning,
     Notice,
@@ -1690,6 +1692,20 @@ class Workbook:
             self._engine_snapshot()[1], date1904=self.date1904, platform=self.platform
         )
 
+    @property
+    def charts(self) -> tuple[ChartView, ...]:
+        """The workbook's charts, sheet by sheet, read-only (:class:`ChartView`).
+
+        Each chart a sheet's drawing shows, a chart sheet's included, in z-order, as the edits so
+        far leave it: its kind, series with their references and cached values, title, legend and
+        axes. ``modelled`` says whether xlcraft reads and changes every element the chart holds,
+        and ``reasons`` what keeps it out; a chart outside the model is kept as stored but for its
+        references and caches, which edits move and write as Excel does. Of a frame showing one
+        of Excel 2016's newer kinds with a chart for older Excel in its stead, the newer kind's is
+        listed.
+        """
+        return _chart_view.views(self._engine_snapshot()[1], self.platform)
+
     def refresh_pivots(self) -> dict[tuple[str, str], str]:
         """Refresh every pivot table, as Data > Refresh All refreshes them.
 
@@ -2344,7 +2360,42 @@ class Workbook:
                 sheet=sheet, count=len(charts),
             ))  # fmt: skip
 
-        _chart_caches.rewrite(self._pkg, data, engine, self._opened, kept)
+        written = _chart_caches.rewrite(self._pkg, data, engine, self._opened, kept)
+        self._note_not_modelled(data, written)
+
+    def _note_not_modelled(self, data: bytes, written: set[str]) -> None:
+        """Report the charts outside the model that an edit reached: ``chart.not_modelled``.
+
+        A chart is reached where its part differs from the file as opened (references moved), or
+        where the save writes its caches (``written``).
+        """
+        self._notices = [n for n in self._notices if n.code != "chart.not_modelled"]
+        now = _reading.book(data)
+        opened = _reading.book(self._opened) if self._opened is not None else None
+        reached = set(written)
+        for part in _chart_refs.chart_parts(now.parts):
+            if opened is None or part not in opened.parts:
+                continue
+            if now.parts.read(part) != opened.parts.read(part):
+                reached.add(part)
+        if not reached:
+            return
+        by_sheet: dict[str, list[str]] = {}
+        for sheet, held in _chart_refs.shown(data, self._read_limits).items():
+            for chart in held:
+                if chart.part in reached and _chart_view.reasons_of(chart):
+                    named = chart.frame.name if chart.frame is not None else None
+                    by_sheet.setdefault(sheet, []).append(named or chart.part)
+        for sheet, charts in by_sheet.items():
+            names = sorted(set(charts))
+            self._notice(Notice(
+                "chart.not_modelled", "kept",
+                f"{', '.join(names)} {'is' if len(names) == 1 else 'are'} outside what xlcraft "
+                "models (Workbook.charts gives the reasons): the references and caches the edits "
+                "reached were written as Excel writes them, and every other element kept as "
+                "stored",
+                sheet=sheet, count=len(names),
+            ))  # fmt: skip
 
     def _has_stale_pivots(self) -> bool:
         """Whether a pivot table may be older than its source: there is one, and an edit."""
