@@ -106,6 +106,7 @@ under `tests/captures/`.
 | `windows/chart_structure.tsv`, `chart_structure_mac.tsv` | `chart_structure record windows RESULTS`, `record mac BUILD` |
 | `windows/chart_undrawn.tsv`, `chart_undrawn_mac.tsv`, `chart_undrawn_rule_mac.tsv` | `chart_undrawn record windows RESULTS`, `record mac BUILD`, `record-rule BUILD` |
 | `windows/pivot_chart_refresh.tsv`, `pivot_chart_refresh_mac.tsv` | `pivot_chart_refresh record windows RESULTS`, `record mac BUILD` |
+| `windows/chart_data_rule.tsv`, `chart_data_rule_mac.tsv` | `chart_data_rule record windows RESULTS`, `record mac BUILD` |
 | `windows/pivot_chart_shapes.tsv`, `pivot_chart_shapes_mac.tsv` | `pivot_chart_shapes record windows RESULTS`, `record mac BUILD` |
 | `windows/pivot_slicer_sheet.tsv`, `pivot_slicer_sheet_mac.tsv` | `pivot_slicer_sheet record windows RESULTS`, `record mac BUILD` |
 | `windows/chart_shapes.tsv`, `chart_shapes_mac.tsv` | `chart_shapes record windows RESULTS`, `record mac BUILD` |
@@ -690,7 +691,16 @@ sheet are written alike.
 
 `capture/chart_data_rule.py` (on `chart_data_rule_base.xlsx`, built with xlcraft): Insert > Chart's
 data rule, ranges of thirteen shapes and contents each given to Insert > Chart as a column chart and as
-a scatter chart, by the ribbon's key tips on Windows and the Insert menu on the Mac.
+a scatter chart, by the ribbon's key tips on Windows and the Insert menu on the Mac
+(`windows/chart_data_rule.tsv`, `chart_data_rule_mac.tsv`; the series alike on both platforms). The
+series run down the columns where the range has more rows than columns, else along the rows (a
+square range by rows). The first row (of series by columns; the first column of series by rows)
+names the series where its cells past the first are texts, or where the top-left cell is blank;
+the first column gives the categories where its cells below the names are texts or dates, or where
+the top-left cell is blank, and is a series where they are numbers. Number headers beside a text
+top-left cell are read as data, the categories then starting in the first row. A scatter chart
+takes the first column as its x values whatever it holds, whenever two columns or more are left.
+Each chart has an automatic title, and a legend at the bottom where it has two series or more.
 
 `capture/pivot_chart_shapes.py` (on `pivot_chart_shapes_base.xlsx`, built with xlcraft, its three
 pivot charts written in as parts): pivot charts of a table with a column field, of a table of two
