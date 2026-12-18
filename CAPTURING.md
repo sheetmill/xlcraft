@@ -104,7 +104,7 @@ under `tests/captures/`.
 | `windows/structure_objects.tsv`, `structure_objects_mac.tsv` | `structure_objects record windows RESULTS`, `record mac BUILD` |
 | `windows/chart_caches.tsv`, `chart_caches_mac.tsv` | `chart_caches record windows RESULTS STALE_RESULTS`, `record mac BUILD STALE_BUILD` |
 | `windows/chart_structure.tsv`, `chart_structure_mac.tsv` | `chart_structure record windows RESULTS`, `record mac BUILD` |
-| `windows/chart_undrawn.tsv`, `chart_undrawn_mac.tsv` | `chart_undrawn record windows RESULTS`, `record mac BUILD` |
+| `windows/chart_undrawn.tsv`, `chart_undrawn_mac.tsv`, `chart_undrawn_rule_mac.tsv` | `chart_undrawn record windows RESULTS`, `record mac BUILD`, `record-rule BUILD` |
 | `windows/pivot_whole.tsv`, `pivot_whole_mac.tsv` | `pivot_whole record windows RESULTS`, `record mac BUILD` |
 | `windows/structure_ui.tsv`, `structure_ui_mac.tsv` | `structure_ui record-windows RESULTS`, `record BUILD` |
 | `windows/notes_accept.tsv`, `notes_accept_mac.tsv` | `notes_accept record windows RESULTS`, `record mac BUILD` |
@@ -631,9 +631,14 @@ Excel has not drawn, a reference the edit loses keeps its text (`S!#REF!`, `(S!#
 they were; any other lost reference to one area of a sheet loses its cache, and one with no sheet or
 of several areas gets a cache of one point (`1` for values, under the cache's `formatCode`; `#REF!`
 for a name). No `c15` extension is written. Excel for Windows writes this form for every chart
-here; Excel for Mac for the charts on other sheets than the edited one, and its drawn form (below)
-for the charts on the edited sheet `S`, though nothing showed them. These are the forms xlcraft
-writes for every chart, on both platforms;
+here; Excel for Mac for the charts on `Other` and the chart sheet, and its drawn form (below) for
+the charts on `S`, though nothing showed them. `chart_undrawn_rule_mac.tsv` (`capture/chart_undrawn.py
+mac-rule`, Excel for Mac 16.115, the same base) shows that this follows neither the sheet the edit
+is made on nor how the edit reaches the cells: `S`'s charts take the drawn form when cells are
+deleted with a shift (`cells_up`, no chart moved), reading a cell of `Other` before deleting `S`'s
+rows leaves `Other`'s chart in the undrawn form (`touch_other`), and deleting `Other`'s rows gives
+its own chart the undrawn form (`rows_other`), the active sheet `Blank` throughout. These are the
+forms xlcraft writes for every chart, on both platforms;
 `chart_structure` shows the other form, which Excel writes for a chart it has drawn (on the sheet
 shown when the workbook opened, or shown later): a lost reference's values one point `1`, its name
 `#REF!`, categories moved into `c15:filteredCategoryTitle`, and a series' name into

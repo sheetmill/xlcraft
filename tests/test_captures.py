@@ -720,7 +720,7 @@ def test_chart_references_move_as_excel_moves_them(tmp_path, platform):
 
 
 def _chart_replay(
-    tmp_path: Path, platform: str, suite: str
+    tmp_path: Path, platform: str, suite: str, cases: str = "SEQUENCES", recording: str = ""
 ) -> dict[str, tuple[set[str], set[str]]]:
     """Each case of a chart capture made by xlcraft on Excel's unedited save of its base: the
     rows Excel's save holds that xlcraft's does not, and the reverse."""
@@ -734,13 +734,14 @@ def _chart_replay(
     folder, suffix = (CAPTURES / "windows", "") if platform == "windows" else (CAPTURES, "_mac")
     base = folder / f"{suite}_excel{suffix}.xlsx"
     excel: dict[str, list[str]] = {}
-    for line in (folder / f"{suite}{suffix}.tsv").read_text("utf-8").splitlines()[1:]:
+    named = recording or f"{suite}{suffix}"
+    for line in (folder / f"{named}.tsv").read_text("utf-8").splitlines()[1:]:
         if not line.startswith("#"):
             case, rest = line.split("\t", 1)
             excel.setdefault(case, []).append(rest)
     assert set(_chart_rows(rows(base))) == set(_chart_rows(excel["none"]))
     out = {}
-    for name, steps in module.SEQUENCES.items():
+    for name, steps in getattr(module, cases).items():
         path = tmp_path / f"{suite}_{name}.xlsx"
         codes = edit_with_xlcraft(base, path, platform, steps)
         assert set(codes) <= {"references.lost"}, (name, codes)
@@ -752,9 +753,10 @@ def _chart_replay(
 
 # What xlcraft leaves to the cache writer: the caches of series whose ranges an edit shrank.
 UNDRAWN_CACHES = {"rows_delete_area": 50}
-# Excel for Mac writes its drawn form for the charts on the edited sheet, shown or not (S's charts,
-# here worksheets/sheet2.xml), where xlcraft writes the other form on both platforms
-# (docs/differs.md): how many rows differ, and in which charts.
+# Excel for Mac writes its drawn form for S's charts (here worksheets/sheet2.xml), though none is
+# shown, for a reason neither the file nor the call gives (chart_undrawn_rule_mac.tsv), where
+# xlcraft writes the other form on both platforms (docs/differs.md): how many rows differ, and in
+# which charts.
 _ON_S = "worksheets/sheet2.xml:Chart"
 UNDRAWN_MAC = {
     "rows_delete_all": (25, {f"{_ON_S} 1", f"{_ON_S} 2", f"{_ON_S} 3"}),
@@ -774,6 +776,18 @@ def test_lost_chart_references_take_excels_form_for_a_chart_not_drawn(tmp_path, 
         count, charts = UNDRAWN_MAC.get(name, (0, set())) if platform == "mac" else (0, set())
         assert len(differ) == count, (name, sorted(differ))
         assert {r.split("\t")[0] for r in differ} == charts, name
+
+
+def test_excel_for_mac_draws_s_charts_whatever_sheet_is_edited(tmp_path):
+    """Not the sheet the edit is made on, nor how the edit reaches the cells: S's charts take the
+    drawn form when S's cells are deleted with a shift, Other's chart stays in the other form when a
+    cell of Other is read first, and Other's own chart stays in it when Other's rows are deleted."""
+    drawn = {f"{_ON_S} 1", f"{_ON_S} 2", f"{_ON_S} 3"}
+    found = _chart_replay(
+        tmp_path, "mac", "chart_undrawn", "RULE_SEQUENCES", "chart_undrawn_rule_mac"
+    )
+    charts = {name: {r.split("\t")[0] for r in a | b} for name, (a, b) in found.items()}
+    assert charts == {"none": set(), "cells_up": drawn, "touch_other": drawn, "rows_other": set()}
 
 
 def test_the_windows_rename_box_drops_what_a_name_cannot_hold():

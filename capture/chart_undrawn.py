@@ -17,8 +17,8 @@ each way: every row of the series (two areas among them), one of a reference's t
 series' column, the categories' column, and the sheet the charts read. Nothing here drives Excel
 unless told to.
 
-Excel for Mac writes the drawn form for the charts on the edited sheet though none is shown.
-``RULE_SEQUENCES`` tell that reading from the others those sequences allow, on the Mac alone:
+Excel for Mac writes the drawn form for ``S``'s charts though none is shown. ``RULE_SEQUENCES``
+tell apart, on the Mac alone, the readings ``SEQUENCES`` leave open:
 ``cells_up`` deletes cells with the rows below shifting up, losing the same references as
 ``rows_delete_all`` but moving no chart (against: the charts the edit moves); ``touch_other`` reads
 a cell of ``Other`` before deleting ``S``'s rows (against: a sheet whose cells the driver reaches);
