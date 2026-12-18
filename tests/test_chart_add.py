@@ -69,14 +69,33 @@ def test_one_series_has_no_legend_by_default() -> None:
         (("K2", "column", "A1:C8", {"width": 0}), ValueError),
         (("K2", "column", "A1:B4,A6:B8"), xlcraft.RefusedError),
         (("K2", "column", "Z1:Z9"), xlcraft.RefusedError),
-        (("K2", "column", "A42:C46"), xlcraft.UnsupportedError),  # numbers alone: no names
+        *[
+            (("K2", "column", "A1:C8", given), xlcraft.UnsupportedError)
+            for given in (
+                {"vary_colors": True},
+                {"vary_colors": False},
+                {"value_axis": xlcraft.ChartAxis(reversed=True)},
+                {"value_axis": xlcraft.ChartAxis(number_format="0%")},
+                {"value_axis": xlcraft.ChartAxis(log_base=10)},
+                {"category_axis": xlcraft.ChartAxis(title="Region")},
+                {"category_axis": xlcraft.ChartAxis(min=0)},
+                {"data_labels": xlcraft.DataLabels(value=True)},
+                {"data_labels": xlcraft.DataLabels(category=True)},
+                *(
+                    {"data_labels": xlcraft.DataLabels(value=True, position=p)}
+                    for p in ("best_fit", "left", "right", "above", "below")
+                ),
+            )
+        ],
+        (("K2", "column", "A1:C8", {"value_axis": xlcraft.ChartAxis(kind="date")}), ValueError),
         (
-            ("K2", "column", "A1:C8", {"value_axis": xlcraft.ChartAxis(min=0)}),
-            xlcraft.UnsupportedError,
-        ),
-        (
-            ("K2", "column", "A1:C8", {"value_axis": xlcraft.ChartAxis(kind="date")}),
-            xlcraft.UnsupportedError,
+            (
+                "K2",
+                "column",
+                "A1:C8",
+                {"data_labels": xlcraft.DataLabels(value=True, position="middle")},
+            ),
+            ValueError,
         ),
         (("K2", "pie", "A1:C8", {"value_axis": xlcraft.ChartAxis(deleted=True)}), ValueError),
         (("K2", "column", "A1:C8", {"x_axis": xlcraft.ChartAxis(deleted=True)}), ValueError),
@@ -155,6 +174,13 @@ _FEATURE_CASES = {
     "axis_cat_deleted": ("column", {"category_axis": xlcraft.ChartAxis(deleted=True)},
                          ("axis0",)),
     "axis_cat_text": ("column", {"category_axis": xlcraft.ChartAxis(kind="text")}, ("axis0",)),
+    "axis_cat_date": ("column", {"category_axis": xlcraft.ChartAxis(kind="date")}, ("axis0",)),
+    "axis_cat_reversed": ("column", {"category_axis": xlcraft.ChartAxis(reversed=True)},
+                          ("axis0", "axis1")),
+    "axis_val_min": ("column", {"value_axis": xlcraft.ChartAxis(min=5)}, ("axis1",)),
+    "axis_val_max": ("column", {"value_axis": xlcraft.ChartAxis(max=30)}, ("axis1",)),
+    "axis_val_major": ("column", {"value_axis": xlcraft.ChartAxis(major_unit=4)}, ("axis1",)),
+    "axis_val_minor": ("column", {"value_axis": xlcraft.ChartAxis(minor_unit=1)}, ("axis1",)),
     "line_markers": ("line", {"markers": True}, ("group", "series")),
     "scatter_lines": ("scatter", {"markers": False, "lines": True}, ("group", "series")),
     "scatter_lines_markers": ("scatter", {"lines": True}, ("group", "series")),
@@ -186,7 +212,8 @@ _FEATURE_CASES = {
 def test_a_feature_is_written_as_excel_writes_it(case: str, folder: str, tmp_path: Path) -> None:
     """Each argument against Excel making the same change (xlio's capture chart_features)."""
     excel = _excel_chart(folder, case)
-    if excel is None:
+    if excel is None or (folder and case.startswith("axis_val_m")):
+        # on Windows the bounds' and units' keys did not reach the pane's fields: unchanged there
         pytest.skip(f"{case}: not recorded on this platform")
     kind, given, compared = _FEATURE_CASES[case]
     out = tmp_path / "out.xlsx"
@@ -234,19 +261,21 @@ def test_a_series_named_by_a_text() -> None:
         assert _one(book).series[0].name == "North and South"
 
 
-@pytest.mark.parametrize(
-    "series",
-    [
-        [xlcraft.ChartSeries("B2:B8", categories="A2:A8")],  # no name: not written yet
-        [xlcraft.ChartSeries("B2:B8", name="Data!B1")],  # no categories
-    ],
-)
-def test_a_series_without_a_name_or_categories_is_refused(series: list) -> None:
+def test_a_series_without_a_name_or_categories_holds_neither(tmp_path: Path) -> None:
+    out = tmp_path / "out.xlsx"
     with xlcraft.open(BASE) as book:
-        with pytest.raises(xlcraft.UnsupportedError) as caught:
-            book["Data"].add_chart("K2", "column", series=series)
-        assert caught.value.code == "chart.data"
-        assert book.charts == ()
+        book["Data"].add_chart("K2", "column", series=[
+            xlcraft.ChartSeries("B2:B8", categories="A2:A8"),
+            xlcraft.ChartSeries("C2:C8", name="Data!C1"),
+        ])  # fmt: skip
+        book["Data"].add_chart("K20", "scatter", series=[xlcraft.ChartSeries("B2:B8")])
+        book.save(out)
+    with xlcraft.open(out) as book:
+        first, second = book.charts
+    assert [(s.name, s.categories) for s in first.series] == [
+        (None, "Data!$A$2:$A$8"), ("Data!$C$1", None),
+    ]  # fmt: skip
+    assert (second.series[0].name, second.series[0].x_values) == (None, None)
 
 
 @pytest.mark.parametrize(

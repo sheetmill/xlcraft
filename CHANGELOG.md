@@ -12,14 +12,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the series, their names and their categories or x values by Excel's rule for the range's shape and
   contents (`series_in` to choose rows or columns), an automatic title, a legend at the bottom for two
   series or more and for a pie, 5 by 3 inches, with `grouping`, `title`, `legend`, `width`, `height` and `name`.
-  A new chart has no style or colors part (see the documentation's departures from Excel). A range
-  whose series would have no name or no categories is not written yet (`chart.data`). Its axes
-  (`category_axis`, `value_axis`, `x_axis`, `y_axis` as `ChartAxis`: deleted, gridlines, a text or
-  automatic category axis), `gap_width`, `overlap`, `vary_colors`, and a line or scatter chart's
+  A new chart has no style or colors part (see the documentation's departures from Excel). Its axes
+  (`category_axis`, `value_axis`, `x_axis`, `y_axis` as `ChartAxis`: deleted, gridlines, bounds and
+  units, a category axis reversed or of text or dates), `gap_width`, `overlap`, and a line or scatter chart's
   `markers`, `smooth` and `lines`, and `data_labels` (`DataLabels`: the values shown at a position)
   are set as Excel's Add Chart Element and Format panes set them;
-  an axis's title, bounds, units, number format, reverse order or date kind is refused
-  (`chart.feature`) until a capture records it.
+  an axis's title, number format or logarithmic scale, a value axis reversed, `vary_colors` and other
+  data labels are refused (`chart.feature`) until a capture records them.
   `series=` takes the series by their references (`ChartSeries`) in place of a range; a line series
   in a column chart, on the primary or a secondary axis, makes a combination as Change Chart Type >
   Combo makes it (on the Mac the bar group keeps its overlap, as Excel for Mac writes it).

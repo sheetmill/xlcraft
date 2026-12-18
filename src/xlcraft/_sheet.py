@@ -7743,7 +7743,7 @@ class Sheet:
             kind: ``"column"``, ``"bar"``, ``"line"``, ``"pie"`` or ``"scatter"``.
             data: The range, on this sheet or another (``"Data!A1:C8"``); or ``series``.
             series: The series by their references (:class:`ChartSeries`), in place of
-                ``data``: each with a name and categories (a scatter chart's x values). A line
+                ``data``. A line
                 series in a column chart makes a combination, as Change Chart Type > Combo
                 makes one of the column chart Insert > Chart inserts (xlio's capture
                 ``chart_features``: on Windows the bar group without its overlap, on the Mac
@@ -7762,16 +7762,18 @@ class Sheet:
             height: In points; ``None``: Insert > Chart's 216 (3 inches).
             name: The chart's name; ``None``: the next ``Chart N``, as Excel names it.
             category_axis: A column, bar or line chart's category axis: of :class:`ChartAxis`,
-                ``deleted``, ``major_gridlines``, ``minor_gridlines`` and ``kind`` (``"auto"``,
-                ``"text"``) as Add Chart Element and the Format Axis pane set them (xlio's
+                ``deleted``, ``major_gridlines``, ``minor_gridlines``, ``kind`` and
+                ``reversed`` as Add Chart Element and the Format Axis pane set them (xlio's
                 capture ``chart_features``); a field ``None`` is Insert > Chart's.
-            value_axis: Its value axis, likewise.
-            x_axis: A scatter chart's x axis, likewise (``kind`` aside).
+            value_axis: Its value axis, likewise: ``deleted``, the gridlines, ``min``, ``max``,
+                ``major_unit`` and ``minor_unit``.
+            x_axis: A scatter chart's x axis, as ``value_axis``.
             y_axis: A scatter chart's y axis, likewise.
             gap_width: A column or bar chart's gap width, in percent; ``None``: Insert > Chart's
                 (150; with a stacked grouping, 150 and an overlap of 100).
             overlap: Its overlap, in percent; ``None``: Insert > Chart's.
-            vary_colors: Each point its own color; ``None``: Insert > Chart's.
+            vary_colors: Each point its own color; ``None``: Insert > Chart's. Refused
+                (``chart.feature``) until a capture records it.
             markers: A line or scatter chart's markers (circles, or none); ``None``: the
                 gallery's (a line chart none, a scatter chart circles).
             smooth: A scatter chart's smoothed lines; ``None``: the gallery's (none).
@@ -7787,11 +7789,11 @@ class Sheet:
                 grouping for a pie or scatter chart; a name a chart of the sheet has (case aside);
                 a width or height that is not a positive number.
             RefusedError: ``chart.data``: a range of several areas, or of blank cells alone.
-            UnsupportedError: ``chart.data``: a range whose series would have no name or no
-                categories (xlcraft writes neither yet); ``chart.feature``: an axis's title,
-                bounds, units, number format, reverse order, logarithmic scale or date kind,
-                data labels' category, series name, percentage or number format, whose form no
-                capture records yet. Nothing is changed.
+            UnsupportedError: ``chart.feature``: a setting whose form no capture records yet:
+                an axis's title, number format or logarithmic scale, a category axis's bounds
+                and units, a value axis in reverse order, ``vary_colors``, and data labels'
+                category, series name, percentage, number format and other positions. Nothing is
+                changed.
         """
         import re
 
@@ -7817,6 +7819,11 @@ class Sheet:
         labels = _chart_add.labels_of(kind, data_labels)
         if (gap_width is not None or overlap is not None) and kind not in ("column", "bar"):
             raise ValueError(f"a {kind} chart has no gap width or overlap")
+        if vary_colors is not None:
+            raise UnsupportedError(
+                "chart.feature", "vary_colors: how Excel writes it is not recorded yet: nothing "
+                "was changed", sheet=self._name,
+            )  # fmt: skip
         if markers is not None and kind not in ("line", "scatter"):
             raise ValueError(f"a {kind} chart has no markers")
         if (smooth is not None or lines is not None) and kind != "scatter":
@@ -7851,11 +7858,6 @@ class Sheet:
         )  # fmt: skip
         if not planned:
             raise RefusedError("chart.data", f"a range of blank cells: {data!r}", sheet=source)
-        if any((p.name is None and p.text is None) or p.categories is None for p in planned):
-            raise UnsupportedError(
-                "chart.data", f"the series of {data!r} would have no name or no categories, "
-                "which xlcraft does not write yet: nothing was changed", sheet=source,
-            )  # fmt: skip
         caches = _chart_add.caches(snapshot, kind, planned, self._workbook.platform)
         element, bar_dir = _chart_add.KINDS[kind]
         template = xlio.chart_template(element, bar_dir=bar_dir)  # type: ignore[arg-type]
@@ -7866,13 +7868,18 @@ class Sheet:
         scatter = kind == "scatter"
         for k, (one, (named, categories, values)) in enumerate(zip(planned, caches, strict=True)):
             where = f"{group}/ser" if k == 0 else edited.add_series(group)
-            if one.name is None and one.text is not None:
+            if one.text is not None:
                 edited.set_data(f"{where}/tx", "v", text=one.text)
+            elif one.name is None:
+                edited.remove_data(f"{where}/tx")
             else:
                 edited.set_data(f"{where}/tx", "strRef", reference=one.name, cache=named)
-            typed = "strRef" if isinstance(categories, xlio.StrCache) else "numRef"
-            edited.set_data(f"{where}/{'xVal' if scatter else 'cat'}", typed,
-                            reference=one.categories, cache=categories)  # fmt: skip
+            across = f"{where}/{'xVal' if scatter else 'cat'}"
+            if one.categories is None:
+                edited.remove_data(across)
+            else:
+                typed = "strRef" if isinstance(categories, xlio.StrCache) else "numRef"
+                edited.set_data(across, typed, reference=one.categories, cache=categories)
             edited.set_data(f"{where}/{'yVal' if scatter else 'val'}", "numRef",
                             reference=one.values, cache=values)  # fmt: skip
         if title is None:
@@ -7900,12 +7907,11 @@ class Sheet:
             edited.set_legend(position)  # type: ignore[arg-type]
         plain = grouping is None or grouping == ("standard" if kind == "line" else "clustered")
         stacked = not plain and kind in ("column", "bar")
-        if not plain or gap_width is not None or overlap is not None or vary_colors is not None:
+        if not plain or gap_width is not None or overlap is not None:
             edited.set_group(
                 group, grouping=None if plain else _chart_add.GROUPINGS[str(grouping)],
                 gap_width=gap_width if gap_width is not None else 150 if stacked else None,
                 overlap=overlap if overlap is not None else 100 if stacked else None,
-                vary_colors=vary_colors,
             )  # fmt: skip
         for where, axis in axes:
             edited.set_axis(where, **axis)

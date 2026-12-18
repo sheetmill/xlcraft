@@ -169,7 +169,9 @@ def caches(
 
 
 # what xlio's set_axis writes of an axis (xlio's capture chart_features); the rest is refused
-_AXIS_WRITTEN = ("deleted", "major_gridlines", "minor_gridlines", "kind")
+_AXIS_WRITTEN = ("deleted", "major_gridlines", "minor_gridlines", "kind", "min", "max",
+                 "major_unit", "minor_unit", "reversed")  # fmt: skip
+_AXIS_SCALE = ("min", "max", "major_unit", "minor_unit")  # a value axis's
 
 
 def axes_of(kind: str, **given: ChartAxis | None) -> list[tuple[str, dict[str, Any]]]:
@@ -191,8 +193,17 @@ def axes_of(kind: str, **given: ChartAxis | None) -> list[tuple[str, dict[str, A
             raise ValueError(f"a {kind} chart has no {argument}")
         settings = {f.name: getattr(axis, f.name) for f in fields(axis)}
         unrecorded = [k for k, v in settings.items() if v is not None and k not in _AXIS_WRITTEN]
-        if axis.kind == "date" or (axis.kind is not None and argument != "category_axis"):
-            unrecorded.append(f"kind={axis.kind!r}")
+        category = argument == "category_axis"
+        if axis.kind is not None and not category:
+            raise ValueError(f"the {argument} is no category axis: kind={axis.kind!r}")
+        if axis.kind not in (None, "auto", "text", "date"):
+            raise ValueError(f"an axis's kind is auto, text or date: {axis.kind!r}")
+        if category:
+            unrecorded += [k for k in _AXIS_SCALE if settings[k] is not None]
+        elif axis.reversed:
+            unrecorded.append("reversed")
+        if not axis.reversed:
+            settings["reversed"] = None  # a new chart's axes are in order
         if unrecorded:
             raise UnsupportedError(
                 "chart.feature", f"an axis's {', '.join(unrecorded)}: how Excel writes it is not "
@@ -212,9 +223,11 @@ class DataLabels:
         category: The category's name shown.
         series_name: The series' name shown.
         percent: A pie's percentages shown.
-        position: Where the labels go: ``"center"``, ``"inside_end"``, ``"inside_base"`` or
-            ``"outside_end"`` for a column or bar chart; ``"center"`` or ``"right"`` for a line
-            or scatter chart; ``"center"`` or ``"outside_end"`` for a pie chart.
+        position: Where the labels go: ``"center"``, ``"inside_end"``, ``"inside_base"``,
+            ``"outside_end"``, ``"best_fit"``, ``"left"``, ``"right"``, ``"above"`` or
+            ``"below"``. Written today: the first four for a column or bar chart, ``"center"``
+            and ``"right"`` for a line or scatter chart, ``"center"`` and ``"outside_end"`` for a
+            pie chart; another is refused (``chart.feature``).
         number_format: Their own number format.
 
     A field ``None`` is Excel's default when adding.
@@ -229,8 +242,9 @@ class DataLabels:
 
 
 _POSITIONS = {"center": "ctr", "inside_end": "inEnd", "inside_base": "inBase",
-              "outside_end": "outEnd", "right": "r"}  # fmt: skip
-_POSITIONS_BY_KIND = {
+              "outside_end": "outEnd", "best_fit": "bestFit", "left": "l", "right": "r",
+              "above": "t", "below": "b"}  # fmt: skip
+_POSITIONS_BY_KIND = {  # those Excel was recorded writing (xlio's capture chart_features)
     "column": ("center", "inside_end", "inside_base", "outside_end"),
     "bar": ("center", "inside_end", "inside_base", "outside_end"),
     "line": ("center", "right"), "scatter": ("center", "right"), "pie": ("center", "outside_end"),
@@ -241,13 +255,17 @@ def labels_of(kind: str, labels: DataLabels | None) -> dict[str, Any] | None:
     """``set_data_labels``' arguments for ``labels`` (xlio's capture ``chart_features``).
 
     Raises:
-        ValueError: A position the kind has not, or labels shown without one.
+        ValueError: A position that is none of Excel's nine, or one for labels not shown.
         UnsupportedError: ``chart.feature``: a setting whose form no capture records yet.
     """
     if labels is None:
         return None
+    if labels.position is not None and labels.position not in _POSITIONS:
+        raise ValueError(f"a position is one of {', '.join(_POSITIONS)}: {labels.position!r}")
     unrecorded = [k for k in ("category", "series_name", "percent", "number_format")
                   if getattr(labels, k) is not None]  # fmt: skip
+    if labels.value and labels.position not in _POSITIONS_BY_KIND[kind]:
+        unrecorded.append(f"position={labels.position!r} on a {kind} chart")
     if unrecorded:
         raise UnsupportedError(
             "chart.feature", f"data labels' {', '.join(unrecorded)}: how Excel writes them is "
@@ -257,12 +275,7 @@ def labels_of(kind: str, labels: DataLabels | None) -> dict[str, Any] | None:
         if labels.position is not None:
             raise ValueError("a position for labels not shown")
         return None if labels.value is None else {"show_val": False}
-    if labels.position not in _POSITIONS_BY_KIND[kind]:
-        raise ValueError(
-            f"a {kind} chart's labels go at {', '.join(_POSITIONS_BY_KIND[kind])}: "
-            f"{labels.position!r}"
-        )
-    return {"show_val": True, "position": _POSITIONS[labels.position]}
+    return {"show_val": True, "position": _POSITIONS[str(labels.position)]}
 
 
 @dataclass(frozen=True, slots=True)
@@ -313,7 +326,6 @@ def given(kind: str, series: Sequence[ChartSeries], sheet: str) -> list[Planned]
         ValueError: No series; a reference that is not a range; categories on a scatter
             chart or x values on another; a kind or secondary axis for a series of a chart
             other than a column chart, or other than a line.
-        UnsupportedError: ``chart.data``: a series without categories (x values) or a name.
     """
     if not series:
         raise ValueError("no series")
@@ -326,15 +338,12 @@ def given(kind: str, series: Sequence[ChartSeries], sheet: str) -> list[Planned]
         if (s.kind is not None or s.secondary) and (kind != "column" or s.kind != "line"):
             raise ValueError("a series of another kind: a line in a column chart alone")
         categories = s.x_values if kind == "scatter" else s.categories
-        if categories is None or s.name is None:
-            raise UnsupportedError(
-                "chart.data", "a series without a name or categories, which xlcraft does not "
-                "write yet: nothing was changed", sheet=sheet,
-            )  # fmt: skip
-        name = absolute(s.name, sheet) if _REF.fullmatch(s.name) and "!" in s.name else None
+        name = None
+        if s.name is not None and "!" in s.name and _REF.fullmatch(s.name):
+            name = absolute(s.name, sheet)
         out.append(Planned(
-            name, absolute(categories, sheet), absolute(s.values, sheet), text=None if name
-            else s.name,
+            name, None if categories is None else absolute(categories, sheet),
+            absolute(s.values, sheet), text=None if name else s.name,
         ))  # fmt: skip
     return out
 

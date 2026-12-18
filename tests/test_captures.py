@@ -1336,14 +1336,6 @@ def test_a_sheet_whose_slicer_filters_another_sheets_table_is_deleted_as_excel_d
     assert _whole_rows(ours) == _whole_rows(excel)
 
 
-# chart_data_rule's ranges whose series have no name or categories: xlcraft writes neither yet
-_NOT_YET = {
-    "column_number_headers", "column_numbers_only", "column_one_row", "column_one_column",
-    "column_numbers_first", "scatter_number_headers", "scatter_numbers_only", "scatter_one_row",
-    "scatter_one_column",
-}  # fmt: skip
-
-
 @pytest.mark.parametrize("suite", ["chart_data_rule", "chart_data_rule_more"])
 @pytest.mark.parametrize("platform", ["windows", "mac"])
 def test_charts_are_inserted_with_insert_charts_data_rule(tmp_path, platform, suite):
@@ -1371,17 +1363,11 @@ def test_charts_are_inserted_with_insert_charts_data_rule(tmp_path, platform, su
             out.add(rest)
         return out
 
-    made = refused = 0
+    made = 0
     kinds = KINDS if suite == "chart_data_rule" else MORE
     for case, (cells, kind) in cases(kinds).items():
         out = tmp_path / f"{case}.xlsx"
         with xlcraft.open(CAPTURES / BASE, platform=platform) as book:  # type: ignore[arg-type]
-            if case.replace(kind, "column" if kind != "scatter" else kind, 1) in _NOT_YET:
-                with pytest.raises(xlcraft.UnsupportedError) as caught:
-                    book["Data"].add_chart("K2", kind, cells)
-                assert caught.value.code == "chart.data", case
-                refused += 1
-                continue
             book["Data"].add_chart("K2", kind, cells)
             book.save(out)
             (view,) = book.charts
@@ -1392,7 +1378,7 @@ def test_charts_are_inserted_with_insert_charts_data_rule(tmp_path, platform, su
         # a pie's legend lists its points: there with one series too (chart_data_rule_more)
         assert view.legend == ("bottom" if len(view.series) > 1 or kind == "pie" else None)
         made += 1
-    assert (made, refused) == ((17, 9) if suite == "chart_data_rule" else (24, 15))
+    assert made == (26 if suite == "chart_data_rule" else 39)
 
 
 @pytest.mark.parametrize("platform", ["windows", "mac"])
