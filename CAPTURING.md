@@ -668,6 +668,10 @@ shown when the workbook opened, or shown later): a lost reference's values one p
 formatting rewritten by Excel in both forms (a legend's `overlay`, a line chart's `marker`), which
 xlcraft keeps as stored.
 
+`capture/pivot_chart_refresh.py`, on `pivot_chart_refresh_base.xlsx` (built with xlcraft, its two
+pivot charts written in as parts by `pivot_whole`'s writer): a pivot chart's references and caches
+after its table is refreshed over a source that gains a region, loses one, and renames one.
+
 `windows/pivot_whole.tsv` (job in `windows/pivot_whole.job.json`) and `pivot_whole_mac.tsv`
 (`capture/pivot_whole.py`, on `pivot_whole_base.xlsx`, built with xlcraft, its two pivot charts
 written in as parts): a pivot table taken whole by deleting its rows or its columns, by Clear All and
