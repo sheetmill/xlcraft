@@ -1334,3 +1334,59 @@ def test_a_sheet_whose_slicer_filters_another_sheets_table_is_deleted_as_excel_d
     ours = rows(out)
     assert ours, field
     assert _whole_rows(ours) == _whole_rows(excel)
+
+
+# chart_data_rule's ranges whose series have no name or categories: xlcraft writes neither yet
+_NOT_YET = {
+    "column_number_headers", "column_numbers_only", "column_one_row", "column_one_column",
+    "column_numbers_first", "scatter_number_headers", "scatter_numbers_only", "scatter_one_row",
+    "scatter_one_column",
+}  # fmt: skip
+
+
+@pytest.mark.parametrize("platform", ["windows", "mac"])
+def test_charts_are_inserted_with_insert_charts_data_rule(tmp_path, platform):
+    """Capture chart_data_rule: each range's series, names, categories or x values and caches,
+    the title and the legend, as Insert > Chart makes them (the chart's place aside: Excel puts
+    it in the window, which no call names)."""
+    from capture.chart_data_rule import BASE, cases
+    from capture.chart_read import rows
+
+    import xlcraft
+
+    folder, suffix = (CAPTURES / "windows", "") if platform == "windows" else (CAPTURES, "_mac")
+    excel: dict[str, list[str]] = {}
+    for line in (folder / f"chart_data_rule{suffix}.tsv").read_text("utf-8").splitlines()[1:]:
+        if not line.startswith("#"):
+            case, rest = line.split("\t", 1)
+            excel.setdefault(case, []).append(rest)
+
+    def series(lines: list[str]) -> set[str]:
+        out = set()
+        for r in _chart_rows(lines):
+            _, rest = r.split("\t", 1)
+            if not rest.startswith(("ser", "plotVisOnly", "dispBlanksAs")) or "\text\t" in r:
+                continue
+            out.add(rest)
+        return out
+
+    made = refused = 0
+    for case, (cells, kind) in cases().items():
+        out = tmp_path / f"{case}.xlsx"
+        with xlcraft.open(CAPTURES / BASE, platform=platform) as book:  # type: ignore[arg-type]
+            if case in _NOT_YET:
+                with pytest.raises(xlcraft.UnsupportedError) as caught:
+                    book["Data"].add_chart("K2", kind, cells)
+                assert caught.value.code == "chart.data", case
+                refused += 1
+                continue
+            book["Data"].add_chart("K2", kind, cells)
+            book.save(out)
+            (view,) = book.charts
+        assert series(rows(out)) == series(excel[case]), (
+            case, sorted(series(rows(out)) ^ series(excel[case]))
+        )  # fmt: skip
+        assert view.title == "auto"
+        assert view.legend == ("bottom" if len(view.series) > 1 else None)
+        made += 1
+    assert (made, refused) == (17, 9)

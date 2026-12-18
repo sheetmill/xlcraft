@@ -167,7 +167,10 @@ re-exported: `sheet.format("A1", number_format=xlcraft.BuiltinFormat.DECIMAL_2)`
 
 ## Charts
 
-`Workbook.charts` reads every chart a sheet shows, a chart sheet's included. A chart is
+{meth}`xlcraft.Sheet.add_chart` inserts a chart of a range as Insert > Chart does: the series,
+their names and categories by Excel's rule for the range's shape, its automatic title and legend,
+its size of 5 by 3 inches. `Workbook.charts` reads every chart a sheet shows, a chart sheet's
+included. A chart is
 *modelled* where xlcraft reads and changes every element it holds: column, bar, line, pie and
 scatter charts with the base features (titles, legend, axes and gridlines, number formats, data
 labels, markers, smoothing, gap and overlap, varied colors, per-point formatting, and the

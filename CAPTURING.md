@@ -701,6 +701,8 @@ the top-left cell is blank, and is a series where they are numbers. Number heade
 top-left cell are read as data, the categories then starting in the first row. A scatter chart
 takes the first column as its x values whatever it holds, whenever two columns or more are left.
 Each chart has an automatic title, and a legend at the bottom where it has two series or more.
+Dates as categories are a number reference, their cache's format the cells': the built-in short date
+as `m/d/yyyy` on Windows and `m/d/yy` on the Mac.
 
 `capture/pivot_chart_shapes.py` (on `pivot_chart_shapes_base.xlsx`, built with xlcraft, its three
 pivot charts written in as parts): pivot charts of a table with a column field, of a table of two

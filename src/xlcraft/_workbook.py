@@ -2404,7 +2404,7 @@ class Workbook:
                 sheet=sheet, count=len(charts),
             ))  # fmt: skip
 
-        written = _chart_caches.rewrite(self._pkg, data, engine, self._opened, kept)
+        written = _chart_caches.rewrite(self._pkg, data, engine, self._opened, kept, self._platform)
         self._note_not_modelled(data, written)
 
     def _note_not_modelled(self, data: bytes, written: set[str]) -> None:

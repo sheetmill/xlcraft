@@ -80,6 +80,19 @@ when it shows it, so it looks the same either way. Excel also rewrites some of a
 when the chart loses references (a legend's overlay, a line's markers): xlcraft keeps the formatting
 as stored.
 
+## A new chart carries no style or colors part
+
+Excel's Insert > Chart writes a chart with a style part and a colors part (`chartStyle`,
+`chartColorStyle`), which say how the chart's formatting buttons restyle it. A chart xlcraft adds
+has neither: no published license covers Excel's, so xlio ships the chart part alone. **This differs
+from Excel** in those parts only: Excel opens the chart without them, draws it alike, and does not
+write them when it saves the workbook (xlio's capture `chart_add`, both platforms).
+
+## A new chart is placed at the cell given
+
+Insert > Chart puts a new chart where the window shows it. {meth}`xlcraft.Sheet.add_chart` puts its
+top-left corner at the cell the call gives, at Insert > Chart's size.
+
 ## A chart's cached values change where an edit reaches them
 
 A chart part keeps the values it last read beside each reference, which programs that do not

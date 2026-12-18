@@ -43,14 +43,16 @@ import xlio
 import xlrecalc
 
 from xlcraft import _chart_refs, _reading
+from xlcraft._layout import _platform_name
 from xlcraft._lost import quoted
-from xlcraft._refs import address, area
+from xlcraft._refs import PlatformName, address, area
 
 Cache = xlio.NumCache | xlio.StrCache | xlio.MultiLevelStrCache
 # Built-in number formats a cache writes otherwise than the styles' table spells them: the short
 # date as the system's (m/d/yyyy on Windows); the rest
 # as spelled, then escaped as every code is (cache_format).
-_CACHED_BUILTINS = {14: "m/d/yyyy"}
+_CACHED_BUILTINS = (14,)  # as xlformat spells it on the platform: m/d/yy on the Mac (capture
+# chart_data_rule, the Mac's dates_first cases)
 _ESCAPED = frozenset("-() ")
 _AREA = re.compile(
     r"(?:'((?:[^']|'')+)'|([^'!(),\s]+))!(\$?[A-Z]{1,3}\$?\d+(?::\$?[A-Z]{1,3}\$?\d+)?)"
@@ -75,9 +77,13 @@ class Cells:
     ``engine``: the values as computed now; without it, the values the file holds.
     """
 
-    def __init__(self, data: bytes, engine: xlrecalc.Workbook | None = None) -> None:
+    def __init__(
+        self, data: bytes, engine: xlrecalc.Workbook | None = None, platform: PlatformName = None
+    ) -> None:
         self.book = _reading.book(data)
         self._engine = engine
+        name = _platform_name(platform)
+        self._builtins = {c: xlformat.builtin_format(c, platform=name) for c in _CACHED_BUILTINS}
         self._formats = self.book.styles.cell_formats
         self._custom = dict(self.book.styles.number_formats)
         self.date1904 = bool(getattr(self.book, "date1904", False))
@@ -143,7 +149,7 @@ class Cells:
         code = f.number_format_id or 0
         if code in self._custom:
             return self._custom[code]
-        return _CACHED_BUILTINS.get(code) or xlformat.BUILTIN_FORMATS.get(code, "General")
+        return self._builtins.get(code) or xlformat.BUILTIN_FORMATS.get(code, "General")
 
 
 def cache_format(code: str) -> str:
@@ -378,6 +384,7 @@ def rewrite(
     engine: xlrecalc.Workbook | None,
     opened: bytes | None,
     kept: Callable[[str, list[str]], None],
+    platform: PlatformName = None,
 ) -> set[str]:
     """Give each series an edit or a recalculation reached the cache Excel writes (module doc).
 
@@ -393,8 +400,8 @@ def rewrite(
     before_sources = {
         (c.part, s.where): s for held in before_charts.values() for c in held for s in _sources(c)
     }  # fmt: skip
-    current = Cells(now, engine)
-    then = Cells(opened) if opened is not None else None
+    current = Cells(now, engine, platform)
+    then = Cells(opened, None, platform) if opened is not None else None
     linked = {c.part for held in before_charts.values() for c in held if c.pivot_source}
     for sheet, held in charts.items():
         unknown: list[str] = []

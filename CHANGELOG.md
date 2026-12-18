@@ -8,19 +8,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- `Sheet.add_chart` inserts a column, bar, line, pie or scatter chart of a range as Insert > Chart does:
+  the series, their names and their categories or x values by Excel's rule for the range's shape and
+  contents (`series_in` to choose rows or columns), an automatic title, a legend at the bottom for two
+  series or more, 5 by 3 inches, with `grouping`, `title`, `legend`, `width`, `height` and `name`.
+  A new chart has no style or colors part (see the documentation's departures from Excel). A range
+  whose series would have no name or no categories is not written yet (`chart.data`).
 - `Workbook.charts` reads every chart a sheet shows, a chart sheet's included (`ChartView`,
   `ChartSeriesView`, `ChartAxis`): its place, kind, grouping, title, legend, axes, and its series with
   their references and cached values; a pivot chart names its table. `modelled` and `reasons` say
   whether xlcraft reads and changes every element of a chart, and a save reports one outside the model
   that an edit reached with the notice `chart.not_modelled`.
 
+### Fixed
+- A `GETPIVOTDATA` formula reading a pivot table that `delete_pivot_table` removed is computed again
+  at the save, to `#REF!` as in Excel; it kept its old value.
+- The cached values of a chart's dates in the built-in short date format are written under `m/d/yy`
+  on the Mac, as Excel for Mac writes them (`m/d/yyyy` on Windows).
+
 ### Changed
 - An edit that takes a whole pivot table, its report filters too, removes it as Excel does, where it
   was refused: deleting its rows, columns or sheet, Clear All, Clear Contents, and a paste, copy or cut
   over it, each with the notice `pivot.lost`. A sheet's deletion takes its slicers and timelines and
   their caches. A PivotChart of a removed table, which `delete_pivot_table` refused, stays as a plain
-  chart reading the table's item rows, without caches, with the notice `pivot.chart_unlinked`. A
-  `GETPIVOTDATA` reading a removed table is computed again, to `#REF!`.
+  chart reading the table's item rows, without caches, with the notice `pivot.chart_unlinked`.
 - Charts' references move with rows, columns and sheets through xlio's chart model: each reference
   element (series, titles and labels read from cells, extensions included) is rewritten alone, and the
   rest of the chart part keeps its bytes. Charts of Excel 2016's newer kinds (`chartEx`) now move as the

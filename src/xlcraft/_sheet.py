@@ -7697,6 +7697,151 @@ class Sheet:
         self._workbook._edited()
         return f"Picture {picture_id - 1}"
 
+    def add_chart(
+        self,
+        cell: str,
+        kind: str,
+        data: str,
+        *,
+        series_in: Literal["rows", "columns"] | None = None,
+        grouping: str | None = None,
+        title: str | None = "auto",
+        legend: str | None = "auto",
+        width: float | None = None,
+        height: float | None = None,
+        name: str | None = None,
+    ) -> str:
+        """Insert a chart of the range ``data``, as Insert > Chart inserts one, at ``cell``.
+
+        Route: the range selected, then Insert > Chart and the first chart of the kind's gallery
+        (xlio's capture ``chart_template``; the data rule, capture ``chart_data_rule``, both
+        platforms). Where the series come from: down the columns where the range has more rows
+        than columns, else along the rows (``series_in`` chooses); the first row names the
+        series where its cells past the first are texts, or where the top-left cell is blank;
+        the first column gives the categories (a scatter chart's x values) where its cells
+        below the names are texts or dates, or where the top-left cell is blank, and is a series
+        where they are numbers; a scatter chart takes it as x values whatever it holds. The
+        chart's caches hold the cells' values, and its parts are Excel's but for the style and
+        colors parts, which a new chart does not carry (``docs/differs.md``).
+
+        Args:
+            cell: The cell of its top-left corner.
+            kind: ``"column"``, ``"bar"``, ``"line"``, ``"pie"`` or ``"scatter"``.
+            data: The range, on this sheet or another (``"Data!A1:C8"``).
+            series_in: ``"rows"`` or ``"columns"``, over the rule's choice.
+            grouping: ``"clustered"``, ``"stacked"``, ``"percent_stacked"`` (column and bar;
+                line: ``"standard"``, ``"stacked"``, ``"percent_stacked"``); ``None``: the
+                gallery's first (clustered, standard).
+            title: ``"auto"`` (Insert > Chart's automatic title), a text, a reference to a cell
+                with its sheet (``"Data!B1"``), or ``None`` for none.
+            legend: ``"auto"`` (Insert > Chart's: at the bottom with two series or more, else
+                none), ``"right"``, ``"left"``, ``"top"``, ``"bottom"``, or ``None`` for none.
+            width: In points; ``None``: Insert > Chart's 360 (5 inches).
+            height: In points; ``None``: Insert > Chart's 216 (3 inches).
+            name: The chart's name; ``None``: the next ``Chart N``, as Excel names it.
+
+        Returns:
+            The chart's name.
+
+        Raises:
+            ValueError: An unknown ``kind``, ``grouping``, ``legend`` or ``series_in``; a
+                grouping for a pie or scatter chart; a name a chart of the sheet has (case aside);
+                a width or height that is not a positive number.
+            RefusedError: ``chart.data``: a range of several areas, or of blank cells alone.
+            UnsupportedError: ``chart.data``: a range whose series would have no name or no
+                categories (xlcraft writes neither yet). Nothing is changed.
+        """
+        import re
+
+        from xlcraft import _chart_add
+
+        self._guard("edit_objects", cell)
+        if kind not in _chart_add.KINDS:
+            raise ValueError(f"kind is one of {', '.join(_chart_add.KINDS)}: {kind!r}")
+        if grouping is not None:
+            if kind in ("pie", "scatter"):
+                raise ValueError(f"a {kind} chart has no grouping: {grouping!r}")
+            allowed = ("standard", "stacked", "percent_stacked") if kind == "line" else (
+                "clustered", "stacked", "percent_stacked")  # fmt: skip
+            if grouping not in allowed:
+                raise ValueError(f"grouping is one of {', '.join(allowed)}: {grouping!r}")
+        legends = {"auto": "auto", "right": "r", "left": "l", "top": "t", "bottom": "b", None: None}
+        if legend not in legends:
+            raise ValueError(f"legend is auto, right, left, top, bottom or None: {legend!r}")
+        if series_in not in (None, "rows", "columns"):
+            raise ValueError(f"series_in is rows or columns: {series_in!r}")
+        size = [_chart_add.WIDTH if width is None else width,
+                _chart_add.HEIGHT if height is None else height]  # fmt: skip
+        if not all(isinstance(v, int | float) and v > 0 for v in size):
+            raise ValueError(
+                f"a chart's width and height are positive numbers: {width!r}, {height!r}"
+            )
+        if "," in data:
+            raise RefusedError(
+                "chart.data", f"a range of several areas: {data!r}", sheet=self._name
+            )
+        on, ref = split_sheet(data)
+        source = self._workbook[on].name if on is not None else self._name
+        row, column = cell_position(cell)
+        snapshot = self._workbook._engine_snapshot()[1]
+        with _reading.shared(snapshot) as book:
+            held = [c.frame.name for c in book.sheet(self._name).charts if c.frame is not None]
+        if name is not None and name.casefold() in {(n or "").casefold() for n in held}:
+            raise ValueError(f"the sheet {self._name!r} has a chart named {name!r}")
+        planned = _chart_add.plan(snapshot, source, ref, kind, series_in)
+        if not planned:
+            raise RefusedError("chart.data", f"a range of blank cells: {data!r}", sheet=source)
+        if any(p.name is None or p.categories is None for p in planned):
+            raise UnsupportedError(
+                "chart.data", f"the series of {data!r} would have no name or no categories, "
+                "which xlcraft does not write yet: nothing was changed", sheet=source,
+            )  # fmt: skip
+        caches = _chart_add.caches(snapshot, kind, planned, self._workbook.platform)
+        element, bar_dir = _chart_add.KINDS[kind]
+        template = xlio.chart_template(element, bar_dir=bar_dir)  # type: ignore[arg-type]
+        box = _chart_add.box_of(self._layout(), row, column, size[0], size[1])
+        added = self._xlio().add_chart(template, box=box, name=name)
+        edited = self._workbook._pkg.chart(added.part)
+        group = f"chart/plotArea/{element}"
+        scatter = kind == "scatter"
+        for k, (series, (named, categories, values)) in enumerate(
+            zip(planned, caches, strict=True)
+        ):
+            where = f"{group}/ser" if k == 0 else edited.add_series(group)
+            edited.set_data(f"{where}/tx", "strRef", reference=series.name, cache=named)
+            typed = "strRef" if isinstance(categories, xlio.StrCache) else "numRef"
+            edited.set_data(f"{where}/{'xVal' if scatter else 'cat'}", typed,
+                            reference=series.categories, cache=categories)  # fmt: skip
+            edited.set_data(f"{where}/{'yVal' if scatter else 'val'}", "numRef",
+                            reference=series.values, cache=values)  # fmt: skip
+        if title is None:
+            edited.set_title()
+        elif title != "auto":
+            if re.fullmatch(r"(?:'(?:[^']|'')+'|[^'!(),\s]+)!\$?[A-Z]{1,3}\$?\d+", title):
+                edited.set_title(reference=title)
+                cached = _chart_caches.compute(
+                    xlio.ChartData("", "strRef"), title,
+                    _chart_caches.Cells(snapshot, None, self._workbook.platform),
+                    visible_only=True, name=True,
+                )  # fmt: skip
+                if cached is not None:
+                    edited.set_cache("chart/title/tx", cached)
+            else:
+                edited.set_title(text=title)
+        position = legends[legend]
+        if position == "auto":
+            position = "b" if len(planned) > 1 else None
+        if position is not None:
+            edited.set_legend(position)  # type: ignore[arg-type]
+        if grouping is not None and grouping != ("standard" if kind == "line" else "clustered"):
+            stacked = kind in ("column", "bar")
+            edited.set_group(
+                group, grouping=_chart_add.GROUPINGS[grouping],
+                gap_width=150 if stacked else None, overlap=100 if stacked else None,
+            )  # fmt: skip
+        self._workbook._edited()
+        return added.name
+
     def add_slicer(
         self,
         table: str,
