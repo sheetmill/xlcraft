@@ -199,6 +199,11 @@ def edit_with_xlcraft(
             elif op == "cut_range":
                 name, ref = step["range"].split("!")
                 book[name].move_range(ref, step["destination"].split("!")[1])
+            elif op == "touch":
+                continue  # a cell read: nothing to make
+            elif op == "delete" and "shift" in step:
+                name, ref = step["range"].split("!")
+                book[name].delete_cells(ref, shift=step["shift"])
             elif op == "sort":
                 name, ref = step["range"].split("!")
                 keys = [
