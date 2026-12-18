@@ -608,6 +608,12 @@ no other's; every chart part's bytes change at every save all the same, as each 
 is new. A save without edits, a full recalculation and an edit of an unrelated cell each rewrite stale
 caches from the cells.
 
+`capture/chart_shapes.py`, on `chart_shapes_base.xlsx` (built with openpyxl): what Excel writes into
+the caches of references of rarer shapes: series over cells of mixed number formats (which cell's
+format the series' `formatCode` takes), series names read from three cells, categories over three
+columns and five rows and over five columns and three rows, and two rows of labels as the categories
+of a series along a row; unedited, and with a cell of each changed.
+
 `windows/chart_structure.tsv` (job in `windows/chart_structure.job.json`) and `chart_structure_mac.tsv`
 (`capture/chart_structure.py`, on `chart_structure_base.xlsx`, built with openpyxl; each
 platform's unedited save, case `none`, committed as `windows/chart_structure_excel.xlsx` and
