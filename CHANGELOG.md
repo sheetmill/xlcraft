@@ -11,7 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `Sheet.add_chart` inserts a column, bar, line, pie or scatter chart of a range as Insert > Chart does:
   the series, their names and their categories or x values by Excel's rule for the range's shape and
   contents (`series_in` to choose rows or columns), an automatic title, a legend at the bottom for two
-  series or more, 5 by 3 inches, with `grouping`, `title`, `legend`, `width`, `height` and `name`.
+  series or more and for a pie, 5 by 3 inches, with `grouping`, `title`, `legend`, `width`, `height` and `name`.
   A new chart has no style or colors part (see the documentation's departures from Excel). A range
   whose series would have no name or no categories is not written yet (`chart.data`).
 - `Workbook.charts` reads every chart a sheet shows, a chart sheet's included (`ChartView`,

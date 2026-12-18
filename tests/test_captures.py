@@ -1344,19 +1344,20 @@ _NOT_YET = {
 }  # fmt: skip
 
 
+@pytest.mark.parametrize("suite", ["chart_data_rule", "chart_data_rule_more"])
 @pytest.mark.parametrize("platform", ["windows", "mac"])
-def test_charts_are_inserted_with_insert_charts_data_rule(tmp_path, platform):
+def test_charts_are_inserted_with_insert_charts_data_rule(tmp_path, platform, suite):
     """Capture chart_data_rule: each range's series, names, categories or x values and caches,
     the title and the legend, as Insert > Chart makes them (the chart's place aside: Excel puts
     it in the window, which no call names)."""
-    from capture.chart_data_rule import BASE, cases
+    from capture.chart_data_rule import BASE, KINDS, MORE, cases
     from capture.chart_read import rows
 
     import xlcraft
 
     folder, suffix = (CAPTURES / "windows", "") if platform == "windows" else (CAPTURES, "_mac")
     excel: dict[str, list[str]] = {}
-    for line in (folder / f"chart_data_rule{suffix}.tsv").read_text("utf-8").splitlines()[1:]:
+    for line in (folder / f"{suite}{suffix}.tsv").read_text("utf-8").splitlines()[1:]:
         if not line.startswith("#"):
             case, rest = line.split("\t", 1)
             excel.setdefault(case, []).append(rest)
@@ -1371,10 +1372,11 @@ def test_charts_are_inserted_with_insert_charts_data_rule(tmp_path, platform):
         return out
 
     made = refused = 0
-    for case, (cells, kind) in cases().items():
+    kinds = KINDS if suite == "chart_data_rule" else MORE
+    for case, (cells, kind) in cases(kinds).items():
         out = tmp_path / f"{case}.xlsx"
         with xlcraft.open(CAPTURES / BASE, platform=platform) as book:  # type: ignore[arg-type]
-            if case in _NOT_YET:
+            if case.replace(kind, "column" if kind != "scatter" else kind, 1) in _NOT_YET:
                 with pytest.raises(xlcraft.UnsupportedError) as caught:
                     book["Data"].add_chart("K2", kind, cells)
                 assert caught.value.code == "chart.data", case
@@ -1387,9 +1389,10 @@ def test_charts_are_inserted_with_insert_charts_data_rule(tmp_path, platform):
             case, sorted(series(rows(out)) ^ series(excel[case]))
         )  # fmt: skip
         assert view.title == "auto"
-        assert view.legend == ("bottom" if len(view.series) > 1 else None)
+        # a pie's legend lists its points: there with one series too (chart_data_rule_more)
+        assert view.legend == ("bottom" if len(view.series) > 1 or kind == "pie" else None)
         made += 1
-    assert (made, refused) == (17, 9)
+    assert (made, refused) == ((17, 9) if suite == "chart_data_rule" else (24, 15))
 
 
 @pytest.mark.parametrize("platform", ["windows", "mac"])

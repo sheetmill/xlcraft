@@ -108,6 +108,7 @@ under `tests/captures/`.
 | `windows/pivot_chart_refresh.tsv`, `pivot_chart_refresh_mac.tsv` | `pivot_chart_refresh record windows RESULTS`, `record mac BUILD` |
 | `windows/chart_open.tsv`, `chart_open_mac.tsv` | `chart_open record windows RESULTS`, `record mac BUILD` |
 | `windows/chart_data_rule.tsv`, `chart_data_rule_mac.tsv` | `chart_data_rule record windows RESULTS`, `record mac BUILD` |
+| `windows/chart_data_rule_more.tsv`, `chart_data_rule_more_mac.tsv` | `chart_data_rule record-more windows RESULTS`, `record-more mac BUILD` |
 | `windows/pivot_chart_shapes.tsv`, `pivot_chart_shapes_mac.tsv` | `pivot_chart_shapes record windows RESULTS`, `record mac BUILD` |
 | `windows/pivot_slicer_sheet.tsv`, `pivot_slicer_sheet_mac.tsv` | `pivot_slicer_sheet record windows RESULTS`, `record mac BUILD` |
 | `windows/chart_shapes.tsv`, `chart_shapes_mac.tsv` | `chart_shapes record windows RESULTS`, `record mac BUILD` |
@@ -712,6 +713,9 @@ takes the first column as its x values whatever it holds, whenever two columns o
 Each chart has an automatic title, and a legend at the bottom where it has two series or more.
 Dates as categories are a number reference, their cache's format the cells': the built-in short date
 as `m/d/yyyy` on Windows and `m/d/yy` on the Mac.
+The same ranges given as a bar, a line and a pie chart (`windows/chart_data_rule_more.tsv`,
+`chart_data_rule_more_mac.tsv`) take the column chart's series every time, a pie's every series
+written; a pie chart has its legend at the bottom with one series too, its legend listing the points.
 
 `capture/pivot_chart_shapes.py` (on `pivot_chart_shapes_base.xlsx`, built with xlcraft, its three
 pivot charts written in as parts): pivot charts of a table with a column field, of a table of two

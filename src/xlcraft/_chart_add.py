@@ -8,9 +8,9 @@ below the names gives the categories where its cells are texts or dates, or wher
 cell is blank, and is one more series where they are numbers. A scatter chart takes that first
 line as its x values whatever it holds, whenever two lines or more are left. Insert > Chart gives
 each chart an automatic title and, with two series or more, a legend at the bottom; its size is
-5 by 3 inches (360 by 216 points; xlio's capture ``chart_template``, both platforms). The column
-and scatter charts are captured; the bar, line and pie charts take the column chart's rule, as
-Insert > Chart's one data rule for the charts with categories.
+5 by 3 inches (360 by 216 points; xlio's capture ``chart_template``, both platforms). Bar, line and
+pie charts take the column chart's series every time (capture ``chart_data_rule_more``, both
+platforms), a pie its legend with one series too.
 """
 
 from __future__ import annotations

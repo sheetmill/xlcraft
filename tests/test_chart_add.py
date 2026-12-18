@@ -87,3 +87,10 @@ def test_a_name_the_sheet_has_is_refused() -> None:
         with pytest.raises(ValueError, match="has a chart named"):
             book["Data"].add_chart("K20", "column", "A1:C8", name="mine")
         assert book["Data"].add_chart("K20", "column", "A1:C8") == "Chart 2"
+
+
+def test_a_pie_of_one_series_has_its_legend_by_default() -> None:
+    """A pie's legend lists its points (capture chart_data_rule_more, both platforms)."""
+    with xlcraft.open(BASE) as book:
+        book["Data"].add_chart("K2", "pie", "A1:B8")
+        assert _one(book).legend == "bottom"

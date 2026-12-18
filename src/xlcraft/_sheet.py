@@ -7734,8 +7734,9 @@ class Sheet:
                 gallery's first (clustered, standard).
             title: ``"auto"`` (Insert > Chart's automatic title), a text, a reference to a cell
                 with its sheet (``"Data!B1"``), or ``None`` for none.
-            legend: ``"auto"`` (Insert > Chart's: at the bottom with two series or more, else
-                none), ``"right"``, ``"left"``, ``"top"``, ``"bottom"``, or ``None`` for none.
+            legend: ``"auto"`` (Insert > Chart's: at the bottom with two series or more, or for
+                a pie chart, else none), ``"right"``, ``"left"``, ``"top"``, ``"bottom"``, or
+                ``None`` for none.
             width: In points; ``None``: Insert > Chart's 360 (5 inches).
             height: In points; ``None``: Insert > Chart's 216 (3 inches).
             name: The chart's name; ``None``: the next ``Chart N``, as Excel names it.
@@ -7839,8 +7840,8 @@ class Sheet:
             else:
                 edited.set_title(text=title)
         position = legends[legend]
-        if position == "auto":
-            position = "b" if len(planned) > 1 else None
+        if position == "auto":  # a pie's legend lists its points (capture chart_data_rule_more)
+            position = "b" if len(planned) > 1 or kind == "pie" else None
         if position is not None:
             edited.set_legend(position)  # type: ignore[arg-type]
         if grouping is not None and grouping != ("standard" if kind == "line" else "clustered"):
