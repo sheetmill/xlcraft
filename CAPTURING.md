@@ -684,6 +684,16 @@ items alone (`ptCount` 4), in the table's order (a new item last); the series' n
 value field's header, is cached as `Total`. The chart on the table's sheet and the one on another
 sheet are written alike.
 
+`capture/pivot_chart_shapes.py` (on `pivot_chart_shapes_base.xlsx`, built with xlcraft, its three
+pivot charts written in as parts): pivot charts of a table with a column field, of a table of two
+values and of a table without its grand total row, after a refresh that gives each table a row
+more, on both platforms.
+
+`capture/pivot_slicer_sheet.py` (on `pivot_slicer_sheet_base.xlsx`, the data alone, built with
+xlcraft; Excel builds the tables and the slicer by the job format's operations): a sheet deleted
+through the ribbon (Windows) and the Edit menu (the Mac, on the workbooks Excel for Windows built)
+whose slicer, with items chosen, also filters a pivot table on another sheet.
+
 `windows/pivot_whole.tsv` (job in `windows/pivot_whole.job.json`) and `pivot_whole_mac.tsv`
 (`capture/pivot_whole.py`, on `pivot_whole_base.xlsx`, built with xlcraft, its two pivot charts
 written in as parts): a pivot table taken whole by deleting its rows or its columns, by Clear All and
