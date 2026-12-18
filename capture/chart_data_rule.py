@@ -4,6 +4,9 @@
     uv run python -m capture.chart_data_rule job DIR       # Windows job: every case
     uv run python -m capture.chart_data_rule mac           # drive Excel for Mac
     uv run python -m capture.chart_data_rule record PLATFORM RESULTS
+    uv run python -m capture.chart_data_rule job-more DIR  # the same ranges: bar, line, pie
+    uv run python -m capture.chart_data_rule mac-more
+    uv run python -m capture.chart_data_rule record-more PLATFORM RESULTS
 
 The base (built with xlcraft): sheet ``Data`` holds one block a range (``RANGES``): more rows than
 columns, more columns than rows, square, a blank top-left cell, number headers (with a text and a
@@ -13,7 +16,10 @@ selects its range and inserts a chart as a person does: a column chart and a sca
 markers), each the first of its gallery. On Windows by the ribbon's key tips (the job format's
 ``press_keys``: Alt, N, ``C1`` or ``D``, Enter), on the Mac by Insert > Chart > Column or X Y
 (Scatter) and Return, through System Events, as xlio's capture ``chart_template`` inserts them.
-``capture.chart_read`` records every chart part as saved. Nothing here drives Excel unless told to.
+The ``-more`` actions give the same ranges to Insert > Chart as a bar, a line and a pie chart
+(``MORE``: Alt, N, ``C1``, Down twice; ``N1``; ``Q``; the Mac's Bar, Line and Pie), recorded apart
+(``chart_data_rule_more``). ``capture.chart_read`` records every chart part as saved. Nothing here
+drives Excel unless told to.
 """
 
 from __future__ import annotations
@@ -42,11 +48,16 @@ RANGES = {
     "hidden_row": "A69:C74",
 }
 KINDS = {"column": (["C1"], "Column"), "scatter": (["D"], "X Y (Scatter)")}
+MORE = {
+    "bar": (["C1", {"wait": 1}, {"key": "down"}, {"key": "down"}], "Bar"),
+    "line": (["N1"], "Line"),
+    "pie": (["Q"], "Pie"),
+}
 
 
-def cases() -> dict[str, tuple[str, str]]:
+def cases(kinds: dict[str, Any] = KINDS) -> dict[str, tuple[str, str]]:
     """Each case's range and chart kind."""
-    return {f"{k}_{name}": (cells, k) for k in KINDS for name, cells in RANGES.items()}
+    return {f"{k}_{name}": (cells, k) for k in kinds for name, cells in RANGES.items()}
 
 
 def base(path: Path) -> None:
@@ -80,23 +91,23 @@ def base(path: Path) -> None:
         book.save(path)
 
 
-def job(stamp: str) -> dict[str, Any]:
+def job(stamp: str, kinds: dict[str, Any] = KINDS) -> dict[str, Any]:
     from capture.chart_caches import _job
 
     steps = {
         case: [{
             "op": "press_keys", "sheet": "Data", "select": cells,
-            "keys": [{"key": "alt"}, "N", *KINDS[kind][0], {"wait": 1}, {"key": "enter"},
+            "keys": [{"key": "alt"}, "N", *kinds[kind][0], {"wait": 1}, {"key": "enter"},
                      {"wait": 1}],
         }]
-        for case, (cells, kind) in cases().items()
+        for case, (cells, kind) in cases(kinds).items()
     }  # fmt: skip
-    made = _job(stamp, "chart-data-rule", BASE, steps)
+    made = _job(stamp, "chart-data-rule" if kinds is KINDS else "chart-data-rule-more", BASE, steps)
     made["purpose"] = "xlcraft charts: Insert > Chart's data rule over ranges of different shapes"
     return made
 
 
-def mac() -> None:
+def mac(kinds: dict[str, Any] = KINDS) -> None:
     from capture.excel import BUILD, CONTAINER, ROOT
     from capture.keys_probe import osascript
 
@@ -105,10 +116,10 @@ def mac() -> None:
     source = ROOT / "tests" / "captures" / BASE
     top = 'menu "Insert" of menu bar item "Insert" of menu bar 1'
     log: dict[str, list[str]] = {}
-    for case, (cells, kind) in cases().items():
+    for case, (cells, kind) in cases(kinds).items():
         path = CONTAINER / f"rule_{case}_mac.xlsx"
         shutil.copy(source, path)
-        item = KINDS[kind][1]
+        item = kinds[kind][1]
         for script in (
             'tell application "Microsoft Excel"\nset display alerts to false\nactivate\n'
             f'open workbook workbook file name "{path}" update links do not update links\n'
@@ -134,23 +145,23 @@ def mac() -> None:
     print(json.dumps(log, indent=1)[:4000])
 
 
-def record(platform: str, results: Path) -> Path:
+def record(platform: str, results: Path, kinds: dict[str, Any] = KINDS) -> Path:
     from capture.chart_read import rows
     from capture.excel import ROOT
 
     folder = ROOT / "tests" / "captures"
     if platform == "windows":
         result = json.loads((results / "result.json").read_text(encoding="utf-8"))
-        files = {c: results / "artifacts" / f"{c}.xlsx" for c in cases()}
+        files = {c: results / "artifacts" / f"{c}.xlsx" for c in cases(kinds)}
         head = (
             f"# capture/chart_data_rule.py job {result['job_id']} (manifest_sha256 "
             f"{result['manifest_sha256']}); Excel {result['environment']['excel']['build']}"
         )
-        target = folder / "windows" / "chart_data_rule.tsv"
+        target = folder / "windows" / f"chart_data_rule{'' if kinds is KINDS else '_more'}.tsv"
     else:
-        files = {c: results / f"rule_{c}_mac.xlsx" for c in cases()}
+        files = {c: results / f"rule_{c}_mac.xlsx" for c in cases(kinds)}
         head = "# capture/chart_data_rule.py mac; Excel for Mac"
-        target = folder / "chart_data_rule_mac.tsv"
+        target = folder / f"chart_data_rule{'' if kinds is KINDS else '_more'}_mac.tsv"
     lines = [head] + [
         f"{c}\t{line}" for c, path in files.items()
         for line in (rows(path) if path.exists() else ["not saved"])
@@ -163,7 +174,9 @@ def record(platform: str, results: Path) -> Path:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("action", choices=["base", "job", "mac", "record"])
+    parser.add_argument(
+        "action", choices=["base", "job", "mac", "record", "job-more", "mac-more", "record-more"]
+    )
     parser.add_argument("paths", nargs="*")
     args = parser.parse_args()
     from capture.excel import ROOT
@@ -172,15 +185,17 @@ def main() -> None:
     if args.action == "base":
         base(folder / BASE)
         print(folder / BASE)
-    elif args.action == "job":
+    elif args.action in ("job", "job-more"):
         from capture.accept import write_job
 
         stamp = dt.datetime.now().strftime("%Y%m%d-%H%M%S")
-        print(write_job(Path(args.paths[0]), job(stamp), [folder / BASE]))
-    elif args.action == "mac":
-        mac()
+        kinds = KINDS if args.action == "job" else MORE
+        print(write_job(Path(args.paths[0]), job(stamp, kinds), [folder / BASE]))
+    elif args.action in ("mac", "mac-more"):
+        mac(KINDS if args.action == "mac" else MORE)
     else:
-        print(record(args.paths[0], Path(args.paths[1])))
+        kinds = KINDS if args.action == "record" else MORE
+        print(record(args.paths[0], Path(args.paths[1]), kinds))
 
 
 if __name__ == "__main__":
