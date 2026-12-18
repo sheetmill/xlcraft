@@ -7749,7 +7749,8 @@ class Sheet:
                 a width or height that is not a positive number.
             RefusedError: ``chart.data``: a range of several areas, or of blank cells alone.
             UnsupportedError: ``chart.data``: a range whose series would have no name or no
-                categories (xlcraft writes neither yet). Nothing is changed.
+                categories (xlcraft writes neither yet); ``chart.kind``: a stacked or 100%
+                stacked bar chart (not captured yet). Nothing is changed.
         """
         import re
 
@@ -7765,6 +7766,11 @@ class Sheet:
                 "clustered", "stacked", "percent_stacked")  # fmt: skip
             if grouping not in allowed:
                 raise ValueError(f"grouping is one of {', '.join(allowed)}: {grouping!r}")
+            if kind == "bar" and grouping != "clustered":
+                raise UnsupportedError(
+                    "chart.kind", f"a {grouping} bar chart, whose overlap no capture records yet: "
+                    "nothing was changed", sheet=self._name,
+                )  # fmt: skip
         legends = {"auto": "auto", "right": "r", "left": "l", "top": "t", "bottom": "b", None: None}
         if legend not in legends:
             raise ValueError(f"legend is auto, right, left, top, bottom or None: {legend!r}")

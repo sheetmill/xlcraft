@@ -68,6 +68,7 @@ def test_one_series_has_no_legend_by_default() -> None:
         (("K2", "column", "A1:B4,A6:B8"), xlcraft.RefusedError),
         (("K2", "column", "Z1:Z9"), xlcraft.RefusedError),
         (("K2", "column", "A42:C46"), xlcraft.UnsupportedError),  # numbers alone: no names
+        (("K2", "bar", "A1:C8", {"grouping": "stacked"}), xlcraft.UnsupportedError),
     ],
 )
 def test_what_is_refused_changes_nothing(args: tuple, error: type[Exception]) -> None:
@@ -76,7 +77,7 @@ def test_what_is_refused_changes_nothing(args: tuple, error: type[Exception]) ->
         with pytest.raises(error) as caught:
             book["Data"].add_chart(*given, **extra)
         if isinstance(caught.value, xlcraft.EditError):
-            assert caught.value.code == "chart.data"
+            assert caught.value.code in ("chart.data", "chart.kind")
         assert book.charts == ()
 
 

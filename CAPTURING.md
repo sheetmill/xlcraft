@@ -689,6 +689,10 @@ items alone (`ptCount` 4), in the table's order (a new item last); the series' n
 value field's header, is cached as `Total`. The chart on the table's sheet and the one on another
 sheet are written alike.
 
+`capture/chart_open.py` (on `chart_open_base.xlsx`, `chart_data_rule`'s base with nine charts
+`Sheet.add_chart` inserts): the charts xlcraft writes, opened by Excel with repairs refused and saved,
+on both platforms.
+
 `capture/chart_data_rule.py` (on `chart_data_rule_base.xlsx`, built with xlcraft): Insert > Chart's
 data rule, ranges of thirteen shapes and contents each given to Insert > Chart as a column chart and as
 a scatter chart, by the ribbon's key tips on Windows and the Insert menu on the Mac
