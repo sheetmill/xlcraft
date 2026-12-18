@@ -20,6 +20,7 @@ from xlrecalc import Quirks
 
 from xlcraft import cf, dv, filters
 from xlcraft._chart_add import ChartSeries, DataLabels
+from xlcraft._chart_extras import ErrorBars, Gradient, Trendline
 from xlcraft._chart_view import ChartAxis, ChartSeriesView, ChartView
 from xlcraft._errors import (
     EditError,
@@ -72,8 +73,10 @@ __all__ = [
     "DataLabels",
     "EditError",
     "EditNoticeWarning",
+    "ErrorBars",
     "Fill",
     "Font",
+    "Gradient",
     "HeaderFooter",
     "IndexedColor",
     "Margins",
@@ -101,6 +104,7 @@ __all__ = [
     "SortKey",
     "ThemeColor",
     "TimelineView",
+    "Trendline",
     "UnsavedChangesWarning",
     "UnsupportedError",
     "Workbook",

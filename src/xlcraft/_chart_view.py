@@ -18,10 +18,12 @@ from typing import Any, Literal
 
 import xlio
 
-from xlcraft import _reading
+from xlcraft import _chart_extras, _reading
+from xlcraft._chart_extras import ErrorBars, Gradient, Trendline
 from xlcraft._layout import Layout, drawn_box, picture_box
 from xlcraft._pivot_spec import UNCHANGED, Unchanged
 from xlcraft._refs import PlatformName, address
+from xlcraft._styles import Color
 
 __all__ = ["ChartAxis", "ChartSeriesView", "ChartView", "reasons_of", "views"]
 
@@ -34,9 +36,6 @@ _FIVE = frozenset({"column", "bar", "line", "pie", "scatter"})
 _ROOM = 1 << 24  # the points left out of caches that a workbook's views may hold, in all
 # Elements outside the base features, by the name ``reasons`` gives them (``feature:<name>``)
 _FEATURES = {
-    "trendline": "trendline",
-    "errBars": "error_bars",
-    "gradFill": "gradient",
     "dTable": "data_table",
     "hiLowLines": "high_low_lines",
     "upDownBars": "up_down_bars",
@@ -54,7 +53,8 @@ _KNOWN = frozenset({
     # formatting, kept as stored
     "spPr", "txPr", "layout", "extLst", "AlternateContent", "roundedCorners", "date1904",
     "lang", "clrMapOvr", "printSettings", "protection", "externalData", "overlay", "userShapes",
-    "legendEntry", "showDLblsOverMax", "invertIfNegative", "explosion", "bandFmts", "pivotFmts",
+    "trendlineLbl", "legendEntry", "showDLblsOverMax", "invertIfNegative", "explosion", "bandFmts",
+    "pivotFmts",
     # axes
     "majorGridlines", "minorGridlines", "majorUnit", "minorUnit", "title", "majorTickMark",
     "minorTickMark", "tickLblPos", "crosses", "crossesAt", "crossBetween", "auto", "lblAlgn",
@@ -126,6 +126,12 @@ class ChartSeriesView:
             or ``None`` for a point the cache leaves out (a blank or hidden cell).
         cached_categories: Its categories likewise (a scatter's x values); of labels on several
             levels, the innermost.
+        trendlines: Its trendlines (:class:`Trendline`).
+        y_error_bars: Its error bars along the value axis (:class:`ErrorBars`), or ``None``; a bar
+            chart draws them horizontally, as its value axis runs.
+        x_error_bars: A scatter series' error bars along the x axis, likewise.
+        color: Its own fill: ``"RRGGBB"``, a :class:`ThemeColor` or a :class:`Gradient`; ``None``
+            for Excel's automatic one, and for one these do not say (a tint, a pattern, a picture).
     """
 
     position: int
@@ -138,6 +144,10 @@ class ChartSeriesView:
     cached_name: str | None
     cached_values: tuple[float | str | None, ...]
     cached_categories: tuple[str | float | None, ...]
+    trendlines: tuple[Trendline, ...] = ()
+    y_error_bars: ErrorBars | None = None
+    x_error_bars: ErrorBars | None = None
+    color: Color | Gradient | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -171,7 +181,6 @@ class ChartView:
             ``"chartex"`` (one of Excel 2016's newer kinds), ``"pivot_chart"``,
             ``"combination"`` (a pie beside other groups, or two groups of one kind on the
             same axes), ``"feature:<name>"`` (an element outside the base features:
-            ``"feature:trendline"``, ``"feature:error_bars"``, ``"feature:gradient"``,
             ``"feature:effects"``, ``"feature:data_table"``, ``"feature:view_3d"``, ...), or
             ``"unparsed"`` (an element xlcraft does not read).
     """
@@ -414,6 +423,10 @@ def _series(chart: xlio.Chart, room: _Room) -> tuple[ChartSeriesView, ...]:
             cached_categories=(
                 _cached(categories.cache, room) if categories is not None else ()
             ),
+            trendlines=_chart_extras.trendlines(s),
+            y_error_bars=_chart_extras.error_bars(s)[1],
+            x_error_bars=_chart_extras.error_bars(s)[0],
+            color=_chart_extras.color_of(s),
         ))  # fmt: skip
     return tuple(out)
 

@@ -221,6 +221,22 @@ def _series(sizes: str = "", **given: Any) -> Change:
     return change
 
 
+def _fitted(name: str) -> Change:
+    """A trendline with its equation, error bars or a gradient for a chart's first series."""
+
+    def change(sheet: Any, chart: Any, kind: str) -> None:
+        from xlcraft import ErrorBars, Gradient, Trendline
+
+        given = {
+            "trendlines": [Trendline("polynomial", equation=True), Trendline(forward=2)],
+            "error_bars": ErrorBars("custom", plus_values="D2:D8", minus_values=1),
+            "color": Gradient(("FF0000", "FFFFFF", "0000FF"), angle=45),
+        }
+        sheet.change_chart_series(chart, 1, **{name: given[name]})
+
+    return change
+
+
 # each change of a chart the sheet holds, and the kinds it is made of
 CHANGES: dict[str, tuple[Change, tuple[str, ...]]] = {
     "title_text": (_set(title="New"), KINDS),
@@ -250,6 +266,9 @@ CHANGES: dict[str, tuple[Change, tuple[str, ...]]] = {
     "series_color": (_series(color="FF0000"), ("column", "bar", "combo")),
     "series_removed": (lambda s, c, k: s.remove_chart_series(c, 2),
                        ("column", "bar", "line", "scatter")),
+    "trendlines": (_fitted("trendlines"), WITH_AXES[:-1]),
+    "error_bars": (_fitted("error_bars"), WITH_AXES[:-1]),
+    "gradient": (_fitted("color"), ("column", "bar")),
     "deleted": (lambda s, c, k: s.delete_chart(c), ("column", "line", "scatter")),
 }  # fmt: skip
 # and each edit of the workbook around its charts

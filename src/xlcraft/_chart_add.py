@@ -24,6 +24,7 @@ import xlformat
 import xlio
 
 from xlcraft import _chart_caches
+from xlcraft._chart_extras import ErrorBars, Gradient, Trendline
 from xlcraft._chart_view import ChartAxis
 from xlcraft._errors import UnsupportedError
 from xlcraft._pivot_spec import UNCHANGED, Unchanged
@@ -51,7 +52,7 @@ class Planned:
     values: str
     numbers: bool = False  # categories of dates or numbers alone, written as numbers
     text: str | None = None  # a name given as a text
-    color: Color | None = None  # its fill
+    color: Color | Gradient | None = None  # its fill
 
 
 def _kind_of(value: Any, code: str) -> str:
@@ -364,8 +365,16 @@ class ChartSeries:
         kind: ``"line"`` for a line series in a column chart (a combination, as Insert > Combo
             makes it); ``None``: the chart's kind.
         secondary: With ``kind="line"``, plotted on a secondary value axis.
-        color: The fill of a column or bar series: ``"RRGGBB"`` or a theme color without a tint;
-            ``None``: Excel's automatic one, by its place.
+        color: The fill of a column or bar series: ``"RRGGBB"``, a theme color without a tint or
+            a :class:`Gradient`; ``None``: Excel's automatic one, by its place.
+        trendlines: Its trendlines (:class:`Trendline`): a column, bar, line or scatter series',
+            not a stacked chart's.
+        error_bars: Error bars (:class:`ErrorBars`) as Excel's Error Bars menu gives them: along
+            the value axis, and on a scatter chart along the x axis too. Not with either of the
+            next two.
+        y_error_bars: Error bars along the value axis, on every kind that has them (a bar chart
+            draws them horizontally, as its value axis runs).
+        x_error_bars: Error bars along a scatter chart's x axis.
     """
 
     values: str
@@ -374,7 +383,11 @@ class ChartSeries:
     name: str | None = None
     kind: str | None = None
     secondary: bool = False
-    color: Color | None = None
+    color: Color | Gradient | None = None
+    trendlines: Sequence[Trendline] = ()
+    error_bars: ErrorBars | None = None
+    y_error_bars: ErrorBars | None = None
+    x_error_bars: ErrorBars | None = None
 
 
 # a title that is a reference to a cell, its sheet named

@@ -18,7 +18,8 @@ from typing import Any
 
 import xlio
 
-from xlcraft import _chart_add, _reading
+from xlcraft import _chart_add, _chart_extras, _reading
+from xlcraft._chart_extras import Gradient
 from xlcraft._chart_view import (
     ChartAxis,
     ChartView,
@@ -28,7 +29,6 @@ from xlcraft._chart_view import (
     secondary_of,
     views,
 )
-from xlcraft._convert import _color
 from xlcraft._errors import RefusedError, UnsupportedError
 from xlcraft._pivot_spec import UNCHANGED, Unchanged
 from xlcraft._refs import PlatformName, area
@@ -198,6 +198,9 @@ def saved(
         reopen(data)
         raise
     reopen(buffer.getvalue())
+
+
+_LOOKS = ("markers", "color", *_chart_extras.EXTRAS)
 
 
 def series_at(chart: xlio.Chart, position: int) -> tuple[xlio.ChartGroup, xlio.ChartSeries]:
@@ -499,7 +502,11 @@ def data(
 
 
 def _added(
-    group: xlio.ChartGroup, new: _chart_add.Planned, cached: tuple[Any, Any, Any], sheet: str
+    group: xlio.ChartGroup,
+    new: _chart_add.Planned,
+    cached: tuple[Any, Any, Any],
+    sheet: str,
+    extras: Callable[[str], list[Callable[[xlio.edit.Chart], object]]] = lambda _: [],
 ) -> Callable[[xlio.edit.Chart], None]:
     """The call that adds a series of columns or bars to the group, last."""
     name, across, values = cached
@@ -522,7 +529,9 @@ def _added(
             c.set_data(f"{where}/cat", typed, reference=new.categories, cache=across)
         c.set_data(f"{where}/val", "numRef", reference=new.values, cache=values)
         if new.color is not None:
-            c.set_series(where, color=_color(new.color))
+            c.set_series(where, color=_chart_extras.fill(new.color))
+        for call in extras(where):
+            call(c)
 
     return add
 
@@ -545,7 +554,13 @@ def add(
     elif not same_reference(new.categories, held.categories):
         raise feature("a series added with other categories than the chart's", sheet)
     (cached,) = _chart_add.caches(snapshot, kind, [new], platform)
-    return [_added(chart.groups[0], new, cached, sheet)]
+    stacked = chart.groups[0].grouping in ("stacked", "percentStacked")
+    asked = _chart_extras.checked(kind, _chart_extras.given(given), stacked=stacked)
+
+    def extras(where: str) -> list[Callable[[xlio.edit.Chart], object]]:
+        return _chart_extras.calls(where, asked, None, sheet, snapshot, platform)
+
+    return [_added(chart.groups[0], new, cached, sheet, extras)]
 
 
 def remove(chart: xlio.Chart, view: ChartView, position: int) -> Callable[[xlio.edit.Chart], None]:
@@ -559,12 +574,13 @@ def remove(chart: xlio.Chart, view: ChartView, position: int) -> Callable[[xlio.
 
 
 def colored(
-    kind: str, where: str, color: Color | None, sheet: str
+    kind: str, where: str, color: Color | Gradient | None, sheet: str
 ) -> Callable[[xlio.edit.Chart], None]:
     """The call that fills a series of columns or bars; ``None``: Excel's automatic color."""
     if kind not in ("column", "bar"):
         raise feature(f"the color of a {kind} chart's series", sheet)
-    return lambda c: c.set_series(where, color=_color(color) or "auto")
+    made = _chart_extras.fill(color) or "auto"
+    return lambda c: c.set_series(where, color=made)
 
 
 def series(
@@ -583,8 +599,11 @@ def series(
         raise ValueError("a scatter chart's series take x_values, not categories")
     if not scatter and "x_values" in given:
         raise ValueError(f"a {kind} chart's series take categories, not x_values")
-    out: list[Callable[[xlio.edit.Chart], None]] = []
-    sources = {k: v for k, v in given.items() if k not in ("markers", "color")}
+    asked = {k: v for k, v in given.items() if k in _chart_extras.EXTRAS}
+    stacked = group.grouping in ("stacked", "percentStacked")
+    extras = _chart_extras.checked(kind, asked, stacked=stacked)
+    out: list[Callable[[xlio.edit.Chart], Any]] = []
+    sources = {k: v for k, v in given.items() if k not in _LOOKS}
     if sources:
         now = _read(one, scatter, sheet)
         name, text = now.name, now.text
@@ -614,4 +633,5 @@ def series(
         out += markers(kind, one, given["markers"], sheet)
     if "color" in given:
         out.append(colored(kind, one.where, given["color"], sheet))
+    out += _chart_extras.calls(one.where, extras, one, sheet, snapshot, platform)
     return out

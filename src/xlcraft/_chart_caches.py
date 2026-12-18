@@ -429,6 +429,10 @@ def same(one: Cache | None, other: Cache | None) -> bool:
 
 def _sources(chart: xlio.Chart) -> Iterator[xlio.ChartData]:
     for series in chart.series:
+        for bars in series.error_bars:  # custom amounts read from cells
+            for source in (bars.plus, bars.minus):
+                if source is not None and source.reference is not None:
+                    yield source
         for source in (series.tx, series.cat, series.val, series.x_val, series.y_val,
                        series.bubble_size):  # fmt: skip
             if source is not None and source.reference is not None:

@@ -29,6 +29,7 @@ from xlrecalc import pivot, structure
 from xlcraft import (
     _chart_caches,
     _chart_change,
+    _chart_extras,
     _chart_refs,
     _filter,
     _held,
@@ -48,8 +49,9 @@ from xlcraft import (
     filters,
 )
 from xlcraft._chart_add import ChartSeries, DataLabels
+from xlcraft._chart_extras import ErrorBars, Gradient, Trendline
 from xlcraft._chart_view import ChartAxis, ChartView
-from xlcraft._convert import _color, change, file_value
+from xlcraft._convert import change, file_value
 from xlcraft._errors import Notice, RefusedError, UnsupportedError
 from xlcraft._frames import frame_cells
 from xlcraft._layout import (
@@ -7927,6 +7929,16 @@ class Sheet:
             y_axis=y_axis, secondary_axis=secondary_axis,
             secondary=any(s.secondary for s in series or ()),
         )  # fmt: skip
+        extras = [
+            _chart_extras.checked(
+                kind, _chart_extras.given(s), stacked=grouping in ("stacked", "percent_stacked")
+            )
+            for s in series or ()
+        ]
+        if any(e and s.kind == "line" for e, s in zip(extras, series or (), strict=True)):
+            raise _chart_change.feature(
+                "trendlines or error bars of a combination's line series", self._name
+            )
         labels = _chart_add.labels_of(kind, data_labels)
         if (gap_width is not None or overlap is not None) and kind not in ("column", "bar"):
             raise ValueError(f"a {kind} chart has no gap width or overlap")
@@ -7978,7 +7990,7 @@ class Sheet:
             edited.set_data(f"{where}/{'yVal' if scatter else 'val'}", "numRef",
                             reference=one.values, cache=values)  # fmt: skip
             if one.color is not None:
-                edited.set_series(where, color=_color(one.color))
+                edited.set_series(where, color=_chart_extras.fill(one.color))
         if title is None:
             edited.set_title()
         elif title != "auto":
@@ -8010,6 +8022,12 @@ class Sheet:
                     place, marker=None if markers is None else "circle" if markers else "none",
                     smooth=smooth, line=lines,
                 )  # fmt: skip
+        for k, extra in enumerate(extras):
+            place = f"{group}/ser" if k == 0 else f"{group}/ser[{k}]"
+            for call in _chart_extras.calls(
+                place, extra, None, self._name, snapshot, self._workbook.platform
+            ):
+                call(edited)
         lines_given = [k for k, s in enumerate(series or ()) if s.kind == "line"]
         if lines_given:  # made a combination as Excel makes one (xlio's chart_features)
             self._workbook._rebase()  # the series added in, for move_series to find them
@@ -8244,7 +8262,11 @@ class Sheet:
         x_values: str | Unchanged | None = UNCHANGED,
         name: str | Unchanged | None = UNCHANGED,
         markers: bool | Unchanged = UNCHANGED,
-        color: Color | Unchanged | None = UNCHANGED,
+        color: Color | Gradient | Unchanged | None = UNCHANGED,
+        trendlines: Sequence[Trendline] | Unchanged | None = UNCHANGED,
+        error_bars: ErrorBars | Unchanged | None = UNCHANGED,
+        y_error_bars: ErrorBars | Unchanged | None = UNCHANGED,
+        x_error_bars: ErrorBars | Unchanged | None = UNCHANGED,
     ) -> None:
         """Change a series of a chart of the sheet: what it reads, its name, its markers.
 
@@ -8266,21 +8288,34 @@ class Sheet:
                 ``None`` for none.
             markers: ``False``: a line or scatter series' markers hidden; ``True``: a line
                 series' shown.
-            color: A column or bar series' fill: ``"RRGGBB"`` or a theme color without a tint;
-                ``None``: Excel's automatic one.
+            color: A column or bar series' fill: ``"RRGGBB"``, a theme color without a tint or a
+                :class:`Gradient`; ``None``: Excel's automatic one.
+            trendlines: Every trendline the series has from then on (:class:`Trendline`), ``None``
+                for none. One that takes the place of another keeps its look, as Excel's pane
+                does (xlio's capture ``chart_additions``, both platforms).
+            error_bars: Error bars (:class:`ErrorBars`) as Excel's Error Bars menu gives them:
+                along the value axis, and on a scatter chart along the x axis too; ``None``
+                removes whatever the series has. Not with either of the next two.
+            y_error_bars: Error bars along the value axis, on every kind that has them (a bar
+                chart draws them horizontally, as its value axis runs); ``None`` for none.
+            x_error_bars: Error bars along a scatter chart's x axis, likewise.
 
         Raises:
             KeyError: No chart of that name on the sheet.
             IndexError: No series at ``position``.
             ValueError: A reference that is not a range; categories of a scatter chart or x
-                values of another; markers of another kind.
+                values of another; markers of another kind; a trendline or error bars the chart
+                does not take, or a setting their kind does not; ``error_bars`` with
+                ``y_error_bars`` or ``x_error_bars``.
             UnsupportedError: ``chart.feature``: what xlcraft does not write yet;
                 ``chart.not_modelled`` and ``chart.name_ambiguous``, as :meth:`change_chart`.
                 Nothing is changed.
         """
         given = {
             k: v for k, v in {"values": values, "categories": categories, "x_values": x_values,
-                              "name": name, "markers": markers, "color": color}.items()
+                              "name": name, "markers": markers, "color": color,
+                              "trendlines": trendlines, "error_bars": error_bars,
+                              "y_error_bars": y_error_bars, "x_error_bars": x_error_bars}.items()
             if not isinstance(v, Unchanged)
         }  # fmt: skip
 

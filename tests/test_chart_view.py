@@ -65,16 +65,16 @@ def test_a_pivot_chart_names_its_table_and_is_outside_the_model():
     assert series.cached_categories == ("East", "North", "South", "West")
 
 
-def _with_trendline(path: Path) -> None:
+def _with_drop_lines(path: Path) -> None:
     with zipfile.ZipFile(STRUCTURE) as z:
         parts = {i.filename: z.read(i) for i in z.infolist()}
     chart = parts["xl/charts/chart1.xml"].decode()
     assert chart.count("</c:tx><c:spPr>") >= 1
     chart = chart.replace(
         "</c:tx><c:spPr>",
-        '</c:tx><c:trendline><c:trendlineType val="linear"/></c:trendline><c:spPr>',
+        "</c:tx><c:dropLines/><c:spPr>",
         1,
-    )  # a trendline is not in this place in the schema, but the model does not read it
+    )  # drop lines are not in this place in the schema, but the model does not read it
     parts["xl/charts/chart1.xml"] = chart.encode()
     with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:
         for name, data in parts.items():
@@ -83,10 +83,10 @@ def _with_trendline(path: Path) -> None:
 
 def test_a_feature_outside_the_base_is_named(tmp_path):
     base = tmp_path / "base.xlsx"
-    _with_trendline(base)
+    _with_drop_lines(base)
     with xlcraft.open(base) as book:
         first = book.charts[0]
-    assert (first.modelled, first.reasons) == (False, ("feature:trendline",))
+    assert (first.modelled, first.reasons) == (False, ("feature:drop_lines",))
 
 
 def test_a_chart_outside_the_model_an_edit_reaches_is_reported(tmp_path):
@@ -102,7 +102,7 @@ def test_a_chart_outside_the_model_an_edit_reaches_is_reported(tmp_path):
 
 def test_a_chart_outside_the_model_no_edit_reaches_is_not_reported(tmp_path):
     base, out = tmp_path / "base.xlsx", tmp_path / "out.xlsx"
-    _with_trendline(base)
+    _with_drop_lines(base)
     said: list[xlcraft.Notice] = []
     with xlcraft.open(base, on_notice=said.append) as book:
         book["S"].set("Z99", 1)

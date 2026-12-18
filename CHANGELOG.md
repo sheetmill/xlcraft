@@ -34,6 +34,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   before anything changes, and so are a chart with elements outside the model (`chart.not_modelled`)
   and a name two charts of the sheet have (`chart.name_ambiguous`; give the chart itself, from
   `Workbook.charts`).
+- Trendlines, error bars and gradient fills of a chart's series, on a new chart (`ChartSeries`) and on
+  one the sheet holds (`Sheet.change_chart_series`): `trendlines` (`Trendline`: the six kinds, forecasts,
+  intercept, equation, R-squared value, name), `error_bars` as Excel's menu gives them, or by axis,
+  `y_error_bars` and a scatter chart's `x_error_bars` (`ErrorBars`: standard error, percent, standard
+  deviation, fixed, custom), and `color` as a `Gradient`. `Workbook.charts` gives each series' own.
 - `Workbook.copy_sheet` copies a sheet's charts, which read the copy where they read the sheet.
 - `Sheet.copy_range` copies the charts its block covers, which go on reading the cells the originals
   read, and `Sheet.move_range` to another sheet takes the block's pictures, shapes and charts along,
