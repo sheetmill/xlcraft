@@ -18,21 +18,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `vary_colors` for one series of columns or bars, and a line or scatter chart's
   `markers`, `smooth` and `lines`, and `data_labels` (`DataLabels`: the values shown at a position)
   are set as Excel's Add Chart Element and Format panes set them;
-  an axis's logarithmic scale, `vary_colors` elsewhere and other
+  `vary_colors` elsewhere and other
   data labels are refused (`chart.feature`) until a capture records them.
   `series=` takes the series by their references (`ChartSeries`) in place of a range; a line series
   in a column chart, on the primary or a secondary axis, makes a combination as Change Chart Type >
   Combo makes it, `secondary_axis` setting the secondary axis (on the Mac the bar group keeps its overlap, as Excel for Mac writes it).
-- `Sheet.change_chart`, `Sheet.set_chart_data`, `Sheet.add_chart_series` and `Sheet.change_chart_series` change a chart the sheet
+- `Sheet.change_chart`, `Sheet.set_chart_data`, `Sheet.add_chart_series`, `Sheet.change_chart_series`,
+  `Sheet.remove_chart_series` and `Sheet.delete_chart` change a chart the sheet
   holds, its formatting kept, each change as Excel makes it on a formatted chart: titles and axis titles,
   the legend, gridlines and data labels added, moved or removed, a clustered column or bar chart stacked, gap width and
-  overlap, an axis's bounds, units, number format, kind and order, colors by point, markers, another range, a
+  overlap, an axis's bounds, units, number format, logarithmic scale, kind and order, colors,
+  markers, another range, a
   series' references and name. A change xlcraft does not write yet is refused (`chart.feature`)
   before anything changes, and so are a chart with elements outside the model (`chart.not_modelled`)
   and a name two charts of the sheet have (`chart.name_ambiguous`; give the chart itself, from
   `Workbook.charts`).
-- `Workbook.copy_sheet` copies a sheet's charts, which read the copy where they read the sheet, and
-  `Sheet.move_range` within a sheet takes the charts its block holds whole along, as Excel does.
+- `Workbook.copy_sheet` copies a sheet's charts, which read the copy where they read the sheet.
+- `Workbook.add_chart_sheet` adds a chart sheet showing a new chart, as Move Chart > New sheet does.
 - A save writes the file's name into each pivot chart's source, as Excel does.
 - `Workbook.charts` reads every chart a sheet shows, a chart sheet's included (`ChartView`,
   `ChartSeriesView`, `ChartAxis`): its place, kind, grouping, title, legend, axes, and its series with
@@ -41,6 +43,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   that an edit reached with the notice `chart.not_modelled`.
 
 ### Fixed
+- `Sheet.move_range` within a sheet takes along the pictures, shapes and charts its block covers, as
+  Excel does. 0.3.1 left them where they were, without a notice.
 - A `GETPIVOTDATA` formula reading a pivot table that `delete_pivot_table` removed is computed again
   at the save, to `#REF!` as in Excel; it kept its old value.
 - The cached values of a chart's dates in the built-in short date format are written under `m/d/yy`

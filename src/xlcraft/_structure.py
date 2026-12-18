@@ -24,9 +24,9 @@ from xlcraft import _chart_refs
 from xlcraft._errors import RefusedError, UnsupportedError
 from xlcraft._held import pivot_boxes
 from xlcraft._held import within as _within
-from xlcraft._layout import Layout, LineSizes
+from xlcraft._layout import Layout, drawn_box, picture_box
 from xlcraft._measure import LARGEST
-from xlcraft._refs import area
+from xlcraft._refs import MAX_COLUMN, MAX_ROW, PlatformName, area
 
 # A sheet's relationships, by the last segment of their type, for an edit of its rows or columns.
 # Kept: nothing in them depends on a cell's place. Tables move (``edit_table``).
@@ -540,11 +540,21 @@ class Paste:
     """A copy or move of a block of cells, checked and then applied on a :class:`Plan`."""
 
     def __init__(
-        self, plan: Plan, kind: str, sheet: str, box: Box, to_sheet: str, targets: list[Box]
-    ) -> None:
+        self, plan: Plan, kind: str, sheet: str, box: Box, to_sheet: str, targets: list[Box],
+        platform: PlatformName,
+    ) -> None:  # fmt: skip
         self.plan, self.kind, self.sheet, self.box = plan, kind, sheet, box
         self.to_sheet, self.targets = to_sheet, targets
         self.across = to_sheet != sheet
+        self._platform = platform
+        self._sizes: Layout | None = None
+
+    @property
+    def _lines(self) -> Layout:
+        """The sheet's columns and rows, read when a drawing's place first needs them."""
+        if self._sizes is None:
+            self._sizes = Layout(self.plan._data, self.sheet, self._platform)
+        return self._sizes
 
     def _related(self, sheet: str, kind: str) -> list[tuple[str, str]]:
         part = self.plan.sheets[sheet]
@@ -647,55 +657,93 @@ class Paste:
             out.add("copy.drawing")
         return out
 
-    def _whole_charts(self) -> list[tuple[str, int, int, tuple[int, ...]]]:
-        """The sheet's charts the block holds whole: part, the anchor's span, its corner cells.
+    def _taken(self) -> list[tuple[str, re.Match[bytes], re.Match[bytes], Box | None]]:
+        """The drawings a block cut within its sheet takes along, whatever they are.
 
-        A chart goes with a block that holds all of it, not its corner alone (capture
-        ``chart_copy``). An edge on a line's start ends in the line before it.
+        Each with its part, its anchor, the corner it starts at, and for a two-cell anchor the
+        cells it covers. One goes where the block reaches to within one cell of each of its
+        edges, unless it is fixed to the sheet (capture ``drawing_cut``; a chart
+        too, as in xlio's ``chart_copy_edges``).
         """
-        out: list[tuple[str, int, int, tuple[int, ...]]] = []
+        if self.kind != "move" or self.across:
+            return []
+        out = []
+        box = self.box
+        near = (box[0] - 1, box[1] - 1, box[2] + 1, box[3] + 1)
         for _, part in self._related(self.sheet, "drawing"):
-            xml = self.plan._pkg.read(part)
-            for anchor in _ANCHOR.finditer(xml):
-                cells = _CORNERS.search(anchor[0])
-                if cells is None or b"<xdr:graphicFrame" not in anchor[0]:
+            for anchor in _ANY_ANCHOR.finditer(self.plan._pkg.read(part)):
+                start = _CORNER_FROM.search(anchor[0])
+                if start is None or b'editAs="absolute"' in anchor[0][: anchor[0].index(b">")]:
                     continue
-                c1, r1, c2, c_off, r2, r_off = (int(n) for n in cells.groups())
-                last = (r2 + (r_off > 0), c2 + (c_off > 0))
-                if _inside(self.box, r1 + 1, c1 + 1) and _inside(self.box, *last):
-                    out.append((part, anchor.start(), anchor.end(), (r1 + 1, c1 + 1, *last)))
+                c1, x1, r1, y1 = (int(n) for n in start.groups()[1:])
+                end = _CORNER_TO.search(anchor[0])
+                if end is not None:
+                    c2, x2, r2, y2 = (int(n) for n in end.groups()[1:])
+                else:
+                    ext = _EXTENT.search(anchor[0])
+                    if ext is None:
+                        continue
+                    to = picture_box(
+                        self._lines, r1 + 1, c1 + 1, int(ext[1]), int(ext[2]), (x1, y1)
+                    ).anchor.to
+                    assert to is not None
+                    c2, x2, r2, y2 = to.column, to.column_offset, to.row, to.row_offset
+                # an edge on a line's start ends in the line before it
+                covered = (
+                    r1 + 1, c1 + 1, max(r2 + (y2 > 0), r1 + 1), max(c2 + (x2 > 0), c1 + 1),
+                )  # fmt: skip
+                if _inside(near, *covered[:2]) and _inside(near, *covered[2:]):
+                    out.append((part, anchor, start, None if end is None else covered))
         return out
 
-    def check_charts(self, sizes: LineSizes) -> None:
-        """Refuse a chart moved over rows or columns of other sizes: its size there is unknown."""
-        if self.kind != "move" or self.across:
-            return
-        down, right = self.targets[0][0] - self.box[0], self.targets[0][1] - self.box[1]
-        for _, _, _, (r1, c1, r2, c2) in self._whole_charts():
-            if any(
-                abs(sizes.row_height(self.sheet, r) - sizes.row_height(self.sheet, r + down)) > 1e-6
-                for r in range(r1, r2 + 1)
-            ) or any(
-                abs(sizes.column_width(self.sheet, c) - sizes.column_width(self.sheet, c + right))
-                > 1e-6
-                for c in range(c1, c2 + 1)
-            ):
-                raise UnsupportedError(
-                    "copy.drawing", "a chart moved with its block over rows or columns of other "
-                    "sizes, which xlcraft does not write yet: nothing was changed",
-                    sheet=self.sheet,
-                )  # fmt: skip
+    def _move_drawings(self) -> None:
+        """Move the drawings the block takes along, their place in z-order kept.
 
-    def _move_charts(self) -> None:
-        """Move the charts the block holds whole with it, their place in z-order kept."""
+        One that sizes with its cells covers as many of them where it lands; one that does not
+        keeps its size (capture ``drawing_cut``).
+        """
         down, right = self.targets[0][0] - self.box[0], self.targets[0][1] - self.box[1]
-        for part, start, end, _ in reversed(self._whole_charts()):
+        whole_lines = (self.box[0], self.box[2]) == (1, MAX_ROW) or (
+            self.box[1], self.box[3]) == (1, MAX_COLUMN)  # fmt: skip
+        taken = self._taken()
+        if not taken:
+            return
+        sizes = self._lines
+        for part, anchor, start, covered in reversed(taken):
+
+            def corner(m: re.Match[bytes], row: int, column: int, *at: int) -> bytes:
+                p = m[1]
+                x, y = at or (int(m[3]), int(m[5]))
+                return (
+                    b"<%scol>%d</%scol><%scolOff>%d</%scolOff><%srow>%d</%srow><%srowOff>%d</%srowOff>"
+                    % (p, column, p, p, x, p, p, row, p, p, y, p)
+                )
+
+            old = anchor[0]
+            head = old[: old.index(b">")]
+            c1, x1, r1, y1 = (int(n) for n in start.groups()[1:])
+            new = old
+            if covered is not None:
+                end = _CORNER_TO.search(old)
+                assert end is not None
+                c2, x2, r2, y2 = (int(n) for n in end.groups()[1:])
+                at = (r2 + down, c2 + right, x2, y2)
+                if b'editAs="oneCell"' in head and not whole_lines:
+                    size = drawn_box(sizes, xlio.Anchor(
+                        "twoCell", from_=xlio.Marker(c1, x1, r1, y1),
+                        to=xlio.Marker(c2, x2, r2, y2),
+                    ))  # fmt: skip
+                    assert size is not None
+                    to = picture_box(
+                        sizes, r1 + down + 1, c1 + right + 1, size[2], size[3], (x1, y1)
+                    ).anchor.to
+                    assert to is not None
+                    at = (to.row, to.column, to.column_offset, to.row_offset)
+                new = new[: end.start()] + corner(end, *at) + new[end.end() :]
+            moved = corner(start, r1 + down, c1 + right)
+            new = new[: start.start()] + moved + new[start.end() :]
             xml = self.plan._pkg.read(part)
-            moved = _COLUMN_ROW.sub(
-                lambda m: m[1] + str(int(m[3]) + (right if m[2] == b"col" else down)).encode()
-                + m[4], xml[start:end], count=4,
-            )  # fmt: skip
-            self.plan._pkg.set(part, xml[:start] + moved + xml[end:])
+            self.plan._pkg.set(part, xml[: anchor.start()] + new + xml[anchor.end() :])
 
     def inside_tables(self) -> bool:
         """Whether every table the paste meets, or lands beside, holds each tile it meets.
@@ -768,7 +816,7 @@ class Paste:
         if notes:
             self._notes(made)
         if self.kind == "move" and not self.across:
-            self._move_charts()
+            self._move_drawings()
         if self.kind == "move":
             _chart_refs.move(package, plan.charts, made, unshown=plan._unshown_charts())
             for part in plan.names:
@@ -830,14 +878,15 @@ _FROM = re.compile(
     rb"<xdr:row>(\d+)</xdr:row>",
     re.S,
 )
-_CORNERS = re.compile(  # the cells a two-cell anchor's corners lie in, and the last's offsets
-    rb"<xdr:from>\s*<xdr:col>(\d+)</xdr:col>\s*<xdr:colOff>-?\d+</xdr:colOff>\s*"
-    rb"<xdr:row>(\d+)</xdr:row>.*?<xdr:to>\s*<xdr:col>(\d+)</xdr:col>\s*"
-    rb"<xdr:colOff>(-?\d+)</xdr:colOff>\s*<xdr:row>(\d+)</xdr:row>\s*"
-    rb"<xdr:rowOff>(-?\d+)</xdr:rowOff>",
-    re.S,
+# an anchor of a drawing whatever its root's prefix, and its corners' cells and offsets
+_ANY_ANCHOR = re.compile(rb"<((?:[\w.-]+:)?)(twoCellAnchor|oneCellAnchor)\b[^>]*>.*?</\1\2>", re.S)
+_PLACE = (
+    rb"\s*<((?:[\w.-]+:)?)col>(\d+)</\1col>\s*<\1colOff>(-?\d+)</\1colOff>"
+    rb"\s*<\1row>(\d+)</\1row>\s*<\1rowOff>(-?\d+)</\1rowOff>"
 )
-_COLUMN_ROW = re.compile(rb"(<xdr:(col|row)>)(\d+)(</xdr:(?:col|row)>)")
+_CORNER_FROM = re.compile(rb"(?<=from>)" + _PLACE)
+_CORNER_TO = re.compile(rb"(?<=[<:]to>)" + _PLACE)
+_EXTENT = re.compile(rb'<(?:[\w.-]+:)?ext cx="(\d+)" cy="(\d+)"')
 _ANCHOR_RID = re.compile(rb'\br:(?:embed|link|id)="([^"]*)"')
 _DRAWING_ROOT = re.compile(rb"<((?:[\w.-]+:)?)wsDr\b[^>]*?/?>")
 _XDR = b'xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing"'

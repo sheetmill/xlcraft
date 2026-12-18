@@ -76,7 +76,7 @@ def test_one_series_has_no_legend_by_default() -> None:
                 {"vary_colors": False},
                 {"value_axis": xlcraft.ChartAxis(title="Data!A1")},
                 {"category_axis": xlcraft.ChartAxis(number_format="0%")},
-                {"value_axis": xlcraft.ChartAxis(log_base=10)},
+                {"category_axis": xlcraft.ChartAxis(log_base=10)},
                 {"category_axis": xlcraft.ChartAxis(title="auto")},
                 {"category_axis": xlcraft.ChartAxis(min=0)},
                 {"data_labels": xlcraft.DataLabels(value=True)},
@@ -284,15 +284,15 @@ def test_a_series_without_a_name_or_categories_holds_neither(tmp_path: Path) -> 
 
 @pytest.mark.parametrize(
     ("folder", "case"),
-    [("windows", "combo_change_line"), ("windows", "combo_change_secondary"),
+    [("windows", "combo_line"), ("windows", "combo_change_secondary"),
      ("", "combo_line"), ("", "combo_secondary")],
 )  # fmt: skip
 def test_a_combination_is_written_as_excel_writes_it(
     case: str, folder: str, tmp_path: Path
 ) -> None:
     """A column chart's second series a line, on the primary or a secondary axis (xlio's
-    capture chart_features: Change Chart Type > Combo on Windows, which drops the bar group's
-    overlap; the Mac's object model, which keeps it)."""
+    capture chart_features): on Windows Insert > Combo's own form, and with a secondary axis
+    Change Chart Type > Combo's, whose tick marks differ; the Mac's object model."""
     excel = _excel_chart(folder, case)
     assert excel is not None
     out = tmp_path / "out.xlsx"
@@ -356,3 +356,73 @@ def test_colors_varied_by_point_are_written_as_excel_writes_them(
     assert points == 3
     assert mine["group"] == theirs["group"]
     assert mine["series"] == theirs["series"]
+
+
+@pytest.mark.parametrize("platform", ["windows", "mac"])
+def test_a_chart_sheet_is_the_one_excel_moves_a_chart_to(platform: str, tmp_path: Path) -> None:
+    """Its sheet part, its frame and its chart, as Chart Design > Move Chart writes them."""
+    folder = "windows" if platform == "windows" else ""
+    excel = {}
+    for line in (FEATURES / folder / "chart_features.tsv").read_text("utf-8").splitlines():
+        part = line.split("\t", 3)
+        if part[:2] == ["chart_sheet", "part"]:
+            excel[part[2]] = part[3].replace("\\r\\n", "\n")
+    out = tmp_path / "out.xlsx"
+    with xlcraft.open(BASE, platform=platform) as book:  # type: ignore[arg-type]
+        assert book.add_chart_sheet("Chart1", "column", "Data!A1:B4") == "Chart1"
+        (view,) = book.charts
+        assert (view.sheet, view.name, view.anchor) == ("Chart1", None, None)
+        book.save(out)
+    with zipfile.ZipFile(out) as z:
+        ours = {n: z.read(n).decode() for n in z.namelist() if n.startswith("xl/")}
+        sheets = re.findall(r'<sheet name="([^"]*)"', ours["xl/workbook.xml"])
+    assert sheets[0] == "Chart1"
+    assert re.search(r'activeTab="[1-9]', ours["xl/workbook.xml"]) is None
+
+    def plain(xml: str) -> str:
+        xml = re.sub(r"\s*[\r\n]+", "", xml)
+        return re.sub(r'(xr:uid|zoomScale|\bid)="[^"]*" ?', "", xml)
+
+    sheet = "xl/chartsheets/sheet1.xml"
+    tail = re.compile(r"<sheetPr/>.*</chartsheet>", re.S)
+    (mine,), (theirs,) = (tail.findall(plain(p[sheet])) for p in (ours, excel))
+    assert mine == theirs
+    frame = re.compile(r"<xdr:absoluteAnchor>.*</xdr:absoluteAnchor>", re.S)
+    drawing = "xl/drawings/drawing1.xml"
+    (mine,), (theirs,) = (frame.findall(plain(p[drawing])) for p in (ours, excel))
+    assert mine == theirs
+    chart = "xl/charts/chart1.xml"
+    assert _elements(ours[chart], "barChart") == _elements(excel[chart], "barChart")
+
+
+def test_a_chart_sheet_s_place_options_and_refusals(tmp_path: Path) -> None:
+    out = tmp_path / "out.xlsx"
+    with xlcraft.open(BASE) as book:
+        book.create_sheet("Last")
+        book.add_chart_sheet("Trend", "line", "Data!A1:C8", after="Data", title="Sales",
+                             legend=None, activate=False)  # fmt: skip
+        book.add_chart_sheet("End", "pie", series=[xlcraft.ChartSeries("Data!B2:B8")], after="Last")
+        before = book.charts
+        with pytest.raises(ValueError, match="name the sheet"):
+            book.add_chart_sheet("More", "line", "A1:C8")
+        with pytest.raises(ValueError, match="a sheet named"):
+            book.add_chart_sheet("trend", "line", "Data!A1:C8")
+        with pytest.raises(xlcraft.UnsupportedError):
+            book.add_chart_sheet("More", "pie", "Data!A1:C8", vary_colors=True)
+        assert book.charts == before
+        book.save(out)
+    with xlcraft.open(out) as book:
+        assert [(c.sheet, c.kind, c.title) for c in book.charts] == [
+            ("Trend", "line", "Sales"), ("End", "pie", "auto"),
+        ]  # fmt: skip
+
+
+def test_a_new_series_takes_the_color_given() -> None:
+    with xlcraft.open(BASE) as book:
+        sheet = book["Data"]
+        red = xlcraft.ChartSeries("B2:B8", color="FF0000")
+        sheet.add_chart("K2", "column", series=[red], name="Red")
+        with pytest.raises(xlcraft.UnsupportedError):
+            sheet.add_chart("K20", "line", series=[red])
+        chart = next(c for c in book.charts if c.name == "Red")
+        assert chart.modelled

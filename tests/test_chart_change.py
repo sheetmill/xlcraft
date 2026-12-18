@@ -71,6 +71,16 @@ WRITTEN = {
     "markers_one": _series("Lines", 1, markers=True),
     "grid_minor_on": _value(minor_gridlines=True),
     "grid_category_on": _category(major_gridlines=True),
+    "val_bounds_auto": _value("Fixed", min=None, max=None),
+    "val_units_auto": _value("Fixed", major_unit=None, minor_unit=None),
+    "val_log": _value(log_base=10),
+    "series_values": _series("Columns", 2, values="D2:D8"),
+    "series_other_cells": _series("Columns", 1, values="D2:D8"),
+    "data_narrower": _data("Columns", "A1:B8"),
+    "data_rows": _data("Columns", "A1:C3", series_in="rows"),
+    "series_color": _series("Columns", 2, color="FF0000"),
+    "series_removed": ("Columns", lambda sheet: sheet.remove_chart_series("Columns", 2)),
+    "series_first_removed": ("Columns", lambda sheet: sheet.remove_chart_series("Columns", 1)),
     "gap_width": _chart("Columns", gap_width=50),
     "overlap": _chart("Columns", overlap=20),
     "stacked": _chart("Columns", grouping="stacked"),
@@ -107,14 +117,7 @@ RIBBON = {
 }
 # the recorded changes xlcraft does not write yet
 REFUSED = {
-    "val_bounds_auto": _value("Fixed", min=None, max=None),
-    "val_units_auto": _value("Fixed", major_unit=None, minor_unit=None),
-    "val_log": _value(log_base=10),
-    "series_values": _series("Columns", 2, values="D2:D8"),
-    "series_other_cells": _series("Columns", 1, values="D2:D8"),
     "data_longer": _data("Columns", "A1:C9"),  # a blank label: the labels become a series
-    "data_narrower": _data("Columns", "A1:B8"),
-    "data_rows": _data("Columns", "A1:C3", series_in="rows"),
 }
 
 
@@ -139,8 +142,7 @@ def test_every_recorded_change_is_written_or_refused() -> None:
     # written (``labels_added``, ``labels_none``); one series of a chart-wide setting
     # (``smooth_one``, compared below)
     uncalled = {"none", "labels_none", "labels_added", "smooth_one", "markers_line_none",
-                "series_color", "series_added", "series_removed", "series_first_removed",
-                "deleted"}  # fmt: skip
+                "series_added", "deleted"}  # fmt: skip
     assert set(mac) == {*WRITTEN, *REFUSED, *uncalled}
     ribbon = {c for c in windows if c.startswith("ribbon_")}
     # added with Excel's own words, "Chart Title", which a call gives as the title's text
@@ -342,6 +344,7 @@ def test_the_chart_is_given_by_position_alone() -> None:
     for method in (
         xlcraft.Sheet.change_chart, xlcraft.Sheet.set_chart_data,
         xlcraft.Sheet.add_chart_series, xlcraft.Sheet.change_chart_series,
+        xlcraft.Sheet.remove_chart_series, xlcraft.Sheet.delete_chart,
     ):  # fmt: skip
         _, chart, *_ = inspect.signature(method).parameters.values()
         assert (chart.name, chart.kind) == ("chart", inspect.Parameter.POSITIONAL_ONLY)
@@ -407,3 +410,92 @@ def test_a_series_added_is_the_one_a_wider_range_gives(
         book.save(out)
     excel = _recorded(CAPTURES / "chart_change_mac.tsv")["data_wider"][2]
     assert _same(charts(out)["Columns"]) == _same(excel)
+
+
+def _format(case: str) -> str:
+    """A case of xlio's capture chart_format: Excel for Mac, on this same workbook."""
+    for line in (CAPTURES / "xlio" / "chart_format.tsv").read_text("utf-8").splitlines():
+        row = line.split("\t", 3)
+        if row[:2] == [case, "part"]:
+            return _same(row[3].replace("\\r\\n", " "))
+    raise AssertionError(case)
+
+
+@pytest.mark.parametrize(
+    ("case", "change"),
+    [
+        ("auto", _series("Columns", 1, color=None)),
+        ("auto_bars", _series("Bars", 1, color=None)),
+        ("line_cells", _series("Lines", 1, values="D2:D8")),
+        ("scatter_cells", _series("Points", 1, values="D2:D5")),
+        ("pie_cells", _series("Share", 1, values="D2:D8")),
+        ("labels_cells", _series("Fixed", 1, values="D2:D8")),
+        ("cells_color", _series("Columns", 1, values="D2:D8", color="FF0000")),
+    ],
+)
+def test_a_series_formatting_goes_as_excel_takes_it(
+    case: str, change: tuple[str, Change], tmp_path: Path
+) -> None:
+    from capture.chart_change import charts
+
+    out = tmp_path / "out.xlsx"
+    with xlcraft.open(EXCEL, platform="mac") as book:
+        change[1](book["Data"])
+        book.save(out)
+    assert _same(charts(out)[change[0]]) == _format(case)
+
+
+def test_a_chart_is_deleted_the_others_kept(tmp_path: Path) -> None:
+    import zipfile
+
+    from capture.chart_change import charts
+
+    kind, left = _recorded(CAPTURES / "chart_change_mac.tsv")["deleted"][1:]
+    out = tmp_path / "out.xlsx"
+    with xlcraft.open(EXCEL, platform="mac") as book:
+        sheet = book["Data"]
+        with pytest.raises(KeyError):
+            sheet.delete_chart("Nothing")
+        sheet.change_chart("Columns", legend=None)
+        sheet.delete_chart("columns")
+        assert [c.name for c in book.charts] == left.split()
+        book.save(out)
+    assert kind == "gone"
+    before = charts(EXCEL)
+    before.pop("Columns")
+    assert charts(out) == before
+    with zipfile.ZipFile(out) as z:
+        assert len([n for n in z.namelist() if n.startswith("xl/charts/")]) == len(before)
+
+
+def test_a_chart_xlcraft_does_not_change_is_deleted_too() -> None:
+    with xlcraft.open(CAPTURES / "pivot_chart_shapes_excel_mac.xlsx") as book:
+        chart = next(c for c in book.charts if c.pivot_table is not None)
+        tables = len(book.pivot_tables)
+        book[chart.sheet].delete_chart(chart)
+        assert chart not in book.charts
+        assert len(book.pivot_tables) == tables
+
+
+def test_a_series_that_cannot_go_is_refused() -> None:
+    with xlcraft.open(EXCEL) as book:
+        before = book.charts
+        with pytest.raises(xlcraft.UnsupportedError):
+            book["Data"].remove_chart_series("Bare", 1)
+        with pytest.raises(IndexError):
+            book["Data"].remove_chart_series("Columns", 3)
+        assert book.charts == before
+
+
+def test_a_color_refused_after_other_cells_leaves_both_undone() -> None:
+    with xlcraft.open(EXCEL) as book:
+        sheet, before = book["Data"], book.charts
+        sheet.set("H200", 5)
+        for color, error in (("red", xlcraft.UnsupportedError), (7, TypeError)):
+            with pytest.raises(error):
+                sheet.change_chart_series("Columns", 1, values="D2:D8", color=color)  # type: ignore[arg-type]
+            assert book.charts == before
+        with pytest.raises(xlcraft.UnsupportedError):
+            sheet.change_chart_series("Lines", 1, values="D2:D8", color="FF0000")
+        assert book.charts == before
+        assert sheet.value("H200") == 5

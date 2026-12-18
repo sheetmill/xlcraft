@@ -28,6 +28,7 @@ from xlcraft._chart_view import ChartAxis
 from xlcraft._errors import UnsupportedError
 from xlcraft._pivot_spec import UNCHANGED, Unchanged
 from xlcraft._refs import PlatformName, address, area, cell_position
+from xlcraft._styles import Color
 
 KINDS = {
     "column": ("barChart", "col"),
@@ -50,6 +51,7 @@ class Planned:
     values: str
     numbers: bool = False  # categories of dates or numbers alone, written as numbers
     text: str | None = None  # a name given as a text
+    color: Color | None = None  # its fill
 
 
 def _kind_of(value: Any, code: str) -> str:
@@ -200,6 +202,8 @@ def check_axis(argument: str, settings: Mapping[str, Any]) -> None:
             )
         elif name == "deleted":
             fine = bool(value)
+        elif name == "log_base":  # a base, or ``auto`` for none (``val_log``)
+            fine = argument == "value_axis"
         else:
             fine = name in _AXIS_WRITTEN and value is not None
             fine = fine and not (category and name in _AXIS_SCALE)
@@ -360,6 +364,8 @@ class ChartSeries:
         kind: ``"line"`` for a line series in a column chart (a combination, as Insert > Combo
             makes it); ``None``: the chart's kind.
         secondary: With ``kind="line"``, plotted on a secondary value axis.
+        color: The fill of a column or bar series: ``"RRGGBB"`` or a theme color without a tint;
+            ``None``: Excel's automatic one, by its place.
     """
 
     values: str
@@ -368,6 +374,7 @@ class ChartSeries:
     name: str | None = None
     kind: str | None = None
     secondary: bool = False
+    color: Color | None = None
 
 
 # a title that is a reference to a cell, its sheet named
@@ -425,13 +432,18 @@ def given(kind: str, series: Sequence[ChartSeries], sheet: str) -> list[Planned]
             raise ValueError(f"a {kind} chart's series take categories, not x_values")
         if (s.kind is not None or s.secondary) and (kind != "column" or s.kind != "line"):
             raise ValueError("a series of another kind: a line in a column chart alone")
+        if s.color is not None and (kind not in ("column", "bar") or s.kind == "line"):
+            raise UnsupportedError(
+                "chart.feature", "the color of a series other than columns or bars: xlcraft does "
+                "not write it yet: nothing was changed", sheet=sheet,
+            )  # fmt: skip
         categories = s.x_values if kind == "scatter" else s.categories
         name = None
         if s.name is not None and "!" in s.name and _REF.fullmatch(s.name):
             name = absolute(s.name, sheet)
         out.append(Planned(
             name, None if categories is None else absolute(categories, sheet),
-            absolute(s.values, sheet), text=None if name else s.name,
+            absolute(s.values, sheet), text=None if name else s.name, color=s.color,
         ))  # fmt: skip
     return out
 

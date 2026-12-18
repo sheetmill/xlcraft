@@ -28,9 +28,11 @@ from xlcraft._chart_view import (
     secondary_of,
     views,
 )
+from xlcraft._convert import _color
 from xlcraft._errors import RefusedError, UnsupportedError
 from xlcraft._pivot_spec import UNCHANGED, Unchanged
 from xlcraft._refs import PlatformName, area
+from xlcraft._styles import Color
 
 LEGENDS = {"right": "r", "left": "l", "top": "t", "bottom": "b", "top_right": "tr", None: None}
 
@@ -44,7 +46,7 @@ def feature(message: str, sheet: str) -> UnsupportedError:
 
 
 def find(
-    data: bytes, sheet: str, name: str | ChartView, platform: PlatformName
+    data: bytes, sheet: str, name: str | ChartView, platform: PlatformName, *, changed: bool = True
 ) -> tuple[xlio.Chart, ChartView]:
     """The sheet's chart ``name`` names (case aside), or a view of :attr:`Workbook.charts`.
 
@@ -73,7 +75,7 @@ def find(
             "Workbook.charts: nothing was changed", sheet=sheet,
         )  # fmt: skip
     (view,) = found
-    if not view.modelled:
+    if changed and not view.modelled:
         raise UnsupportedError(
             "chart.not_modelled", f"the chart {called!r} holds what xlcraft does not change "
             f"({', '.join(view.reasons)}): nothing was changed", sheet=sheet,
@@ -92,6 +94,10 @@ def _at(sheet: xlio.Sheet, position: int) -> xlio.Chart:
         if frames.index(key) == position - 1:
             return chart
     raise KeyError(position)  # pragma: no cover - the views number the same charts
+
+
+# the settings of an axis Excel works out where the axis has none of its own
+_AUTOMATIC = ("min", "max", "major_unit", "minor_unit", "log_base")
 
 
 def axis_settings(
@@ -137,7 +143,7 @@ def axis_settings(
                          "major_gridlines": argument not in ("category_axis", "secondary_axis"),
                          }.get(f.name)  # fmt: skip
             if value != getattr(now, f.name):
-                wanted[f.name] = value
+                wanted[f.name] = "auto" if value is None and f.name in _AUTOMATIC else value
         _chart_add.check_axis(argument, wanted)
         if "title" in wanted and now.title is not None:
             raise feature(f"the {argument}'s title changed or removed", sheet)
@@ -156,17 +162,30 @@ def written(
     part: str,
     sheet: str,
 ) -> None:
-    """Make ``change`` to the chart ``part`` and write it, or leave the package as ``data``.
+    """Make ``change`` to the chart ``part`` and write it, or leave the package as ``data``."""
+    saved(package, data, reopen, lambda p: change(p.chart(part)), sheet, part)
+
+
+def saved(
+    package: xlio.edit.Package,
+    data: bytes,
+    reopen: Callable[[bytes], object],
+    change: Callable[[xlio.edit.Package], None],
+    sheet: str,
+    part: str | None = None,
+) -> None:
+    """Make ``change`` to the package and write it, or leave the package as ``data`` holds it.
 
     xlio checks what a part can take as it writes it: what it refuses there is refused here,
     with the package as it was.
     """
     buffer = io.BytesIO()
     try:
-        change(package.chart(part))
+        change(package)
         package.save_to(buffer)
-        with zipfile.ZipFile(buffer) as z:  # an element xlio adds to a part spelled otherwise
-            ET.fromstring(z.read(part.lstrip("/")))
+        if part is not None:
+            with zipfile.ZipFile(buffer) as z:  # an element added to a part spelled otherwise
+                ET.fromstring(z.read(part.lstrip("/")))
     except (KeyError, ValueError, ET.ParseError) as exc:
         reopen(data)
         said = str(exc.args[0] if exc.args else exc)
@@ -377,9 +396,8 @@ def _rewired(
     was = None if held is None else held.reference
     if new.values != was:
         if formatted(chart, old.where) and not _share_cells(was, new.values):
-            raise feature(
-                "a formatted series given other cells (Excel takes its formatting off)", sheet,
-            )  # fmt: skip
+            # its fill, outline and points' own go, its markers and labels stay
+            out.append(lambda c: c.remove_format(old.where))
         where = f"{old.where}/{'yVal' if scatter else 'val'}"
         out.append(lambda c: c.set_data(where, "numRef", reference=new.values, cache=values))
     place = f"{old.where}/tx"
@@ -436,7 +454,14 @@ def data(
     if not planned:
         raise RefusedError("chart.data", f"a range of blank cells: {ref!r}", sheet=source)
     more = len(planned) - len(view.series)
-    if more < 0 or (more and kind not in ("column", "bar")):
+    held = [series_at(chart, k)[1] for k in range(1, len(view.series) + 1)]
+    scatter = kind == "scatter"
+    for k, new in enumerate(planned):
+        reads = [j for j, s in enumerate(held) if (v := s.y_val if scatter else s.val) is not None
+                 and _share_cells(v.reference, new.values)]  # fmt: skip
+        if reads and k not in reads:  # its formatting goes with its cells (``data_longer``)
+            raise feature("a range that moves a series to another place", view.sheet)
+    if more > 0 and kind not in ("column", "bar"):
         raise feature(
             f"a range of {len(planned)} series for a chart of {len(view.series)}", view.sheet
         )
@@ -447,7 +472,9 @@ def data(
             out.append(_added(chart.groups[0], new, cached, view.sheet))
             continue
         _, old = series_at(chart, k)
-        out += _rewired(chart, old, new, cached, kind == "scatter", view.sheet)
+        out += _rewired(chart, old, new, cached, scatter, view.sheet)
+    for old in reversed(held[len(planned) :]):  # each write renumbers the places after it
+        out.append(lambda c, w=old.where: c.remove_series(w))  # type: ignore[misc]
     return out
 
 
@@ -474,6 +501,8 @@ def _added(
             typed = "strRef" if isinstance(across, xlio.StrCache) else "numRef"
             c.set_data(f"{where}/cat", typed, reference=new.categories, cache=across)
         c.set_data(f"{where}/val", "numRef", reference=new.values, cache=values)
+        if new.color is not None:
+            c.set_series(where, color=_color(new.color))
 
     return add
 
@@ -499,6 +528,25 @@ def add(
     return [_added(chart.groups[0], new, cached, sheet)]
 
 
+def remove(chart: xlio.Chart, view: ChartView, position: int) -> Callable[[xlio.edit.Chart], None]:
+    """The call that removes the series at ``position``; the others keep their colors."""
+    _, one = series_at(chart, position)
+    if len(chart.groups) > 1:
+        raise feature("a combination's series removed", view.sheet)
+    if len(view.series) == 1:
+        raise feature("a chart's only series removed", view.sheet)
+    return lambda c: c.remove_series(one.where)
+
+
+def colored(
+    kind: str, where: str, color: Color | None, sheet: str
+) -> Callable[[xlio.edit.Chart], None]:
+    """The call that fills a series of columns or bars; ``None``: Excel's automatic color."""
+    if kind not in ("column", "bar"):
+        raise feature(f"the color of a {kind} chart's series", sheet)
+    return lambda c: c.set_series(where, color=_color(color) or "auto")
+
+
 def series(
     chart: xlio.Chart,
     view: ChartView,
@@ -516,7 +564,7 @@ def series(
     if not scatter and "x_values" in given:
         raise ValueError(f"a {kind} chart's series take categories, not x_values")
     out: list[Callable[[xlio.edit.Chart], None]] = []
-    sources = {k: v for k, v in given.items() if k != "markers"}
+    sources = {k: v for k, v in given.items() if k not in ("markers", "color")}
     if sources:
         now = _read(one, scatter, sheet)
         name, text = now.name, now.text
@@ -544,4 +592,6 @@ def series(
                     out += _rewired(chart, other, made, theirs, scatter, sheet)
     if "markers" in given:
         out += markers(kind, one, given["markers"], sheet)
+    if "color" in given:
+        out.append(colored(kind, one.where, given["color"], sheet))
     return out

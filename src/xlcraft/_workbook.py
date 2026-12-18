@@ -37,7 +37,8 @@ from xlcraft import (
     _slicers,
 )
 from xlcraft._blank import blank_workbook
-from xlcraft._chart_view import ChartView
+from xlcraft._chart_add import ChartSeries, DataLabels
+from xlcraft._chart_view import ChartAxis, ChartView
 from xlcraft._errors import (
     EditNoticeWarning,
     Notice,
@@ -431,6 +432,115 @@ class Workbook:
             self._pkg.book.set_active_sheet(sheet.name)
         self._edited()
         return self[sheet.name]
+
+    def add_chart_sheet(
+        self,
+        name: str,
+        kind: str,
+        data: str | None = None,
+        *,
+        before: str | None = None,
+        after: str | None = None,
+        activate: bool = True,
+        series: Sequence[ChartSeries] | None = None,
+        series_in: Literal["rows", "columns"] | None = None,
+        grouping: str | None = None,
+        title: str | None = "auto",
+        legend: str | None = "auto",
+        category_axis: ChartAxis | None = None,
+        value_axis: ChartAxis | None = None,
+        secondary_axis: ChartAxis | None = None,
+        x_axis: ChartAxis | None = None,
+        y_axis: ChartAxis | None = None,
+        gap_width: int | None = None,
+        overlap: int | None = None,
+        vary_colors: bool | None = None,
+        markers: bool | None = None,
+        smooth: bool | None = None,
+        lines: bool | None = None,
+        data_labels: DataLabels | None = None,
+    ) -> str:
+        """Add a chart sheet showing a new chart, and return the sheet's name.
+
+        Route: the chart :meth:`Sheet.add_chart` makes, then Chart Design > Move Chart > New sheet
+        (xlio's capture ``chart_features``, ``chart_sheet``, both platforms). The sheet goes
+        before the active one, as Excel puts it, and becomes active unless ``activate`` is false.
+        :attr:`charts` reads its chart, whose ``name`` there is ``None``.
+
+        Args:
+            name: The sheet's name (Excel's own are ``Chart1``, ``Chart2``).
+            kind: ``"column"``, ``"bar"``, ``"line"``, ``"pie"`` or ``"scatter"``.
+            data: The range, with its sheet (``"Data!A1:C8"``); or ``series``, each reference
+                with its sheet.
+            before: The sheet it goes before, or
+            after: the sheet it goes after.
+            activate: Make it the active sheet.
+            series: As :meth:`Sheet.add_chart` takes it.
+            series_in: As :meth:`Sheet.add_chart` takes it.
+            grouping: As :meth:`Sheet.add_chart` takes it.
+            title: As :meth:`Sheet.add_chart` takes it.
+            legend: As :meth:`Sheet.add_chart` takes it.
+            category_axis: As :meth:`Sheet.add_chart` takes it.
+            value_axis: As :meth:`Sheet.add_chart` takes it.
+            secondary_axis: As :meth:`Sheet.add_chart` takes it.
+            x_axis: As :meth:`Sheet.add_chart` takes it.
+            y_axis: As :meth:`Sheet.add_chart` takes it.
+            gap_width: As :meth:`Sheet.add_chart` takes it.
+            overlap: As :meth:`Sheet.add_chart` takes it.
+            vary_colors: As :meth:`Sheet.add_chart` takes it.
+            markers: As :meth:`Sheet.add_chart` takes it.
+            smooth: As :meth:`Sheet.add_chart` takes it.
+            lines: As :meth:`Sheet.add_chart` takes it.
+            data_labels: As :meth:`Sheet.add_chart` takes it.
+
+        Raises:
+            KeyError: ``before``, ``after`` or a reference names no sheet.
+            ValueError: A reference without its sheet; a name Excel refuses or a sheet has
+                (:meth:`create_sheet`); both ``before`` and ``after``; what
+                :meth:`Sheet.add_chart` refuses so.
+            RefusedError: ``chart.data``, as :meth:`Sheet.add_chart`.
+            UnsupportedError: ``chart.feature``, as :meth:`Sheet.add_chart`. Nothing is changed.
+        """
+        references = [data] if data is not None else [
+            r for s in series or () for r in (s.values, s.categories, s.x_values) if r is not None
+        ]  # fmt: skip
+        for reference in references:
+            if "!" not in reference:
+                raise ValueError(f"a chart sheet has no cells: name the sheet of {reference!r}")
+        sheets, active, _ = self._tabs()
+        if before is None and after is None:
+            before = active
+        place = self._place(None, before, after)
+        beside = sheets[place] if place < len(sheets) else None
+
+        def insert(template: bytes) -> xlio.edit.AddedChart:
+            if beside is None:
+                return self._pkg.add_chart_sheet(template, name=name, after=sheets[-1])
+            return self._pkg.add_chart_sheet(template, name=name, before=beside)
+
+        self[self._pkg.sheet_names[0]]._insert_chart(insert, kind, data, {
+            "series": series,
+            "series_in": series_in,
+            "grouping": grouping,
+            "title": title,
+            "legend": legend,
+            "category_axis": category_axis,
+            "value_axis": value_axis,
+            "secondary_axis": secondary_axis,
+            "x_axis": x_axis,
+            "y_axis": y_axis,
+            "gap_width": gap_width,
+            "overlap": overlap,
+            "vary_colors": vary_colors,
+            "markers": markers,
+            "smooth": smooth,
+            "lines": lines,
+            "data_labels": data_labels,
+        })  # fmt: skip
+        if activate:
+            self._pkg.book.set_active_sheet(name)
+        self._edited()
+        return name
 
     def _tabs(self) -> tuple[list[str], str, dict[str, str]]:
         """Every sheet's name in tab order, the active sheet's, and each one's state."""
@@ -1015,10 +1125,9 @@ class Workbook:
             )
         else:
             edit = structure.Edit.move_range(sheet, box, to, to_sheet=other)
-        paste = Paste(plan, kind, sheet, box, to_sheet, tiles)
+        paste = Paste(plan, kind, sheet, box, to_sheet, tiles, self._platform)
         handled = paste.handled(bool(copies))
         paste.check(edit, handled=handled)
-        paste.check_charts(LineSizes(data, self._platform))
         # notes, threads and drawings copied as xlio copies them, onto cells whose notes and
         # threads go first (a note on a cell written over goes: capture structure_copy)
         by_copy = "copy.threaded_comments" in handled
@@ -1028,14 +1137,14 @@ class Workbook:
                 writer.clear_notes(*tile)
             data = self._rebase()  # a new package: read it after
             plan = Plan(self._pkg, data, _io_limits(self._limits))
-            paste = Paste(plan, kind, sheet, box, to_sheet, tiles)
+            paste = Paste(plan, kind, sheet, box, to_sheet, tiles, self._platform)
         if not by_copy and paste.notes_needed():
             # the other sheet gets its notes parts as xlio writes them, through a placeholder
             # on the target's first cell, which the paste writes over
             self._pkg.sheet(to_sheet).set_note(*to, "", box=_PLACEHOLDER_BOX)
             rebased = self._rebase()  # a new package: read it after
             plan = Plan(self._pkg, rebased, _io_limits(self._limits))
-            paste = Paste(plan, kind, sheet, box, to_sheet, tiles)
+            paste = Paste(plan, kind, sheet, box, to_sheet, tiles, self._platform)
         whole_rows = (box[1], box[3]) == (1, MAX_COLUMN)
         whole_columns = (box[0], box[2]) == (1, MAX_ROW)
         layout = Layout(data, sheet, self._platform) if whole_rows or whole_columns else None

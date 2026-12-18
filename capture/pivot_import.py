@@ -344,6 +344,12 @@ def copied(xlio: Path, suite: str) -> list[Path]:
     return made
 
 
+def chart_format(xlio: Path) -> list[Path]:
+    """Copy ``chart_format``, recorded on the Mac from a workbook of this repository."""
+    name = "chart_format.tsv"
+    return [Path(shutil.copyfile(xlio / "tests" / "captures" / name, TARGET / name))]
+
+
 AREAS_BUILT = ("pivot_totals", "pivot_fields", "pivot_filters", "pivot_layouts",
                "pivot_page_formats", "pivot_values_first", "pivot_values_rows",
                "pivot_col_formats")  # fmt: skip
@@ -647,6 +653,7 @@ def main() -> None:
             "conditions",
             "chart-unlink",
             "chart-features",
+            "chart-format",
         ],
     )
     parser.add_argument("xlio", help="an xlio checkout (tabular: an archive of its main)")
@@ -679,6 +686,7 @@ def main() -> None:
         "conditions": lambda xlio: copied(xlio, "pivot_conditions"),
         "chart-unlink": lambda xlio: copied(xlio, "pivot_chart_unlink"),
         "chart-features": lambda xlio: copied(xlio, "chart_features"),
+        "chart-format": chart_format,
     }[args.action]
     for path in archives.settled(run(Path(args.xlio))):
         print(path)

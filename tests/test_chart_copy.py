@@ -133,23 +133,6 @@ def test_a_block_xlio_is_to_copy_is_refused(case: str, tmp_path: Path) -> None:
         assert book.charts == before
 
 
-def test_a_chart_the_block_holds_in_part_stays() -> None:
-    """Excel takes a chart along only with a block that holds all of it."""
-    with xlcraft.open(BASE) as book:
-        book["Data"].move_range("E1:G6", "P1")
-        assert next(c.anchor for c in book.charts if c.name == "Own") == "E2:L16"
-
-
-def test_a_chart_moved_over_lines_of_other_sizes_is_refused() -> None:
-    with xlcraft.open(BASE) as book:
-        sheet = book["Data"]
-        sheet.set_row_height(62, 40)
-        with pytest.raises(xlcraft.UnsupportedError) as caught:
-            sheet.move_range("A1:M18", "A60")
-        assert caught.value.code == "copy.drawing"
-        assert next(c.anchor for c in book.charts if c.name == "Own") == "E2:L16"
-
-
 def test_a_copied_chart_has_its_own_style_and_ids(tmp_path: Path) -> None:
     """Style and colors parts are copied, not shared; a change to the copy leaves the original."""
     styled, out = tmp_path / "styled.xlsx", tmp_path / "out.xlsx"
