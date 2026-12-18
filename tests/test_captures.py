@@ -1250,3 +1250,32 @@ def test_a_deletion_taking_a_whole_pivot_table_is_made_as_excel_makes_it(tmp_pat
         assert all(r[1:].startswith("xl/charts/") for r in differ), (name, sorted(differ))
         compared += 1
     assert compared == 6  # sheet_p1 stopped Excel on both platforms: not saved
+
+
+@pytest.mark.parametrize("platform", ["windows", "mac"])
+@pytest.mark.parametrize("field", ["region", "kind"])
+def test_a_sheet_whose_slicer_filters_another_sheets_table_is_deleted_as_excel_does(
+    tmp_path, platform, field
+):
+    """Capture pivot_slicer_sheet (the ribbon, the Edit menu): the sheet takes its slicer and the
+    slicer's cache; the other table keeps the items hidden on its rows' field, and shows every
+    record again where the field is on no axis; the pivot cache stays."""
+    from capture.pivot_slicer_sheet import rows
+
+    import xlcraft
+
+    tsv = CAPTURES / (
+        "windows/pivot_slicer_sheet.tsv" if platform == "windows" else "pivot_slicer_sheet_mac.tsv"
+    )
+    excel = [
+        line.split("\t", 1)[1] for line in tsv.read_text("utf-8").splitlines()[1:]
+        if line.startswith(f"menu_{field}\t")
+    ]  # fmt: skip
+    base = CAPTURES / "windows" / f"pivot_slicer_sheet_built_{field}.xlsx"
+    out = tmp_path / "out.xlsx"
+    with xlcraft.open(base, platform=platform, on_notice="ignore") as book:  # type: ignore[arg-type]
+        book.delete_sheet("P1")
+        book.save(out)
+    ours = rows(out)
+    assert ours, field
+    assert _whole_rows(ours) == _whole_rows(excel)

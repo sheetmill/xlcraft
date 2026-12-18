@@ -702,7 +702,9 @@ cell no point. Excel quotes the sheet names `C` and `P1` in these references, an
 xlcraft; Excel builds the tables and the slicer by the job format's operations): a sheet deleted
 through the ribbon (Windows) and the Edit menu (the Mac, on the workbooks Excel for Windows built)
 whose slicer, with items chosen, also filters a pivot table on another sheet
-(`windows/pivot_slicer_sheet.tsv`). The sheet goes with its table, its slicer and the slicer's
+(`windows/pivot_slicer_sheet.tsv`, `pivot_slicer_sheet_mac.tsv`, the platforms alike; the Mac's
+menu route deletes the sheet without the stop the object model met). The sheet goes with its table,
+its slicer and the slicer's
 cache; the other sheet's table, on the same pivot cache, stays: with a slicer on its rows' field
 it keeps hidden the items the slicer hid; with one on a field on no axis it shows every record
 again, its field keeping the items marked hidden. The pivot cache stays.
