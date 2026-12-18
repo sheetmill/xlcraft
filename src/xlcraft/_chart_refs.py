@@ -1,12 +1,10 @@
 """Charts' references moved by a structural edit, through xlio's chart model (private module).
 
-Every chart a sheet's drawing shows (embedded, on a chart sheet, a newer kind's ``chartEx`` and
-the chart in its fallback) has each of its references (``f``: series, titles and labels read from
-cells, extensions included) moved as a formula on no sheet, as xlrecalc's ``structure.move`` moves
-one, and written back through ``xlio.edit.Package.chart``, which changes those elements alone. The
-ranges of ``c15`` extensions (``sqref``: a filtered series' full range, a lost reference's form),
-which the model does not list, move the same way in the part's bytes, as do all the references of
-a chart part no drawing shows.
+Every chart part (embedded, on a chart sheet, a newer kind's ``chartEx`` and the chart in its
+fallback, and one no drawing shows, read by its name) has each of its references (``f``: series,
+titles and labels read from cells; the ranges of ``c15`` extensions, ``sqref``) moved as a formula
+on no sheet, as xlrecalc's ``structure.move`` moves one, and written back through
+``xlio.edit.Package.chart``, which changes those elements alone.
 
 A series' data the edit loses (its reference gains a ``#REF!``) takes the form Excel writes in a
 chart it has not drawn, whichever sheet is shown (capture ``chart_undrawn``, both platforms):
@@ -21,15 +19,12 @@ from __future__ import annotations
 import io
 import re
 from collections.abc import Collection
-from html import escape, unescape
 
 import xlio
 from xlrecalc import structure
 
 _CHART = re.compile(r"xl/charts/chart(?:Ex)?\d*\.xml")
-_SQREF = re.compile(rb"(<((?:[\w.-]+:)?sqref)>)([^<]*)(</\2>)")
 _QUOTED = re.compile(r'"(?:[^"]|"")*"')
-_REFERENCE = re.compile(rb"(<((?:[\w.-]+:)?(?:f|sqref))>)([^<]*)(</\2>)")
 
 
 def chart_parts(names: Collection[str]) -> list[str]:
@@ -50,6 +45,15 @@ def shown(data: bytes, limits: xlio.ReadLimits | None = None) -> dict[str, list[
     return out
 
 
+def unshown(
+    data: bytes, shown: dict[str, list[xlio.Chart]], limits: xlio.ReadLimits | None = None
+) -> list[xlio.Chart]:
+    """The chart parts of ``data`` that no sheet's drawing shows, read by their names."""
+    seen = {c.part for held in shown.values() for c in held}
+    with xlio.open(io.BytesIO(data), limits=limits) as book:
+        return [book.chart(p) for p in chart_parts(book.parts) if p not in seen]
+
+
 def move(
     package: xlio.edit.Package,
     charts: dict[str, list[xlio.Chart]],
@@ -57,28 +61,25 @@ def move(
     *,
     deleted: str | None = None,
     kept: Collection[tuple[str, str]] = (),
-    unshown: Collection[str] = (),
+    unshown: Collection[xlio.Chart] = (),
 ) -> None:
     """Move the references of ``charts`` (:func:`shown`) and of the ``unshown`` parts by ``made``.
 
     ``deleted``: a sheet the edit deletes, whose charts go with it. ``kept``: the pivot tables
     (sheet and name, case aside) the edit takes whole: a pivot chart of one becomes a plain chart
     whose references stay as stored, Excel's form (xlio's capture ``pivot_chart_unlink``).
-    ``unshown``: chart parts no sheet's drawing shows, which the model does not reach; their
-    references move in the part's bytes.
+    ``unshown``: the chart parts no sheet's drawing shows (:func:`unshown`), moved the same way.
     """
     for sheet, held in charts.items():
         if sheet == deleted:
             continue
         for chart in held:
-            if chart.pivot_source is not None and _table(chart.pivot_source) in kept:
+            if chart.pivot_source is not None and pivot_table(chart.pivot_source) in kept:
                 continue
             _move_chart(package, chart, made)
-    for part in unshown:
-        old = package.read(part)
-        new = _REFERENCE.sub(lambda m: _moved_element(m, made), old)
-        if new != old:
-            package.set(part, new)
+    for chart in unshown:
+        if chart.pivot_source is None or pivot_table(chart.pivot_source) not in kept:
+            _move_chart(package, chart, made)
 
 
 def errors(text: str) -> int:
@@ -101,18 +102,10 @@ def _lost_cache(source: xlio.ChartData, moved: str) -> xlio.NumCache | xlio.StrC
     return xlio.NumCache("General", 1, (xlio.CachePoint(0, "1", 1.0),))
 
 
-def _table(source: str) -> tuple[str, str]:
+def pivot_table(source: str) -> tuple[str, str]:
     """A pivot chart's ``pivotSource`` name (``[Book.xlsx]Sheet!PivotTable1``), as (sheet, name)."""
     at, _, name = source.rpartition("]")[2].rpartition("!")
     return at.strip("'").replace("''", "'").casefold(), name.casefold()
-
-
-def _moved_element(m: re.Match[bytes], made: structure.Edit) -> bytes:
-    text = unescape(m[3].decode("utf-8"))
-    moved = _moved(text, made)
-    if moved == text:
-        return m[0]
-    return m[1] + escape(moved, quote=False).encode("utf-8") + m[4]
 
 
 def _moved(text: str, made: structure.Edit) -> str:
@@ -144,7 +137,3 @@ def _move_chart(package: xlio.edit.Package, chart: xlio.Chart, made: structure.E
         new = _moved(reference.text, made)
         if new != reference.text:
             edited.set_reference(reference.where, new)
-    old = package.read(chart.part)
-    written = _SQREF.sub(lambda m: _moved_element(m, made), old)
-    if written != old:
-        package.set(chart.part, written)

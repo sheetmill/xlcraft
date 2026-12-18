@@ -375,10 +375,10 @@ class Plan:
         if new != old:
             self._pkg.set(workbook, new)
 
-    def _unshown_charts(self) -> list[str]:
-        """The chart parts no sheet's drawing shows."""
-        shown = {c.part for held in self.charts.values() for c in held}
-        return [p for p in _chart_refs.chart_parts(self.names) if p not in shown]
+    def _unshown_charts(self) -> list[xlio.Chart]:
+        """The chart parts no sheet's drawing shows, read by their names."""
+        parts = _chart_refs.chart_parts(self.names)
+        return _chart_refs.unshown(self._data, self.charts, self._limits) if parts else []
 
     def _taken_pivots(
         self, made: structure.Edit, edited: str | None, deleted: str | None

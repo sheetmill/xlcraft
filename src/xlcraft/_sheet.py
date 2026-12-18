@@ -27,6 +27,7 @@ import xlrecalc
 from xlrecalc import pivot, structure
 
 from xlcraft import (
+    _chart_refs,
     _filter,
     _held,
     _lost,
@@ -5367,9 +5368,19 @@ class Sheet:
         self._guard("sheet")
         found = self._workbook._pivot_state().table(self._name, name)
         data = self._workbook._rebase()
+        charts = _chart_refs.shown(data, self._workbook._read_limits)
+        key = (self._name.casefold(), found.name.casefold())
+        if any(
+            c.pivot_source is not None and _chart_refs.pivot_table(c.pivot_source) == key
+            for held in charts.values() for c in held
+        ):  # fmt: skip
+            raise UnsupportedError(
+                "pivot.chart", f"pivot table {found.name!r} has a PivotChart, which xlcraft does "
+                "not change: nothing was changed", sheet=self._name,
+            )  # fmt: skip
         try:
             self._xlio().remove_pivot_table(found.name)
-        except ValueError as exc:
+        except ValueError as exc:  # an xlio that refuses a PivotChart itself
             if "PivotChart" not in str(exc):
                 raise
             raise UnsupportedError(
