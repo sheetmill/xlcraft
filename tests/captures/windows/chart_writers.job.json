@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "job_id": "xlcraft-20261218-135518-chart-writers",
+ "job_id": "xlcraft-20261218-171532-chart-writers",
  "package": "xlcraft",
  "purpose": "xlcraft charts: other programs' charts, edited, opened by Excel and saved",
  "requires": {

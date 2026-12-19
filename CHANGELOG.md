@@ -24,8 +24,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - `Sheet.change_chart`, `set_chart_data`, `change_chart_series`, `add_chart_series`,
     `remove_chart_series` and `delete_chart` change a chart the sheet holds and keep the rest of it,
     formatting included, as Excel does.
-  - A series takes trendlines (`Trendline`), error bars (`ErrorBars`) and a color or a gradient (`Gradient`), on
-    a new chart or a stored one. A color these cannot describe, such as a tint or a pattern, reads `"other"`.
+  - A series takes trendlines (`Trendline`), error bars (`ErrorBars`) and a color, on a new chart or a
+    stored one. The color goes where Excel's automatic color would: the fill of columns and bars, which can be a
+    gradient (`Gradient`), the line of a line or scatter series, and its markers. What one color cannot
+    describe, such as a tint, a pattern, or a line and markers in different colors, reads `"other"`.
   - Charts are copied: with their sheet by `Workbook.copy_sheet`, and with a block by `Sheet.copy_range`, or by
     `Sheet.move_range` to another sheet, which takes pictures and shapes along too. A PivotChart goes with a
     block and goes on showing its table. All of these were refused (`copy.drawing`).

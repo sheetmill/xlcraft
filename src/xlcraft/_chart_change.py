@@ -27,7 +27,6 @@ from xlcraft._chart_view import (
     formatted,
     labels_of,
     secondary_of,
-    settled,
     views,
 )
 from xlcraft._errors import RefusedError, UnsupportedError
@@ -86,7 +85,7 @@ def find(
             f"({', '.join(view.reasons)}): nothing was changed", sheet=sheet,
         )  # fmt: skip
     with _reading.shared(data) as book:
-        return settled(_at(book.sheet(sheet), view.position), book), view
+        return _at(book.sheet(sheet), view.position), view
 
 
 def _at(sheet: xlio.Sheet, position: int) -> xlio.Chart:
@@ -229,6 +228,7 @@ def settings(
     group = chart.groups[0]
     mixed = len(chart.groups) > 1
 
+    _chart_add.check_spelled(given.get("title"))
     if "title" in given and given["title"] != view.title:
         title = given["title"]
         if title is None:
@@ -578,9 +578,8 @@ def remove(chart: xlio.Chart, view: ChartView, position: int) -> Callable[[xlio.
 def colored(
     kind: str, where: str, color: Color | Gradient | None, sheet: str
 ) -> Callable[[xlio.edit.Chart], None]:
-    """The call that fills a series of columns or bars; ``None``: Excel's automatic color."""
-    if kind not in ("column", "bar"):
-        raise feature(f"the color of a {kind} chart's series", sheet)
+    """The call that gives a series a color; ``None``: Excel's automatic one."""
+    _chart_extras.check_colored(kind, color, sheet)
     made = _chart_extras.fill(color) or "auto"
     return lambda c: c.set_series(where, color=made)
 

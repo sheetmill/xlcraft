@@ -263,7 +263,7 @@ CHANGES: dict[str, tuple[Change, tuple[str, ...]]] = {
     "series_values": (_series("C13:C16", values="D2:D8"), KINDS),
     "series_name": (_series(name="First"), KINDS),
     "series_categories": (_series(categories="B2:B8"), ("column", "line", "pie")),
-    "series_color": (_series(color="FF0000"), ("column", "bar", "combo")),
+    "series_color": (_series(color="FF0000"), WITH_AXES),
     "series_removed": (lambda s, c, k: s.remove_chart_series(c, 2),
                        ("column", "bar", "line", "scatter")),
     "trendlines": (_fitted("trendlines"), WITH_AXES[:-1]),

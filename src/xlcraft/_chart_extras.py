@@ -7,7 +7,7 @@ As Excel writes them (xlio's capture ``chart_additions``, both platforms), throu
 from __future__ import annotations
 
 from collections.abc import Callable, Mapping, Sequence
-from dataclasses import dataclass, replace
+from dataclasses import KW_ONLY, dataclass, replace
 from operator import methodcaller
 from typing import Any, Literal
 
@@ -55,6 +55,7 @@ class Trendline:
     """
 
     kind: TrendlineKind = "linear"
+    _: KW_ONLY
     order: int | None = None
     period: int | None = None
     forward: float | None = None
@@ -82,6 +83,7 @@ class ErrorBars:
     """
 
     kind: ErrorBarsKind = "standard_error"
+    _: KW_ONLY
     value: float | None = None
     direction: Literal["both", "plus", "minus"] = "both"
     plus_values: str | float | None = None
@@ -101,6 +103,7 @@ class Gradient:
     """
 
     stops: Sequence[Color] | Sequence[tuple[float, Color]]
+    _: KW_ONLY
     angle: float = 90
 
 
@@ -133,6 +136,24 @@ def check_color(color: object, sheet: str | None = None) -> None:
             "describe, not one it can write: leave color out to keep the fill as stored: "
             "nothing was changed", sheet=sheet,
         )  # fmt: skip
+
+
+def check_colored(kind: str, color: object, sheet: str | None = None) -> None:
+    """Refuse a color for a series whose kind no recording shows Excel giving one.
+
+    Raises:
+        UnsupportedError: ``chart.feature``.
+    """
+    check_color(color, sheet)
+    if kind in ("column", "bar") or (
+        kind in ("line", "scatter") and not isinstance(color, Gradient)
+    ):
+        return
+    what = "a gradient for a line or its markers" if isinstance(color, Gradient) else "the color"
+    raise UnsupportedError(
+        "chart.feature", f"{what} of a {kind} chart's series: how Excel writes it is not "
+        "recorded yet: nothing was changed", sheet=sheet,
+    )  # fmt: skip
 
 
 def fill(color: Color | Gradient | None) -> Any:
@@ -324,8 +345,9 @@ def trendlines(series: xlio.ChartSeries | None) -> tuple[Trendline, ...]:
     kinds: dict[str | None, Any] = {v: k for k, v in _TRENDS.items()}
     return tuple(
         _filled(Trendline(
-            kinds.get(t.type, "linear"), t.order, t.period, t.forward, t.backward, t.intercept,
-            bool(t.disp_eq), bool(t.disp_r_sqr), t.name,
+            kinds.get(t.type, "linear"), order=t.order, period=t.period, forward=t.forward,
+            backward=t.backward, intercept=t.intercept, equation=bool(t.disp_eq),
+            r_squared=bool(t.disp_r_sqr), name=t.name,
         ))
         for t in (series.trendlines if series is not None else ())
     )  # fmt: skip
@@ -347,37 +369,65 @@ def error_bars(series: xlio.ChartSeries | None) -> tuple[ErrorBars | None, Error
         direction: Any = b.err_bar_type or "both"
         valued = kind not in ("standard_error", "custom")
         out["x" if b.err_dir == "x" else "y"] = ErrorBars(
-            kind, (b.val if b.val is not None else _DEFAULT_VALUES.get(kind)) if valued else None,
-            direction, amount(b.plus), amount(b.minus), end_cap=not b.no_end_cap,
+            kind, direction=direction, end_cap=not b.no_end_cap,
+            value=(b.val if b.val is not None else _DEFAULT_VALUES.get(kind)) if valued else None,
+            plus_values=amount(b.plus), minus_values=amount(b.minus),
         )  # fmt: skip
     return out.get("x"), out.get("y")
 
 
-def color_of(series: xlio.ChartSeries) -> Color | Gradient | None:
-    """A series' own fill: a color, a linear gradient of them, or ``"other"`` (:data:`OTHER`).
+_LINED = ("lineChart", "scatterChart", "radarChart", "stockChart")  # series drawn as lines
 
-    ``None``: it has none, so Excel's automatic color.
+
+def color_of(series: xlio.ChartSeries, group: str) -> Color | Gradient | str | None:
+    """A series' own color: one, a linear gradient, or ``"other"`` (:data:`OTHER`).
+
+    ``None``: it has none, so Excel's automatic color. ``group``: its chart group's type. Of a
+    series drawn as a line, the color is that of each element the automatic one covers (xlio's
+    capture ``chart_series_color``): its line where it draws one, and its markers' fill and border
+    where it shows them; ``"other"`` where they are not in one color.
     """
+    if group not in _LINED:
+        return _painted(series.fill)
+    held: list[xlio.DrawingFill | xlio.DrawingLine | None] = []
+    if series.line is None or series.line.fill != "noFill":
+        held.append(series.line)
+    marker = series.marker
+    if marker is not None and marker.symbol != "none":
+        held += [marker.fill, marker.line]
+    if not held:
+        return OTHER  # it shows nothing: no color describes it
+    colors = [_drawn(h) if isinstance(h, xlio.DrawingLine) else _painted(h) for h in held]
+    return colors[0] if all(c == colors[0] for c in colors) else OTHER
 
-    def plain(color: xlio.DrawingColor | None) -> Color | None:
-        if color is None or color.modifiers or color.value is None:
-            return None
-        if color.kind == "srgbClr":
-            return color.value.upper()
-        slot = _SLOTS.get(color.value) if color.kind == "schemeClr" else None
-        return None if slot is None else ThemeColor(slot)
 
-    held = series.fill
-    if held is None:
+def _plain(color: xlio.DrawingColor | None) -> Color | None:
+    """A color the API has a value for: an RGB or a theme color, unchanged."""
+    if color is None or color.modifiers or color.value is None:
         return None
-    if held.kind == "solidFill":
-        return plain(held.color) or OTHER
-    if held.kind != "gradFill" or held.path is not None:
+    if color.kind == "srgbClr":
+        return color.value.upper()
+    slot = _SLOTS.get(color.value) if color.kind == "schemeClr" else None
+    return None if slot is None else ThemeColor(slot)
+
+
+def _drawn(line: xlio.DrawingLine) -> Color | str | None:
+    if line.fill is None:
+        return None
+    return (_plain(line.color) if line.fill == "solidFill" else None) or OTHER
+
+
+def _painted(fill: xlio.DrawingFill | None) -> Color | Gradient | str | None:
+    if fill is None:
+        return None
+    if fill.kind == "solidFill":
+        return _plain(fill.color) or OTHER
+    if fill.kind != "gradFill" or fill.path is not None:
         return OTHER
     stops = []
-    for stop in held.stops:
-        color = plain(stop.color)
+    for stop in fill.stops:
+        color = _plain(stop.color)
         if color is None or stop.position is None:
             return OTHER
         stops.append((stop.position, color))
-    return Gradient(tuple(stops), held.angle or 0) if len(stops) > 1 else OTHER
+    return Gradient(tuple(stops), angle=fill.angle or 0) if len(stops) > 1 else OTHER

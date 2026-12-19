@@ -298,7 +298,9 @@ _TINTED = '<a:schemeClr val="accent1"><a:lumMod val="50000"/></a:schemeClr>'
             "other",
         ),
         ("chart3", "", None),
-        ("chart3", f"<a:ln><a:solidFill>{_RED}</a:solidFill></a:ln>", "other"),
+        ("chart3", f"<a:ln><a:solidFill>{_RED}</a:solidFill></a:ln>", "FF0000"),
+        ("chart3", f"<a:ln><a:solidFill>{_TINTED}</a:solidFill></a:ln>", "other"),
+        ("chart3", "<a:ln><a:noFill/></a:ln>", "other"),  # no markers either
     ],
 )
 def test_a_fill_the_api_cannot_say_reads_other(

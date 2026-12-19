@@ -52,7 +52,7 @@ class Planned:
     values: str
     numbers: bool = False  # categories of dates or numbers alone, written as numbers
     text: str | None = None  # a name given as a text
-    color: Color | Gradient | None = None  # its fill
+    color: Color | Gradient | None = None  # its own
 
 
 def _kind_of(value: Any, code: str) -> str:
@@ -195,6 +195,8 @@ def check_axis(argument: str, settings: Mapping[str, Any]) -> None:
         raise ValueError(f"the {argument} is no category axis: kind={kind!r}")
     if kind not in (None, "auto", "text", "date"):
         raise ValueError(f"an axis's kind is auto, text or date: {kind!r}")
+    title = settings.get("title")
+    check_spelled(title if isinstance(title, str) else None)
     unrecorded = []
     for name, value in settings.items():
         if name == "title":  # a text added (``val_title``); not read from a cell
@@ -367,9 +369,11 @@ class ChartSeries:
         kind: ``"line"`` for a line series in a column chart (a combination, as Insert > Combo
             makes it); ``None``: the chart's kind.
         secondary: With ``kind="line"``, plotted on a secondary value axis.
-        color: The fill of a column or bar series: ``"RRGGBB"``, a theme color without a tint or
-            a :class:`Gradient`; ``None``: Excel's automatic one, by its place. ``"other"``, which
-            :class:`ChartSeriesView` may read, is refused (``chart.feature``).
+        color: Its color: the fill of a column or bar series, ``"RRGGBB"``, a theme color without a
+            tint or a :class:`Gradient`; the line of a line or scatter series and its markers'
+            fill and border, whichever it shows, a color alone. ``None``: Excel's automatic one,
+            by its place. ``"other"``, which :class:`ChartSeriesView` may read, is refused
+            (``chart.feature``).
         trendlines: Its trendlines (:class:`Trendline`): a column, bar, line or scatter series',
             not a stacked chart's.
         error_bars: Error bars (:class:`ErrorBars`) as Excel's Error Bars menu gives them: along
@@ -401,8 +405,23 @@ _REF = re.compile(
 
 
 def is_reference(text: str) -> bool:
-    """Whether a text is a range's reference, with its sheet or without."""
+    """Whether a text is a range's reference, with its sheet or without.
+
+    Raises:
+        ValueError: One with ``=`` before it.
+    """
+    check_spelled(text)
     return _REF.fullmatch(text) is not None
+
+
+def check_spelled(text: str | None) -> None:
+    """Refuse a reference spelled as a formula, which would name a sheet ``=Data``.
+
+    Raises:
+        ValueError: A text that is ``=`` and a reference.
+    """
+    if text is not None and text.startswith("=") and _REF.fullmatch(text[1:]):
+        raise ValueError(f"a reference is given without =: {text[1:]!r}, not {text!r}")
 
 
 def absolute(ref: str, sheet: str) -> str:
@@ -412,6 +431,7 @@ def absolute(ref: str, sheet: str) -> str:
         ValueError: No range.
         UnsupportedError: ``chart.feature``: a range of several rows and columns.
     """
+    check_spelled(ref)
     if not _REF.fullmatch(ref):
         raise ValueError(f"not a range: {ref!r}")
     at, _, cells = ref.rpartition("!")
@@ -448,13 +468,10 @@ def given(kind: str, series: Sequence[ChartSeries], sheet: str) -> list[Planned]
             raise ValueError(f"a {kind} chart's series take categories, not x_values")
         if (s.kind is not None or s.secondary) and (kind != "column" or s.kind != "line"):
             raise ValueError("a series of another kind: a line in a column chart alone")
-        _chart_extras.check_color(s.color, sheet)
-        if s.color is not None and (kind not in ("column", "bar") or s.kind == "line"):
-            raise UnsupportedError(
-                "chart.feature", "the color of a series other than columns or bars: xlcraft does "
-                "not write it yet: nothing was changed", sheet=sheet,
-            )  # fmt: skip
+        if s.color is not None:
+            _chart_extras.check_colored(s.kind or kind, s.color, sheet)
         categories = s.x_values if kind == "scatter" else s.categories
+        check_spelled(s.name)
         name = None
         if s.name is not None and "!" in s.name and _REF.fullmatch(s.name):
             name = absolute(s.name, sheet)

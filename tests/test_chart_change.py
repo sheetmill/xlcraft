@@ -552,6 +552,6 @@ def test_a_color_refused_after_other_cells_leaves_both_undone() -> None:
                 sheet.change_chart_series("Columns", 1, values="D2:D8", color=color)  # type: ignore[arg-type]
             assert book.charts == before
         with pytest.raises(xlcraft.UnsupportedError):
-            sheet.change_chart_series("Lines", 1, values="D2:D8", color="FF0000")
+            sheet.change_chart_series("Share", 1, values="D2:D8", color="FF0000")
         assert book.charts == before
         assert sheet.value("H200") == 5

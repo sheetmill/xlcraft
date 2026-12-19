@@ -422,7 +422,7 @@ def test_a_new_series_takes_the_color_given() -> None:
         red = xlcraft.ChartSeries("B2:B8", color="FF0000")
         sheet.add_chart("K2", "column", series=[red], name="Red")
         with pytest.raises(xlcraft.UnsupportedError):
-            sheet.add_chart("K20", "line", series=[red])
+            sheet.add_chart("K20", "pie", series=[red])
         chart = next(c for c in book.charts if c.name == "Red")
         assert chart.modelled
 
@@ -441,3 +441,42 @@ def test_a_range_of_blank_cells_is_refused(ref: str) -> None:
             sheet.set_chart_data(name, ref)
         assert caught.value.code == "chart.data"
         assert book.charts == before
+
+
+def test_a_reference_spelled_as_a_formula_is_refused() -> None:
+    """``=Data!B1``, as other libraries take it, would name a sheet ``=Data``."""
+    ref, cells = "=Data!$B$1", "=Data!$B$2:$B$8"
+    axis = xlcraft.ChartAxis(title=ref)
+    with xlcraft.open(BASE) as book:
+        sheet = book["Data"]
+        name = sheet.add_chart("K2", "column", "A1:C8")
+        before = book.charts
+        for wrong in (
+            lambda: sheet.add_chart("K2", "column", "=Data!A1:C8"),
+            lambda: sheet.add_chart("K2", "column", "A1:C8", title=ref),
+            lambda: sheet.add_chart("K2", "column", "A1:C8", value_axis=axis),
+            lambda: sheet.add_chart("K2", "column", series=[xlcraft.ChartSeries(cells)]),
+            lambda: sheet.add_chart(
+                "K2", "column", series=[xlcraft.ChartSeries("B2:B8", name=ref)]
+            ),
+            lambda: sheet.change_chart(name, title=ref),
+            lambda: sheet.change_chart(name, value_axis=axis),
+            lambda: sheet.change_chart_series(name, 1, name=ref),
+            lambda: sheet.change_chart_series(name, 1, values=cells),
+            lambda: sheet.change_chart_series(name, 1, categories="=Data!A2:A8"),
+            lambda: sheet.set_chart_data(name, "=A1:C8"),
+        ):
+            with pytest.raises(ValueError, match="without ="):
+                wrong()
+        assert book.charts == before
+        sheet.change_chart(name, title="= the total")
+        assert book.charts[-1].title == "= the total"
+
+
+def test_what_a_series_takes_is_named_past_the_first() -> None:
+    with pytest.raises(TypeError):
+        xlcraft.Trendline("polynomial", 3)  # type: ignore[misc]
+    with pytest.raises(TypeError):
+        xlcraft.ErrorBars("percent", 10)  # type: ignore[misc]
+    with pytest.raises(TypeError):
+        xlcraft.Gradient(("FF0000", "00FF00"), 45)  # type: ignore[misc]

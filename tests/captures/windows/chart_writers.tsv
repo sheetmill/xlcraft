@@ -1,4 +1,4 @@
-# capture/chart_writers.py job xlcraft-20261218-135518-chart-writers (manifest_sha256 028a4ca68c6d51e19f9c2e0adbc4c0faf33429182265b45ab02f038f8c6067b0); Excel 16.0.20527.20196
+# capture/chart_writers.py job xlcraft-20261218-171532-chart-writers (manifest_sha256 4dbc472817803be1b2fc000e01e8634e1e732b6b4aa1cc60426137b01da3d8e9); Excel 16.0.20527.20196
 writer	operation	opened	series	other references in Excel's save
 openpyxl	axis_bounds	opened	39	
 openpyxl	axis_deleted	opened	39	

@@ -42,7 +42,7 @@ sheet.add_chart("F17", "line", "A1:D5", name="By quarter", series_in="rows",
 ```
 
 To choose each series yourself, give `series=` in place of the range. A name with a sheet in it, such
-as `"Data!B1"`, is read from that cell; anything else is a text.
+as `"Data!B1"`, is read from that cell; anything else is a text. References are written without `=`.
 
 ```python
 sheet.add_chart("F33", "bar", name="Two quarters", title=None, series=[
@@ -96,10 +96,16 @@ assert line.trendlines == (Trendline(),)
 it out: another kind (an area or radar chart), a PivotChart, or a feature such as 3-D. Such a chart is
 still listed, kept, and follows your edits of the cells.
 
-A series' `color` is its own fill: `"RRGGBB"`, a {class}`xlcraft.ThemeColor` or a
-{class}`xlcraft.Gradient`. `None` is Excel's automatic color. `"other"` is a color xlcraft cannot
-describe, such as a tint, a pattern or a picture. It is only read: to keep such a color, leave `color`
-out of a change.
+A series' `color` is its own color, wherever Excel's automatic color would be: the fill of a column or a
+bar; the line of a line or scatter series, its markers, or both where it shows both. It is `"RRGGBB"`, a
+{class}`xlcraft.ThemeColor` or a {class}`xlcraft.Gradient`, and `None` is Excel's automatic color.
+
+```python
+assert line.color == xlcraft.ThemeColor(5)  # accent 2, as Excel gives a second series
+```
+
+`"other"` is what these cannot describe: a tint, a pattern, a picture, or a line and markers in
+different colors. It is only read: to keep such a color, leave `color` out of a change.
 
 ## Changing a chart
 
@@ -129,7 +135,12 @@ sheet.change_chart_series("Chart 1", 1, color=Gradient(("1F77B4", "FFFFFF")),
 sheet.change_chart_series("By quarter", 2, name="Data!A3",
                           trendlines=[Trendline("polynomial", order=2, equation=True)])
 sheet.change_chart_series("Two quarters", 1, color=None)
+sheet.change_chart_series("By quarter", 1, color="D62728")
+assert next(c for c in book.charts if c.name == "By quarter").series[0].color == "D62728"
 ```
+
+A color goes on the line of a line or scatter series and on its markers, whichever it shows, and keeps
+the line's width and dashes. `None` gives Excel's automatic color back.
 
 `trendlines=` is the whole list the series has from then on, and `None` removes them all. `error_bars=`
 gives what Excel's Error Bars menu gives: bars along the value axis, and on a scatter chart along both
@@ -197,7 +208,7 @@ changes, with an {class}`xlcraft.UnsupportedError` whose `code` says why:
   but on a value axis; a scatter chart's axis reversed; a secondary axis's gridlines;
 - `vary_colors` but for one series of columns or bars;
 - data labels of anything but the values, and a position not recorded for the chart's kind;
-- a color for a line, pie or scatter chart's series, and `color="other"`;
+- a color for a pie chart's series, a gradient for a line or its markers, and `color="other"`;
 - a series that reads several rows and columns.
 
 and when changing one, also:

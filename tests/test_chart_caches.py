@@ -161,3 +161,31 @@ def test_every_cache_excel_wrote_is_computed_from_its_cells(suite: str, platform
             )  # fmt: skip
             assert _chart_caches.same(made, source.cache), (source.reference, made, source.cache)
     assert len(sources) >= 20
+
+
+@pytest.mark.parametrize("date1904", [False, True])
+def test_dates_read_among_labels_count_from_the_workbook_s_first_day(
+    date1904: bool, tmp_path: Path
+) -> None:
+    path, out = tmp_path / "in.xlsx", tmp_path / "out.xlsx"
+    with xlcraft.new() as book:
+        sheet = book["Sheet1"]
+        sheet.set_values("A1", [["Day", "Units"], ["first", 1], [1000, 2], ["last", 3]])
+        sheet.format("A3", number_format="yyyy-mm-dd")
+        sheet.add_chart("D1", "column", "A1:B4")
+        book.save(path)
+    if date1904:
+        with zipfile.ZipFile(path) as z:
+            parts = {n: z.read(n) for n in z.namelist()}
+        part = parts["xl/workbook.xml"]
+        parts["xl/workbook.xml"] = re.sub(rb"<workbookPr", b'<workbookPr date1904="1"', part)
+        with zipfile.ZipFile(path, "w") as z:
+            for name, data in parts.items():
+                z.writestr(name, data)
+    with xlcraft.open(path) as book:
+        assert book.date1904 is date1904
+        book["Sheet1"].set("A2", "new")
+        book.save(out)
+    with xlcraft.open(out) as book:
+        labels = book.charts[0].series[0].cached_categories
+    assert labels == ("new", "1906-09-27" if date1904 else "1902-09-26", "last")

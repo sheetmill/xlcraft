@@ -102,7 +102,7 @@ class Cells:
         self._builtins = {c: xlformat.builtin_format(c, platform=name) for c in _CACHED_BUILTINS}
         self._formats = self.book.styles.cell_formats
         self._custom = dict(self.book.styles.number_formats)
-        self.date1904 = bool(getattr(self.book, "date1904", False))
+        self.date1904 = bool(self.book.properties.date1904)
         self._sheets: dict[str, tuple[set[int], set[int]] | None] = {}
         self._line_styles: dict[str, tuple[dict[int, int], list[xlio.ColumnRange]]] = {}
 

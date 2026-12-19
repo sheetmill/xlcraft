@@ -282,8 +282,7 @@ class Workbook:
     def date1904(self) -> bool:
         """Whether the workbook counts dates from 1904."""
         if self._date1904 is None:
-            with self._unshared(self._pkg.workbook) as book:
-                self._date1904 = bool(book.properties.date1904)
+            self._date1904 = self._pkg.date1904
         return self._date1904
 
     def _edited(self) -> None:

@@ -29,6 +29,7 @@
     uv run python -m capture.pivot_import drawing-move XLIO  # drawing_move, copied
     uv run python -m capture.pivot_import chart-moved XLIO  # pivot_chart_moved, copied
     uv run python -m capture.pivot_import chart-additions XLIO  # chart_additions, copied
+    uv run python -m capture.pivot_import chart-series-color XLIO  # chart_series_color, copied
 
 Nothing is driven here. xlio's captures ``pivot_refresh`` and ``pivot_spill`` (Excel for Windows by
 a job, Excel for Mac by AppleScript) keep each case's workbook before the refresh, Excel's
@@ -718,6 +719,7 @@ def main() -> None:
             "drawing-move",
             "chart-moved",
             "chart-additions",
+            "chart-series-color",
         ],
     )
     parser.add_argument("xlio", help="an xlio checkout (tabular: an archive of its main)")
@@ -754,6 +756,7 @@ def main() -> None:
         "chart-edges": chart_edges,
         "chart-moved": lambda xlio: recordings(xlio, "pivot_chart_moved"),
         "chart-additions": lambda xlio: recordings(xlio, "chart_additions"),
+        "chart-series-color": lambda xlio: recordings(xlio, "chart_series_color"),
         "drawing-move": lambda xlio: recordings(xlio, "drawing_move"),
     }[args.action]
     for path in archives.settled(run(Path(args.xlio))):

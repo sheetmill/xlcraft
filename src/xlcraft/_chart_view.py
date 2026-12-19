@@ -14,7 +14,7 @@ from __future__ import annotations
 import re
 import xml.etree.ElementTree as ET
 from collections.abc import Iterable, Iterator
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 from typing import Any, Literal
 
 import xlio
@@ -133,10 +133,13 @@ class ChartSeriesView:
         y_error_bars: Its error bars along the value axis (:class:`ErrorBars`), or ``None``; a bar
             chart draws them horizontally, as its value axis runs.
         x_error_bars: A scatter series' error bars along the x axis, likewise.
-        color: Its own fill: ``"RRGGBB"``, a :class:`ThemeColor` or a :class:`Gradient`; ``None``
-            for Excel's automatic color, and nothing else. ``"other"`` is a fill these do not
-            describe (a tint, a pattern, a picture, no fill). It is only read: as an argument it is
-            refused (``chart.feature``), and leaving ``color`` out keeps the fill as stored.
+        color: Its own color, where Excel's automatic color would be: the fill of a column, bar or
+            area; the line of a line or scatter series, its markers' fill and border, or both
+            where it shows both. ``"RRGGBB"``, a :class:`ThemeColor` or a :class:`Gradient`;
+            ``None`` for Excel's automatic color, and nothing else. ``"other"`` is what these do
+            not describe: a tint, a pattern, a picture, no fill, or a line and markers in
+            different colors. It is only read: as an argument it is refused (``chart.feature``),
+            and leaving ``color`` out keeps the series' look as stored.
     """
 
     position: int
@@ -299,51 +302,6 @@ def _chart_title(chart: xlio.Chart, part: bytes | None) -> str | None:
     return _title_of(found)
 
 
-_MAIN = re.compile(r"main\+xml$")  # the content type of every kind of workbook part
-_LAST_EDITED = re.compile(rb'<(?:\w+:)?fileVersion\b[^>]*\blastEdited="4"')
-_EXCEL = re.compile(rb"<(?:\w+:)?Application>Microsoft Excel</")
-_VERSION = re.compile(rb"<(?:\w+:)?AppVersion>(\d{1,4})\.")
-_APP = "docProps/app.xml"
-
-
-def _by_excel_2007(book: xlio.Workbook) -> bool:
-    """Whether Excel takes the workbook for one Excel 2007 saved (capture ``chart_defaults``).
-
-    By the workbook part's ``lastEdited`` 4, or by ``docProps/app.xml``, which names Microsoft
-    Excel and a version up to 12. XlsxWriter's files say both. openpyxl's name Excel and
-    openpyxl's own version up to a release, and openpyxl itself later: these Excel does not take
-    so.
-    """
-    for name in book.parts:
-        if _MAIN.search(book.parts.content_type(name) or ""):
-            with book.parts.open(name) as part:
-                if _LAST_EDITED.search(part.read(4096)):
-                    return True
-            break
-    if _APP not in book.parts:
-        return False
-    app = book.parts.read(_APP)
-    version = _VERSION.search(app)
-    return _EXCEL.search(app) is not None and version is not None and int(version[1]) <= 12
-
-
-def settled(chart: xlio.Chart, book: xlio.Workbook, known: list[bool] | None = None) -> xlio.Chart:
-    """The chart with the varied colors its part leaves out as Excel takes them.
-
-    A group without ``varyColors`` (the file's is ``None``): off in a workbook Excel 2007 saved, on
-    in any other, as the schema's default has it (capture ``chart_defaults``, both platforms; xlio
-    reads an axis without ``delete`` so). ``known`` keeps the answer for the book's other charts.
-    """
-    if all(g.vary_colors is not None for g in chart.groups):
-        return chart
-    known = [] if known is None else known
-    if not known:
-        known.append(not _by_excel_2007(book))
-    (on,) = known
-    groups = (g if g.vary_colors is not None else replace(g, vary_colors=on) for g in chart.groups)
-    return replace(chart, groups=tuple(groups))
-
-
 def axis_of(chart: xlio.Chart, axis: xlio.ChartAxis) -> ChartAxis:
     """An axis as a view gives it, every field read."""
     held = {_local(e.tag): e for e in _unparsed(chart, axis.where)}
@@ -444,25 +402,8 @@ def _reference(data: xlio.ChartData | None) -> str | None:
     return None if data is None else data.reference
 
 
-_LINED = ("lineChart", "scatterChart", "radarChart", "stockChart")  # series drawn as lines
-_FILLS = {"solidFill", "gradFill", "pattFill", "blipFill", "noFill"}
-
-
-def _colored_lines(chart: xlio.Chart) -> set[str]:
-    """The series drawn as lines whose line or markers have a color of their own, by place."""
-    if not any(g.type in _LINED for g in chart.groups):
-        return set()
-    out = set()
-    for u in chart.unparsed:
-        series, _, name = u.path.removeprefix("chartSpace/").rpartition("/")
-        if name in ("spPr", "marker") and any(_local(e.tag) in _FILLS for e in u.element.iter()):
-            out.add(series)
-    return out
-
-
 def _series(chart: xlio.Chart, room: _Room) -> tuple[ChartSeriesView, ...]:
     first = chart.groups[0].ax_ids if chart.groups else ()
-    colored = _colored_lines(chart)
     held = [
         (s.order if s.order is not None else n, n, g, s)
         for n, (g, s) in enumerate((g, s) for g in chart.groups for s in g.series)
@@ -497,8 +438,7 @@ def _series(chart: xlio.Chart, room: _Room) -> tuple[ChartSeriesView, ...]:
             trendlines=_chart_extras.trendlines(s),
             y_error_bars=_chart_extras.error_bars(s)[1],
             x_error_bars=_chart_extras.error_bars(s)[0],
-            color=_chart_extras.OTHER if group.type in _LINED and s.where in colored
-            else _chart_extras.color_of(s),
+            color=_chart_extras.color_of(s, group.type),
         ))  # fmt: skip
     return tuple(out)
 
@@ -621,7 +561,6 @@ def views(data: bytes, platform: PlatformName) -> tuple[ChartView, ...]:
     out: list[ChartView] = []
     layouts: dict[str, Layout] = {}
     room = _Room(_ROOM)
-    on: list[bool] = []  # what a flag the file leaves out is
     with _reading.shared(data) as book:
         seen: set[str] = set()
         for sheet in book:
@@ -635,7 +574,5 @@ def views(data: bytes, platform: PlatformName) -> tuple[ChartView, ...]:
                 if chart.branch == "Fallback" and key in chosen:
                     continue
                 position = frames.setdefault(key, len(frames) + 1)
-                out.append(view_of(
-                    settled(chart, book, on), sheet, position, book, layouts, data, platform, room
-                ))  # fmt: skip
+                out.append(view_of(chart, sheet, position, book, layouts, data, platform, room))
     return tuple(out)

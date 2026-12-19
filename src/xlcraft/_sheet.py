@@ -7943,8 +7943,14 @@ class Sheet:
             raise ValueError(f"a {kind} chart has no markers")
         if (smooth is not None or lines is not None) and kind != "scatter":
             raise ValueError("smooth and lines are a scatter chart's")
+        if kind == "scatter" and markers is False and not lines and any(
+            s.color is not None for s in series or ()
+        ):  # fmt: skip
+            raise ValueError("a color for a series that shows neither a line nor markers")
         if series_in not in (None, "rows", "columns"):
             raise ValueError(f"series_in is rows or columns: {series_in!r}")
+        _chart_add.check_spelled(title)
+        _chart_add.check_spelled(data)
         if (data is None) == (series is None):
             raise ValueError("give data or series, one of them")
         if series is not None and series_in is not None:
@@ -7970,6 +7976,7 @@ class Sheet:
         edited = self._workbook._pkg.chart(added.part)
         group = f"chart/plotArea/{element}"
         scatter = kind == "scatter"
+        lines_given = [k for k, s in enumerate(series or ()) if s.kind == "line"]
         for k, (one, (named, categories, values)) in enumerate(zip(planned, caches, strict=True)):
             where = f"{group}/ser" if k == 0 else edited.add_series(group)
             if one.text is not None:
@@ -7986,7 +7993,7 @@ class Sheet:
                 edited.set_data(across, typed, reference=one.categories, cache=categories)
             edited.set_data(f"{where}/{'yVal' if scatter else 'val'}", "numRef",
                             reference=one.values, cache=values)  # fmt: skip
-            if one.color is not None:
+            if one.color is not None and k not in lines_given:  # a line's as one, below
                 edited.set_series(where, color=_chart_extras.fill(one.color))
         if title is None:
             edited.set_title()
@@ -8019,7 +8026,6 @@ class Sheet:
                     place, marker=None if markers is None else "circle" if markers else "none",
                     smooth=smooth, line=lines,
                 )  # fmt: skip
-        lines_given = [k for k, s in enumerate(series or ()) if s.kind == "line"]
 
         def fit(k: int, place: str) -> None:
             for call in _chart_extras.calls(
@@ -8058,6 +8064,8 @@ class Sheet:
                 held_overlap = overlap if overlap is not None else 100 if stacked else -27
                 edited.set_group(group, overlap=held_overlap)
             for k, place in placed.items():
+                if planned[k].color is not None:
+                    edited.set_series(place, color=_chart_extras.fill(planned[k].color))
                 fit(k, place)
 
         self._workbook._edited()
@@ -8215,8 +8223,11 @@ class Sheet:
                 combination; ``chart.not_modelled`` and ``chart.name_ambiguous``, as
                 :meth:`change_chart`. Nothing is changed.
         """
+        from xlcraft import _chart_add
+
         if series_in not in (None, "rows", "columns"):
             raise ValueError(f"series_in is rows or columns: {series_in!r}")
+        _chart_add.check_spelled(data)
         if "," in data:
             raise RefusedError(
                 "chart.data", f"a range of several areas: {data!r}", sheet=self._name
@@ -8289,10 +8300,13 @@ class Sheet:
                 ``None`` for none.
             markers: ``False``: a line or scatter series' markers hidden; ``True``: a line
                 series' shown.
-            color: A column or bar series' fill: ``"RRGGBB"``, a theme color without a tint or a
-                :class:`Gradient`; ``None``: Excel's automatic one. ``"other"``, which a view
-                gives for a fill these do not describe, is refused (``chart.feature``): left out,
-                ``color`` keeps the fill as stored.
+            color: Its color, where Excel's automatic one would be: a column or bar series' fill,
+                ``"RRGGBB"``, a theme color without a tint or a :class:`Gradient`; a line or
+                scatter series' line, its markers' fill and border, or both where it shows both, a
+                color alone. ``None``: Excel's automatic one, which a chart with a style part gets
+                written out, as a theme color. ``"other"``, which a view gives for what these do
+                not describe, is refused (``chart.feature``): left out, ``color`` keeps the look
+                as stored.
             trendlines: Every trendline the series has from then on (:class:`Trendline`), ``None``
                 for none. One that takes the place of another keeps its look, as Excel's pane
                 does (xlio's capture ``chart_additions``, both platforms).
