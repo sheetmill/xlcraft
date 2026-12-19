@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+import warnings
 import zipfile
 from pathlib import Path
 
@@ -14,6 +15,8 @@ from xlcraft import _chart_caches, _chart_refs
 CAPTURES = Path(__file__).parent / "captures"
 # Excel's save of a workbook with charts on S, Other and a chart sheet, every cache Excel's own
 BASE = CAPTURES / "windows" / "chart_structure_excel.xlsx"
+# Excel's save of a workbook with a pivot table and charts of it
+PIVOT = CAPTURES / "windows" / "pivot_chart_refresh_excel.xlsx"
 
 
 def _parts(path: Path) -> dict[str, bytes]:
@@ -189,3 +192,36 @@ def test_dates_read_among_labels_count_from_the_workbook_s_first_day(
     with xlcraft.open(out) as book:
         labels = book.charts[0].series[0].cached_categories
     assert labels == ("new", "1906-09-27" if date1904 else "1902-09-26", "last")
+
+
+@pytest.mark.parametrize("path", [BASE, PIVOT], ids=["charts", "pivot charts"])
+def test_closing_lets_go_of_the_file_as_opened(path: Path, tmp_path: Path) -> None:
+    """Kept from the first edit through the saves, which compare with it, and not after."""
+    book = xlcraft.open(path)
+    assert book._opened is None
+    sheet = book.sheets[0]
+    sheet.enter("A2", "Other")
+    for name in ("one.xlsx", "two.xlsx"):
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", xlcraft.EditNoticeWarning)
+            book.save(tmp_path / name)
+        assert book._opened == path.read_bytes()
+    book.close()
+    assert book._opened is None
+
+    def edit() -> None:
+        sheet.enter("A2", "North")
+
+    # what reads it, and what comes before: each refused as any use of a closed workbook is
+    reads = [
+        lambda: book.save(tmp_path / "three.xlsx"),
+        book.recalculate,
+        book.refresh_pivots,
+        edit,
+    ]
+    if path == PIVOT:
+        reads.append(lambda: book["P"].delete_pivot_table("PT"))
+    for read in reads:
+        with pytest.raises(ValueError, match="the workbook is closed"):
+            read()
+    book.close()

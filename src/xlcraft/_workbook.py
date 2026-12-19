@@ -2797,6 +2797,9 @@ class Workbook:
     def close(self) -> None:
         """Release the source file and temporary files. Never saves.
 
+        The bytes of the file as opened, which the first edit of a workbook with charts or pivot
+        tables keeps in memory to tell what later edits and saves reach, go too.
+
         The readings of workbooks that edits share, kept by each thread (up to four), go with it:
         all of the calling thread's. Those of a thread where no workbook is closed stay for the
         thread's life.
@@ -2805,6 +2808,7 @@ class Workbook:
             self._package = None
             if self._closing is not None:
                 self._closing.close()
+            self._opened = None  # read by edits and saves, refused from here on
             _reading.clear()
 
     def __enter__(self) -> Self:

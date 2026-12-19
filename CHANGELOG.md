@@ -55,7 +55,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   other chart keeps its stored values. Where xlcraft cannot work them out (a series read through a
   defined name, for one), they stay as they were, with the notice `chart.cache_kept`. To tell which
   cells changed, the first edit of a workbook with charts keeps the bytes of the file it was opened from
-  in memory, as it did for one with pivot tables.
+  in memory, as it did for one with pivot tables. They stay through every save, and `Workbook.close` lets
+  them go (the end of a `with` block too); in 0.3.1 they stayed as long as the workbook object.
 - A PivotChart whose table an edit or a refresh changes is written again from the table, series added
   where the table has more, as Excel writes it. One of a table with two row or column fields, or with
   values on the rows, keeps its stored values, with the notice `chart.cache_kept`. Every save writes the file's
