@@ -72,6 +72,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A chart series whose cells an edit deletes takes the form Excel writes in a chart it has not drawn:
   its reference reads `#REF!`, as before, and its old stored values go, where they stayed. See "A
   chart's lost references take one form" in the documentation's departures from Excel.
+- `Workbook.close` lets go of every reading of the workbooks' bytes the thread it runs on keeps; those
+  on a thread where no workbook is closed stay for that thread's life, up to four. 0.3.1's entry said
+  they went when the workbook is closed.
 - A save reports a chart that holds what xlcraft does not model, where an edit reached it, with the notice
   `chart.not_modeled`: its references and stored values are written, and the rest is kept.
 

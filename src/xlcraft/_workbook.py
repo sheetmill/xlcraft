@@ -2793,7 +2793,12 @@ class Workbook:
             )
 
     def close(self) -> None:
-        """Release the source file and temporary files. Never saves."""
+        """Release the source file and temporary files. Never saves.
+
+        The readings of workbooks that edits share, kept by each thread (up to four), go with it:
+        all of the calling thread's. Those of a thread where no workbook is closed stay for the
+        thread's life.
+        """
         if self._package is not None:
             self._package = None
             if self._closing is not None:

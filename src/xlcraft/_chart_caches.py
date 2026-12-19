@@ -309,8 +309,7 @@ def compute(
     text cache (capture ``chart_caches``, ``set_text``). ``labels``: it is a series' categories,
     which a text among them turns into one too, whatever reference another program gave them
     (openpyxl's are ``numRef``; capture ``chart_cache_formats``). ``name``: it is a series' name,
-    written
-    though its cell is hidden.
+    written though its cell is hidden.
     """
     areas = _areas(reference)
     if areas is None or source.type not in ("numRef", "strRef", "multiLvlStrRef"):
