@@ -7,6 +7,79 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **Charts.** The documentation's new page, "Charts", shows each of these with examples, what is refused
+  and why, and where they differ from Excel.
+  - `Sheet.add_chart` inserts a column, bar, line, pie or scatter chart as Insert > Chart does: of a
+    range, read by Excel's rule for which cells are series, names and categories (`series_in=` to
+    choose), or of `series=`, a list of `ChartSeries`. A line series in a column chart makes a
+    combination, on a secondary axis where asked. Arguments set the title, legend, grouping, size, axes
+    (`ChartAxis`), data labels (`DataLabels`), gap width, overlap, varied colors, markers, smoothing and lines.
+    A title or a series' name written `"=Data!B1"` is read from that cell, and any other is a text.
+  - `Workbook.add_chart_sheet` puts a new chart on a sheet of its own, as Move Chart > New sheet does.
+  - `Workbook.charts` reads every chart of the workbook, whatever program wrote it (`ChartView`,
+    `ChartSeriesView`, `ChartAxis`): its place, kind, title, legend, axes, and each series' references,
+    stored values, color, trendlines and error bars. `modeled` says whether xlcraft can change the chart, and
+    `reasons` why not. What a file leaves out is read as Excel takes it: the axes openpyxl 3.1.5 leaves
+    hidden read `deleted`.
+  - `Sheet.change_chart`, `set_chart_data`, `change_chart_series`, `add_chart_series`,
+    `remove_chart_series` and `delete_chart` change a chart the sheet holds and keep the rest of it,
+    formatting included, as Excel does.
+  - A series takes trendlines (`Trendline`), error bars (`ErrorBars`) and a color, on a new chart or a
+    stored one. The color goes where Excel's automatic color would: the fill of columns and bars, which can be a
+    gradient (`Gradient`), the line of a line or scatter series, and its markers. What one color cannot
+    describe, such as a tint, a pattern, or a line and markers in different colors, reads `"other"`.
+  - Charts are copied: with their sheet by `Workbook.copy_sheet`, and with a block by `Sheet.copy_range`, or by
+    `Sheet.move_range` to another sheet, which takes pictures and shapes along too. A PivotChart goes with a
+    block and goes on showing its table. All of these were refused (`copy.drawing`).
+  - What xlcraft cannot write as Excel does is refused before anything changes: `chart.feature` for a
+    setting, `chart.not_modeled` for a chart holding what it does not change, `chart.name_ambiguous`
+    where two charts of a sheet have the name given, and `chart.data` for a range that makes no chart.
+
+### Fixed
+- `Sheet.move_range` within a sheet takes along the pictures, shapes and charts its block covers, as
+  Excel does. 0.3.1 left them where they were, without a notice.
+- `Sheet.copy_range` copies the pictures and shapes Excel copies: those the block reaches to within one
+  cell of each edge of, and none fixed to the sheet. It copied any whose top-left cell was in the
+  block, and left one that began a cell outside it.
+- `Sheet.insert_picture` adds a picture to a sheet whose drawing another program wrote, as
+  openpyxl does for a chart; `save` raised `ValueError` there.
+- A `GETPIVOTDATA` formula reading a pivot table that `delete_pivot_table` removed is computed again
+  at the save, to `#REF!` as in Excel; it kept its old value.
+
+### Changed
+- A save writes a chart's stored values again where an edit or the recalculation changed the cells
+  it reads, as Excel writes them: numbers, texts and dates in their formats (the built-in
+  short date as `m/d/yyyy`, or `m/d/yy` with `platform="mac"`), blanks, errors, hidden rows and labels on
+  several levels. 0.3.1 left the old ones, which programs that do not recalculate show. Every
+  other chart keeps its stored values. Where xlcraft cannot work them out (a series read through a
+  defined name, for one), they stay as they were, with the notice `chart.cache_kept`. To tell which
+  cells changed, the first edit of a workbook with charts keeps the bytes of the file it was opened from
+  in memory, as it did for one with pivot tables. They stay through every save, and `Workbook.close` lets
+  them go (the end of a `with` block too); in 0.3.1 they stayed as long as the workbook object.
+- A PivotChart whose table an edit or a refresh changes is written again from the table, series added
+  where the table has more, as Excel writes it. One of a table with two row or column fields, or with
+  values on the rows, keeps its stored values, with the notice `chart.cache_kept`. Every save writes the file's
+  name into a PivotChart's source, as Excel's does.
+- An edit that takes a whole pivot table removes it as Excel does, where it was refused: deleting its
+  rows, columns or sheet, Clear All, Clear Contents, and a paste, copy or cut over it, each with the notice
+  `pivot.lost`. A sheet's deletion takes its slicers and timelines along.
+- `Sheet.delete_pivot_table` removes a table that has a PivotChart, which it refused: the chart stays as a
+  plain chart showing its last values, as Excel leaves it, with the notice `pivot.chart_unlinked`.
+- `Sheet.change_pivot_table` renames a pivot table with PivotCharts, or moves it to another sheet, its
+  charts following; both were refused (`pivot.chart`), as they still are with a PivotChart of one of
+  Excel 2016's newer kinds.
+- Edits of rows, columns and sheets go through in a workbook with charts of Excel 2016's newer kinds
+  (a waterfall, a map), whose references move as other charts' do; they were refused (`structure.chart`).
+- A chart series whose cells an edit deletes takes the form Excel writes in a chart it has not drawn:
+  its reference reads `#REF!`, as before, and its old stored values go, where they stayed. See "A
+  chart's lost references take one form" in the documentation's departures from Excel.
+- A correction of 0.3.1's entry on the readings an edit's steps share, which are kept and let go as they
+  were in 0.3.1: `Workbook.close` lets go of every reading the thread it runs on keeps, other workbooks' too.
+  Those of a thread where no workbook is closed stay for that thread's life, up to four.
+- A save reports a chart that holds what xlcraft does not model, where an edit reached it, with the notice
+  `chart.not_modeled`: its references and stored values are written, and the rest is kept.
+
 ## [0.3.1] - 2026-12-17
 
 ### Fixed

@@ -1,7 +1,10 @@
 """The committed captures hold what later code is checked against."""
 
 import csv
+import importlib
+import json
 import re
+from collections import Counter
 from pathlib import Path
 from typing import Any
 
@@ -618,10 +621,10 @@ def test_a_sheet_copy_needs_a_place(tmp_path):
         assert [s.name for s in book.sheets] == ["Data", "Other"]
 
 
-# Left to xlrecalc, by sequence (both platforms): columns_delete, Excel writes a deleted series
-# title's reference as one #REF! with its cached text, where ours keeps a #REF! for each reference;
-# cells_right, the ignored error's ranges come in another order (B12:B13 A14); delete_s, Excel
-# rewrites a deleted sheet's series to one #REF! (with their cached values).
+# By sequence (both platforms): columns_delete and delete_s, the base opens on S, so Excel has drawn
+# its charts and writes their lost references in its drawn form, where xlcraft writes the form of a
+# chart not drawn (capture chart_undrawn; docs/differs.md); cells_right, the ignored error's ranges
+# come in another order (B12:B13 A14).
 OBJECTS_EXPECTED = {"columns_delete": 2, "delete_s": 2}
 
 
@@ -645,6 +648,317 @@ def test_charts_drawings_and_sheet_places_move_as_excel_moves_them(tmp_path, pla
         assert len(differ) == OBJECTS_EXPECTED.get(name, 0), (name, sorted(differ))
         cells = set(changes(state(base, selection=False), state(out, selection=False)))
         assert cells == {rest for flag, rest in excel[name] if flag}, name
+
+
+def _chart_rows(lines: list[str], numbering: dict[str, str] | None = None) -> list[str]:
+    """Chart rows (``capture.chart_read``) without the part's name and digest, each series'
+    ``uniqueId`` (new at every Excel save) left out; ``numbering`` renames sheet parts."""
+    out = []
+    for line in lines:
+        if line.startswith("part\t"):
+            continue
+        _, owner, rest = line.split("\t", 2)
+        if rest.startswith("sha256\t"):
+            continue
+        sheet, _, chart = owner.partition(":")
+        rest = re.sub(r'uniqueId val="\{[0-9A-F-]+\}"', "uniqueId", rest)
+        # an extension as ElementTree writes it, whose prefixes depend on the namespaces another
+        # module registered in the same process: compared without them
+        rest = re.sub(r"(</?)[\w.-]+:|\sxmlns:[\w.-]+=\"[^\"]*\"", r"\1", rest)
+        out.append(f"{(numbering or {}).get(sheet, sheet)}:{chart}\t{rest}")
+    return out
+
+
+def _excel_numbering(path: Path) -> dict[str, str]:
+    """A workbook's sheet parts, each as Excel numbers it on a save: by its place in its kind."""
+    import xlio
+
+    out, counts = {}, {"worksheet": 0, "chartsheet": 0}
+    with xlio.open(path) as book:
+        for sheet in book:
+            if sheet.kind in counts:
+                counts[sheet.kind] += 1
+                folder = "worksheets" if sheet.kind == "worksheet" else "chartsheets"
+                out[sheet.part.removeprefix("xl/")] = f"{folder}/sheet{counts[sheet.kind]}.xml"
+    return out
+
+
+# The charts Excel had drawn when their references were lost (on the sheet the base opens on, S;
+# Other, shown once S is deleted), where Excel writes its drawn form: categories moved into c15
+# extensions, values with one point. xlcraft writes the form of a chart not drawn (capture
+# chart_undrawn), a listed difference (docs/differs.md). Sheet parts as Excel numbers them.
+CHARTS_DRAWN = {
+    "rows_delete_all": {"worksheets/sheet1.xml:Chart 1", "worksheets/sheet1.xml:Chart 2"},
+    "delete_s": {"worksheets/sheet1.xml:Chart 1"},
+}
+
+
+@pytest.mark.parametrize("platform", ["windows", "mac"])
+def test_chart_references_move_as_excel_moves_them(tmp_path, platform):
+    from capture.chart_read import rows
+    from capture.chart_structure import SEQUENCES, edit_with_xlcraft
+
+    folder, suffix = (CAPTURES / "windows", "") if platform == "windows" else (CAPTURES, "_mac")
+    base = folder / f"chart_structure_excel{suffix}.xlsx"  # the base as Excel saved it
+    excel: dict[str, list[str]] = {}
+    for line in (folder / f"chart_structure{suffix}.tsv").read_text("utf-8").splitlines()[1:]:
+        if not line.startswith("#"):
+            case, rest = line.split("\t", 1)
+            excel.setdefault(case, []).append(rest)
+
+    def references(lines: list[str]) -> set[str]:
+        return {r for r in lines if "\tf\t" in r or "sqref" in r}
+
+    assert set(_chart_rows(rows(base))) == set(_chart_rows(excel["none"]))
+    for name, steps in SEQUENCES.items():
+        out = tmp_path / f"{name}.xlsx"
+        codes = edit_with_xlcraft(base, out, platform, steps)
+        assert set(codes) <= {"references.lost"}, (name, codes)
+        assert ("references.lost" in codes) == (
+            name in ("rows_delete_all", "columns_delete", "delete_s")
+        ), name
+        ours = references(_chart_rows(rows(out), _excel_numbering(out)))
+        differ = ours ^ references(_chart_rows(excel[name]))
+        assert {r.split("\t")[0] for r in differ} == CHARTS_DRAWN.get(name, set()), name
+
+
+def _chart_replay(
+    tmp_path: Path, platform: str, suite: str, cases: str = "SEQUENCES", recording: str = ""
+) -> dict[str, tuple[set[str], set[str]]]:
+    """Each case of a chart capture made by xlcraft on Excel's unedited save of its base: the
+    rows Excel's save holds that xlcraft's does not, and the reverse.
+
+    ``recording``: the recording's name, its base Excel's save named after it.
+    """
+    import importlib
+
+    from capture.chart_read import rows
+
+    module = importlib.import_module(f"capture.{suite}")
+    from capture.chart_structure import edit_with_xlcraft
+
+    folder, suffix = (CAPTURES / "windows", "") if platform == "windows" else (CAPTURES, "_mac")
+    base = folder / f"{recording.removesuffix('_mac') or suite}_excel{suffix}.xlsx"
+    if not base.exists():  # a capture whose cases share another's base
+        base = folder / f"{suite}_excel{suffix}.xlsx"
+    excel: dict[str, list[str]] = {}
+    named = f"{recording or suite}{suffix}" if not recording.endswith("_mac") else recording
+    for line in (folder / f"{named}.tsv").read_text("utf-8").splitlines()[1:]:
+        if not line.startswith("#"):
+            case, rest = line.split("\t", 1)
+            excel.setdefault(case, []).append(rest)
+    assert set(_chart_rows(rows(base))) == set(_chart_rows(excel["none"]))
+    out = {}
+    for name, steps in getattr(module, cases).items():
+        path = tmp_path / f"{suite}_{name}.xlsx"
+        codes = edit_with_xlcraft(base, path, platform, steps)
+        assert set(codes) <= {"references.lost"}, (name, codes)
+        ours = set(_chart_rows(rows(path), _excel_numbering(path)))
+        theirs = set(_chart_rows(excel[name]))
+        out[name] = (theirs - ours, ours - theirs)
+    return out
+
+
+# Excel for Mac writes its drawn form for S's charts (here worksheets/sheet2.xml), though none is
+# shown, for a reason neither the file nor the call gives (chart_undrawn_rule_mac.tsv), where
+# xlcraft writes the other form on both platforms (docs/differs.md): how many rows differ, and in
+# which charts.
+_ON_S = "worksheets/sheet2.xml:Chart"
+UNDRAWN_MAC = {
+    "rows_delete_all": (25, {f"{_ON_S} 1", f"{_ON_S} 2", f"{_ON_S} 3"}),
+    "columns_delete": (6, {f"{_ON_S} 1"}),
+    "columns_delete_categories": (8, {f"{_ON_S} 1"}),
+}
+
+
+@pytest.mark.parametrize("platform", ["windows", "mac"])
+def test_lost_chart_references_take_excels_form_for_a_chart_not_drawn(tmp_path, platform):
+    for name, (excel_only, ours_only) in _chart_replay(tmp_path, platform, "chart_undrawn").items():
+        differ = excel_only | ours_only
+        count, charts = UNDRAWN_MAC.get(name, (0, set())) if platform == "mac" else (0, set())
+        assert len(differ) == count, (name, sorted(differ))
+        assert {r.split("\t")[0] for r in differ} == charts, name
+
+
+@pytest.mark.parametrize("platform", ["windows", "mac"])
+def test_a_lost_references_one_point_is_general_whatever_its_format(tmp_path, platform):
+    """The values of B and D shown as 0.0%: a lost reference's one point is under General."""
+    found = _chart_replay(
+        tmp_path, platform, "chart_undrawn", "FORMATTED", "chart_undrawn_formatted"
+    )
+    for name, (excel_only, ours_only) in found.items():
+        differ = excel_only | ours_only
+        count, charts = UNDRAWN_MAC.get(name, (0, set())) if platform == "mac" else (0, set())
+        assert len(differ) == count, (name, sorted(differ))
+        assert {r.split("\t")[0] for r in differ} == charts, name
+
+
+def test_excel_for_mac_draws_s_charts_whatever_sheet_is_edited(tmp_path):
+    """Not the sheet the edit is made on, nor how the edit reaches the cells: S's charts take the
+    drawn form when S's cells are deleted with a shift, Other's chart stays in the other form when a
+    cell of Other is read first, and Other's own chart stays in it when Other's rows are deleted."""
+    drawn = {f"{_ON_S} 1", f"{_ON_S} 2", f"{_ON_S} 3"}
+    found = _chart_replay(
+        tmp_path, "mac", "chart_undrawn", "RULE_SEQUENCES", "chart_undrawn_rule_mac"
+    )
+    charts = {name: {r.split("\t")[0] for r in a | b} for name, (a, b) in found.items()}
+    assert charts == {"none": set(), "cells_up": drawn, "touch_other": drawn, "rows_other": set()}
+
+
+# The stale base's two caches set to values their cells do not hold (capture chart_caches): Excel
+# writes them again at any save; xlcraft only where an edit reaches them (docs/differs.md).
+_STALE = {"worksheets/sheet2.xml:Chart 1\tser0", "worksheets/sheet2.xml:Chart 11\tser0"}
+_REACHES = {  # the stale cache each case's edit reaches
+    "set_value": "worksheets/sheet2.xml:Chart 1\tser0",
+    "set_text": "worksheets/sheet2.xml:Chart 1\tser0",
+    "clear_value": "worksheets/sheet2.xml:Chart 1\tser0",
+    "number_format": "worksheets/sheet2.xml:Chart 1\tser0",
+    "label": "worksheets/sheet2.xml:Chart 11\tser0",
+}
+
+
+@pytest.mark.parametrize("platform", ["windows", "mac"])
+def test_chart_caches_are_written_as_excel_writes_them(tmp_path, platform):
+    from capture.chart_caches import CASES, STALE, edit_with_xlcraft
+    from capture.chart_read import rows
+
+    folder, suffix = (CAPTURES / "windows", "") if platform == "windows" else (CAPTURES, "_mac")
+    base = folder / f"chart_stale_base{suffix}.xlsx"  # Excel's save, two caches made stale
+    excel: dict[str, list[str]] = {}
+    for line in (folder / f"chart_caches{suffix}.tsv").read_text("utf-8").splitlines()[1:]:
+        if not line.startswith("#"):
+            case, rest = line.split("\t", 1)
+            excel.setdefault(case, []).append(rest)
+    for name, steps in {**CASES, **STALE}.items():
+        out = tmp_path / f"{name}.xlsx"
+        edit_with_xlcraft(base, out, platform, steps)
+        ours = set(_chart_rows(rows(out), _excel_numbering(out)))
+        theirs = set(_chart_rows(excel[name]))
+        differ = ours ^ theirs
+        assert {"\t".join(r.split("\t")[:2]) for r in differ} == _STALE - {_REACHES.get(name)}, name
+        assert all(r.split("\t")[3] in ("pts", "strCache", "numCache") for r in differ), name
+
+
+@pytest.mark.parametrize("platform", ["windows", "mac"])
+@pytest.mark.parametrize("suite", ["chart_shapes", "chart_cache_formats"])
+def test_caches_of_rarer_shapes_are_written_as_excel_writes_them(tmp_path, suite, platform):
+    """``chart_shapes``: mixed formats, names over several cells, categories over rows and columns
+    at once; ``chart_cache_formats``: the formats of blank cells and of texts, hidden ones too."""
+    from capture.chart_caches import edit_with_xlcraft
+    from capture.chart_read import rows
+
+    cases = importlib.import_module(f"capture.{suite}").CASES
+    folder, suffix = (CAPTURES / "windows", "") if platform == "windows" else (CAPTURES, "_mac")
+    base = folder / f"{suite}_excel{suffix}.xlsx"  # Excel's save of the base
+    excel: dict[str, list[str]] = {}
+    for line in (folder / f"{suite}{suffix}.tsv").read_text("utf-8").splitlines()[1:]:
+        if not line.startswith("#"):
+            case, rest = line.split("\t", 1)
+            excel.setdefault(case, []).append(rest)
+    assert set(_chart_rows(rows(base))) == set(_chart_rows(excel["none"]))
+    for name, steps in cases.items():
+        out = tmp_path / f"{name}.xlsx"
+        edit_with_xlcraft(base, out, platform, steps)
+        ours = set(_chart_rows(rows(out), _excel_numbering(out)))
+        assert ours == set(_chart_rows(excel[name])), (
+            name,
+            sorted(ours ^ set(_chart_rows(excel[name]))),
+        )
+
+
+@pytest.mark.parametrize("platform", ["windows", "mac"])
+def test_pivot_charts_are_written_from_their_table_as_excel_writes_them(tmp_path, platform):
+    """A refresh that grows, shrinks or reorders the table: references over the item rows and the
+    grand total row, caches of the items alone, the name cached as Total (pivot_chart_refresh)."""
+    from capture.chart_caches import edit_with_xlcraft
+    from capture.chart_read import rows
+    from capture.pivot_chart_refresh import CASES
+
+    folder, suffix = (CAPTURES / "windows", "") if platform == "windows" else (CAPTURES, "_mac")
+    base = folder / f"pivot_chart_refresh_excel{suffix}.xlsx"  # Excel's save of the base
+    excel: dict[str, list[str]] = {}
+    for line in (folder / f"pivot_chart_refresh{suffix}.tsv").read_text("utf-8").splitlines()[1:]:
+        if not line.startswith("#"):
+            case, rest = line.split("\t", 1)
+            excel.setdefault(case, []).append(rest)
+
+    def compared(lines: list[str]) -> set[str]:
+        return {r for r in _chart_rows(lines) if "\tpivotSource\t" not in r}
+
+    def sources(lines: list[str]) -> set[str]:
+        return {r for r in _chart_rows(lines) if "\tpivotSource\t" in r}
+
+    assert len(sources(rows(base))) == 2
+    references = set()
+    for name, steps in CASES.items():
+        out = tmp_path / f"{name}.xlsx"
+        edit_with_xlcraft(base, out, platform, steps)
+        ours = rows(out)
+        assert compared(ours) == compared(excel[name]), (
+            name,
+            sorted(compared(ours) ^ compared(excel[name])),
+        )
+        # the file saved (``[grow.xlsx]P!PT``), refreshed or not, under the Mac run's own name
+        saved_as = {r.replace(f"pcrefresh_{name}_mac.xlsx", f"{name}.xlsx")
+                    for r in sources(excel[name])}  # fmt: skip
+        assert sources(ours) == saved_as, name
+        references.add(frozenset(r for r in compared(ours) if "\tcat\tstrRef\t" in r))
+    assert len(references) == 3  # four items (none, rename), five, three: the cases differ
+
+
+@pytest.mark.parametrize("platform", ["windows", "mac"])
+def test_pivot_charts_of_more_table_shapes_are_written_as_excel_writes_them(tmp_path, platform):
+    """A column field, two values, no grand total row (capture pivot_chart_shapes): a series a
+    column item or a value, each name as Excel caches it, references over the item rows and the
+    grand total row where there is one."""
+    from capture.chart_caches import edit_with_xlcraft
+    from capture.chart_read import rows
+    from capture.pivot_chart_shapes import CASES
+
+    folder, suffix = (CAPTURES / "windows", "") if platform == "windows" else (CAPTURES, "_mac")
+    base = folder / f"pivot_chart_shapes_excel{suffix}.xlsx"  # Excel's save of the base
+    excel: dict[str, list[str]] = {}
+    for line in (folder / f"pivot_chart_shapes{suffix}.tsv").read_text("utf-8").splitlines()[1:]:
+        if not line.startswith("#"):
+            case, rest = line.split("\t", 1)
+            excel.setdefault(case, []).append(rest)
+
+    def compared(lines: list[str]) -> set[str]:
+        return {r for r in _chart_rows(lines) if "\tpivotSource\t" not in r}
+
+    assert compared(rows(base)) == compared(excel["none"])
+    for name, steps in CASES.items():
+        out = tmp_path / f"{name}.xlsx"
+        edit_with_xlcraft(base, out, platform, steps)
+        ours = compared(rows(out))
+        assert ours == compared(excel[name]), (name, sorted(ours ^ compared(excel[name])))
+    assert compared(excel["grow"]) != compared(excel["none"])
+
+
+def test_a_pivot_chart_with_fewer_series_than_its_table_gains_them(tmp_path):
+    """The base's charts, written with one series each: Excel's save gives them a series a
+    column item or a value (capture pivot_chart_shapes); xlcraft adds them after a refresh."""
+    from capture.chart_read import rows
+
+    import xlcraft
+
+    base = CAPTURES / "pivot_chart_shapes_base.xlsx"
+    out = tmp_path / "out.xlsx"
+    with xlcraft.open(base, on_notice="ignore") as book:
+        book["Data"].set("A2", "Central")
+        book.refresh_pivots()
+        book.save(out)
+    ours = {r for r in _chart_rows(rows(out)) if "\tpivotSource\t" not in r}
+    theirs = CAPTURES / "windows" / "pivot_chart_shapes.tsv"
+    grow = [
+        line.split("\t", 1)[1] for line in theirs.read_text("utf-8").splitlines()[1:]
+        if line.startswith("grow\t")
+    ]  # fmt: skip
+    data = {r for r in _chart_rows(grow) if "\tpivotSource\t" not in r}
+    kept = ("\tplotVisOnly\t", "\tdispBlanksAs\t", "\text\t")  # Excel's own save writes these
+    assert {r for r in ours if not any(k in r for k in kept)} == {
+        r for r in data if not any(k in r for k in kept)
+    }
 
 
 def test_the_windows_rename_box_drops_what_a_name_cannot_hold():
@@ -926,3 +1240,229 @@ def test_links_are_added_as_excels_object_model_adds_them(tmp_path, platform):
         want = {k: v for k, v in excel[case].items() if k != "cell"}
         assert got == want, (case, got, want)
     assert URL.startswith("https://")
+
+
+def _whole_rows(lines: list[str]) -> Counter[str]:
+    """The rows of ``capture.pivot_whole`` without what each save numbers anew: part numbers,
+    cache ids, relationship ids, digests, uniqueIds, and the file name ``pivotSource`` gives."""
+    out: Counter[str] = Counter()
+    for line in lines:
+        if "\tsha256\t" in line or "\text\t" in line or line == "part\txl/calcChain.xml":
+            continue  # the calculation chain is not rebuilt (CAPTURING.md, known deviations)
+        line = re.sub(r"\[[^\]]*\]", "[]", line)  # pivotSource's file name
+        line = re.sub(r"\t(pivotCache|slicerCache|timelineCache)\t\S+$", r"\t\1", line)
+        line = re.sub(r"\tcache=\d+$", "", line)
+        line = re.sub(r"(xl/[\w/]*?|worksheets/sheet|charts/chart)\d+", r"\1N", line)
+        line = re.sub(r"'(P\d)'!", r"\1!", line)  # Excel quotes these sheets' names on its save
+        out[line] += 1
+    return out
+
+
+# What xlcraft writes otherwise than Excel, per case: these charts hold no caches, where Excel
+# writes one of two forms by the sheet the workbook opened on, and xlcraft keeps every chart's
+# references (xlio's capture pivot_chart_unlink).
+_WHOLE_OTHERWISE = {"rows_p1": {"worksheets/sheetN.xml:Chart 2"}}
+
+
+def _with_charts_of(source: Path, saved: Path, target: Path, table: str) -> Path:
+    """``saved``, ``table``'s charts reading what ``source``'s read: those Excel started from.
+
+    ``pivot_whole``'s base has charts without caches, which decides the form Excel gives them;
+    Excel's save of it has caches.
+    """
+    import xlio
+
+    def charts(path: Path) -> dict[tuple[str, str], Any]:
+        with xlio.open(path) as book:
+            return {(s.name, c.frame.name): c for s in book.sheets for c in s.charts}  # type: ignore[union-attr]
+
+    given = charts(source)
+    with xlio.edit.open(saved) as package:
+        for key, chart in charts(saved).items():
+            if not (chart.pivot_source or "").endswith(f"!{table}"):
+                continue
+            edited = package.chart(chart.part)
+            for old, new in zip(chart.series, given[key].series, strict=True):
+                for field in ("tx", "cat", "val"):
+                    was, to = getattr(old, field), getattr(new, field)
+                    assert to.cache is None
+                    edited.set_data(was.where, to.type, reference=to.reference, text=to.text)
+        package.save(target)
+    return target
+
+
+@pytest.mark.parametrize("platform", ["windows", "mac"])
+def test_a_deletion_taking_a_whole_pivot_table_is_made_as_excel_makes_it(tmp_path, platform):
+    """Rows, columns, the sheet, Clear All and a paste over a whole table (capture pivot_whole):
+    the table and its cache go where nothing else reads it, its sheet takes its slicer, a
+    GETPIVOTDATA reads #REF!, and its pivot chart stays as a plain chart."""
+    from capture.chart_read import rows
+    from capture.pivot_whole import CASES, pivot_rows
+
+    import xlcraft
+
+    tsv = CAPTURES / ("windows/pivot_whole.tsv" if platform == "windows" else "pivot_whole_mac.tsv")
+    excel: dict[str, list[str]] = {}
+    for line in tsv.read_text("utf-8").splitlines()[1:]:
+        if not line.startswith("#"):
+            case, rest = line.split("\t", 1)
+            excel.setdefault(case, []).append(rest)
+    base = CAPTURES / (
+        "windows/pivot_whole_excel.xlsx" if platform == "windows" else "pivot_whole_excel_mac.xlsx"
+    )  # Excel's save of the base
+    assert _whole_rows(pivot_rows(base) + rows(base)) == _whole_rows(excel["none"])
+    compared = 0
+    for name, steps in CASES.items():
+        if name == "none" or excel[name] == ["not saved"]:
+            continue
+        out = tmp_path / f"{name}.xlsx"
+        started = _with_charts_of(
+            CAPTURES / "pivot_whole_base.xlsx", base, tmp_path / "started.xlsx",
+            f"PT{name[-1]}",
+        )  # fmt: skip
+        with xlcraft.open(started, platform=platform, on_notice="ignore") as book:  # type: ignore[arg-type]
+            for step in steps:
+                if step["op"] == "delete_sheet":
+                    book.delete_sheet(step["sheet"])
+                    continue
+                sheet, ref = step["range"].split("!")
+                if step["op"] == "delete" and ref[0].isdigit():
+                    first, last = (int(n) for n in ref.split(":"))
+                    book[sheet].delete_rows(first, last - first + 1)
+                elif step["op"] == "delete":
+                    first, last = ref.split(":")
+                    book[sheet].delete_columns(first, ord(last) - ord(first) + 1)
+                elif step["op"] == "clear":
+                    book[sheet].clear(ref, step["what"])
+                else:
+                    book[sheet].copy_range(ref, step["destination"])
+            book.save(out)
+        ours, theirs = _whole_rows(pivot_rows(out) + rows(out)), _whole_rows(excel[name])
+        differ = {f"+{k}" for k in ours - theirs} | {f"-{k}" for k in theirs - ours}
+        charts = {r[1:].split("\t")[1] for r in differ if r[1:].startswith("xl/charts/")}
+        assert charts == _WHOLE_OTHERWISE.get(name, set()), (name, sorted(differ))
+        assert all(r[1:].startswith("xl/charts/") for r in differ), (name, sorted(differ))
+        compared += 1
+    assert compared == 6  # sheet_p1 stopped Excel on both platforms: not saved
+
+
+@pytest.mark.parametrize("platform", ["windows", "mac"])
+@pytest.mark.parametrize("field", ["region", "kind"])
+def test_a_sheet_whose_slicer_filters_another_sheets_table_is_deleted_as_excel_does(
+    tmp_path, platform, field
+):
+    """Capture pivot_slicer_sheet (the ribbon, the Edit menu): the sheet takes its slicer and the
+    slicer's cache; the other table keeps the items hidden on its rows' field, and shows every
+    record again where the field is on no axis; the pivot cache stays."""
+    from capture.pivot_slicer_sheet import rows
+
+    import xlcraft
+
+    tsv = CAPTURES / (
+        "windows/pivot_slicer_sheet.tsv" if platform == "windows" else "pivot_slicer_sheet_mac.tsv"
+    )
+    excel = [
+        line.split("\t", 1)[1] for line in tsv.read_text("utf-8").splitlines()[1:]
+        if line.startswith(f"menu_{field}\t")
+    ]  # fmt: skip
+    base = CAPTURES / "windows" / f"pivot_slicer_sheet_built_{field}.xlsx"
+    out = tmp_path / "out.xlsx"
+    with xlcraft.open(base, platform=platform, on_notice="ignore") as book:  # type: ignore[arg-type]
+        book.delete_sheet("P1")
+        book.save(out)
+    ours = rows(out)
+    assert ours, field
+    assert _whole_rows(ours) == _whole_rows(excel)
+
+
+@pytest.mark.parametrize("suite", ["chart_data_rule", "chart_data_rule_more"])
+@pytest.mark.parametrize("platform", ["windows", "mac"])
+def test_charts_are_inserted_with_insert_charts_data_rule(tmp_path, platform, suite):
+    """Capture chart_data_rule: each range's series, names, categories or x values and caches,
+    the title and the legend, as Insert > Chart makes them (the chart's place aside: Excel puts
+    it in the window, which no call names)."""
+    from capture.chart_data_rule import BASE, KINDS, MORE, cases
+    from capture.chart_read import rows
+
+    import xlcraft
+
+    folder, suffix = (CAPTURES / "windows", "") if platform == "windows" else (CAPTURES, "_mac")
+    excel: dict[str, list[str]] = {}
+    for line in (folder / f"{suite}{suffix}.tsv").read_text("utf-8").splitlines()[1:]:
+        if not line.startswith("#"):
+            case, rest = line.split("\t", 1)
+            excel.setdefault(case, []).append(rest)
+
+    def series(lines: list[str]) -> set[str]:
+        out = set()
+        for r in _chart_rows(lines):
+            _, rest = r.split("\t", 1)
+            if not rest.startswith(("ser", "plotVisOnly", "dispBlanksAs")) or "\text\t" in r:
+                continue
+            out.add(rest)
+        return out
+
+    made = 0
+    kinds = KINDS if suite == "chart_data_rule" else MORE
+    for case, (cells, kind) in cases(kinds).items():
+        out = tmp_path / f"{case}.xlsx"
+        with xlcraft.open(CAPTURES / BASE, platform=platform) as book:  # type: ignore[arg-type]
+            book["Data"].add_chart("K2", kind, cells)
+            book.save(out)
+            (view,) = book.charts
+        assert series(rows(out)) == series(excel[case]), (
+            case, sorted(series(rows(out)) ^ series(excel[case]))
+        )  # fmt: skip
+        assert view.title == "auto"
+        # a pie's legend lists its points: there with one series too (chart_data_rule_more)
+        assert view.legend == ("bottom" if len(view.series) > 1 or kind == "pie" else None)
+        made += 1
+    assert made == (26 if suite == "chart_data_rule" else 39)
+
+
+@pytest.mark.parametrize("platform", ["windows", "mac"])
+def test_charts_xlcraft_inserts_open_in_excel_as_written(platform):
+    """Capture chart_open: Excel opens the workbook without a repair (Windows refuses one) and
+    saves its nine charts' series, names and caches as xlcraft wrote them. The base was written
+    for Windows: Excel for Mac's save writes its own short date (m/d/yy) into the date caches."""
+    from capture.chart_read import rows
+
+    tsv = CAPTURES / ("windows/chart_open.tsv" if platform == "windows" else "chart_open_mac.tsv")
+    saved = [line.split("\t", 1)[1] for line in tsv.read_text("utf-8").splitlines()[1:]
+             if line.startswith("saved\t")]  # fmt: skip
+    assert saved != ["not saved"]
+    ours = set(_chart_rows(rows(CAPTURES / "chart_open_base.xlsx")))
+    theirs = set(_chart_rows(saved))
+    if platform == "mac":
+        theirs = {r.replace("formatCode=m/d/yy\t", "formatCode=m/d/yyyy\t") for r in theirs}
+    # the base as Excel opened it gives the title's reference as typed: Excel stores it absolute,
+    # as add_chart writes it
+    theirs = {r.replace("\ttitle0\ttx\tstrRef\tf\tData!$A$1", "\ttitle0\ttx\tstrRef\tf\tData!A1")
+              for r in theirs}  # fmt: skip
+    assert ours == theirs, sorted(ours ^ theirs)
+    assert len({r.split("\t")[0] for r in ours}) == 9
+
+
+def test_a_mac_recording_names_its_excel_above_the_columns(tmp_path, monkeypatch):
+    """What a run notes as it starts is in the recording's first line; results from before that
+    note give the header and the order the committed recordings have."""
+    from capture import excel
+
+    columns, rows = "case\tkind", ["none\tpart"]
+    old = excel.mac_head("chart_open.py mac", tmp_path, "chart_open", ", on a base")
+    assert old == "# capture/chart_open.py mac; Excel for Mac, on a base"
+    assert excel.headed(columns, [old, *rows]) == f"{columns}\n{old}\nnone\tpart\n"
+
+    monkeypatch.setattr(excel, "BUILD", tmp_path)
+    monkeypatch.delenv("XLCRAFT_EXCEL_EDITION", raising=False)
+    with pytest.raises(SystemExit, match="XLCRAFT_EXCEL_EDITION"):
+        excel.note_run("chart_open")
+    noted = {"excel": "16.115 (16.115.1)", "edition": "Microsoft 365", "channel": "Current",
+             "locale": "en_US", "date": "2026-12-17"}  # fmt: skip
+    (tmp_path / "chart_open_mac_run.json").write_text(json.dumps(noted))
+    new = excel.mac_head("chart_open.py mac", tmp_path, "chart_open")
+    assert new == (
+        "# capture/chart_open.py mac; Excel for Mac 16.115 (16.115.1), Microsoft 365, update "
+        "channel Current, en_US; 2026-12-17"
+    )
+    assert excel.headed(columns, [new, *rows]) == f"{new}\n{columns}\nnone\tpart\n"

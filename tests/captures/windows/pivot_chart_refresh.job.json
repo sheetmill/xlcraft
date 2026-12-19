@@ -1,0 +1,164 @@
+{
+ "schema": 1,
+ "job_id": "xlcraft-20261217-192137-pivot-chart-refresh",
+ "package": "xlcraft",
+ "purpose": "xlcraft charts: a pivot chart's references and caches after a refresh",
+ "requires": {
+  "edition": "Microsoft 365"
+ },
+ "workbooks": [
+  {
+   "file": "pivot_chart_refresh_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "save_as",
+     "name": "none.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "pivot_chart_refresh_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "write",
+     "range": "Data!A2",
+     "values": [
+      [
+       "Central"
+      ]
+     ],
+     "id": "grow_0"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "PT",
+     "id": "grow_1"
+    },
+    {
+     "op": "save_as",
+     "name": "grow.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "pivot_chart_refresh_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "write",
+     "range": "Data!A5",
+     "values": [
+      [
+       "North"
+      ]
+     ],
+     "id": "shrink_0"
+    },
+    {
+     "op": "write",
+     "range": "Data!A9",
+     "values": [
+      [
+       "North"
+      ]
+     ],
+     "id": "shrink_1"
+    },
+    {
+     "op": "write",
+     "range": "Data!A13",
+     "values": [
+      [
+       "North"
+      ]
+     ],
+     "id": "shrink_2"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "PT",
+     "id": "shrink_3"
+    },
+    {
+     "op": "save_as",
+     "name": "shrink.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "pivot_chart_refresh_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "write",
+     "range": "Data!A3",
+     "values": [
+      [
+       "Alpha"
+      ]
+     ],
+     "id": "rename_0"
+    },
+    {
+     "op": "write",
+     "range": "Data!A7",
+     "values": [
+      [
+       "Alpha"
+      ]
+     ],
+     "id": "rename_1"
+    },
+    {
+     "op": "write",
+     "range": "Data!A11",
+     "values": [
+      [
+       "Alpha"
+      ]
+     ],
+     "id": "rename_2"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "PT",
+     "id": "rename_3"
+    },
+    {
+     "op": "save_as",
+     "name": "rename.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  }
+ ]
+}

@@ -48,13 +48,14 @@ _NS = (
 _REL = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
 
 
-def _chart(sheet: str, table: str, first: int, last: int) -> str:
-    """A column chart of ``table``'s values, rows ``first`` to ``last``, as a pivot chart."""
+def _chart(sheet: str, table: str, first: int, last: int, book: str = BASE) -> str:
+    """A column chart of ``table``'s values, rows ``first`` to ``last``, as a pivot chart of the
+    workbook ``book`` (its file's name, as Excel names it in ``pivotSource``)."""
     at = f"{sheet}!$A${first}:$A${last}"
     return (
         f'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<c:chartSpace {_NS}>'
         '<c:date1904 val="0"/><c:roundedCorners val="0"/>'
-        f'<c:pivotSource><c:name>[{BASE}]{sheet}!{table}</c:name><c:fmtId val="0"/></c:pivotSource>'
+        f'<c:pivotSource><c:name>[{book}]{sheet}!{table}</c:name><c:fmtId val="0"/></c:pivotSource>'
         '<c:chart><c:autoTitleDeleted val="0"/><c:pivotFmts><c:pivotFmt><c:idx val="0"/>'
         '</c:pivotFmt></c:pivotFmts><c:plotArea><c:layout/><c:barChart><c:barDir val="col"/>'
         '<c:grouping val="clustered"/><c:varyColors val="0"/><c:ser><c:idx val="0"/>'
@@ -127,8 +128,20 @@ def base(path: Path) -> None:
     _add_pivot_charts(path)
 
 
-def _add_pivot_charts(path: Path) -> None:
-    """``PT3``'s pivot chart on ``P3``, ``PT1``'s on ``G``: chart parts, drawings, relationships."""
+_CHARTS = [("P3", "PT3", "P3", 4, 7, 9, 29), ("G", "PT1", "P1", 4, 7, 2, 2)]
+
+
+def _add_pivot_charts(
+    path: Path,
+    charts: list[tuple[str, str, str, int, int, int, int]] = _CHARTS,
+    file_name: str = BASE,
+) -> None:
+    """Pivot charts written into the workbook at ``path``: chart parts, drawings, relationships.
+
+    Each of ``charts``: the sheet that shows it, its table, the table's sheet, the table's first
+    and last item rows, and the anchor's column and row; by default ``PT3``'s on ``P3``, ``PT1``'s
+    on ``G``.
+    """
     with zipfile.ZipFile(path) as z:
         parts = {i.filename: z.read(i) for i in z.infolist()}
     book = parts["xl/workbook.xml"].decode()
@@ -144,11 +157,9 @@ def _add_pivot_charts(path: Path) -> None:
         return "xl/" + target.group(1)
 
     types = parts["[Content_Types].xml"].decode()
-    for n, (sheet, table, first, last, col, row) in enumerate(
-        [("P3", "PT3", 4, 7, 9, 29), ("G", "PT1", 4, 7, 2, 2)], start=1
-    ):
+    for n, (sheet, table, table_sheet, first, last, col, row) in enumerate(charts, start=1):
         chart = f"xl/charts/chart{n}.xml"
-        parts[chart] = _chart(sheet if table == "PT3" else "P1", table, first, last).encode()
+        parts[chart] = _chart(table_sheet, table, first, last, file_name).encode()
         types = types.replace(
             "</Types>",
             f'<Override PartName="/{chart}" ContentType='
@@ -264,9 +275,10 @@ def _mac_lines(step: dict[str, Any]) -> list[str]:
 
 
 def mac() -> None:
-    from capture.excel import BUILD, CONTAINER, ROOT
+    from capture.excel import BUILD, CONTAINER, ROOT, note_run
     from capture.keys_probe import osascript
 
+    note_run("pivot_whole")
     BUILD.mkdir(parents=True, exist_ok=True)
     source = ROOT / "tests" / "captures" / BASE
     log: dict[str, list[str]] = {}
@@ -347,7 +359,7 @@ def pivot_rows(path: Path) -> list[str]:
 
 def record(platform: str, results: Path) -> Path:
     from capture.chart_read import rows
-    from capture.excel import ROOT
+    from capture.excel import ROOT, headed, mac_head
 
     folder = ROOT / "tests" / "captures"
     if platform == "windows":
@@ -360,7 +372,7 @@ def record(platform: str, results: Path) -> Path:
         target = folder / "windows" / "pivot_whole.tsv"
     else:
         files = {n: results / f"pivot_whole_{n}_mac.xlsx" for n in CASES}
-        lines = ["# capture/pivot_whole.py mac; Excel for Mac"]
+        lines = [mac_head("pivot_whole.py mac", results, "pivot_whole")]
         target = folder / "pivot_whole_mac.tsv"
     stored = (folder / BASE).read_bytes()
     for n, path in files.items():
@@ -368,9 +380,7 @@ def record(platform: str, results: Path) -> Path:
             lines.append(f"{n}\tnot saved")
             continue
         lines += [f"{n}\t{line}" for line in [*pivot_rows(path), *rows(path)]]
-    target.write_text(
-        "case\tpart\twhere\tfield\tvalues\n" + "\n".join(lines) + "\n", encoding="utf-8"
-    )
+    target.write_text(headed("case\tpart\twhere\tfield\tvalues", lines), encoding="utf-8")
     return target
 
 

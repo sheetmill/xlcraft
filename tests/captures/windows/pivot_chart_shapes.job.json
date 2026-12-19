@@ -1,0 +1,70 @@
+{
+ "schema": 1,
+ "job_id": "xlcraft-20261217-214521-pivot-chart-shapes",
+ "package": "xlcraft",
+ "purpose": "xlcraft charts: pivot charts of three more table shapes after a refresh",
+ "requires": {
+  "edition": "Microsoft 365"
+ },
+ "workbooks": [
+  {
+   "file": "pivot_chart_shapes_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "save_as",
+     "name": "none.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "pivot_chart_shapes_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "write",
+     "range": "Data!A2",
+     "values": [
+      [
+       "Central"
+      ]
+     ],
+     "id": "grow_0"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "PTC",
+     "id": "grow_1"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "PTV",
+     "id": "grow_2"
+    },
+    {
+     "op": "refresh_pivot",
+     "pivot": "PTN",
+     "id": "grow_3"
+    },
+    {
+     "op": "save_as",
+     "name": "grow.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  }
+ ]
+}

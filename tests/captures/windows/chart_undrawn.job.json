@@ -1,0 +1,160 @@
+{
+ "schema": 1,
+ "job_id": "xlcraft-20261217-153310-chart-undrawn",
+ "package": "xlcraft",
+ "purpose": "xlcraft charts: lost references in charts Excel has not drawn",
+ "requires": {
+  "edition": "Microsoft 365"
+ },
+ "workbooks": [
+  {
+   "file": "chart_undrawn_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "save_as",
+     "name": "none.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_undrawn_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "delete",
+     "range": "S!2:10",
+     "id": "rows_delete_all_0"
+    },
+    {
+     "op": "save_as",
+     "name": "rows_delete_all.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_undrawn_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "delete",
+     "range": "S!2:4",
+     "id": "rows_delete_area_0"
+    },
+    {
+     "op": "save_as",
+     "name": "rows_delete_area.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_undrawn_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "delete",
+     "range": "S!C:C",
+     "id": "columns_delete_0"
+    },
+    {
+     "op": "save_as",
+     "name": "columns_delete.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_undrawn_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "delete",
+     "range": "S!A:A",
+     "id": "columns_delete_categories_0"
+    },
+    {
+     "op": "save_as",
+     "name": "columns_delete_categories.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_undrawn_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "delete_sheet",
+     "sheet": "S",
+     "id": "delete_s_0"
+    },
+    {
+     "op": "save_as",
+     "name": "delete_s.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_undrawn_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "delete_sheet",
+     "sheet": "Other",
+     "id": "delete_other_0"
+    },
+    {
+     "op": "save_as",
+     "name": "delete_other.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  }
+ ]
+}

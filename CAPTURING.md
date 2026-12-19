@@ -11,7 +11,7 @@ scripts that produce it in `capture/`, and each test that uses a capture names i
    applied, a sheet renamed.
 2. Excel opens the workbook, a person's edit is made through Excel's own interface for scripts
    (AppleScript on the Mac; on Windows, a job manifest in the public format described in
-   sheetmill's [`docs/capture-jobs.md`](https://github.com/sheetmill/sheetmill/blob/6fd4ff02cfcef659d9aad7e5c33f8a6fc57f355a/docs/capture-jobs.md)), and Excel saves a copy.
+   sheetmill's [`docs/capture-jobs.md`](https://github.com/sheetmill/sheetmill/blob/54814f77946210b81d79a36259a3caa10d8d5632/docs/capture-jobs.md)), and Excel saves a copy.
    A job manifest is run by a job runner: a program that opens each of the manifest's workbooks
    in Excel for Windows, makes its steps through Excel's object model or keystrokes as the step
    says, saves the copies the steps name, and records each step's result in `result.json`.
@@ -41,8 +41,8 @@ tar xf tests/captures/xlio/files/pivot_slicers.tar.xz -C SOMEWHERE
 ```
 
 Each opens in Excel as it is. Its parts are the captured workbook's, in their order, byte for byte, but
-stored uncompressed, so that the archive compresses what the workbooks share: the 2,132 workbooks of
-the 62 archives take 0.9 MB in all, where as separate `.xlsx` files, each compressed by itself, they
+stored uncompressed, so that the archive compresses what the workbooks share: the 2,144 workbooks of
+the 64 archives take 0.9 MB in all, where as separate `.xlsx` files, each compressed by itself, they
 take 26 MB. A pivot cache's `refreshedBy`, the account Excel ran under, is written `user`.
 
 `capture/archives.py` packs them (`pack FOLDER`; the record and import steps do it themselves), lists them
@@ -56,6 +56,23 @@ folder, no control byte.
 Each capture records the platform, the Excel build, the operating system version and the regional
 settings. The default is Excel for Windows; where the platforms differ, both are captured and
 `platform=` chooses.
+
+**The Mac runs of the chart captures.** These recordings' headers say "Excel for Mac" alone. All were made
+by Excel 16.115 for Mac (16.115.26110837), Microsoft 365, update channel Current, en_US, in one macOS
+virtual machine:
+
+- on 2026-12-17: `chart_caches_mac.tsv`, `chart_structure_mac.tsv`, `chart_undrawn_mac.tsv`,
+  `chart_undrawn_rule_mac.tsv`, `chart_undrawn_formatted_mac.tsv`, `chart_shapes_mac.tsv`,
+  `chart_data_rule_mac.tsv`, `chart_data_rule_more_mac.tsv`, `chart_open_mac.tsv`,
+  `pivot_whole_mac.tsv`, `pivot_chart_refresh_mac.tsv`, `pivot_chart_shapes_mac.tsv` and
+  `pivot_slicer_sheet_mac.tsv`;
+- on 2026-12-18: `chart_change_mac.tsv`, `chart_combo_mac.tsv`, `chart_combo_fitted_mac.tsv`,
+  `chart_copy_mac.tsv`, `chart_defaults_mac.tsv`, `chart_writers_mac.tsv`,
+  `chart_cache_formats_mac.tsv` and `drawing_cut_mac.tsv`.
+
+Their scripts note the Excel, its edition (`XLCRAFT_EXCEL_EDITION`, which the person capturing
+states), update channel, locale and date as a run starts (`capture.excel.note_run`), and write them
+into the header, above the column names. From results without that note they write the header as it is here.
 
 ## Helpers
 
@@ -104,6 +121,25 @@ under `tests/captures/`.
 | `windows/structure_objects.tsv`, `structure_objects_mac.tsv` | `structure_objects record windows RESULTS`, `record mac BUILD` |
 | `windows/chart_caches.tsv`, `chart_caches_mac.tsv` | `chart_caches record windows RESULTS STALE_RESULTS`, `record mac BUILD STALE_BUILD` |
 | `windows/chart_structure.tsv`, `chart_structure_mac.tsv` | `chart_structure record windows RESULTS`, `record mac BUILD` |
+| `windows/chart_undrawn.tsv`, `chart_undrawn_mac.tsv`, `chart_undrawn_rule_mac.tsv` | `chart_undrawn record windows RESULTS`, `record mac BUILD`, `record-rule BUILD` |
+| `windows/pivot_chart_refresh.tsv`, `pivot_chart_refresh_mac.tsv` | `pivot_chart_refresh record windows RESULTS`, `record mac BUILD` |
+| `windows/chart_combo.tsv`, `chart_combo_mac.tsv` | `chart_combo record windows RESULTS`, `record mac BUILD` |
+| `windows/chart_combo_fitted.tsv`, `chart_combo_fitted_mac.tsv` | `chart_combo_fitted record windows RESULTS`, `record mac BUILD` |
+| `windows/chart_defaults.tsv`, `chart_defaults_mac.tsv` | `chart_defaults record windows RESULTS`, `record mac BUILD` |
+| `windows/chart_writers.tsv`, `chart_writers_mac.tsv` | `chart_writers record windows EDITED RESULTS`, `record mac EDITED BUILD` (`EDITED`: what `chart_writers edited` makes) |
+| `windows/chart_copy.tsv`, `chart_copy_mac.tsv` | `chart_copy record windows RESULTS`, `record mac BUILD` |
+| `windows/drawing_cut.tsv`, `drawing_cut_mac.tsv` | `drawing_cut record windows RESULTS`, `record mac BUILD` |
+| `xlio/chart_format.tsv`, `xlio/windows/chart_format.*` | `pivot_import chart-format XLIO` (byte for byte; xlio's capture, on `chart_change_excel_mac.xlsx`) |
+| `windows/chart_open.tsv`, `chart_open_mac.tsv` | `chart_open record windows RESULTS`, `record mac BUILD` |
+| `chart_change_mac.tsv`, `chart_change_excel_mac.xlsx`, `windows/chart_change.tsv` | `chart_change record BUILD`, `record-windows RESULTS` |
+| `windows/chart_data_rule.tsv`, `chart_data_rule_mac.tsv` | `chart_data_rule record windows RESULTS`, `record mac BUILD` |
+| `windows/chart_data_rule_more.tsv`, `chart_data_rule_more_mac.tsv` | `chart_data_rule record-more windows RESULTS`, `record-more mac BUILD` |
+| `windows/pivot_chart_shapes.tsv`, `pivot_chart_shapes_mac.tsv` | `pivot_chart_shapes record windows RESULTS`, `record mac BUILD` |
+| `windows/pivot_slicer_sheet.tsv`, `pivot_slicer_sheet_mac.tsv` | `pivot_slicer_sheet record windows RESULTS`, `record mac BUILD` |
+| `windows/chart_shapes.tsv`, `chart_shapes_mac.tsv` | `chart_shapes record windows RESULTS`, `record mac BUILD` |
+| `windows/chart_cache_formats.tsv`, `chart_cache_formats_mac.tsv` | `chart_cache_formats record windows RESULTS`, `record mac BUILD` |
+| `windows/chart_change_data.tsv` | `chart_change record-data RESULTS` |
+| `windows/chart_undrawn_formatted.tsv`, `chart_undrawn_formatted_mac.tsv` | `chart_undrawn record-formatted windows RESULTS`, `record-formatted mac BUILD` |
 | `windows/pivot_whole.tsv`, `pivot_whole_mac.tsv` | `pivot_whole record windows RESULTS`, `record mac BUILD` |
 | `windows/structure_ui.tsv`, `structure_ui_mac.tsv` | `structure_ui record-windows RESULTS`, `record BUILD` |
 | `windows/notes_accept.tsv`, `notes_accept_mac.tsv` | `notes_accept record windows RESULTS`, `record mac BUILD` |
@@ -208,6 +244,13 @@ under `tests/captures/`.
 | `xlio/*pivot_slicer_settings*` | `pivot_import slicer-settings XLIO` (recordings and job byte for byte) |
 | `xlio/files/pivot_grouped_slicers/`, `xlio/*pivot_grouped_slicers*` | `pivot_import grouped-slicers XLIO` (byte for byte) |
 | `xlio/files/pivot_conditions/`, `xlio/*pivot_conditions*` | `pivot_import conditions XLIO` (byte for byte) |
+| `xlio/files/pivot_chart_unlink/`, `xlio/*pivot_chart_unlink*` | `pivot_import chart-unlink XLIO` (byte for byte) |
+| `xlio/chart_features.tsv`, `xlio/windows/chart_features.*` | `pivot_import chart-features XLIO` (byte for byte; xlio's capture of Excel's chart features, both platforms, which `tests/test_chart_add.py` compares `Sheet.add_chart`'s arguments with) |
+| `xlio/files/chart_copy_edges.tar.xz` (`cases.tsv`: each case's workbook), `xlio/chart_copy_edges.tsv`, `xlio/windows/chart_copy_edges.*` | `pivot_import chart-edges XLIO` (an archive of xlio's main: the workbooks built there by its own `base`, random ids numbered and file times fixed, Excel's style and colors parts empty elements; the recordings and job byte for byte) |
+| `xlio/pivot_chart_moved.tsv`, `xlio/windows/pivot_chart_moved.*` | `pivot_import chart-moved XLIO` (byte for byte; xlio's capture, on the workbooks of `pivot_chart_unlink`) |
+| `xlio/chart_additions.tsv`, `xlio/windows/chart_additions.*` | `pivot_import chart-additions XLIO` (byte for byte; xlio's capture, its stored charts those of `chart_change_excel_mac.xlsx`) |
+| `xlio/chart_series_color.tsv`, `xlio/windows/chart_series_color.*` | `pivot_import chart-series-color XLIO` (byte for byte; xlio's capture) |
+| `xlio/drawing_move.tsv`, `xlio/windows/drawing_move.*` | `pivot_import drawing-move XLIO` (byte for byte; xlio's capture, on `drawing_cut_base.xlsx` with a sheet `Other`) |
 | `xlrecalc/files/sort_order.xlsx`, `xlrecalc/*sort_order*` | `sort_order_import build XLRECALC` (an archive of xlrecalc's main: the workbook built by xlrecalc's own `capture/sort_probe.py` `build`, its file times fixed and names scrubbed; the recordings and job copied byte for byte) |
 | `entry.tsv`, `refit.tsv` | written by `entry_probe run` and `refit_probe run` themselves, from the run's readings; no saved results to record from |
 
@@ -219,9 +262,17 @@ Workbooks Excel saved are each a run's saved file with names and paths removed, 
 `structure_notes scrub SAVED OUT`: on Windows `book_base.xlsx`, `book_excel.xlsx`,
 `clear_excel.xlsx`, `dv_overlap_base.xlsx`, `enter_accept_base.xlsx`, `layout_base.xlsx`,
 `layout_full_base.xlsx`, `new_workbook.xlsx`, `structure_more_pivot.xlsx`,
-`structure_notes_base.xlsx` and `structure_objects_excel.xlsx`; on the Mac `book_mac_base.xlsx`,
-`book_mac_excel.xlsx`, `clear_on_base_mac.xlsx`, `layout_mac_base.xlsx`, `new_workbook_mac.xlsx`
-and `structure_objects_excel_mac.xlsx`. Excel writes new ids and times into every save, so a new
+`structure_notes_base.xlsx`, `structure_objects_excel.xlsx`, `chart_structure_excel.xlsx`,
+`chart_undrawn_excel.xlsx`, `chart_undrawn_formatted_excel.xlsx`, `chart_shapes_excel.xlsx`,
+`chart_cache_formats_excel.xlsx`, `pivot_chart_refresh_excel.xlsx`, `pivot_whole_excel.xlsx`,
+`pivot_slicer_sheet_built_region.xlsx`, `pivot_slicer_sheet_built_kind.xlsx` and
+`pivot_chart_shapes_excel.xlsx`; on
+the Mac `book_mac_base.xlsx`, `book_mac_excel.xlsx`, `clear_on_base_mac.xlsx`,
+`layout_mac_base.xlsx`, `new_workbook_mac.xlsx`, `structure_objects_excel_mac.xlsx`,
+`chart_structure_excel_mac.xlsx`, `chart_undrawn_excel_mac.xlsx`,
+`chart_undrawn_formatted_excel_mac.xlsx`, `chart_change_excel_mac.xlsx`, `chart_shapes_excel_mac.xlsx`,
+`chart_cache_formats_excel_mac.xlsx`, `pivot_chart_refresh_excel_mac.xlsx`, `pivot_whole_excel_mac.xlsx` and
+`pivot_chart_shapes_excel_mac.xlsx` (each run's `none` case). Excel writes new ids and times into every save, so a new
 run gives an equal workbook, not the same bytes; a base that later jobs were run on stays as
 committed.
 
@@ -579,9 +630,10 @@ both platforms.
 inserted and deleted, cells shifted, a sheet renamed or deleted, on a sheet with two charts (one
 moving and sizing with its cells, one moving only), a chart on another sheet reading it, an auto
 filter, page breaks, sparklines, an ignored error, a protected range, a scenario and a watched
-cell. Both platforms move every one of them as xlcraft moves them, but for three forms: a deleted
-series title's reference and a deleted sheet's series, which Excel writes as one `#REF!` with
-their cached values, and the order of an ignored error's ranges after a shift. Both drop the sort
+cell. Both platforms move every one of them as xlcraft moves them, but for two: the charts' lost
+references, which Excel writes in its form for a chart it has drawn (the base opens on `S`), where
+xlcraft writes the form of one it has not (`chart_undrawn`), and the order of an ignored error's
+ranges after a shift. Both drop the sort
 condition openpyxl writes in the auto filter on their first save, so a sort is not exercised here.
 
 `windows/chart_caches.tsv` (job in `windows/chart_caches.job.json`, its stale half in
@@ -601,8 +653,33 @@ no other's; every chart part's bytes change at every save all the same, as each 
 is new. A save without edits, a full recalculation and an edit of an unrelated cell each rewrite stale
 caches from the cells.
 
+`windows/chart_shapes.tsv` (job in `windows/chart_shapes.job.json`) and `chart_shapes_mac.tsv`
+(`capture/chart_shapes.py`, on `chart_shapes_base.xlsx`, built with openpyxl; each platform's
+unedited save committed as `windows/chart_shapes_excel.xlsx` and `chart_shapes_excel_mac.xlsx`):
+what Excel writes into the caches of references of rarer shapes, the platforms alike row for row. A
+series over cells of mixed number formats takes the second cell's format as its `formatCode`, the
+most common and the first cell's notwithstanding, each other cell's point carrying its own. A name
+read from three cells is one point, the cells' texts joined by a space (`a b c`; `x 5` for a text, a
+number and a blank). Categories over rows and columns at once become a `multiLvlStrRef`, a level for
+each line along the shorter side, the innermost (last) first, the points along the longer side
+(three columns by five rows, five by three, and two rows of labels with a series along a row). An
+edit of a cell of each rewrites its cache in the same forms.
+
+`windows/chart_cache_formats.tsv` (job in `windows/chart_cache_formats.job.json`) and
+`chart_cache_formats_mac.tsv` (`capture/chart_cache_formats.py`, on `chart_cache_formats_base.xlsx`,
+built with openpyxl; each platform's unedited save committed as
+`windows/chart_cache_formats_excel.xlsx` and `chart_cache_formats_excel_mac.xlsx`): what blank cells and
+texts give a cache, the platforms alike but for the short date's spelling. The second cell gives the
+series its `formatCode` though it is blank, by its own format, its column's, or `General`; a values
+cache counts the blanks it ends in (`ptCount` 6 for three values and three blanks). A text cache holds a
+text as its format shows it: ` padded ` under `_(@_)`, `<marked>` under `"<"@">"`. One its format
+hides (`;;;`) writes no point, in labels and in a name, and labels end before it as before a blank. The
+built-in date with a time (format 22) is written with the system's short date, as format 14 is.
+
 `windows/chart_structure.tsv` (job in `windows/chart_structure.job.json`) and `chart_structure_mac.tsv`
-(`capture/chart_structure.py`, on `chart_structure_base.xlsx`, built with openpyxl): series, titles
+(`capture/chart_structure.py`, on `chart_structure_base.xlsx`, built with openpyxl; each
+platform's unedited save, case `none`, committed as `windows/chart_structure_excel.xlsx` and
+`chart_structure_excel_mac.xlsx`, the base xlcraft's edits are compared on): series, titles
 read from cells, a multi-level category and a two-area values reference, in charts on the edited
 sheet, on another sheet and on a chart sheet, through rows and columns inserted and deleted, a sheet
 renamed and deleted, a cut and a sort, the platforms alike. References move as cells' formulas do,
@@ -612,6 +689,169 @@ without a sheet's name. A lost values reference's cache becomes one point, `1`; 
 cache the text `#REF!`; lost categories become a `multiLvlStrRef` with no cache, even of one level;
 and the series and the chart gain `c15` extensions holding the lost references (`filteredSeriesTitle`,
 `filteredCategoryTitle`, `formulaRef`).
+
+`windows/chart_undrawn.tsv` (job in `windows/chart_undrawn.job.json`) and `chart_undrawn_mac.tsv`
+(`capture/chart_undrawn.py`, Excel for Mac 16.115;
+on `chart_undrawn_base.xlsx`: `chart_structure`'s base with an empty first sheet `Blank`, the one it
+opens on, so that Excel draws none of the charts; the unedited save committed as
+`windows/chart_undrawn_excel.xlsx` and `chart_undrawn_excel_mac.xlsx`): every row of the series deleted, one of a reference's two areas,
+a series' column, the categories' column, the sheet the charts read, and another sheet. In a chart
+Excel has not drawn, a reference the edit loses keeps its text (`S!#REF!`, `(S!#REF!,S!$B$4:$B$7)`,
+`#REF!` for a deleted sheet); lost categories become a `multiLvlStrRef` without a cache, whatever kind
+they were; any other lost reference to one area of a sheet loses its cache, and one with no sheet or
+of several areas gets a cache of one point (`1` for values, under `General` whatever format the
+cache had; `#REF!` for a name). `windows/chart_undrawn_formatted.tsv` (job in
+`windows/chart_undrawn_formatted.job.json`; `chart_undrawn job-formatted`; on the Mac
+`chart_undrawn_formatted_mac.tsv`, `mac-formatted`; on
+`chart_undrawn_formatted_base.xlsx`, the same base with the numbers of B and D shown as `0.0%`, its
+unedited saves committed as `windows/chart_undrawn_formatted_excel.xlsx` and
+`chart_undrawn_formatted_excel_mac.xlsx`) shows that `General`, in both forms and on both
+platforms: the
+two areas of B lost, and the sheet that `Other`'s and the chart sheet's charts read deleted. No `c15` extension is written. Excel for Windows writes this form for every chart
+here; Excel for Mac for the charts on `Other` and the chart sheet, and its drawn form (below) for
+the charts on `S`, though nothing showed them. `chart_undrawn_rule_mac.tsv` (`capture/chart_undrawn.py
+mac-rule`, Excel for Mac 16.115, the same base) shows that this follows neither the sheet the edit
+is made on nor how the edit reaches the cells: `S`'s charts take the drawn form when cells are
+deleted with a shift (`cells_up`, no chart moved), reading a cell of `Other` before deleting `S`'s
+rows leaves `Other`'s chart in the undrawn form (`touch_other`), and deleting `Other`'s rows gives
+its own chart the undrawn form (`rows_other`), the active sheet `Blank` throughout. These are the
+forms xlcraft writes for every chart, on both platforms;
+`chart_structure` shows the other form, which Excel writes for a chart it has drawn (on the sheet
+shown when the workbook opened, or shown later): a lost reference's values one point `1`, its name
+`#REF!`, categories moved into `c15:filteredCategoryTitle`, and a series' name into
+`filteredSeriesTitle` when nothing of the series is left. A chart that loses references also has some
+formatting rewritten by Excel in both forms (a legend's `overlay`, a line chart's `marker`), which
+xlcraft keeps as stored.
+
+`windows/pivot_chart_refresh.tsv` (job in `windows/pivot_chart_refresh.job.json`) and
+`pivot_chart_refresh_mac.tsv` (`capture/pivot_chart_refresh.py`, on `pivot_chart_refresh_base.xlsx`,
+built with xlcraft, its two pivot charts written in as parts by `pivot_whole`'s writer; each
+platform's unedited save committed as `windows/pivot_chart_refresh_excel.xlsx` and
+`pivot_chart_refresh_excel_mac.xlsx`): a pivot chart's references and caches after its table is
+refreshed over a source that gains a region, loses one, and renames one, the platforms alike but for
+the file name `pivotSource` gives. The chart's references span the table's item rows and its grand
+total row (`P!$A$4:$A$8` for four items), growing and shrinking with the table; its caches hold the
+items alone (`ptCount` 4), in the table's order (a new item last); the series' name, read from the
+value field's header, is cached as `Total`. The chart on the table's sheet and the one on another
+sheet are written alike.
+
+`capture/chart_open.py` (on `chart_open_base.xlsx`, `chart_data_rule`'s base with nine charts
+`Sheet.add_chart` inserts): the charts xlcraft writes, opened by Excel and saved, on both platforms,
+on Windows with repairs refused (`windows/chart_open.tsv`, `chart_open_mac.tsv`). Excel opens the
+workbook without a repair and saves every chart's series, names and caches as written, but for a title's reference,
+which it stores absolute, as `add_chart` writes it: the committed base, the file Excel opened, holds
+`Data!A1`, and Excel's copy `Data!$A$1`. Excel for Mac's save writes its own short
+date (`m/d/yy`) into the date caches of the base, written for Windows.
+
+`capture/chart_change.py` (on `chart_change_base.xlsx`, eight charts `Sheet.add_chart` inserts): what
+Excel writes when a chart with formatting of its own is changed. Excel for Mac gives the charts
+formatting and saves them (`chart_change_excel_mac.xlsx`, scrubbed); then each of 68 cases opens that
+file and makes one change to one chart through AppleScript's object model (`chart_change_mac.tsv`:
+the changed chart's part, whole; Excel refused one statement, `series_added`'s). A save
+without a change rewrites nothing but each series' `uniqueId`, and no change touches another
+chart. A setting changes its own element: a bound or a unit goes in or, made automatic, out; a
+stacked chart gets an overlap of 100 and keeps its gap width; an axis reversed moves the axis
+crossing it to the other side. A series keeps its own formatting where its new values share cells of
+one row or column with the old, and loses it where they do not (`series_other_cells`, `data_rows`,
+`series_values`). One series' categories become every series'. Labels end at the last that is not
+blank, values do not (`series_longer`). A text typed over a title Excel made, or one read from a cell,
+takes the place of its text properties. An element added to these charts, which have no style
+part, is written without a look of its own (`grid_minor_on`, `legend_added`, `title_added`). On
+Windows (`windows/chart_change.tsv`, on the same file), Add Chart Element's menus write added
+titles, legends, gridlines and labels without a look too, and an axis changed by the object
+model is written as on the Mac. Labels removed by the menu leave no `dLbls` in the series; the Mac's
+object model leaves them marked deleted. Chart Design > Select Data (`windows/chart_change_data.tsv`, the
+series, the categories or the whole range given by its access keys) writes fourteen of these changes
+as the Mac's object model does, part for part.
+
+`capture/chart_combo.py` (on `chart_combo_base.xlsx`): changes to a combination whose line is on a
+secondary axis, by the object model on both platforms (`windows/chart_combo.tsv`,
+`chart_combo_mac.tsv`), written alike. Each setting of the secondary value axis writes what it writes on
+a primary one, on that axis alone; reversed, it moves the secondary category axis to the other side.
+Excel's save also writes the secondary category axis's `crosses`, which the form it inserts lacks.
+
+`capture/chart_combo_fitted.py` (on `chart_combo_fitted_base.xlsx`): trendlines and error bars given to
+the series of a combination whose line is on the primary axes, and of one on a secondary axis
+(`windows/chart_combo_fitted.tsv`, by Add Chart Element's menus; `chart_combo_fitted_mac.tsv`, by the
+object model), written alike: each series' as a chart of its kind alone has them, a line's error bars
+with a direction (`y`) and a column's without. On Windows also in the combinations Insert > Combo makes
+(`inserted_`), which have a style part: there the trendline is dotted in its series' color and the error
+bars are gray, as in a plain chart Insert > Chart makes.
+
+`capture/chart_defaults.py` (made by the script from the two bases of `chart_writers`): what Excel takes
+a flag for where a chart part leaves its element out, read from Excel's save
+(`windows/chart_defaults.tsv`, `chart_defaults_mac.tsv`). Every such flag (an axis's `delete`, `varyColors`,
+`smooth`, `roundedCorners`, a title's `overlay`, `noMultiLvlLbl`, `invertIfNegative`) is off in a workbook
+Excel takes for Excel 2007's, and on in any other, whoever wrote the chart part (`other_charts`). It is
+Excel 2007's where the workbook part's `fileVersion` has `lastEdited` 4, or where `docProps/app.xml` names
+Microsoft Excel with a version up to 12 (12.0000 and 3.1 recorded; 14 and 16, another program's name, or no
+version are not). Both platforms alike, but for the pie chart without a title in XlsxWriter's file
+(`untitled`), which Excel for Windows gives its automatic title and Excel for Mac does not.
+
+`capture/chart_copy.py` (on `chart_copy_base.xlsx`): charts copied with their sheet, and copied or cut
+with a block of cells, on both platforms (`windows/chart_copy.tsv`, `chart_copy_mac.tsv`), written
+alike. A copied chart's part is the original's but for its series' `uniqueId`s. In a sheet's copy,
+references to the copied sheet name the copy, and the charts keep their names and ids. A block takes a
+chart along where it holds all of it, not its corner alone (how much it must hold: xlio's
+`chart_copy_edges`, below); the copy keeps the chart's name and its
+references, its data copied with it or not, and takes the next id. A block cut takes the chart's
+place along, to another sheet too, and every chart's references follow the data.
+
+`capture/chart_writers.py` (on `chart_openpyxl_base.xlsx` and `chart_xlsxwriter_base.xlsx`, which openpyxl
+3.1.5 and XlsxWriter 3.3.5 write by the script's `base`): every chart operation xlcraft has, on charts another
+program wrote, opened by Excel (on Windows with repairs refused) and saved (`windows/chart_writers.tsv`,
+`chart_writers_mac.tsv`): Excel opens every file. `tests/test_chart_writers.py` makes each, and makes it
+again on openpyxl's file respelled with Excel's prefixes, which must give the same elements.
+
+`capture/drawing_cut.py` (on `drawing_cut_base.xlsx`, its drawing part written by the script): the
+drawings a block of cells cut within its sheet takes along, on both platforms
+(`windows/drawing_cut.tsv`, `drawing_cut_mac.tsv`), alike but for the widths of columns. Pictures, shapes, a text box, a group and a chart
+follow one rule: one goes where the block reaches to within one cell of each of its edges, and
+stays where it does not, or where it is fixed to the sheet. Its place among the others stays. Over
+rows and columns of other sizes, one that sizes with its cells covers as many of them, and a picture
+as Excel inserts it keeps its size, its far corner worked out anew. Excel writes a group's own
+position at every save; xlcraft leaves it as stored, the anchor placing it.
+
+`capture/chart_data_rule.py` (on `chart_data_rule_base.xlsx`, built with xlcraft): Insert > Chart's
+data rule, ranges of thirteen shapes and contents each given to Insert > Chart as a column chart and as
+a scatter chart, by the ribbon's key tips on Windows and the Insert menu on the Mac
+(`windows/chart_data_rule.tsv`, `chart_data_rule_mac.tsv`; the series alike on both platforms but for the
+short date's format, below). The
+series run down the columns where the range has more rows than columns, else along the rows (a
+square range by rows). The first row (of series by columns; the first column of series by rows)
+names the series where its cells past the first are texts, or where the top-left cell is blank;
+the first column gives the categories where its cells below the names are texts or dates, or where
+the top-left cell is blank, and is a series where they are numbers. Number headers beside a text
+top-left cell are read as data, the categories then starting in the first row. A scatter chart
+takes the first column as its x values whatever it holds, whenever two columns or more are left.
+Each chart has an automatic title, and a legend at the bottom where it has two series or more.
+Dates as categories are a number reference, their cache's format the cells': the built-in short date
+as `m/d/yyyy` on Windows and `m/d/yy` on the Mac.
+The same ranges given as a bar, a line and a pie chart (`windows/chart_data_rule_more.tsv`,
+`chart_data_rule_more_mac.tsv`) take the column chart's series every time, a pie's every series
+written; a pie chart has its legend at the bottom with one series too, its legend listing the points.
+
+`capture/pivot_chart_shapes.py` (on `pivot_chart_shapes_base.xlsx`, built with xlcraft, its three
+pivot charts written in as parts): pivot charts of a table with a column field, of a table of two
+values and of a table without its grand total row, after a refresh that gives each table a row
+more (`windows/pivot_chart_shapes.tsv`, `pivot_chart_shapes_mac.tsv`), the platforms alike but for
+the file name `pivotSource` gives. Excel writes each chart from its table: a series per column item
+of a column field, its name over the column labels' header and the item (`'C'!$B$3:$B$4`) cached
+as the item; a series per value of a table of two values, its name the value's header cached as
+its text; references over the item rows and the grand total row where there is one, over the item
+rows alone where there is none (that series' name cached as `Total`); caches of the items, a blank
+cell no point. Excel quotes the sheet names `C` and `P1` in these references, and not `V` or `N`.
+
+`capture/pivot_slicer_sheet.py` (on `pivot_slicer_sheet_base.xlsx`, the data alone, built with
+xlcraft; Excel builds the tables and the slicer by the job format's operations): a sheet deleted
+through the ribbon (Windows) and the Edit menu (the Mac, on the workbooks Excel for Windows built)
+whose slicer, with items chosen, also filters a pivot table on another sheet
+(`windows/pivot_slicer_sheet.tsv`, `pivot_slicer_sheet_mac.tsv`, the platforms alike; the Mac's
+menu route deletes the sheet without the stop the object model met). The sheet goes with its table,
+its slicer and the slicer's
+cache; the other sheet's table, on the same pivot cache, stays: with a slicer on its rows' field
+it keeps hidden the items the slicer hid; with one on a field on no axis it shows every record
+again, its field keeping the items marked hidden. The pivot cache stays.
 
 `windows/pivot_whole.tsv` (job in `windows/pivot_whole.job.json`) and `pivot_whole_mac.tsv`
 (`capture/pivot_whole.py`, on `pivot_whole_base.xlsx`, built with xlcraft, its two pivot charts
@@ -735,6 +975,12 @@ Each is copied from the sibling package by the import step its row in "Regenerat
 | `xlio/pivot_slicer_settings.tsv`, `xlio/windows/pivot_slicer_settings.tsv` (with its job) | `capture/pivot_import.py` (xlio's `capture/pivot_slicer_settings.py`) | xlio's capture of Excel refreshing pivot tables whose slicers and timeline have settings of their own (15 cases, both platforms: the items descending, not by custom lists, those without data not marked, marked in their places or hidden, those gone from the source not shown; a slicer's and a timeline's captions, boxes, columns, button height, level and styles), each over a workbook of `pivot_slicers` |
 | `xlio/files/pivot_grouped_slicers/` (`<case>.<step>.xlsx`: each workbook a step starts from), `xlio/pivot_grouped_slicers.tsv`, `xlio/windows/pivot_grouped_slicers.tsv` (with its job) | `capture/pivot_import.py` (xlio's `capture/pivot_grouped_slicers.py`) | xlio's capture of slicers and timelines on grouped fields (dates by periods, numbers by a step, items by hand): added, chosen in, refreshed over a changed source, and the field grouped and ungrouped under them, step by step (Windows; the refreshes on the Mac too) |
 | `xlio/files/pivot_conditions/`, `xlio/pivot_conditions.tsv`, `xlio/windows/pivot_conditions.tsv` (with its job) | `capture/pivot_import.py` (xlio's `capture/pivot_conditions.py`) | xlio's capture of the conditional formats of a pivot table's fields: eight tables, each with color scales, data bars and rules on the cells' values given by the New Formatting Rule dialog's three "Apply Rule To" choices, then refreshed over the same, a grown and a shrunk source, fields moved, taken off and put back, values added and removed, the layout changed, a field grouped, the table moved: the pivot parts, the cells and the sheets' conditional formats after each step (Windows; the refreshes on the Mac too) |
+| `xlio/files/pivot_chart_unlink/`, `xlio/pivot_chart_unlink.tsv`, `xlio/windows/pivot_chart_unlink.tsv` (with its job) | `capture/pivot_import.py` (xlio's `capture/pivot_chart_unlink.py`) | xlio's capture of a pivot chart whose table's whole range is cleared or whose rows are deleted, both platforms: the chart stays as a plain chart. Where the file Excel opened held the chart's caches (the cases of `cached`, `saved`, `nested`, `formats`), its names, labels and values are fixed at the last ones, as literals; where it held none (the cases of `basic` and `nest`, whose workbooks here are Excel's saves of them, with caches), it has one of two forms, literals or its references as stored, by the sheet the workbook opened on. `tests/test_chart_references.py` makes the first as Excel does, and checks that a chart without caches keeps its references |
+| `xlio/pivot_chart_moved.tsv`, `xlio/windows/pivot_chart_moved.tsv` (with its job) | `capture/pivot_import.py` (xlio's `capture/pivot_chart_moved.py`) | xlio's capture of a pivot table with two pivot charts renamed and moved, on its sheet and to another, both platforms: each chart names the table and reads its cells where they are now, its caches as they were. `tests/test_pivot_chart_moved.py` makes those cases |
+| `xlio/chart_additions.tsv`, `xlio/windows/chart_additions.tsv` (with its job) | `capture/pivot_import.py` (xlio's `capture/chart_additions.py`) | xlio's capture of trendlines, error bars and gradient fills given to a chart's series, both platforms, on charts just inserted and on stored ones without a style part. `tests/test_chart_extras.py` makes every one `ChartSeries` and `Sheet.change_chart_series` can say, and names the rest |
+| `xlio/chart_series_color.tsv`, `xlio/windows/chart_series_color.tsv` (with its job) | `capture/pivot_import.py` (xlio's `capture/chart_series_color.py`) | xlio's capture of what each of Excel's commands colors of a line or scatter series, both platforms: the automatic color covers its line and its markers' fill and border. `tests/test_chart_series_color.py` reads each chart as saved, and gives it a color and the automatic one |
+| `xlio/files/chart_copy_edges/`, `xlio/chart_copy_edges.tsv`, `xlio/windows/chart_copy_edges.tsv` (with its job) | `capture/pivot_import.py` (xlio's `capture/chart_copy_edges.py`) | xlio's capture of which charts go with a block copied or cut, both platforms: one the block reaches to within one cell of each edge of, and none fixed to the sheet; its place, name and id, and the parts copied. `tests/test_block_drawings.py` makes every case |
+| `xlio/drawing_move.tsv`, `xlio/windows/drawing_move.tsv` (with its job) | `capture/pivot_import.py` (xlio's `capture/drawing_move.py`) | xlio's capture of pictures, shapes, a text box, a group and a chart under blocks copied on their sheet, copied to another and cut to another, both platforms: the same rule. `tests/test_block_drawings.py` makes every case |
 | `xlio/files/pivot_calc_edits/`, `xlio/windows/pivot_calc_edits.tsv` (with its job) | `capture/pivot_import.py` (xlio's `capture/pivot_calc_edits.py`) | xlio's capture of calculated fields and items added, changed and deleted in Excel's Calculated Field and Calculated Item dialogs by key presses (16 cases: the first, beside another, on a cache two pivot tables share, an item on the columns and beside a slicer), not refreshed: the workbook before each edit, and the pivot and slicer parts and the cells after it. Windows only: Excel for Mac's AppleScript reaches neither dialog |
 | `xlio/files/pivot_outline/`, `xlio/files/pivot_header_labels/`, `xlio/files/pivot_three_fields/`, `xlio/<suite>.tsv`, `xlio/windows/<suite>.tsv` (with their jobs) | `capture/pivot_import.py` (xlio's `capture/pivot_outline.py`, `capture/pivot_header_labels.py` and `capture/pivot_three_fields.py`) | xlio's captures of Excel refreshing pivot tables in outline form, with fields but no values, with outline, tabular and compact fields mixed (what the header cells name), and with three fields on an axis, both platforms |
 | `xlio/files/<suite>/`, `xlio/<suite>.tsv`, `xlio/windows/<suite>.tsv` (with its job) for `pivot_totals`, `pivot_fields`, `pivot_filters`, `pivot_layouts`, `pivot_page_formats`, `pivot_values_first`, `pivot_values_rows`, `pivot_col_formats`, `pivot_combos`, `pivot_functions` | `capture/pivot_import.py` (xlio's `capture/<suite>.py`) | The rest of xlio's captures of Excel refreshing pivot tables after a changed source is copied over theirs, both platforms: grand totals and subtotals changed (`pivot_totals`), fields sorted by their items and other field settings (`pivot_fields`), items filtered out (`pivot_filters`), outline and other layouts with their formats (`pivot_layouts`), formats on page fields and a chosen page item leaving (`pivot_page_formats`), the values field before a column field (`pivot_values_first`), the values field anywhere among the row or column fields (`pivot_values_rows`, refreshed as they are), formats on tables with two column fields (`pivot_col_formats`, refreshed as they are): each case's base (built by xlio's own module) and the recordings; row, column and data field combinations (`pivot_combos`) and data functions (`pivot_functions`): Excel for Windows' workbooks before and after, and the recordings. `Sheet.refresh_pivot` is checked end to end against them (`tests/test_pivot_areas.py`) |
@@ -873,6 +1119,18 @@ What xlcraft writes differently from Excel, each with its evidence:
   (`<colorFilter/>`, `<colorFilter cellColor="0"/>`), as Excel saves such a record again
   (`g_cell_nofill`, `g_font_auto`); Excel's object model gives them a format of their own (a
   `none` pattern; an `auto` foreground: `o_nofill`, `o_autofont`), which keeps the same rows.
+
+- **A chart cache's numbers are spelled from the value.** Excel writes a number into a chart's
+  cache as its cell stores it, and the cell keeps how the value came in: the same number is stored
+  at 17 digits (`295.83999999999997`) or the shortest way (`0.6`), and a constant may be either.
+  xlcraft writes 17 significant digits, in Excel's exponent form below 0.1 (`3.5000000000000003E-2`).
+  A number Excel's cell holds the shortest way is then spelled otherwise than in Excel's cache; the
+  number is the same.
+
+- **A chart cache's number formats are written as the file spells them.** Excel writes a cache's
+  `formatCode` in the spelling of the system it runs on: where digits are grouped by a space,
+  `#,##0.0` is `#\ ##0.0`. xlcraft writes the format as the file's styles hold it (escaped as every
+  cache's is).
 
 - **No printer settings.** Excel writes a printer settings part and its default printer's paper
   size, orientation and resolutions with every page setup (`windows/page_setup.tsv`: A4 from the

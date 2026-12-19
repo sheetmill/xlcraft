@@ -1,0 +1,76 @@
+case	part	where	values
+# capture/pivot_slicer_sheet.py job xlcraft-20261217-214521-pivot-slicer-sheet (manifest_sha256 6c6e645fdec1a1be7f8f7376a8f7eba21ad1e5f9138976bda0d9f12fdcc58d3b); Excel 16.0.20527.20196
+built_region	workbook	sheet	Data
+built_region	workbook	sheet	P1
+built_region	workbook	sheet	P2
+built_region	workbook	pivotCache	3
+built_region	workbook	slicerCache	rId5
+built_region	xl/slicerCaches/slicerCache1.xml	Slicer_Region	tables=PT1,PT1
+built_region	xl/drawings/drawing1.xml	object	Region
+built_region	xl/drawings/drawing1.xml	object	
+built_region	xl/pivotTables/pivotTable1.xml	PT1	cache=3
+built_region	xl/pivotTables/pivotTable2.xml	PT1	cache=3
+built_region	xl/pivotTables/pivotTable1.xml	PT1	hidden=2,0,0
+built_region	xl/pivotTables/pivotTable2.xml	PT1	hidden=2,0,0
+built_region	P2	3,1	'Row Labels'
+built_region	P2	3,2	'Sum of Amount'
+built_region	P2	4,1	'North'
+built_region	P2	4,2	150.0
+built_region	P2	5,1	'South'
+built_region	P2	5,2	180.0
+built_region	P2	6,1	'Grand Total'
+built_region	P2	6,2	330.0
+menu_region	workbook	sheet	Data
+menu_region	workbook	sheet	P2
+menu_region	workbook	pivotCache	7
+menu_region	xl/pivotTables/pivotTable1.xml	PT1	cache=7
+menu_region	xl/pivotTables/pivotTable1.xml	PT1	hidden=2,0,0
+menu_region	P2	3,1	'Row Labels'
+menu_region	P2	3,2	'Sum of Amount'
+menu_region	P2	4,1	'North'
+menu_region	P2	4,2	150.0
+menu_region	P2	5,1	'South'
+menu_region	P2	5,2	180.0
+menu_region	P2	6,1	'Grand Total'
+menu_region	P2	6,2	330.0
+built_kind	workbook	sheet	Data
+built_kind	workbook	sheet	P1
+built_kind	workbook	sheet	P2
+built_kind	workbook	pivotCache	12
+built_kind	workbook	slicerCache	rId5
+built_kind	xl/slicerCaches/slicerCache1.xml	Slicer_Kind	tables=PT1,PT1
+built_kind	xl/drawings/drawing1.xml	object	Kind
+built_kind	xl/drawings/drawing1.xml	object	
+built_kind	xl/pivotTables/pivotTable1.xml	PT1	cache=12
+built_kind	xl/pivotTables/pivotTable2.xml	PT1	cache=12
+built_kind	xl/pivotTables/pivotTable1.xml	PT1	hidden=0,1,0
+built_kind	xl/pivotTables/pivotTable2.xml	PT1	hidden=0,1,0
+built_kind	P2	3,1	'Row Labels'
+built_kind	P2	3,2	'Sum of Amount'
+built_kind	P2	4,1	'East'
+built_kind	P2	4,2	100.0
+built_kind	P2	5,1	'North'
+built_kind	P2	5,2	100.0
+built_kind	P2	6,1	'South'
+built_kind	P2	6,2	160.0
+built_kind	P2	7,1	'West'
+built_kind	P2	7,2	160.0
+built_kind	P2	8,1	'Grand Total'
+built_kind	P2	8,2	520.0
+menu_kind	workbook	sheet	Data
+menu_kind	workbook	sheet	P2
+menu_kind	workbook	pivotCache	17
+menu_kind	xl/pivotTables/pivotTable1.xml	PT1	cache=17
+menu_kind	xl/pivotTables/pivotTable1.xml	PT1	hidden=0,1,0
+menu_kind	P2	3,1	'Row Labels'
+menu_kind	P2	3,2	'Sum of Amount'
+menu_kind	P2	4,1	'East'
+menu_kind	P2	4,2	210.0
+menu_kind	P2	5,1	'North'
+menu_kind	P2	5,2	150.0
+menu_kind	P2	6,1	'South'
+menu_kind	P2	6,2	180.0
+menu_kind	P2	7,1	'West'
+menu_kind	P2	7,2	240.0
+menu_kind	P2	8,1	'Grand Total'
+menu_kind	P2	8,2	780.0

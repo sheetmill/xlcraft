@@ -1,7 +1,7 @@
 # xlcraft
 
-Edit existing xlsx files through Python calls, as Excel makes the same edits, keeping what each
-edit does not concern, with formula results recomputed.
+Edit existing xlsx files from Python as Excel makes the same edits: charts, pivot tables and
+slicers, formulas recomputed, references that follow, and everything an edit does not concern kept.
 
 ```
 pip install xlcraft
@@ -20,12 +20,13 @@ And the rest of a day's work in a workbook:
 - rows, columns, cells and sheets inserted, deleted, copied, moved and renamed, with every
   reference following;
 - tables, sorting, filters, find and replace, conditional formats, data validation;
+- charts made, read, changed and copied: series, axes, labels, trendlines and error bars;
 - notes and threaded comments, hyperlinks, pictures, sparklines;
 - protection, outlines, freeze panes, print setup;
 - data frames, in and out.
 
-**Status: alpha.** Names may still change. An edit that would have to change a part xlcraft does not
-rewrite yet (a PivotChart, say) is refused, with `UnsupportedError`, before anything changes.
+**Status: alpha.** Names may still change. An edit that would have to write what xlcraft does not
+write yet (a PivotChart's settings, say) is refused, with `UnsupportedError`, before anything changes.
 
 What it is meant to promise, in this order:
 

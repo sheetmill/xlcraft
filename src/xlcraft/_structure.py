@@ -10,6 +10,7 @@ changes: nothing is left in place silently.
 
 from __future__ import annotations
 
+import html
 import io
 import re
 import zipfile
@@ -19,16 +20,20 @@ from dataclasses import dataclass
 import xlio
 from xlrecalc import structure
 
+from xlcraft import _chart_refs
 from xlcraft._errors import RefusedError, UnsupportedError
 from xlcraft._held import pivot_boxes
 from xlcraft._held import within as _within
-from xlcraft._layout import Layout
+from xlcraft._layout import Layout, LineSizes, drawn_box, picture_box
 from xlcraft._measure import LARGEST
-from xlcraft._refs import area
+from xlcraft._refs import MAX_COLUMN, MAX_ROW, PlatformName, address, area
 
 # A sheet's relationships, by the last segment of their type, for an edit of its rows or columns.
 # Kept: nothing in them depends on a cell's place. Tables move (``edit_table``).
 _KEPT = {"printerSettings", "hyperlink", "image", "package", "oleObject"}
+# A slicer's and a timeline's parts name their caches and hold no cell, so an edit of rows or
+# columns keeps them; their shapes move in the drawing, as every object's.
+_SLICERS = {"slicer", "timeline"}
 # A form control's properties: its links move (``edit_control_properties``) on every sheet.
 _CONTROLS = {"ctrlProp"}
 # Moved with the sheet's notes (``edit_notes``, ``edit_note_shapes``, ``edit_threaded_comments``).
@@ -41,13 +46,12 @@ _LATER = {
     "drawing": "structure.drawing",
     "pivotTable": "structure.pivot_table",
 }
-_CHART = re.compile(r"xl/charts/chart\d*\.xml")
+_PIVOT_NAME = re.compile(rb'<(?:\w+:)?pivotTableDefinition\b[^>]*?\sname="([^"]*)"')
 _PIVOT_CACHE = re.compile(r"xl/pivotCache/pivotCacheDefinition\d*\.xml")
 # Parts anywhere in the package that may name a sheet, and must change when that sheet's rows or
-# columns move, or when it is renamed or deleted. Charts and pivot caches are moved
-# (edit_chart, edit_pivot_cache) and not listed here.
+# columns move, or when it is renamed or deleted. Pivot caches are moved (edit_pivot_cache), and
+# charts a drawing shows through xlio's chart model (_chart_refs): neither is listed here.
 _NAMING = [
-    (re.compile(r"xl/charts/chartEx\d*\.xml"), "structure.chart"),
     (re.compile(r"xl/slicerCaches/.*\.xml"), "structure.slicer"),
     (re.compile(r"xl/timelineCaches/.*\.xml"), "structure.timeline"),
     (re.compile(r"xl/queryTables/.*\.xml"), "structure.query_table"),
@@ -156,8 +160,13 @@ def _mentions(data: bytes, name: str) -> bool:
 class Plan:
     """A structural edit on the package as it stands, checked and then applied."""
 
-    def __init__(self, package: xlio.edit.Package, data: bytes) -> None:
+    def __init__(
+        self, package: xlio.edit.Package, data: bytes, limits: xlio.ReadLimits | None = None
+    ) -> None:
         self._pkg = package
+        self._data = data
+        self._limits = limits
+        self._charts: dict[str, list[xlio.Chart]] | None = None
         with zipfile.ZipFile(io.BytesIO(data)) as z:
             self.names = z.namelist()
         self.sheets = {name: package.sheet(name).part for name in package.sheet_names}
@@ -225,6 +234,14 @@ class Plan:
             code, f"{what}, which xlcraft does not move yet: nothing was changed", sheet=sheet
         )
 
+    @property
+    def charts(self) -> dict[str, list[xlio.Chart]]:
+        """Each sheet's charts, as its drawing shows them, before the edit."""
+        if self._charts is None:
+            parts = _chart_refs.chart_parts(self.names)
+            self._charts = _chart_refs.shown(self._data, self._limits) if parts else {}
+        return self._charts
+
     def check_naming(self, sheet: str, why: str) -> None:
         """Refuse when a part that may name ``sheet`` would have to change."""
         for part in self.names:
@@ -232,27 +249,24 @@ class Plan:
                 if pattern.fullmatch(part) and _mentions(self._pkg.read(part), sheet):
                     raise self.unsupported(code, sheet, f"{why} would change {part}")
 
-    def check_pivots(self, sheet: str, lines: Lines) -> None:
-        """Refuse a deletion that takes a whole pivot table, with its report filters.
+    def whole_pivots(self, sheet: str, lines: Lines) -> list[str]:
+        """The pivot tables of ``sheet`` a deletion of ``lines`` takes whole, report filters too.
 
-        Excel makes it, deleting the table; xlcraft does not remove a table's parts with its cells,
-        and names ``delete_pivot_table``. It comes before Excel's refusals: xlrecalc's
-        ``refusal`` refuses a deletion through part of a table (``rows.pivot_table``), as Excel
-        makes none, and a whole one too, as an edit it does not make.
+        Excel removes them, as Clear All over each, then deletes the lines (capture
+        ``pivot_whole``, both platforms). xlrecalc's ``refusal`` refuses a deletion through part
+        of a table (``rows.pivot_table``), as Excel makes none.
         """
         if lines.count >= 0:
-            return
+            return []
+        out = []
         for xml in self.pivots(sheet):
             name, boxes = pivot_boxes(xml)
             if boxes and all(
                 lines.cell(r, c) is None
                 for r1, c1, r2, c2 in boxes for r in (r1, r2) for c in (c1, c2)
             ):  # fmt: skip
-                raise UnsupportedError(
-                    "structure.pivot_table", f"the edit would delete the cells of the pivot "
-                    f"table {name!r}, which Excel removes with them: call "
-                    "delete_pivot_table first; nothing was changed", sheet=sheet,
-                )  # fmt: skip
+                out.append(name)
+        return out
 
     def check_lines(self, sheet: str, edit: structure.Edit) -> None:
         """Excel's refusals, then the parts a row or column edit of ``sheet`` cannot move yet."""
@@ -264,7 +278,7 @@ class Plan:
             raise RefusedError(reason.code, f"Excel makes no such edit: {reason}", sheet=sheet)
         for _, kind, target, external in self.rels(part):
             k = _kind(kind)
-            if external or k in (_KEPT | _NOTES | _MOVED | _CONTROLS) or k == "table":
+            if external or k in (_KEPT | _NOTES | _MOVED | _CONTROLS | _SLICERS) or k == "table":
                 continue
             raise self.unsupported(f"structure.{k}", sheet, f"the edit would move {target}")
         for table, _ in self.tables(sheet):
@@ -304,12 +318,17 @@ class Plan:
         made_lines: bool = False,
         notes_moved: bool = False,
         platform: object = None,
+        charts: bool = True,
+        unlinked: Collection[str] = (),
     ) -> None:
         """Make the edit on every part it changes, in xlrecalc's documented order.
 
         Every worksheet, the edited sheet's tables, drawing and pivot tables, every sheet's
         legacy drawing and form controls' properties, every chart and pivot cache, and the
-        workbook part.
+        workbook part. ``charts=False``: the charts are left as they are (a sort moves cells
+        alone, none of the ranges a chart reads). ``unlinked``: the chart parts of pivot charts
+        whose tables this edit removed first: what references they still have, those of charts
+        without caches, stay as stored (xlio's capture ``pivot_chart_unlink``).
         """
         sizes = None
         if edited is not None and (made_lines or notes_moved):
@@ -338,17 +357,19 @@ class Plan:
             here = name == edited
             moved = here and (made_lines or notes_moved)
             self._move_notes(name, made, notes=moved, sizes=sizes if here else None)
+        if charts:
+            _chart_refs.move(
+                self._pkg, self.charts, made, deleted=deleted,
+                kept=self._taken_pivots(made, edited, deleted),
+                unshown=self._unshown_charts(), kept_parts=unlinked,
+            )  # fmt: skip
         for part in self.names:
-            if _CHART.fullmatch(part):
-                change_part = structure.edit_chart
-            elif _PIVOT_CACHE.fullmatch(part):
-                change_part = structure.edit_pivot_cache
-            else:
+            if not _PIVOT_CACHE.fullmatch(part):
                 continue
             if not self._pkg.exists(part):
                 continue  # a deleted sheet's
             old_part = self._pkg.read(part)
-            new_part = change_part(old_part, made)
+            new_part = structure.edit_pivot_cache(old_part, made)
             if new_part != old_part:
                 self._pkg.set(part, new_part)
         workbook = self._pkg.workbook_part
@@ -356,6 +377,25 @@ class Plan:
         new = structure.edit_workbook(old, made)
         if new != old:
             self._pkg.set(workbook, new)
+
+    def _unshown_charts(self) -> list[xlio.Chart]:
+        """The chart parts no sheet's drawing shows, read by their names."""
+        parts = _chart_refs.chart_parts(self.names)
+        return _chart_refs.unshown(self._data, self.charts, self._limits) if parts else []
+
+    def _taken_pivots(
+        self, made: structure.Edit, edited: str | None, deleted: str | None
+    ) -> set[tuple[str, str]]:
+        """The pivot tables the edit takes whole, as (sheet, name), each case aside."""
+        out = set()
+        for sheet in {s for s in (edited, deleted) if s is not None}:
+            for target in self.pivot_parts(sheet):
+                xml = self._pkg.read(target)
+                if sheet == deleted or structure.edit_pivot_table(xml, made) is None:
+                    name = _PIVOT_NAME.search(xml)
+                    if name is not None:
+                        out.add((sheet.casefold(), html.unescape(name[1].decode()).casefold()))
+        return out
 
     def _sizes(self, sheet: str, platform: object) -> structure.Sizes:
         """The sheet's row and column sizes before the edit, on ``platform``, to lay out anchors."""
@@ -396,7 +436,10 @@ class Plan:
             if k == "drawing":
                 new = structure.edit_drawing(old, made, sizes=sizes)
             else:
-                new = structure.edit_pivot_table(old, made)
+                moved = structure.edit_pivot_table(old, made)
+                # a table the edit takes whole was removed before it (Workbook._structural)
+                assert moved is not None, target
+                new = moved
             if new != old:
                 self._pkg.set(target, new)
 
@@ -459,6 +502,8 @@ class Plan:
 
 
 Box = tuple[int, int, int, int]
+# a drawing a block takes along: its part, its anchor, the corner it starts at, the cells it covers
+_Going = tuple[str, re.Match[bytes], re.Match[bytes], Box | None]
 
 
 _REF = re.compile(rb'\bref="([A-Z]+[0-9]+(?::[A-Z]+[0-9]+)?)"')
@@ -497,11 +542,23 @@ class Paste:
     """A copy or move of a block of cells, checked and then applied on a :class:`Plan`."""
 
     def __init__(
-        self, plan: Plan, kind: str, sheet: str, box: Box, to_sheet: str, targets: list[Box]
-    ) -> None:
+        self, plan: Plan, kind: str, sheet: str, box: Box, to_sheet: str, targets: list[Box],
+        platform: PlatformName,
+    ) -> None:  # fmt: skip
         self.plan, self.kind, self.sheet, self.box = plan, kind, sheet, box
         self.to_sheet, self.targets = to_sheet, targets
         self.across = to_sheet != sheet
+        self._platform = platform
+        self._sizes: Layout | None = None
+        self._going: list[_Going] | None = None
+        self._by_copy: bool | None = None
+
+    @property
+    def _lines(self) -> Layout:
+        """The sheet's columns and rows, read when a drawing's place first needs them."""
+        if self._sizes is None:
+            self._sizes = Layout(self.plan._data, self.sheet, self._platform)
+        return self._sizes
 
     def _related(self, sheet: str, kind: str) -> list[tuple[str, str]]:
         part = self.plan.sheets[sheet]
@@ -537,6 +594,13 @@ class Paste:
                     sheet=self.sheet,
                 )  # fmt: skip
             raise RefusedError(reason.code, f"Excel makes no such edit: {reason}", sheet=self.sheet)
+        if self._drawings_by_xlio and "copy.drawing" not in handled:
+            raise UnsupportedError(  # one whose corner is outside the block goes with it too
+                "copy.drawing",
+                "the block takes a drawing along that xlcraft does not copy yet (a slicer or a "
+                "timeline, a chart of a newer kind): nothing was changed",
+                sheet=self.sheet,
+            )  # fmt: skip
         if self.kind == "move":
             plan.check_naming(self.sheet, "moving its cells")
             for part in plan.names:
@@ -564,34 +628,50 @@ class Paste:
         return not any(_meets(tile, self.box) for tile in self.targets)
 
     def drawings_by_copy(self) -> bool:
-        """Whether xlio's ``copy_drawings`` copies every object anchored in the block.
+        """Whether xlio copies, or takes to the other sheet, every drawing the block takes along.
 
-        Not for a move, nor for a chart or an object related to anything but an image, nor
-        a drawing named otherwise than Excel names it, which xlio does not copy.
+        Tried on a package of its own, so that a drawing it does not write (a slicer, a chart of
+        Excel 2016's newer kinds, an object related to anything but an image or a chart) is
+        refused before any change.
         """
-        if self.kind != "copy":
-            return False
-        source = self._related(self.sheet, "drawing")
-        if not source:
-            return True
-        target = self._related(self.to_sheet, "drawing")
-        for _, part in source + target:
-            if not _excel_drawing(self.plan._pkg.read(part)):
-                return False
-        _, part = source[0]
-        images = {
-            rid for rid, kind, _, external in self.plan.rels(part)
-            if not external and _kind(kind) == "image"
-        }  # fmt: skip
-        for anchor in _ANCHOR.finditer(self.plan._pkg.read(part)):
-            at = _FROM.search(anchor[0])
-            if at is None or not _inside(self.box, int(at[2]) + 1, int(at[1]) + 1):
-                continue
-            if b"<xdr:graphicFrame" in anchor[0] or b"/chart" in anchor[0]:
-                return False
-            if any(r.decode() not in images for r in _ANCHOR_RID.findall(anchor[0])):
+        if self._by_copy is None:
+            self._by_copy = self._taken() == [] or self._drawings_tried()
+        return self._by_copy
+
+    def _drawings_tried(self) -> bool:
+        tried = xlio.edit.open(io.BytesIO(self.plan._data), limits=self.plan._limits)
+        with tried as package:
+            try:
+                self.copy_drawings(package)
+                package.save_to(io.BytesIO())  # what xlio checks as it writes a drawing
+            except ValueError:
                 return False
         return True
+
+    def copy_drawings(self, package: xlio.edit.Package) -> dict[str, str]:
+        """Copy the drawings the block takes along, or move them to the other sheet, by xlio.
+
+        Gives each chart part that went with its new part (a cut's, or the last tile's).
+        """
+        charts: dict[str, str] = {}
+        if not self._taken():
+            return charts
+        writer = package.sheet(self.to_sheet)
+        goes = writer.copy_drawings if self.kind == "copy" else writer.move_drawings
+        box = self.box
+        sizes = LineSizes(self.plan._data, self._platform)
+        for tile in self.targets:
+            charts = goes(
+                self.sheet, address(box[0], box[1]) + ":" + address(box[2], box[3]),
+                rows=tile[0] - box[0], columns=tile[1] - box[1],
+                column_width=sizes.column_width, row_height=sizes.row_height,
+            )  # fmt: skip
+        return charts
+
+    @property
+    def _drawings_by_xlio(self) -> bool:
+        """Whether the block's drawings become new parts: copied, or cut to another sheet."""
+        return self.kind == "copy" or self.across
 
     def handled(self, tables: bool) -> set[str]:
         """The ``copy.`` codes whose parts xlio makes for this paste."""
@@ -600,9 +680,98 @@ class Paste:
             out.add("copy.table_growth")
         if self.comments_by_copy():
             out.add("copy.threaded_comments")
-        if self.drawings_by_copy():
+        if self._drawings_by_xlio and self.drawings_by_copy():
             out.add("copy.drawing")
         return out
+
+    def _taken(self) -> list[_Going]:
+        """The drawings a block copied or cut takes along, whatever they are.
+
+        Each with its part, its anchor, the corner it starts at, and for a two-cell anchor the
+        cells it covers. One goes where the block reaches to within one cell of each of its
+        edges, unless it is fixed to the sheet (capture ``drawing_cut``; a chart
+        too, copied too, as in xlio's ``chart_copy_edges`` and ``drawing_move``).
+        """
+        if self._going is not None:
+            return self._going
+        out = []
+        box = self.box
+        near = (box[0] - 1, box[1] - 1, box[2] + 1, box[3] + 1)
+        for _, part in self._related(self.sheet, "drawing"):
+            for anchor in _ANY_ANCHOR.finditer(self.plan._pkg.read(part)):
+                start = _CORNER_FROM.search(anchor[0])
+                if start is None or b'editAs="absolute"' in anchor[0][: anchor[0].index(b">")]:
+                    continue
+                c1, x1, r1, y1 = (int(n) for n in start.groups()[1:])
+                end = _CORNER_TO.search(anchor[0])
+                if end is not None:
+                    c2, x2, r2, y2 = (int(n) for n in end.groups()[1:])
+                else:
+                    ext = _EXTENT.search(anchor[0])
+                    if ext is None:
+                        continue
+                    to = picture_box(
+                        self._lines, r1 + 1, c1 + 1, int(ext[1]), int(ext[2]), (x1, y1)
+                    ).anchor.to
+                    assert to is not None
+                    c2, x2, r2, y2 = to.column, to.column_offset, to.row, to.row_offset
+                # an edge on a line's start ends in the line before it
+                covered = (
+                    r1 + 1, c1 + 1, max(r2 + (y2 > 0), r1 + 1), max(c2 + (x2 > 0), c1 + 1),
+                )  # fmt: skip
+                if _inside(near, *covered[:2]) and _inside(near, *covered[2:]):
+                    out.append((part, anchor, start, None if end is None else covered))
+        self._going = out
+        return out
+
+    def _move_drawings(self) -> None:
+        """Move the drawings the block takes along, their place in z-order kept.
+
+        One that sizes with its cells covers as many of them where it lands; one that does not
+        keeps its size (capture ``drawing_cut``).
+        """
+        down, right = self.targets[0][0] - self.box[0], self.targets[0][1] - self.box[1]
+        whole_lines = (self.box[0], self.box[2]) == (1, MAX_ROW) or (
+            self.box[1], self.box[3]) == (1, MAX_COLUMN)  # fmt: skip
+        taken = self._taken()
+        if not taken:
+            return
+        sizes = self._lines
+        for part, anchor, start, covered in reversed(taken):
+
+            def corner(m: re.Match[bytes], row: int, column: int, *at: int) -> bytes:
+                p = m[1]
+                x, y = at or (int(m[3]), int(m[5]))
+                return (
+                    b"<%scol>%d</%scol><%scolOff>%d</%scolOff><%srow>%d</%srow><%srowOff>%d</%srowOff>"
+                    % (p, column, p, p, x, p, p, row, p, p, y, p)
+                )
+
+            old = anchor[0]
+            head = old[: old.index(b">")]
+            c1, x1, r1, y1 = (int(n) for n in start.groups()[1:])
+            new = old
+            if covered is not None:
+                end = _CORNER_TO.search(old)
+                assert end is not None
+                c2, x2, r2, y2 = (int(n) for n in end.groups()[1:])
+                at = (r2 + down, c2 + right, x2, y2)
+                if b'editAs="oneCell"' in head and not whole_lines:
+                    size = drawn_box(sizes, xlio.Anchor(
+                        "twoCell", from_=xlio.Marker(c1, x1, r1, y1),
+                        to=xlio.Marker(c2, x2, r2, y2),
+                    ))  # fmt: skip
+                    assert size is not None
+                    to = picture_box(
+                        sizes, r1 + down + 1, c1 + right + 1, size[2], size[3], (x1, y1)
+                    ).anchor.to
+                    assert to is not None
+                    at = (to.row, to.column, to.column_offset, to.row_offset)
+                new = new[: end.start()] + corner(end, *at) + new[end.end() :]
+            moved = corner(start, r1 + down, c1 + right)
+            new = new[: start.start()] + moved + new[start.end() :]
+            xml = self.plan._pkg.read(part)
+            self.plan._pkg.set(part, xml[: anchor.start()] + new + xml[anchor.end() :])
 
     def inside_tables(self) -> bool:
         """Whether every table the paste meets, or lands beside, holds each tile it meets.
@@ -674,16 +843,15 @@ class Paste:
                 package.set(part, new)
         if notes:
             self._notes(made)
+        if self.kind == "move" and not self.across:
+            self._move_drawings()
         if self.kind == "move":
+            _chart_refs.move(package, plan.charts, made, unshown=plan._unshown_charts())
             for part in plan.names:
-                if re.fullmatch(r"xl/charts/chart\d*\.xml", part):
-                    change_part = structure.edit_chart
-                elif re.fullmatch(r"xl/pivotCache/pivotCacheDefinition\d*\.xml", part):
-                    change_part = structure.edit_pivot_cache
-                else:
+                if not _PIVOT_CACHE.fullmatch(part):
                     continue
                 old = package.read(part)
-                new = change_part(old, made)
+                new = structure.edit_pivot_cache(old, made)
                 if new != old:
                     package.set(part, new)
         old = package.read(package.workbook_part)
@@ -728,26 +896,15 @@ class Paste:
                     package.set(target, new)
 
 
-_ANCHOR = re.compile(
-    rb"<xdr:(?:twoCellAnchor|oneCellAnchor|absoluteAnchor)\b[^>]*>.*?"
-    rb"</xdr:(?:twoCellAnchor|oneCellAnchor|absoluteAnchor)>",
-    re.S,
+# an anchor of a drawing whatever its root's prefix, and its corners' cells and offsets
+_ANY_ANCHOR = re.compile(rb"<((?:[\w.-]+:)?)(twoCellAnchor|oneCellAnchor)\b[^>]*>.*?</\1\2>", re.S)
+_PLACE = (
+    rb"\s*<((?:[\w.-]+:)?)col>(\d+)</\1col>\s*<\1colOff>(-?\d+)</\1colOff>"
+    rb"\s*<\1row>(\d+)</\1row>\s*<\1rowOff>(-?\d+)</\1rowOff>"
 )
-_FROM = re.compile(
-    rb"<xdr:from>\s*<xdr:col>(\d+)</xdr:col>\s*<xdr:colOff>-?\d+</xdr:colOff>\s*"
-    rb"<xdr:row>(\d+)</xdr:row>",
-    re.S,
-)
-_ANCHOR_RID = re.compile(rb'\br:(?:embed|link|id)="([^"]*)"')
-_DRAWING_ROOT = re.compile(rb"<((?:[\w.-]+:)?)wsDr\b[^>]*?/?>")
-_XDR = b'xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing"'
-_A = b'xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"'
-
-
-def _excel_drawing(xml: bytes) -> bool:
-    """A drawing part whose root names its namespaces as Excel's does (as xlio copies them)."""
-    root = _DRAWING_ROOT.search(xml)
-    return root is not None and root[1] == b"xdr:" and _XDR in root[0] and _A in root[0]
+_CORNER_FROM = re.compile(rb"(?<=from>)" + _PLACE)
+_CORNER_TO = re.compile(rb"(?<=[<:]to>)" + _PLACE)
+_EXTENT = re.compile(rb'<(?:[\w.-]+:)?ext cx="(\d+)" cy="(\d+)"')
 
 
 def _inside(box: Box, row: int, column: int) -> bool:

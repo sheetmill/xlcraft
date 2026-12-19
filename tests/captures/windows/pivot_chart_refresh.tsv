@@ -1,0 +1,214 @@
+case	part	where	field	values
+# capture/pivot_chart_refresh.py job xlcraft-20261217-192137-pivot-chart-refresh (manifest_sha256 470745220c88c986665cf1b852472cd20f24b17776813e827271d409e3021d6d); Excel 16.0.20527.20196
+none	xl/charts/chart1.xml	worksheets/sheet2.xml:Chart 2	sha256	444ed70729624581
+none	xl/charts/chart1.xml	worksheets/sheet2.xml:Chart 2	pivotSource	[none.xlsx]P!PT
+none	xl/charts/chart1.xml	worksheets/sheet2.xml:Chart 2	plotVisOnly	1
+none	xl/charts/chart1.xml	worksheets/sheet2.xml:Chart 2	dispBlanksAs	zero
+none	xl/charts/chart1.xml	worksheets/sheet2.xml:Chart 2	ser0	tx	strRef	f	P!$B$3
+none	xl/charts/chart1.xml	worksheets/sheet2.xml:Chart 2	ser0	tx	strCache	formatCode=None	ptCount=1
+none	xl/charts/chart1.xml	worksheets/sheet2.xml:Chart 2	ser0	tx	pts	0=Total
+none	xl/charts/chart1.xml	worksheets/sheet2.xml:Chart 2	ser0	cat	strRef	f	P!$A$4:$A$8
+none	xl/charts/chart1.xml	worksheets/sheet2.xml:Chart 2	ser0	cat	strCache	formatCode=None	ptCount=4
+none	xl/charts/chart1.xml	worksheets/sheet2.xml:Chart 2	ser0	cat	pts	0=East 1=North 2=South 3=West
+none	xl/charts/chart1.xml	worksheets/sheet2.xml:Chart 2	ser0	val	numRef	f	P!$B$4:$B$8
+none	xl/charts/chart1.xml	worksheets/sheet2.xml:Chart 2	ser0	val	numCache	formatCode=General	ptCount=4
+none	xl/charts/chart1.xml	worksheets/sheet2.xml:Chart 2	ser0	val	pts	0=210 1=150 2=180 3=240
+none	xl/charts/chart1.xml	worksheets/sheet2.xml:Chart 2	ser0	ext	{C3380CC4-5D6E-409C-BE32-E72D297353CC}	<ns0:ext xmlns:ns0="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:ns1="http://schemas.microsoft.com/office/drawing/2014/chart" uri="{C3380CC4-5D6E-409C-BE32-E72D297353CC}"><ns1:uniqueId val="{00000000-8FE0-43F5-9E17-0B1B7AD235C6}" /></ns0:ext>
+none	xl/charts/chart2.xml	worksheets/sheet3.xml:Chart 2	sha256	a8d53f5d7f632f21
+none	xl/charts/chart2.xml	worksheets/sheet3.xml:Chart 2	pivotSource	[none.xlsx]P!PT
+none	xl/charts/chart2.xml	worksheets/sheet3.xml:Chart 2	plotVisOnly	1
+none	xl/charts/chart2.xml	worksheets/sheet3.xml:Chart 2	dispBlanksAs	zero
+none	xl/charts/chart2.xml	worksheets/sheet3.xml:Chart 2	ser0	tx	strRef	f	P!$B$3
+none	xl/charts/chart2.xml	worksheets/sheet3.xml:Chart 2	ser0	tx	strCache	formatCode=None	ptCount=1
+none	xl/charts/chart2.xml	worksheets/sheet3.xml:Chart 2	ser0	tx	pts	0=Total
+none	xl/charts/chart2.xml	worksheets/sheet3.xml:Chart 2	ser0	cat	strRef	f	P!$A$4:$A$8
+none	xl/charts/chart2.xml	worksheets/sheet3.xml:Chart 2	ser0	cat	strCache	formatCode=None	ptCount=4
+none	xl/charts/chart2.xml	worksheets/sheet3.xml:Chart 2	ser0	cat	pts	0=East 1=North 2=South 3=West
+none	xl/charts/chart2.xml	worksheets/sheet3.xml:Chart 2	ser0	val	numRef	f	P!$B$4:$B$8
+none	xl/charts/chart2.xml	worksheets/sheet3.xml:Chart 2	ser0	val	numCache	formatCode=General	ptCount=4
+none	xl/charts/chart2.xml	worksheets/sheet3.xml:Chart 2	ser0	val	pts	0=210 1=150 2=180 3=240
+none	xl/charts/chart2.xml	worksheets/sheet3.xml:Chart 2	ser0	ext	{C3380CC4-5D6E-409C-BE32-E72D297353CC}	<ns0:ext xmlns:ns0="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:ns1="http://schemas.microsoft.com/office/drawing/2014/chart" uri="{C3380CC4-5D6E-409C-BE32-E72D297353CC}"><ns1:uniqueId val="{00000000-EFDB-4077-BDB7-78D5D51B1465}" /></ns0:ext>
+none	part	[Content_Types].xml
+none	part	_rels/.rels
+none	part	docProps/app.xml
+none	part	docProps/core.xml
+none	part	xl/_rels/workbook.xml.rels
+none	part	xl/charts/chart1.xml
+none	part	xl/charts/chart2.xml
+none	part	xl/drawings/_rels/drawing1.xml.rels
+none	part	xl/drawings/_rels/drawing2.xml.rels
+none	part	xl/drawings/drawing1.xml
+none	part	xl/drawings/drawing2.xml
+none	part	xl/pivotCache/_rels/pivotCacheDefinition1.xml.rels
+none	part	xl/pivotCache/pivotCacheDefinition1.xml
+none	part	xl/pivotCache/pivotCacheRecords1.xml
+none	part	xl/pivotTables/_rels/pivotTable1.xml.rels
+none	part	xl/pivotTables/pivotTable1.xml
+none	part	xl/sharedStrings.xml
+none	part	xl/styles.xml
+none	part	xl/theme/theme1.xml
+none	part	xl/workbook.xml
+none	part	xl/worksheets/_rels/sheet2.xml.rels
+none	part	xl/worksheets/_rels/sheet3.xml.rels
+none	part	xl/worksheets/sheet1.xml
+none	part	xl/worksheets/sheet2.xml
+none	part	xl/worksheets/sheet3.xml
+grow	xl/charts/chart1.xml	worksheets/sheet2.xml:Chart 2	sha256	43bfe2cc3abf14b4
+grow	xl/charts/chart1.xml	worksheets/sheet2.xml:Chart 2	pivotSource	[grow.xlsx]P!PT
+grow	xl/charts/chart1.xml	worksheets/sheet2.xml:Chart 2	plotVisOnly	1
+grow	xl/charts/chart1.xml	worksheets/sheet2.xml:Chart 2	dispBlanksAs	zero
+grow	xl/charts/chart1.xml	worksheets/sheet2.xml:Chart 2	ser0	tx	strRef	f	P!$B$3
+grow	xl/charts/chart1.xml	worksheets/sheet2.xml:Chart 2	ser0	tx	strCache	formatCode=None	ptCount=1
+grow	xl/charts/chart1.xml	worksheets/sheet2.xml:Chart 2	ser0	tx	pts	0=Total
+grow	xl/charts/chart1.xml	worksheets/sheet2.xml:Chart 2	ser0	cat	strRef	f	P!$A$4:$A$9
+grow	xl/charts/chart1.xml	worksheets/sheet2.xml:Chart 2	ser0	cat	strCache	formatCode=None	ptCount=5
+grow	xl/charts/chart1.xml	worksheets/sheet2.xml:Chart 2	ser0	cat	pts	0=East 1=North 2=South 3=West 4=Central
+grow	xl/charts/chart1.xml	worksheets/sheet2.xml:Chart 2	ser0	val	numRef	f	P!$B$4:$B$9
+grow	xl/charts/chart1.xml	worksheets/sheet2.xml:Chart 2	ser0	val	numCache	formatCode=General	ptCount=5
+grow	xl/charts/chart1.xml	worksheets/sheet2.xml:Chart 2	ser0	val	pts	0=210 1=140 2=180 3=240 4=10
+grow	xl/charts/chart1.xml	worksheets/sheet2.xml:Chart 2	ser0	ext	{C3380CC4-5D6E-409C-BE32-E72D297353CC}	<ns0:ext xmlns:ns0="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:ns1="http://schemas.microsoft.com/office/drawing/2014/chart" uri="{C3380CC4-5D6E-409C-BE32-E72D297353CC}"><ns1:uniqueId val="{00000000-9CC2-4D23-A3FC-E6945B6E4E8A}" /></ns0:ext>
+grow	xl/charts/chart2.xml	worksheets/sheet3.xml:Chart 2	sha256	87f8615a2a79fdf5
+grow	xl/charts/chart2.xml	worksheets/sheet3.xml:Chart 2	pivotSource	[grow.xlsx]P!PT
+grow	xl/charts/chart2.xml	worksheets/sheet3.xml:Chart 2	plotVisOnly	1
+grow	xl/charts/chart2.xml	worksheets/sheet3.xml:Chart 2	dispBlanksAs	zero
+grow	xl/charts/chart2.xml	worksheets/sheet3.xml:Chart 2	ser0	tx	strRef	f	P!$B$3
+grow	xl/charts/chart2.xml	worksheets/sheet3.xml:Chart 2	ser0	tx	strCache	formatCode=None	ptCount=1
+grow	xl/charts/chart2.xml	worksheets/sheet3.xml:Chart 2	ser0	tx	pts	0=Total
+grow	xl/charts/chart2.xml	worksheets/sheet3.xml:Chart 2	ser0	cat	strRef	f	P!$A$4:$A$9
+grow	xl/charts/chart2.xml	worksheets/sheet3.xml:Chart 2	ser0	cat	strCache	formatCode=None	ptCount=5
+grow	xl/charts/chart2.xml	worksheets/sheet3.xml:Chart 2	ser0	cat	pts	0=East 1=North 2=South 3=West 4=Central
+grow	xl/charts/chart2.xml	worksheets/sheet3.xml:Chart 2	ser0	val	numRef	f	P!$B$4:$B$9
+grow	xl/charts/chart2.xml	worksheets/sheet3.xml:Chart 2	ser0	val	numCache	formatCode=General	ptCount=5
+grow	xl/charts/chart2.xml	worksheets/sheet3.xml:Chart 2	ser0	val	pts	0=210 1=140 2=180 3=240 4=10
+grow	xl/charts/chart2.xml	worksheets/sheet3.xml:Chart 2	ser0	ext	{C3380CC4-5D6E-409C-BE32-E72D297353CC}	<ns0:ext xmlns:ns0="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:ns1="http://schemas.microsoft.com/office/drawing/2014/chart" uri="{C3380CC4-5D6E-409C-BE32-E72D297353CC}"><ns1:uniqueId val="{00000000-F851-41BF-AFC8-C09BFC9193CD}" /></ns0:ext>
+grow	part	[Content_Types].xml
+grow	part	_rels/.rels
+grow	part	docProps/app.xml
+grow	part	docProps/core.xml
+grow	part	xl/_rels/workbook.xml.rels
+grow	part	xl/charts/chart1.xml
+grow	part	xl/charts/chart2.xml
+grow	part	xl/drawings/_rels/drawing1.xml.rels
+grow	part	xl/drawings/_rels/drawing2.xml.rels
+grow	part	xl/drawings/drawing1.xml
+grow	part	xl/drawings/drawing2.xml
+grow	part	xl/pivotCache/_rels/pivotCacheDefinition1.xml.rels
+grow	part	xl/pivotCache/pivotCacheDefinition1.xml
+grow	part	xl/pivotCache/pivotCacheRecords1.xml
+grow	part	xl/pivotTables/_rels/pivotTable1.xml.rels
+grow	part	xl/pivotTables/pivotTable1.xml
+grow	part	xl/sharedStrings.xml
+grow	part	xl/styles.xml
+grow	part	xl/theme/theme1.xml
+grow	part	xl/workbook.xml
+grow	part	xl/worksheets/_rels/sheet2.xml.rels
+grow	part	xl/worksheets/_rels/sheet3.xml.rels
+grow	part	xl/worksheets/sheet1.xml
+grow	part	xl/worksheets/sheet2.xml
+grow	part	xl/worksheets/sheet3.xml
+shrink	xl/charts/chart1.xml	worksheets/sheet2.xml:Chart 2	sha256	10f97a2f99f3611f
+shrink	xl/charts/chart1.xml	worksheets/sheet2.xml:Chart 2	pivotSource	[shrink.xlsx]P!PT
+shrink	xl/charts/chart1.xml	worksheets/sheet2.xml:Chart 2	plotVisOnly	1
+shrink	xl/charts/chart1.xml	worksheets/sheet2.xml:Chart 2	dispBlanksAs	zero
+shrink	xl/charts/chart1.xml	worksheets/sheet2.xml:Chart 2	ser0	tx	strRef	f	P!$B$3
+shrink	xl/charts/chart1.xml	worksheets/sheet2.xml:Chart 2	ser0	tx	strCache	formatCode=None	ptCount=1
+shrink	xl/charts/chart1.xml	worksheets/sheet2.xml:Chart 2	ser0	tx	pts	0=Total
+shrink	xl/charts/chart1.xml	worksheets/sheet2.xml:Chart 2	ser0	cat	strRef	f	P!$A$4:$A$7
+shrink	xl/charts/chart1.xml	worksheets/sheet2.xml:Chart 2	ser0	cat	strCache	formatCode=None	ptCount=3
+shrink	xl/charts/chart1.xml	worksheets/sheet2.xml:Chart 2	ser0	cat	pts	0=East 1=North 2=South
+shrink	xl/charts/chart1.xml	worksheets/sheet2.xml:Chart 2	ser0	val	numRef	f	P!$B$4:$B$7
+shrink	xl/charts/chart1.xml	worksheets/sheet2.xml:Chart 2	ser0	val	numCache	formatCode=General	ptCount=3
+shrink	xl/charts/chart1.xml	worksheets/sheet2.xml:Chart 2	ser0	val	pts	0=210 1=390 2=180
+shrink	xl/charts/chart1.xml	worksheets/sheet2.xml:Chart 2	ser0	ext	{C3380CC4-5D6E-409C-BE32-E72D297353CC}	<ns0:ext xmlns:ns0="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:ns1="http://schemas.microsoft.com/office/drawing/2014/chart" uri="{C3380CC4-5D6E-409C-BE32-E72D297353CC}"><ns1:uniqueId val="{00000000-09DC-4C50-8AEF-438620D74AEA}" /></ns0:ext>
+shrink	xl/charts/chart2.xml	worksheets/sheet3.xml:Chart 2	sha256	1e821284cc667a71
+shrink	xl/charts/chart2.xml	worksheets/sheet3.xml:Chart 2	pivotSource	[shrink.xlsx]P!PT
+shrink	xl/charts/chart2.xml	worksheets/sheet3.xml:Chart 2	plotVisOnly	1
+shrink	xl/charts/chart2.xml	worksheets/sheet3.xml:Chart 2	dispBlanksAs	zero
+shrink	xl/charts/chart2.xml	worksheets/sheet3.xml:Chart 2	ser0	tx	strRef	f	P!$B$3
+shrink	xl/charts/chart2.xml	worksheets/sheet3.xml:Chart 2	ser0	tx	strCache	formatCode=None	ptCount=1
+shrink	xl/charts/chart2.xml	worksheets/sheet3.xml:Chart 2	ser0	tx	pts	0=Total
+shrink	xl/charts/chart2.xml	worksheets/sheet3.xml:Chart 2	ser0	cat	strRef	f	P!$A$4:$A$7
+shrink	xl/charts/chart2.xml	worksheets/sheet3.xml:Chart 2	ser0	cat	strCache	formatCode=None	ptCount=3
+shrink	xl/charts/chart2.xml	worksheets/sheet3.xml:Chart 2	ser0	cat	pts	0=East 1=North 2=South
+shrink	xl/charts/chart2.xml	worksheets/sheet3.xml:Chart 2	ser0	val	numRef	f	P!$B$4:$B$7
+shrink	xl/charts/chart2.xml	worksheets/sheet3.xml:Chart 2	ser0	val	numCache	formatCode=General	ptCount=3
+shrink	xl/charts/chart2.xml	worksheets/sheet3.xml:Chart 2	ser0	val	pts	0=210 1=390 2=180
+shrink	xl/charts/chart2.xml	worksheets/sheet3.xml:Chart 2	ser0	ext	{C3380CC4-5D6E-409C-BE32-E72D297353CC}	<ns0:ext xmlns:ns0="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:ns1="http://schemas.microsoft.com/office/drawing/2014/chart" uri="{C3380CC4-5D6E-409C-BE32-E72D297353CC}"><ns1:uniqueId val="{00000000-7DE9-49B1-82D1-FD0A519D9A98}" /></ns0:ext>
+shrink	part	[Content_Types].xml
+shrink	part	_rels/.rels
+shrink	part	docProps/app.xml
+shrink	part	docProps/core.xml
+shrink	part	xl/_rels/workbook.xml.rels
+shrink	part	xl/charts/chart1.xml
+shrink	part	xl/charts/chart2.xml
+shrink	part	xl/drawings/_rels/drawing1.xml.rels
+shrink	part	xl/drawings/_rels/drawing2.xml.rels
+shrink	part	xl/drawings/drawing1.xml
+shrink	part	xl/drawings/drawing2.xml
+shrink	part	xl/pivotCache/_rels/pivotCacheDefinition1.xml.rels
+shrink	part	xl/pivotCache/pivotCacheDefinition1.xml
+shrink	part	xl/pivotCache/pivotCacheRecords1.xml
+shrink	part	xl/pivotTables/_rels/pivotTable1.xml.rels
+shrink	part	xl/pivotTables/pivotTable1.xml
+shrink	part	xl/sharedStrings.xml
+shrink	part	xl/styles.xml
+shrink	part	xl/theme/theme1.xml
+shrink	part	xl/workbook.xml
+shrink	part	xl/worksheets/_rels/sheet2.xml.rels
+shrink	part	xl/worksheets/_rels/sheet3.xml.rels
+shrink	part	xl/worksheets/sheet1.xml
+shrink	part	xl/worksheets/sheet2.xml
+shrink	part	xl/worksheets/sheet3.xml
+rename	xl/charts/chart1.xml	worksheets/sheet2.xml:Chart 2	sha256	b4f0b76108df0e83
+rename	xl/charts/chart1.xml	worksheets/sheet2.xml:Chart 2	pivotSource	[rename.xlsx]P!PT
+rename	xl/charts/chart1.xml	worksheets/sheet2.xml:Chart 2	plotVisOnly	1
+rename	xl/charts/chart1.xml	worksheets/sheet2.xml:Chart 2	dispBlanksAs	zero
+rename	xl/charts/chart1.xml	worksheets/sheet2.xml:Chart 2	ser0	tx	strRef	f	P!$B$3
+rename	xl/charts/chart1.xml	worksheets/sheet2.xml:Chart 2	ser0	tx	strCache	formatCode=None	ptCount=1
+rename	xl/charts/chart1.xml	worksheets/sheet2.xml:Chart 2	ser0	tx	pts	0=Total
+rename	xl/charts/chart1.xml	worksheets/sheet2.xml:Chart 2	ser0	cat	strRef	f	P!$A$4:$A$8
+rename	xl/charts/chart1.xml	worksheets/sheet2.xml:Chart 2	ser0	cat	strCache	formatCode=None	ptCount=4
+rename	xl/charts/chart1.xml	worksheets/sheet2.xml:Chart 2	ser0	cat	pts	0=East 1=North 2=West 3=Alpha
+rename	xl/charts/chart1.xml	worksheets/sheet2.xml:Chart 2	ser0	val	numRef	f	P!$B$4:$B$8
+rename	xl/charts/chart1.xml	worksheets/sheet2.xml:Chart 2	ser0	val	numCache	formatCode=General	ptCount=4
+rename	xl/charts/chart1.xml	worksheets/sheet2.xml:Chart 2	ser0	val	pts	0=210 1=150 2=240 3=180
+rename	xl/charts/chart1.xml	worksheets/sheet2.xml:Chart 2	ser0	ext	{C3380CC4-5D6E-409C-BE32-E72D297353CC}	<ns0:ext xmlns:ns0="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:ns1="http://schemas.microsoft.com/office/drawing/2014/chart" uri="{C3380CC4-5D6E-409C-BE32-E72D297353CC}"><ns1:uniqueId val="{00000000-DB6D-470C-9964-7EF24C41B3CF}" /></ns0:ext>
+rename	xl/charts/chart2.xml	worksheets/sheet3.xml:Chart 2	sha256	f3dfc4f2290eabf7
+rename	xl/charts/chart2.xml	worksheets/sheet3.xml:Chart 2	pivotSource	[rename.xlsx]P!PT
+rename	xl/charts/chart2.xml	worksheets/sheet3.xml:Chart 2	plotVisOnly	1
+rename	xl/charts/chart2.xml	worksheets/sheet3.xml:Chart 2	dispBlanksAs	zero
+rename	xl/charts/chart2.xml	worksheets/sheet3.xml:Chart 2	ser0	tx	strRef	f	P!$B$3
+rename	xl/charts/chart2.xml	worksheets/sheet3.xml:Chart 2	ser0	tx	strCache	formatCode=None	ptCount=1
+rename	xl/charts/chart2.xml	worksheets/sheet3.xml:Chart 2	ser0	tx	pts	0=Total
+rename	xl/charts/chart2.xml	worksheets/sheet3.xml:Chart 2	ser0	cat	strRef	f	P!$A$4:$A$8
+rename	xl/charts/chart2.xml	worksheets/sheet3.xml:Chart 2	ser0	cat	strCache	formatCode=None	ptCount=4
+rename	xl/charts/chart2.xml	worksheets/sheet3.xml:Chart 2	ser0	cat	pts	0=East 1=North 2=West 3=Alpha
+rename	xl/charts/chart2.xml	worksheets/sheet3.xml:Chart 2	ser0	val	numRef	f	P!$B$4:$B$8
+rename	xl/charts/chart2.xml	worksheets/sheet3.xml:Chart 2	ser0	val	numCache	formatCode=General	ptCount=4
+rename	xl/charts/chart2.xml	worksheets/sheet3.xml:Chart 2	ser0	val	pts	0=210 1=150 2=240 3=180
+rename	xl/charts/chart2.xml	worksheets/sheet3.xml:Chart 2	ser0	ext	{C3380CC4-5D6E-409C-BE32-E72D297353CC}	<ns0:ext xmlns:ns0="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:ns1="http://schemas.microsoft.com/office/drawing/2014/chart" uri="{C3380CC4-5D6E-409C-BE32-E72D297353CC}"><ns1:uniqueId val="{00000000-9C21-4D5C-A84F-48BA849A276D}" /></ns0:ext>
+rename	part	[Content_Types].xml
+rename	part	_rels/.rels
+rename	part	docProps/app.xml
+rename	part	docProps/core.xml
+rename	part	xl/_rels/workbook.xml.rels
+rename	part	xl/charts/chart1.xml
+rename	part	xl/charts/chart2.xml
+rename	part	xl/drawings/_rels/drawing1.xml.rels
+rename	part	xl/drawings/_rels/drawing2.xml.rels
+rename	part	xl/drawings/drawing1.xml
+rename	part	xl/drawings/drawing2.xml
+rename	part	xl/pivotCache/_rels/pivotCacheDefinition1.xml.rels
+rename	part	xl/pivotCache/pivotCacheDefinition1.xml
+rename	part	xl/pivotCache/pivotCacheRecords1.xml
+rename	part	xl/pivotTables/_rels/pivotTable1.xml.rels
+rename	part	xl/pivotTables/pivotTable1.xml
+rename	part	xl/sharedStrings.xml
+rename	part	xl/styles.xml
+rename	part	xl/theme/theme1.xml
+rename	part	xl/workbook.xml
+rename	part	xl/worksheets/_rels/sheet2.xml.rels
+rename	part	xl/worksheets/_rels/sheet3.xml.rels
+rename	part	xl/worksheets/sheet1.xml
+rename	part	xl/worksheets/sheet2.xml
+rename	part	xl/worksheets/sheet3.xml

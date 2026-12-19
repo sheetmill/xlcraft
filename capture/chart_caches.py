@@ -164,7 +164,10 @@ def base(path: Path) -> None:
 
 
 def _plot_hidden(path: Path) -> None:
-    """``plotVisOnly`` off in the chart titled ``visible_only_False`` (openpyxl writes it on)."""
+    """``plotVisOnly`` off in the chart titled ``visible_only_False``.
+
+    openpyxl ignores the ``plot_visible_only`` set above, and writes it on.
+    """
     with zipfile.ZipFile(path) as z:
         parts = [(info, z.read(info)) for info in z.infolist()]
     done = 0
@@ -203,6 +206,45 @@ def _job(
     }
 
 
+def edit_with_xlcraft(base: Path, out: Path, platform: str, steps: list[dict[str, Any]]) -> None:
+    """A case made by xlcraft on ``base``, saved to ``out``."""
+    import xlcraft
+    from xlcraft import filters
+
+    with xlcraft.open(base, platform=platform, on_notice="ignore") as book:  # type: ignore[arg-type]
+        for step in steps:
+            op = step["op"]
+            if op == "calculate":
+                continue  # the save recomputes what Excel would
+            if op == "refresh_pivot":
+                held = next(t for t in book.pivot_tables if t.name == step["pivot"])
+                book[held.sheet].refresh_pivot(held.name)
+                continue
+            if op == "hide":
+                name, rows = step["rows"].split("!")
+                book[name].hide_rows(rows.split(":")[0])
+                continue
+            name, ref = step["range"].split("!")
+            sheet = book[name]
+            if op == "write":
+                sheet.set(ref, step["values"][0][0])
+            elif op == "clear":
+                sheet.clear(ref, "contents")
+            elif op == "format":
+                sheet.format(ref, number_format=step["number_format"])
+            elif op == "autofilter":
+                criterion = step["criteria1"]
+                assert criterion.startswith(">")
+                if sheet._filter_state()[0] is None:
+                    sheet.add_autofilter(ref)
+                first = ref.split(":")[0].rstrip("0123456789")
+                column = chr(ord(first) + step["field"] - 1)
+                sheet.filter_column(column, filters.Compare("greater_than", float(criterion[1:])))
+            else:
+                raise ValueError(op)
+        book.save(out)
+
+
 def _mac_line(step: dict[str, Any]) -> list[str]:
     def at(ref: str) -> str:
         sheet, cells = ref.split("!")
@@ -229,9 +271,10 @@ def _mac_line(step: dict[str, Any]) -> list[str]:
 
 
 def _mac(source: Path, cases: dict[str, list[dict[str, Any]]], prefix: str) -> None:
-    from capture.excel import BUILD, CONTAINER
+    from capture.excel import BUILD, CONTAINER, note_run
     from capture.keys_probe import osascript
 
+    note_run(prefix)
     CONTAINER.mkdir(parents=True, exist_ok=True)
     BUILD.mkdir(parents=True, exist_ok=True)
     log: dict[str, list[str]] = {}
@@ -295,7 +338,7 @@ def stale_base(saved: Path, target: Path) -> None:
 
 def record(platform: str, results: Path, stale: Path | None) -> Path:
     from capture.chart_read import rows
-    from capture.excel import ROOT
+    from capture.excel import ROOT, headed, mac_head
 
     folder = ROOT / "tests" / "captures"
     lines: list[str] = []
@@ -311,18 +354,14 @@ def record(platform: str, results: Path, stale: Path | None) -> Path:
             files = {c: where / "artifacts" / f"{c}.xlsx" for c in cases}
         else:
             prefix = "caches" if cases is CASES else "stale"
-            lines.append(
-                f"# capture/chart_caches.py {'mac' if cases is CASES else 'stale-mac'}; "
-                "Excel for Mac"
-            )
+            action = "mac" if cases is CASES else "stale-mac"
+            lines.append(mac_head(f"chart_caches.py {action}", where, prefix))
             files = {c: where / f"{prefix}_{c}_mac.xlsx" for c in cases}
         lines += [f"{case}\t{line}" for case, path in files.items() for line in rows(path)]
     target = folder / (
         "windows/chart_caches.tsv" if platform == "windows" else "chart_caches_mac.tsv"
     )
-    target.write_text(
-        "case\tpart\twhere\tfield\tvalues\n" + "\n".join(lines) + "\n", encoding="utf-8"
-    )
+    target.write_text(headed("case\tpart\twhere\tfield\tvalues", lines), encoding="utf-8")
     return target
 
 

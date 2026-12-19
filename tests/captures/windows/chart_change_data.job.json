@@ -1,0 +1,1502 @@
+{
+ "schema": 1,
+ "job_id": "xlcraft-20261218-120938-chart-change-data",
+ "package": "xlcraft",
+ "purpose": "xlcraft charts: what giving a formatted chart other cells writes",
+ "requires": {
+  "edition": "Microsoft 365"
+ },
+ "workbooks": [
+  {
+   "file": "chart_change_excel_mac.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "save_as",
+     "name": "none.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_change_excel_mac.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A20",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "5"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "JC",
+      {
+       "wait": 1
+      },
+      "E",
+      {
+       "wait": 2
+      },
+      {
+       "chord": [
+        "alt",
+        "s"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "down"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "alt",
+        "e"
+       ]
+      },
+      {
+       "wait": 2
+      },
+      {
+       "chord": [
+        "alt",
+        "v"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "=Data!$D$2:$D$8",
+      {
+       "wait": 1
+      },
+      {
+       "picture": "box"
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "alt",
+        "s"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "picture": "data"
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "picture": "after"
+      },
+      {
+       "key": "escape"
+      }
+     ],
+     "id": "series_values_0"
+    },
+    {
+     "op": "save_as",
+     "name": "series_values.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_change_excel_mac.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A20",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "5"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "JC",
+      {
+       "wait": 1
+      },
+      "E",
+      {
+       "wait": 2
+      },
+      {
+       "chord": [
+        "alt",
+        "e"
+       ]
+      },
+      {
+       "wait": 2
+      },
+      {
+       "chord": [
+        "alt",
+        "v"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "=Data!$D$2:$D$8",
+      {
+       "wait": 1
+      },
+      {
+       "picture": "box"
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "alt",
+        "s"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "picture": "data"
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "picture": "after"
+      },
+      {
+       "key": "escape"
+      }
+     ],
+     "id": "series_other_cells_0"
+    },
+    {
+     "op": "save_as",
+     "name": "series_other_cells.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_change_excel_mac.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A20",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "5"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "JC",
+      {
+       "wait": 1
+      },
+      "E",
+      {
+       "wait": 2
+      },
+      {
+       "chord": [
+        "alt",
+        "e"
+       ]
+      },
+      {
+       "wait": 2
+      },
+      {
+       "chord": [
+        "alt",
+        "v"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "=Data!$B$2:$B$5",
+      {
+       "wait": 1
+      },
+      {
+       "picture": "box"
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "alt",
+        "t"
+       ]
+      },
+      {
+       "wait": 2
+      },
+      "=Data!$A$2:$A$5",
+      {
+       "wait": 1
+      },
+      {
+       "picture": "box"
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "alt",
+        "s"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "picture": "data"
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "picture": "after"
+      },
+      {
+       "key": "escape"
+      }
+     ],
+     "id": "series_shorter_0"
+    },
+    {
+     "op": "save_as",
+     "name": "series_shorter.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_change_excel_mac.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A20",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "5"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "JC",
+      {
+       "wait": 1
+      },
+      "E",
+      {
+       "wait": 2
+      },
+      {
+       "chord": [
+        "alt",
+        "e"
+       ]
+      },
+      {
+       "wait": 2
+      },
+      {
+       "chord": [
+        "alt",
+        "v"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "=Data!$B$2:$B$9",
+      {
+       "wait": 1
+      },
+      {
+       "picture": "box"
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "alt",
+        "t"
+       ]
+      },
+      {
+       "wait": 2
+      },
+      "=Data!$A$2:$A$9",
+      {
+       "wait": 1
+      },
+      {
+       "picture": "box"
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "alt",
+        "s"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "picture": "data"
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "picture": "after"
+      },
+      {
+       "key": "escape"
+      }
+     ],
+     "id": "series_longer_0"
+    },
+    {
+     "op": "save_as",
+     "name": "series_longer.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_change_excel_mac.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A20",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "5"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "JC",
+      {
+       "wait": 1
+      },
+      "E",
+      {
+       "wait": 2
+      },
+      {
+       "chord": [
+        "alt",
+        "e"
+       ]
+      },
+      {
+       "wait": 2
+      },
+      {
+       "chord": [
+        "alt",
+        "v"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "=Data!$B$4:$B$8",
+      {
+       "wait": 1
+      },
+      {
+       "picture": "box"
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "alt",
+        "t"
+       ]
+      },
+      {
+       "wait": 2
+      },
+      "=Data!$A$4:$A$8",
+      {
+       "wait": 1
+      },
+      {
+       "picture": "box"
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "alt",
+        "s"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "picture": "data"
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "picture": "after"
+      },
+      {
+       "key": "escape"
+      }
+     ],
+     "id": "series_later_start_0"
+    },
+    {
+     "op": "save_as",
+     "name": "series_later_start.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_change_excel_mac.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A20",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "5"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "JC",
+      {
+       "wait": 1
+      },
+      "E",
+      {
+       "wait": 2
+      },
+      {
+       "chord": [
+        "alt",
+        "e"
+       ]
+      },
+      {
+       "wait": 2
+      },
+      {
+       "chord": [
+        "alt",
+        "n"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "=Data!$D$1",
+      {
+       "wait": 1
+      },
+      {
+       "picture": "box"
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "alt",
+        "s"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "picture": "data"
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "picture": "after"
+      },
+      {
+       "key": "escape"
+      }
+     ],
+     "id": "series_name_cell_0"
+    },
+    {
+     "op": "save_as",
+     "name": "series_name_cell.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_change_excel_mac.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A20",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "5"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "JC",
+      {
+       "wait": 1
+      },
+      "E",
+      {
+       "wait": 2
+      },
+      {
+       "chord": [
+        "alt",
+        "e"
+       ]
+      },
+      {
+       "wait": 2
+      },
+      {
+       "chord": [
+        "alt",
+        "n"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "First",
+      {
+       "wait": 1
+      },
+      {
+       "picture": "box"
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "alt",
+        "s"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "picture": "data"
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "picture": "after"
+      },
+      {
+       "key": "escape"
+      }
+     ],
+     "id": "series_name_text_0"
+    },
+    {
+     "op": "save_as",
+     "name": "series_name_text.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_change_excel_mac.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A20",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "5"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "JC",
+      {
+       "wait": 1
+      },
+      "E",
+      {
+       "wait": 2
+      },
+      {
+       "chord": [
+        "alt",
+        "t"
+       ]
+      },
+      {
+       "wait": 2
+      },
+      "=Data!$D$2:$D$8",
+      {
+       "wait": 1
+      },
+      {
+       "picture": "box"
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "alt",
+        "s"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "picture": "data"
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "picture": "after"
+      },
+      {
+       "key": "escape"
+      }
+     ],
+     "id": "series_first_categories_0"
+    },
+    {
+     "op": "save_as",
+     "name": "series_first_categories.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_change_excel_mac.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A20",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "5"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "tab"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "tab"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "JC",
+      {
+       "wait": 1
+      },
+      "E",
+      {
+       "wait": 2
+      },
+      {
+       "chord": [
+        "alt",
+        "e"
+       ]
+      },
+      {
+       "wait": 2
+      },
+      {
+       "chord": [
+        "alt",
+        "x"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "=Data!$C$13:$C$16",
+      {
+       "wait": 1
+      },
+      {
+       "picture": "box"
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "alt",
+        "s"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "picture": "data"
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "picture": "after"
+      },
+      {
+       "key": "escape"
+      }
+     ],
+     "id": "x_values_other_0"
+    },
+    {
+     "op": "save_as",
+     "name": "x_values_other.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_change_excel_mac.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A20",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "5"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "JC",
+      {
+       "wait": 1
+      },
+      "E",
+      {
+       "wait": 2
+      },
+      {
+       "chord": [
+        "alt",
+        "d"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "=Data!$A$1:$D$8",
+      {
+       "key": "tab"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "alt",
+        "s"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "picture": "data"
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "picture": "after"
+      },
+      {
+       "key": "escape"
+      }
+     ],
+     "id": "data_wider_0"
+    },
+    {
+     "op": "save_as",
+     "name": "data_wider.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_change_excel_mac.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A20",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "5"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "JC",
+      {
+       "wait": 1
+      },
+      "E",
+      {
+       "wait": 2
+      },
+      {
+       "chord": [
+        "alt",
+        "d"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "=Data!$A$1:$B$8",
+      {
+       "key": "tab"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "alt",
+        "s"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "picture": "data"
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "picture": "after"
+      },
+      {
+       "key": "escape"
+      }
+     ],
+     "id": "data_narrower_0"
+    },
+    {
+     "op": "save_as",
+     "name": "data_narrower.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_change_excel_mac.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A20",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "5"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "JC",
+      {
+       "wait": 1
+      },
+      "E",
+      {
+       "wait": 2
+      },
+      {
+       "chord": [
+        "alt",
+        "d"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "=Data!$A$1:$C$5",
+      {
+       "key": "tab"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "alt",
+        "s"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "picture": "data"
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "picture": "after"
+      },
+      {
+       "key": "escape"
+      }
+     ],
+     "id": "data_shorter_0"
+    },
+    {
+     "op": "save_as",
+     "name": "data_shorter.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_change_excel_mac.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A20",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "5"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "JC",
+      {
+       "wait": 1
+      },
+      "E",
+      {
+       "wait": 2
+      },
+      {
+       "chord": [
+        "alt",
+        "d"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "=Data!$A$1:$C$9",
+      {
+       "key": "tab"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "alt",
+        "s"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "picture": "data"
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "picture": "after"
+      },
+      {
+       "key": "escape"
+      }
+     ],
+     "id": "data_longer_0"
+    },
+    {
+     "op": "save_as",
+     "name": "data_longer.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_change_excel_mac.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A20",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "5"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "JC",
+      {
+       "wait": 1
+      },
+      "E",
+      {
+       "wait": 2
+      },
+      {
+       "chord": [
+        "alt",
+        "d"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "=Data!$A$1:$C$3",
+      {
+       "key": "tab"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "alt",
+        "w"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "alt",
+        "s"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "picture": "data"
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "picture": "after"
+      },
+      {
+       "key": "escape"
+      }
+     ],
+     "id": "data_rows_0"
+    },
+    {
+     "op": "save_as",
+     "name": "data_rows.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  }
+ ]
+}

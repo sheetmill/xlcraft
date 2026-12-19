@@ -1,0 +1,145 @@
+{
+ "schema": 1,
+ "job_id": "xlcraft-20261218-115412-chart-cache-formats",
+ "package": "xlcraft",
+ "purpose": "xlcraft charts: the formats a chart's caches take from blanks and texts",
+ "requires": {
+  "edition": "Microsoft 365"
+ },
+ "workbooks": [
+  {
+   "file": "chart_cache_formats_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "save_as",
+     "name": "none.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_cache_formats_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "write",
+     "range": "D!B5",
+     "values": [
+      [
+       7.5
+      ]
+     ],
+     "id": "edit_0"
+    },
+    {
+     "op": "write",
+     "range": "D!C5",
+     "values": [
+      [
+       7.5
+      ]
+     ],
+     "id": "edit_1"
+    },
+    {
+     "op": "write",
+     "range": "D!D5",
+     "values": [
+      [
+       7.5
+      ]
+     ],
+     "id": "edit_2"
+    },
+    {
+     "op": "write",
+     "range": "D!E5",
+     "values": [
+      [
+       7.5
+      ]
+     ],
+     "id": "edit_3"
+    },
+    {
+     "op": "write",
+     "range": "D!H5",
+     "values": [
+      [
+       7.5
+      ]
+     ],
+     "id": "edit_4"
+    },
+    {
+     "op": "write",
+     "range": "D!I5",
+     "values": [
+      [
+       7.5
+      ]
+     ],
+     "id": "edit_5"
+    },
+    {
+     "op": "write",
+     "range": "D!J3",
+     "values": [
+      [
+       45000.5
+      ]
+     ],
+     "id": "edit_6"
+    },
+    {
+     "op": "write",
+     "range": "D!A22",
+     "values": [
+      [
+       "spaced"
+      ]
+     ],
+     "id": "edit_7"
+    },
+    {
+     "op": "write",
+     "range": "D!B30",
+     "values": [
+      [
+       "boxed"
+      ]
+     ],
+     "id": "edit_8"
+    },
+    {
+     "op": "write",
+     "range": "D!C30",
+     "values": [
+      [
+       "signed"
+      ]
+     ],
+     "id": "edit_9"
+    },
+    {
+     "op": "save_as",
+     "name": "edit.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  }
+ ]
+}

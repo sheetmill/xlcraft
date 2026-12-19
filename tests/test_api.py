@@ -9,13 +9,15 @@ def test_public_names():
     assert sorted(xlcraft.__all__) == sorted(
         [
             "UNCHANGED",
-            "Alignment", "Border", "BuiltinFormat", "CalculatedItem", "CellView", "EditError",
-            "EditNoticeWarning", "Fill", "Font", "HeaderFooter", "IndexedColor", "Margins",
+            "Alignment", "Border", "BuiltinFormat", "CalculatedItem", "CellView", "ChartAxis",
+            "ChartSeries", "ChartSeriesView", "ChartView", "DataLabels", "EditError",
+            "EditNoticeWarning", "ErrorBars", "Fill", "Font", "Gradient", "HeaderFooter",
+            "IndexedColor", "Margins",
             "Notice", "Quirks", "ResolvedAlignment", "ResolvedBorder",
             "ResolvedFill", "ResolvedFont", "ResolvedFormat", "ResolvedProtection", "ResolvedSide",
             "PivotField", "PivotFilter", "PivotGroup", "PivotSort", "PivotTableView",
             "PivotValue", "Protection",
-            "RefusedError",
+            "RefusedError", "Trendline",
             "SaveReport", "Sheet", "Side", "SlicerView",
     "SortKey", "ThemeColor",
     "TimelineView",

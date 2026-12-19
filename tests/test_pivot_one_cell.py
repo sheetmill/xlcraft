@@ -33,8 +33,15 @@ def test_lines_deleted_and_inserted_beside_it(tmp_path: Path) -> None:
         assert re.search(rb'<location ref="B6(?::B6)?"', z.read(name))
 
 
+def test_a_deletion_of_a_whole_table_takes_it() -> None:
+    """Rows over the whole table, its report filters too: it goes (capture pivot_whole)."""
+    with xlcraft.open(BASE) as book:
+        book["Pivot"].delete_rows(1, 12)
+        assert book.pivot_tables == ()
+        assert [n.code for n in book.notices] == ["pivot.lost"]
+
+
 @pytest.mark.parametrize(("rows", "error", "code"), [
-    ((1, 12), xlcraft.UnsupportedError, "structure.pivot_table"),  # the whole table
     ((4, 6), xlcraft.RefusedError, "rows.pivot_table"),  # its body: Excel makes no such deletion
     ((2, 1), xlcraft.RefusedError, "rows.pivot_table"),  # a report filter (capture overwrites)
 ])  # fmt: skip
@@ -45,7 +52,6 @@ def test_a_deletion_never_leaves_a_table_without_cells(
         with pytest.raises(error) as refused:
             book["Pivot"].delete_rows(*rows)
         assert refused.value.code == code
-        assert ("delete_pivot_table" in str(refused.value)) == (error is xlcraft.UnsupportedError)
         book["Pivot"].delete_rows(10, 3)
         book["Pivot"].delete_rows(1)
         assert book["Pivot"].value("B3") == "Sum of Amount"

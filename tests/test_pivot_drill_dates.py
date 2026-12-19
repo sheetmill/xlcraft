@@ -39,3 +39,7 @@ def test_the_columns_are_shown_as_designed():
         rows = [x.split("\t") for x in path.read_text(encoding="utf-8").splitlines()[1:]]
         assert len(rows) == len(capture.PATTERNS)
         assert all(r[2] == r[3] and re.fullmatch(r"[.|_t]+", r[2]) for r in rows)
+
+
+# The saves here report notices to the default warning; what they say is not what is tested.
+pytestmark = pytest.mark.filterwarnings("ignore::xlcraft.EditNoticeWarning")

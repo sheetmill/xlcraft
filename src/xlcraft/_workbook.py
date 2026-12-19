@@ -10,6 +10,7 @@ import os
 import re
 import uuid
 import warnings
+import zipfile
 from collections.abc import Callable, Iterator, Sequence
 from dataclasses import dataclass
 from pathlib import Path
@@ -23,6 +24,9 @@ import xlrecalc
 from xlrecalc import structure
 
 from xlcraft import (
+    _chart_caches,
+    _chart_refs,
+    _chart_view,
     _held,
     _lost,
     _pivot_stale,
@@ -33,6 +37,8 @@ from xlcraft import (
     _slicers,
 )
 from xlcraft._blank import blank_workbook
+from xlcraft._chart_add import ChartSeries, DataLabels
+from xlcraft._chart_view import ChartAxis, ChartView
 from xlcraft._errors import (
     EditNoticeWarning,
     Notice,
@@ -125,12 +131,29 @@ def _keep_person_ids(source: bytes, copied: bytes) -> bytes:
 
 
 def _copyable_drawing(plan: Plan, drawing: str) -> bool:
-    """A drawing whose objects relate to images only, no chart among them (copied as a part)."""
-    if b"<xdr:graphicFrame" in plan._pkg.read(drawing):
-        return False
-    return all(
-        not external and _kind_of(kind) == "image" for _, kind, _, external in plan.rels(drawing)
-    )
+    """A drawing whose objects relate to images and plain charts only (copied as parts).
+
+    Not a pivot chart, a chart of Excel 2016's newer kinds, or one with parts of its own other
+    than its style and colors: no capture shows their copies.
+    """
+    for _, kind, target, external in plan.rels(drawing):
+        if external or _kind_of(kind) not in ("image", "chart"):
+            return False
+        if _kind_of(kind) == "chart" and (
+            b"pivotSource>" in plan._pkg.read(target)
+            or any(ext or _kind_of(k) not in _CHART_PARTS for _, k, _, ext in plan.rels(target))
+        ):
+            return False
+    return True
+
+
+# the parts a chart is copied with: their names and content types
+_CHART_TYPE = "application/vnd.openxmlformats-officedocument.drawingml.chart+xml"
+_CHART_PARTS = {
+    "chartStyle": ("xl/charts/style{}.xml", "application/vnd.ms-office.chartstyle+xml"),
+    "chartColorStyle": ("xl/charts/colors{}.xml", "application/vnd.ms-office.chartcolorstyle+xml"),
+}
+_CHART_SERIES_ID = re.compile(rb'(uniqueId val=")\{[^"]*\}(")')
 
 
 def _kind_of(rel_type: str) -> str:
@@ -157,6 +180,12 @@ class SaveReport:
     """What the edits and the save did differently from Excel, or left for Excel to do."""
     recalculation: xlrecalc.Report | None
     """What the recalculation could not compute; ``None`` with ``recalculate="off"``."""
+
+
+def _has_charts(data: bytes) -> bool:
+    """Whether a package's bytes hold a chart part."""
+    with zipfile.ZipFile(io.BytesIO(data)) as z:
+        return bool(_chart_refs.chart_parts(z.namelist()))
 
 
 def _io_limits(limits: xlrecalc.ReadLimits | None) -> xlio.ReadLimits | None:
@@ -218,6 +247,9 @@ class Workbook:
         self._quirks = quirks
         self._on_notice = on_notice
         self._notices: list[Notice] = []
+        # chart parts of pivot charts whose tables the structural edit under way removed first
+        self._unlinked: set[str] = set()
+        self._deleting: str | None = None  # the sheet a deletion under way empties first
         self._sheets: dict[str, Sheet] = {}
         self._date1904: bool | None = None
         self._number_formats: dict[int, tuple[int | str, bool]] | None = None
@@ -225,7 +257,8 @@ class Workbook:
         self._snapshot: tuple[xlrecalc.Workbook, bytes] | None = None
         self._tables: list[tuple[str, bytes]] | None = None
         self._opened: bytes | None = None
-        """The file as opened, where it holds pivot tables (:mod:`xlcraft._pivot_stale`)."""
+        """The file as opened, where it holds pivot tables or charts (:mod:`xlcraft._pivot_stale`,
+        :mod:`xlcraft._chart_caches`)."""
         self._untouched = True
         self._unsaved = False  # an edit since the last save
         self._sources_read: dict[tuple[Sheet, str], _pivot_stale.Read] = {}
@@ -249,8 +282,7 @@ class Workbook:
     def date1904(self) -> bool:
         """Whether the workbook counts dates from 1904."""
         if self._date1904 is None:
-            with self._unshared(self._pkg.workbook) as book:
-                self._date1904 = bool(book.properties.date1904)
+            self._date1904 = self._pkg.date1904
         return self._date1904
 
     def _edited(self) -> None:
@@ -259,8 +291,10 @@ class Workbook:
         self._unsaved = True
         if self._untouched:
             self._untouched = False
-            if self._source is not None and _pivot_stale.has_pivots(self._pkg):
-                self._opened = _bytes_of(self._source)
+            if self._source is not None:
+                data = _bytes_of(self._source)
+                if _pivot_stale.has_pivots(self._pkg) or _has_charts(data):
+                    self._opened = data
 
     def _engine_snapshot(self) -> tuple[xlrecalc.Workbook, bytes]:
         """The formula engine over the edited workbook, and the edited package's bytes.
@@ -397,6 +431,115 @@ class Workbook:
             self._pkg.book.set_active_sheet(sheet.name)
         self._edited()
         return self[sheet.name]
+
+    def add_chart_sheet(
+        self,
+        name: str,
+        kind: str,
+        data: str | None = None,
+        *,
+        before: str | None = None,
+        after: str | None = None,
+        activate: bool = True,
+        series: Sequence[ChartSeries] | None = None,
+        series_in: Literal["rows", "columns"] | None = None,
+        grouping: str | None = None,
+        title: str | None = "auto",
+        legend: str | None = "auto",
+        category_axis: ChartAxis | None = None,
+        value_axis: ChartAxis | None = None,
+        secondary_axis: ChartAxis | None = None,
+        x_axis: ChartAxis | None = None,
+        y_axis: ChartAxis | None = None,
+        gap_width: int | None = None,
+        overlap: int | None = None,
+        vary_colors: bool | None = None,
+        markers: bool | None = None,
+        smooth: bool | None = None,
+        lines: bool | None = None,
+        data_labels: DataLabels | None = None,
+    ) -> str:
+        """Add a chart sheet showing a new chart, and return the sheet's name.
+
+        Route: the chart :meth:`Sheet.add_chart` makes, then Chart Design > Move Chart > New sheet
+        (xlio's capture ``chart_features``, ``chart_sheet``, both platforms). The sheet goes
+        before the active one, as Excel puts it, and becomes active unless ``activate`` is false.
+        :attr:`charts` reads its chart, whose ``name`` there is ``None``.
+
+        Args:
+            name: The sheet's name (Excel's own are ``Chart1``, ``Chart2``).
+            kind: ``"column"``, ``"bar"``, ``"line"``, ``"pie"`` or ``"scatter"``.
+            data: The range, with its sheet (``"Data!A1:C8"``); or ``series``, each reference
+                with its sheet.
+            before: The sheet it goes before, or
+            after: the sheet it goes after.
+            activate: Make it the active sheet.
+            series: As :meth:`Sheet.add_chart` takes it.
+            series_in: As :meth:`Sheet.add_chart` takes it.
+            grouping: As :meth:`Sheet.add_chart` takes it.
+            title: As :meth:`Sheet.add_chart` takes it.
+            legend: As :meth:`Sheet.add_chart` takes it.
+            category_axis: As :meth:`Sheet.add_chart` takes it.
+            value_axis: As :meth:`Sheet.add_chart` takes it.
+            secondary_axis: As :meth:`Sheet.add_chart` takes it.
+            x_axis: As :meth:`Sheet.add_chart` takes it.
+            y_axis: As :meth:`Sheet.add_chart` takes it.
+            gap_width: As :meth:`Sheet.add_chart` takes it.
+            overlap: As :meth:`Sheet.add_chart` takes it.
+            vary_colors: As :meth:`Sheet.add_chart` takes it.
+            markers: As :meth:`Sheet.add_chart` takes it.
+            smooth: As :meth:`Sheet.add_chart` takes it.
+            lines: As :meth:`Sheet.add_chart` takes it.
+            data_labels: As :meth:`Sheet.add_chart` takes it.
+
+        Raises:
+            KeyError: ``before``, ``after`` or a reference names no sheet.
+            ValueError: A reference without its sheet; a name Excel refuses or a sheet has
+                (:meth:`create_sheet`); both ``before`` and ``after``; what
+                :meth:`Sheet.add_chart` refuses so.
+            RefusedError: ``chart.data``, as :meth:`Sheet.add_chart`.
+            UnsupportedError: ``chart.feature``, as :meth:`Sheet.add_chart`. Nothing is changed.
+        """
+        references = [data] if data is not None else [
+            r for s in series or () for r in (s.values, s.categories, s.x_values) if r is not None
+        ]  # fmt: skip
+        for reference in references:
+            if "!" not in reference:
+                raise ValueError(f"a chart sheet has no cells: name the sheet of {reference!r}")
+        sheets, active, _ = self._tabs()
+        if before is None and after is None:
+            before = active
+        place = self._place(None, before, after)
+        beside = sheets[place] if place < len(sheets) else None
+
+        def insert(template: bytes) -> xlio.edit.AddedChart:
+            if beside is None:
+                return self._pkg.add_chart_sheet(template, name=name, after=sheets[-1])
+            return self._pkg.add_chart_sheet(template, name=name, before=beside)
+
+        self[self._pkg.sheet_names[0]]._insert_chart(insert, kind, data, {
+            "series": series,
+            "series_in": series_in,
+            "grouping": grouping,
+            "title": title,
+            "legend": legend,
+            "category_axis": category_axis,
+            "value_axis": value_axis,
+            "secondary_axis": secondary_axis,
+            "x_axis": x_axis,
+            "y_axis": y_axis,
+            "gap_width": gap_width,
+            "overlap": overlap,
+            "vary_colors": vary_colors,
+            "markers": markers,
+            "smooth": smooth,
+            "lines": lines,
+            "data_labels": data_labels,
+        })  # fmt: skip
+        if activate:
+            self._pkg.book.set_active_sheet(name)
+        self._edited()
+        return name
 
     def _tabs(self) -> tuple[list[str], str, dict[str, str]]:
         """Every sheet's name in tab order, the active sheet's, and each one's state."""
@@ -550,10 +693,18 @@ class Workbook:
         Refusals (Excel's, and the parts xlcraft cannot move yet) come before any change.
         """
         data = self._rebase()
-        plan = Plan(self._pkg, data)
+        plan = Plan(self._pkg, data, _io_limits(self._limits))
+        self._unlinked = set()
         if lines is not None and sheet is not None:
-            plan.check_pivots(sheet, lines)  # xlcraft's own refusal, first
             plan.check_lines(sheet, edit)
+            taken = plan.whole_pivots(sheet, lines)
+            if taken:  # Excel removes them first, as Clear All (capture pivot_whole)
+                what = "its rows" if lines.rows else "its columns"
+                self[sheet]._remove_pivots(None, f"{what}, deleted", names=taken)
+                data = self._rebase()
+                plan = Plan(self._pkg, data, _io_limits(self._limits))
+        if deleted is not None:
+            data, plan = self._empty_for_deletion(deleted, data, plan)
         named = renamed[0] if renamed else deleted
         if named is not None:
             plan.check_naming(named, "renaming it" if renamed else "deleting it")
@@ -562,8 +713,9 @@ class Workbook:
         before = self._formula_cells(data)
         plan.apply(
             made, cells, tables, edited=sheet, deleted=deleted, made_lines=lines is not None,
-            platform=self._platform,
+            platform=self._platform, unlinked=self._unlinked,
         )  # fmt: skip
+        self._unlinked = set()
         if deleted is not None:
             self._pkg.remove(plan.sheets[deleted])
             for part in gone:
@@ -590,6 +742,38 @@ class Workbook:
                 return None if to is None else (name, to)
 
             self._note_lost(data, buffer.getvalue(), before, after, place, deleted or sheet or "")
+
+    def _empty_for_deletion(self, sheet: str, data: bytes, plan: Plan) -> tuple[bytes, Plan]:
+        """Remove what a sheet's deletion takes before the sheet goes.
+
+        Its slicers and timelines, as Delete takes each, then its pivot tables, as Clear All over
+        each.
+
+        Capture ``pivot_whole`` (both platforms): the sheet's tables go, their caches where nothing
+        else reads them; the sheet takes its slicer and the slicer's cache. Deleting a sheet whose
+        slicer also filters another sheet's table, Excel's menu route takes the slicer and its
+        cache, the other table kept (the object model's route stopped Excel on both platforms).
+        """
+        found: list[SlicerView | TimelineView] = [v for v in self.slicers if v.sheet == sheet]
+        found += [v for v in self.timelines if v.sheet == sheet]
+        if not plan.pivots(sheet) and not found:
+            return data, plan
+        plan.check_naming(sheet, "deleting it")
+        self._deleting = sheet
+        try:
+            self._remove_for_deletion(sheet, found)
+        finally:
+            self._deleting = None
+        data = self._rebase()
+        return data, Plan(self._pkg, data, _io_limits(self._limits))
+
+    def _remove_for_deletion(self, sheet: str, found: Sequence[SlicerView | TimelineView]) -> None:
+        for view in found:  # first, so that a cache they alone read goes with its last table
+            if isinstance(view, SlicerView):
+                self.delete_slicer(view.name)
+            else:
+                self.delete_timeline(view.name)
+        self[sheet]._remove_pivots(None, "its sheet, deleted")
 
     def _note_lost(
         self,
@@ -753,7 +937,7 @@ class Workbook:
         part xlrecalc's sort edit changes, the sheet's sort state, and xlcraft's own records.
         """
         data = self._rebase()
-        plan = Plan(self._pkg, data)
+        plan = Plan(self._pkg, data, _io_limits(self._limits))
         edit = structure.Edit.sort(sheet, box, order, by_columns=by_columns)
         tables = plan.tables(sheet)
         reason = structure.refusal(
@@ -794,7 +978,15 @@ class Workbook:
                 "changed", sheet=sheet,
             )  # fmt: skip
         made, cells, moved = plan.made(edit, sheet)
-        plan.apply(made, cells, moved, edited=sheet, notes_moved=True, platform=self._platform)
+        plan.apply(
+            made,
+            cells,
+            moved,
+            edited=sheet,
+            notes_moved=True,
+            platform=self._platform,
+            charts=False,
+        )
         if in_table is None:
             self._pkg.sheet(sheet).set_sort_state(state)
         else:
@@ -827,7 +1019,8 @@ class Workbook:
 
     def _check_table_names(self, sheet: str, table: str) -> None:
         """Refuse where a part that names the table's columns cannot follow them yet."""
-        Plan(self._pkg, self._rebase()).check_naming(table, f"renaming a column of {sheet!r}'s")
+        plan = Plan(self._pkg, self._rebase(), _io_limits(self._limits))
+        plan.check_naming(table, f"renaming a column of {sheet!r}'s")
 
     def _table_edit(self, edit: Any, sheet: str, table: str, *, column: bool = False) -> None:
         """Convert or rename a table, or rename one of its columns, on every part it changes.
@@ -838,7 +1031,7 @@ class Workbook:
         (xlrecalc's table edits, capture ``structure_table_names`` there, both platforms).
         """
         data = self._rebase()
-        plan = Plan(self._pkg, data)
+        plan = Plan(self._pkg, data, _io_limits(self._limits))
         part = plan.sheets[sheet]
         tables = {name: plan.tables(name) for name in plan.sheets}
         names = [
@@ -876,6 +1069,19 @@ class Workbook:
         if held is not None:
             held.marked.update(_cell_places(cells))
 
+    def _copy_chart(self, plan: Plan, part: str) -> str:
+        """Copy a chart part with its style and colors parts, each series with a new id."""
+        own = self._pkg.free_name("xl/charts/chart{}.xml")
+        data = _CHART_SERIES_ID.sub(lambda m: m[1] + _new_guid() + m[2], self._pkg.read(part))
+        self._pkg.add(own, data, _CHART_TYPE)
+        ids = {}
+        for rid, kind, target, _ in plan.rels(part):
+            name, content_type = _CHART_PARTS[_kind_of(kind)]
+            beside = self._pkg.free_name(name)
+            self._pkg.add(beside, self._pkg.read(target), content_type)
+            ids[rid] = self._pkg.relate(own, beside, kind)
+        return own
+
     def _paste(self, kind: str, sheet: str, box: Box, to_sheet: str, target: Box) -> None:
         """Copy (``kind`` ``"copy"``) or move the cells of ``box`` onto ``target``, as Excel pastes.
 
@@ -895,7 +1101,7 @@ class Workbook:
             for i in range(repeat[0]) for j in range(repeat[1])
         ]  # fmt: skip
         data = self._rebase()
-        plan = Plan(self._pkg, data)
+        plan = Plan(self._pkg, data, _io_limits(self._limits))
         if to[0] + rows - 1 > MAX_ROW or to[1] + columns - 1 > MAX_COLUMN:
             raise RefusedError(
                 "range.off_grid", "Excel makes no such edit: the cells pasted run past the grid",
@@ -918,7 +1124,7 @@ class Workbook:
             )
         else:
             edit = structure.Edit.move_range(sheet, box, to, to_sheet=other)
-        paste = Paste(plan, kind, sheet, box, to_sheet, tiles)
+        paste = Paste(plan, kind, sheet, box, to_sheet, tiles, self._platform)
         handled = paste.handled(bool(copies))
         paste.check(edit, handled=handled)
         # notes, threads and drawings copied as xlio copies them, onto cells whose notes and
@@ -929,15 +1135,15 @@ class Workbook:
             for tile in tiles:
                 writer.clear_notes(*tile)
             data = self._rebase()  # a new package: read it after
-            plan = Plan(self._pkg, data)
-            paste = Paste(plan, kind, sheet, box, to_sheet, tiles)
+            plan = Plan(self._pkg, data, _io_limits(self._limits))
+            paste = Paste(plan, kind, sheet, box, to_sheet, tiles, self._platform)
         if not by_copy and paste.notes_needed():
             # the other sheet gets its notes parts as xlio writes them, through a placeholder
             # on the target's first cell, which the paste writes over
             self._pkg.sheet(to_sheet).set_note(*to, "", box=_PLACEHOLDER_BOX)
             rebased = self._rebase()  # a new package: read it after
-            plan = Plan(self._pkg, rebased)
-            paste = Paste(plan, kind, sheet, box, to_sheet, tiles)
+            plan = Plan(self._pkg, rebased, _io_limits(self._limits))
+            paste = Paste(plan, kind, sheet, box, to_sheet, tiles, self._platform)
         whole_rows = (box[1], box[3]) == (1, MAX_COLUMN)
         whole_columns = (box[0], box[2]) == (1, MAX_ROW)
         layout = Layout(data, sheet, self._platform) if whole_rows or whole_columns else None
@@ -969,8 +1175,10 @@ class Workbook:
                     sheet, source, rows=down, columns=right,
                     column_width=sizes.column_width, row_height=sizes.row_height,
                 )  # fmt: skip
-            if "copy.drawing" in handled:
-                writer.copy_drawings(sheet, source, rows=down, columns=right)
+        if "copy.drawing" in handled:
+            charts = paste.copy_drawings(self._pkg)
+            if kind == "move":  # a cut's references follow the cells, in the chart moved too
+                _chart_refs.move_parts(self._pkg, plan.charts, charts, made)
         if kind == "copy" and layout is not None:
             self._copy_sizes(layout, box, tiles, to_sheet, whole_rows)
         if moved_lines:
@@ -1221,6 +1429,8 @@ class Workbook:
         Its defined names go with it but for those Excel keeps as the workbook's; the parts
         only it used (its tables, notes, drawings) go too. If it was the active sheet, the next
         visible sheet after it becomes active, or the last visible one before it, as in Excel.
+        Its pivot tables go (notice ``pivot.lost``), with its slicers and timelines (captures
+        ``pivot_whole`` and ``pivot_slicer_sheet``, both platforms).
 
         Raises:
             KeyError: No such sheet.
@@ -1247,19 +1457,22 @@ class Workbook:
 
         The copy is named as Excel names it, the name then `` (2)`` (or the next free number),
         and becomes the active sheet unless ``activate`` is false. Its cells, formats, merges,
-        notes, threaded comments, pictures and shapes, conditional formats, validation and
+        notes, threaded comments, pictures, shapes and charts, conditional formats, validation and
         layout are the sheet's; its formulas that name the sheet read the copy; its own defined
         names, and the workbook's names that read the sheet, are copied for it, each reading the
         copy. Its tables are made anew, named as Excel names a copy (``Sales`` to ``Sales3``),
         and the copy's formulas name them; threads, notes and drawings keep their places and
-        take new ids (capture ``sheet_copy_parts``, both platforms). Nothing else changes.
+        take new ids (capture ``sheet_copy_parts``, both platforms). Its charts keep their names
+        and read the copy where they read the sheet (capture ``chart_copy``, both platforms).
+        Nothing else changes.
 
         Raises:
             KeyError: No such sheet, or no sheet ``before`` or ``after``.
             ValueError: Neither or both of ``before`` and ``after``.
             UnsupportedError: The sheet holds a part xlcraft does not copy yet
-                (``copy.pivot_table``; ``copy.drawing`` for a chart or an object related to
-                anything but an image), or its copy's name would need shortening
+                (``copy.pivot_table``; ``copy.drawing`` for a pivot chart, a chart of Excel
+                2016's newer kinds, or an object related to anything but an image or a
+                chart), or its copy's name would need shortening
                 (``copy.sheet_name``): nothing is changed.
         """
         actual = self[name].name
@@ -1269,7 +1482,7 @@ class Workbook:
         position = self._place(None, before, after)
         new = self._copy_name(actual, names)
         data = self._rebase()
-        plan = Plan(self._pkg, data)
+        plan = Plan(self._pkg, data, _io_limits(self._limits))
         part = plan.sheets[actual]
         # tables are made anew, named as Excel names a copy's (capture sheet_copy_parts)
         copies = plan.table_copies(actual, (1, 1, MAX_ROW, MAX_COLUMN))
@@ -1321,6 +1534,7 @@ class Workbook:
         target_part = self._pkg.free_name("xl/worksheets/sheet{}.xml")
         self._pkg.add(target_part, b"", _WORKSHEET_TYPE)
         ids = {}
+        copied_charts: list[str] = []
         for rid, kind, target, external in copied:
             k = _kind_of(kind)
             if not external and k in _COPIED_PARTS:
@@ -1342,8 +1556,17 @@ class Workbook:
                     lambda m: m[1] + _new_guid() + m[2], self._pkg.read(target)
                 )
                 self._pkg.add(own, b"", _DRAWING_TYPE)
+                root = re.search(rb"<(?:\w+:)?wsDr\b[^>]*>", data_of)
+                if root is not None and b"xmlns:a=" in root[0]:  # as Excel writes the copy's frame
+                    data_of = re.sub(
+                        rb"<((?:[\w.-]+:)?cNvGraphicFramePr)\s*/>",
+                        rb"<\1><a:graphicFrameLocks/></\1>", data_of,
+                    )  # fmt: skip
                 images = {}
                 for image_rid, image_kind, image, image_external in plan.rels(target):
+                    if _kind_of(image_kind) == "chart":
+                        image = self._copy_chart(plan, image)
+                        copied_charts.append(image)
                     images[image_rid] = self._pkg.relate(
                         own, image, image_kind, external=image_external
                     )
@@ -1368,10 +1591,13 @@ class Workbook:
         buffer = io.BytesIO()
         self._write_to(buffer)
         self._reopen(buffer.getvalue())
+        if copied_charts:  # their references to the sheet name the copy (capture chart_copy)
+            _chart_refs.rename_sheet(self._pkg, buffer.getvalue(), copied_charts, actual, new)
         if copies:
             writer = self._pkg.sheet(new)
             for table, (copy_name, down, right) in copies.items():
                 writer.copy_table(actual, table, name=copy_name, row=1 + down, column=1 + right)
+        if copies or copied_charts:  # written: the charts' caches are changed on top, at the save
             buffer = io.BytesIO()
             self._write_to(buffer)
             self._reopen(buffer.getvalue())
@@ -1668,6 +1894,20 @@ class Workbook:
         return _pivot_view.views(
             self._engine_snapshot()[1], date1904=self.date1904, platform=self.platform
         )
+
+    @property
+    def charts(self) -> tuple[ChartView, ...]:
+        """The workbook's charts, sheet by sheet, read-only (:class:`ChartView`).
+
+        Each chart a sheet's drawing shows, a chart sheet's included, in z-order, as the edits so
+        far leave it: its kind, series with their references and cached values, title, legend and
+        axes. ``modeled`` says whether xlcraft reads and changes every element the chart holds,
+        and ``reasons`` what keeps it out; a chart outside the model is kept as stored but for its
+        references and caches, which edits move and write as Excel does. Of a frame showing one
+        of Excel 2016's newer kinds with a chart for older Excel in its stead, the newer kind's is
+        listed.
+        """
+        return _chart_view.views(self._engine_snapshot()[1], self.platform)
 
     def refresh_pivots(self) -> dict[tuple[str, str], str]:
         """Refresh every pivot table, as Data > Refresh All refreshes them.
@@ -1985,8 +2225,8 @@ class Workbook:
 
         Raises:
             RefusedError: ``pivot.destination``: no room there.
-            UnsupportedError: ``pivot.chart``: a PivotChart names the table, or what
-                :meth:`_written` refuses.
+            UnsupportedError: ``pivot.chart``: a PivotChart of a newer kind names the table, or
+                what :meth:`_written` refuses.
         """
         sheet, plan = plans[0]
         key = (sheet.name, plan.name)
@@ -1997,8 +2237,9 @@ class Workbook:
             except ValueError as exc:
                 if "PivotChart" in str(exc):
                     raise UnsupportedError(
-                        "pivot.chart", f"pivot table {plan.name!r} has a PivotChart, which names "
-                        "it: nothing was changed", sheet=sheet.name,
+                        "pivot.chart", f"pivot table {plan.name!r} has a PivotChart of one of "
+                        "Excel 2016's newer kinds, which names it: nothing was changed",
+                        sheet=sheet.name,
                     ) from exc  # fmt: skip
                 if cell is not None and str(exc).startswith("a pivot table at "):
                     raise RefusedError(
@@ -2232,6 +2473,18 @@ class Workbook:
         whose formulas look up the pivot table itself changes as the table is refreshed: the table
         is reported again after one :meth:`refresh_pivots`, and a second call settles it.
 
+        Each chart series whose cells an edit or the recalculation changed, or whose reference an
+        edit moved, has its cached values written again from the cells, as Excel writes them
+        (capture ``chart_caches``, both platforms); every other cache is kept as stored, a stale one
+        too. A series reading cells through a defined name, or whose cells an edit changed in a
+        shape no capture shows Excel's cache for (a single-level reference over rows and columns,
+        square multi-level labels), keeps its cache, reported once a sheet: ``chart.cache_kept``
+        (outcome ``kept``). A pivot chart whose table an edit or a refresh changed is written as
+        Excel writes it after a refresh (captures ``pivot_chart_refresh`` and
+        ``pivot_chart_shapes``): a series a value or a column item, over the item rows and the
+        grand total row, caches of the items; one of a table of another shape (two row or column
+        fields, values on the rows) keeps its caches, reported as ``chart.cache_kept``.
+
         Columns fitted in another face than their font's own are reported, one notice a sheet and
         code: ``font.fallback`` for a font measured in the face Excel draws where it is not
         installed (where it is, Excel's widths differ), ``font.no_metrics`` for one xlformat does
@@ -2262,11 +2515,18 @@ class Workbook:
                 report = engine.recalculate()
             self._write_updates(updates, report, edited)
             self._note_stale(engine, edited.getvalue())
+            if not self._untouched:
+                self._rewrite_chart_caches(edited.getvalue(), engine, updates)
         elif any(sheet.entered for sheet in self._sheets.values()):
             self._write_entered()
+        if recalculate == "off" and not self._untouched:
+            buffer = io.BytesIO()
+            self._write_to(buffer)
+            self._rewrite_chart_caches(buffer.getvalue(), None, None)
         if recalculate == "off" and self._has_stale_pivots():
             self._note_stale(*self._engine_snapshot())
         self._set_core_properties()
+        self._name_pivot_sources(target.name)
         if self._reads_source and target.exists() and os.path.samefile(target, self._source):  # type: ignore[arg-type]
             # the file is replaced, and xlio would read the parts of later saves from the new one
             buffer = io.BytesIO()
@@ -2289,6 +2549,92 @@ class Workbook:
             )
         self._unsaved = False
         return SaveReport(target, notices, report)
+
+    def _name_pivot_sources(self, file: str) -> None:
+        """Write the saved file's name into each pivot chart's source, as Excel does at a save.
+
+        ``[grow.xlsx]P!PT``: at every save, refreshed or not (captures ``pivot_chart_refresh``,
+        ``pivot_chart_shapes`` and ``pivot_whole``, both platforms).
+        """
+        stored = self._base is not None or self._source is not None  # else a new workbook
+        if not stored or not _pivot_stale.has_pivots(self._pkg):
+            return
+        data = self._base if self._base is not None else _bytes_of(self._source)
+        if not _chart_refs.pivot_charts(data):
+            return
+        if not self._untouched:  # a table removed takes its chart's source with it
+            data = self._rebase()
+        for part, source in _chart_refs.pivot_charts(data).items():
+            named = f"[{file}]{source.rpartition(']')[2]}"
+            if named != source:
+                self._pkg.chart(part).set_pivot_source(named)
+
+    def _pivot_chart_caches(self, charts: list[xlio.Chart], data: bytes) -> None:
+        """Write pivot charts' caches as their tables are now, where an edit changed the tables."""
+        current = _chart_caches.Cells(data, None, self._platform)
+        then = (
+            _chart_caches.Cells(self._opened, None, self._platform)
+            if self._opened is not None else None
+        )  # fmt: skip
+        if then is not None:
+            for chart in charts:
+                _chart_caches._pivot_chart(self._pkg, chart, current, then)
+
+    def _rewrite_chart_caches(
+        self, data: bytes, engine: xlrecalc.Workbook | None, updates: xlrecalc.CachedUpdates | None
+    ) -> None:
+        """Write again the chart caches an edit or a recalculation reached (``_chart_caches``)."""
+        self._notices = [n for n in self._notices if n.code != "chart.cache_kept"]
+
+        def kept(sheet: str, charts: list[str]) -> None:
+            self._notice(Notice(
+                "chart.cache_kept", "kept",
+                f"{', '.join(charts)} read{'s' if len(charts) == 1 else ''} cells through a "
+                "defined name, or in a shape whose cache xlcraft does not write (a single-level "
+                "reference over rows and columns, square labels, a pivot chart of a table of a "
+                "shape no capture shows): the cached values are kept as they were, and Excel "
+                "reads the cells again when it draws the chart",
+                sheet=sheet, count=len(charts),
+            ))  # fmt: skip
+
+        written = _chart_caches.rewrite(
+            self._pkg, data, engine, self._opened, kept, self._platform, updates
+        )
+        self._note_not_modeled(data, written)
+
+    def _note_not_modeled(self, data: bytes, written: set[str]) -> None:
+        """Report the charts outside the model that an edit reached: ``chart.not_modeled``.
+
+        A chart is reached where its part differs from the file as opened (references moved), or
+        where the save writes its caches (``written``).
+        """
+        self._notices = [n for n in self._notices if n.code != "chart.not_modeled"]
+        now = _reading.book(data)
+        opened = _reading.book(self._opened) if self._opened is not None else None
+        reached = set(written)
+        for part in _chart_refs.chart_parts(now.parts):
+            if opened is None or part not in opened.parts:
+                continue
+            if now.parts.read(part) != opened.parts.read(part):
+                reached.add(part)
+        if not reached:
+            return
+        by_sheet: dict[str, list[str]] = {}
+        for sheet, parts in _chart_refs.drawn(now).items():
+            outside = [p for p in parts if p in reached and _chart_view.reasons_of(now.chart(p))]
+            if outside:
+                names_of = _chart_refs.names(now, [sheet])
+                by_sheet[sheet] = [names_of.get(p) or p for p in outside]
+        for sheet, charts in by_sheet.items():
+            names = sorted(set(charts))
+            self._notice(Notice(
+                "chart.not_modeled", "kept",
+                f"{', '.join(names)} {'is' if len(names) == 1 else 'are'} outside what xlcraft "
+                "models (Workbook.charts gives the reasons): the references and caches the edits "
+                "reached were written as Excel writes them, and every other element kept as "
+                "stored",
+                sheet=sheet, count=len(names),
+            ))  # fmt: skip
 
     def _has_stale_pivots(self) -> bool:
         """Whether a pivot table may be older than its source: there is one, and an edit."""
@@ -2449,11 +2795,20 @@ class Workbook:
             )
 
     def close(self) -> None:
-        """Release the source file and temporary files. Never saves."""
+        """Release the source file and temporary files. Never saves.
+
+        The bytes of the file as opened, which the first edit of a workbook with charts or pivot
+        tables keeps in memory to tell what later edits and saves reach, go too.
+
+        The readings of workbooks that edits share, kept by each thread (up to four), go with it:
+        all of the calling thread's. Those of a thread where no workbook is closed stay for the
+        thread's life.
+        """
         if self._package is not None:
             self._package = None
             if self._closing is not None:
                 self._closing.close()
+            self._opened = None  # read by edits and saves, refused from here on
             _reading.clear()
 
     def __enter__(self) -> Self:

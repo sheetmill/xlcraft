@@ -1,0 +1,1631 @@
+{
+ "schema": 1,
+ "job_id": "xlcraft-20261218-171532-chart-writers",
+ "package": "xlcraft",
+ "purpose": "xlcraft charts: other programs' charts, edited, opened by Excel and saved",
+ "requires": {
+  "edition": "Microsoft 365"
+ },
+ "workbooks": [
+  {
+   "file": "openpyxl-axis_bounds.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "openpyxl-axis_bounds.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "openpyxl-axis_deleted.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "openpyxl-axis_deleted.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "openpyxl-axis_format.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "openpyxl-axis_format.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "openpyxl-axis_gridlines_off.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "openpyxl-axis_gridlines_off.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "openpyxl-axis_minor_gridlines.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "openpyxl-axis_minor_gridlines.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "openpyxl-axis_reversed.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "openpyxl-axis_reversed.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "openpyxl-block_copied.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "openpyxl-block_copied.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "openpyxl-block_copied_across.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "openpyxl-block_copied_across.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "openpyxl-block_cut.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "openpyxl-block_cut.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "openpyxl-block_cut_across.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "openpyxl-block_cut_across.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "openpyxl-categories_reversed.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "openpyxl-categories_reversed.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "openpyxl-cell_read.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "openpyxl-cell_read.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "openpyxl-cell_unread.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "openpyxl-cell_unread.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "openpyxl-chart_added.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "openpyxl-chart_added.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "openpyxl-columns_deleted.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "openpyxl-columns_deleted.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "openpyxl-columns_inserted.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "openpyxl-columns_inserted.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "openpyxl-data_rows.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "openpyxl-data_rows.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "openpyxl-data_shorter.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "openpyxl-data_shorter.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "openpyxl-data_wider.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "openpyxl-data_wider.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "openpyxl-deleted.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "openpyxl-deleted.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "openpyxl-error_bars.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "openpyxl-error_bars.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "openpyxl-gap_and_overlap.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "openpyxl-gap_and_overlap.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "openpyxl-gradient.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "openpyxl-gradient.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "openpyxl-labels.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "openpyxl-labels.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "openpyxl-legend_none.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "openpyxl-legend_none.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "openpyxl-legend_top.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "openpyxl-legend_top.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "openpyxl-markers_off.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "openpyxl-markers_off.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "openpyxl-none.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "openpyxl-none.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "openpyxl-rows_deleted.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "openpyxl-rows_deleted.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "openpyxl-rows_inserted.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "openpyxl-rows_inserted.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "openpyxl-secondary_axis.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "openpyxl-secondary_axis.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "openpyxl-series_added.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "openpyxl-series_added.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "openpyxl-series_categories.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "openpyxl-series_categories.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "openpyxl-series_color.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "openpyxl-series_color.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "openpyxl-series_name.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "openpyxl-series_name.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "openpyxl-series_removed.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "openpyxl-series_removed.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "openpyxl-series_values.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "openpyxl-series_values.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "openpyxl-sheet_copied.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "openpyxl-sheet_copied.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "openpyxl-sheet_deleted.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "openpyxl-sheet_deleted.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "openpyxl-sheet_renamed.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "openpyxl-sheet_renamed.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "openpyxl-stacked.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "openpyxl-stacked.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "openpyxl-title_cell.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "openpyxl-title_cell.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "openpyxl-title_none.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "openpyxl-title_none.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "openpyxl-title_text.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "openpyxl-title_text.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "openpyxl-trendlines.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "openpyxl-trendlines.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "xlsxwriter-axis_bounds.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "xlsxwriter-axis_bounds.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "xlsxwriter-axis_deleted.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "xlsxwriter-axis_deleted.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "xlsxwriter-axis_format.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "xlsxwriter-axis_format.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "xlsxwriter-axis_gridlines_off.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "xlsxwriter-axis_gridlines_off.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "xlsxwriter-axis_minor_gridlines.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "xlsxwriter-axis_minor_gridlines.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "xlsxwriter-axis_reversed.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "xlsxwriter-axis_reversed.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "xlsxwriter-block_copied.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "xlsxwriter-block_copied.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "xlsxwriter-block_copied_across.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "xlsxwriter-block_copied_across.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "xlsxwriter-block_cut.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "xlsxwriter-block_cut.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "xlsxwriter-block_cut_across.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "xlsxwriter-block_cut_across.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "xlsxwriter-categories_reversed.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "xlsxwriter-categories_reversed.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "xlsxwriter-cell_read.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "xlsxwriter-cell_read.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "xlsxwriter-cell_unread.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "xlsxwriter-cell_unread.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "xlsxwriter-chart_added.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "xlsxwriter-chart_added.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "xlsxwriter-columns_deleted.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "xlsxwriter-columns_deleted.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "xlsxwriter-columns_inserted.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "xlsxwriter-columns_inserted.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "xlsxwriter-data_rows.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "xlsxwriter-data_rows.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "xlsxwriter-data_shorter.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "xlsxwriter-data_shorter.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "xlsxwriter-data_wider.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "xlsxwriter-data_wider.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "xlsxwriter-deleted.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "xlsxwriter-deleted.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "xlsxwriter-error_bars.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "xlsxwriter-error_bars.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "xlsxwriter-gap_and_overlap.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "xlsxwriter-gap_and_overlap.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "xlsxwriter-gradient.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "xlsxwriter-gradient.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "xlsxwriter-labels.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "xlsxwriter-labels.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "xlsxwriter-legend_none.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "xlsxwriter-legend_none.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "xlsxwriter-legend_top.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "xlsxwriter-legend_top.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "xlsxwriter-markers_off.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "xlsxwriter-markers_off.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "xlsxwriter-none.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "xlsxwriter-none.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "xlsxwriter-rows_deleted.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "xlsxwriter-rows_deleted.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "xlsxwriter-rows_inserted.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "xlsxwriter-rows_inserted.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "xlsxwriter-secondary_axis.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "xlsxwriter-secondary_axis.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "xlsxwriter-series_added.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "xlsxwriter-series_added.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "xlsxwriter-series_categories.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "xlsxwriter-series_categories.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "xlsxwriter-series_color.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "xlsxwriter-series_color.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "xlsxwriter-series_name.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "xlsxwriter-series_name.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "xlsxwriter-series_removed.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "xlsxwriter-series_removed.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "xlsxwriter-series_values.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "xlsxwriter-series_values.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "xlsxwriter-sheet_copied.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "xlsxwriter-sheet_copied.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "xlsxwriter-sheet_deleted.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "xlsxwriter-sheet_deleted.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "xlsxwriter-sheet_renamed.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "xlsxwriter-sheet_renamed.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "xlsxwriter-stacked.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "xlsxwriter-stacked.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "xlsxwriter-title_cell.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "xlsxwriter-title_cell.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "xlsxwriter-title_none.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "xlsxwriter-title_none.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "xlsxwriter-title_text.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "xlsxwriter-title_text.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "xlsxwriter-trendlines.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "xlsxwriter-trendlines.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  }
+ ]
+}

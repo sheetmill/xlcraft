@@ -38,12 +38,6 @@ Act = tuple[str, ...]
 
 # Cases xlcraft makes otherwise, on purpose or for now: the error's code, and why.
 OTHERWISE: dict[str, str | None] = {
-    **dict.fromkeys(
-        ("pivot_delete_whole", "pivot_delete_larger", "pivot_contents_whole",
-         "pivot_contents_larger", "pivot_all_whole", "pivot_all_larger", "pivot_copy_whole",
-         "pivot_cut_whole"),
-        "range.pivot_table",  # the table goes: delete_pivot_table
-    ),
     "name_date": None,  # the text given stays a text: the job's assignment makes it a date
     # Excel asks, and the person says no
     **dict.fromkeys(("header_table_keys", "header_spill"), None),
@@ -423,10 +417,12 @@ def test_each_report_filter_is_the_tables(order: str) -> None:
             sheet.set(at, "x")
 
 
-def test_a_whole_sheet_asked_for_takes_its_pivot_tables() -> None:
+def test_cells_holding_a_whole_pivot_table_take_it() -> None:
     with xlcraft.open(BASE) as book:
-        with pytest.raises(xlcraft.RefusedError):
-            book["Pivot"].clear("A1:G12", "all")  # cells named, not the table
+        book["Pivot"].clear("A1:G12", "all")  # cells holding the whole table: it goes
+        assert [t.name for t in book.pivot_tables] == []
+        assert [n.code for n in book.notices] == ["pivot.lost"]
+    with xlcraft.open(BASE) as book:
         book["Pivot"].clear("A:XFD", "all")
         assert [t.name for t in book.pivot_tables] == []
         assert [n.code for n in book.notices] == ["pivot.lost"]
@@ -434,10 +430,8 @@ def test_a_whole_sheet_asked_for_takes_its_pivot_tables() -> None:
         book["Pivot"].clear("A:XFD")  # the contents of the whole sheet: everything on it too
         assert book.pivot_tables == ()
     with xlcraft.open(BASE) as book:
-        with pytest.raises(xlcraft.UnsupportedError):
-            book.delete_sheet("Pivot")  # delete_pivot_table first (docs/differs.md)
-        book["Pivot"].delete_pivot_table("PT")
-        book.delete_sheet("Pivot")
+        book.delete_sheet("Pivot")  # its table goes with it (capture pivot_whole)
+        assert [n.code for n in book.notices] == ["pivot.lost"]
     with xlcraft.open(BASE) as book:
         book.write_dataframe(_frame(), "Pivot", if_sheet_exists="replace", index=False)
         assert book.pivot_tables == ()

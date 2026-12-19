@@ -93,8 +93,8 @@ def test_refused():
     assert caught.value.code == "protection.sheet"
 
 
-def test_a_table_with_a_chart_is_refused(tmp_path):
-    """A chart whose ``pivotSource`` is the table."""
+def test_a_table_with_a_chart_leaves_it_a_plain_chart(tmp_path):
+    """A chart whose ``pivotSource`` is the table stays, unlinked."""
     held = io.BytesIO()
     main = "http://schemas.openxmlformats.org/drawingml/2006/"
     kinds = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
@@ -149,9 +149,12 @@ def test_a_table_with_a_chart_is_refused(tmp_path):
             f'{head}<Relationships xmlns="{rels}"><Relationship Id="rId1" Type="{kinds}/chart" '
             'Target="../charts/chart1.xml"/></Relationships>'))  # fmt: skip
         made.writestr("xl/charts/chart1.xml", head + chart)
-    with xlcraft.open(io.BytesIO(held.getvalue()), on_notice="ignore") as book:
-        before = book["Pivot"].values("A1:H10")
-        with pytest.raises(xlcraft.UnsupportedError) as caught:
-            book["Pivot"].delete_pivot_table("PT")
-        assert caught.value.code == "pivot.chart"
-        assert book["Pivot"].values("A1:H10") == before
+    said: list[xlcraft.Notice] = []
+    with xlcraft.open(io.BytesIO(held.getvalue()), on_notice=said.append) as book:
+        book["Pivot"].delete_pivot_table("PT")
+        assert book.pivot_tables == ()
+        (chart,) = book.charts
+        assert chart.pivot_table is None  # a plain chart now (capture pivot_whole)
+    unlinked = [n for n in said if n.code == "pivot.chart_unlinked"]
+    assert [(n.sheet, n.count) for n in unlinked] == [("Pivot", 1)]
+    assert unlinked[0].message.startswith("C showed")

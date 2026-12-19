@@ -62,24 +62,84 @@ edit and the same `#REF!`, and reports it: the notice `references.lost` says how
 charts, rules, sparklines and pivot tables the edit broke, and where the first formulas are. It counts
 what this edit broke, not what was broken before. {meth}`xlcraft.Sheet.delete_rows` has the details.
 
+## A chart's lost references take one form
+
+When an edit deletes every cell a chart's series reads, its sheet, or a column of its data, the series
+keeps a reference reading `#REF!` (`S!#REF!`, `#REF!` for a deleted sheet). Excel writes the rest in
+one of two forms, depending on whether it has drawn the chart since the workbook was opened, which
+nothing in the file says: a chart on the sheet the workbook opens on, or one shown later, gets one
+point `1` as its values and `#REF!` as its name wherever a reference was lost, and lost categories
+are moved into an extension; in a chart Excel has not drawn, a lost reference to an area of a sheet
+has no cache (only a deleted sheet's reference, or one of several areas, gets the one point), and lost
+categories become a multi-level reference without one (capture `chart_undrawn`, both platforms;
+`chart_structure` for the drawn form). Excel for Mac also writes the drawn form for some charts it has
+not shown, for a reason nothing in the file or the call gives (`chart_undrawn_rule_mac.tsv`). xlcraft writes the second form for every chart, whichever sheet is shown. **This differs
+from Excel** for the charts Excel writes in its drawn form: the drawn form makes up points and a name that a
+program reading the caches would show as data. Excel draws such a chart again from its references
+when it shows it, so it looks the same either way. Excel also rewrites some of a chart's formatting
+when the chart loses references (a legend's overlay, a line's markers): xlcraft keeps the formatting
+as stored.
+
+## A new chart carries no style or colors part
+
+Excel's Insert > Chart writes a chart with a style part and a colors part (`chartStyle`,
+`chartColorStyle`), which say how the chart's formatting buttons restyle it. A chart xlcraft adds
+has neither: they are Microsoft's own authored style definitions, substantial ones, and a chart does
+not need them. **This differs from Excel** in those parts only: Excel opens the chart without them, draws it
+alike, and does not write them when it saves the workbook (xlio's capture `chart_add`, both platforms).
+What is added later to a chart without a style part (a legend, gridlines, a trendline) has no look of its
+own, in Excel as here (capture `chart_change`, both platforms); what {meth}`xlcraft.Sheet.add_chart`
+makes with the chart has Insert > Chart's.
+
+## A combination on the Mac is the object model's
+
+A line among a column chart's series is written as Insert > Combo makes it, as captured on Windows
+(xlio's `chart_features`). With `platform="mac"` it is written as Excel for Mac's object model makes a
+series of a column chart a line, with another gap width, overlap and tick marks: what Insert > Combo
+writes on the Mac has not been captured, so whether this **differs from Excel** there is not known.
+
+## A new chart is placed at the cell given
+
+Insert > Chart puts a new chart where the window shows it. {meth}`xlcraft.Sheet.add_chart` puts its
+top-left corner at the cell the call gives, at Insert > Chart's size.
+
+## A chart's cached values change where an edit reaches them
+
+A chart part keeps the values it last read beside each reference, which programs that do not
+compute formulas show. Excel writes them all again from the cells at every save, also a save
+without any edit, a stale cache included (capture `chart_caches`, both platforms). xlcraft writes a
+series' cache again only where an edit or the recalculation changed the cells it reads, or moved
+its reference; a save without edits keeps every chart part as it was. **This differs from Excel**
+for caches that disagreed with their cells before the edit: Excel draws the chart from its cells
+either way.
+
+A series the file gives no cache at all (as files from other programs do) keeps none, unless an
+edit moves its reference, where Excel's save writes one for it. **This differs from Excel**, so that
+an edit elsewhere in such a file leaves its charts' parts as they were.
+
+A pivot chart is written from its pivot table where an edit or a refresh changed the table, as
+Excel writes it after a refresh (captures `pivot_chart_refresh` and `pivot_chart_shapes`, both
+platforms): a series a value or a column item, reading the table's item rows and its grand total
+row, its caches holding the items alone. Excel writes that form at any save; xlcraft where an edit
+reaches the table. A pivot chart of a table of two row or column fields, or of values on the rows,
+keeps its caches, reported as `chart.cache_kept`: no capture shows Excel's form for those yet.
+
 ## Refused where Excel would drop or ask
 
 - {meth}`xlcraft.Sheet.move_range` onto cells that hold a value or a formula is refused unless the call
   says `replace=True`. Excel asks when the cells are dragged there ("There's already data here. Do you
   want to replace it?", capture `overwrites`, Excel for Mac) and not at a cut and paste. The moved
   block's own cells don't count, so moving a block down one row needs no `replace`.
-- Clearing, pasting or moving cells over a whole pivot table, or deleting its rows, columns or cells,
-  is refused, where Excel removes the table without a word (captures `overwrites` and `overwrites_4`,
-  both platforms). **This differs from Excel** on purpose: the call named cells, not the table, its copy
-  of the source and its slicers' connections, and no single call brings those back. To remove one, call
-  {meth}`xlcraft.Sheet.delete_pivot_table`. A call that asks for everything on a sheet removes its
-  tables, each with the notice `pivot.lost`: {meth}`xlcraft.Sheet.clear` over the whole sheet, and
-  {meth}`xlcraft.Workbook.write_dataframe` with `if_sheet_exists="replace"`. Over part of a table Excel refuses too, except for its
-  labels, which a value written over changes as in Excel ({meth}`xlcraft.Sheet.set`).
-- {meth}`xlcraft.Workbook.delete_sheet` of a sheet that holds a pivot table is refused
-  (`structure.pivot_table`), where Excel deletes the sheet and the table with it: xlcraft does not yet
-  remove a pivot table's parts with its sheet. Call {meth}`xlcraft.Sheet.delete_pivot_table` for each
-  of the sheet's tables first, then delete the sheet.
+- Over part of a pivot table Excel refuses clearing, pasting or deleting, and so does xlcraft, except
+  for its labels, which a value written over changes as in Excel ({meth}`xlcraft.Sheet.set`). A
+  table the edit takes whole goes, as Excel removes it (captures `overwrites`, `overwrites_4` and
+  `pivot_whole`, both platforms), each with the notice `pivot.lost`. A PivotChart of it stays as a
+  plain chart that shows its last values, its names, labels and values fixed as Excel fixes them (xlio's
+  capture `pivot_chart_unlink`), with the notice `pivot.chart_unlinked`. **This differs from Excel** for
+  Mac where the chart is on the table's own sheet: there Excel numbers the series and the labels
+  (`Series1`, `1`) instead of naming them, unless the workbook opened on another sheet with a chart of the
+  table; xlcraft writes the names, with `platform="mac"` too. A chart whose file holds none of its values,
+  which no Excel saved, keeps its references.
 - A second label, date or value filter on a pivot field is refused; Excel's menus put it in the first
   one's place.
 - A pivot table over filled cells is refused where Excel asks a person whether to replace them.

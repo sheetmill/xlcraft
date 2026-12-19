@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "xlcraft"
 dynamic = ["version"]
-description = "Edit existing xlsx files from Python as Excel makes the same edits: pivot tables and slicers, formulas recomputed, references that follow, and everything an edit does not concern kept."
+description = "Edit existing xlsx files from Python as Excel makes the same edits: charts, pivot tables and slicers, formulas recomputed, references that follow, and everything an edit does not concern kept."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]

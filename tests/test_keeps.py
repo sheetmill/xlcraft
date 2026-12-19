@@ -63,6 +63,12 @@ def _part(path: Path, name: str) -> str:
         return z.read(name).decode("utf-8")
 
 
+def _renamed(old: str, new: str, file: str) -> bool:
+    """Whether a pivot chart differs by the saved file's name in its source, and that alone."""
+    name = re.compile(r"(<c:pivotSource>\s*<c:name>)\[[^\]]*\]")
+    return name.search(new) is not None and name.sub(rf"\1[{file}]", old) == new
+
+
 def _without_values(xml: str) -> str:
     """A sheet without its formulas' cached values and their types, which recalculation writes."""
     xml = re.sub(r'(<c\b[^>]*?)\s+t="[^"]*"([^>]*>\s*<f\b)', r"\1\2", xml)
@@ -87,6 +93,9 @@ def test_a_save_without_edits_keeps_every_part_as_stored(tmp_path, path):
     assert set(after) == set(before)
     for name in before:
         if name in ALWAYS or before[name] == after[name]:
+            continue
+        if name.startswith("xl/charts/"):
+            assert _renamed(_part(path, name), _part(out, name), out.name), name
             continue
         # a formula whose cached value is missing gets one (a workbook written by a script)
         assert name.startswith("xl/worksheets/"), name
@@ -121,6 +130,9 @@ def test_a_cell_edit_changes_only_what_it_concerns(tmp_path, path, kind):
             # the file says its source is as the cache holds it, and it is not: the mark goes
             assert "dataSourceClean>1<" in old, name
             assert _without_mark(old) == _without_mark(new), name
+            continue
+        if name.startswith("xl/charts/"):
+            assert _renamed(old, new, out.name), name
             continue
         assert name.startswith("xl/worksheets/"), name
         assert _without_values(old) == _without_values(new), name
