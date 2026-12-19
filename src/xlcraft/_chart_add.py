@@ -421,7 +421,7 @@ def named_cell(text: str) -> str | None:
             raise ValueError(f"name the sheet of the cell: '=Data!{ref}', not {text!r}")
         return ref
     if _NAMES.fullmatch(ref):
-        raise ValueError(f"not a reference to a cell: {text!r}")
+        raise ValueError(f"a reference to a cell is written '=Data!B1', not {text!r}")
     return None
 
 

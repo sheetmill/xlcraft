@@ -533,7 +533,8 @@ def test_a_reference_no_title_or_name_is_written_with_is_refused(
             lambda: sheet.change_chart(name, title=ref),
             lambda: sheet.change_chart_series(name, 1, name=ref),
         ):
-            with pytest.raises(error):
+            # a ValueError says how a reference is written
+            with pytest.raises(error, match="=Data!B1" if error is ValueError else "Nope"):
                 wrong()
         assert book.charts == before
 
