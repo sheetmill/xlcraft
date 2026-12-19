@@ -1,7 +1,7 @@
 # xlcraft
 
-Edit existing xlsx files through Python calls, as Excel makes the same edits, keeping what each
-edit does not concern, with formula results recomputed.
+Edit existing xlsx files from Python as Excel makes the same edits: charts, pivot tables and
+slicers, formulas recomputed, references that follow, and everything an edit does not concern kept.
 
 ```
 pip install xlcraft

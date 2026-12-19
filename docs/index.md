@@ -6,7 +6,7 @@ does not concern stays as it was, and formula results are recomputed.
 
 It makes pivot tables, and changes and refreshes the ones a file has, with their groups, filters,
 calculated fields, slicers and timelines: the file opens showing their results, as a refresh in
-Excel leaves them.
+Excel leaves them. It makes {doc}`charts <charts>` too, and reads, changes and copies those a file has.
 
 ```python
 import datetime as dt
