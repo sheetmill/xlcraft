@@ -86,8 +86,8 @@ WINDOWS: dict[str, tuple[str, dict[str, Any]]] = {
         "trend_linear", "trend_exp", "trend_moving", "trend_log", "trend_poly", "trend_poly_3",
         "trend_power", "trend_named", "trend_forecast", "trend_intercept", "trend_equation",
         "trend_squared", "trend_both", "trend_line", "trend_column", "trend_plain_scatter",
-        "trend_plain_column", "bars_error", "bars_percent", "bars_deviation", "bars_bar",
-        "bars_line", "bars_plain_column",
+        "trend_plain_column", "bars_error", "bars_fixed", "bars_percent", "bars_deviation",
+        "bars_bar", "bars_line", "bars_plain_column",
     )},
     "trend_menu_forecast": ("scatter", _trend(Trendline(forward=2))),
     "trend_two": ("scatter", _trend(_LINE, Trendline("exponential"))),
@@ -109,8 +109,6 @@ APART = {"trend_both_off", "trend_retyped", "trend_removed", "trend_second", "ba
 BEYOND = {"gradient_corner", "gradient_one_color", "gradient_point", "gradient_light_down",
           "gradient_light_center", "gradient_dark_down", "gradient_pane", "gradient_angle",
           "gradient_plain_dark"}  # fmt: skip
-# the typed amount was not taken (xlio's ``capture/chart_additions.py``)
-NOT_MADE = {("windows", "bars_fixed")}
 
 
 def _recorded(platform: str) -> dict[str, str]:
@@ -143,8 +141,7 @@ def _charts(path: Path) -> dict[str, str]:
 def test_every_recorded_case_is_made_or_named() -> None:
     for platform, cases in (("mac", MAC), ("windows", WINDOWS)):
         held = set(_recorded(platform))
-        apart = APART | BEYOND | {c for p, c in NOT_MADE if p == platform}
-        assert held - set(cases) == held & apart
+        assert held - set(cases) == held & (APART | BEYOND)
         assert set(cases) <= held
 
 
