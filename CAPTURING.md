@@ -59,7 +59,7 @@ settings. The default is Excel for Windows; where the platforms differ, both are
 
 **The Mac runs of the chart captures.** These recordings' headers say "Excel for Mac" alone. All were made
 by Excel 16.115 for Mac (16.115.26110837), Microsoft 365, update channel Current, en_US, in one macOS
-virtual machine, the one xlio's recordings of the same days name:
+virtual machine:
 
 - on 2026-12-17: `chart_caches_mac.tsv`, `chart_structure_mac.tsv`, `chart_undrawn_mac.tsv`,
   `chart_undrawn_rule_mac.tsv`, `chart_undrawn_formatted_mac.tsv`, `chart_shapes_mac.tsv`,
