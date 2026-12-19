@@ -46,13 +46,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   openpyxl does for a chart; `save` raised `ValueError` there.
 - A `GETPIVOTDATA` formula reading a pivot table that `delete_pivot_table` removed is computed again
   at the save, to `#REF!` as in Excel; it kept its old value.
-- On the Mac, the stored values of a chart's dates in the built-in short date format, alone or with a
-  time, are written under `m/d/yy`, as Excel for Mac writes them (`m/d/yyyy` on Windows).
 
 ### Changed
 - A save writes a chart's stored values again where an edit or the recalculation changed the cells
-  it reads, as Excel writes them: numbers, texts and dates in their formats, blanks, errors, hidden rows
-  and labels on several levels. 0.3.1 left the old ones, which programs that do not recalculate show. Every
+  it reads, as Excel writes them: numbers, texts and dates in their formats (the built-in
+  short date as `m/d/yyyy`, or `m/d/yy` with `platform="mac"`), blanks, errors, hidden rows and labels on
+  several levels. 0.3.1 left the old ones, which programs that do not recalculate show. Every
   other chart keeps its stored values. Where xlcraft cannot work them out (a series read through a
   defined name, for one), they stay as they were, with the notice `chart.cache_kept`.
 - A PivotChart whose table an edit or a refresh changes is written again from the table, series added
@@ -72,9 +71,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A chart series whose cells an edit deletes takes the form Excel writes in a chart it has not drawn:
   its reference reads `#REF!`, as before, and its old stored values go, where they stayed. See "A
   chart's lost references take one form" in the documentation's departures from Excel.
-- `Workbook.close` lets go of every reading of the workbooks' bytes the thread it runs on keeps; those
-  on a thread where no workbook is closed stay for that thread's life, up to four. 0.3.1's entry said
-  they went when the workbook is closed.
+- Documentation, the code being as it was: the shared readings 0.3.1 introduced are let go by
+  `Workbook.close` for the thread it runs on, every workbook's. Those of a thread where no workbook is
+  closed stay for that thread's life, up to four. 0.3.1's entry said less.
 - A save reports a chart that holds what xlcraft does not model, where an edit reached it, with the notice
   `chart.not_modeled`: its references and stored values are written, and the rest is kept.
 
