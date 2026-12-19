@@ -48,6 +48,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   at the save, to `#REF!` as in Excel; it kept its old value.
 
 ### Changed
+- **Requires xlio 0.11 and xlrecalc 0.19** (`xlio==0.11.*`, `xlrecalc>=0.19,<1`): xlio's chart model, its
+  chart templates and its moves and copies of drawings, and xlrecalc's deletions that take a whole pivot
+  table.
 - A save writes a chart's stored values again where an edit or the recalculation changed the cells
   it reads, as Excel writes them: numbers, texts and dates in their formats (the built-in
   short date as `m/d/yyyy`, or `m/d/yy` with `platform="mac"`), blanks, errors, hidden rows and labels on
