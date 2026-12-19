@@ -367,7 +367,7 @@ class ChartSeries:
             (``"=Data!B1"``), or a text. ``=`` only where a value could be either: the ranges
             above go without.
         kind: ``"line"`` for a line series in a column chart (a combination, as Insert > Combo
-            makes it); ``None``: the chart's kind.
+            makes it on Windows); ``None``: the chart's kind.
         secondary: With ``kind="line"``, plotted on a secondary value axis.
         color: Its color: the fill of a column or bar series, ``"RRGGBB"``, a theme color without a
             tint or a :class:`Gradient`; the line of a line or scatter series and its markers'

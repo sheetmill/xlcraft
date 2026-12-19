@@ -736,9 +736,9 @@ value field's header, is cached as `Total`. The chart on the table's sheet and t
 sheet are written alike.
 
 `capture/chart_open.py` (on `chart_open_base.xlsx`, `chart_data_rule`'s base with nine charts
-`Sheet.add_chart` inserts): the charts xlcraft writes, opened by Excel with repairs refused and saved,
-on both platforms (`windows/chart_open.tsv`, `chart_open_mac.tsv`). Excel opens the workbook without a
-repair and saves every chart's series, names and caches as written, but for a title's reference,
+`Sheet.add_chart` inserts): the charts xlcraft writes, opened by Excel and saved, on both platforms,
+on Windows with repairs refused (`windows/chart_open.tsv`, `chart_open_mac.tsv`). Excel opens the
+workbook without a repair and saves every chart's series, names and caches as written, but for a title's reference,
 which it stores absolute (`Data!$A$1` for the `Data!A1` given): `add_chart` now writes it so, and the
 committed base, the file Excel opened, holds the form given. Excel for Mac's save writes its own short
 date (`m/d/yy`) into the date caches of the base, written for Windows.
@@ -799,7 +799,7 @@ place along, to another sheet too, and every chart's references follow the data.
 
 `capture/chart_writers.py` (on `chart_openpyxl_base.xlsx` and `chart_xlsxwriter_base.xlsx`, which openpyxl
 3.1.5 and XlsxWriter 3.3.5 write by the script's `base`): every chart operation xlcraft has, on charts another
-program wrote, opened by Excel with repairs refused, and saved (`windows/chart_writers.tsv`,
+program wrote, opened by Excel (on Windows with repairs refused) and saved (`windows/chart_writers.tsv`,
 `chart_writers_mac.tsv`): Excel opens every file. `tests/test_chart_writers.py` makes each, and makes it
 again on openpyxl's file respelled with Excel's prefixes, which must give the same elements.
 
@@ -815,7 +815,8 @@ position at every save; xlcraft leaves it as stored, the anchor placing it.
 `capture/chart_data_rule.py` (on `chart_data_rule_base.xlsx`, built with xlcraft): Insert > Chart's
 data rule, ranges of thirteen shapes and contents each given to Insert > Chart as a column chart and as
 a scatter chart, by the ribbon's key tips on Windows and the Insert menu on the Mac
-(`windows/chart_data_rule.tsv`, `chart_data_rule_mac.tsv`; the series alike on both platforms). The
+(`windows/chart_data_rule.tsv`, `chart_data_rule_mac.tsv`; the series alike on both platforms but for the
+short date's format, below). The
 series run down the columns where the range has more rows than columns, else along the rows (a
 square range by rows). The first row (of series by columns; the first column of series by rows)
 names the series where its cells past the first are texts, or where the top-left cell is blank;
@@ -1121,7 +1122,7 @@ What xlcraft writes differently from Excel, each with its evidence:
 
 - **A chart cache's numbers are spelled from the value.** Excel writes a number into a chart's
   cache as its cell stores it, and the cell keeps how the value came in: the same number is stored
-  at 17 digits (`295.83999999999997`) or the shortest way (`0.6`), a formula's or a constant's alike.
+  at 17 digits (`295.83999999999997`) or the shortest way (`0.6`), and a constant may be either.
   xlcraft writes 17 significant digits, in Excel's exponent form below 0.1 (`3.5000000000000003E-2`).
   A number Excel's cell holds the shortest way is then spelled otherwise than in Excel's cache; the
   number is the same.

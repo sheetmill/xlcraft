@@ -164,7 +164,10 @@ def base(path: Path) -> None:
 
 
 def _plot_hidden(path: Path) -> None:
-    """``plotVisOnly`` off in the chart titled ``visible_only_False`` (openpyxl writes it on)."""
+    """``plotVisOnly`` off in the chart titled ``visible_only_False``.
+
+    openpyxl ignores the ``plot_visible_only`` set above, and writes it on.
+    """
     with zipfile.ZipFile(path) as z:
         parts = [(info, z.read(info)) for info in z.infolist()]
     done = 0

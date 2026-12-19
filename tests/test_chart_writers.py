@@ -158,7 +158,7 @@ def test_a_title_removed_leaves_no_automatic_one(writer: str, tmp_path: Path) ->
 
 @pytest.mark.parametrize("recording", ["chart_writers_mac.tsv", "windows/chart_writers.tsv"])
 def test_excel_opens_every_file_made(recording: str) -> None:
-    """Excel opened each with repairs refused, and its save holds series."""
+    """Excel opened each (on Windows with repairs refused), and its save holds series."""
     rows = [r.split("\t") for r in
             (CAPTURES / recording).read_text("utf-8").splitlines()[2:]]  # fmt: skip
     made = {(w, n) for w in WRITERS for n in (*WHOLE, *CHANGES)}

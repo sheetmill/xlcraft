@@ -14,9 +14,10 @@ on sheet ``Other`` a column chart of ``Data``. openpyxl writes no cached values 
 ``Chart N``; its chart and drawing parts name their elements without a prefix, and leave a space
 before ``/>``.
 ``edited`` makes each of xlcraft's chart operations (``CHANGES`` on every chart of a kind that
-takes it, ``WHOLE`` on the workbook) on a copy of each base; Excel opens each, repairs refused,
-and saves it. ``record`` writes, for each, whether Excel opened it, how many references its save
-holds, and those the file given did not. Nothing here drives Excel unless told to.
+takes it, ``WHOLE`` on the workbook) on a copy of each base; Excel opens each (on Windows with
+repairs refused) and saves it. ``record`` writes, for each, whether Excel opened it, how many
+references its save holds, and those the file given did not. Nothing here drives Excel unless
+told to.
 """
 
 from __future__ import annotations

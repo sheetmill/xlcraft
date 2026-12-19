@@ -6,8 +6,9 @@
     uv run python -m capture.chart_open record PLATFORM RESULTS
 
 The base (``chart_open_base.xlsx``): ``chart_data_rule``'s base with charts ``Sheet.add_chart``
-inserts (``CHARTS``): each kind, the groupings, a typed title, a title from a cell, none, each
-legend, dates as categories, text as a scatter chart's x values, a hidden row, a chart's size.
+inserts (``CHARTS``): each kind, the groupings, a typed title, a title from a cell, none,
+legends right, left, at the top, automatic and none, dates as categories, text as a scatter
+chart's x values, a hidden row, a chart's size.
 Windows opens it with repairs refused (the job format's ``open`` with ``repair: refuse``) and saves
 a copy; the Mac opens it and saves. ``capture.chart_read`` records every chart part of the
 copy; the base is compared with it by the test. Nothing here drives Excel unless told to.
