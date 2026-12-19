@@ -268,9 +268,10 @@ def _mac_line(step: dict[str, Any]) -> list[str]:
 
 
 def _mac(source: Path, cases: dict[str, list[dict[str, Any]]], prefix: str) -> None:
-    from capture.excel import BUILD, CONTAINER
+    from capture.excel import BUILD, CONTAINER, note_run
     from capture.keys_probe import osascript
 
+    note_run(prefix)
     CONTAINER.mkdir(parents=True, exist_ok=True)
     BUILD.mkdir(parents=True, exist_ok=True)
     log: dict[str, list[str]] = {}
@@ -334,7 +335,7 @@ def stale_base(saved: Path, target: Path) -> None:
 
 def record(platform: str, results: Path, stale: Path | None) -> Path:
     from capture.chart_read import rows
-    from capture.excel import ROOT
+    from capture.excel import ROOT, headed, mac_head
 
     folder = ROOT / "tests" / "captures"
     lines: list[str] = []
@@ -350,18 +351,14 @@ def record(platform: str, results: Path, stale: Path | None) -> Path:
             files = {c: where / "artifacts" / f"{c}.xlsx" for c in cases}
         else:
             prefix = "caches" if cases is CASES else "stale"
-            lines.append(
-                f"# capture/chart_caches.py {'mac' if cases is CASES else 'stale-mac'}; "
-                "Excel for Mac"
-            )
+            action = "mac" if cases is CASES else "stale-mac"
+            lines.append(mac_head(f"chart_caches.py {action}", where, prefix))
             files = {c: where / f"{prefix}_{c}_mac.xlsx" for c in cases}
         lines += [f"{case}\t{line}" for case, path in files.items() for line in rows(path)]
     target = folder / (
         "windows/chart_caches.tsv" if platform == "windows" else "chart_caches_mac.tsv"
     )
-    target.write_text(
-        "case\tpart\twhere\tfield\tvalues\n" + "\n".join(lines) + "\n", encoding="utf-8"
-    )
+    target.write_text(headed("case\tpart\twhere\tfield\tvalues", lines), encoding="utf-8")
     return target
 
 

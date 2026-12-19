@@ -275,9 +275,10 @@ def _mac_lines(step: dict[str, Any]) -> list[str]:
 
 
 def mac() -> None:
-    from capture.excel import BUILD, CONTAINER, ROOT
+    from capture.excel import BUILD, CONTAINER, ROOT, note_run
     from capture.keys_probe import osascript
 
+    note_run("pivot_whole")
     BUILD.mkdir(parents=True, exist_ok=True)
     source = ROOT / "tests" / "captures" / BASE
     log: dict[str, list[str]] = {}
@@ -358,7 +359,7 @@ def pivot_rows(path: Path) -> list[str]:
 
 def record(platform: str, results: Path) -> Path:
     from capture.chart_read import rows
-    from capture.excel import ROOT
+    from capture.excel import ROOT, headed, mac_head
 
     folder = ROOT / "tests" / "captures"
     if platform == "windows":
@@ -371,7 +372,7 @@ def record(platform: str, results: Path) -> Path:
         target = folder / "windows" / "pivot_whole.tsv"
     else:
         files = {n: results / f"pivot_whole_{n}_mac.xlsx" for n in CASES}
-        lines = ["# capture/pivot_whole.py mac; Excel for Mac"]
+        lines = [mac_head("pivot_whole.py mac", results, "pivot_whole")]
         target = folder / "pivot_whole_mac.tsv"
     stored = (folder / BASE).read_bytes()
     for n, path in files.items():
@@ -379,9 +380,7 @@ def record(platform: str, results: Path) -> Path:
             lines.append(f"{n}\tnot saved")
             continue
         lines += [f"{n}\t{line}" for line in [*pivot_rows(path), *rows(path)]]
-    target.write_text(
-        "case\tpart\twhere\tfield\tvalues\n" + "\n".join(lines) + "\n", encoding="utf-8"
-    )
+    target.write_text(headed("case\tpart\twhere\tfield\tvalues", lines), encoding="utf-8")
     return target
 
 

@@ -91,9 +91,10 @@ def _mac_lines(step: dict[str, Any]) -> list[str]:
 
 
 def mac() -> None:
-    from capture.excel import BUILD, CONTAINER, ROOT
+    from capture.excel import BUILD, CONTAINER, ROOT, note_run
     from capture.keys_probe import osascript
 
+    note_run("pcshapes")
     CONTAINER.mkdir(parents=True, exist_ok=True)
     BUILD.mkdir(parents=True, exist_ok=True)
     source = ROOT / "tests" / "captures" / BASE
@@ -123,7 +124,7 @@ def mac() -> None:
 
 def record(platform: str, results: Path) -> Path:
     from capture.chart_read import rows
-    from capture.excel import ROOT
+    from capture.excel import ROOT, headed, mac_head
 
     folder = ROOT / "tests" / "captures"
     if platform == "windows":
@@ -136,12 +137,10 @@ def record(platform: str, results: Path) -> Path:
         target = folder / "windows" / "pivot_chart_shapes.tsv"
     else:
         files = {c: results / f"pcshapes_{c}_mac.xlsx" for c in CASES}
-        head = "# capture/pivot_chart_shapes.py mac; Excel for Mac"
+        head = mac_head("pivot_chart_shapes.py mac", results, "pcshapes")
         target = folder / "pivot_chart_shapes_mac.tsv"
     lines = [head] + [f"{c}\t{line}" for c, path in files.items() for line in rows(path)]
-    target.write_text(
-        "case\tpart\twhere\tfield\tvalues\n" + "\n".join(lines) + "\n", encoding="utf-8"
-    )
+    target.write_text(headed("case\tpart\twhere\tfield\tvalues", lines), encoding="utf-8")
     return target
 
 

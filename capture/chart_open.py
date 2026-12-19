@@ -9,8 +9,8 @@ The base (``chart_open_base.xlsx``): ``chart_data_rule``'s base with charts ``Sh
 inserts (``CHARTS``): each kind, the groupings, a typed title, a title from a cell, none, each
 legend, dates as categories, text as a scatter chart's x values, a hidden row, a chart's size.
 Windows opens it with repairs refused (the job format's ``open`` with ``repair: refuse``) and saves
-a copy; the Mac opens it and saves. ``capture.chart_read`` records every chart part of the base and
-of the copy. Nothing here drives Excel unless told to.
+a copy; the Mac opens it and saves. ``capture.chart_read`` records every chart part of the
+copy; the base is compared with it by the test. Nothing here drives Excel unless told to.
 """
 
 from __future__ import annotations
@@ -58,9 +58,10 @@ def job(stamp: str) -> dict[str, Any]:
 
 
 def mac() -> None:
-    from capture.excel import BUILD, CONTAINER, ROOT
+    from capture.excel import BUILD, CONTAINER, ROOT, note_run
     from capture.keys_probe import osascript
 
+    note_run("chart_open")
     CONTAINER.mkdir(parents=True, exist_ok=True)
     BUILD.mkdir(parents=True, exist_ok=True)
     path = CONTAINER / "chart_open_saved_mac.xlsx"
@@ -85,7 +86,7 @@ def mac() -> None:
 
 def record(platform: str, results: Path) -> Path:
     from capture.chart_read import rows
-    from capture.excel import ROOT
+    from capture.excel import ROOT, headed, mac_head
 
     folder = ROOT / "tests" / "captures"
     if platform == "windows":
@@ -98,14 +99,12 @@ def record(platform: str, results: Path) -> Path:
         target = folder / "windows" / "chart_open.tsv"
     else:
         saved = results / "chart_open_saved_mac.xlsx"
-        head = "# capture/chart_open.py mac; Excel for Mac"
+        head = mac_head("chart_open.py mac", results, "chart_open")
         target = folder / "chart_open_mac.tsv"
     lines = [head] + [
         f"saved\t{line}" for line in (rows(saved) if saved.exists() else ["not saved"])
     ]
-    target.write_text(
-        "case\tpart\twhere\tfield\tvalues\n" + "\n".join(lines) + "\n", encoding="utf-8"
-    )
+    target.write_text(headed("case\tpart\twhere\tfield\tvalues", lines), encoding="utf-8")
     return target
 
 

@@ -115,7 +115,7 @@ def base(path: Path) -> None:
 
 def record(platform: str, results: Path) -> Path:
     from capture.chart_read import rows
-    from capture.excel import ROOT
+    from capture.excel import ROOT, headed, mac_head
 
     folder = ROOT / "tests" / "captures"
     if platform == "windows":
@@ -128,12 +128,10 @@ def record(platform: str, results: Path) -> Path:
         target = folder / "windows" / "chart_shapes.tsv"
     else:
         files = {c: results / f"shapes_{c}_mac.xlsx" for c in CASES}
-        head = "# capture/chart_shapes.py mac; Excel for Mac"
+        head = mac_head("chart_shapes.py mac", results, "shapes")
         target = folder / "chart_shapes_mac.tsv"
     lines = [head] + [f"{c}\t{line}" for c, path in files.items() for line in rows(path)]
-    target.write_text(
-        "case\tpart\twhere\tfield\tvalues\n" + "\n".join(lines) + "\n", encoding="utf-8"
-    )
+    target.write_text(headed("case\tpart\twhere\tfield\tvalues", lines), encoding="utf-8")
     return target
 
 

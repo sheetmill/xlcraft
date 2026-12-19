@@ -57,6 +57,23 @@ Each capture records the platform, the Excel build, the operating system version
 settings. The default is Excel for Windows; where the platforms differ, both are captured and
 `platform=` chooses.
 
+**The Mac runs of the chart captures.** These recordings' headers say "Excel for Mac" alone. All were made
+by Excel 16.115 for Mac (16.115.26110837), Microsoft 365, update channel Current, en_US, in one macOS
+virtual machine, the one xlio's recordings of the same days name:
+
+- on 2026-12-17: `chart_caches_mac.tsv`, `chart_structure_mac.tsv`, `chart_undrawn_mac.tsv`,
+  `chart_undrawn_rule_mac.tsv`, `chart_undrawn_formatted_mac.tsv`, `chart_shapes_mac.tsv`,
+  `chart_data_rule_mac.tsv`, `chart_data_rule_more_mac.tsv`, `chart_open_mac.tsv`,
+  `pivot_whole_mac.tsv`, `pivot_chart_refresh_mac.tsv`, `pivot_chart_shapes_mac.tsv` and
+  `pivot_slicer_sheet_mac.tsv`;
+- on 2026-12-18: `chart_change_mac.tsv`, `chart_combo_mac.tsv`, `chart_combo_fitted_mac.tsv`,
+  `chart_copy_mac.tsv`, `chart_defaults_mac.tsv`, `chart_writers_mac.tsv`,
+  `chart_cache_formats_mac.tsv` and `drawing_cut_mac.tsv`.
+
+Their scripts now note the Excel, its edition (`XLCRAFT_EXCEL_EDITION`, which the person capturing
+states), update channel, locale and date as a run starts (`capture.excel.note_run`), and write them
+into the header, above the column names. From results without that note they write the header as it is here.
+
 ## Helpers
 
 These scripts produce no committed capture; the others import them:

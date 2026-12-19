@@ -390,9 +390,10 @@ def base(path: Path) -> None:
 
 
 def mac(only: list[str]) -> None:
-    from capture.excel import BUILD, CONTAINER, ROOT
+    from capture.excel import BUILD, CONTAINER, ROOT, note_run
     from capture.keys_probe import osascript
 
+    note_run("chart_change")
     CONTAINER.mkdir(parents=True, exist_ok=True)
     BUILD.mkdir(parents=True, exist_ok=True)
     log: dict[str, list[str]] = {}
@@ -478,12 +479,15 @@ def record_windows(
 
 def record(results: Path) -> Path:
     from capture.enter_accept import scrubbed
-    from capture.excel import ROOT
+    from capture.excel import ROOT, mac_head
 
     folder = ROOT / "tests" / "captures"
     scrubbed(results / "chart_change_formatted_mac.xlsx", folder / EXCEL)
     log = json.loads((results / "chart_change_mac_log.json").read_text(encoding="utf-8"))
-    lines = ["# capture/chart_change.py mac; Excel for Mac", "case\tchart\tkind\tvalue"]
+    lines = [
+        mac_head("chart_change.py mac", results, "chart_change"),
+        "case\tchart\tkind\tvalue",
+    ]
     for case, (chart, _) in CASES.items():
         refused = [x for x in log[case][1:-1] if not x.startswith("0")]
         if refused:

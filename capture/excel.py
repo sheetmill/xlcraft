@@ -13,8 +13,11 @@ The steps use Excel's object model: ``formula`` sets a cell as text entered into
 from __future__ import annotations
 
 import datetime as dt
+import json
+import os
 import platform
 import plistlib
+import re
 import subprocess
 import tempfile
 from dataclasses import dataclass
@@ -173,6 +176,64 @@ def excel_version() -> str:
     with info.open("rb") as f:
         plist = plistlib.load(f)
     return f"{plist.get('CFBundleShortVersionString', '?')} ({plist.get('CFBundleVersion', '?')})"
+
+
+def note_run(prefix: str) -> None:
+    """Note a Mac run's Excel and date, as the run starts, for :func:`mac_head`.
+
+    No file on the Mac states the license plainly, so the edition is given by the person
+    capturing, in ``XLCRAFT_EXCEL_EDITION``; the run stops without it. The update channel is
+    Microsoft AutoUpdate's setting.
+    """
+    edition = os.environ.get("XLCRAFT_EXCEL_EDITION", "").strip()
+    if not edition:
+        raise SystemExit(
+            "state the Excel edition (Excel > About Excel): XLCRAFT_EXCEL_EDITION='Microsoft 365'"
+        )
+
+    def setting(domain: str, name: str) -> str:
+        done = subprocess.run(
+            ["defaults", "read", domain, name], capture_output=True, text=True, check=False
+        )
+        return done.stdout.strip() or "unknown"
+
+    run = {
+        "excel": excel_version(),
+        "edition": edition,
+        "channel": setting("com.microsoft.autoupdate2", "ChannelName"),
+        "locale": setting("-g", "AppleLocale"),
+        "date": dt.date.today().isoformat(),
+    }
+    BUILD.mkdir(parents=True, exist_ok=True)
+    (BUILD / f"{prefix}_mac_run.json").write_text(json.dumps(run, indent=1) + "\n")
+
+
+def mac_head(command: str, results: Path, prefix: str, note: str = "") -> str:
+    """A Mac recording's header line, from what :func:`note_run` left in ``results``.
+
+    ``command``: the script and its action; ``note``: what else the header says. Results from
+    before :func:`note_run` hold no note: their header says "Excel for Mac" alone, and
+    CAPTURING.md which one it was ("The Mac runs of the chart captures").
+    """
+    noted = results / f"{prefix}_mac_run.json"
+    if not noted.exists():
+        return f"# capture/{command}; Excel for Mac{note}"
+    run = json.loads(noted.read_text(encoding="utf-8"))
+    return (
+        f"# capture/{command}; Excel for Mac {run['excel']}, {run['edition']}, update channel "
+        f"{run['channel']}, {run['locale']}{note}; {run['date']}"
+    )
+
+
+def headed(columns: str, lines: list[str]) -> str:
+    """A recording's text: its header line, ``lines[0]``, the column names, the rest.
+
+    Where the header is a Windows job's, or a Mac run's from before :func:`note_run`, the column
+    names come first, as in the recordings committed so.
+    """
+    above = re.match(r"# .*; Excel for Mac \d", lines[0]) is not None
+    top = [lines[0], columns] if above else [columns, lines[0]]
+    return "\n".join(top + lines[1:]) + "\n"
 
 
 def escape(text: str) -> str:

@@ -85,9 +85,10 @@ def base(path: Path) -> None:
 
 def run_mac(suite: str, source: Path, cases: dict[str, list[str]]) -> None:
     """Each case's statements in Excel for Mac, on a copy of ``source`` it then saves."""
-    from capture.excel import BUILD, CONTAINER
+    from capture.excel import BUILD, CONTAINER, note_run
     from capture.keys_probe import osascript
 
+    note_run(suite)
     CONTAINER.mkdir(parents=True, exist_ok=True)
     BUILD.mkdir(parents=True, exist_ok=True)
     log: dict[str, list[str]] = {}
@@ -118,7 +119,7 @@ def record(
     rows: Callable[[Path], list[str]],
 ) -> Path:
     """Write a suite's recording from a job's results or a Mac run's build folder."""
-    from capture.excel import ROOT
+    from capture.excel import ROOT, mac_head
 
     folder = ROOT / "tests" / "captures"
     refused: dict[str, str] = {}
@@ -132,7 +133,7 @@ def record(
         target = folder / "windows" / f"{suite}.tsv"
     else:
         files = {c: results / f"{suite}_{c}_mac.xlsx" for c in cases}
-        head = f"# capture/{suite}.py mac; Excel for Mac"
+        head = mac_head(f"{suite}.py mac", results, suite)
         target = folder / f"{suite}_mac.tsv"
         log = json.loads((results / f"{suite}_mac_log.json").read_text(encoding="utf-8"))
         refused = {c: " ".join(x.split()) for c in cases for x in log[c][1:-1] if x[0] != "0"}

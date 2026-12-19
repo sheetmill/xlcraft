@@ -2,6 +2,7 @@
 
 import csv
 import importlib
+import json
 import re
 from collections import Counter
 from pathlib import Path
@@ -1438,3 +1439,28 @@ def test_charts_xlcraft_inserts_open_in_excel_as_written(platform):
               for r in theirs}  # fmt: skip
     assert ours == theirs, sorted(ours ^ theirs)
     assert len({r.split("\t")[0] for r in ours}) == 9
+
+
+def test_a_mac_recording_names_its_excel_above_the_columns(tmp_path, monkeypatch):
+    """What a run notes as it starts is in the recording's first line; results from before that
+    note give the header and the order the committed recordings have."""
+    from capture import excel
+
+    columns, rows = "case\tkind", ["none\tpart"]
+    old = excel.mac_head("chart_open.py mac", tmp_path, "chart_open", ", on a base")
+    assert old == "# capture/chart_open.py mac; Excel for Mac, on a base"
+    assert excel.headed(columns, [old, *rows]) == f"{columns}\n{old}\nnone\tpart\n"
+
+    monkeypatch.setattr(excel, "BUILD", tmp_path)
+    monkeypatch.delenv("XLCRAFT_EXCEL_EDITION", raising=False)
+    with pytest.raises(SystemExit, match="XLCRAFT_EXCEL_EDITION"):
+        excel.note_run("chart_open")
+    noted = {"excel": "16.115 (16.115.1)", "edition": "Microsoft 365", "channel": "Current",
+             "locale": "en_US", "date": "2026-12-17"}  # fmt: skip
+    (tmp_path / "chart_open_mac_run.json").write_text(json.dumps(noted))
+    new = excel.mac_head("chart_open.py mac", tmp_path, "chart_open")
+    assert new == (
+        "# capture/chart_open.py mac; Excel for Mac 16.115 (16.115.1), Microsoft 365, update "
+        "channel Current, en_US; 2026-12-17"
+    )
+    assert excel.headed(columns, [new, *rows]) == f"{new}\n{columns}\nnone\tpart\n"

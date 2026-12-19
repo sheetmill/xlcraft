@@ -329,9 +329,10 @@ def edited(out: Path) -> None:
 
 
 def mac(folder: Path) -> None:
-    from capture.excel import BUILD, CONTAINER
+    from capture.excel import BUILD, CONTAINER, note_run
     from capture.keys_probe import osascript
 
+    note_run("chart_writers")
     CONTAINER.mkdir(parents=True, exist_ok=True)
     BUILD.mkdir(parents=True, exist_ok=True)
     log = {}
@@ -365,7 +366,7 @@ def _series(path: Path) -> list[tuple[str, ...]]:
 
 
 def record(platform: str, folder: Path, results: Path) -> Path:
-    from capture.excel import ROOT
+    from capture.excel import ROOT, mac_head
 
     windows = platform == "windows"
     if windows:
@@ -375,7 +376,7 @@ def record(platform: str, folder: Path, results: Path) -> Path:
             f"{held['manifest_sha256']}); Excel {held['environment']['excel']['build']}"
         )
     else:
-        head = "# capture/chart_writers.py mac; Excel for Mac"
+        head = mac_head("chart_writers.py mac", results, "chart_writers")
         log = json.loads((results / "chart_writers_mac_log.json").read_text(encoding="utf-8"))
     lines = [head, "writer\toperation\topened\tseries\tother references in Excel's save"]
     for path in sorted(folder.glob("*.xlsx")):

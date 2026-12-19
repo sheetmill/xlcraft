@@ -256,9 +256,10 @@ def _mac_lines(step: dict[str, Any]) -> list[str]:
 
 
 def mac() -> None:
-    from capture.excel import BUILD, CONTAINER, ROOT
+    from capture.excel import BUILD, CONTAINER, ROOT, note_run
     from capture.keys_probe import osascript
 
+    note_run("chartstr")
     CONTAINER.mkdir(parents=True, exist_ok=True)
     BUILD.mkdir(parents=True, exist_ok=True)
     source = ROOT / "tests" / "captures" / BASE
@@ -288,7 +289,7 @@ def mac() -> None:
 
 def record(platform: str, results: Path) -> Path:
     from capture.chart_read import rows
-    from capture.excel import ROOT
+    from capture.excel import ROOT, headed, mac_head
 
     folder = ROOT / "tests" / "captures"
     if platform == "windows":
@@ -301,12 +302,10 @@ def record(platform: str, results: Path) -> Path:
         target = folder / "windows" / "chart_structure.tsv"
     else:
         files = {n: results / f"chartstr_{n}_mac.xlsx" for n in SEQUENCES}
-        lines = ["# capture/chart_structure.py mac; Excel for Mac"]
+        lines = [mac_head("chart_structure.py mac", results, "chartstr")]
         target = folder / "chart_structure_mac.tsv"
     lines += [f"{n}\t{line}" for n, path in files.items() for line in rows(path)]
-    target.write_text(
-        "case\tpart\twhere\tfield\tvalues\n" + "\n".join(lines) + "\n", encoding="utf-8"
-    )
+    target.write_text(headed("case\tpart\twhere\tfield\tvalues", lines), encoding="utf-8")
     return target
 
 

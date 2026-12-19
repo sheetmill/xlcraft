@@ -144,7 +144,7 @@ def read(path: Path) -> list[str]:
 
 
 def record(platform: str, results: Path) -> Path:
-    from capture.excel import ROOT
+    from capture.excel import ROOT, mac_head
 
     windows = platform == "windows"
     if windows:
@@ -154,7 +154,7 @@ def record(platform: str, results: Path) -> Path:
             f"{held['manifest_sha256']}); Excel {held['environment']['excel']['build']}"
         )
     else:
-        head = "# capture/chart_defaults.py mac; Excel for Mac"
+        head = mac_head("chart_defaults.py mac", results, "chart_writers")
     lines = [head, "case\tchart\tgroups\tdelete by axis\ttitle\tother settings"]
     for name in cases():
         saved = results / (f"artifacts/{name}.xlsx" if windows else f"writers-{name}.xlsx")

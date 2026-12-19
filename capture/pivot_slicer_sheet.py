@@ -96,9 +96,10 @@ def job(stamp: str) -> dict[str, Any]:
 
 
 def mac() -> None:
-    from capture.excel import BUILD, CONTAINER, ROOT
+    from capture.excel import BUILD, CONTAINER, ROOT, note_run
     from capture.keys_probe import osascript
 
+    note_run("pivot_slicer_sheet")
     CONTAINER.mkdir(parents=True, exist_ok=True)
     BUILD.mkdir(parents=True, exist_ok=True)
     log: dict[str, list[str]] = {}
@@ -161,7 +162,7 @@ def rows(path: Path) -> list[str]:
 
 
 def record(platform: str, results: Path) -> Path:
-    from capture.excel import ROOT
+    from capture.excel import ROOT, headed, mac_head
 
     folder = ROOT / "tests" / "captures"
     if platform == "windows":
@@ -174,13 +175,18 @@ def record(platform: str, results: Path) -> Path:
         target = folder / "windows" / "pivot_slicer_sheet.tsv"
     else:
         files = {f"menu_{k}": results / f"pivot_slicer_sheet_{k}_mac.xlsx" for k in FIELDS}
-        head = "# capture/pivot_slicer_sheet.py mac; Excel for Mac, on the Windows-built inputs"
+        head = mac_head(
+            "pivot_slicer_sheet.py mac",
+            results,
+            "pivot_slicer_sheet",
+            ", on the Windows-built inputs",
+        )
         target = folder / "pivot_slicer_sheet_mac.tsv"
     lines = [head] + [
         f"{c}\t{line}" if path.exists() else f"{c}\tnot saved"
         for c, path in files.items() for line in (rows(path) if path.exists() else [""])
     ]  # fmt: skip
-    target.write_text("case\tpart\twhere\tvalues\n" + "\n".join(lines) + "\n", encoding="utf-8")
+    target.write_text(headed("case\tpart\twhere\tvalues", lines), encoding="utf-8")
     return target
 
 

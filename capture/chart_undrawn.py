@@ -110,7 +110,7 @@ def _mac_lines(step: dict[str, Any]) -> list[str]:
 
 def mac(suite: str = "") -> None:
     """Every sequence of ``suite`` (``""``, ``rule`` or ``formatted``) made by Excel for Mac."""
-    from capture.excel import BUILD, CONTAINER, ROOT
+    from capture.excel import BUILD, CONTAINER, ROOT, note_run
     from capture.keys_probe import osascript
 
     CONTAINER.mkdir(parents=True, exist_ok=True)
@@ -119,6 +119,7 @@ def mac(suite: str = "") -> None:
     log: dict[str, list[str]] = {}
     osascript('tell application "Microsoft Excel"\nset display alerts to false\nend tell')
     prefix = _PREFIXES[suite]
+    note_run(prefix)
     for name, steps in _CASES[suite].items():
         path = CONTAINER / f"{prefix}_{name}_mac.xlsx"
         shutil.copy(source, path)
@@ -151,7 +152,7 @@ _NAMES = {"": "chart_undrawn", "rule": "chart_undrawn_rule", "formatted": "chart
 def record(platform: str, results: Path, suite: str = "") -> Path:
     """The recording of ``suite`` from a Windows job's results or a Mac run's build folder."""
     from capture.chart_read import rows
-    from capture.excel import ROOT
+    from capture.excel import ROOT, headed, mac_head
 
     folder = ROOT / "tests" / "captures"
     cases, name = _CASES[suite], _NAMES[suite]
@@ -166,12 +167,10 @@ def record(platform: str, results: Path, suite: str = "") -> Path:
     else:
         files = {n: results / f"{_PREFIXES[suite]}_{n}_mac.xlsx" for n in cases}
         action = {"": "mac", "rule": "mac-rule", "formatted": "mac-formatted"}[suite]
-        lines = [f"# capture/chart_undrawn.py {action}; Excel for Mac"]
+        lines = [mac_head(f"chart_undrawn.py {action}", results, _PREFIXES[suite])]
         target = folder / f"{name}_mac.tsv"
     lines += [f"{n}\t{line}" for n, path in files.items() for line in rows(path)]
-    target.write_text(
-        "case\tpart\twhere\tfield\tvalues\n" + "\n".join(lines) + "\n", encoding="utf-8"
-    )
+    target.write_text(headed("case\tpart\twhere\tfield\tvalues", lines), encoding="utf-8")
     return target
 
 
