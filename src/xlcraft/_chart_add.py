@@ -283,7 +283,7 @@ def check_vary_colors(vary: bool | None, kind: str, count: int, sheet: str) -> N
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class DataLabels:
-    """A chart's data labels, as :meth:`xlcraft.Sheet.add_chart` takes them.
+    """A chart's data labels, for a new chart or one the sheet holds.
 
     Attributes:
         value: Each point's value shown (``True``), or no labels (``False``).
@@ -357,7 +357,7 @@ def labels_of(kind: str, labels: DataLabels | None) -> dict[str, Any] | None:
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class ChartSeries:
-    """A chart's series, given by its references, as :meth:`xlcraft.Sheet.add_chart` takes it.
+    """A chart's series, given by its references, for a new chart or to add to one.
 
     Attributes:
         values: The values' range (a scatter chart's y values), with its sheet or on the chart's.

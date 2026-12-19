@@ -114,8 +114,9 @@ def move(
     """Move the references of ``charts`` (:func:`shown`) and of the ``unshown`` parts by ``made``.
 
     ``deleted``: a sheet the edit deletes, whose charts go with it. ``kept``: the pivot tables
-    (sheet and name, case aside) the edit takes whole: a pivot chart of one becomes a plain chart
-    whose references stay as stored, Excel's form (xlio's capture ``pivot_chart_unlink``).
+    (sheet and name, case aside) the edit takes whole: the references of a pivot chart of one stay
+    as stored, one of Excel's forms for a chart without caches (xlio's capture
+    ``pivot_chart_unlink``); one with caches was given its last values before.
     ``unshown``: the chart parts no sheet's drawing shows (:func:`unshown`), moved the same way.
     ``kept_parts``: chart parts whose references stay as stored (pivot charts whose tables the
     edit removed first).

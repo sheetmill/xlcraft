@@ -140,9 +140,9 @@ PIVOT_CHARTS = UNLINK / "basic.xlsx"
 
 @pytest.mark.parametrize("taken", [True, False])
 def test_a_pivot_chart_whose_table_the_edit_takes_keeps_its_references(tmp_path, taken):
-    """Excel makes such a chart a plain chart with its references as stored (xlio's capture
-    ``pivot_chart_unlink``). Today xlcraft refuses those edits before this point
-    (``structure.pivot_table``), so the rule is checked on the mover itself."""
+    """The references stay as stored: one of the two forms Excel gives a chart that held no caches
+    (xlio's capture ``pivot_chart_unlink``), and the one xlcraft writes. An edit deletes the table
+    first, which fixes the values of a chart with caches, so the mover itself is called here."""
     from xlrecalc import structure
 
     from xlcraft import _chart_refs

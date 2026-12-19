@@ -327,8 +327,8 @@ class Plan:
         legacy drawing and form controls' properties, every chart and pivot cache, and the
         workbook part. ``charts=False``: the charts are left as they are (a sort moves cells
         alone, none of the ranges a chart reads). ``unlinked``: the chart parts of pivot charts
-        whose tables this edit removed first, which keep their references as stored, as a pivot
-        chart of a table an edit takes whole does (xlio's capture ``pivot_chart_unlink``).
+        whose tables this edit removed first: what references they still have, those of charts
+        without caches, stay as stored (xlio's capture ``pivot_chart_unlink``).
         """
         sizes = None
         if edited is not None and (made_lines or notes_moved):
@@ -630,9 +630,9 @@ class Paste:
     def drawings_by_copy(self) -> bool:
         """Whether xlio copies, or takes to the other sheet, every drawing the block takes along.
 
-        Tried on a package of its own, so that a drawing it does not write (a slicer, a pivot
-        chart, an object related to anything but an image or a chart) is refused before any
-        change.
+        Tried on a package of its own, so that a drawing it does not write (a slicer, a chart of
+        Excel 2016's newer kinds, an object related to anything but an image or a chart) is
+        refused before any change.
         """
         if self._by_copy is None:
             self._by_copy = self._taken() == [] or self._drawings_tried()

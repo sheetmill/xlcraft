@@ -5,8 +5,8 @@ kind, series, references and caches, title, legend and axes. A chart is *modeled
 reads and writes every element it holds: a chart of the five kinds (column, bar, line, pie,
 scatter) and the base features (formatting kept as stored; titles, legend, axes, gridlines, units,
 number formats, data labels, markers, smoothing, gap and overlap, varied colors, per-point
-formatting). Every other chart is still kept and has its references and caches written as Excel
-writes them; ``reasons`` says what keeps it out.
+formatting, trendlines, error bars, gradient fills). Every other chart is still kept and has its
+references and caches written as Excel writes them; ``reasons`` says what keeps it out.
 """
 
 from __future__ import annotations
@@ -71,7 +71,7 @@ _KNOWN = frozenset({
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class ChartAxis:
-    """An axis of a chart, as :class:`xlcraft.ChartView` reads it.
+    """An axis of a chart: as :class:`xlcraft.ChartView` reads it, and as an argument.
 
     A view gives every field, each of ``major_gridlines``, ``minor_gridlines``, ``deleted`` and
     ``reversed`` as ``True`` or ``False``. Given as an argument, a field left out

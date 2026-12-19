@@ -6334,11 +6334,16 @@ class Sheet:
         sparklines, and pivot tables whose whole source went. What already held ``#REF!``
         is not counted, nor what was deleted with the cells.
 
+        A pivot table the deletion takes whole, its report filters too, is removed as Excel removes
+        it (capture ``pivot_whole``, both platforms; :meth:`delete_pivot_table`), with the notice
+        ``pivot.lost``.
+
         Raises:
             RefusedError: Excel refuses it or makes no change: through part of a legacy array
                 (``rows.legacy_array``; Excel for Windows raises an error there, Excel for Mac
-                makes no change and raises none, xlcraft refuses on both), through a pivot table
-                (``rows.pivot_table``), through a table's header row but not the whole table
+                makes no change and raises none, xlcraft refuses on both), through part of a
+                pivot table (``rows.pivot_table``), through a table's header row but not the whole
+                table
                 (``rows.table_header``; again Excel for Windows raises an error and Excel for Mac
                 makes no change and raises none).
             UnsupportedError: The workbook holds a part the edit would have to move that xlcraft
@@ -6396,6 +6401,10 @@ class Sheet:
         sparklines, and pivot tables whose whole source went. What already held ``#REF!``
         is not counted, nor what was deleted with the cells.
 
+        A pivot table the deletion takes whole, its report filters too, is removed as Excel removes
+        it (capture ``pivot_whole``, both platforms; :meth:`delete_pivot_table`), with the notice
+        ``pivot.lost``.
+
         Raises:
             RefusedError: ``columns.legacy_array``, ``columns.pivot_table``, as for
                 :meth:`delete_rows`.
@@ -6452,6 +6461,8 @@ class Sheet:
         Inside a table, the cells delete table rows (shifted up) or table columns (shifted
         left), as Delete Table Rows and Delete Table Columns do, the range giving the count
         (xlrecalc's capture ``structure_tables``).
+
+        A pivot table the cells hold whole is removed, as by :meth:`delete_rows`.
 
         Raises:
             RefusedError: ``cells.legacy_array`` (as for :meth:`delete_rows`), ``cells.table``
@@ -7804,14 +7815,17 @@ class Sheet:
             height: In points; ``None``: Insert > Chart's 216 (3 inches).
             name: The chart's name; ``None``: the next ``Chart N``, as Excel names it.
             category_axis: A column, bar or line chart's category axis: of :class:`ChartAxis`,
-                ``deleted``, ``major_gridlines``, ``minor_gridlines``, ``kind`` and
-                ``reversed`` as Add Chart Element and the Format Axis pane set them (xlio's
+                ``title`` (a text), ``deleted``, ``major_gridlines``, ``minor_gridlines``, ``kind``
+                and ``reversed`` as Add Chart Element and the Format Axis pane set them (xlio's
                 capture ``chart_features``); a field ``None`` is Insert > Chart's.
-            value_axis: Its value axis, likewise: ``deleted``, the gridlines, ``min``, ``max``,
-                ``major_unit``, ``minor_unit`` and ``number_format``.
+            value_axis: Its value axis, likewise: ``title``, ``deleted``, the gridlines, ``min``,
+                ``max``, ``major_unit``, ``minor_unit``, ``number_format``, ``reversed`` and
+                ``log_base``.
             secondary_axis: The value axis of a combination's series with ``secondary``, as
-                ``value_axis`` but for its gridlines (capture ``chart_combo``, both platforms).
-            x_axis: A scatter chart's x axis, as ``value_axis``.
+                ``value_axis`` but for its gridlines and ``log_base`` (capture ``chart_combo``,
+                both platforms).
+            x_axis: A scatter chart's x axis, as ``value_axis`` but for ``reversed`` and
+                ``log_base``.
             y_axis: A scatter chart's y axis, likewise.
             gap_width: A column or bar chart's gap width, in percent; ``None``: Insert > Chart's
                 (150; with a stacked grouping, 150 and an overlap of 100).
@@ -7832,9 +7846,11 @@ class Sheet:
         Raises:
             ValueError: An unknown ``kind``, ``grouping``, ``legend`` or ``series_in``; a
                 grouping for a pie or scatter chart; a name a chart of the sheet has (case aside);
-                a width or height that is not a positive number.
+                a width or height that is not a positive number; a title or a name that is a
+                reference without its sheet; a setting the kind of chart has not.
             KeyError: A reference that names no sheet.
-            RefusedError: ``chart.data``: a range of several areas, or of blank cells alone.
+            RefusedError: ``chart.data``: a range of several areas, or of blank cells alone;
+                ``protection.edit_objects``.
             UnsupportedError: ``chart.feature``: a setting whose form no capture records yet:
                 an axis's title read from a cell, a category axis's bounds, units and number
                 format, ``vary_colors`` but for one series of columns or bars, the color of
@@ -8159,9 +8175,11 @@ class Sheet:
             category_axis: ``kind``, ``reversed``, ``deleted``, the gridlines, and a ``title``
                 where it has none (a text).
             value_axis: ``min``, ``max``, ``major_unit``, ``minor_unit``, ``number_format``,
-                ``reversed`` (``True``), ``deleted``, the gridlines, and a ``title`` likewise.
-            secondary_axis: A combination's secondary value axis, as ``value_axis``.
-            x_axis: A scatter chart's x axis, as ``value_axis`` but ``reversed``.
+                ``log_base``, ``reversed`` (``True``), ``deleted``, the gridlines, and a ``title``
+                likewise.
+            secondary_axis: A combination's secondary value axis, as ``value_axis`` but
+                ``log_base``.
+            x_axis: A scatter chart's x axis, as ``value_axis`` but ``reversed`` and ``log_base``.
             y_axis: Its y axis, likewise.
             gap_width: A column or bar chart's gap width, in percent.
             overlap: Its overlap, in percent.
@@ -8281,7 +8299,7 @@ class Sheet:
         y_error_bars: ErrorBars | Unchanged | None = UNCHANGED,
         x_error_bars: ErrorBars | Unchanged | None = UNCHANGED,
     ) -> None:
-        """Change a series of a chart of the sheet: what it reads, its name, its markers.
+        """Change a series of a chart of the sheet: its cells, name, look, trendlines, error bars.
 
         As Excel makes the change (capture ``chart_change``): the references and their caches
         are written. The series keeps its formatting where its new values share cells of one row
@@ -8326,6 +8344,7 @@ class Sheet:
                 values of another; markers of another kind; a trendline or error bars the chart
                 does not take, or a setting their kind does not; ``error_bars`` with
                 ``y_error_bars`` or ``x_error_bars``.
+            RefusedError: ``protection.edit_objects``.
             UnsupportedError: ``chart.feature``: what xlcraft does not write yet;
                 ``chart.not_modeled`` and ``chart.name_ambiguous``, as :meth:`change_chart`.
                 Nothing is changed.

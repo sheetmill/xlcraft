@@ -1429,6 +1429,8 @@ class Workbook:
         Its defined names go with it but for those Excel keeps as the workbook's; the parts
         only it used (its tables, notes, drawings) go too. If it was the active sheet, the next
         visible sheet after it becomes active, or the last visible one before it, as in Excel.
+        Its pivot tables go (notice ``pivot.lost``), with its slicers and timelines (captures
+        ``pivot_whole`` and ``pivot_slicer_sheet``, both platforms).
 
         Raises:
             KeyError: No such sheet.

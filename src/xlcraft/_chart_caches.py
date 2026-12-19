@@ -19,8 +19,9 @@ platforms): for a table of one row field, a series a value column (``_pivot_form
 rows and the grand total row where there is one (``P!$A$4:$A$8`` for four items), its caches hold
 the items alone, in the table's order, and its name is cached as ``Total`` (one value), as its
 header's text (several values) or as its column item (a column field); a chart of fewer series
-gains them as Excel adds them. A pivot chart whose table this session removed is a plain chart
-reading the item rows, without caches (capture ``pivot_whole``), and is left so. A pivot chart of
+gains them as Excel adds them. A pivot chart whose table an edit removed is a plain chart
+holding its last values as literals, or, where it had no caches, its references without any (xlio's
+capture ``pivot_chart_unlink``), and is left so. A pivot chart of
 a table laid out otherwise (two row or column fields, a column field beside several values, several
 values or a column field without the grand totals, values on the rows), or of more series than
 its table gives, keeps its caches, reported as ``chart.cache_kept``. A series the file gives no
