@@ -70,7 +70,7 @@ virtual machine:
   `chart_copy_mac.tsv`, `chart_defaults_mac.tsv`, `chart_writers_mac.tsv`,
   `chart_cache_formats_mac.tsv` and `drawing_cut_mac.tsv`.
 
-Their scripts now note the Excel, its edition (`XLCRAFT_EXCEL_EDITION`, which the person capturing
+Their scripts note the Excel, its edition (`XLCRAFT_EXCEL_EDITION`, which the person capturing
 states), update channel, locale and date as a run starts (`capture.excel.note_run`), and write them
 into the header, above the column names. From results without that note they write the header as it is here.
 
@@ -739,8 +739,8 @@ sheet are written alike.
 `Sheet.add_chart` inserts): the charts xlcraft writes, opened by Excel and saved, on both platforms,
 on Windows with repairs refused (`windows/chart_open.tsv`, `chart_open_mac.tsv`). Excel opens the
 workbook without a repair and saves every chart's series, names and caches as written, but for a title's reference,
-which it stores absolute (`Data!$A$1` for the `Data!A1` given): `add_chart` now writes it so, and the
-committed base, the file Excel opened, holds the form given. Excel for Mac's save writes its own short
+which it stores absolute, as `add_chart` writes it: the committed base, the file Excel opened, holds
+`Data!A1`, and Excel's copy `Data!$A$1`. Excel for Mac's save writes its own short
 date (`m/d/yy`) into the date caches of the base, written for Windows.
 
 `capture/chart_change.py` (on `chart_change_base.xlsx`, eight charts `Sheet.add_chart` inserts): what

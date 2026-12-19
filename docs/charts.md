@@ -239,6 +239,7 @@ Each is explained in {doc}`differs`:
 
 Charts written by openpyxl and XlsxWriter are read, changed and copied like Excel's own. One thing to
 know: such files leave some settings out, and Excel then decides by what the file says wrote it
-(capture `chart_defaults`, both platforms). So Excel hides the axes of a chart that a recent openpyxl
-wrote, unless the script set `chart.x_axis.delete = False`, and shows those of a chart XlsxWriter wrote.
+(capture `chart_defaults`, both platforms). So Excel hides the axes of a chart that openpyxl
+3.1.5 wrote, unless the script set `chart.x_axis.delete = False`, and shows those of a chart
+XlsxWriter wrote.
 `ChartAxis.deleted` reads what Excel shows, and `ChartAxis(deleted=False)` brings a hidden axis back.

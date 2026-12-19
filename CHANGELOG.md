@@ -20,7 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - `Workbook.charts` reads every chart of the workbook, whatever program wrote it (`ChartView`,
     `ChartSeriesView`, `ChartAxis`): its place, kind, title, legend, axes, and each series' references,
     stored values, color, trendlines and error bars. `modeled` says whether xlcraft can change the chart, and
-    `reasons` why not. What a file leaves out is read as Excel takes it: the axes a recent openpyxl leaves
+    `reasons` why not. What a file leaves out is read as Excel takes it: the axes openpyxl 3.1.5 leaves
     hidden read `deleted`.
   - `Sheet.change_chart`, `set_chart_data`, `change_chart_series`, `add_chart_series`,
     `remove_chart_series` and `delete_chart` change a chart the sheet holds and keep the rest of it,
@@ -74,9 +74,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A chart series whose cells an edit deletes takes the form Excel writes in a chart it has not drawn:
   its reference reads `#REF!`, as before, and its old stored values go, where they stayed. See "A
   chart's lost references take one form" in the documentation's departures from Excel.
-- Documentation, the code being as it was: the shared readings 0.3.1 introduced are let go by
-  `Workbook.close` for the thread it runs on, every workbook's. Those of a thread where no workbook is
-  closed stay for that thread's life, up to four. 0.3.1's entry said less.
+- A correction of 0.3.1's entry on the readings an edit's steps share, which are kept and let go as they
+  were in 0.3.1: `Workbook.close` lets go of every reading the thread it runs on keeps, other workbooks' too.
+  Those of a thread where no workbook is closed stay for that thread's life, up to four.
 - A save reports a chart that holds what xlcraft does not model, where an edit reached it, with the notice
   `chart.not_modeled`: its references and stored values are written, and the rest is kept.
 

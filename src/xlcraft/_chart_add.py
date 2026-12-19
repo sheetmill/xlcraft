@@ -292,7 +292,7 @@ class DataLabels:
         percent: A pie's percentages shown.
         position: Where the labels go: ``"center"``, ``"inside_end"``, ``"inside_base"``,
             ``"outside_end"``, ``"best_fit"``, ``"left"``, ``"right"``, ``"above"`` or
-            ``"below"``. Written today: the first four for a column or bar chart, ``"center"``
+            ``"below"``. Those written: the first four for a column or bar chart, ``"center"``
             and ``"right"`` for a line or scatter chart, ``"center"`` and ``"outside_end"`` for a
             pie chart; another is refused (``chart.feature``).
         number_format: Their own number format.

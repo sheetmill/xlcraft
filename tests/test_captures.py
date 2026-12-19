@@ -725,9 +725,11 @@ def test_chart_references_move_as_excel_moves_them(tmp_path, platform):
 def _chart_replay(
     tmp_path: Path, platform: str, suite: str, cases: str = "SEQUENCES", recording: str = ""
 ) -> dict[str, tuple[set[str], set[str]]]:
-    """``recording``: the recording's name, its base Excel's save named after it."""
     """Each case of a chart capture made by xlcraft on Excel's unedited save of its base: the
-    rows Excel's save holds that xlcraft's does not, and the reverse."""
+    rows Excel's save holds that xlcraft's does not, and the reverse.
+
+    ``recording``: the recording's name, its base Excel's save named after it.
+    """
     import importlib
 
     from capture.chart_read import rows
@@ -1433,8 +1435,8 @@ def test_charts_xlcraft_inserts_open_in_excel_as_written(platform):
     theirs = set(_chart_rows(saved))
     if platform == "mac":
         theirs = {r.replace("formatCode=m/d/yy\t", "formatCode=m/d/yyyy\t") for r in theirs}
-    # the base as Excel opened it gave the title's reference as typed: Excel stores it absolute,
-    # as add_chart now writes it
+    # the base as Excel opened it gives the title's reference as typed: Excel stores it absolute,
+    # as add_chart writes it
     theirs = {r.replace("\ttitle0\ttx\tstrRef\tf\tData!$A$1", "\ttitle0\ttx\tstrRef\tf\tData!A1")
               for r in theirs}  # fmt: skip
     assert ours == theirs, sorted(ours ^ theirs)

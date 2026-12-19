@@ -91,8 +91,8 @@ class ChartAxis:
         major_gridlines: Major gridlines shown.
         minor_gridlines: Minor gridlines shown.
         deleted: The axis is deleted (not drawn). Where the file does not say, as Excel takes
-            it: shown in XlsxWriter's files and Excel 2007's, and hidden in openpyxl's of
-            today where the script did not set the axis's ``delete``.
+            it: shown in XlsxWriter's files and Excel 2007's, and hidden in openpyxl
+            3.1.5's where the script did not set the axis's ``delete``.
         reversed: Its values in reverse order.
         log_base: The base of a logarithmic scale, or ``None``.
     """

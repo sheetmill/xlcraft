@@ -25,6 +25,12 @@
     uv run python -m capture.pivot_import slicer-settings XLIO  # pivot_slicer_settings, copied
     uv run python -m capture.pivot_import grouped-slicers XLIO  # pivot_grouped_slicers, copied
     uv run python -m capture.pivot_import conditions XLIO  # pivot_conditions, copied
+    uv run python -m capture.pivot_import driven XLIO    # the bases of DRIVEN, built in XLIO
+    uv run python -m capture.pivot_import forms XLIO     # pivot_outline's and FORMS' bases, built
+    uv run python -m capture.pivot_import sliced XLIO    # the bases of SLICED, built in XLIO
+    uv run python -m capture.pivot_import chart-unlink XLIO  # pivot_chart_unlink, copied
+    uv run python -m capture.pivot_import chart-features XLIO  # chart_features, copied
+    uv run python -m capture.pivot_import chart-format XLIO  # chart_format, copied
     uv run python -m capture.pivot_import chart-edges XLIO  # chart_copy_edges, built and copied
     uv run python -m capture.pivot_import drawing-move XLIO  # drawing_move, copied
     uv run python -m capture.pivot_import chart-moved XLIO  # pivot_chart_moved, copied
