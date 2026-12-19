@@ -84,12 +84,12 @@ as stored.
 
 Excel's Insert > Chart writes a chart with a style part and a colors part (`chartStyle`,
 `chartColorStyle`), which say how the chart's formatting buttons restyle it. A chart xlcraft adds
-has neither: no published license covers Excel's, so xlio ships the chart part alone. **This differs
-from Excel** in those parts only: Excel opens the chart without them, draws it alike, and does not
-write them when it saves the workbook (xlio's capture `chart_add`, both platforms). What is added later
-to a chart without a style part (a legend, gridlines, a trendline) has no look of its own, in Excel as
-here (capture `chart_change`, both platforms); what {meth}`xlcraft.Sheet.add_chart` makes with the chart
-has Insert > Chart's.
+has neither: they are Microsoft's own style definitions, long and authored, and a chart does not need
+them. **This differs from Excel** in those parts only: Excel opens the chart without them, draws it
+alike, and does not write them when it saves the workbook (xlio's capture `chart_add`, both platforms).
+What is added later to a chart without a style part (a legend, gridlines, a trendline) has no look of its
+own, in Excel as here (capture `chart_change`, both platforms); what {meth}`xlcraft.Sheet.add_chart`
+makes with the chart has Insert > Chart's.
 
 ## A combination on the Mac is the object model's
 
