@@ -11,7 +11,7 @@ scripts that produce it in `capture/`, and each test that uses a capture names i
    applied, a sheet renamed.
 2. Excel opens the workbook, a person's edit is made through Excel's own interface for scripts
    (AppleScript on the Mac; on Windows, a job manifest in the public format described in
-   sheetmill's [`docs/capture-jobs.md`](https://github.com/sheetmill/sheetmill/blob/6fd4ff02cfcef659d9aad7e5c33f8a6fc57f355a/docs/capture-jobs.md)), and Excel saves a copy.
+   sheetmill's [`docs/capture-jobs.md`](https://github.com/sheetmill/sheetmill/blob/54814f77946210b81d79a36259a3caa10d8d5632/docs/capture-jobs.md)), and Excel saves a copy.
    A job manifest is run by a job runner: a program that opens each of the manifest's workbooks
    in Excel for Windows, makes its steps through Excel's object model or keystrokes as the step
    says, saves the copies the steps name, and records each step's result in `result.json`.
