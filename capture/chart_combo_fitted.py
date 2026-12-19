@@ -94,8 +94,8 @@ def base(path: Path) -> None:
         sheet.set_values("A1", [["Region", "Q1", "Q2"], *rows])
         for name, cell in zip(CHARTS, ("F1", "F20"), strict=True):
             sheet.add_chart(cell, "column", name=name, title="Sales", series=[
-                ChartSeries("B2:B6", categories="A2:A6", name="Data!B1"),
-                ChartSeries("C2:C6", categories="A2:A6", name="Data!C1", kind="line",
+                ChartSeries("B2:B6", categories="A2:A6", name="=Data!B1"),
+                ChartSeries("C2:C6", categories="A2:A6", name="=Data!C1", kind="line",
                             secondary=name == "Second"),
             ])  # fmt: skip
         book.save(path)

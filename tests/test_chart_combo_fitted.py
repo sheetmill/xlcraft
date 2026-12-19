@@ -68,8 +68,8 @@ def test_a_new_combination_s_have_the_look_insert_combo_s_get(
     out = tmp_path / "out.xlsx"
     with xlcraft.open(BASE, platform="windows") as book:
         book["Data"].add_chart("F40", "column", name="New", series=[
-            ChartSeries("B2:B6", categories="A2:A6", name="Data!B1", **column),
-            ChartSeries("C2:C6", categories="A2:A6", name="Data!C1", kind="line",
+            ChartSeries("B2:B6", categories="A2:A6", name="=Data!B1", **column),
+            ChartSeries("C2:C6", categories="A2:A6", name="=Data!C1", kind="line",
                         secondary=secondary, **line),
         ])  # fmt: skip
         book.save(out)
@@ -119,8 +119,8 @@ def test_a_new_combination_takes_them_at_once(
             lines = line if at_once else {}
             columns = column if at_once else {}
             series = [
-                ChartSeries("C2:C6", name="Data!C1", kind="line", secondary=secondary, **lines),
-                ChartSeries("B2:B6", name="Data!B1", **columns),
+                ChartSeries("C2:C6", name="=Data!C1", kind="line", secondary=secondary, **lines),
+                ChartSeries("B2:B6", name="=Data!B1", **columns),
                 ChartSeries("B2:B6", name="Again", kind="line", **lines),
             ]
             out = tmp_path / "out.xlsx"

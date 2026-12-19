@@ -207,9 +207,9 @@ def _added(sheet: Any, chart: Any, kind: str) -> None:
     from xlcraft import ChartSeries
 
     if kind == "scatter":
-        made = ChartSeries("C13:C16", x_values="A13:A16", name="Data!C12")
+        made = ChartSeries("C13:C16", x_values="A13:A16", name="=Data!C12")
     else:
-        made = ChartSeries("D2:D8", categories="A2:A8", name="Data!D1")
+        made = ChartSeries("D2:D8", categories="A2:A8", name="=Data!D1")
     sheet.add_chart_series(chart, made)
 
 
@@ -241,7 +241,7 @@ def _fitted(name: str) -> Change:
 CHANGES: dict[str, tuple[Change, tuple[str, ...]]] = {
     "title_text": (_set(title="New"), KINDS),
     "title_none": (_set(title=None), KINDS),
-    "title_cell": (_set(title="Data!A1"), KINDS),
+    "title_cell": (_set(title="=Data!A1"), KINDS),
     "legend_top": (_set(legend="top"), KINDS),
     "legend_none": (_set(legend=None), KINDS),
     "axis_bounds": (_value_axis(min=5, max=40), WITH_AXES),

@@ -28,7 +28,7 @@ def test_each_kind_is_made_and_read_back(kind: str, tmp_path: Path) -> None:
         view = _one(book)
         assert (view.kind, view.name, view.anchor) == (kind, "Chart 1", "K2:R16")
         assert [s.position for s in view.series] == [1, 2]
-        assert view.modelled, view.reasons
+        assert view.modeled, view.reasons
 
 
 def test_grouping_title_legend_size_and_name(tmp_path: Path) -> None:
@@ -39,7 +39,7 @@ def test_grouping_title_legend_size_and_name(tmp_path: Path) -> None:
             "K2", "column", "A1:C8", grouping="stacked", title="Sales", legend="right",
             width=180, height=108, name="Sales chart",
         )  # fmt: skip
-        sheet.add_chart("K20", "line", "A1:C8", title="Data!A1", legend=None)
+        sheet.add_chart("K20", "line", "A1:C8", title="=Data!A1", legend=None)
         sheet.add_chart("K40", "bar", "A1:C8", title=None, series_in="rows")
         book.save(out)
     with xlcraft.open(out) as book:
@@ -48,7 +48,7 @@ def test_grouping_title_legend_size_and_name(tmp_path: Path) -> None:
         "Sales chart", "stacked", "Sales", "right",
     )  # fmt: skip
     assert first.anchor == "K2:N9"  # half the size
-    assert (second.title, second.legend, second.grouping) == ("Data!$A$1", None, "standard")
+    assert (second.title, second.legend, second.grouping) == ("=Data!$A$1", None, "standard")
     assert third.title is None
     assert len(third.series) == 7  # a series a row
 
@@ -74,7 +74,7 @@ def test_one_series_has_no_legend_by_default() -> None:
             for given in (
                 {"vary_colors": True},
                 {"vary_colors": False},
-                {"value_axis": xlcraft.ChartAxis(title="Data!A1")},
+                {"value_axis": xlcraft.ChartAxis(title="=Data!A1")},
                 {"category_axis": xlcraft.ChartAxis(number_format="0%")},
                 {"category_axis": xlcraft.ChartAxis(log_base=10)},
                 {"category_axis": xlcraft.ChartAxis(title="auto")},
@@ -241,9 +241,9 @@ def test_a_feature_is_written_as_excel_writes_it(case: str, folder: str, tmp_pat
 
 def _two(line: bool = False, secondary: bool = False) -> list[xlcraft.ChartSeries]:
     return [
-        xlcraft.ChartSeries("Data!B2:B8", categories="Data!A2:A8", name="Data!B1"),
+        xlcraft.ChartSeries("Data!B2:B8", categories="Data!A2:A8", name="=Data!B1"),
         xlcraft.ChartSeries(
-            "C2:C8", categories="A2:A8", name="Data!C1", kind="line" if line else None,
+            "C2:C8", categories="A2:A8", name="=Data!C1", kind="line" if line else None,
             secondary=secondary,
         ),
     ]  # fmt: skip
@@ -270,14 +270,14 @@ def test_a_series_without_a_name_or_categories_holds_neither(tmp_path: Path) -> 
     with xlcraft.open(BASE) as book:
         book["Data"].add_chart("K2", "column", series=[
             xlcraft.ChartSeries("B2:B8", categories="A2:A8"),
-            xlcraft.ChartSeries("C2:C8", name="Data!C1"),
+            xlcraft.ChartSeries("C2:C8", name="=Data!C1"),
         ])  # fmt: skip
         book["Data"].add_chart("K20", "scatter", series=[xlcraft.ChartSeries("B2:B8")])
         book.save(out)
     with xlcraft.open(out) as book:
         first, second = book.charts
     assert [(s.name, s.categories) for s in first.series] == [
-        (None, "Data!$A$2:$A$8"), ("Data!$C$1", None),
+        (None, "Data!$A$2:$A$8"), ("=Data!$C$1", None),
     ]  # fmt: skip
     assert (second.series[0].name, second.series[0].x_values) == (None, None)
 
@@ -424,7 +424,7 @@ def test_a_new_series_takes_the_color_given() -> None:
         with pytest.raises(xlcraft.UnsupportedError):
             sheet.add_chart("K20", "pie", series=[red])
         chart = next(c for c in book.charts if c.name == "Red")
-        assert chart.modelled
+        assert chart.modeled
 
 
 @pytest.mark.parametrize("ref", ["M1", "M1:P1", "M1:N5"])
@@ -443,25 +443,16 @@ def test_a_range_of_blank_cells_is_refused(ref: str) -> None:
         assert book.charts == before
 
 
-def test_a_reference_spelled_as_a_formula_is_refused() -> None:
-    """``=Data!B1``, as other libraries take it, would name a sheet ``=Data``."""
-    ref, cells = "=Data!$B$1", "=Data!$B$2:$B$8"
-    axis = xlcraft.ChartAxis(title=ref)
+def test_a_range_spelled_as_a_formula_is_refused() -> None:
+    """``=`` is for a title or a name, which could be a text: a range goes without."""
+    cells = "=Data!$B$2:$B$8"
     with xlcraft.open(BASE) as book:
         sheet = book["Data"]
         name = sheet.add_chart("K2", "column", "A1:C8")
         before = book.charts
         for wrong in (
             lambda: sheet.add_chart("K2", "column", "=Data!A1:C8"),
-            lambda: sheet.add_chart("K2", "column", "A1:C8", title=ref),
-            lambda: sheet.add_chart("K2", "column", "A1:C8", value_axis=axis),
             lambda: sheet.add_chart("K2", "column", series=[xlcraft.ChartSeries(cells)]),
-            lambda: sheet.add_chart(
-                "K2", "column", series=[xlcraft.ChartSeries("B2:B8", name=ref)]
-            ),
-            lambda: sheet.change_chart(name, title=ref),
-            lambda: sheet.change_chart(name, value_axis=axis),
-            lambda: sheet.change_chart_series(name, 1, name=ref),
             lambda: sheet.change_chart_series(name, 1, values=cells),
             lambda: sheet.change_chart_series(name, 1, categories="=Data!A2:A8"),
             lambda: sheet.set_chart_data(name, "=A1:C8"),
@@ -469,8 +460,99 @@ def test_a_reference_spelled_as_a_formula_is_refused() -> None:
             with pytest.raises(ValueError, match="without ="):
                 wrong()
         assert book.charts == before
-        sheet.change_chart(name, title="= the total")
-        assert book.charts[-1].title == "= the total"
+
+
+@pytest.mark.parametrize(
+    ("given", "read"),
+    [
+        ("=Data!B1", "=Data!$B$1"),
+        ("='data'!$b$1", "=Data!$B$1"),
+        ("Data!B1", "Data!B1"),
+        ("Data!$B$1", "Data!$B$1"),
+        ("B1", "B1"),
+        ("= the total", "= the total"),
+        ("=SUM(1)", "=SUM(1)"),
+    ],
+)
+def test_a_title_and_a_name_are_references_with_an_equals_sign_alone(
+    given: str, read: str, tmp_path: Path
+) -> None:
+    """Set when adding and when changing, read back from the file, and given again."""
+    axis = xlcraft.ChartAxis(title="Data!B1")  # an axis's, a text: from a cell it is refused
+    with xlcraft.open(BASE) as book:
+        sheet = book["Data"]
+        series = [xlcraft.ChartSeries("B2:B8", name=given)]
+        sheet.add_chart("K2", "column", series=series, title=given, value_axis=axis)
+        sheet.add_chart("K20", "column", "A1:C8")
+        sheet.change_chart("Chart 2", title=given)
+        sheet.change_chart_series("Chart 2", 1, name=given)
+        sheet.add_chart_series(
+            "Chart 2", xlcraft.ChartSeries("C2:C8", categories="A2:A8", name=given)
+        )
+        book.save(tmp_path / "out.xlsx")
+    with xlcraft.open(tmp_path / "out.xlsx") as book:
+        first, second = before = book.charts
+        assert [first.title, first.series[0].name] == [read, read]
+        assert [second.title, second.series[0].name, second.series[2].name] == [read] * 3
+        assert first.value_axis is not None
+        assert first.value_axis.title == "Data!B1"
+        sheet = book["Data"]
+        for chart in before:  # what a view gives, given back, changes nothing
+            assert chart.title is not None
+            sheet.change_chart(chart, title=chart.title, value_axis=chart.value_axis)
+            for one in chart.series:
+                sheet.change_chart_series(chart, one.position, name=one.name)
+        assert book.charts == before
+        again = xlcraft.ChartSeries("B2:B8", name=first.series[0].name)
+        sheet.add_chart("K40", "column", series=[again], title=first.title)
+        assert (book.charts[-1].title, book.charts[-1].series[0].name) == (read, read)
+
+
+@pytest.mark.parametrize(
+    ("ref", "error"),
+    [
+        ("=B1", ValueError),  # no sheet
+        ("=Data!#REF!", ValueError),
+        ("=#REF!", ValueError),
+        ("=(Data!$B$1,Data!$C$1)", ValueError),
+        ("=[0]!Region", ValueError),
+        ("=Nope!B1", KeyError),
+    ],
+)
+def test_a_reference_no_title_or_name_is_written_with_is_refused(
+    ref: str, error: type[Exception]
+) -> None:
+    with xlcraft.open(BASE) as book:
+        sheet = book["Data"]
+        name = sheet.add_chart("K2", "column", "A1:C8")
+        before = book.charts
+        made = [xlcraft.ChartSeries("B2:B8", name=ref)]
+        for wrong in (
+            lambda: sheet.add_chart("K2", "column", "A1:C8", title=ref),
+            lambda: sheet.add_chart("K2", "column", series=made),
+            lambda: sheet.change_chart(name, title=ref),
+            lambda: sheet.change_chart_series(name, 1, name=ref),
+        ):
+            with pytest.raises(error):
+                wrong()
+        assert book.charts == before
+
+
+def test_what_names_no_sheet_or_range_changes_nothing() -> None:
+    missing = "Nope!B2:B8"
+    bars = [xlcraft.ErrorBars("custom", plus_values=r, minus_values=1) for r in (missing, "B 2")]
+    with xlcraft.open(BASE) as book:
+        sheet = book["Data"]
+        for error, given in (
+            (KeyError, {"series": [xlcraft.ChartSeries(missing)]}),
+            (KeyError, {"series": [xlcraft.ChartSeries("B2:B8", categories=missing)]}),
+            (KeyError, {"series": [xlcraft.ChartSeries("B2:B8", y_error_bars=bars[0])]}),
+            (ValueError, {"series": [xlcraft.ChartSeries("B2:B8", y_error_bars=bars[1])]}),
+            (ValueError, {"data": "A1:C8", "title": "=Data!A1:B1"}),
+        ):
+            with pytest.raises(error):
+                sheet.add_chart("K2", "column", **given)  # type: ignore[arg-type]
+            assert book.charts == ()
 
 
 def test_what_a_series_takes_is_named_past_the_first() -> None:
@@ -478,5 +560,10 @@ def test_what_a_series_takes_is_named_past_the_first() -> None:
         xlcraft.Trendline("polynomial", 3)  # type: ignore[misc]
     with pytest.raises(TypeError):
         xlcraft.ErrorBars("percent", 10)  # type: ignore[misc]
+    for one in (xlcraft.ChartAxis, xlcraft.DataLabels):
+        with pytest.raises(TypeError):
+            one("Units")  # type: ignore[call-arg]
+    with pytest.raises(TypeError):
+        xlcraft.ChartSeries("B2:B8", "A2:A8")  # type: ignore[misc]
     with pytest.raises(TypeError):
         xlcraft.Gradient(("FF0000", "00FF00"), 45)  # type: ignore[misc]

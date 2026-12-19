@@ -77,8 +77,8 @@ def base(path: Path) -> None:
         rows = [[n, 10 + 3 * k, 24 - 2 * k] for k, n in enumerate(names)]
         sheet.set_values("A1", [["Region", "Q1", "Q2"], *rows])
         sheet.add_chart("F1", "column", name="Combo", title="Sales", series=[
-            ChartSeries("B2:B5", categories="A2:A5", name="Data!B1"),
-            ChartSeries("C2:C5", categories="A2:A5", name="Data!C1", kind="line", secondary=True),
+            ChartSeries("B2:B5", categories="A2:A5", name="=Data!B1"),
+            ChartSeries("C2:C5", categories="A2:A5", name="=Data!C1", kind="line", secondary=True),
         ])  # fmt: skip
         book.save(path)
 

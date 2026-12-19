@@ -379,7 +379,7 @@ def base(path: Path) -> None:
         sheet.add_chart("F49", "pie", "A1:B8", title="Share", name="Share")
         sheet.add_chart("F65", "column", "A1:B8", title=None, legend=None, name="Bare")
         sheet.add_chart(
-            "F81", "column", "A1:C8", title="Data!A1", name="Fixed",
+            "F81", "column", "A1:C8", title="=Data!A1", name="Fixed",
             value_axis=ChartAxis(min=4, max=32, major_unit=7, minor_unit=1),
             category_axis=ChartAxis(reversed=True),
             data_labels=DataLabels(value=True, position="outside_end"),

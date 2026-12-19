@@ -17,13 +17,13 @@ from __future__ import annotations
 
 import re
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass, fields
+from dataclasses import dataclass, field, fields
 from typing import Any
 
 import xlformat
 import xlio
 
-from xlcraft import _chart_caches, _chart_extras
+from xlcraft import _chart_caches, _chart_extras, _reading
 from xlcraft._chart_extras import ErrorBars, Gradient, Trendline
 from xlcraft._chart_view import ChartAxis
 from xlcraft._errors import UnsupportedError
@@ -195,12 +195,10 @@ def check_axis(argument: str, settings: Mapping[str, Any]) -> None:
         raise ValueError(f"the {argument} is no category axis: kind={kind!r}")
     if kind not in (None, "auto", "text", "date"):
         raise ValueError(f"an axis's kind is auto, text or date: {kind!r}")
-    title = settings.get("title")
-    check_spelled(title if isinstance(title, str) else None)
     unrecorded = []
     for name, value in settings.items():
         if name == "title":  # a text added (``val_title``); not read from a cell
-            fine = isinstance(value, str) and value != "auto" and not TITLE_CELL.fullmatch(value)
+            fine = isinstance(value, str) and value != "auto" and named_cell(value) is None
         elif name == "reversed":  # a scatter chart's axes are not recorded
             fine = argument == "category_axis" or (
                 bool(value) and argument in ("value_axis", "secondary_axis")
@@ -283,7 +281,7 @@ def check_vary_colors(vary: bool | None, kind: str, count: int, sheet: str) -> N
         )  # fmt: skip
 
 
-@dataclass(frozen=True, slots=True)
+@dataclass(frozen=True, slots=True, kw_only=True)
 class DataLabels:
     """A chart's data labels, as :meth:`xlcraft.Sheet.add_chart` takes them.
 
@@ -339,8 +337,8 @@ def labels_of(kind: str, labels: DataLabels | None) -> dict[str, Any] | None:
     if labels is None:
         return None
     check_position(labels)
-    given = [getattr(labels, f.name) for f in fields(labels)]
-    labels = DataLabels(*(None if isinstance(v, Unchanged) else v for v in given))
+    given = {f.name: getattr(labels, f.name) for f in fields(labels)}
+    labels = DataLabels(**{k: None if isinstance(v, Unchanged) else v for k, v in given.items()})
     unrecorded = [k for k in ("category", "series_name", "percent", "number_format")
                   if getattr(labels, k) is not None]  # fmt: skip
     if labels.value and labels.position not in POSITIONS_BY_KIND[kind]:
@@ -357,7 +355,7 @@ def labels_of(kind: str, labels: DataLabels | None) -> dict[str, Any] | None:
     return {"show_val": True, "position": POSITIONS[str(labels.position)]}
 
 
-@dataclass(frozen=True, slots=True)
+@dataclass(frozen=True, slots=True, kw_only=True)
 class ChartSeries:
     """A chart's series, given by its references, as :meth:`xlcraft.Sheet.add_chart` takes it.
 
@@ -365,7 +363,9 @@ class ChartSeries:
         values: The values' range (a scatter chart's y values), with its sheet or on the chart's.
         categories: The categories' range (column, bar, line, pie).
         x_values: A scatter chart's x values' range.
-        name: Its name: a reference to a cell (``"Data!B1"``) or a text.
+        name: Its name: a reference to a cell, written with ``=`` and its sheet
+            (``"=Data!B1"``), or a text. ``=`` only where a value could be either: the ranges
+            above go without.
         kind: ``"line"`` for a line series in a column chart (a combination, as Insert > Combo
             makes it); ``None``: the chart's kind.
         secondary: With ``kind="line"``, plotted on a secondary value axis.
@@ -384,7 +384,7 @@ class ChartSeries:
         x_error_bars: Error bars along a scatter chart's x axis.
     """
 
-    values: str
+    values: str = field(kw_only=False)
     categories: str | None = None
     x_values: str | None = None
     name: str | None = None
@@ -397,45 +397,78 @@ class ChartSeries:
     x_error_bars: ErrorBars | None = None
 
 
-# a title that is a reference to a cell, its sheet named
-TITLE_CELL = re.compile(r"(?:'(?:[^']|'')+'|[^'!(),\s]+)!\$?[A-Z]{1,3}\$?\d+")
 _REF = re.compile(
     r"(?:(?:'(?:[^']|'')+'|[^'!(),\s]+)!)?\$?[A-Za-z]{1,3}\$?\d+(?::\$?[A-Za-z]{1,3}\$?\d+)?"
 )
 
 
-def is_reference(text: str) -> bool:
-    """Whether a text is a range's reference, with its sheet or without.
+# what names a sheet's cells, or cells that are gone, in some form: several areas, ``#REF!``
+_NAMES = re.compile(r"\(?(?:'(?:[^']|'')+'|[^'!(),\s]+)!\S.*|#REF!", re.S)
+
+
+def named_cell(text: str) -> str | None:
+    """The reference a title or a name is (``"=Data!B1"``), without its ``=``; ``None``: a text.
 
     Raises:
-        ValueError: One with ``=`` before it.
+        ValueError: ``=`` and a reference without its sheet, or one no title or name is written
+            with (``"=Data!#REF!"``).
     """
-    check_spelled(text)
-    return _REF.fullmatch(text) is not None
+    if not text.startswith("="):
+        return None
+    ref = text[1:]
+    if _REF.fullmatch(ref):
+        if "!" not in ref:
+            raise ValueError(f"name the sheet of the cell: '=Data!{ref}', not {text!r}")
+        return ref
+    if _NAMES.fullmatch(ref):
+        raise ValueError(f"not a reference to a cell: {text!r}")
+    return None
+
+
+def title_cell(title: str, sheet: str, data: bytes) -> str | None:
+    """The absolute reference of a title that is one; ``None`` for a text.
+
+    Raises:
+        ValueError: As :func:`named_cell`, or a reference to several cells.
+        KeyError: A reference that names no sheet of the workbook ``data``.
+    """
+    ref = named_cell(title)
+    if ref is not None and ":" in ref:
+        raise ValueError(f"a title reads one cell: {title!r}")
+    # absolute, as Excel stores a title's reference (capture chart_change, title_reference)
+    return None if ref is None else absolute(ref, sheet, data)
 
 
 def check_spelled(text: str | None) -> None:
-    """Refuse a reference spelled as a formula, which would name a sheet ``=Data``.
+    """Refuse a range spelled as a formula, which would name a sheet ``=Data``.
 
     Raises:
         ValueError: A text that is ``=`` and a reference.
     """
     if text is not None and text.startswith("=") and _REF.fullmatch(text[1:]):
-        raise ValueError(f"a reference is given without =: {text[1:]!r}, not {text!r}")
+        raise ValueError(f"a range is given without =: {text[1:]!r}, not {text!r}")
 
 
-def absolute(ref: str, sheet: str) -> str:
+def absolute(ref: str, sheet: str, data: bytes) -> str:
     """A range as a chart's reference: its sheet named as Excel names it, every part absolute.
 
     Raises:
         ValueError: No range.
+        KeyError: It names no sheet of the workbook ``data``.
         UnsupportedError: ``chart.feature``: a range of several rows and columns.
     """
     check_spelled(ref)
     if not _REF.fullmatch(ref):
         raise ValueError(f"not a range: {ref!r}")
     at, _, cells = ref.rpartition("!")
-    named = _chart_caches._sheet(at.strip("'").replace("''", "'") if at else sheet)
+    if at:
+        sheet = at[1:-1].replace("''", "'") if at[0] == "'" else at
+        with _reading.shared(data) as book:
+            names = {s.name.casefold(): s.name for s in book.sheets}
+        if sheet.casefold() not in names:
+            raise KeyError(f"no sheet named {sheet!r}")
+        sheet = names[sheet.casefold()]
+    named = _chart_caches._sheet(sheet)
 
     def place(cell: str) -> str:
         r, c = cell_position(cell.replace("$", "").upper())
@@ -450,13 +483,14 @@ def absolute(ref: str, sheet: str) -> str:
     return f"{named}!" + ":".join(place(c) for c in cells.split(":"))
 
 
-def given(kind: str, series: Sequence[ChartSeries], sheet: str) -> list[Planned]:
+def given(kind: str, series: Sequence[ChartSeries], sheet: str, data: bytes) -> list[Planned]:
     """The series given, as the data rule's are (references absolute, with their sheets).
 
     Raises:
         ValueError: No series; a reference that is not a range; categories on a scatter
             chart or x values on another; a kind or secondary axis for a series of a chart
             other than a column chart, or other than a line.
+        KeyError: A reference that names no sheet.
     """
     if not series:
         raise ValueError("no series")
@@ -471,13 +505,11 @@ def given(kind: str, series: Sequence[ChartSeries], sheet: str) -> list[Planned]
         if s.color is not None:
             _chart_extras.check_colored(s.kind or kind, s.color, sheet)
         categories = s.x_values if kind == "scatter" else s.categories
-        check_spelled(s.name)
-        name = None
-        if s.name is not None and "!" in s.name and _REF.fullmatch(s.name):
-            name = absolute(s.name, sheet)
+        cell = None if s.name is None else named_cell(s.name)
+        name = None if cell is None else absolute(cell, sheet, data)
         out.append(Planned(
-            name, None if categories is None else absolute(categories, sheet),
-            absolute(s.values, sheet), text=None if name else s.name, color=s.color,
+            name, None if categories is None else absolute(categories, sheet, data),
+            absolute(s.values, sheet, data), text=None if name else s.name, color=s.color,
         ))  # fmt: skip
     return out
 

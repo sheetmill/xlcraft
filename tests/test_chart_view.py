@@ -33,14 +33,14 @@ def test_each_chart_is_read_with_its_place_kind_and_series():
         ("line", "standard"), ("column", "clustered"), ("scatter", None), ("line", "standard"),
         ("line", "standard"), ("line", "standard"), ("column", "clustered"),
     ]  # fmt: skip
-    assert all(c.modelled and c.reasons == () for c in charts)
+    assert all(c.modeled and c.reasons == () for c in charts)
     line = charts[0]
-    assert line.title == "S!$B$1"
+    assert line.title == "=S!$B$1"
     assert line.legend == "right"
     first = line.series[0]
     assert (first.position, first.kind, first.secondary) == (1, "line", False)
     assert (first.name, first.values, first.categories, first.x_values) == (
-        "S!$B$1", "S!$B$2:$B$10", "S!$A$2:$A$10", None,
+        "=S!$B$1", "S!$B$2:$B$10", "S!$A$2:$A$10", None,
     )  # fmt: skip
     assert len(first.cached_values) == 9
     assert line.value_axis is not None
@@ -89,7 +89,7 @@ def test_a_feature_outside_the_base_is_named(tmp_path):
     _with_drop_lines(base)
     with xlcraft.open(base) as book:
         first = book.charts[0]
-    assert (first.modelled, first.reasons) == (False, ("feature:drop_lines",))
+    assert (first.modeled, first.reasons) == (False, ("feature:drop_lines",))
 
 
 def test_a_chart_outside_the_model_an_edit_reaches_is_reported(tmp_path):
@@ -99,7 +99,7 @@ def test_a_chart_outside_the_model_an_edit_reaches_is_reported(tmp_path):
         book["Data"].set("A2", "Central")
         book.refresh_pivots()
         book.save(out)
-    found = [(n.sheet, n.count, n.outcome) for n in said if n.code == "chart.not_modelled"]
+    found = [(n.sheet, n.count, n.outcome) for n in said if n.code == "chart.not_modeled"]
     assert sorted(found) == [("G", 1, "kept"), ("P", 1, "kept")]
 
 
@@ -110,12 +110,12 @@ def test_a_chart_outside_the_model_no_edit_reaches_is_not_reported(tmp_path):
     with xlcraft.open(base, on_notice=said.append) as book:
         book["S"].set("Z99", 1)
         book.save(out)
-    assert not [n for n in said if n.code == "chart.not_modelled"]
+    assert not [n for n in said if n.code == "chart.not_modeled"]
     said.clear()
     with xlcraft.open(base, on_notice=said.append) as book:
         book["S"].set("B3", 99)  # the first chart's values
         book.save(out)
-    assert [(n.sheet, n.count) for n in said if n.code == "chart.not_modelled"] == [("S", 1)]
+    assert [(n.sheet, n.count) for n in said if n.code == "chart.not_modeled"] == [("S", 1)]
 
 
 def test_the_views_follow_the_edits_so_far():

@@ -41,12 +41,13 @@ sheet.add_chart("F17", "line", "A1:D5", name="By quarter", series_in="rows",
                 title="Units by quarter", legend="right")
 ```
 
-To choose each series yourself, give `series=` in place of the range. A name with a sheet in it, such
-as `"Data!B1"`, is read from that cell; anything else is a text. References are written without `=`.
+To choose each series yourself, give `series=` in place of the range. A title or a name that
+starts with `=`, such as `"=Data!B1"`, is read from that cell, its sheet named; anything else is a text. `=`
+is written only there, where a value could be either: ranges go without it.
 
 ```python
 sheet.add_chart("F33", "bar", name="Two quarters", title=None, series=[
-    ChartSeries("B2:B5", categories="A2:A5", name="Data!B1", color="1F77B4"),
+    ChartSeries("B2:B5", categories="A2:A5", name="=Data!B1", color="1F77B4"),
     ChartSeries("D2:D5", categories="A2:A5", name="Third quarter"),
 ])
 ```
@@ -55,7 +56,7 @@ A scatter chart's series take `x_values` in place of `categories`:
 
 ```python
 sheet.add_chart("F49", "scatter", name="Points", series=[
-    ChartSeries("C2:C5", x_values="B2:B5", name="Data!C1"),
+    ChartSeries("C2:C5", x_values="B2:B5", name="=Data!C1"),
 ])
 ```
 
@@ -63,8 +64,8 @@ A line among a column chart's series makes a combination, with `secondary=True` 
 
 ```python
 sheet.add_chart("P1", "column", name="Combo", secondary_axis=ChartAxis(min=0, max=40), series=[
-    ChartSeries("B2:B5", categories="A2:A5", name="Data!B1"),
-    ChartSeries("C2:C5", categories="A2:A5", name="Data!C1", kind="line", secondary=True,
+    ChartSeries("B2:B5", categories="A2:A5", name="=Data!B1"),
+    ChartSeries("C2:C5", categories="A2:A5", name="=Data!C1", kind="line", secondary=True,
                 trendlines=[Trendline()]),
 ])
 ```
@@ -82,17 +83,17 @@ book.add_chart_sheet("Chart", "pie", "Data!A1:B5")
 
 ```python
 chart = next(c for c in book.charts if c.name == "Combo")
-assert (chart.sheet, chart.kind, chart.modelled) == ("Data", "column", True)
+assert (chart.sheet, chart.kind, chart.modeled) == ("Data", "column", True)
 assert chart.secondary_axis.max == 40
 
 columns, line = chart.series
 assert (columns.kind, line.kind, line.secondary) == ("column", "line", True)
-assert columns.values == "Data!$B$2:$B$5"
+assert (columns.name, columns.values) == ("=Data!$B$1", "Data!$B$2:$B$5")
 assert columns.cached_values == (10, 13, 16, 19)
 assert line.trendlines == (Trendline(),)
 ```
 
-`modelled` says whether xlcraft reads and changes everything the chart holds, and `reasons` what keeps
+`modeled` says whether xlcraft reads and changes everything the chart holds, and `reasons` what keeps
 it out: another kind (an area or radar chart), a PivotChart, or a feature such as 3-D. Such a chart is
 still listed, kept, and follows your edits of the cells.
 
@@ -132,7 +133,7 @@ Each series is changed by its place, from 1:
 ```python
 sheet.change_chart_series("Chart 1", 1, color=Gradient(("1F77B4", "FFFFFF")),
                           error_bars=ErrorBars("percent", value=10))
-sheet.change_chart_series("By quarter", 2, name="Data!A3",
+sheet.change_chart_series("By quarter", 2, name="=Data!A3",
                           trendlines=[Trendline("polynomial", order=2, equation=True)])
 sheet.change_chart_series("Two quarters", 1, color=None)
 sheet.change_chart_series("By quarter", 1, color="D62728")
@@ -149,7 +150,7 @@ axes; `y_error_bars=` and `x_error_bars=` name one axis.
 Series are added and removed, or the whole chart is given another range:
 
 ```python
-sheet.add_chart_series("Two quarters", ChartSeries("C2:C5", categories="A2:A5", name="Data!C1"))
+sheet.add_chart_series("Two quarters", ChartSeries("C2:C5", categories="A2:A5", name="=Data!C1"))
 sheet.remove_chart_series("Two quarters", 2)
 sheet.set_chart_data("Chart 1", "A1:C5")
 assert len(next(c for c in book.charts if c.name == "Chart 1").series) == 2
@@ -198,7 +199,7 @@ changes, with an {class}`xlcraft.UnsupportedError` whose `code` says why:
 | Code | What it means | What to do |
 |---|---|---|
 | `chart.feature` | no recording shows how Excel writes this yet (the list is below) | leave the setting out, or set it in Excel |
-| `chart.not_modelled` | the chart holds something xlcraft does not change; its view's `reasons` say what | change it in Excel; the rest of the workbook can still be edited |
+| `chart.not_modeled` | the chart holds something xlcraft does not change; its view's `reasons` say what | change it in Excel; the rest of the workbook can still be edited |
 | `chart.name_ambiguous` | two charts of the sheet have the name | give the chart itself, from `Workbook.charts` |
 | `copy.drawing` | the block or sheet copied holds a drawing xlcraft does not copy: a slicer, a chart in a group of shapes, one of Excel 2016's newer kinds, or, for a whole sheet, a PivotChart | copy a block without it |
 
@@ -215,7 +216,7 @@ and when changing one, also:
 
 - an axis title changed or removed, a value axis set back in order, a date axis made another kind;
 - a title made automatic again, a stacked chart made clustered, a gap width or overlap reset to the default;
-- `lines=`, `smooth=False`, a scatter chart's markers shown, `vary_colors=False` where colors vary;
+- `smooth=False`, a scatter chart's markers shown, `vary_colors=False` where colors vary;
 - a series added to a line, pie or scatter chart, a chart's only series removed, and a combination's range,
   categories or labels changed;
 - data labels added to a stored pie chart that has none.

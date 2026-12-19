@@ -60,11 +60,11 @@ def base(path: Path) -> None:
             "A1", [["Region", "Q1", "Q2"]] + [[n, 10 + k, 20 + k] for k, n in enumerate(names)]
         )
         other.set_values("A1", [["Kind", "Count"]] + [[n, 5 + k] for k, n in enumerate("ABCDE")])
-        data.add_chart("E2", "column", "A1:C8", title="Data!A1", name="Own")
+        data.add_chart("E2", "column", "A1:C8", title="=Data!A1", name="Own")
         data.add_chart("E20", "line", "Other!A1:B6")
         data.add_chart("E38", "column", series=[
-            ChartSeries("B2:B6", categories="A2:A6", name="Data!B1"),
-            ChartSeries("Other!B2:B6", categories="A2:A6", name="Other!B1"),
+            ChartSeries("B2:B6", categories="A2:A6", name="=Data!B1"),
+            ChartSeries("Other!B2:B6", categories="A2:A6", name="=Other!B1"),
         ])  # fmt: skip
         other.add_chart("E2", "column", "Data!A1:C8")
         book.save(path)

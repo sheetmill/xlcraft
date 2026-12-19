@@ -7794,8 +7794,9 @@ class Sheet:
             grouping: ``"clustered"``, ``"stacked"``, ``"percent_stacked"`` (column and bar;
                 line: ``"standard"``, ``"stacked"``, ``"percent_stacked"``); ``None``: the
                 gallery's first (clustered, standard).
-            title: ``"auto"`` (Insert > Chart's automatic title), a text, a reference to a cell
-                with its sheet (``"Data!B1"``), or ``None`` for none.
+            title: ``"auto"`` (Insert > Chart's automatic title), a reference to a cell, written
+                with ``=`` and its sheet (``"=Data!B1"``), any other text as it is, or ``None``
+                for none. ``=`` only where a value could be either: ranges go without.
             legend: ``"auto"`` (Insert > Chart's: at the bottom with two series or more, or for
                 a pie chart, else none), ``"right"``, ``"left"``, ``"top"``, ``"bottom"``,
                 ``"top_right"``, or ``None`` for none.
@@ -7832,6 +7833,7 @@ class Sheet:
             ValueError: An unknown ``kind``, ``grouping``, ``legend`` or ``series_in``; a
                 grouping for a pie or scatter chart; a name a chart of the sheet has (case aside);
                 a width or height that is not a positive number.
+            KeyError: A reference that names no sheet.
             RefusedError: ``chart.data``: a range of several areas, or of blank cells alone.
             UnsupportedError: ``chart.feature``: a setting whose form no capture records yet:
                 an axis's title read from a cell, a category axis's bounds, units and number
@@ -7949,7 +7951,6 @@ class Sheet:
             raise ValueError("a color for a series that shows neither a line nor markers")
         if series_in not in (None, "rows", "columns"):
             raise ValueError(f"series_in is rows or columns: {series_in!r}")
-        _chart_add.check_spelled(title)
         _chart_add.check_spelled(data)
         if (data is None) == (series is None):
             raise ValueError("give data or series, one of them")
@@ -7964,11 +7965,15 @@ class Sheet:
         snapshot = self._workbook._engine_snapshot()[1]
         planned = (
             _chart_add.plan(snapshot, source, ref, kind, series_in) if series is None
-            else _chart_add.given(kind, series, self._name)
+            else _chart_add.given(kind, series, self._name, snapshot)
         )  # fmt: skip
         if not planned:
             raise RefusedError("chart.data", f"a range of blank cells: {data!r}", sheet=source)
         _chart_add.check_vary_colors(vary_colors, kind, len(planned), self._name)
+        if title is not None:  # a reference refused: here, before anything changes
+            _chart_add.title_cell(title, self._name, snapshot)
+        for asked in extras:  # an error bars' range refused, likewise
+            _chart_extras.calls("", asked, None, self._name, snapshot, self._workbook.platform)
         caches = _chart_add.caches(snapshot, kind, planned, self._workbook.platform)
         element, bar_dir = _chart_add.KINDS[kind]
         template = xlio.chart_template(element, bar_dir=bar_dir)  # type: ignore[arg-type]
@@ -8073,18 +8078,15 @@ class Sheet:
 
     def _set_chart_title(self, edited: xlio.edit.Chart, title: str, data: bytes) -> None:
         """Give a chart's title a text, or a reference to a cell with the cell's text cached."""
-        from xlcraft._chart_add import TITLE_CELL
+        from xlcraft import _chart_add
 
-        if not TITLE_CELL.fullmatch(title):
+        cell = _chart_add.title_cell(title, self._name, data)
+        if cell is None:
             edited.set_title(text=title)
             return
-        # absolute, as Excel stores a title's reference (capture chart_open)
-        at, _, typed = title.rpartition("!")
-        r, c = cell_position(typed.replace("$", ""))
-        title = f"{at}!${address(1, c)[:-1]}${r}"
-        edited.set_title(reference=title)
+        edited.set_title(reference=cell)
         cached = _chart_caches.compute(
-            xlio.ChartData("", "strRef"), title,
+            xlio.ChartData("", "strRef"), cell,
             _chart_caches.Cells(data, None, self._workbook.platform), visible_only=True, name=True,
         )  # fmt: skip
         if cached is not None:
@@ -8130,7 +8132,6 @@ class Sheet:
         vary_colors: bool | Unchanged | None = UNCHANGED,
         markers: bool | Unchanged | None = UNCHANGED,
         smooth: bool | Unchanged | None = UNCHANGED,
-        lines: bool | Unchanged | None = UNCHANGED,
         data_labels: DataLabels | Unchanged | None = UNCHANGED,
     ) -> None:
         """Change settings of a chart of the sheet, its formatting kept.
@@ -8148,8 +8149,9 @@ class Sheet:
         Args:
             chart: The chart's name (case aside), or the chart itself, from
                 :attr:`Workbook.charts`, where two of the sheet's have the name.
-            title: A text, a reference to a cell with its sheet (``"Data!B1"``), or ``None`` for
-                none; its look stays.
+            title: A reference to a cell, written with ``=`` and its sheet (``"=Data!B1"``), any
+                other text as it is, or ``None`` for none; its look stays. ``=`` only where a
+                value could be either: ranges go without.
             legend: ``"right"``, ``"left"``, ``"top"``, ``"bottom"``, ``"top_right"``, or
                 ``None`` for none.
             grouping: ``"stacked"`` or ``"percent_stacked"`` for a clustered column or bar chart,
@@ -8167,14 +8169,13 @@ class Sheet:
             markers: ``False``: a line or scatter chart's markers hidden; ``True``: a line
                 chart's shown.
             smooth: ``True``: a scatter chart's lines smoothed.
-            lines: A scatter chart's lines between points; not written yet.
             data_labels: The values shown at a position, the labels moved, or ``None`` for none.
 
         Raises:
-            KeyError: No chart of that name on the sheet.
+            KeyError: No chart of that name on the sheet, or a reference that names no sheet.
             ValueError: A setting the chart's kind has not, or an unknown value.
             RefusedError: ``protection.edit_objects``.
-            UnsupportedError: ``chart.feature`` (above); ``chart.not_modelled``: a chart that
+            UnsupportedError: ``chart.feature`` (above); ``chart.not_modeled``: a chart that
                 holds what xlcraft does not change (its view's ``reasons``);
                 ``chart.name_ambiguous``: two charts of the sheet have the name. Nothing is
                 changed.
@@ -8185,12 +8186,12 @@ class Sheet:
                 "category_axis": category_axis, "value_axis": value_axis,
                 "secondary_axis": secondary_axis, "x_axis": x_axis,
                 "y_axis": y_axis, "gap_width": gap_width, "overlap": overlap,
-                "vary_colors": vary_colors, "markers": markers, "smooth": smooth, "lines": lines,
+                "vary_colors": vary_colors, "markers": markers, "smooth": smooth,
                 "data_labels": data_labels,
             }.items() if not isinstance(v, Unchanged)
         }  # fmt: skip
         self._change_chart(chart, lambda held, view, data: _chart_change.settings(
-            held, view, given, lambda edited, text: self._set_chart_title(edited, text, data),
+            held, view, given, data, lambda edited, text: self._set_chart_title(edited, text, data),
         ))  # fmt: skip
 
     def set_chart_data(
@@ -8214,13 +8215,13 @@ class Sheet:
             series_in: ``"rows"`` or ``"columns"``, over the rule's choice.
 
         Raises:
-            KeyError: No chart of that name on the sheet.
+            KeyError: No chart of that name on the sheet, or a reference that names no sheet.
             ValueError: An unknown ``series_in``.
             RefusedError: ``chart.data``: a range of several areas, or of blank cells alone;
                 ``protection.edit_objects``.
             UnsupportedError: ``chart.feature``: a range that gives more series, but for a
                 column or bar chart, or that moves a series the chart has to another place; a
-                combination; ``chart.not_modelled`` and ``chart.name_ambiguous``, as
+                combination; ``chart.not_modeled`` and ``chart.name_ambiguous``, as
                 :meth:`change_chart`. Nothing is changed.
         """
         from xlcraft import _chart_add
@@ -8252,11 +8253,11 @@ class Sheet:
                 which every series of a chart has.
 
         Raises:
-            KeyError: No chart of that name on the sheet.
+            KeyError: No chart of that name on the sheet, or a reference that names no sheet.
             ValueError: A reference that is not a range, or ``x_values``.
             RefusedError: ``protection.edit_objects``.
             UnsupportedError: ``chart.feature``: another kind of chart or series, or categories
-                other than the chart's; ``chart.not_modelled`` and ``chart.name_ambiguous``, as
+                other than the chart's; ``chart.not_modeled`` and ``chart.name_ambiguous``, as
                 :meth:`change_chart`. Nothing is changed.
         """
         self._change_chart(chart, lambda held, view, snapshot: _chart_change.add(
@@ -8296,8 +8297,9 @@ class Sheet:
             categories: The range of its categories, or ``None`` for none. They become every
                 series' of the chart, as in Excel.
             x_values: A scatter chart's x values, likewise for this series alone.
-            name: Its name: a reference to a cell with its sheet (``"Data!B1"``), a text, or
-                ``None`` for none.
+            name: Its name: a reference to a cell, written with ``=`` and its sheet
+                (``"=Data!B1"``), any other text as it is, or ``None`` for none. ``=`` only
+                where a value could be either: ranges go without.
             markers: ``False``: a line or scatter series' markers hidden; ``True``: a line
                 series' shown.
             color: Its color, where Excel's automatic one would be: a column or bar series' fill,
@@ -8318,14 +8320,14 @@ class Sheet:
             x_error_bars: Error bars along a scatter chart's x axis, likewise.
 
         Raises:
-            KeyError: No chart of that name on the sheet.
+            KeyError: No chart of that name on the sheet, or a reference that names no sheet.
             IndexError: No series at ``position``.
             ValueError: A reference that is not a range; categories of a scatter chart or x
                 values of another; markers of another kind; a trendline or error bars the chart
                 does not take, or a setting their kind does not; ``error_bars`` with
                 ``y_error_bars`` or ``x_error_bars``.
             UnsupportedError: ``chart.feature``: what xlcraft does not write yet;
-                ``chart.not_modelled`` and ``chart.name_ambiguous``, as :meth:`change_chart`.
+                ``chart.not_modeled`` and ``chart.name_ambiguous``, as :meth:`change_chart`.
                 Nothing is changed.
         """
         given = {
@@ -8371,7 +8373,7 @@ class Sheet:
             IndexError: No series at ``position``.
             RefusedError: ``protection.edit_objects``.
             UnsupportedError: ``chart.feature``: a chart's only series, or a combination's;
-                ``chart.not_modelled`` and ``chart.name_ambiguous``, as :meth:`change_chart`.
+                ``chart.not_modeled`` and ``chart.name_ambiguous``, as :meth:`change_chart`.
                 Nothing is changed.
         """
         self._change_chart(

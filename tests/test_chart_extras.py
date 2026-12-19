@@ -165,7 +165,7 @@ def test_a_series_takes_what_excel_gives_it(platform: str, case: str, tmp_path: 
     else:
         across = {"x_values": "A2:A8"} if chart == "scatter" else {"categories": "A2:A8"}
         with xlcraft.open(BASE, platform=platform) as book:  # type: ignore[arg-type]
-            series = ChartSeries("B2:B8", name="Data!B1", **across, **given)  # type: ignore[arg-type]
+            series = ChartSeries("B2:B8", name="=Data!B1", **across, **given)  # type: ignore[arg-type]
             book["Data"].add_chart("K2", chart, series=[series])
             (view,) = book.charts
             book.save(out)
@@ -177,7 +177,7 @@ def test_a_series_takes_what_excel_gives_it(platform: str, case: str, tmp_path: 
         excel, mine = ({k: [re.sub(r"<c:numCache>.*?</c:numCache>", "", x, flags=re.S) for x in v]
                         for k, v in found.items()} for found in (excel, mine))  # fmt: skip
     assert mine == excel
-    assert view.modelled
+    assert view.modeled
     read = view.series[0]  # the view says what was asked
     if "trendlines" in given:
         assert len(read.trendlines) == len(given["trendlines"])
@@ -310,7 +310,7 @@ def test_a_fill_the_api_cannot_say_reads_other(
     with xlcraft.open(_filled(source, tmp_path / "in.xlsx", chart, look)) as book:
         view = book.charts[{"chart1": 0, "chart3": 2}[chart]]
         assert view.series[0].color == color
-        assert view.modelled
+        assert view.modeled
         if color != "other":
             return
         before = book.charts

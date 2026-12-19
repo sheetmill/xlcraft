@@ -59,7 +59,7 @@ WRITTEN = {
     "bars_stacked": _chart("Bars", grouping="stacked"),
     "bars_gap": _chart("Bars", gap_width=50),
     "title_text": _chart("Columns", title="Total"),
-    "title_reference": _chart("Columns", title="Data!A1"),
+    "title_reference": _chart("Columns", title="=Data!A1"),
     "title_text_over_reference": _chart("Fixed", title="Total"),
     "auto_title_text": _chart("Auto", title="Total"),
     "title_added": _chart("Bare", title="Total"),
@@ -89,7 +89,7 @@ WRITTEN = {
     "series_shorter": _series("Columns", 1, values="B2:B5", categories="A2:A5"),
     "series_longer": _series("Columns", 1, values="B2:B9", categories="A2:A9"),
     "series_name_text": _series("Columns", 1, name="First"),
-    "series_name_cell": _series("Columns", 1, name="Data!D1"),
+    "series_name_cell": _series("Columns", 1, name="=Data!D1"),
     "series_name_none": _series("Columns", 1, name=None),
     "series_categories_none": _series("Columns", 1, categories=None),
     "series_first_categories": _series("Columns", 1, categories="D2:D8"),
@@ -98,7 +98,7 @@ WRITTEN = {
     "data_wider": _data("Columns", "A1:D8"),
     "series_later_start": _series("Columns", 1, values="B4:B8", categories="A4:A8"),
     "series_second_categories": _series("Columns", 2, categories="D2:D8"),
-    "auto_title_reference": _chart("Auto", title="Data!A1"),
+    "auto_title_reference": _chart("Auto", title="=Data!A1"),
 }
 # those a person makes by the ribbon, recorded on Windows
 RIBBON = {
@@ -343,7 +343,7 @@ def test_a_chart_outside_the_model_is_refused() -> None:
         chart = next(c for c in book.charts if c.pivot_table is not None)
         with pytest.raises(xlcraft.UnsupportedError) as caught:
             book[chart.sheet].change_chart(chart, legend=None)
-        assert caught.value.code == "chart.not_modelled"
+        assert caught.value.code == "chart.not_modeled"
 
 
 def test_a_label_field_left_out_stays_and_none_resets() -> None:
@@ -421,10 +421,9 @@ def test_what_no_capture_shows_stays_refused() -> None:
             ("Columns", {"value_axis": ChartAxis(title="Other")}),
             ("Columns", {"value_axis": ChartAxis(title=None)}),
             ("Columns", {"value_axis": ChartAxis(reversed=False)}),
-            ("Columns", {"category_axis": ChartAxis(title="Data!A1")}),
+            ("Columns", {"category_axis": ChartAxis(title="=Data!A1")}),
             ("Points", {"x_axis": ChartAxis(reversed=True)}),
             ("Points", {"markers": True, "smooth": False}),
-            ("Points", {"lines": True}),
             ("Columns", {"vary_colors": True}),
             ("Share", {"data_labels": DataLabels(value=True, position="center")}),
             ("Columns", {"title": "auto"}),
@@ -444,7 +443,7 @@ def test_a_series_added_is_the_one_a_wider_range_gives(
     out = tmp_path / "out.xlsx"
     with xlcraft.open(EXCEL, platform="mac") as book:
         sheet = book["Data"]
-        new = xlcraft.ChartSeries("D2:D8", categories=categories, name="Data!D1")
+        new = xlcraft.ChartSeries("D2:D8", categories=categories, name="=Data!D1")
         sheet.add_chart_series("Columns", new)
         for chart, refused in (
             ("Lines", new),
@@ -499,6 +498,43 @@ def test_a_series_formatting_goes_as_excel_takes_it(
         change[1](book["Data"])
         book.save(out)
     assert _same(charts(out)[change[0]]) == _format(case, platform)
+
+
+@pytest.mark.parametrize("platform", ["windows", "mac"])
+@pytest.mark.parametrize("held", ["line and markers", "markers", "shape and size"])
+def test_a_series_given_other_cells_keeps_its_markers(
+    held: str, platform: str, tmp_path: Path
+) -> None:
+    """Excel's own chart before and after (``markers_set``, ``markers_cells``): the line goes,
+    the markers stay whole. So too for a series with markers alone, or their shape and size."""
+    import zipfile
+
+    from capture.chart_change import charts
+
+    before, after = _format("markers_set", "mac"), _format("markers_cells", platform)
+    line = re.compile(r"(</c:tx>)<c:spPr>.*?</c:spPr>(<c:marker>)")
+    look = re.compile(r'(<c:size val="9"/>)<c:spPr>.*?</c:spPr>(</c:marker>)')
+    assert (len(line.findall(before)), len(line.findall(after))) == (2, 1)  # the second's stays
+    assert len(look.findall(before)) == len(look.findall(after)) == 1
+    if held != "line and markers":
+        before = line.sub(r"\1\2", before, count=1)
+    if held == "shape and size":
+        before, after = look.sub(r"\1\2", before), look.sub(r"\1\2", after)
+    base, out = tmp_path / "base.xlsx", tmp_path / "out.xlsx"
+    lines = charts(EXCEL)["Lines"]
+    with zipfile.ZipFile(EXCEL) as z, zipfile.ZipFile(base, "w") as made:
+        for n in z.namelist():
+            data = z.read(n)
+            if n.startswith("xl/charts/chart"):
+                text = re.sub(r"[\r\n]+", " ", data.decode()).strip()
+                if text == lines:
+                    data = before.replace("uniqueId", 'uniqueId val="{0}"').encode()
+            made.writestr(n, data)
+    assert _same(charts(base)["Lines"]) == before
+    with xlcraft.open(base, platform=platform) as book:  # type: ignore[arg-type]
+        book["Data"].change_chart_series("Lines", 1, values="D2:D8")
+        book.save(out)
+    assert _same(charts(out)["Lines"]) == after
 
 
 def test_a_chart_is_deleted_the_others_kept(tmp_path: Path) -> None:

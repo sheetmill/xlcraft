@@ -53,7 +53,7 @@ def test_every_chart_is_read() -> None:
         with xlcraft.open(CAPTURES / base_name(writer)) as book:
             charts = book.charts
         assert [c.kind for c in charts] == [*KINDS[:-1], "column", "column"]
-        assert all(c.modelled for c in charts)
+        assert all(c.modeled for c in charts)
         combo = charts[5]
         assert [(s.kind, s.secondary) for s in combo.series] == [("column", False), ("line", True)]
         assert combo.secondary_axis is not None

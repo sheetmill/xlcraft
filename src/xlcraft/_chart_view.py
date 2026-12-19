@@ -1,7 +1,7 @@
 """Read-only views of a workbook's charts (private module).
 
 Each chart a sheet's drawing shows (a chart sheet's too) is read through xlio's chart model: its
-kind, series, references and caches, title, legend and axes. A chart is *modelled* where xlcraft
+kind, series, references and caches, title, legend and axes. A chart is *modeled* where xlcraft
 reads and writes every element it holds: a chart of the five kinds (column, bar, line, pie,
 scatter) and the base features (formatting kept as stored; titles, legend, axes, gridlines, units,
 number formats, data labels, markers, smoothing, gap and overlap, varied colors, per-point
@@ -69,7 +69,7 @@ _KNOWN = frozenset({
 })  # fmt: skip
 
 
-@dataclass(frozen=True, slots=True)
+@dataclass(frozen=True, slots=True, kw_only=True)
 class ChartAxis:
     """An axis of a chart, as :class:`xlcraft.ChartView` reads it.
 
@@ -79,8 +79,8 @@ class ChartAxis:
     new chart has when adding one, and a reset to it in :meth:`xlcraft.Sheet.change_chart`.
 
     Attributes:
-        title: Its title: a text, a reference to a cell (``"Data!$B$1"``), ``"auto"`` for a
-            title without text of its own, or ``None`` for none.
+        title: Its title: a reference to a cell, with ``=`` (``"=Data!$B$1"``), or a text;
+            ``"auto"`` for a title without text of its own, or ``None`` for none.
         min: The fixed minimum, or ``None`` for Excel's automatic one.
         max: The fixed maximum, likewise.
         major_unit: The fixed major unit, likewise.
@@ -119,7 +119,7 @@ class ChartSeriesView:
         position: Its place in plot order, from 1 (``c:order``), across the chart's groups.
         kind: Its group's kind, in the words of :class:`ChartView`'s ``kind``.
         secondary: It is plotted on the secondary axes.
-        name: Its name: a reference (``"Data!$B$1"``) or a text; ``None`` for none.
+        name: Its name: a reference, with ``=`` (``"=Data!$B$1"``), or a text; ``None`` for none.
         values: The reference of its values (a scatter's y values), as stored; ``None`` for
             values given in the file (literals) or none.
         categories: The reference of its categories, likewise.
@@ -173,8 +173,9 @@ class ChartView:
             (a waterfall, a histogram, a map...).
         grouping: Its first group's grouping: ``"standard"``, ``"clustered"``, ``"stacked"`` or
             ``"percent_stacked"``; ``None`` for a kind without one (pie, scatter).
-        title: Its title: a text, a reference to a cell (``"Data!$B$1"``), ``"auto"`` for a
-            title without text of its own (Excel's automatic one), or ``None`` for none.
+        title: Its title: a reference to a cell, with ``=`` (``"=Data!$B$1"``), or a text;
+            ``"auto"`` for a title without text of its own (Excel's automatic one), or
+            ``None`` for none.
         legend: Where its legend is: ``"right"``, ``"left"``, ``"top"``, ``"bottom"`` or
             ``"top_right"``; ``None`` for none.
         series: Its series, in plot order.
@@ -184,8 +185,8 @@ class ChartView:
         secondary_axis: The secondary value axis some of its series are plotted on, or ``None``.
         x_axis: A scatter's x axis, or ``None``.
         y_axis: A scatter's y axis, or ``None``.
-        modelled: xlcraft reads and changes every element it holds (module doc).
-        reasons: Why it is not modelled, each once: ``"kind"`` (a kind outside the five),
+        modeled: xlcraft reads and changes every element it holds (module doc).
+        reasons: Why it is not modeled, each once: ``"kind"`` (a kind outside the five),
             ``"chartex"`` (one of Excel 2016's newer kinds), ``"pivot_chart"``,
             ``"combination"`` (a pie beside other groups, or two groups of one kind on the
             same axes), ``"feature:<name>"`` (an element outside the base features:
@@ -208,7 +209,7 @@ class ChartView:
     secondary_axis: ChartAxis | None
     x_axis: ChartAxis | None
     y_axis: ChartAxis | None
-    modelled: bool
+    modeled: bool
     reasons: tuple[str, ...]
 
 
@@ -258,12 +259,6 @@ def labels_of(chart: xlio.Chart, where: str) -> dict[str, Any] | None:
     }
 
 
-def formatted(chart: xlio.Chart, where: str) -> bool:
-    """Whether the series at ``where`` has formatting of its own."""
-    held = {_local(e.tag) for e in _unparsed(chart, where)}
-    return not held.isdisjoint({"spPr", "marker", "dPt", "dLbls", "pictureOptions"})
-
-
 def _local(tag: str) -> str:
     return tag.rpartition("}")[2]
 
@@ -284,7 +279,7 @@ def _title_of(element: ET.Element | None) -> str | None:
         return "auto"
     ref = tx.find(f"{_C}strRef/{_C}f")
     if ref is not None:
-        return ref.text or ""
+        return f"={ref.text or ''}"
     rich = tx.find(f"{_C}rich")
     return _rich(rich) if rich is not None else "auto"
 
@@ -294,7 +289,7 @@ def _chart_title(chart: xlio.Chart, part: bytes | None) -> str | None:
     if title is None:
         return None
     if title.tx is not None and title.tx.reference is not None:
-        return title.tx.reference
+        return f"={title.tx.reference}"
     if not title.rich or part is None:
         return "auto"
     root = ET.fromstring(part)
@@ -425,8 +420,8 @@ def _series(chart: xlio.Chart, room: _Room) -> tuple[ChartSeriesView, ...]:
             position=position,
             kind=kind_of(group),
             secondary=bool(group.ax_ids) and bool(first) and group.ax_ids != first,
-            name=None if name is None else name.reference if name.reference is not None
-            else name.text,
+            name=None if name is None else name.text if name.reference is None
+            else f"={name.reference}",
             values=_reference(values),
             categories=None if scatter else _reference(s.cat),
             x_values=_reference(s.x_val) if scatter else None,
@@ -452,7 +447,7 @@ def _points(cache: xlio.NumCache | xlio.StrCache | xlio.MultiLevelStrCache) -> I
 
 
 def reasons_of(chart: xlio.Chart) -> tuple[str, ...]:
-    """Why a chart is not modelled (:attr:`ChartView.reasons`); empty for one that is."""
+    """Why a chart is not modeled (:attr:`ChartView.reasons`); empty for one that is."""
     if chart.chartex:
         return ("chartex",)
     out: list[str] = []
@@ -551,7 +546,7 @@ def view_of(
         secondary_axis=None if second is None else axis_of(chart, second),
         x_axis=axes[2],
         y_axis=axes[3],
-        modelled=not reasons,
+        modeled=not reasons,
         reasons=reasons,
     )  # fmt: skip
 

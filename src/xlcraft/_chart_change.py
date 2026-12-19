@@ -24,7 +24,6 @@ from xlcraft._chart_view import (
     ChartAxis,
     ChartView,
     axis_of,
-    formatted,
     labels_of,
     secondary_of,
     views,
@@ -55,7 +54,7 @@ def find(
             with its name shows it.
         ValueError: A view of another sheet's chart.
         UnsupportedError: ``chart.name_ambiguous``: two charts of the sheet have the name;
-            ``chart.not_modelled``: a chart outside the model.
+            ``chart.not_modeled``: a chart outside the model.
     """
     held = [v for v in views(data, platform) if v.sheet == sheet]
     if isinstance(name, ChartView):
@@ -79,9 +78,9 @@ def find(
             "Workbook.charts: nothing was changed", sheet=sheet,
         )  # fmt: skip
     (view,) = found
-    if changed and not view.modelled:
+    if changed and not view.modeled:
         raise UnsupportedError(
-            "chart.not_modelled", f"the chart {called!r} holds what xlcraft does not change "
+            "chart.not_modeled", f"the chart {called!r} holds what xlcraft does not change "
             f"({', '.join(view.reasons)}): nothing was changed", sheet=sheet,
         )  # fmt: skip
     with _reading.shared(data) as book:
@@ -217,6 +216,7 @@ def settings(
     chart: xlio.Chart,
     view: ChartView,
     given: dict[str, Any],
+    snapshot: bytes,
     set_title: Callable[[xlio.edit.Chart, str], None],
 ) -> list[Callable[[xlio.edit.Chart], None]]:
     """The setter calls that give ``chart`` the settings of ``given`` that it has not.
@@ -228,7 +228,6 @@ def settings(
     group = chart.groups[0]
     mixed = len(chart.groups) > 1
 
-    _chart_add.check_spelled(given.get("title"))
     if "title" in given and given["title"] != view.title:
         title = given["title"]
         if title is None:
@@ -236,6 +235,7 @@ def settings(
         elif title == "auto":
             raise feature("a title made automatic again", sheet)
         else:
+            _chart_add.title_cell(title, sheet, snapshot)  # refused here, before the write
             out.append(lambda c: set_title(c, title))
     if "legend" in given:
         if given["legend"] not in LEGENDS:
@@ -246,7 +246,7 @@ def settings(
             position: Any = LEGENDS[given["legend"]]
             out.append(lambda c: c.set_legend(position))
 
-    of_group = ("grouping", "gap_width", "overlap", "vary_colors", "markers", "smooth", "lines",
+    of_group = ("grouping", "gap_width", "overlap", "vary_colors", "markers", "smooth",
                 "data_labels")  # fmt: skip
     one = {k: v for k, v in given.items() if k in of_group}
     bars = [g for g in chart.groups if g.type == "barChart"]
@@ -293,16 +293,15 @@ def _group(
         out.append(lambda c: c.set_group(group.where, vary_colors=True))
     if "markers" in given:
         out += [m for s in group.series for m in markers(kind, s, given["markers"], view.sheet)]
-    for name in ("smooth", "lines"):
-        if name in given:
-            if kind != "scatter":
-                raise ValueError("smooth and lines are a scatter chart's")
-            if name == "lines" or given[name] is not True:
-                raise feature(f"{name}={given[name]!r} of a chart the sheet holds", view.sheet)
-            out += [
-                lambda c, w=s.where: c.set_series(w, smooth=True)  # type: ignore[misc]
-                for s in group.series
-            ]
+    if "smooth" in given:
+        if kind != "scatter":
+            raise ValueError("smooth is a scatter chart's")
+        if given["smooth"] is not True:
+            raise feature(f"smooth={given['smooth']!r} of a chart the sheet holds", view.sheet)
+        out += [
+            lambda c, w=s.where: c.set_series(w, smooth=True)  # type: ignore[misc]
+            for s in group.series
+        ]
     if "data_labels" in given:
         labels = _labels(chart, group, kind, given["data_labels"], view.sheet)
         if labels is not None:
@@ -420,8 +419,9 @@ def _rewired(
     held = old.y_val if scatter else old.val
     was = None if held is None else held.reference
     if not same_reference(new.values, was):
-        if formatted(chart, old.where) and not _share_cells(was, new.values):
-            # its fill, outline and points' own go, its markers and labels stay
+        if not _share_cells(was, new.values):
+            # its fill, outline and points' own go, where it has them; its markers, whether a
+            # shape, a size or colors, and its labels stay (xlio's capture ``chart_format``)
             out.append(lambda c: c.remove_format(old.where))
         where = f"{old.where}/{'yVal' if scatter else 'val'}"
         out.append(lambda c: c.set_data(where, "numRef", reference=new.values, cache=values))
@@ -547,7 +547,7 @@ def add(
 ) -> list[Callable[[xlio.edit.Chart], None]]:
     """The calls that add the series ``given`` to the chart, after its own."""
     kind, sheet = str(view.kind), view.sheet
-    (new,) = _chart_add.given(kind, [given], sheet)
+    (new,) = _chart_add.given(kind, [given], sheet, snapshot)
     if len(chart.groups) > 1 or kind not in ("column", "bar") or given.kind or given.secondary:
         raise feature("a series added but to a column or bar chart, of its kind", sheet)
     held = _read(chart.groups[0].series[0], False, sheet)
@@ -609,16 +609,19 @@ def series(
     if sources:
         now = _read(one, scatter, sheet)
         name, text = now.name, now.text
-        if "name" in given:
+        if "name" in given and given["name"] != view.series[position - 1].name:
             label = given["name"]
-            cell = label is not None and "!" in label and _chart_add.is_reference(label)
-            name, text = (_chart_add.absolute(label, sheet), None) if cell else (None, label)
+            cell = None if label is None else _chart_add.named_cell(label)
+            name = None if cell is None else _chart_add.absolute(cell, sheet, snapshot)
+            text = label if cell is None else None
         across = now.categories
         wider = "x_values" if scatter else "categories"
         if wider in given:
             asked = given[wider]
-            across = None if asked is None else _chart_add.absolute(asked, sheet)
-        values = _chart_add.absolute(given["values"], sheet) if "values" in given else now.values
+            across = None if asked is None else _chart_add.absolute(asked, sheet, snapshot)
+        values = now.values
+        if "values" in given:
+            values = _chart_add.absolute(given["values"], sheet, snapshot)
         new = _chart_add.Planned(name, across, values, text=text)
         (cached,) = _chart_add.caches(snapshot, kind, [new], platform)
         out += _rewired(chart, one, new, cached, scatter, sheet)

@@ -15,10 +15,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     choose), or of `series=`, a list of `ChartSeries`. A line series in a column chart makes a
     combination, on a secondary axis where asked. Arguments set the title, legend, grouping, size, axes
     (`ChartAxis`), data labels (`DataLabels`), gap width, overlap, varied colors, markers, smoothing and lines.
+    A title or a series' name written `"=Data!B1"` is read from that cell, and any other is a text.
   - `Workbook.add_chart_sheet` puts a new chart on a sheet of its own, as Move Chart > New sheet does.
   - `Workbook.charts` reads every chart of the workbook, whatever program wrote it (`ChartView`,
     `ChartSeriesView`, `ChartAxis`): its place, kind, title, legend, axes, and each series' references,
-    stored values, color, trendlines and error bars. `modelled` says whether xlcraft can change the chart, and
+    stored values, color, trendlines and error bars. `modeled` says whether xlcraft can change the chart, and
     `reasons` why not. What a file leaves out is read as Excel takes it: the axes a recent openpyxl leaves
     hidden read `deleted`.
   - `Sheet.change_chart`, `set_chart_data`, `change_chart_series`, `add_chart_series`,
@@ -32,7 +33,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     `Sheet.move_range` to another sheet, which takes pictures and shapes along too. A PivotChart goes with a
     block and goes on showing its table. All of these were refused (`copy.drawing`).
   - What xlcraft cannot write as Excel does is refused before anything changes: `chart.feature` for a
-    setting, `chart.not_modelled` for a chart holding what it does not change, `chart.name_ambiguous`
+    setting, `chart.not_modeled` for a chart holding what it does not change, `chart.name_ambiguous`
     where two charts of a sheet have the name given, and `chart.data` for a range that makes no chart.
 
 ### Fixed
@@ -72,7 +73,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   its reference reads `#REF!`, as before, and its old stored values go, where they stayed. See "A
   chart's lost references take one form" in the documentation's departures from Excel.
 - A save reports a chart that holds what xlcraft does not model, where an edit reached it, with the notice
-  `chart.not_modelled`: its references and stored values are written, and the rest is kept.
+  `chart.not_modeled`: its references and stored values are written, and the rest is kept.
 
 ## [0.3.1] - 2026-12-17
 

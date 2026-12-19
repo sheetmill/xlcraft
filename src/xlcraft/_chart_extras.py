@@ -323,7 +323,7 @@ def _amount(value: str | float, sheet: str, snapshot: bytes, platform: PlatformN
 
     if not isinstance(value, str):
         return float(value)
-    reference = absolute(value, sheet)
+    reference = absolute(value, sheet, snapshot)
     cache = _chart_caches.compute(
         xlio.ChartData("", "numRef"), reference,
         _chart_caches.Cells(snapshot, None, platform), visible_only=True,

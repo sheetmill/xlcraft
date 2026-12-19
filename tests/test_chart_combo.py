@@ -72,8 +72,8 @@ def test_a_new_combination_takes_its_secondary_axis(case: str, tmp_path: Path) -
     """Set as the chart is made, the axis is the one a change gives, which Excel's is above."""
     drawn = []
     series = [
-        ChartSeries("B2:B5", categories="A2:A5", name="Data!B1"),
-        ChartSeries("C2:C5", categories="A2:A5", name="Data!C1", kind="line", secondary=True),
+        ChartSeries("B2:B5", categories="A2:A5", name="=Data!B1"),
+        ChartSeries("C2:C5", categories="A2:A5", name="=Data!C1", kind="line", secondary=True),
     ]
     given = WRITTEN[case]
     for at_once, changed in ((given, {}), ({}, given), ({}, {})):
@@ -89,7 +89,7 @@ def test_a_new_combination_takes_its_secondary_axis(case: str, tmp_path: Path) -
 
 
 def test_what_is_refused_changes_nothing() -> None:
-    series = [ChartSeries("B2:B5", categories="A2:A5", name="Data!B1")]
+    series = [ChartSeries("B2:B5", categories="A2:A5", name="=Data!B1")]
     with xlcraft.open(BASE) as book:
         sheet, before = book["Data"], book.charts
         for given in ({"secondary_axis": ChartAxis(log_base=10)}, {"overlap": 10},

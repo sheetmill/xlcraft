@@ -1899,7 +1899,7 @@ class Workbook:
 
         Each chart a sheet's drawing shows, a chart sheet's included, in z-order, as the edits so
         far leave it: its kind, series with their references and cached values, title, legend and
-        axes. ``modelled`` says whether xlcraft reads and changes every element the chart holds,
+        axes. ``modeled`` says whether xlcraft reads and changes every element the chart holds,
         and ``reasons`` what keeps it out; a chart outside the model is kept as stored but for its
         references and caches, which edits move and write as Excel does. Of a frame showing one
         of Excel 2016's newer kinds with a chart for older Excel in its stead, the newer kind's is
@@ -2598,15 +2598,15 @@ class Workbook:
         written = _chart_caches.rewrite(
             self._pkg, data, engine, self._opened, kept, self._platform, updates
         )
-        self._note_not_modelled(data, written)
+        self._note_not_modeled(data, written)
 
-    def _note_not_modelled(self, data: bytes, written: set[str]) -> None:
-        """Report the charts outside the model that an edit reached: ``chart.not_modelled``.
+    def _note_not_modeled(self, data: bytes, written: set[str]) -> None:
+        """Report the charts outside the model that an edit reached: ``chart.not_modeled``.
 
         A chart is reached where its part differs from the file as opened (references moved), or
         where the save writes its caches (``written``).
         """
-        self._notices = [n for n in self._notices if n.code != "chart.not_modelled"]
+        self._notices = [n for n in self._notices if n.code != "chart.not_modeled"]
         now = _reading.book(data)
         opened = _reading.book(self._opened) if self._opened is not None else None
         reached = set(written)
@@ -2626,7 +2626,7 @@ class Workbook:
         for sheet, charts in by_sheet.items():
             names = sorted(set(charts))
             self._notice(Notice(
-                "chart.not_modelled", "kept",
+                "chart.not_modeled", "kept",
                 f"{', '.join(names)} {'is' if len(names) == 1 else 'are'} outside what xlcraft "
                 "models (Workbook.charts gives the reasons): the references and caches the edits "
                 "reached were written as Excel writes them, and every other element kept as "
