@@ -457,7 +457,7 @@ def _sources(chart: xlio.Chart) -> Iterator[xlio.ChartData]:
 
 
 def rewrite(
-    package: xlio.edit.Package,
+    settled: Callable[[], xlio.edit.Package],
     now: bytes,
     engine: xlrecalc.Workbook | None,
     opened: bytes | None,
@@ -470,6 +470,9 @@ def rewrite(
     ``now``: the package as it is saved, ``engine`` its values, ``updates`` what it writes;
     ``opened``: the file as opened. ``kept`` is told each chart whose references this workbook's
     cells cannot give, by its sheet. Returns the chart parts written.
+
+    ``settled``: the package to write in, asked for before each change. xlio takes one change of
+    an element until the package is written, so no earlier change of a chart may wait in it.
 
     The work follows what was reached: a series whose cells :class:`~xlcraft._chart_reach.Reach`
     finds as they were is passed over, and the sheets are read for the others alone, each once.
@@ -507,8 +510,11 @@ def rewrite(
     linked = {p for p, c in before.items() if c.pivot_source}
 
     def unmoved(chart: xlio.Chart, source: xlio.ChartData) -> bool:
-        old = before_sources.get((chart.part, source.where))
-        return old is not None and (old.reference, old.type) == (source.reference, source.type)
+        """Whether a source is as opened, its cache too.
+
+        One whose cache this session wrote is not, though the cells may be set back since.
+        """
+        return _as_held(source, before_sources.get((chart.part, source.where)))
 
     if first is not None and opened is not None:
         asked = [
@@ -540,6 +546,7 @@ def rewrite(
                 box = _table_box(chart, book, first)
                 if (
                     reach is not None and box is not None and not reach(*box)
+                    and all(unmoved(chart, s) for s in sources)
                     and all(_areas(s.reference or "") is not None for s in sources)
                     and not any(reach(*a) for s in sources for a in _areas(s.reference or "") or ())
                 ):  # fmt: skip
@@ -567,7 +574,8 @@ def rewrite(
     for sheet, charted in left.items():
         for chart, sources in charted:
             if chart.pivot_source is not None:
-                done = _pivot_chart(package, chart, current, then)
+                as_opened = all(unmoved(chart, s) for s in _sources(chart))
+                done = _pivot_chart(settled, chart, current, then if as_opened else None)
                 if done is None and source_reached(chart, current, then):
                     unknown.setdefault(sheet, set()).add(chart.part)
                 elif done:
@@ -586,7 +594,7 @@ def rewrite(
                     areas = _areas(source.reference)
                     reached = (
                         _named(source.reference) if areas is None
-                        else then is None or any(
+                        else then is None or not unmoved(chart, source) or any(
                             current.area(*a) != then.area(*a) for a in areas
                         )
                     )  # fmt: skip
@@ -597,18 +605,18 @@ def rewrite(
                 moved = old is None or old.reference != source.reference
                 if source.cache is None and not moved:
                     continue  # a series the file gives no cache keeps none
-                if not moved and old is not None and then is not None:
+                if old is not None and then is not None and unmoved(chart, source):
                     was = compute(old, source.reference, then, visible_only=visible,
                                   x_values=xs, labels=labels, name=named_data)  # fmt: skip
                     if same(was, made):
                         continue  # nothing this session changed reaches it
                 if isinstance(made, xlio.StrCache) and source.type == "numRef":
-                    package.chart(chart.part).set_data(
+                    settled().chart(chart.part).set_data(
                         source.where, "strRef", reference=source.reference, cache=made
                     )
                     written.add(chart.part)
                 elif not same(made, source.cache):
-                    package.chart(chart.part).set_cache(source.where, made)
+                    settled().chart(chart.part).set_cache(source.where, made)
                     written.add(chart.part)
     if unknown:
         names = _chart_refs.names(book, unknown)
@@ -776,10 +784,29 @@ def _pivot_form(chart: xlio.Chart, cells: Cells) -> tuple[_PivotSeries, ...] | N
 _TOTAL = xlio.StrCache(1, (xlio.CachePoint(0, "Total"),))
 
 
+def _as_held(source: xlio.ChartData, old: xlio.ChartData | None) -> bool:
+    """Whether a source reads the cells ``old`` read, and holds the cache it held."""
+    return old is not None and (old.reference, old.type, old.cache) == (
+        source.reference, source.type, source.cache
+    )  # fmt: skip
+
+
+def pivot_chart_as_opened(chart: xlio.Chart, opened: bytes) -> bool:
+    """Whether a pivot chart's series are those of the file as opened, their caches too."""
+    book = _reading.book(opened)
+    if chart.part not in book.parts:
+        return False
+    old = {s.where: s for s in _sources(book.chart(chart.part))}
+    return all(_as_held(s, old.get(s.where)) for s in _sources(chart))
+
+
 def _pivot_chart(
-    package: xlio.edit.Package, chart: xlio.Chart, current: Cells, then: Cells | None
+    settled: Callable[[], xlio.edit.Package],
+    chart: xlio.Chart,
+    current: Cells,
+    then: Cells | None,
 ) -> bool | None:
-    """Write a pivot chart from its table where it changed.
+    """Write a pivot chart from its table where it changed since ``then``, where that is given.
 
     A series for each the table gives, added as Excel formats a series it adds (xlio's
     ``add_series``). Returns whether it was written; ``None`` for a table of a shape no capture
@@ -790,7 +817,7 @@ def _pivot_chart(
         return None
     if then is not None and _pivot_form(chart, then) == made:
         return False  # nothing this session changed reaches it
-    edited = package.chart(chart.part)
+    edited = settled().chart(chart.part)
     held: list[xlio.ChartSeries | str] = list(chart.series)
     while len(held) < len(made):
         held.append(edited.add_series(chart.groups[0].where))

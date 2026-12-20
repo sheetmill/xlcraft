@@ -249,6 +249,9 @@ class Workbook:
         self._notices: list[Notice] = []
         # chart parts of pivot charts whose tables the structural edit under way removed first
         self._unlinked: set[str] = set()
+        # changes of charts' data waiting in the package: xlio takes one of an element until it
+        # is written
+        self._charts_waiting = False
         self._deleting: str | None = None  # the sheet a deletion under way empties first
         self._sheets: dict[str, Sheet] = {}
         self._date1904: bool | None = None
@@ -642,6 +645,7 @@ class Workbook:
         if self._closing is None:
             self._closing = contextlib.ExitStack()
         self._reads_source = False
+        self._charts_waiting = False
         self._base = data
         self._spread = {}
         self._package = self._closing.enter_context(
@@ -2576,9 +2580,12 @@ class Workbook:
             _chart_caches.Cells(self._opened, None, self._platform)
             if self._opened is not None else None
         )  # fmt: skip
-        if then is not None:
+        if then is not None and self._opened is not None:
             for chart in charts:
-                _chart_caches._pivot_chart(self._pkg, chart, current, then)
+                as_opened = _chart_caches.pivot_chart_as_opened(chart, self._opened)
+                _chart_caches._pivot_chart(
+                    lambda: self._pkg, chart, current, then if as_opened else None
+                )
 
     def _rewrite_chart_caches(
         self, data: bytes, engine: xlrecalc.Workbook | None, updates: xlrecalc.CachedUpdates | None
@@ -2597,8 +2604,17 @@ class Workbook:
                 sheet=sheet, count=len(charts),
             ))  # fmt: skip
 
+        ready = False
+
+        def settled() -> xlio.edit.Package:
+            nonlocal ready
+            if not ready and self._charts_waiting:  # a chart added, or an earlier save's caches
+                self._rebase()
+            ready = self._charts_waiting = True
+            return self._pkg
+
         written = _chart_caches.rewrite(
-            self._pkg, data, engine, self._opened, kept, self._platform, updates
+            settled, data, engine, self._opened, kept, self._platform, updates
         )
         self._note_not_modeled(data, written)
 

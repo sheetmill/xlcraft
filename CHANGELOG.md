@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- `Workbook.save` failed in 0.4.0 after `Sheet.add_chart` or `Workbook.add_chart_sheet` where a cell the new
+  chart reads was changed afterwards: `ValueError: xl/charts/chart1.xml: two changes meet in one element`.
+  Every later save of that workbook object failed too, after `delete_chart` as well, and the edits not
+  yet saved were lost; no file was written. The chart is now saved with the cells' new values.
+- A chart kept a value that was no longer its cell's, without a notice, where a cell was changed, then
+  saved or the chart's range set again, and then set back to what the opened file held: 0.4.0 saved the
+  cell right and the chart with the value in between. A PivotChart did the same after a refresh. A file
+  saved so is put right by Excel as it opens it; programs that show the stored values show the wrong one.
+
 ## [0.4.0] - 2026-12-19
 
 ### Added

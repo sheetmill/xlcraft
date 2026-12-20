@@ -8089,6 +8089,7 @@ class Sheet:
                     edited.set_series(place, color=_chart_extras.fill(planned[k].color))
                 fit(k, place)
 
+        self._workbook._charts_waiting = True
         self._workbook._edited()
         return added
 
