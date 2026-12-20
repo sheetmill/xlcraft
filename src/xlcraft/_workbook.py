@@ -553,6 +553,23 @@ class Workbook:
             active = views[0].active_tab if views else 0
         return names, names[min(active, len(names) - 1)], states
 
+    def _tab(self, name: str) -> str:
+        """The name, as the workbook spells it, of a worksheet or a chart sheet."""
+        for actual in self._tabs()[0]:
+            if actual.casefold() == name.casefold():
+                return actual
+        raise KeyError(name)
+
+    def _worksheet(self, name: str, what: str) -> str:
+        """A worksheet's name as the workbook spells it; ``what`` is refused of a chart sheet."""
+        actual = self._tab(name)
+        if actual not in self._pkg.sheet_names:
+            raise UnsupportedError(
+                "chart.feature", f"{actual!r} is a chart sheet, and xlcraft does not {what} one "
+                "yet: nothing was changed", sheet=actual,
+            )  # fmt: skip
+        return actual
+
     def _place(self, moving: str | None, before: str | None, after: str | None) -> int:
         """The position (as xlio counts it) for a sheet put before or after another."""
         if before is not None and after is not None:
@@ -721,7 +738,7 @@ class Workbook:
         )  # fmt: skip
         self._unlinked = set()
         if deleted is not None:
-            self._pkg.remove(plan.sheets[deleted])
+            self._pkg.remove(plan.part_of(deleted))
             for part in gone:
                 if self._pkg.exists(part):
                     self._pkg.remove(part)
@@ -1295,7 +1312,7 @@ class Workbook:
         self._edited()
 
     def _rename(self, name: str, new_name: str) -> None:
-        actual = self[name].name
+        actual = self._tab(name)
         names, _, _ = self._tabs()
         _check_sheet_name(new_name, [n for n in names if n != actual])
         if new_name == actual:
@@ -1304,7 +1321,7 @@ class Workbook:
         self._structural(edit, sheet=None, renamed=(actual, new_name))
 
     def _delete(self, name: str) -> None:
-        actual = self[name].name
+        actual = self._tab(name)
         names, active, states = self._tabs()
         if states[actual] == "visible" and not any(
             v == "visible" for n, v in states.items() if n != actual
@@ -1394,7 +1411,7 @@ class Workbook:
         self._table_sheet(table_name)._rename_table_column(table_name, column, new_name)
 
     def rename_sheet(self, old: str, new: str) -> None:
-        r"""Rename a sheet, as Excel does; every reference to it follows.
+        r"""Rename a sheet, a chart sheet too, as Excel does; every reference to it follows.
 
         Route: the tab's Rename (Format > Sheet > Rename) and the object model's
         ``Worksheet.Name`` give the same results (capture ``structure_ui``, both platforms) but
@@ -1420,7 +1437,10 @@ class Workbook:
         self._rename(old, new)
 
     def delete_sheet(self, name: str) -> None:
-        """Delete a sheet, as Excel does; references to it become ``#REF!``.
+        """Delete a sheet, a chart sheet too, as Excel does; references to it become ``#REF!``.
+
+        A chart sheet goes with its chart, and the only worksheet can go where a chart sheet is
+        left (capture ``chart_sheets``, both platforms).
 
         Excel asks before it deletes a sheet, and says nothing of the formulas elsewhere that read
         it. Here the notice ``references.lost`` counts them, as for :meth:`Sheet.delete_rows`,
@@ -1473,13 +1493,13 @@ class Workbook:
         Raises:
             KeyError: No such sheet, or no sheet ``before`` or ``after``.
             ValueError: Neither or both of ``before`` and ``after``.
-            UnsupportedError: The sheet holds a part xlcraft does not copy yet
-                (``copy.pivot_table``; ``copy.drawing`` for a pivot chart, a chart of Excel
-                2016's newer kinds, or an object related to anything but an image or a
-                chart), or its copy's name would need shortening
+            UnsupportedError: ``chart.feature``: a chart sheet. The sheet holds a part xlcraft
+                does not copy yet (``copy.pivot_table``; ``copy.drawing`` for a pivot chart, a
+                chart of Excel 2016's newer kinds, or an object related to anything but an image
+                or a chart), or its copy's name would need shortening
                 (``copy.sheet_name``): nothing is changed.
         """
-        actual = self[name].name
+        actual = self._worksheet(name, "copy")
         names, _, _ = self._tabs()
         if before is None and after is None:
             raise ValueError("give before or after: the sheet's place among the tabs")
@@ -1662,8 +1682,9 @@ class Workbook:
         Raises:
             KeyError: A sheet the workbook lacks.
             ValueError: Neither or both of ``before`` and ``after``.
+            UnsupportedError: ``chart.feature``: a chart sheet. Nothing is changed.
         """
-        actual = self[name].name
+        actual = self._worksheet(name, "move")
         self._pkg.book.move_sheet(actual, self._place(actual, before, after))
         if activate:
             self._pkg.book.set_active_sheet(actual)
@@ -1680,8 +1701,9 @@ class Workbook:
             RefusedError: It would hide the last visible sheet (``sheets.last_visible``), as
                 Excel refuses to.
             ValueError: Not one of the three.
+            UnsupportedError: ``chart.feature``: a chart sheet. Nothing is changed.
         """
-        actual = self[name].name
+        actual = self._worksheet(name, "hide or show")
         state = file_spelling("visibility", visibility)
         _, _, states = self._tabs()
         if state != "visible" and all(v != "visible" for n, v in states.items() if n != actual):
@@ -1702,7 +1724,7 @@ class Workbook:
             KeyError: A sheet the workbook lacks.
             ValueError: The sheet is hidden.
         """
-        self._pkg.book.set_active_sheet(self[name].name)
+        self._pkg.book.set_active_sheet(self._tab(name))
         self._edited()
 
     # Names -----------------------------------------------------------------------------------

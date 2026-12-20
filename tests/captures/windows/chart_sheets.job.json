@@ -1,0 +1,454 @@
+{
+ "schema": 1,
+ "job_id": "xlcraft-20261220-100142-chart-sheets",
+ "package": "xlcraft",
+ "purpose": "xlcraft charts: chart sheets renamed and deleted, and the sheets they read",
+ "requires": {
+  "edition": "Microsoft 365"
+ },
+ "workbooks": [
+  {
+   "file": "chart_sheets_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "save_as",
+     "name": "none.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_sheets_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A6",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "page_down"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "picture": "at"
+      },
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "h",
+      {
+       "wait": 1
+      },
+      "o",
+      {
+       "wait": 1
+      },
+      "r",
+      {
+       "wait": 1
+      },
+      "Sales chart",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "picture": "after"
+      }
+     ],
+     "id": "rename_chart_0"
+    },
+    {
+     "op": "save_as",
+     "name": "rename_chart.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_sheets_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A6",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "page_down"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "picture": "at"
+      },
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "h",
+      {
+       "wait": 1
+      },
+      "o",
+      {
+       "wait": 1
+      },
+      "r",
+      {
+       "wait": 1
+      },
+      "cs",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "picture": "after"
+      }
+     ],
+     "id": "rename_chart_case_0"
+    },
+    {
+     "op": "save_as",
+     "name": "rename_chart_case.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_sheets_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A6",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "page_down"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "picture": "at"
+      },
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "h",
+      {
+       "wait": 1
+      },
+      "d",
+      {
+       "wait": 1
+      },
+      "s",
+      {
+       "wait": 2
+      },
+      {
+       "picture": "asked"
+      },
+      {
+       "picture": "after"
+      }
+     ],
+     "id": "delete_chart_0"
+    },
+    {
+     "op": "save_as",
+     "name": "delete_chart.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_sheets_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A6",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "page_down"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "ctrl",
+        "page_down"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "ctrl",
+        "page_down"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "picture": "at"
+      },
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "h",
+      {
+       "wait": 1
+      },
+      "d",
+      {
+       "wait": 1
+      },
+      "s",
+      {
+       "wait": 2
+      },
+      {
+       "picture": "asked"
+      },
+      {
+       "picture": "after"
+      }
+     ],
+     "id": "delete_chart_last_0"
+    },
+    {
+     "op": "save_as",
+     "name": "delete_chart_last.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_sheets_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "rename_sheet",
+     "sheet": "Data",
+     "name": "Data S",
+     "id": "rename_data_0"
+    },
+    {
+     "op": "save_as",
+     "name": "rename_data.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_sheets_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "delete_sheet",
+     "sheet": "Data",
+     "id": "delete_data_0"
+    },
+    {
+     "op": "save_as",
+     "name": "delete_data.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_sheets_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "delete_sheet",
+     "sheet": "Other",
+     "id": "delete_other_0"
+    },
+    {
+     "op": "save_as",
+     "name": "delete_other.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_sheets_only_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "delete_sheet",
+     "sheet": "Data",
+     "id": "delete_only_worksheet_0"
+    },
+    {
+     "op": "save_as",
+     "name": "delete_only_worksheet.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_sheets_only_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A6",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "page_down"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "picture": "at"
+      },
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "h",
+      {
+       "wait": 1
+      },
+      "d",
+      {
+       "wait": 1
+      },
+      "s",
+      {
+       "wait": 2
+      },
+      {
+       "picture": "asked"
+      },
+      {
+       "picture": "after"
+      }
+     ],
+     "id": "delete_only_chart_0"
+    },
+    {
+     "op": "save_as",
+     "name": "delete_only_chart.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  }
+ ]
+}

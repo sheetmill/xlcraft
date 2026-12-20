@@ -134,6 +134,7 @@ under `tests/captures/`.
 | `chart_change_mac.tsv`, `chart_change_excel_mac.xlsx`, `windows/chart_change.tsv` | `chart_change record BUILD`, `record-windows RESULTS` |
 | `windows/chart_data_rule.tsv`, `chart_data_rule_mac.tsv` | `chart_data_rule record windows RESULTS`, `record mac BUILD` |
 | `windows/chart_data_rule_more.tsv`, `chart_data_rule_more_mac.tsv` | `chart_data_rule record-more windows RESULTS`, `record-more mac BUILD` |
+| `windows/chart_sheets.tsv`, `chart_sheets_mac.tsv` | `chart_sheets record windows RESULTS`, `record mac BUILD` |
 | `windows/pivot_chart_shapes.tsv`, `pivot_chart_shapes_mac.tsv` | `pivot_chart_shapes record windows RESULTS`, `record mac BUILD` |
 | `windows/pivot_slicer_sheet.tsv`, `pivot_slicer_sheet_mac.tsv` | `pivot_slicer_sheet record windows RESULTS`, `record mac BUILD` |
 | `windows/chart_shapes.tsv`, `chart_shapes_mac.tsv` | `chart_shapes record windows RESULTS`, `record mac BUILD` |
@@ -831,6 +832,16 @@ The same ranges given as a bar, a line and a pie chart (`windows/chart_data_rule
 `chart_data_rule_more_mac.tsv`) take the column chart's series every time, a pie's every series
 written; a pie chart has its legend at the bottom with one series too, its legend listing the points.
 
+`capture/chart_sheets.py` (on `chart_sheets_base.xlsx` and `chart_sheets_only_base.xlsx`, built with xlcraft):
+a chart sheet renamed and deleted as a person does it (Home > Format > Rename Sheet, Home > Delete > Delete
+Sheet; on the Mac Format > Sheet > Rename, Edit > Sheet > Delete Sheet, and the object model), and the
+worksheets chart sheets read renamed and deleted by the object model (`windows/chart_sheets.tsv`,
+`chart_sheets_mac.tsv`). A renamed chart sheet changes its name alone. A deleted one goes with its drawing and
+chart; names local to a later sheet follow it, and the next sheet becomes active, or the one before the last.
+The only worksheet can be deleted where a chart sheet is left. The charts reading a deleted sheet lose their
+references as any chart does (`chart_structure`), but a lost category reference to texts stays a `strRef`
+here, without a cache, where `chart_undrawn`'s becomes a `multiLvlStrRef`, the form xlcraft writes.
+
 `capture/pivot_chart_shapes.py` (on `pivot_chart_shapes_base.xlsx`, built with xlcraft, its three
 pivot charts written in as parts): pivot charts of a table with a column field, of a table of two
 values and of a table without its grand total row, after a refresh that gives each table a row
@@ -1120,6 +1131,8 @@ What xlcraft writes differently from Excel, each with its evidence:
   (`g_cell_nofill`, `g_font_auto`); Excel's object model gives them a format of their own (a
   `none` pattern; an `auto` foreground: `o_nofill`, `o_autofont`), which keeps the same rows.
 
+- **A deleted sheet's own names stay, as the workbook's.** Excel deletes a name local to the deleted sheet
+  (`Counts` in capture `chart_sheets`, `delete_other`, both platforms); xlcraft keeps it, reading `#REF!`.
 - **A chart cache's numbers are spelled from the value.** Excel writes a number into a chart's
   cache as its cell stores it, and the cell keeps how the value came in: the same number is stored
   at 17 digits (`295.83999999999997`) or the shortest way (`0.6`), and a constant may be either.

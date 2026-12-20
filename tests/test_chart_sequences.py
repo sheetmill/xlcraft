@@ -93,6 +93,15 @@ ADDED: dict[str, Change] = {
         *_one(), ChartSeries("C2:C6", name="=Data!C1", kind="line", error_bars=CUSTOM),
     ]),
     "add_chart_sheet": lambda book: book.add_chart_sheet("Chart", "column", "Data!A1:C6"),
+    "add a renamed chart sheet": lambda book: (
+        book.add_chart_sheet("Chart", "column", "Data!A1:C6"),
+        book.rename_sheet("Chart", "Shown"),
+    ),
+    "add two chart sheets, one deleted": lambda book: (
+        book.add_chart_sheet("Chart", "column", "Data!A1:C6"),
+        book.add_chart_sheet("Gone", "line", "Data!A1:C6"),
+        book.delete_sheet("Gone"),
+    ),
 }
 # fmt: on
 # every method on a chart the sheet holds, the chart added just before or stored

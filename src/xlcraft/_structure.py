@@ -20,7 +20,7 @@ from dataclasses import dataclass
 import xlio
 from xlrecalc import structure
 
-from xlcraft import _chart_refs
+from xlcraft import _chart_refs, _reading
 from xlcraft._errors import RefusedError, UnsupportedError
 from xlcraft._held import pivot_boxes
 from xlcraft._held import within as _within
@@ -170,6 +170,17 @@ class Plan:
         with zipfile.ZipFile(io.BytesIO(data)) as z:
             self.names = z.namelist()
         self.sheets = {name: package.sheet(name).part for name in package.sheet_names}
+        self._chart_sheets: dict[str, str] | None = None
+
+    def part_of(self, sheet: str) -> str:
+        """A sheet's part, a chart sheet's too (``sheets``: the worksheets' alone)."""
+        if sheet in self.sheets:
+            return self.sheets[sheet]
+        if self._chart_sheets is None:
+            self._chart_sheets = {
+                s.name: s.part.lstrip("/") for s in _reading.book(self._data, self._limits)
+            }
+        return self._chart_sheets[sheet]
 
     def rels(self, part: str) -> list[tuple[str, str, str, bool]]:
         folder, _, base = part.rpartition("/")
@@ -179,7 +190,7 @@ class Plan:
     def tables(self, sheet: str) -> list[tuple[str, bytes]]:
         return [
             (target, self._pkg.read(target))
-            for _, kind, target, external in self.rels(self.sheets[sheet])
+            for _, kind, target, external in self.rels(self.part_of(sheet))
             if not external and _kind(kind) == "table"
         ]
 
@@ -217,7 +228,7 @@ class Plan:
     def pivot_parts(self, sheet: str) -> list[str]:
         return [
             target
-            for _, kind, target, external in self.rels(self.sheets[sheet])
+            for _, kind, target, external in self.rels(self.part_of(sheet))
             if not external and _kind(kind) == "pivotTable"
         ]
 
@@ -225,7 +236,7 @@ class Plan:
         """The sheet's pivot tables' parts."""
         return [
             self._pkg.read(target)
-            for _, kind, target, external in self.rels(self.sheets[sheet])
+            for _, kind, target, external in self.rels(self.part_of(sheet))
             if not external and _kind(kind) == "pivotTable"
         ]
 
@@ -475,7 +486,7 @@ class Plan:
 
     def deleted_parts(self, sheet: str) -> list[str]:
         """The parts only ``sheet`` uses, which go with it; refuses one it cannot remove."""
-        part = self.sheets[sheet]
+        part = self.part_of(sheet)
         closure: list[str] = []
         todo = [part]
         while todo:

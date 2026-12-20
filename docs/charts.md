@@ -221,6 +221,9 @@ and when changing one, also:
   categories or labels changed;
 - data labels added to a stored pie chart that has none.
 
+It covers a chart sheet moved, copied, hidden or shown, too. One can be renamed, deleted and made the active
+sheet like any other sheet.
+
 A setting the kind of chart does not have is a `ValueError`: an axis of a pie chart, a trendline in a
 stacked one. A range of several areas, or of blank cells alone, is a {class}`xlcraft.RefusedError`
 (`chart.data`).

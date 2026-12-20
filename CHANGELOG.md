@@ -16,6 +16,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   saved or the chart's range set again, and then set back to what the opened file held: 0.4.0 saved the
   cell right and the chart with the value in between. A PivotChart did the same after a refresh. A file
   saved so is put right by Excel as it opens it; programs that show the stored values show the wrong one.
+- `Workbook.rename_sheet`, `delete_sheet` and `set_active_sheet` take a chart sheet; they raised `KeyError`, as
+  if the workbook had none of that name (capture `chart_sheets`). `move_sheet`, `copy_sheet` and
+  `set_sheet_visibility` did too, and now say that they do not take one yet (`chart.feature`).
 
 ## [0.4.0] - 2026-12-19
 
