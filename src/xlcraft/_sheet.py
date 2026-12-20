@@ -7781,14 +7781,17 @@ class Sheet:
 
         Route: the range selected, then Insert > Chart and the first chart of the kind's gallery
         (xlio's capture ``chart_template``; the data rule, capture ``chart_data_rule``, both
-        platforms). Where the series come from: down the columns where the range has more rows
-        than columns, else along the rows (``series_in`` chooses); the first row names the
-        series where its cells past the first are texts, or where the top-left cell is blank;
-        the first column gives the categories (a scatter chart's x values) where its cells
-        below the names are texts or dates, or where the top-left cell is blank, and is a series
-        where they are numbers; a scatter chart takes it as x values whatever it holds. The
-        chart's caches hold the cells' values, and its parts are Excel's but for the style and
-        colors parts, which a new chart does not carry (``docs/differs.md``).
+        platforms). Where the series come from (captures ``chart_label_blanks``, ``_more`` and
+        ``_corners``, both platforms): the first columns hold labels, the categories, up to the
+        last text or date of the range's last row, and the first rows hold the series' names, up
+        to the last text or date of its last column. So a blank among the labels is a label
+        without a text, but a blank last label makes the column a series; numbers, logicals and
+        errors are no labels. Where the top-left cell is blank, the labels and names reach as far
+        as the blank cells beside it. The series run down the columns where more rows than
+        columns are left, else along the rows (``series_in`` chooses). A scatter chart takes
+        numbers in the first column as its x values. The chart's caches hold the cells' values,
+        and its parts are Excel's but for the style and colors parts, which a new chart does not
+        carry (``docs/differs.md``).
 
         Args:
             cell: The cell of its top-left corner.
@@ -8010,7 +8013,7 @@ class Sheet:
             if one.categories is None:
                 edited.remove_data(across)
             else:
-                typed = "strRef" if isinstance(categories, xlio.StrCache) else "numRef"
+                typed = _chart_add.typed(categories)
                 edited.set_data(across, typed, reference=one.categories, cache=categories)
             edited.set_data(f"{where}/{'yVal' if scatter else 'val'}", "numRef",
                             reference=one.values, cache=values)  # fmt: skip
@@ -8226,12 +8229,14 @@ class Sheet:
         The series come from ``data`` by the rule :meth:`add_chart` follows, each in place of the
         chart's series of the same position, its formatting kept where the two share cells (as
         :meth:`change_chart_series`); those past the new range's go (capture ``chart_change``).
+        They run as the chart's own do, down the columns or along the rows, whatever the range's
+        shape (capture ``chart_label_blanks_more``).
 
         Args:
             chart: The chart's name (case aside), or the chart itself, from
                 :attr:`Workbook.charts`.
             data: The range, on this sheet or another (``"Data!A1:C8"``).
-            series_in: ``"rows"`` or ``"columns"``, over the rule's choice.
+            series_in: ``"rows"`` or ``"columns"``, over the chart's own direction.
 
         Raises:
             KeyError: No chart of that name on the sheet, or a reference that names no sheet.

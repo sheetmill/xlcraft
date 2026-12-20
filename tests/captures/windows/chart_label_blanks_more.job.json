@@ -1,0 +1,5391 @@
+{
+ "schema": 1,
+ "job_id": "xlcraft-20261220-100128-chart-label-blanks-more",
+ "package": "xlcraft",
+ "purpose": "xlcraft charts: Insert > Chart's data rule where labels or names are blank",
+ "requires": {
+  "edition": "Microsoft 365"
+ },
+ "workbooks": [
+  {
+   "file": "chart_label_blanks_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A1:C5",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "C1",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "column_full_0"
+    },
+    {
+     "op": "save_as",
+     "name": "column_full.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_label_blanks_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A9:E11",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "C1",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "column_wide_full_0"
+    },
+    {
+     "op": "save_as",
+     "name": "column_wide_full.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_label_blanks_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A17:C19",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "C1",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "column_square_0"
+    },
+    {
+     "op": "save_as",
+     "name": "column_square.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_label_blanks_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A25:C29",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "C1",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "column_two_labels_0"
+    },
+    {
+     "op": "save_as",
+     "name": "column_two_labels.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_label_blanks_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A33:D37",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "C1",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "column_two_labels_two_series_0"
+    },
+    {
+     "op": "save_as",
+     "name": "column_two_labels_two_series.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_label_blanks_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A41:C45",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "C1",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "column_two_labels_grouped_0"
+    },
+    {
+     "op": "save_as",
+     "name": "column_two_labels_grouped.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_label_blanks_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A49:C53",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "C1",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "column_two_labels_second_last_0"
+    },
+    {
+     "op": "save_as",
+     "name": "column_two_labels_second_last.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_label_blanks_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A57:E59",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "C1",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "column_two_names_0"
+    },
+    {
+     "op": "save_as",
+     "name": "column_two_names.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_label_blanks_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A65:C70",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "C1",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "column_two_names_tall_0"
+    },
+    {
+     "op": "save_as",
+     "name": "column_two_names_tall.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_label_blanks_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A73:C78",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "C1",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "column_two_names_grouped_0"
+    },
+    {
+     "op": "save_as",
+     "name": "column_two_names_grouped.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_label_blanks_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A81:C85",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "C1",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "column_value_text_last_0"
+    },
+    {
+     "op": "save_as",
+     "name": "column_value_text_last.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_label_blanks_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A89:C93",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "C1",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "column_value_text_corner_0"
+    },
+    {
+     "op": "save_as",
+     "name": "column_value_text_corner.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_label_blanks_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A97:C101",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "C1",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "column_value_blank_last_0"
+    },
+    {
+     "op": "save_as",
+     "name": "column_value_blank_last.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_label_blanks_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A105:C109",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "C1",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "column_value_blank_corner_0"
+    },
+    {
+     "op": "save_as",
+     "name": "column_value_blank_corner.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_label_blanks_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A113:C117",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "C1",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "column_value_blank_first_0"
+    },
+    {
+     "op": "save_as",
+     "name": "column_value_blank_first.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_label_blanks_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A121:C124",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "C1",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "column_all_text_0"
+    },
+    {
+     "op": "save_as",
+     "name": "column_all_text.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_label_blanks_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A129:C133",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "C1",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "column_label_error_last_0"
+    },
+    {
+     "op": "save_as",
+     "name": "column_label_error_last.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_label_blanks_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A137:C141",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "C1",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "column_label_logical_last_0"
+    },
+    {
+     "op": "save_as",
+     "name": "column_label_logical_last.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_label_blanks_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A145:C149",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "C1",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "column_label_empty_last_0"
+    },
+    {
+     "op": "save_as",
+     "name": "column_label_empty_last.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_label_blanks_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A153:C157",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "C1",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "column_label_date_after_numbers_0"
+    },
+    {
+     "op": "save_as",
+     "name": "column_label_date_after_numbers.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_label_blanks_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A161:C165",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "C1",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "column_name_error_last_0"
+    },
+    {
+     "op": "save_as",
+     "name": "column_name_error_last.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_label_blanks_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A169:C173",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "C1",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "column_name_logical_last_0"
+    },
+    {
+     "op": "save_as",
+     "name": "column_name_logical_last.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_label_blanks_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A177:C181",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "C1",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "column_name_date_last_0"
+    },
+    {
+     "op": "save_as",
+     "name": "column_name_date_last.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_label_blanks_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A185:C189",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "C1",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "column_name_empty_last_0"
+    },
+    {
+     "op": "save_as",
+     "name": "column_name_empty_last.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_label_blanks_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A193:C197",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "C1",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "column_ends_number_0"
+    },
+    {
+     "op": "save_as",
+     "name": "column_ends_number.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_label_blanks_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A201:C205",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "C1",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "column_ends_blank_0"
+    },
+    {
+     "op": "save_as",
+     "name": "column_ends_blank.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_label_blanks_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A209:C213",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "C1",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "column_ends_blank_date_0"
+    },
+    {
+     "op": "save_as",
+     "name": "column_ends_blank_date.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_label_blanks_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A217:C221",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "C1",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "column_first_error_0"
+    },
+    {
+     "op": "save_as",
+     "name": "column_first_error.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_label_blanks_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A225:C229",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "C1",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "column_first_logical_0"
+    },
+    {
+     "op": "save_as",
+     "name": "column_first_logical.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_label_blanks_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A233:B237",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "C1",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "column_label_first_one_series_0"
+    },
+    {
+     "op": "save_as",
+     "name": "column_label_first_one_series.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_label_blanks_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A241:B245",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "C1",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "column_numbers_one_series_0"
+    },
+    {
+     "op": "save_as",
+     "name": "column_numbers_one_series.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_label_blanks_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A249:B253",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "C1",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "column_labels_one_series_0"
+    },
+    {
+     "op": "save_as",
+     "name": "column_labels_one_series.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_label_blanks_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A257:D261",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "C1",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "column_corner_both_0"
+    },
+    {
+     "op": "save_as",
+     "name": "column_corner_both.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_label_blanks_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A265:C269",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "C1",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "column_corner_deep_0"
+    },
+    {
+     "op": "save_as",
+     "name": "column_corner_deep.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_label_blanks_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A273:E277",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "C1",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "column_corner_wide_0"
+    },
+    {
+     "op": "save_as",
+     "name": "column_corner_wide.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_label_blanks_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A281:D285",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "C1",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "column_corner_two_labels_0"
+    },
+    {
+     "op": "save_as",
+     "name": "column_corner_two_labels.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_label_blanks_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A289:D293",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "C1",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "column_corner_two_labels_blank_0"
+    },
+    {
+     "op": "save_as",
+     "name": "column_corner_two_labels_blank.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_label_blanks_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A297:D301",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "C1",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "column_corner_two_labels_grouped_0"
+    },
+    {
+     "op": "save_as",
+     "name": "column_corner_two_labels_grouped.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_label_blanks_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A305:C309",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "C1",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "column_corner_empty_label_first_0"
+    },
+    {
+     "op": "save_as",
+     "name": "column_corner_empty_label_first.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_label_blanks_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A313:C317",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "C1",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "column_corner_numbers_first_0"
+    },
+    {
+     "op": "save_as",
+     "name": "column_corner_numbers_first.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_label_blanks_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A321:C325",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "C1",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "column_corner_names_numbers_0"
+    },
+    {
+     "op": "save_as",
+     "name": "column_corner_names_numbers.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_label_blanks_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A329:B333",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "C1",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "column_corner_one_series_0"
+    },
+    {
+     "op": "save_as",
+     "name": "column_corner_one_series.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_label_blanks_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A337:D340",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "C1",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "column_way_labels_only_0"
+    },
+    {
+     "op": "save_as",
+     "name": "column_way_labels_only.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_label_blanks_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A345:D349",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "C1",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "column_way_names_only_0"
+    },
+    {
+     "op": "save_as",
+     "name": "column_way_names_only.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_label_blanks_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A353:D356",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "C1",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "column_way_two_labels_0"
+    },
+    {
+     "op": "save_as",
+     "name": "column_way_two_labels.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_label_blanks_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A361:D365",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "C1",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "column_way_two_names_0"
+    },
+    {
+     "op": "save_as",
+     "name": "column_way_two_names.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_label_blanks_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A369:D373",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "C1",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "column_way_corner_0"
+    },
+    {
+     "op": "save_as",
+     "name": "column_way_corner.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_label_blanks_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A377:E377",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "C1",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "column_one_row_named_0"
+    },
+    {
+     "op": "save_as",
+     "name": "column_one_row_named.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_label_blanks_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A385:E385",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "C1",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "column_one_row_blank_name_0"
+    },
+    {
+     "op": "save_as",
+     "name": "column_one_row_blank_name.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_label_blanks_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A393:E393",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "C1",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "column_one_row_blank_last_0"
+    },
+    {
+     "op": "save_as",
+     "name": "column_one_row_blank_last.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_label_blanks_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A401:A404",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "C1",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "column_one_column_named_0"
+    },
+    {
+     "op": "save_as",
+     "name": "column_one_column_named.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_label_blanks_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A409:A412",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "C1",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "column_one_column_blank_name_0"
+    },
+    {
+     "op": "save_as",
+     "name": "column_one_column_blank_name.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_label_blanks_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A417:A420",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "C1",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "column_one_column_blank_last_0"
+    },
+    {
+     "op": "save_as",
+     "name": "column_one_column_blank_last.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_label_blanks_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A1:C5",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "D",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "scatter_full_0"
+    },
+    {
+     "op": "save_as",
+     "name": "scatter_full.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_label_blanks_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A9:E11",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "D",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "scatter_wide_full_0"
+    },
+    {
+     "op": "save_as",
+     "name": "scatter_wide_full.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_label_blanks_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A17:C19",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "D",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "scatter_square_0"
+    },
+    {
+     "op": "save_as",
+     "name": "scatter_square.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_label_blanks_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A25:C29",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "D",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "scatter_two_labels_0"
+    },
+    {
+     "op": "save_as",
+     "name": "scatter_two_labels.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_label_blanks_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A33:D37",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "D",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "scatter_two_labels_two_series_0"
+    },
+    {
+     "op": "save_as",
+     "name": "scatter_two_labels_two_series.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_label_blanks_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A41:C45",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "D",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "scatter_two_labels_grouped_0"
+    },
+    {
+     "op": "save_as",
+     "name": "scatter_two_labels_grouped.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_label_blanks_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A49:C53",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "D",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "scatter_two_labels_second_last_0"
+    },
+    {
+     "op": "save_as",
+     "name": "scatter_two_labels_second_last.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_label_blanks_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A57:E59",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "D",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "scatter_two_names_0"
+    },
+    {
+     "op": "save_as",
+     "name": "scatter_two_names.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_label_blanks_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A65:C70",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "D",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "scatter_two_names_tall_0"
+    },
+    {
+     "op": "save_as",
+     "name": "scatter_two_names_tall.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_label_blanks_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A73:C78",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "D",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "scatter_two_names_grouped_0"
+    },
+    {
+     "op": "save_as",
+     "name": "scatter_two_names_grouped.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_label_blanks_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A81:C85",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "D",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "scatter_value_text_last_0"
+    },
+    {
+     "op": "save_as",
+     "name": "scatter_value_text_last.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_label_blanks_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A89:C93",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "D",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "scatter_value_text_corner_0"
+    },
+    {
+     "op": "save_as",
+     "name": "scatter_value_text_corner.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_label_blanks_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A97:C101",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "D",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "scatter_value_blank_last_0"
+    },
+    {
+     "op": "save_as",
+     "name": "scatter_value_blank_last.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_label_blanks_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A105:C109",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "D",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "scatter_value_blank_corner_0"
+    },
+    {
+     "op": "save_as",
+     "name": "scatter_value_blank_corner.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_label_blanks_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A113:C117",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "D",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "scatter_value_blank_first_0"
+    },
+    {
+     "op": "save_as",
+     "name": "scatter_value_blank_first.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_label_blanks_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A121:C124",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "D",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "scatter_all_text_0"
+    },
+    {
+     "op": "save_as",
+     "name": "scatter_all_text.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_label_blanks_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A129:C133",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "D",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "scatter_label_error_last_0"
+    },
+    {
+     "op": "save_as",
+     "name": "scatter_label_error_last.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_label_blanks_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A137:C141",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "D",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "scatter_label_logical_last_0"
+    },
+    {
+     "op": "save_as",
+     "name": "scatter_label_logical_last.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_label_blanks_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A145:C149",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "D",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "scatter_label_empty_last_0"
+    },
+    {
+     "op": "save_as",
+     "name": "scatter_label_empty_last.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_label_blanks_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A153:C157",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "D",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "scatter_label_date_after_numbers_0"
+    },
+    {
+     "op": "save_as",
+     "name": "scatter_label_date_after_numbers.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_label_blanks_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A161:C165",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "D",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "scatter_name_error_last_0"
+    },
+    {
+     "op": "save_as",
+     "name": "scatter_name_error_last.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_label_blanks_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A169:C173",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "D",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "scatter_name_logical_last_0"
+    },
+    {
+     "op": "save_as",
+     "name": "scatter_name_logical_last.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_label_blanks_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A177:C181",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "D",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "scatter_name_date_last_0"
+    },
+    {
+     "op": "save_as",
+     "name": "scatter_name_date_last.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_label_blanks_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A185:C189",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "D",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "scatter_name_empty_last_0"
+    },
+    {
+     "op": "save_as",
+     "name": "scatter_name_empty_last.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_label_blanks_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A193:C197",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "D",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "scatter_ends_number_0"
+    },
+    {
+     "op": "save_as",
+     "name": "scatter_ends_number.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_label_blanks_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A201:C205",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "D",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "scatter_ends_blank_0"
+    },
+    {
+     "op": "save_as",
+     "name": "scatter_ends_blank.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_label_blanks_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A209:C213",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "D",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "scatter_ends_blank_date_0"
+    },
+    {
+     "op": "save_as",
+     "name": "scatter_ends_blank_date.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_label_blanks_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A217:C221",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "D",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "scatter_first_error_0"
+    },
+    {
+     "op": "save_as",
+     "name": "scatter_first_error.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_label_blanks_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A225:C229",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "D",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "scatter_first_logical_0"
+    },
+    {
+     "op": "save_as",
+     "name": "scatter_first_logical.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_label_blanks_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A233:B237",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "D",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "scatter_label_first_one_series_0"
+    },
+    {
+     "op": "save_as",
+     "name": "scatter_label_first_one_series.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_label_blanks_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A241:B245",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "D",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "scatter_numbers_one_series_0"
+    },
+    {
+     "op": "save_as",
+     "name": "scatter_numbers_one_series.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_label_blanks_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A249:B253",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "D",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "scatter_labels_one_series_0"
+    },
+    {
+     "op": "save_as",
+     "name": "scatter_labels_one_series.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_label_blanks_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A257:D261",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "D",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "scatter_corner_both_0"
+    },
+    {
+     "op": "save_as",
+     "name": "scatter_corner_both.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_label_blanks_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A265:C269",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "D",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "scatter_corner_deep_0"
+    },
+    {
+     "op": "save_as",
+     "name": "scatter_corner_deep.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_label_blanks_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A273:E277",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "D",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "scatter_corner_wide_0"
+    },
+    {
+     "op": "save_as",
+     "name": "scatter_corner_wide.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_label_blanks_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A281:D285",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "D",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "scatter_corner_two_labels_0"
+    },
+    {
+     "op": "save_as",
+     "name": "scatter_corner_two_labels.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_label_blanks_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A289:D293",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "D",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "scatter_corner_two_labels_blank_0"
+    },
+    {
+     "op": "save_as",
+     "name": "scatter_corner_two_labels_blank.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_label_blanks_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A297:D301",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "D",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "scatter_corner_two_labels_grouped_0"
+    },
+    {
+     "op": "save_as",
+     "name": "scatter_corner_two_labels_grouped.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_label_blanks_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A305:C309",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "D",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "scatter_corner_empty_label_first_0"
+    },
+    {
+     "op": "save_as",
+     "name": "scatter_corner_empty_label_first.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_label_blanks_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A313:C317",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "D",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "scatter_corner_numbers_first_0"
+    },
+    {
+     "op": "save_as",
+     "name": "scatter_corner_numbers_first.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_label_blanks_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A321:C325",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "D",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "scatter_corner_names_numbers_0"
+    },
+    {
+     "op": "save_as",
+     "name": "scatter_corner_names_numbers.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_label_blanks_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A329:B333",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "D",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "scatter_corner_one_series_0"
+    },
+    {
+     "op": "save_as",
+     "name": "scatter_corner_one_series.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_label_blanks_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A337:D340",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "D",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "scatter_way_labels_only_0"
+    },
+    {
+     "op": "save_as",
+     "name": "scatter_way_labels_only.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_label_blanks_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A345:D349",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "D",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "scatter_way_names_only_0"
+    },
+    {
+     "op": "save_as",
+     "name": "scatter_way_names_only.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_label_blanks_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A353:D356",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "D",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "scatter_way_two_labels_0"
+    },
+    {
+     "op": "save_as",
+     "name": "scatter_way_two_labels.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_label_blanks_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A361:D365",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "D",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "scatter_way_two_names_0"
+    },
+    {
+     "op": "save_as",
+     "name": "scatter_way_two_names.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_label_blanks_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A369:D373",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "D",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "scatter_way_corner_0"
+    },
+    {
+     "op": "save_as",
+     "name": "scatter_way_corner.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_label_blanks_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A377:E377",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "D",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "scatter_one_row_named_0"
+    },
+    {
+     "op": "save_as",
+     "name": "scatter_one_row_named.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_label_blanks_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A385:E385",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "D",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "scatter_one_row_blank_name_0"
+    },
+    {
+     "op": "save_as",
+     "name": "scatter_one_row_blank_name.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_label_blanks_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A393:E393",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "D",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "scatter_one_row_blank_last_0"
+    },
+    {
+     "op": "save_as",
+     "name": "scatter_one_row_blank_last.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_label_blanks_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A401:A404",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "D",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "scatter_one_column_named_0"
+    },
+    {
+     "op": "save_as",
+     "name": "scatter_one_column_named.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_label_blanks_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A409:A412",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "D",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "scatter_one_column_blank_name_0"
+    },
+    {
+     "op": "save_as",
+     "name": "scatter_one_column_blank_name.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_label_blanks_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A417:A420",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "D",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "scatter_one_column_blank_last_0"
+    },
+    {
+     "op": "save_as",
+     "name": "scatter_one_column_blank_last.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_label_blanks_more_held_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Held",
+     "select": "A20",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "5"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "JC",
+      {
+       "wait": 1
+      },
+      "E",
+      {
+       "wait": 2
+      },
+      {
+       "chord": [
+        "alt",
+        "d"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "=Data!$A$1:$C$5",
+      {
+       "key": "tab"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "alt",
+        "s"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "picture": "data"
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "picture": "after"
+      },
+      {
+       "key": "escape"
+      }
+     ],
+     "id": "data_full_0"
+    },
+    {
+     "op": "save_as",
+     "name": "data_full.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_label_blanks_more_held_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Held",
+     "select": "A20",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "5"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "JC",
+      {
+       "wait": 1
+      },
+      "E",
+      {
+       "wait": 2
+      },
+      {
+       "chord": [
+        "alt",
+        "d"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "=Data!$A$9:$E$11",
+      {
+       "key": "tab"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "alt",
+        "s"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "picture": "data"
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "picture": "after"
+      },
+      {
+       "key": "escape"
+      }
+     ],
+     "id": "data_wide_full_0"
+    },
+    {
+     "op": "save_as",
+     "name": "data_wide_full.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_label_blanks_more_held_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Held",
+     "select": "A20",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "5"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "JC",
+      {
+       "wait": 1
+      },
+      "E",
+      {
+       "wait": 2
+      },
+      {
+       "chord": [
+        "alt",
+        "d"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "=Data!$A$17:$C$19",
+      {
+       "key": "tab"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "alt",
+        "s"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "picture": "data"
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "picture": "after"
+      },
+      {
+       "key": "escape"
+      }
+     ],
+     "id": "data_square_0"
+    },
+    {
+     "op": "save_as",
+     "name": "data_square.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_label_blanks_more_held_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Held",
+     "select": "A20",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "5"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "JC",
+      {
+       "wait": 1
+      },
+      "E",
+      {
+       "wait": 2
+      },
+      {
+       "chord": [
+        "alt",
+        "d"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "=Data!$A$33:$D$37",
+      {
+       "key": "tab"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "alt",
+        "s"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "picture": "data"
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "picture": "after"
+      },
+      {
+       "key": "escape"
+      }
+     ],
+     "id": "data_two_labels_two_series_0"
+    },
+    {
+     "op": "save_as",
+     "name": "data_two_labels_two_series.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_label_blanks_more_held_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Held",
+     "select": "A20",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "5"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "JC",
+      {
+       "wait": 1
+      },
+      "E",
+      {
+       "wait": 2
+      },
+      {
+       "chord": [
+        "alt",
+        "d"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "=Data!$A$257:$D$261",
+      {
+       "key": "tab"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "alt",
+        "s"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "picture": "data"
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "picture": "after"
+      },
+      {
+       "key": "escape"
+      }
+     ],
+     "id": "data_corner_both_0"
+    },
+    {
+     "op": "save_as",
+     "name": "data_corner_both.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_label_blanks_more_held_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Held",
+     "select": "A20",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "5"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "JC",
+      {
+       "wait": 1
+      },
+      "E",
+      {
+       "wait": 2
+      },
+      {
+       "chord": [
+        "alt",
+        "d"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "=Data!$A$337:$D$340",
+      {
+       "key": "tab"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "alt",
+        "s"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "picture": "data"
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "picture": "after"
+      },
+      {
+       "key": "escape"
+      }
+     ],
+     "id": "data_way_labels_only_0"
+    },
+    {
+     "op": "save_as",
+     "name": "data_way_labels_only.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_label_blanks_more_held_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Held",
+     "select": "A20",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "5"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "JC",
+      {
+       "wait": 1
+      },
+      "E",
+      {
+       "wait": 2
+      },
+      {
+       "chord": [
+        "alt",
+        "d"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "=Data!$A$361:$D$365",
+      {
+       "key": "tab"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "alt",
+        "s"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "picture": "data"
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "picture": "after"
+      },
+      {
+       "key": "escape"
+      }
+     ],
+     "id": "data_way_two_names_0"
+    },
+    {
+     "op": "save_as",
+     "name": "data_way_two_names.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_label_blanks_more_held_rows_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Held",
+     "select": "A20",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "5"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "JC",
+      {
+       "wait": 1
+      },
+      "E",
+      {
+       "wait": 2
+      },
+      {
+       "chord": [
+        "alt",
+        "d"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "=Data!$A$1:$C$5",
+      {
+       "key": "tab"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "alt",
+        "s"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "picture": "data"
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "picture": "after"
+      },
+      {
+       "key": "escape"
+      }
+     ],
+     "id": "data_rows_full_0"
+    },
+    {
+     "op": "save_as",
+     "name": "data_rows_full.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_label_blanks_more_held_rows_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Held",
+     "select": "A20",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "5"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "JC",
+      {
+       "wait": 1
+      },
+      "E",
+      {
+       "wait": 2
+      },
+      {
+       "chord": [
+        "alt",
+        "d"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "=Data!$A$9:$E$11",
+      {
+       "key": "tab"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "alt",
+        "s"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "picture": "data"
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "picture": "after"
+      },
+      {
+       "key": "escape"
+      }
+     ],
+     "id": "data_rows_wide_full_0"
+    },
+    {
+     "op": "save_as",
+     "name": "data_rows_wide_full.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_label_blanks_more_held_rows_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Held",
+     "select": "A20",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "5"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "JC",
+      {
+       "wait": 1
+      },
+      "E",
+      {
+       "wait": 2
+      },
+      {
+       "chord": [
+        "alt",
+        "d"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "=Data!$A$17:$C$19",
+      {
+       "key": "tab"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "alt",
+        "s"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "picture": "data"
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "picture": "after"
+      },
+      {
+       "key": "escape"
+      }
+     ],
+     "id": "data_rows_square_0"
+    },
+    {
+     "op": "save_as",
+     "name": "data_rows_square.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_label_blanks_more_held_rows_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Held",
+     "select": "A20",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "5"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "JC",
+      {
+       "wait": 1
+      },
+      "E",
+      {
+       "wait": 2
+      },
+      {
+       "chord": [
+        "alt",
+        "d"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "=Data!$A$33:$D$37",
+      {
+       "key": "tab"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "alt",
+        "s"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "picture": "data"
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "picture": "after"
+      },
+      {
+       "key": "escape"
+      }
+     ],
+     "id": "data_rows_two_labels_two_series_0"
+    },
+    {
+     "op": "save_as",
+     "name": "data_rows_two_labels_two_series.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_label_blanks_more_held_rows_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Held",
+     "select": "A20",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "5"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "JC",
+      {
+       "wait": 1
+      },
+      "E",
+      {
+       "wait": 2
+      },
+      {
+       "chord": [
+        "alt",
+        "d"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "=Data!$A$257:$D$261",
+      {
+       "key": "tab"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "alt",
+        "s"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "picture": "data"
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "picture": "after"
+      },
+      {
+       "key": "escape"
+      }
+     ],
+     "id": "data_rows_corner_both_0"
+    },
+    {
+     "op": "save_as",
+     "name": "data_rows_corner_both.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_label_blanks_more_held_rows_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Held",
+     "select": "A20",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "5"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "JC",
+      {
+       "wait": 1
+      },
+      "E",
+      {
+       "wait": 2
+      },
+      {
+       "chord": [
+        "alt",
+        "d"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "=Data!$A$337:$D$340",
+      {
+       "key": "tab"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "alt",
+        "s"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "picture": "data"
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "picture": "after"
+      },
+      {
+       "key": "escape"
+      }
+     ],
+     "id": "data_rows_way_labels_only_0"
+    },
+    {
+     "op": "save_as",
+     "name": "data_rows_way_labels_only.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_label_blanks_more_held_rows_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Held",
+     "select": "A20",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "5"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "JC",
+      {
+       "wait": 1
+      },
+      "E",
+      {
+       "wait": 2
+      },
+      {
+       "chord": [
+        "alt",
+        "d"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "=Data!$A$361:$D$365",
+      {
+       "key": "tab"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "alt",
+        "s"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "picture": "data"
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "picture": "after"
+      },
+      {
+       "key": "escape"
+      }
+     ],
+     "id": "data_rows_way_two_names_0"
+    },
+    {
+     "op": "save_as",
+     "name": "data_rows_way_two_names.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  }
+ ]
+}

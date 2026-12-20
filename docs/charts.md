@@ -33,7 +33,10 @@ assert name == "Chart 1"
 ```
 
 The range is read as Insert > Chart reads it: which way the series run, which cells name them and
-which are the categories. `series_in="rows"` or `"columns"` overrides the direction. The title and the
+which are the categories. A blank among the labels stays a label without a text. The last label and the
+last name decide, though: where the last label is blank or a number, Excel plots the column of labels as a
+series, and so does xlcraft; give `series=` to say which cells are what. `series_in="rows"` or `"columns"`
+overrides the direction. The title and the
 legend are Excel's automatic ones unless you give your own; `None` leaves them out.
 
 ```python

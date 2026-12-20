@@ -440,7 +440,7 @@ def _rewired(
         if data is not None:
             out.append(lambda c: c.remove_data(spot))
     elif data is None or not same_reference(data.reference, new.categories):
-        typed = "strRef" if isinstance(across, xlio.StrCache) else "numRef"
+        typed = _chart_add.typed(across)
         out.append(lambda c: c.set_data(spot, typed, reference=new.categories, cache=across))
     if out and unread:
         raise feature(f"a series reading {', '.join(unread)}", sheet)
@@ -475,12 +475,18 @@ def data(
     kind = str(view.kind)
     if len(chart.groups) > 1:
         raise feature("a combination's data range", view.sheet)
-    planned = _chart_add.plan(snapshot, source, ref, kind, series_in)
+    scatter = kind == "scatter"
+    reads_now = [v.reference for g in chart.groups for s in g.series
+                 if (v := s.y_val if scatter else s.val) is not None and v.reference]  # fmt: skip
+    down = next((d for r in reads_now if (d := _chart_add.one_column(r)) is not None), None)
+    planned = _chart_add.plan(
+        snapshot, source, ref, kind, series_in,
+        None if down is None else "columns" if down else "rows",
+    )  # fmt: skip
     if not planned:
         raise RefusedError("chart.data", f"a range of blank cells: {ref!r}", sheet=source)
     more = len(planned) - len(view.series)
     held = [series_at(chart, k)[1] for k in range(1, len(view.series) + 1)]
-    scatter = kind == "scatter"
     for k, new in enumerate(planned):
         reads = [j for j, s in enumerate(held) if (v := s.y_val if scatter else s.val) is not None
                  and _share_cells(v.reference, new.values)]  # fmt: skip
@@ -527,7 +533,7 @@ def _added(
         if new.categories is None:
             c.remove_data(f"{where}/cat")
         else:
-            typed = "strRef" if isinstance(across, xlio.StrCache) else "numRef"
+            typed = _chart_add.typed(across)
             c.set_data(f"{where}/cat", typed, reference=new.categories, cache=across)
         c.set_data(f"{where}/val", "numRef", reference=new.values, cache=values)
         if new.color is not None:

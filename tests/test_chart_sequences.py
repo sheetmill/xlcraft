@@ -102,6 +102,13 @@ ADDED: dict[str, Change] = {
         book.add_chart_sheet("Gone", "line", "Data!A1:C6"),
         book.delete_sheet("Gone"),
     ),
+    "add with a blank label": lambda book: (
+        book["Data"].enter("A4", ""),
+        book["Data"].add_chart("J20", "column", "A1:C6"),
+    ),
+    "add with a blank name": lambda book: (
+        book["Data"].enter("B1", ""), book["Data"].add_chart("J20", "column", "A1:C6"),
+    ),
 }
 # fmt: on
 # every method on a chart the sheet holds, the chart added just before or stored
@@ -109,6 +116,10 @@ CHANGED: dict[str, Change] = {
     "nothing": lambda book: None,
     "change_chart": lambda book: book["Data"].change_chart(_held(book), title="=Data!B1"),
     "set_chart_data": lambda book: book["Data"].set_chart_data(_held(book), "A1:B5"),
+    "set_chart_data with a blank label": lambda book: (
+        book["Data"].enter("A3", ""),
+        book["Data"].set_chart_data(_held(book), "A1:B5"),
+    ),
     "add_chart_series": lambda book: book["Data"].add_chart_series(
         _held(book), ChartSeries("C2:C6", name="=Data!C1")
     ),
@@ -153,6 +164,7 @@ EDITS: dict[str, tuple[Change, Change, Change]] = {
         _enters(*((f"A{r}", str(r)) for r in range(2, 7))), _enters(("A3", "Down")),
         _enters(("A3", "7")),
     ),
+    "label emptied": (_enters(("A4", "")), _enters(("A6", "")), _enters(("A4", "East"))),
     "name": (_enters(("B1", "Sum")), _enters(("B1", "All")), _enters(("B1", "Sales"))),
     "amount": (_enters(("C3", "9")), _enters(("C3", "8")), _enters(("C3", "2"))),
     "formula's input": (_enters(("H1", "7")), _enters(("H1", "8")), _enters(("H1", "25"))),

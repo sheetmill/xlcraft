@@ -16,6 +16,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   saved or the chart's range set again, and then set back to what the opened file held: 0.4.0 saved the
   cell right and the chart with the value in between. A PivotChart did the same after a refresh. A file
   saved so is put right by Excel as it opens it; programs that show the stored values show the wrong one.
+- `Sheet.add_chart`, `Workbook.add_chart_sheet` and `Sheet.set_chart_data` read a range as Excel does where a
+  label or a series' name is blank, a number or an error, and where there are two columns of labels or rows of
+  names. One blank label made them plot the labels as a series of zeros, and a second column of labels was
+  always a series. Excel goes by the last label and the last name alone (captures `chart_label_blanks`,
+  `chart_label_blanks_more` and `chart_label_blanks_corners`): a range whose last label is blank still plots
+  its labels, as in Excel. The series' direction follows the cells left for the values, not the whole range,
+  so a range of as many rows as columns, or one more, can run the other way than in 0.4.0.
+- `Sheet.set_chart_data` keeps the chart's direction, series down columns or along rows, as Select Data does,
+  where it took the range's. `series_in=` still overrides it.
 - `Workbook.rename_sheet`, `delete_sheet` and `set_active_sheet` take a chart sheet; they raised `KeyError`, as
   if the workbook had none of that name (capture `chart_sheets`). `move_sheet`, `copy_sheet` and
   `set_sheet_visibility` did too, and now say that they do not take one yet (`chart.feature`).

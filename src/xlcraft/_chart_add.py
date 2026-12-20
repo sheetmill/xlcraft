@@ -1,12 +1,9 @@
 """Charts made as Insert > Chart makes them, on xlio's chart templates (private module).
 
-The data rule (capture ``chart_data_rule``, both platforms alike): the series run down the
-columns where the range has more rows than columns, else along the rows. Of the range's first row
-(series by columns; the first column of series by rows), the cells past the first name the series
-where they are all texts, or where the top-left cell is blank; the first column (the first row)
-below the names gives the categories where its cells are texts or dates, or where the top-left
-cell is blank, and is one more series where they are numbers. A scatter chart takes that first
-line as its x values whatever it holds, whenever two lines or more are left. Insert > Chart gives
+The data rule (captures ``chart_data_rule``, ``chart_label_blanks`` and its ``_more`` and
+``_corners``, both platforms alike): how many of the range's first rows hold names and how many of
+its first columns hold labels (:func:`_heads`), the direction of the series (:func:`_laid_out`),
+and for a scatter chart one line more as its x values. Insert > Chart gives
 each chart an automatic title and, with two series or more, a legend at the bottom; its size is
 5 by 3 inches (360 by 216 points; xlio's capture ``chart_template``, both platforms). Bar, line and
 pie charts take the column chart's series every time (capture ``chart_data_rule_more``, both
@@ -56,22 +53,82 @@ class Planned:
 
 
 def _kind_of(value: Any, code: str) -> str:
-    """``blank``, ``text``, ``date`` or ``number``: what the rule reads of a cell."""
-    if value is None or value == "":
+    """``blank``, ``text``, ``date`` or ``number``: what the rule reads of a cell.
+
+    A formula's empty text is a text; a logical or an error counts with the numbers, as no label
+    (capture ``chart_label_blanks``, ``logical_labels``, and ``_more``, ``label_error_last``).
+    """
+    if value is None:
         return "blank"
     if isinstance(value, str):
         return "text"
     if isinstance(value, float | int) and not isinstance(value, bool):
         return "date" if xlformat.NumberFormat.parse(code).is_date else "number"
-    return "text"  # a logical or an error is no number for the rule (not captured)
+    return "number"
+
+
+def _heads(kinds: list[list[str]]) -> tuple[int, int, bool]:
+    """How many first rows hold names, how many first columns labels; whether the corner is blank.
+
+    The last row decides the labels, the last column the names: they reach to its last text or
+    date. So a blank first or middle label is a label without a text, and a blank last one makes
+    the column a series. With a blank corner, the blank cells beside it decide: the labels' columns
+    are those blank along the first row, the names' rows those blank across them, each one where
+    all are. A row and a column are left for the values.
+    """
+    rows, columns = len(kinds), len(kinds[0])
+
+    def run(flags: list[bool]) -> int:
+        return flags.index(False) if False in flags else len(flags)
+
+    def last(line: list[str]) -> int:
+        return max((k for k, kind in enumerate(line, 1) if kind in ("text", "date")), default=0)
+
+    corner = kinds[0][0] == "blank"
+    if corner:
+        across = run([kind == "blank" for kind in kinds[0]])
+        across = 1 if across == columns else across
+        down = run([all(kind == "blank" for kind in row[:across]) for row in kinds])
+        down = 1 if down == rows else down
+    else:
+        across, down = last(kinds[-1]), last([row[-1] for row in kinds])
+    return min(down, rows - 1), min(across, columns - 1), corner
+
+
+def _laid_out(
+    kinds: list[list[str]], kind: str, series_in: str | None, held: str | None
+) -> tuple[int, int, bool]:
+    """:func:`_heads` for a chart of ``kind``, and whether its series run down the columns.
+
+    They do where more rows than columns are left for the values. A blank corner's rows of names
+    count there up to its width alone (capture ``chart_label_blanks_corners``: five rows and four
+    columns, with two rows of names beside one column of labels, run down the columns). ``held``:
+    the direction of the chart given the range, which it keeps as by Select Data.
+
+    A scatter chart takes one line more as its x values, where the range's first cell along them
+    is no text or date and the corner is not blank.
+    """
+    rows, columns = len(kinds), len(kinds[0])
+    down, across, corner = _heads(kinds)
+    way = series_in if series_in is not None else held
+    left = rows - (min(down, across) if corner else down)
+    by_columns = left > columns - across if way is None else way == "columns"
+    if kind == "scatter" and not corner:
+        if by_columns and across < columns - 1 and kinds[down][0] in ("number", "blank"):
+            across += 1
+        elif not by_columns and down < rows - 1 and kinds[0][across] in ("number", "blank"):
+            down += 1
+    return down, across, by_columns
 
 
 def plan(
-    data: bytes, sheet: str, ref: str, kind: str, series_in: str | None = None
+    data: bytes, sheet: str, ref: str, kind: str, series_in: str | None = None,
+    held: str | None = None,
 ) -> list[Planned]:  # fmt: skip
     """The series Insert > Chart makes of ``ref`` on ``sheet`` (module doc); none of blank cells.
 
-    ``series_in``: ``"rows"`` or ``"columns"`` over the rule's choice.
+    ``series_in``: ``"rows"`` or ``"columns"`` over the rule's choice; ``held``, the direction of
+    the series of the chart given the range.
     """
     cells = _chart_caches.Cells(data)
     grid = cells.area(sheet, ref)
@@ -80,56 +137,52 @@ def plan(
     if all(kind == "blank" for row in kinds for kind in row):
         return []
     r1, c1, r2, c2 = area(ref.replace("$", ""))
-    rows, columns = r2 - r1 + 1, c2 - c1 + 1
-    by_columns = rows > columns if series_in is None else series_in == "columns"
-    # lines along which the series run: (cells' kinds, a function from position to address)
-    count, length = (columns, rows) if by_columns else (rows, columns)
-
-    def at(line: int, k: int) -> tuple[int, int]:
-        return (r1 + k, c1 + line) if by_columns else (r1 + line, c1 + k)
-
-    def kind_at(line: int, k: int) -> str:
-        r, c = at(line, k)
-        return kinds[r - r1][c - c1]
-
-    corner = kind_at(0, 0) == "blank"
-    heads = [kind_at(line, 0) for line in range(1, count)]
-    named = corner or (bool(heads) and all(h == "text" for h in heads))
-    start = 1 if named else 0
-    first = [kind_at(0, k) for k in range(start, length)]
-    if kind == "scatter":
-        categorized = count > 1
-    else:
-        categorized = corner or (
-            count > 1 and bool(first) and all(f in ("text", "date") for f in first)
-        )
+    down, across, by_columns = _laid_out(kinds, kind, series_in, held)
     named_sheet = _chart_caches._sheet(sheet)
 
-    def place(r: int, c: int) -> str:
-        return f"${address(1, c)[:-1]}${r}"
+    def span(top: int, left: int, bottom: int, right: int) -> str:
+        a, b = (f"${address(1, c)[:-1]}${r}" for r, c in ((top, left), (bottom, right)))
+        return f"{named_sheet}!{a}" + ("" if a == b else f":{b}")
 
-    def span(line: int, top: int) -> str | None:
-        if top >= length:
-            return None
-        a, b = at(line, top), at(line, length - 1)
-        return f"{named_sheet}!{place(*a)}" + ("" if a == b else f":{place(*b)}")
-
-    def cell(line: int) -> str:
-        return f"{named_sheet}!{place(*at(line, 0))}"
-
-    out = []
-    for line in range(1 if categorized else 0, count):
-        values = span(line, start)
-        if values is None:
-            continue
-        numbers = all(f in ("date", "number", "blank") for f in first) and any(
-            f != "blank" for f in first
+    first_row, first_column = r1 + down, c1 + across  # the values' first
+    names = span(r1, first_column, first_row - 1, c2) if down else None
+    labels = span(first_row, c1, r2, first_column - 1) if across else None
+    heads = (
+        [k for row in kinds[down:] for k in row[:across]] if by_columns
+        else [k for row in kinds[:down] for k in row[across:]]
+    )  # fmt: skip
+    numbers = all(k != "text" for k in heads)
+    if by_columns:
+        return [
+            Planned(
+                span(r1, c, first_row - 1, c) if down else None, labels,
+                span(first_row, c, r2, c), numbers,
+            )
+            for c in range(first_column, c2 + 1)
+        ]  # fmt: skip
+    return [
+        Planned(
+            span(r, c1, r, first_column - 1) if across else None, names,
+            span(r, first_column, r, c2), numbers,
         )
-        out.append(Planned(
-            cell(line) if named else None, span(0, start) if categorized else None, values,
-            numbers,
-        ))  # fmt: skip
-    return out
+        for r in range(first_row, r2 + 1)
+    ]  # fmt: skip
+
+
+def one_column(reference: str) -> bool | None:
+    """Whether a reference to one area reads down a column; ``None`` for one cell or several."""
+    areas = _chart_caches._areas(reference)
+    if areas is None or len(areas) != 1:
+        return None
+    r1, c1, r2, c2 = area(areas[0][1].replace("$", ""))
+    return None if (r1, c1) == (r2, c2) else r1 != r2
+
+
+def typed(cache: Any) -> str:
+    """The kind of reference that holds a category or x value cache."""
+    if isinstance(cache, xlio.MultiLevelStrCache):
+        return "multiLvlStrRef"
+    return "strRef" if isinstance(cache, xlio.StrCache) else "numRef"
 
 
 def box_of(layout: Any, row: int, column: int, width: float, height: float) -> xlio.edit.DrawingBox:
@@ -153,19 +206,18 @@ def caches(
     for p in planned:
         name = None
         if p.name is not None:
-            name = _chart_caches.compute(
-                xlio.ChartData("", "strRef"), p.name, cells, visible_only=True, name=True
-            )
+            name = _chart_caches.name_inserted(p.name, cells)
         categories = None
         if p.categories is not None:
-            typed = (
-                "numRef"
-                if kind == "scatter" or p.numbers or _numbers(cells, p.categories)
+            several = not _chart_caches.one_line(p.categories)
+            held = (
+                "multiLvlStrRef" if several
+                else "numRef" if kind == "scatter" or p.numbers or _numbers(cells, p.categories)
                 else "strRef"
-            )
+            )  # fmt: skip
             categories = _chart_caches.compute(
-                xlio.ChartData("", typed), p.categories, cells, visible_only=True,
-                x_values=kind == "scatter",
+                xlio.ChartData("", held), p.categories, cells, visible_only=True,
+                x_values=kind == "scatter", points_down=one_column(p.values),
             )  # fmt: skip
         values = _chart_caches.compute(
             xlio.ChartData("", "numRef"), p.values, cells, visible_only=True

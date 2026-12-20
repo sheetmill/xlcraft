@@ -134,6 +134,7 @@ under `tests/captures/`.
 | `chart_change_mac.tsv`, `chart_change_excel_mac.xlsx`, `windows/chart_change.tsv` | `chart_change record BUILD`, `record-windows RESULTS` |
 | `windows/chart_data_rule.tsv`, `chart_data_rule_mac.tsv` | `chart_data_rule record windows RESULTS`, `record mac BUILD` |
 | `windows/chart_data_rule_more.tsv`, `chart_data_rule_more_mac.tsv` | `chart_data_rule record-more windows RESULTS`, `record-more mac BUILD` |
+| `windows/chart_label_blanks.tsv`, `chart_label_blanks_mac.tsv`; the same names with `_more` and `_corners` | `chart_label_blanks record windows RESULTS`, `record mac BUILD`; `record-more`, `record-corners` |
 | `windows/chart_sheets.tsv`, `chart_sheets_mac.tsv` | `chart_sheets record windows RESULTS`, `record mac BUILD` |
 | `windows/pivot_chart_shapes.tsv`, `pivot_chart_shapes_mac.tsv` | `pivot_chart_shapes record windows RESULTS`, `record mac BUILD` |
 | `windows/pivot_slicer_sheet.tsv`, `pivot_slicer_sheet_mac.tsv` | `pivot_slicer_sheet record windows RESULTS`, `record mac BUILD` |
@@ -818,19 +819,41 @@ data rule, ranges of thirteen shapes and contents each given to Insert > Chart a
 a scatter chart, by the ribbon's key tips on Windows and the Insert menu on the Mac
 (`windows/chart_data_rule.tsv`, `chart_data_rule_mac.tsv`; the series alike on both platforms but for the
 short date's format, below). The
-series run down the columns where the range has more rows than columns, else along the rows (a
-square range by rows). The first row (of series by columns; the first column of series by rows)
-names the series where its cells past the first are texts, or where the top-left cell is blank;
-the first column gives the categories where its cells below the names are texts or dates, or where
-the top-left cell is blank, and is a series where they are numbers. Number headers beside a text
-top-left cell are read as data, the categories then starting in the first row. A scatter chart
-takes the first column as its x values whatever it holds, whenever two columns or more are left.
+series of these ranges follow the rule below. Number headers beside a text top-left cell are read as data,
+the categories then starting in the first row.
 Each chart has an automatic title, and a legend at the bottom where it has two series or more.
 Dates as categories are a number reference, their cache's format the cells': the built-in short date
 as `m/d/yyyy` on Windows and `m/d/yy` on the Mac.
 The same ranges given as a bar, a line and a pie chart (`windows/chart_data_rule_more.tsv`,
 `chart_data_rule_more_mac.tsv`) take the column chart's series every time, a pie's every series
 written; a pie chart has its legend at the bottom with one series too, its legend listing the points.
+
+`capture/chart_label_blanks.py` (on `chart_label_blanks_base.xlsx`, `chart_label_blanks_more_base.xlsx` and
+`chart_label_blanks_corners_base.xlsx`, built with xlcraft): the same rule where labels or names are blank,
+empty texts, numbers, dates, logicals or errors, in two columns or rows, or beside a blank corner, 118 ranges
+each inserted as a column and as a scatter chart, by the same routes (`windows/chart_label_blanks.tsv`,
+`chart_label_blanks_mac.tsv`, and with `_more` and `_corners`; every inserted chart's series alike on both
+platforms). Which cells Excel reads:
+
+- *The top-left cell filled:* the labels' columns reach to the last text or date of the range's **last row**,
+  the names' rows to the last text or date of its **last column**; a row and a column are left for the values.
+  So a blank in the first or a middle label, or in any name but the last, changes nothing; a blank, a number, a
+  logical or an error as the last label makes the first column a series, and as the last name leaves the
+  series without names. A formula's empty text is a text. Two columns of labels are read as two levels where
+  the last row holds the inner label, its outer one blank or not.
+- *The top-left cell blank:* the labels' columns are the cells blank along the first row, the names' rows those
+  blank across these columns, each one where every cell is blank, whatever the other cells hold.
+- *The direction:* down the columns where more rows than columns are left for the values, else along the rows; a
+  blank corner's names' rows count up to its width.
+- *A scatter chart* takes one line more as its x values where the top-left cell is filled and the first cell of
+  the labels' column (the names' row, for series along rows) is blank, a number, a logical or an error.
+- *Caches:* a name read from several cells has a point a cell; labels, x values too, end at the last that shows a
+  text.
+
+The second and third suites, and the first, also give a chart on a sheet `Held` (the `_held` bases, its series
+down columns, and in `_held_rows` along rows) another range: by Select Data on Windows the series keep the
+chart's direction, whatever the range's shape. The Mac's object model (`set source data`) does too, but for a
+range with a blank top-left cell, which takes the range's: xlcraft follows Select Data on both platforms.
 
 `capture/chart_sheets.py` (on `chart_sheets_base.xlsx` and `chart_sheets_only_base.xlsx`, built with xlcraft):
 a chart sheet renamed and deleted as a person does it (Home > Format > Rename Sheet, Home > Delete > Delete
@@ -1133,6 +1156,12 @@ What xlcraft writes differently from Excel, each with its evidence:
 
 - **A deleted sheet's own names stay, as the workbook's.** Excel deletes a name local to the deleted sheet
   (`Counts` in capture `chart_sheets`, `delete_other`, both platforms); xlcraft keeps it, reading `#REF!`.
+- **Two caches of a chart just inserted.** Under two rows of names whose outer one is blank over the second
+  series (`Q1`, blank, above `Jan`, `Feb`), Excel caches that series' name with the outer name to its left
+  (`Q1`, `Feb`), and in one case (`data_rows_corner_both`) a blank outer name with the last series'; xlcraft
+  caches the cell's own (`Feb`). Where every label is a formula's empty text, Excel
+  writes the labels' reference without a cache; xlcraft writes one without points. The references are Excel's
+  (capture `chart_label_blanks`, `empty_labels`, and `_more`, `two_names_grouped`, both platforms).
 - **A chart cache's numbers are spelled from the value.** Excel writes a number into a chart's
   cache as its cell stores it, and the cell keeps how the value came in: the same number is stored
   at 17 digits (`295.83999999999997`) or the shortest way (`0.6`), and a constant may be either.

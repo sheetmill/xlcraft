@@ -303,6 +303,7 @@ def compute(
     x_values: bool = False,
     labels: bool = False,
     name: bool = False,
+    points_down: bool | None = None,
 ) -> Cache | None:
     """The cache Excel writes for ``source`` reading ``reference``; ``None``: not computable.
 
@@ -310,7 +311,8 @@ def compute(
     text cache (capture ``chart_caches``, ``set_text``). ``labels``: it is a series' categories,
     which a text among them turns into one too, whatever reference another program gave them
     (openpyxl's are ``numRef``; capture ``chart_cache_formats``). ``name``: it is a series' name,
-    written though its cell is hidden.
+    written though its cell is hidden. ``points_down``: whether the points of several levels of
+    labels go down the rows, where that is known; by the labels' shape otherwise.
     """
     areas = _areas(reference)
     if areas is None or source.type not in ("numRef", "strRef", "multiLvlStrRef"):
@@ -322,7 +324,7 @@ def compute(
             return None
         grids.append(grid)
     if source.type == "multiLvlStrRef":
-        return _multi_level(grids, cells, visible_only)
+        return _multi_level(grids, cells, visible_only, points_down)
     if name and len(grids) == 1:  # one point: the texts of the cells, by a space (chart_shapes)
         shown = [t for row in grids[0] for c in row if (t := _shown(c, cells))]
         return xlio.StrCache(1, (xlio.CachePoint(0, " ".join(shown)),) if shown else ())
@@ -339,9 +341,41 @@ def compute(
         )  # fmt: skip
         # labels end at the last that shows a text (captures chart_change, series_longer, and
         # chart_cache_formats), values at the last cell, blank or not
-        count = points[-1].idx + 1 if points and not x_values else len(line)
+        count = points[-1].idx + 1 if points else len(line)
         return xlio.StrCache(count, points)
     return _numbers(line)
+
+
+def name_inserted(reference: str, cells: Cells) -> xlio.StrCache | None:
+    """A series' name as Excel caches it in a chart it inserts: a point a cell.
+
+    Captures ``chart_label_blanks_more`` and ``_corners``, both platforms. Excel joins the cells'
+    texts in one point where it writes the chart of a file again (:func:`compute`, ``name``).
+    """
+    areas = _areas(reference)
+    grid = cells.area(*areas[0]) if areas is not None and len(areas) == 1 else None
+    if grid is None:
+        made = compute(xlio.ChartData("", "strRef"), reference, cells, visible_only=True, name=True)
+        return made if isinstance(made, xlio.StrCache) else None
+    shown = [_shown(cell, cells) for cell in _line(grid)]
+    points = tuple(xlio.CachePoint(i, text) for i, text in enumerate(shown) if text)
+    return xlio.StrCache(len(shown), points)
+
+
+def _same_name(made: Cache, held: Cache | None) -> bool:
+    """Whether a name's cache says what ``made`` does, a point a cell too."""
+    if not isinstance(made, xlio.StrCache) or not isinstance(held, xlio.StrCache):
+        return False
+    return " ".join(p.text for p in made.points) == " ".join(p.text for p in held.points)
+
+
+def one_line(reference: str) -> bool:
+    """Whether a reference's areas are each cells of one row or one column."""
+    for _, ref in _areas(reference) or ():
+        r1, c1, r2, c2 = area(ref.replace("$", ""))
+        if r1 != r2 and c1 != c2:
+            return False
+    return True
 
 
 def _captured_shape(grids: list[list[list[_Cell]]], *, name: bool) -> bool:
@@ -402,17 +436,27 @@ def _shown(cell: _Cell, cells: Cells) -> str:
     return xlformat.format_value(value, cell.format, date1904=cells.date1904)
 
 
-def _multi_level(grids: list[list[list[_Cell]]], cells: Cells, visible_only: bool) -> Cache | None:
+def _multi_level(
+    grids: list[list[list[_Cell]]],
+    cells: Cells,
+    visible_only: bool,
+    points_down: bool | None = None,
+) -> Cache | None:
     """A multi-level cache: a level a line along the shorter side, the innermost first.
 
     The points go along the longer side (capture ``chart_shapes``: three columns by five rows,
-    five by three, two rows of labels); ``None`` for a square or several areas, which no
-    capture shows.
+    five by three, two rows of labels), or down the rows as ``points_down`` says (a chart inserted
+    on three columns by three rows of labels, capture ``chart_label_blanks_corners``); ``None``
+    for a square where it does not say, or for several areas, which no capture shows.
     """
-    if len(grids) != 1 or not grids[0] or len(grids[0]) == len(grids[0][0]):
+    if len(grids) != 1 or not grids[0]:
         return None
     grid = grids[0]
-    if len(grid) < len(grid[0]):  # levels by rows: the points along the columns
+    if points_down is None and len(grid) == len(grid[0]):
+        return None
+    if (
+        not points_down if points_down is not None else len(grid) < len(grid[0])
+    ):  # levels by rows: the points along the columns
         grid = [list(column) for column in zip(*grid, strict=True)]
     rows = [row for row in grid if row and (row[0].shown or not visible_only)]
     columns = len(grid[0]) if grid else 0
@@ -615,7 +659,9 @@ def rewrite(
                         source.where, "strRef", reference=source.reference, cache=made
                     )
                     written.add(chart.part)
-                elif not same(made, source.cache):
+                elif not same(made, source.cache) and not (
+                    named_data and _same_name(made, source.cache)
+                ):
                     settled().chart(chart.part).set_cache(source.where, made)
                     written.add(chart.part)
     if unknown:
