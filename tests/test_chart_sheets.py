@@ -54,8 +54,6 @@ def test_a_sheet_is_renamed_and_deleted_as_in_excel(
             book.delete_sheet(sheet)
         book.save(out)
     excel, ours = _compared(_recorded(platform)[case]), _compared(rows(out))
-    if base == BASE and case == "delete_other":  # xlrecalc keeps a deleted sheet's name
-        ours.remove("book\tname\tCounts\tNone\t#REF!")
     assert ours == excel
 
 

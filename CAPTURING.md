@@ -1178,8 +1178,6 @@ What xlcraft writes differently from Excel, each with its evidence:
   (`g_cell_nofill`, `g_font_auto`); Excel's object model gives them a format of their own (a
   `none` pattern; an `auto` foreground: `o_nofill`, `o_autofont`), which keeps the same rows.
 
-- **A deleted sheet's own names stay, as the workbook's.** Excel deletes a name local to the deleted sheet
-  (`Counts` in capture `chart_sheets`, `delete_other`, both platforms); xlcraft keeps it, reading `#REF!`.
 - **Two caches of a chart just inserted.** Under two rows of names whose outer one is blank over the second
   series (`Q1`, blank, above `Jan`, `Feb`), Excel caches that series' name with the outer name to its left
   (`Q1`, `Feb`), and in one case (`data_rows_corner_both`) a blank outer name with the last series'; xlcraft

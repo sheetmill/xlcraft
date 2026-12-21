@@ -346,6 +346,14 @@ class Plan:
             sizes = self._sizes(edited, platform)
         if edited is not None and made_lines and sizes is not None:
             self._move_objects(edited, made, sizes)
+        # the deleted sheet's own names the other sheets' formulas read, before they are edited:
+        # those stay as the workbook's, reading #REF!, and Excel deletes the rest
+        in_use: set[str] | None = None
+        if deleted is not None:
+            in_use = set()
+            for name, part in self.sheets.items():
+                if name != deleted:
+                    in_use |= structure.names_read(self._pkg.read(part), deleted)
         for name, part in self.sheets.items():
             if name == deleted:
                 continue  # its part goes
@@ -385,7 +393,7 @@ class Plan:
                 self._pkg.set(part, new_part)
         workbook = self._pkg.workbook_part
         old = self._pkg.read(workbook)
-        new = structure.edit_workbook(old, made)
+        new = structure.edit_workbook(old, made, names_in_use=in_use)
         if new != old:
             self._pkg.set(workbook, new)
 

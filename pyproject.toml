@@ -114,5 +114,6 @@ markers = [
 ]
 
 [tool.uv.sources]
-# xlio's unreleased main, until its next release
+# xlio's and xlrecalc's unreleased mains, until their next releases
 xlio = { path = "../xlio", editable = true }
+xlrecalc = { path = "../xlrecalc", editable = true }

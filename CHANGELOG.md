@@ -22,6 +22,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   of two series, and capture `chart_kinds_insert`'s doughnuts, both recorded whole).
 
 ### Fixed
+- `Workbook.delete_sheet` kept the deleted sheet's own names as the workbook's, reading `#REF!`. Excel
+  deletes them, but for those a formula left in the workbook still reads (captures `chart_sheets`,
+  `delete_other`, here and `structure_names` in xlrecalc, both platforms), and so does xlcraft now.
 - `Sheet.add_chart(kind="pie", legend=None)` wrote a legend: Insert > Chart's pie has one, and it was kept.
   `legend=None` now leaves it out on every kind.
 - `Workbook.save` failed in 0.4.0 after `Sheet.add_chart` or `Workbook.add_chart_sheet` where a cell the new
