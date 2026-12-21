@@ -590,17 +590,6 @@ def given(kind: str, series: Sequence[ChartSeries], sheet: str, data: bytes) -> 
     return out
 
 
-def dated_or_text(data: bytes, reference: str | None) -> bool:
-    """Whether categories are dates or texts, some of them filled: a stock chart's axis."""
-    if reference is None:
-        return False
-    cells = _chart_caches.Cells(data)
-    at, _, ref = reference.rpartition("!")
-    grid = cells.area(at.strip("'").replace("''", "'"), ref)
-    found = [] if grid is None else [_kind_of(c.value, c.format) for row in grid for c in row]
-    return any(f != "blank" for f in found) and all(f != "number" for f in found)
-
-
 def _numbers(cells: _chart_caches.Cells, reference: str) -> bool:
     """Whether a reference's cells are dates or numbers alone, some of them filled."""
     at, _, ref = reference.rpartition("!")

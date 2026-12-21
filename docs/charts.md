@@ -224,7 +224,7 @@ changes, with an {class}`xlcraft.UnsupportedError` whose `code` says why:
 - a series that reads several rows and columns;
 - for an area, doughnut, radar or stock chart, anything but its title, legend, value axis gridlines and data
   labels at Excel's own place (none on a doughnut), and a stacked or percent stacked area chart; a radar
-  chart's markers; a stock chart without categories or over numbers that are no dates.
+  chart's markers.
 
 and when changing one, also:
 

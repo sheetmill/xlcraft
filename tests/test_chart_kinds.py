@@ -14,7 +14,7 @@ from pathlib import Path
 import pytest
 
 import xlcraft
-from xlcraft import ChartAxis, ChartSeries, DataLabels
+from xlcraft import ChartAxis, DataLabels
 
 BASE = Path(__file__).parent / "captures" / "chart_kinds_insert_base.xlsx"
 # a range of each kind, two series where the kind takes them
@@ -90,16 +90,80 @@ def test_the_doughnut_s_hole_is_written(tmp_path: Path) -> None:
 
 def test_a_stock_chart_takes_three_series() -> None:
     with xlcraft.open(BASE) as book:
-        with pytest.raises(xlcraft.RefusedError, match="three") as e:
+        with pytest.raises(xlcraft.RefusedError, match="three series") as e:
             book["Data"].add_chart("K2", "stock", "A1:C8")
         assert e.value.code == "chart.data"
-        # plain numbers or no categories: their axis is not recorded (xlio's chart_insert_more)
-        with pytest.raises(xlcraft.UnsupportedError, match="no dates"):
-            book["Data"].add_chart("K2", "stock", "B77:D81")
-        numbered = [ChartSeries(f"{c}43:{c}46", categories="A43:A46") for c in "BC"]
-        with pytest.raises(xlcraft.UnsupportedError, match="no dates"):
-            book["Data"].add_chart("K2", "stock", series=[*numbered, numbered[0]])
         assert book.charts == ()
+
+
+# xlio's capture chart_insert_bare (copied unchanged): its base's stock blocks, on the same cells
+_BARE = {"stock_values_only": "B68:D71", "stock_values_headed": "B67:D71",
+         "stock_numbers": "A79:D83", "stock_numbers_headed": "A85:D89"}  # fmt: skip
+
+
+def _bare_book(path: Path) -> None:
+    import datetime as dt
+
+    prices = [(12, 8, 10), (14, 9, 13), (13, 10, 11), (15, 11, 14)]  # high, low, close
+    with xlcraft.new() as book:
+        book.rename_sheet("Sheet1", "Data")
+        sheet = book["Data"]
+        sheet.set_values("A67", [["Date", "High", "Low", "Close"]] + [
+            [dt.datetime(2026, 1, 5 + k), *p] for k, p in enumerate(prices)
+        ])  # fmt: skip
+        sheet.format("A68:A71", number_format="yyyy-mm-dd")
+        sheet.set_values("B79", [["High", "Low", "Close"]])
+        sheet.set_values("A80", [[k + 1, *p] for k, p in enumerate(prices)])
+        sheet.set_values("A85", [["Day", "High", "Low", "Close"]])
+        sheet.set_values("A86", [[k + 1, *p] for k, p in enumerate(prices)])
+        book.save(path)
+
+
+def _bare_excel(folder: str) -> dict[str, str | None]:
+    """Each stock case's chart part as Excel saved it; ``None`` where it refused the range or
+    saved no chart."""
+    path = Path(__file__).parent / "captures" / "xlio" / folder / "chart_insert_bare.tsv"
+    out: dict[str, str | None] = {}
+    for line in path.read_text("utf-8").splitlines():
+        part = line.split("\t", 3)
+        if part[0] in _BARE and part[0] not in out:
+            out[part[0]] = None
+        if part[0] in _BARE and part[1:3] == ["part", "xl/charts/chart1.xml"]:
+            out[part[0]] = part[3]
+    return out
+
+
+def _axis_of(xml: str) -> tuple[list[str], str, list[str]]:
+    """A part's references, its category axis's element and its number formats there."""
+    axis = re.search(r"<c:(catAx|dateAx)>(.*?)</c:\1>", xml)
+    assert axis is not None
+    return (re.findall(r"<c:f>([^<]+)</c:f>", xml), axis[1],
+            re.findall(r'<c:numFmt formatCode="([^"]*)"', axis[2]))  # fmt: skip
+
+
+@pytest.mark.parametrize(("folder", "platform"), [("windows", "windows"), ("", "mac")])
+def test_stock_charts_without_dates_are_made_or_refused_as_excel_does(
+    folder: str, platform: str, tmp_path: Path
+) -> None:
+    """Values alone, a column of plain numbers under a blank top-left cell: made, with Excel's
+    text axis. Numbers under a header row: read as a fourth series and refused, as Excel refuses
+    the range (Windows' message; the Mac saves no chart)."""
+    excel = _bare_excel(folder)
+    assert set(excel) == set(_BARE)
+    base = tmp_path / "bare.xlsx"
+    _bare_book(base)
+    for case, cells in _BARE.items():
+        out = tmp_path / f"{case}.xlsx"
+        with xlcraft.open(base, platform=platform) as book:  # type: ignore[arg-type]
+            theirs = excel[case]
+            if theirs is None:
+                with pytest.raises(xlcraft.RefusedError, match="read as a series") as e:
+                    book["Data"].add_chart("K2", "stock", cells)
+                assert e.value.code == "chart.data"
+                continue
+            book["Data"].add_chart("K2", "stock", cells)
+            book.save(out)
+        assert _axis_of(_part(out)) == _axis_of(theirs), case
 
 
 @pytest.mark.parametrize("kind", ["pie", "doughnut"])
@@ -216,9 +280,6 @@ def test_a_chart_sheet_of_each_new_kind(kind: str, tmp_path: Path) -> None:
 # chart given the type), where an operation is Windows' (Insert's 75) on both platforms
 _LINES = (r'[-+]<a:ln w="(28575|38100)" cap="rnd">',)
 _HOLE = (r'[-+]<c:holeSize val="(75|50)"/></c:doughnutChart>',)
-# a doughnut's legend over categories without text labels: its paragraph says ``rtl="0"``
-_RTL = (r'[-+]<a:pPr( rtl="0")?>',)
-_NO_TEXT = ("numbers_only", "one_row", "one_column", "numbers_first")
 
 
 def _known(case: str, platform: str) -> tuple[str, ...]:
@@ -229,11 +290,9 @@ def _known(case: str, platform: str) -> tuple[str, ...]:
     (its pie of two series keeps one: xlio's capture chart_insert_axis), which the capture
     test allows apart.
     """
-    kind, _, shape = case.partition("_")
-    return (
-        (_HOLE if kind == "doughnut" and platform == "mac" else ())
-        + (_RTL if kind == "doughnut" and shape in _NO_TEXT else ())
-        + (_LINES if kind == "stock" else ())
+    kind = case.partition("_")[0]
+    return (_HOLE if kind == "doughnut" and platform == "mac" else ()) + (
+        _LINES if kind == "stock" else ()
     )
 
 

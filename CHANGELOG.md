@@ -12,7 +12,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (`kind="area"`, `"doughnut"`, `"radar"`, `"stock"`), each as Excel for Windows' Insert > Chart makes the first
   of its gallery (capture `chart_kinds_insert`, both platforms): a standard area chart (`grouping="stacked"`
   or `"percent_stacked"` for the stacked ones, xlio's capture `chart_insert_percent`), a doughnut with a hole of 75 percent (`hole_size=`, 10 to 90) and as many rings as
-  series, a radar chart and a high-low-close stock chart of three series. `Sheet.change_chart` changes their titles, legends, value axis gridlines and
+  series, a radar chart and a high-low-close stock chart of three series: by dates, by texts, of values
+  alone or over plain numbers, as Excel makes them; a range Excel refuses for one, plain numbers under a
+  header row, which both read as a fourth series, is refused (`chart.data`; xlio's capture
+  `chart_insert_bare`). `Sheet.change_chart` changes their titles, legends, value axis gridlines and
   data labels, and `Workbook.charts` reads them as modeled (`ChartView.kind`).
 
 ### Fixed

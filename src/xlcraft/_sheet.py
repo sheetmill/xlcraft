@@ -8013,15 +8013,12 @@ class Sheet:
         if not planned:
             raise RefusedError("chart.data", f"a range of blank cells: {data!r}", sheet=source)
         if kind == "stock" and len(planned) != 3:
+            # Excel refuses the range too (xlio's capture chart_insert_bare, both platforms)
             raise RefusedError(
-                "chart.data", f"a stock chart of {len(planned)} series: Insert > Chart's takes "
-                "three, the high, low and close prices in that order", sheet=source,
-            )  # fmt: skip
-        if kind == "stock" and not _chart_add.dated_or_text(snapshot, planned[0].categories):
-            raise UnsupportedError(  # xlio's capture chart_insert_more records neither
-                "chart.feature", "a stock chart without categories, or of numbers that are no "
-                "dates: how Excel writes its axis is not recorded yet: nothing was changed",
-                sheet=self._name,
+                "chart.data", f"a stock chart takes three series, the high, low and close prices "
+                f"in that order, and this range gives {len(planned)}: a first column of numbers "
+                "under a header row is read as a series, as Excel reads it; label the rows with "
+                "dates or texts, or give series=", sheet=source,
             )  # fmt: skip
         _chart_add.check_vary_colors(vary_colors, kind, len(planned), self._name)
         if title is not None:  # a reference refused: here, before anything changes

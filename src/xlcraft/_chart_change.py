@@ -529,8 +529,8 @@ def data(
         raise RefusedError("chart.data", f"a range of blank cells: {ref!r}", sheet=source)
     if kind == "stock" and len(planned) != 3:
         raise RefusedError(
-            "chart.data", f"a stock chart of {len(planned)} series: it takes three, the high, "
-            "low and close prices in that order", sheet=source,
+            "chart.data", f"a stock chart takes three series, the high, low and close prices in "
+            f"that order, and this range gives {len(planned)}", sheet=source,
         )  # fmt: skip
     more = len(planned) - len(view.series)
     held = [series_at(chart, k)[1] for k in range(1, len(view.series) + 1)]
