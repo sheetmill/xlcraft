@@ -461,6 +461,7 @@ class Workbook:
         smooth: bool | None = None,
         lines: bool | None = None,
         data_labels: DataLabels | None = None,
+        hole_size: int | None = None,
     ) -> str:
         """Add a chart sheet showing a new chart, and return the sheet's name.
 
@@ -471,7 +472,7 @@ class Workbook:
 
         Args:
             name: The sheet's name (Excel's own are ``Chart1``, ``Chart2``).
-            kind: ``"column"``, ``"bar"``, ``"line"``, ``"pie"`` or ``"scatter"``.
+            kind: As :meth:`Sheet.add_chart` takes it.
             data: The range, with its sheet (``"Data!A1:C8"``); or ``series``, each reference
                 with its sheet.
             before: The sheet it goes before, or
@@ -494,6 +495,7 @@ class Workbook:
             smooth: As :meth:`Sheet.add_chart` takes it.
             lines: As :meth:`Sheet.add_chart` takes it.
             data_labels: As :meth:`Sheet.add_chart` takes it.
+            hole_size: As :meth:`Sheet.add_chart` takes it.
 
         Raises:
             KeyError: ``before``, ``after`` or a reference names no sheet.
@@ -538,6 +540,7 @@ class Workbook:
             "smooth": smooth,
             "lines": lines,
             "data_labels": data_labels,
+            "hole_size": hole_size,
         })  # fmt: skip
         if activate:
             self._pkg.book.set_active_sheet(name)

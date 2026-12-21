@@ -112,3 +112,7 @@ filterwarnings = ["ignore::xlcraft.UnsavedChangesWarning"]
 markers = [
     "slow: costly cases, with cheap equivalents in the default run; run with --tier slow",
 ]
+
+[tool.uv.sources]
+# xlio's unreleased main, until its next release
+xlio = { path = "../xlio", editable = true }

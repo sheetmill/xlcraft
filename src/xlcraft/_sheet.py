@@ -519,6 +519,7 @@ class _ChartOptions:
     smooth: bool | None = None
     lines: bool | None = None
     data_labels: DataLabels | None = None
+    hole_size: int | None = None
 
 
 class Sheet:
@@ -7776,6 +7777,7 @@ class Sheet:
         smooth: bool | None = None,
         lines: bool | None = None,
         data_labels: DataLabels | None = None,
+        hole_size: int | None = None,
     ) -> str:
         """Insert a chart of the range ``data``, as Insert > Chart inserts one, at ``cell``.
 
@@ -7795,7 +7797,9 @@ class Sheet:
 
         Args:
             cell: The cell of its top-left corner.
-            kind: ``"column"``, ``"bar"``, ``"line"``, ``"pie"`` or ``"scatter"``.
+            kind: ``"column"``, ``"bar"``, ``"line"``, ``"pie"``, ``"scatter"``, ``"area"``,
+                ``"doughnut"``, ``"radar"`` or ``"stock"`` (high, low and close; xlio's capture
+                ``chart_kinds``, Windows' Insert > Chart for each, the first of its gallery).
             data: The range, on this sheet or another (``"Data!A1:C8"``); or ``series``.
             series: The series by their references (:class:`ChartSeries`), in place of
                 ``data``. A line
@@ -7812,8 +7816,8 @@ class Sheet:
                 with ``=`` and its sheet (``"=Data!B1"``), any other text as it is, or ``None``
                 for none. ``=`` only where a value could be either: ranges go without.
             legend: ``"auto"`` (Insert > Chart's: at the bottom with two series or more, or for
-                a pie chart, else none), ``"right"``, ``"left"``, ``"top"``, ``"bottom"``,
-                ``"top_right"``, or ``None`` for none.
+                a pie chart or a doughnut, else none; a radar chart's at the top), ``"right"``,
+                ``"left"``, ``"top"``, ``"bottom"``, ``"top_right"``, or ``None`` for none.
             width: In points; ``None``: Insert > Chart's 360 (5 inches).
             height: In points; ``None``: Insert > Chart's 216 (3 inches).
             name: The chart's name; ``None``: the next ``Chart N``, as Excel names it.
@@ -7841,7 +7845,12 @@ class Sheet:
             smooth: A scatter chart's smoothed lines; ``None``: the gallery's (none).
             lines: A scatter chart's lines between points; ``None``: the gallery's (none).
             data_labels: Its data labels (:class:`DataLabels`): the values shown at a position,
-                as Add Chart Element > Data Labels shows them; ``None``: none.
+                as Add Chart Element > Data Labels shows them (an area, radar or stock chart's
+                at Excel's own place, ``position=None``); ``None``: none.
+            hole_size: A doughnut's hole, in percent of its size; ``None``: Insert > Chart's 75
+                (Excel for Windows'; a pie made a doughnut has 50 on both platforms, and Excel
+                for Mac's menu makes its doughnut so). Another size is refused
+                (``chart.feature``) until xlcraft writes it.
 
         Returns:
             The chart's name.
@@ -7898,6 +7907,7 @@ class Sheet:
             "smooth": smooth,
             "lines": lines,
             "data_labels": data_labels,
+            "hole_size": hole_size,
         }).name  # fmt: skip
 
     def _insert_chart(
@@ -7929,17 +7939,37 @@ class Sheet:
         smooth = given.smooth
         lines = given.lines
         data_labels = given.data_labels
+        hole_size = given.hole_size
         from xlcraft import _chart_add
 
         if kind not in _chart_add.KINDS:
             raise ValueError(f"kind is one of {', '.join(_chart_add.KINDS)}: {kind!r}")
         if grouping is not None:
-            if kind in ("pie", "scatter"):
+            if kind in ("pie", "scatter", "doughnut", "radar", "stock"):
                 raise ValueError(f"a {kind} chart has no grouping: {grouping!r}")
-            allowed = ("standard", "stacked", "percent_stacked") if kind == "line" else (
+            allowed = ("standard", "stacked", "percent_stacked") if kind in ("line", "area") else (
                 "clustered", "stacked", "percent_stacked")  # fmt: skip
             if grouping not in allowed:
                 raise ValueError(f"grouping is one of {', '.join(allowed)}: {grouping!r}")
+            if kind == "area" and grouping == "percent_stacked":
+                raise UnsupportedError(
+                    "chart.feature", "a percent stacked area chart: how Excel writes it is not "
+                    "recorded yet: nothing was changed", sheet=self._name,
+                )  # fmt: skip
+        if hole_size is not None:
+            if kind != "doughnut":
+                raise ValueError(f"a {kind} chart has no hole")
+            if isinstance(hole_size, bool) or not isinstance(hole_size, int) or not (
+                10 <= hole_size <= 90
+            ):  # fmt: skip
+                raise ValueError(
+                    f"a doughnut's hole is a whole percent from 10 to 90: {hole_size!r}"
+                )
+            if hole_size != _chart_add.HOLE:
+                raise UnsupportedError(
+                    "chart.feature", f"hole_size={hole_size!r}: xlcraft does not write a hole "
+                    "but Insert > Chart's yet: nothing was changed", sheet=self._name,
+                )  # fmt: skip
         legends = {"auto": "auto", **_chart_change.LEGENDS}
         if legend not in legends:
             raise ValueError(
@@ -7960,6 +7990,11 @@ class Sheet:
         labels = _chart_add.labels_of(kind, data_labels)
         if (gap_width is not None or overlap is not None) and kind not in ("column", "bar"):
             raise ValueError(f"a {kind} chart has no gap width or overlap")
+        if markers is not None and kind == "radar":
+            raise UnsupportedError(
+                "chart.feature", "a radar chart's markers: how Excel writes them is not recorded "
+                "yet: nothing was changed", sheet=self._name,
+            )  # fmt: skip
         if markers is not None and kind not in ("line", "scatter"):
             raise ValueError(f"a {kind} chart has no markers")
         if (smooth is not None or lines is not None) and kind != "scatter":
@@ -7988,6 +8023,17 @@ class Sheet:
         )  # fmt: skip
         if not planned:
             raise RefusedError("chart.data", f"a range of blank cells: {data!r}", sheet=source)
+        if kind == "stock" and len(planned) != 3:
+            raise RefusedError(
+                "chart.data", f"a stock chart of {len(planned)} series: Insert > Chart's takes "
+                "three, the high, low and close prices in that order", sheet=source,
+            )  # fmt: skip
+        if kind in ("pie", "doughnut") and len(planned) > 1:
+            # each series colored by point, as Excel writes it (capture chart_kinds_insert)
+            raise UnsupportedError(
+                "chart.feature", f"a {kind} of {len(planned)} series: xlcraft does not write its "
+                "further series yet: nothing was changed", sheet=self._name,
+            )  # fmt: skip
         _chart_add.check_vary_colors(vary_colors, kind, len(planned), self._name)
         if title is not None:  # a reference refused: here, before anything changes
             _chart_add.title_cell(title, self._name, snapshot)
@@ -8002,7 +8048,11 @@ class Sheet:
         scatter = kind == "scatter"
         lines_given = [k for k, s in enumerate(series or ()) if s.kind == "line"]
         for k, (one, (named, categories, values)) in enumerate(zip(planned, caches, strict=True)):
-            where = f"{group}/ser" if k == 0 else edited.add_series(group)
+            where = (
+                f"{group}/ser" if k == 0
+                else f"{group}/ser[{k}]" if kind == "stock"  # the template's three
+                else edited.add_series(group)
+            )  # fmt: skip
             if one.text is not None:
                 edited.set_data(f"{where}/tx", "v", text=one.text)
             elif one.name is None:
@@ -8025,10 +8075,15 @@ class Sheet:
             self._set_chart_title(edited, title, snapshot)
         position = legends[legend]
         if position == "auto":  # a pie's legend lists its points (capture chart_data_rule_more)
-            position = "b" if len(planned) > 1 or kind == "pie" else None
-        if position is not None:
+            position = (  # a radar chart's at the top (capture chart_kinds_insert)
+                ("t" if kind == "radar" else "b")
+                if len(planned) > 1 or kind in ("pie", "doughnut") else None
+            )  # fmt: skip
+        if position != ("b" if b"<c:legend>" in template else None):  # the template's own
             edited.set_legend(position)  # type: ignore[arg-type]
-        plain = grouping is None or grouping == ("standard" if kind == "line" else "clustered")
+        plain = grouping is None or grouping == (
+            "standard" if kind in ("line", "area") else "clustered"
+        )
         stacked = not plain and kind in ("column", "bar")
         if not plain or gap_width is not None or overlap is not None or vary_colors:
             edited.set_group(

@@ -25,7 +25,11 @@ sheet.set_values("A1", [
 ## Adding a chart
 
 Give the cell of the chart's top-left corner, its kind and its range. The kinds are `"column"`,
-`"bar"`, `"line"`, `"pie"` and `"scatter"`.
+`"bar"`, `"line"`, `"pie"`, `"scatter"`, `"area"`, `"doughnut"`, `"radar"` and `"stock"`, each the first
+chart of its gallery in Excel for Windows' Insert > Chart. A stock chart is the high-low-close one: its range
+holds three series, the high, low and close prices in that order, and anything else is refused (`chart.data`).
+A radar chart's legend is at the top. A doughnut has Insert > Chart's hole of 75 percent (`hole_size=`); Excel for Mac's menu has no doughnut, and a
+pie made a doughnut has a hole of 50 on both platforms.
 
 ```python
 name = sheet.add_chart("F1", "column", "A1:D5")
@@ -213,7 +217,12 @@ changes, with an {class}`xlcraft.UnsupportedError` whose `code` says why:
 - `vary_colors` but for one series of columns or bars;
 - data labels of anything but the values, and a position not recorded for the chart's kind;
 - a color for a pie chart's series, a gradient for a line or its markers, and `color="other"`;
-- a series that reads several rows and columns.
+- a series that reads several rows and columns;
+- for an area, doughnut, radar or stock chart, anything but its title, legend, value axis gridlines and data
+  labels at Excel's own place (none on a doughnut), and a stacked area chart; a percent stacked area chart;
+  a radar chart's markers; a hole other than 75;
+- a pie or doughnut of several series: Excel colors each further series by point, which xlcraft does not
+  write yet.
 
 and when changing one, also:
 
@@ -222,7 +231,9 @@ and when changing one, also:
 - `smooth=False`, a scatter chart's markers shown, `vary_colors=False` where colors vary;
 - a series added to a line, pie or scatter chart, a chart's only series removed, and a combination's range,
   categories or labels changed;
-- data labels added to a stored pie chart that has none.
+- data labels added to a stored pie chart that has none;
+- an area, doughnut, radar or stock chart's settings but its title, legend, value axis gridlines and data
+  labels, and a stock chart's series removed.
 
 It covers a chart sheet moved, copied, hidden or shown, too. One can be renamed, deleted and made the active
 sheet like any other sheet.

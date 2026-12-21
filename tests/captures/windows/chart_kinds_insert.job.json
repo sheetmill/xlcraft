@@ -1,0 +1,2192 @@
+{
+ "schema": 1,
+ "job_id": "xlcraft-20261220-215309-chart-kinds-insert",
+ "package": "xlcraft",
+ "purpose": "xlcraft charts: Insert > Chart's area, doughnut, radar and stock charts",
+ "requires": {
+  "edition": "Microsoft 365"
+ },
+ "workbooks": [
+  {
+   "file": "chart_kinds_insert_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A1:C8",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "N1",
+      {
+       "wait": 2
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "down"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ],
+     "id": "area_tall_0"
+    },
+    {
+     "op": "save_as",
+     "name": "area_tall.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_kinds_insert_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A10:H12",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "N1",
+      {
+       "wait": 2
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "down"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ],
+     "id": "area_wide_0"
+    },
+    {
+     "op": "save_as",
+     "name": "area_wide.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_kinds_insert_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A14:C16",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "N1",
+      {
+       "wait": 2
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "down"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ],
+     "id": "area_square_0"
+    },
+    {
+     "op": "save_as",
+     "name": "area_square.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_kinds_insert_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A18:C22",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "N1",
+      {
+       "wait": 2
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "down"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ],
+     "id": "area_blank_corner_0"
+    },
+    {
+     "op": "save_as",
+     "name": "area_blank_corner.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_kinds_insert_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A24:C28",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "N1",
+      {
+       "wait": 2
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "down"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ],
+     "id": "area_number_headers_0"
+    },
+    {
+     "op": "save_as",
+     "name": "area_number_headers.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_kinds_insert_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A30:C34",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "N1",
+      {
+       "wait": 2
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "down"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ],
+     "id": "area_number_headers_blank_0"
+    },
+    {
+     "op": "save_as",
+     "name": "area_number_headers_blank.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_kinds_insert_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A36:C40",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "N1",
+      {
+       "wait": 2
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "down"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ],
+     "id": "area_dates_first_0"
+    },
+    {
+     "op": "save_as",
+     "name": "area_dates_first.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_kinds_insert_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A42:C46",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "N1",
+      {
+       "wait": 2
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "down"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ],
+     "id": "area_numbers_only_0"
+    },
+    {
+     "op": "save_as",
+     "name": "area_numbers_only.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_kinds_insert_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A48:E48",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "N1",
+      {
+       "wait": 2
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "down"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ],
+     "id": "area_one_row_0"
+    },
+    {
+     "op": "save_as",
+     "name": "area_one_row.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_kinds_insert_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A50:A55",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "N1",
+      {
+       "wait": 2
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "down"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ],
+     "id": "area_one_column_0"
+    },
+    {
+     "op": "save_as",
+     "name": "area_one_column.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_kinds_insert_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A57:C61",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "N1",
+      {
+       "wait": 2
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "down"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ],
+     "id": "area_numbers_first_0"
+    },
+    {
+     "op": "save_as",
+     "name": "area_numbers_first.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_kinds_insert_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A63:C67",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "N1",
+      {
+       "wait": 2
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "down"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ],
+     "id": "area_table_0"
+    },
+    {
+     "op": "save_as",
+     "name": "area_table.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_kinds_insert_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A69:C74",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "N1",
+      {
+       "wait": 2
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "down"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ],
+     "id": "area_hidden_row_0"
+    },
+    {
+     "op": "save_as",
+     "name": "area_hidden_row.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_kinds_insert_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A1:C8",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "Q",
+      {
+       "wait": 2
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "down"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ],
+     "id": "doughnut_tall_0"
+    },
+    {
+     "op": "save_as",
+     "name": "doughnut_tall.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_kinds_insert_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A10:H12",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "Q",
+      {
+       "wait": 2
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "down"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ],
+     "id": "doughnut_wide_0"
+    },
+    {
+     "op": "save_as",
+     "name": "doughnut_wide.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_kinds_insert_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A14:C16",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "Q",
+      {
+       "wait": 2
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "down"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ],
+     "id": "doughnut_square_0"
+    },
+    {
+     "op": "save_as",
+     "name": "doughnut_square.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_kinds_insert_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A18:C22",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "Q",
+      {
+       "wait": 2
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "down"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ],
+     "id": "doughnut_blank_corner_0"
+    },
+    {
+     "op": "save_as",
+     "name": "doughnut_blank_corner.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_kinds_insert_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A24:C28",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "Q",
+      {
+       "wait": 2
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "down"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ],
+     "id": "doughnut_number_headers_0"
+    },
+    {
+     "op": "save_as",
+     "name": "doughnut_number_headers.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_kinds_insert_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A30:C34",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "Q",
+      {
+       "wait": 2
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "down"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ],
+     "id": "doughnut_number_headers_blank_0"
+    },
+    {
+     "op": "save_as",
+     "name": "doughnut_number_headers_blank.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_kinds_insert_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A36:C40",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "Q",
+      {
+       "wait": 2
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "down"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ],
+     "id": "doughnut_dates_first_0"
+    },
+    {
+     "op": "save_as",
+     "name": "doughnut_dates_first.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_kinds_insert_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A42:C46",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "Q",
+      {
+       "wait": 2
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "down"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ],
+     "id": "doughnut_numbers_only_0"
+    },
+    {
+     "op": "save_as",
+     "name": "doughnut_numbers_only.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_kinds_insert_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A48:E48",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "Q",
+      {
+       "wait": 2
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "down"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ],
+     "id": "doughnut_one_row_0"
+    },
+    {
+     "op": "save_as",
+     "name": "doughnut_one_row.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_kinds_insert_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A50:A55",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "Q",
+      {
+       "wait": 2
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "down"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ],
+     "id": "doughnut_one_column_0"
+    },
+    {
+     "op": "save_as",
+     "name": "doughnut_one_column.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_kinds_insert_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A57:C61",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "Q",
+      {
+       "wait": 2
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "down"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ],
+     "id": "doughnut_numbers_first_0"
+    },
+    {
+     "op": "save_as",
+     "name": "doughnut_numbers_first.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_kinds_insert_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A63:C67",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "Q",
+      {
+       "wait": 2
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "down"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ],
+     "id": "doughnut_table_0"
+    },
+    {
+     "op": "save_as",
+     "name": "doughnut_table.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_kinds_insert_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A69:C74",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "Q",
+      {
+       "wait": 2
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "down"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ],
+     "id": "doughnut_hidden_row_0"
+    },
+    {
+     "op": "save_as",
+     "name": "doughnut_hidden_row.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_kinds_insert_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A1:C8",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "I1",
+      {
+       "wait": 2
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "down"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ],
+     "id": "radar_tall_0"
+    },
+    {
+     "op": "save_as",
+     "name": "radar_tall.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_kinds_insert_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A10:H12",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "I1",
+      {
+       "wait": 2
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "down"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ],
+     "id": "radar_wide_0"
+    },
+    {
+     "op": "save_as",
+     "name": "radar_wide.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_kinds_insert_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A14:C16",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "I1",
+      {
+       "wait": 2
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "down"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ],
+     "id": "radar_square_0"
+    },
+    {
+     "op": "save_as",
+     "name": "radar_square.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_kinds_insert_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A18:C22",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "I1",
+      {
+       "wait": 2
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "down"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ],
+     "id": "radar_blank_corner_0"
+    },
+    {
+     "op": "save_as",
+     "name": "radar_blank_corner.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_kinds_insert_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A24:C28",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "I1",
+      {
+       "wait": 2
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "down"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ],
+     "id": "radar_number_headers_0"
+    },
+    {
+     "op": "save_as",
+     "name": "radar_number_headers.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_kinds_insert_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A30:C34",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "I1",
+      {
+       "wait": 2
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "down"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ],
+     "id": "radar_number_headers_blank_0"
+    },
+    {
+     "op": "save_as",
+     "name": "radar_number_headers_blank.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_kinds_insert_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A36:C40",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "I1",
+      {
+       "wait": 2
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "down"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ],
+     "id": "radar_dates_first_0"
+    },
+    {
+     "op": "save_as",
+     "name": "radar_dates_first.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_kinds_insert_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A42:C46",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "I1",
+      {
+       "wait": 2
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "down"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ],
+     "id": "radar_numbers_only_0"
+    },
+    {
+     "op": "save_as",
+     "name": "radar_numbers_only.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_kinds_insert_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A48:E48",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "I1",
+      {
+       "wait": 2
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "down"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ],
+     "id": "radar_one_row_0"
+    },
+    {
+     "op": "save_as",
+     "name": "radar_one_row.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_kinds_insert_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A50:A55",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "I1",
+      {
+       "wait": 2
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "down"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ],
+     "id": "radar_one_column_0"
+    },
+    {
+     "op": "save_as",
+     "name": "radar_one_column.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_kinds_insert_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A57:C61",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "I1",
+      {
+       "wait": 2
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "down"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ],
+     "id": "radar_numbers_first_0"
+    },
+    {
+     "op": "save_as",
+     "name": "radar_numbers_first.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_kinds_insert_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A63:C67",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "I1",
+      {
+       "wait": 2
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "down"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ],
+     "id": "radar_table_0"
+    },
+    {
+     "op": "save_as",
+     "name": "radar_table.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_kinds_insert_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A69:C74",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "I1",
+      {
+       "wait": 2
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "down"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ],
+     "id": "radar_hidden_row_0"
+    },
+    {
+     "op": "save_as",
+     "name": "radar_hidden_row.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_kinds_insert_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A77:D81",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "I1",
+      {
+       "wait": 2
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "down"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ],
+     "id": "stock_dates_0"
+    },
+    {
+     "op": "save_as",
+     "name": "stock_dates.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_kinds_insert_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A83:D87",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "I1",
+      {
+       "wait": 2
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "down"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ],
+     "id": "stock_days_0"
+    },
+    {
+     "op": "save_as",
+     "name": "stock_days.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_kinds_insert_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A89:D92",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "I1",
+      {
+       "wait": 2
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "down"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ],
+     "id": "stock_no_header_0"
+    },
+    {
+     "op": "save_as",
+     "name": "stock_no_header.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_kinds_insert_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A94:E97",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "I1",
+      {
+       "wait": 2
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "down"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ],
+     "id": "stock_rows_0"
+    },
+    {
+     "op": "save_as",
+     "name": "stock_rows.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  }
+ ]
+}

@@ -7,7 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- `Sheet.add_chart` and `Workbook.add_chart_sheet` make area, doughnut, radar and stock charts
+  (`kind="area"`, `"doughnut"`, `"radar"`, `"stock"`), each as Excel for Windows' Insert > Chart makes the first
+  of its gallery (capture `chart_kinds_insert`, both platforms): a standard area chart (`grouping="stacked"`
+  for the stacked one), a doughnut with a hole of 75 percent (`hole_size=`), a radar chart and a high-low-close
+  stock chart of three series. `Sheet.change_chart` changes their titles, legends, value axis gridlines and
+  data labels, and `Workbook.charts` reads them as modeled (`ChartView.kind`).
+
+### Changed
+- `Sheet.add_chart` and `Workbook.add_chart_sheet` refuse a pie of several series (`chart.feature`). 0.4.0
+  wrote each series after the first with the colors of the first series' points shifted and its points past
+  the third without colors; Excel colors every series by point (xlio's capture `chart_insert_axis`, a pie
+  of two series, and capture `chart_kinds_insert`'s doughnuts, both recorded whole).
+
 ### Fixed
+- `Sheet.add_chart(kind="pie", legend=None)` wrote a legend: Insert > Chart's pie has one, and it was kept.
+  `legend=None` now leaves it out on every kind.
 - `Workbook.save` failed in 0.4.0 after `Sheet.add_chart` or `Workbook.add_chart_sheet` where a cell the new
   chart reads was changed afterwards: `ValueError: xl/charts/chart1.xml: two changes meet in one element`.
   Every later save of that workbook object failed too, after `delete_chart` as well, and the edits not

@@ -227,6 +227,11 @@ def settings(
     kind, sheet = str(view.kind), view.sheet
     group = chart.groups[0]
     mixed = len(chart.groups) > 1
+    if kind in _chart_add.NEW_KINDS:
+        given = _new_kind(chart, group, kind, view, given)
+        if "data_labels" in given:
+            shown = given.pop("data_labels")
+            out.append(lambda c: c.set_data_labels(group.where, show_val=shown))
 
     if "title" in given and given["title"] != view.title:
         title = given["title"]
@@ -256,6 +261,42 @@ def settings(
     axes = {k: v for k, v in given.items() if k.endswith("_axis")}
     for where, values in axis_settings(chart, kind, sheet, **axes):
         out.append(lambda c, w=where, v=values: _chart_add.set_axis(c, w, v))  # type: ignore[misc]
+    return out
+
+
+def _new_kind(
+    chart: xlio.Chart, group: xlio.ChartGroup, kind: str, view: ChartView, given: dict[str, Any]
+) -> dict[str, Any]:
+    """Refuse a change of an area, doughnut, radar or stock chart that xlio has no record of.
+
+    Recorded (xlio's captures ``chart_kind_changes`` and ``chart_kind_labels``, both
+    platforms): the title, the legend, the value axis's major gridlines, and data labels shown
+    at Excel's own place (but on a doughnut) or removed. ``given`` comes back with data labels
+    as whether they are shown, or without them where the chart has what is asked.
+    """
+    out = dict(given)
+    unrecorded = [k for k in given if k not in ("title", "legend", "value_axis", "data_labels")]
+    axis = given.get("value_axis")
+    if axis is not None:
+        set_fields = [f.name for f in fields(axis) if getattr(axis, f.name) is not UNCHANGED]
+        unrecorded += [f"value_axis.{n}" for n in set_fields if n != "major_gridlines"]
+    if "data_labels" in given:
+        labels = given["data_labels"]
+        shown: bool | None = False
+        if labels is not None:
+            other = [f.name for f in fields(labels) if f.name != "value"
+                     and getattr(labels, f.name) not in (None, UNCHANGED)]  # fmt: skip
+            unrecorded += [f"data_labels.{n}" for n in other]
+            shown = bool(labels.value) if labels.value is not UNCHANGED else None
+        if shown and kind == "doughnut":
+            unrecorded.append("data labels shown")
+        held = any(labels_of(chart, s.where) is not None for s in group.series)
+        if shown is None or shown == held:
+            del out["data_labels"]
+        else:
+            out["data_labels"] = shown
+    if unrecorded:
+        raise feature(f"a {kind} chart's {', '.join(unrecorded)}", view.sheet)
     return out
 
 
@@ -351,7 +392,8 @@ def _labels(
         not others
         and all(d <= {"value", "position"} for d in differing)
         and (all(shown) or (asked.get("value") and all(h is None for h in held)))
-        and position in {_chart_add.POSITIONS[p] for p in _chart_add.POSITIONS_BY_KIND[kind]}
+        and position
+        in {_chart_add.POSITIONS[p] for p in _chart_add.POSITIONS_BY_KIND[kind] if p is not None}
     ):
         return {"show_val": True, "position": position}
     raise feature("data labels changed", sheet)
@@ -485,6 +527,11 @@ def data(
     )  # fmt: skip
     if not planned:
         raise RefusedError("chart.data", f"a range of blank cells: {ref!r}", sheet=source)
+    if kind == "stock" and len(planned) != 3:
+        raise RefusedError(
+            "chart.data", f"a stock chart of {len(planned)} series: it takes three, the high, "
+            "low and close prices in that order", sheet=source,
+        )  # fmt: skip
     more = len(planned) - len(view.series)
     held = [series_at(chart, k)[1] for k in range(1, len(view.series) + 1)]
     for k, new in enumerate(planned):
@@ -578,6 +625,8 @@ def remove(chart: xlio.Chart, view: ChartView, position: int) -> Callable[[xlio.
         raise feature("a combination's series removed", view.sheet)
     if len(view.series) == 1:
         raise feature("a chart's only series removed", view.sheet)
+    if view.kind == "stock":
+        raise feature("a stock chart's series removed", view.sheet)
     return lambda c: c.remove_series(one.where)
 
 

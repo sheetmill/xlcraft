@@ -2,15 +2,17 @@
 
 Each chart a sheet's drawing shows (a chart sheet's too) is read through xlio's chart model: its
 kind, series, references and caches, title, legend and axes. A chart is *modeled* where xlcraft
-reads and writes every element it holds: a chart of the five kinds (column, bar, line, pie,
-scatter) and the base features (formatting kept as stored; titles, legend, axes, gridlines, units,
-number formats, data labels, markers, smoothing, gap and overlap, varied colors, per-point
-formatting, trendlines, error bars, gradient fills). Every other chart is still kept and has its
-references and caches written as Excel writes them; ``reasons`` says what keeps it out.
+reads and writes every element it holds: a chart of the nine kinds (column, bar, line, pie,
+scatter, area, doughnut, radar, stock) and the base features (formatting kept as stored; titles,
+legend, axes, gridlines, units, number formats, data labels, markers, smoothing, gap and overlap,
+varied colors, per-point formatting, trendlines, error bars, gradient fills). Every other chart is
+still kept and has its references and caches written as Excel writes them; ``reasons`` says what
+keeps it out.
 """
 
 from __future__ import annotations
 
+import dataclasses
 import re
 import xml.etree.ElementTree as ET
 from collections.abc import Iterable, Iterator
@@ -34,6 +36,7 @@ _A = "{http://schemas.openxmlformats.org/drawingml/2006/main}"
 _LEGEND = {"r": "right", "l": "left", "t": "top", "b": "bottom", "tr": "top_right"}
 _GROUPING = {"percentStacked": "percent_stacked"}
 _FIVE = frozenset({"column", "bar", "line", "pie", "scatter"})
+_MODELED = _FIVE | {"area", "doughnut", "radar", "stock"}  # the other four: xlio's D1 kinds
 _ROOM = 1 << 24  # the points left out of caches that a workbook's views may hold, in all
 # Elements outside the base features, by the name ``reasons`` gives them (``feature:<name>``)
 _FEATURES = {
@@ -167,10 +170,10 @@ class ChartView:
         name: The drawing object's name (``"Chart 3"``); ``None`` for a chart sheet's chart.
         anchor: The cells its corners lie in (``"E2:L17"``); ``None`` on a chart sheet.
         position: Its place in z-order among the sheet's charts, from 1 (the back first).
-        kind: Its first group's kind: ``"column"``, ``"bar"``, ``"line"``, ``"pie"`` or
-            ``"scatter"``; another kind by Excel's element name without ``Chart`` (``"area"``,
-            ``"doughnut"``, ``"bar_3d"``); ``None`` for a chart of Excel 2016's newer kinds
-            (a waterfall, a histogram, a map...).
+        kind: Its first group's kind: ``"column"``, ``"bar"``, ``"line"``, ``"pie"``,
+            ``"scatter"``, ``"area"``, ``"doughnut"``, ``"radar"`` or ``"stock"``; another kind by
+            Excel's element name without ``Chart`` (``"bubble"``, ``"bar_3d"``); ``None`` for a
+            chart of Excel 2016's newer kinds (a waterfall, a histogram, a map...).
         grouping: Its first group's grouping: ``"standard"``, ``"clustered"``, ``"stacked"`` or
             ``"percent_stacked"``; ``None`` for a kind without one (pie, scatter).
         title: Its title: a reference to a cell, with ``=`` (``"=Data!$B$1"``), or a text;
@@ -237,26 +240,17 @@ def labels_of(chart: xlio.Chart, where: str) -> dict[str, Any] | None:
 
     ``None`` for a series without labels. ``own``: a point has labels of its own.
     """
-    held = next((e for e in _unparsed(chart, where) if _local(e.tag) == "dLbls"), None)
-
-    def at(name: str) -> str | None:
-        e = None if held is None else held.find(f"{_C}{name}")
-        return None if e is None else e.get("val", "1")
-
-    if held is None or at("delete") in ("1", "true"):
+    held = next((s.data_labels for g in chart.groups for s in g.series if s.where == where), None)
+    if held is None or held.delete:
         return None
-    number = held.find(f"{_C}numFmt")
-    linked = number is None or number.get("sourceLinked") in ("1", "true")
-    shown = {
-        "value": "showVal", "category": "showCatName", "series_name": "showSerName",
-        "percent": "showPercent",
-    }  # fmt: skip
+    linked = held.num_fmt is None or held.source_linked is not False
     return {
-        **{field: at(name) in ("1", "true") for field, name in shown.items()},
-        "position": at("dLblPos"),
-        "number_format": None if linked or number is None else number.get("formatCode"),
-        "own": held.find(f"{_C}dLbl") is not None,
-    }
+        "value": bool(held.show_val), "category": bool(held.show_cat_name),
+        "series_name": bool(held.show_ser_name), "percent": bool(held.show_percent),
+        "position": held.position,
+        "number_format": None if linked else held.num_fmt,
+        "own": bool(held.points),
+    }  # fmt: skip
 
 
 def _local(tag: str) -> str:
@@ -297,34 +291,35 @@ def _chart_title(chart: xlio.Chart, part: bytes | None) -> str | None:
     return _title_of(found)
 
 
+def _axis_title(title: xlio.ChartTitle | None) -> str | None:
+    """An axis's title as a view gives it: a text, a reference, ``"auto"``; ``None`` for none."""
+    if title is None:
+        return None
+    if title.tx is not None and title.tx.reference is not None:
+        return f"={title.tx.reference}"
+    if not title.rich or title.rich_text is None:
+        return "auto"
+    return "\n".join("".join(r.text for r in p.runs) for p in title.rich_text.paragraphs)
+
+
 def axis_of(chart: xlio.Chart, axis: xlio.ChartAxis) -> ChartAxis:
     """An axis as a view gives it, every field read."""
-    held = {_local(e.tag): e for e in _unparsed(chart, axis.where)}
-
-    def unit(name: str) -> float | None:
-        e = held.get(name)
-        try:
-            return float(e.get("val", "")) if e is not None else None
-        except ValueError:
-            return None
-
     kind: AxisKind | None = None
     if axis.type == "dateAx":
         kind = "date"
     elif axis.type == "catAx":
-        auto = held.get("auto")
-        kind = "text" if auto is not None and auto.get("val", "1") in ("0", "false") else "auto"
+        kind = "text" if axis.auto is False else "auto"
     return ChartAxis(
-        title=_title_of(held.get("title")),
+        title=_axis_title(axis.title),
         min=axis.min,
         max=axis.max,
-        major_unit=unit("majorUnit"),
-        minor_unit=unit("minorUnit"),
+        major_unit=axis.major_unit,
+        minor_unit=axis.minor_unit,
         number_format=axis.num_fmt if axis.num_fmt is not None and axis.source_linked is False
         else None,
         kind=kind,
-        major_gridlines="majorGridlines" in held,
-        minor_gridlines="minorGridlines" in held,
+        major_gridlines=axis.major_gridlines is not None,
+        minor_gridlines=axis.minor_gridlines is not None,
         deleted=bool(axis.delete),
         reversed=axis.orientation == "maxMin",
         log_base=axis.log_base,
@@ -452,7 +447,7 @@ def reasons_of(chart: xlio.Chart) -> tuple[str, ...]:
         return ("chartex",)
     out: list[str] = []
     kinds = [kind_of(g) for g in chart.groups]
-    if not kinds or any(k not in _FIVE for k in kinds):
+    if not kinds or any(k not in _MODELED for k in kinds):
         out.append("kind")
     if chart.pivot_source is not None:
         out.append("pivot_chart")
@@ -481,10 +476,42 @@ def reasons_of(chart: xlio.Chart) -> tuple[str, ...]:
                 features.add("effects")
             elif inner == "showBubbleSize" and e.get("val", "1") in ("1", "true"):
                 features.add("bubble_size_labels")
+    for g in chart.groups:  # parsed by xlio, no longer among the unparsed
+        if g.drop_lines is not None:
+            features.add("drop_lines")
+        if g.hi_low_lines is not None and kinds != ["stock"]:  # a stock chart's own
+            features.add("high_low_lines")
+        if g.up_down_bars is not None:
+            features.add("up_down_bars")
+    for found in _parsed(chart):
+        if isinstance(found, xlio.ChartFormat) and found.effects:
+            features.add("effects")
+        elif isinstance(found, xlio.ChartDataLabels) and found.show_bubble_size:
+            features.add("bubble_size_labels")
     out += [f"feature:{f}" for f in sorted(features)]
     if unparsed:
         out.append("unparsed")
     return tuple(out)
+
+
+_DATA_TYPES = (xlio.NumCache, xlio.StrCache, xlio.MultiLevelStrCache, str, bytes, int, float)
+
+
+def _parsed(chart: xlio.Chart) -> Iterator[object]:
+    """Every value the chart's model holds, nested, its caches and references aside."""
+    seen: list[object] = [chart]
+    while seen:
+        value = seen.pop()
+        yield value
+        if isinstance(value, tuple | list):
+            seen += [v for v in value if v is not None and not isinstance(v, _DATA_TYPES)]
+        elif dataclasses.is_dataclass(value) and not isinstance(value, xlio.ChartReference):
+            for f in dataclasses.fields(value):
+                if f.name in ("unparsed", "references"):
+                    continue
+                v = getattr(value, f.name)
+                if v is not None and not isinstance(v, _DATA_TYPES):
+                    seen.append(v)
 
 
 def _anchor(

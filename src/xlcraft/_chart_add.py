@@ -34,7 +34,15 @@ KINDS = {
     "line": ("lineChart", "col"),
     "pie": ("pieChart", "col"),
     "scatter": ("scatterChart", "col"),
+    "area": ("areaChart", "col"),
+    "doughnut": ("doughnutChart", "col"),
+    "radar": ("radarChart", "col"),
+    "stock": ("stockChart", "col"),
 }
+NEW_KINDS = ("area", "doughnut", "radar", "stock")  # their changes recorded by xlio alone
+# what xlio's captures chart_kind_changes and chart_kind_labels record of them, by argument
+NEW_AXES = {"value_axis": ("major_gridlines",)}
+HOLE = 75  # a doughnut's hole as Excel for Windows' Insert > Chart makes it (xlio's chart_kinds)
 GROUPINGS = {"clustered": "clustered", "stacked": "stacked", "percent_stacked": "percentStacked",
              "standard": "standard"}  # fmt: skip
 WIDTH, HEIGHT = 360.0, 216.0  # Insert > Chart's 5 by 3 inches, in points
@@ -294,6 +302,7 @@ def axes_of(
     places = {
         "scatter": {"x_axis": "chart/plotArea/valAx", "y_axis": "chart/plotArea/valAx[1]"},
         "pie": {},
+        "doughnut": {},
     }.get(kind, {"category_axis": "chart/plotArea/catAx", "value_axis": "chart/plotArea/valAx"})
     if secondary:
         places = {**places, "secondary_axis": "chart/plotArea/valAx[1]"}
@@ -309,6 +318,14 @@ def axes_of(
             k: v for k, v in settings.items()
             if v is not None and v is not UNCHANGED and not (k in ("reversed", "deleted") and not v)
         }  # fmt: skip
+        if kind in NEW_KINDS:
+            unrecorded = [f"{k}={v!r}" for k, v in settings.items()
+                          if k not in NEW_AXES.get(argument, ())]  # fmt: skip
+            if unrecorded:
+                raise UnsupportedError(
+                    "chart.feature", f"a {kind} chart's {argument}'s {', '.join(unrecorded)}: how "
+                    "Excel writes it is not recorded yet: nothing was changed",
+                )  # fmt: skip
         check_axis(argument, settings)
         if argument == "secondary_axis" and {"major_gridlines", "minor_gridlines"} & {
             k for k, v in settings.items() if v
@@ -369,6 +386,8 @@ POSITIONS_BY_KIND = {  # those Excel was recorded writing (xlio's capture chart_
     "column": ("center", "inside_end", "inside_base", "outside_end"),
     "bar": ("center", "inside_end", "inside_base", "outside_end"),
     "line": ("center", "right"), "scatter": ("center", "right"), "pie": ("center", "outside_end"),
+    # Excel's own place alone, its Show item (xlio's chart_kind_labels); a doughnut's not recorded
+    "area": (None,), "radar": (None,), "stock": (None,), "doughnut": (),
 }  # fmt: skip
 
 
@@ -404,6 +423,8 @@ def labels_of(kind: str, labels: DataLabels | None) -> dict[str, Any] | None:
         if labels.position is not None:
             raise ValueError("a position for labels not shown")
         return None if labels.value is None else {"show_val": False}
+    if labels.position is None and kind in NEW_KINDS:
+        return {"show_val": True}  # at Excel's own place
     return {"show_val": True, "position": POSITIONS[str(labels.position)]}
 
 
