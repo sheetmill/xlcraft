@@ -236,6 +236,12 @@ def test_a_feature_is_written_as_excel_writes_it(case: str, folder: str, tmp_pat
         # Insert > Chart's stacked gallery, which Windows recorded, writes 150
         gap = re.compile(r'<c:gapWidth val="\d+"/>')
         theirs, mine = ({k: gap.sub("", v) for k, v in d.items()} for d in (theirs, mine))
+    if kind == "scatter":
+        # a scatter chart's hidden lines are as wide as the workbook's theme version makes them
+        # (xlio's capture chart_theme_version, both platforms): 202300, this base's, 38100;
+        # 124226, the base xlio recorded chart_features on, 28575
+        mine = {k: v.replace('<a:ln w="38100" cap="rnd">', '<a:ln w="28575" cap="rnd">')
+                for k, v in mine.items()}  # fmt: skip
     for name in compared:
         assert mine[name] == theirs[name], (case, name)
 

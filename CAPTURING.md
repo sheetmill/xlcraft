@@ -843,7 +843,9 @@ on every range, a doughnut keeping every series as a ring, each ring colored by 
 then each with the next variation), its legend at the bottom with one series too, its hole 75. A radar
 chart's legend is at the top where it has two series or more; an area chart's and a stock chart's at the
 bottom. A stock chart's lines are 3 points wide here on both platforms (`38100`; 2.25 in xlio's `chart_kinds`, by
-the same builds: not explained). Every category axis is Excel's of its categories: a date axis (`dateAx`, the cells'
+the same builds): Excel takes a stock or scatter chart's hidden series lines' width from the workbook's
+theme version (`defaultThemeVersion`), 202300 in this base, 124226 in xlio's (xlio's capture
+`chart_theme_version`, both platforms). Every category axis is Excel's of its categories: a date axis (`dateAx`, the cells'
 own format) for dates, a text axis for a stock chart of text labels, and no number format where the range has
 no text labels; so is a column, bar or line chart's over dates (xlio's capture `chart_insert_axis`), and a
 column chart's over numbers alone (`chart_insert_more`). Excel for Mac's doughnut of several named series has no title: the Pie item's chart loses it when
@@ -1261,7 +1263,3 @@ What xlcraft writes differently from Excel, each with its evidence:
 
 - **A WMF on Windows is sized by its own inches.** Excel for Windows sizes it through the
   screen's reported resolution, which differs between machines (capture `windows/wmf_sweep.tsv`).
-
-- **A stock chart's lines are xlio's template's, 2.25 points wide.** In `chart_kinds_insert` Excel wrote 3
-  points on both platforms; in xlio's `chart_kinds`, by the same builds, 2.25. The lines are hidden (no fill):
-  nothing shows the width.

@@ -274,11 +274,9 @@ def test_a_chart_sheet_of_each_new_kind(kind: str, tmp_path: Path) -> None:
     assert "<c:legend>" not in _part(out)
 
 
-# What Excel writes that xlcraft does not (CAPTURING.md, "Known deviations"): a stock chart's
-# lines 3 points wide (``38100``) where the template, as xlio's capture chart_kinds recorded it, has
-# 2.25; and on the Mac a doughnut's hole, 50 by its route (its menu has no doughnut: the Pie item's
-# chart given the type), where an operation is Windows' (Insert's 75) on both platforms
-_LINES = (r'[-+]<a:ln w="(28575|38100)" cap="rnd">',)
+# What Excel writes that xlcraft does not, by its route: on the Mac a doughnut's hole, 50 (its menu
+# has no doughnut: the Pie item's chart given the type), where an operation is Windows' (Insert's
+# 75) on both platforms
 _HOLE = (r'[-+]<c:holeSize val="(75|50)"/></c:doughnutChart>',)
 
 
@@ -290,10 +288,7 @@ def _known(case: str, platform: str) -> tuple[str, ...]:
     (its pie of two series keeps one: xlio's capture chart_insert_axis), which the capture
     test allows apart.
     """
-    kind = case.partition("_")[0]
-    return (_HOLE if kind == "doughnut" and platform == "mac" else ()) + (
-        _LINES if kind == "stock" else ()
-    )
+    return _HOLE if case.startswith("doughnut") and platform == "mac" else ()
 
 
 def _title_lines(xml: str) -> set[str]:
