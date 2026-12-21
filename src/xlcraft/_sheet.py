@@ -2491,15 +2491,15 @@ class Sheet:
         centers it.
 
         Raises:
-            RefusedError: A cell other than the top-left one holds a value, and ``discard`` is
-                not set (Excel asks before it discards them); with ``discard``, they are
-                emptied.
+            RefusedError: ``merge.discards_values``: a cell other than the top-left one holds a
+                value, and ``discard`` is not set (Excel asks before it discards them); with
+                ``discard``, they are emptied.
                 ``range.legacy_array``: the range meets an array formula over several cells,
                 whole or in part, and ``range.pivot_table``: a pivot table's cells (capture
                 ``overwrites``).
-            UnsupportedError: The range overlaps a merged range (Excel merges the two), or it
-                covers a spilling formula off its first cell while that cell holds content
-                (``range.spill``: not captured). A merge over a spill is made as in Excel
+            UnsupportedError: ``merge.overlap``: the range overlaps a merged range (Excel merges
+                the two); ``range.spill``: it covers a spilling formula off its first cell while
+                that cell holds content (not captured). A merge over a spill is made as in Excel
                 (capture ``overwrites``, Windows, and xlio's ``spill_merge``, both platforms): the
                 formula stays at its cell, or moves to the merge's first cell where the merge
                 covers it elsewhere, showing ``#SPILL!``, and so do the formulas that read it.
@@ -2591,7 +2591,8 @@ class Sheet:
         The cells keep the formats the merge gave them, and no value comes back.
 
         Raises:
-            UnsupportedError: A merge made since the workbook was opened (not yet undone).
+            UnsupportedError: ``merge.unmerge_new``: a merge made since the workbook was opened
+                (not yet undone).
         """
         self._guard("sheet", range)
         r1, c1, r2, c2 = area(range)
@@ -4044,7 +4045,9 @@ class Sheet:
                 (:meth:`add_autofilter`); ``filter.error_column``: :class:`filters.Top` on a
                 column holding an error (Excel for Windows refuses it); ``filter.icon``: a
                 filter by icon; ``filter.conditional_color``: a color filter over a conditional
-                format xlcraft does not evaluate (a color scale).
+                format xlcraft does not evaluate (a color scale); ``filter.dynamic``: a dynamic
+                filter of a period xlcraft does not work out; ``filter.theme_color``: a color
+                filter by a theme color the workbook's theme lacks.
             RefusedError: ``protection.use_autofilter``: a protected sheet that does not allow
                 filtering.
         """

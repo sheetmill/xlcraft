@@ -36,7 +36,7 @@ _A = "{http://schemas.openxmlformats.org/drawingml/2006/main}"
 _LEGEND = {"r": "right", "l": "left", "t": "top", "b": "bottom", "tr": "top_right"}
 _GROUPING = {"percentStacked": "percent_stacked"}
 _FIVE = frozenset({"column", "bar", "line", "pie", "scatter"})
-_MODELED = _FIVE | {"area", "doughnut", "radar", "stock"}  # the other four: xlio's D1 kinds
+_MODELED = _FIVE | {"area", "doughnut", "radar", "stock"}  # the other four, as xlio reads them
 _ROOM = 1 << 24  # the points left out of caches that a workbook's views may hold, in all
 # Elements outside the base features, by the name ``reasons`` gives them (``feature:<name>``)
 _FEATURES = {

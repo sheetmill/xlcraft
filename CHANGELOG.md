@@ -16,14 +16,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   alone or over plain numbers, as Excel makes them; a range Excel refuses for one, plain numbers under a
   header row, which both read as a fourth series, is refused (`chart.data`; xlio's capture
   `chart_insert_bare`). `Sheet.change_chart` changes their titles, legends, value axis gridlines and
-  data labels, and `Workbook.charts` reads them as modeled (`ChartView.kind`).
+  data labels, and `Workbook.charts` reads them as modeled (`ChartView.kind`). A radar chart's legend is
+  at the top, as Insert > Chart puts it; `DataLabels(value=True)` without a `position` shows an area, radar or
+  stock chart's labels at Excel's own place.
+- The codes of refusals and notices that earlier releases gave without an entry naming them, each now in
+  its method's documentation: `cells.off_grid`, `copy.table_repeated`, `filter.conditional_color`,
+  `filter.dynamic`, `filter.error_column`, `filter.icon`, `filter.no_filter`, `filter.table`,
+  `filter.theme_color`, `merge.discards_values`, `merge.overlap`, `merge.unmerge_new`, `outline.levels`,
+  `pivot.calculated`, `pivot.change`, `pivot.destination`, `pivot.drill_disabled`, `pivot.filter`,
+  `pivot.formats`, `pivot.function`, `pivot.grouped`, `pivot.left_to_excel`, `pivot.number_format`,
+  `pivot.page_fields`, `pivot.shape`, `pivot.slicer`, `pivot.unverified`, `protection.password`,
+  `replace.array`, `replace.formula`, `slicer.data_model`, `slicer.drawing_group`, `slicer.table`,
+  `sort.color_key` and `sort.table`.
 
 ### Fixed
 - `Sheet.add_chart` and `Workbook.add_chart_sheet` wrote dates under a text axis: a column, bar, line or area
   chart of dates now has the date axis Excel's Insert > Chart gives it, in the cells' format and by days, months
   or years as the dates fall, and a chart of a range without labels no number format on its category axis, as
   Excel writes them (xlio's captures `chart_insert_axis` and alike; `chart_kinds_insert`, both platforms).
-  0.4.0 wrote the template's text axis in `General` on every chart it made.
+  0.4.0 wrote the template's text axis in `General` on every column, bar and line chart it made.
 - A pie of several series: 0.4.0 wrote each series after the first with the colors of the first series'
   points shifted, and a pie's points past the third without colors of their own. Each series is now colored
   point by point, as Excel colors it (xlio's capture `chart_insert_axis`, a pie of two series, and
