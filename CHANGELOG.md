@@ -11,17 +11,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `Sheet.add_chart` and `Workbook.add_chart_sheet` make area, doughnut, radar and stock charts
   (`kind="area"`, `"doughnut"`, `"radar"`, `"stock"`), each as Excel for Windows' Insert > Chart makes the first
   of its gallery (capture `chart_kinds_insert`, both platforms): a standard area chart (`grouping="stacked"`
-  for the stacked one), a doughnut with a hole of 75 percent (`hole_size=`), a radar chart and a high-low-close
-  stock chart of three series. `Sheet.change_chart` changes their titles, legends, value axis gridlines and
+  or `"percent_stacked"` for the stacked ones, xlio's capture `chart_insert_percent`), a doughnut with a hole of 75 percent (`hole_size=`, 10 to 90) and as many rings as
+  series, a radar chart and a high-low-close stock chart of three series. `Sheet.change_chart` changes their titles, legends, value axis gridlines and
   data labels, and `Workbook.charts` reads them as modeled (`ChartView.kind`).
 
-### Changed
-- `Sheet.add_chart` and `Workbook.add_chart_sheet` refuse a pie of several series (`chart.feature`). 0.4.0
-  wrote each series after the first with the colors of the first series' points shifted and its points past
-  the third without colors; Excel colors every series by point (xlio's capture `chart_insert_axis`, a pie
-  of two series, and capture `chart_kinds_insert`'s doughnuts, both recorded whole).
-
 ### Fixed
+- `Sheet.add_chart` and `Workbook.add_chart_sheet` wrote dates under a text axis: a column, bar, line or area
+  chart of dates now has the date axis Excel's Insert > Chart gives it, in the cells' format and by days, months
+  or years as the dates fall, and a chart of a range without labels no number format on its category axis, as
+  Excel writes them (xlio's captures `chart_insert_axis` and alike; `chart_kinds_insert`, both platforms).
+  0.4.0 wrote the template's text axis in `General` on every chart it made.
+- A pie of several series: 0.4.0 wrote each series after the first with the colors of the first series'
+  points shifted, and a pie's points past the third without colors of their own. Each series is now colored
+  point by point, as Excel colors it (xlio's capture `chart_insert_axis`, a pie of two series, and
+  capture `chart_kinds_insert`'s doughnuts, both recorded whole).
 - `Workbook.delete_sheet` kept the deleted sheet's own names as the workbook's, reading `#REF!`. Excel
   deletes them, but for those a formula left in the workbook still reads (captures `chart_sheets`,
   `delete_other`, here and `structure_names` in xlrecalc, both platforms), and so does xlcraft now.

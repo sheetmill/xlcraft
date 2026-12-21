@@ -845,7 +845,8 @@ bottom. A stock chart's lines are 3 points wide here on both platforms (`38100`;
 the same builds: not explained). Every category axis is Excel's of its categories: a date axis (`dateAx`, the cells'
 own format) for dates, a text axis for a stock chart of text labels, and no number format where the range has
 no text labels; so is a column, bar or line chart's over dates (xlio's capture `chart_insert_axis`), and a
-column chart's over numbers alone (`chart_insert_more`).
+column chart's over numbers alone (`chart_insert_more`). Excel for Mac's doughnut of several named series has no title: the Pie item's chart loses it when
+given the type (its pie of two series has one, in xlio's capture `chart_insert_axis`).
 
 `capture/chart_kinds_open.py` (on `chart_kinds_open_base.xlsx`, `chart_kinds_insert`'s base with ten charts
 xlcraft makes of the four kinds, a pie without a legend and a chart sheet among them): Excel for Windows opens
@@ -1259,18 +1260,9 @@ What xlcraft writes differently from Excel, each with its evidence:
 - **A WMF on Windows is sized by its own inches.** Excel for Windows sizes it through the
   screen's reported resolution, which differs between machines (capture `windows/wmf_sweep.tsv`).
 
-- **A new chart's category axis is the template's.** Insert > Chart writes the axis of its categories: a
-  date axis in the cells' own format for dates, no number format where the range has no text labels, and
-  for a stock chart of text labels a text axis. xlcraft writes the axis of xlio's template (a text axis in
-  `General`; a stock chart's a date axis in `yyyy-mm-dd`) on every kind with a category axis, as 0.4.0 did
-  for column, bar and line charts (capture `chart_kinds_insert`, both platforms; xlio's capture `chart_insert_axis` for column, bar
-  and line charts). xlio has no setter for Insert's form yet.
-
-- **A pie's or doughnut's points past the third take no color of their own.** Excel writes each point's
-  color (`dPt`) when it inserts one; xlcraft writes the template's three, the others left to the
-  chart's varied colors (capture `chart_kinds_insert`, both platforms, the doughnuts of
-  five and six points; a pie of two series in xlio's capture `chart_insert_axis`). A pie or doughnut of several
-  series is refused (`chart.feature`) until each further series can be written colored by point.
+- **A doughnut's legend over categories without text labels.** Excel writes its paragraph with `rtl="0"`;
+  xlcraft writes the template's, without (capture `chart_kinds_insert`, both platforms: the doughnuts of
+  ranges without text labels). Both are left to right.
 
 - **A stock chart's lines are xlio's template's, 2.25 points wide.** In `chart_kinds_insert` Excel wrote 3
   points on both platforms; in xlio's `chart_kinds`, by the same builds, 2.25. The lines are hidden (no fill):

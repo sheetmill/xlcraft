@@ -224,7 +224,7 @@ def test_a_feature_is_written_as_excel_writes_it(case: str, folder: str, tmp_pat
     out = tmp_path / "out.xlsx"
     platform = "windows" if folder else "mac"
     with xlcraft.open(BASE, platform=platform) as book:
-        book["Data"].add_chart("K2", kind, "A1:B8" if kind == "pie" else "A1:C8", **given)
+        book["Data"].add_chart("K2", kind, "A1:B4" if kind == "pie" else "A1:C8", **given)
         book.save(out)
     with zipfile.ZipFile(out) as z:
         ours = z.read("xl/charts/chart1.xml").decode()

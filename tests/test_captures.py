@@ -1407,13 +1407,6 @@ def test_charts_are_inserted_with_insert_charts_data_rule(tmp_path, platform, su
     for case, (cells, kind) in cases(kinds).items():
         out = tmp_path / f"{case}.xlsx"
         with xlcraft.open(CAPTURES / BASE, platform=platform) as book:  # type: ignore[arg-type]
-            if kind == "pie" and any(r.startswith("ser1\t") for r in series(excel[case])):
-                # each further series colored by point, which xlcraft does not write yet
-                # (capture chart_kinds_insert's doughnuts): refused
-                with pytest.raises(xlcraft.UnsupportedError, match="further series"):
-                    book["Data"].add_chart("K2", kind, cells)
-                made += 1
-                continue
             book["Data"].add_chart("K2", kind, cells)
             book.save(out)
             (view,) = book.charts

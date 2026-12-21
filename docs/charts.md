@@ -28,8 +28,12 @@ Give the cell of the chart's top-left corner, its kind and its range. The kinds 
 `"bar"`, `"line"`, `"pie"`, `"scatter"`, `"area"`, `"doughnut"`, `"radar"` and `"stock"`, each the first
 chart of its gallery in Excel for Windows' Insert > Chart. A stock chart is the high-low-close one: its range
 holds three series, the high, low and close prices in that order, and anything else is refused (`chart.data`).
-A radar chart's legend is at the top. A doughnut has Insert > Chart's hole of 75 percent (`hole_size=`); Excel for Mac's menu has no doughnut, and a
-pie made a doughnut has a hole of 50 on both platforms.
+A radar chart's legend is at the top. A doughnut has Insert > Chart's hole of 75 percent (`hole_size=` takes
+10 to 90); Excel for Mac's menu has no doughnut, and a pie made a doughnut has a hole of 50 on both
+platforms. A pie or doughnut of several series colors each one point by point, as Excel does; a doughnut
+shows them as rings. The category axis is the one Insert > Chart builds of the first series' categories: a
+date axis in the cells' format for dates, a text axis for text and other numbers, no number format where the
+range has no labels.
 
 ```python
 name = sheet.add_chart("F1", "column", "A1:D5")
@@ -219,10 +223,8 @@ changes, with an {class}`xlcraft.UnsupportedError` whose `code` says why:
 - a color for a pie chart's series, a gradient for a line or its markers, and `color="other"`;
 - a series that reads several rows and columns;
 - for an area, doughnut, radar or stock chart, anything but its title, legend, value axis gridlines and data
-  labels at Excel's own place (none on a doughnut), and a stacked area chart; a percent stacked area chart;
-  a radar chart's markers; a hole other than 75;
-- a pie or doughnut of several series: Excel colors each further series by point, which xlcraft does not
-  write yet.
+  labels at Excel's own place (none on a doughnut), and a stacked or percent stacked area chart; a radar
+  chart's markers; a stock chart without categories or over numbers that are no dates.
 
 and when changing one, also:
 

@@ -7810,7 +7810,7 @@ class Sheet:
                 chart, whose gap width, overlap and tick marks differ.
             series_in: ``"rows"`` or ``"columns"``, over the rule's choice.
             grouping: ``"clustered"``, ``"stacked"``, ``"percent_stacked"`` (column and bar;
-                line: ``"standard"``, ``"stacked"``, ``"percent_stacked"``); ``None``: the
+                line and area: ``"standard"``, ``"stacked"``, ``"percent_stacked"``); ``None``: the
                 gallery's first (clustered, standard).
             title: ``"auto"`` (Insert > Chart's automatic title), a reference to a cell, written
                 with ``=`` and its sheet (``"=Data!B1"``), any other text as it is, or ``None``
@@ -7849,8 +7849,7 @@ class Sheet:
                 at Excel's own place, ``position=None``); ``None``: none.
             hole_size: A doughnut's hole, in percent of its size; ``None``: Insert > Chart's 75
                 (Excel for Windows'; a pie made a doughnut has 50 on both platforms, and Excel
-                for Mac's menu makes its doughnut so). Another size is refused
-                (``chart.feature``) until xlcraft writes it.
+                for Mac's menu makes its doughnut so); 10 to 90.
 
         Returns:
             The chart's name.
@@ -7951,11 +7950,6 @@ class Sheet:
                 "clustered", "stacked", "percent_stacked")  # fmt: skip
             if grouping not in allowed:
                 raise ValueError(f"grouping is one of {', '.join(allowed)}: {grouping!r}")
-            if kind == "area" and grouping == "percent_stacked":
-                raise UnsupportedError(
-                    "chart.feature", "a percent stacked area chart: how Excel writes it is not "
-                    "recorded yet: nothing was changed", sheet=self._name,
-                )  # fmt: skip
         if hole_size is not None:
             if kind != "doughnut":
                 raise ValueError(f"a {kind} chart has no hole")
@@ -7965,11 +7959,6 @@ class Sheet:
                 raise ValueError(
                     f"a doughnut's hole is a whole percent from 10 to 90: {hole_size!r}"
                 )
-            if hole_size != _chart_add.HOLE:
-                raise UnsupportedError(
-                    "chart.feature", f"hole_size={hole_size!r}: xlcraft does not write a hole "
-                    "but Insert > Chart's yet: nothing was changed", sheet=self._name,
-                )  # fmt: skip
         legends = {"auto": "auto", **_chart_change.LEGENDS}
         if legend not in legends:
             raise ValueError(
@@ -8028,11 +8017,11 @@ class Sheet:
                 "chart.data", f"a stock chart of {len(planned)} series: Insert > Chart's takes "
                 "three, the high, low and close prices in that order", sheet=source,
             )  # fmt: skip
-        if kind in ("pie", "doughnut") and len(planned) > 1:
-            # each series colored by point, as Excel writes it (capture chart_kinds_insert)
-            raise UnsupportedError(
-                "chart.feature", f"a {kind} of {len(planned)} series: xlcraft does not write its "
-                "further series yet: nothing was changed", sheet=self._name,
+        if kind == "stock" and not _chart_add.dated_or_text(snapshot, planned[0].categories):
+            raise UnsupportedError(  # xlio's capture chart_insert_more records neither
+                "chart.feature", "a stock chart without categories, or of numbers that are no "
+                "dates: how Excel writes its axis is not recorded yet: nothing was changed",
+                sheet=self._name,
             )  # fmt: skip
         _chart_add.check_vary_colors(vary_colors, kind, len(planned), self._name)
         if title is not None:  # a reference refused: here, before anything changes
@@ -8098,6 +8087,13 @@ class Sheet:
                 _chart_add.set_axis(edited, where, axis)
         if labels is not None:
             edited.set_data_labels(group, **labels)
+        if hole_size is not None and hole_size != _chart_add.HOLE:
+            edited.set_group(group, hole_size=hole_size)
+        inserted = _chart_add.INSERTED_AXES.get(kind)
+        if inserted is not None and (category_axis is None or category_axis.kind is None):
+            # Insert's own, of the first series' categories; a kind given is the Format Axis
+            # pane's over it, which xlio would write before Insert's form
+            edited.set_inserted_axis(inserted)
         if markers is not None or smooth is not None or lines is not None:
             places = [f"{group}/ser"] + [f"{group}/ser[{k}]" for k in range(1, len(planned))]
             for place in places:

@@ -14,7 +14,7 @@ from pathlib import Path
 import pytest
 
 import xlcraft
-from xlcraft import ChartAxis, DataLabels
+from xlcraft import ChartAxis, ChartSeries, DataLabels
 
 BASE = Path(__file__).parent / "captures" / "chart_kinds_insert_base.xlsx"
 # a range of each kind, two series where the kind takes them
@@ -66,19 +66,21 @@ def test_legend_none_writes_no_legend_on_every_kind(kind: str, legend: str | Non
     assert view.legend == {"auto": auto, None: None, "right": "right"}[legend]
 
 
-def test_a_doughnut_has_insert_s_hole() -> None:
+@pytest.mark.parametrize("hole", [None, 10, 50, 75, 90])
+def test_a_doughnut_s_hole(hole: int | None, tmp_path: Path) -> None:
+    part, _ = _made(tmp_path, "doughnut", hole_size=hole)
+    assert f'<c:holeSize val="{hole or 75}"/>' in part
+
+
+def test_a_hole_is_a_doughnut_s_from_10_to_90() -> None:
     with xlcraft.open(BASE) as book:
         sheet = book["Data"]
-        sheet.add_chart("K2", "doughnut", "A50:A55", hole_size=75)
-        with pytest.raises(xlcraft.UnsupportedError, match="hole_size=50") as e:
-            sheet.add_chart("K20", "doughnut", "A50:A55", hole_size=50)
-        assert e.value.code == "chart.feature"
         for wrong in (5, 95, 50.5, True):
             with pytest.raises(ValueError, match="10 to 90"):
                 sheet.add_chart("K20", "doughnut", "A50:A55", hole_size=wrong)  # type: ignore[arg-type]
         with pytest.raises(ValueError, match="no hole"):
             sheet.add_chart("K20", "pie", "A50:A55", hole_size=75)
-        assert len(book.charts) == 1
+        assert book.charts == ()
 
 
 def test_the_doughnut_s_hole_is_written(tmp_path: Path) -> None:
@@ -91,22 +93,31 @@ def test_a_stock_chart_takes_three_series() -> None:
         with pytest.raises(xlcraft.RefusedError, match="three") as e:
             book["Data"].add_chart("K2", "stock", "A1:C8")
         assert e.value.code == "chart.data"
+        # plain numbers or no categories: their axis is not recorded (xlio's chart_insert_more)
+        with pytest.raises(xlcraft.UnsupportedError, match="no dates"):
+            book["Data"].add_chart("K2", "stock", "B77:D81")
+        numbered = [ChartSeries(f"{c}43:{c}46", categories="A43:A46") for c in "BC"]
+        with pytest.raises(xlcraft.UnsupportedError, match="no dates"):
+            book["Data"].add_chart("K2", "stock", series=[*numbered, numbered[0]])
         assert book.charts == ()
 
 
-def test_a_doughnut_of_several_series_is_refused_until_its_rings_are_written() -> None:
-    with xlcraft.open(BASE) as book:
-        with pytest.raises(xlcraft.UnsupportedError, match="doughnut of 2 series") as e:
-            book["Data"].add_chart("K2", "doughnut", "A1:C8")
-        assert e.value.code == "chart.feature"
-        assert book.charts == ()
+@pytest.mark.parametrize("kind", ["pie", "doughnut"])
+def test_a_pie_or_doughnut_of_several_series_colors_each_by_point(
+    kind: str, tmp_path: Path
+) -> None:
+    """Each ring as Excel colors it (capture chart_kinds_insert's doughnuts, both platforms)."""
+    part, view = _made(tmp_path, kind, "A1:C8")
+    assert len(view.series) == 2
+    for ring in re.findall(r"<c:ser>.*?</c:ser>", part):
+        assert ring.count("<c:dPt>") == 7
+        assert re.findall(r'<c:dPt><c:idx val="0"/>.*?schemeClr val="(\w+)"', ring)[0] == "accent1"
 
 
 @pytest.mark.parametrize(
     ("kind", "options", "error", "match"),
     [("radar", {"grouping": "stacked"}, ValueError, "no grouping"),
      ("doughnut", {"grouping": "stacked"}, ValueError, "no grouping"),
-     ("area", {"grouping": "percent_stacked"}, xlcraft.UnsupportedError, "percent stacked"),
      ("radar", {"markers": True}, xlcraft.UnsupportedError, "markers"),
      ("area", {"gap_width": 50}, ValueError, "gap width"),
      ("doughnut", {"value_axis": ChartAxis(major_gridlines=True)}, ValueError, "no value_axis"),
@@ -125,11 +136,16 @@ def test_what_the_new_kinds_have_not_or_no_capture_records_is_refused(
         assert book.charts == ()
 
 
-def test_a_stacked_area_chart_is_made(tmp_path: Path) -> None:
-    """As Insert > Chart's stacked area (xlio's capture chart_kind_changes, ``area_stacked``)."""
-    part, view = _made(tmp_path, "area", grouping="stacked")
-    assert '<c:grouping val="stacked"/>' in part
-    assert view.grouping == "stacked"
+@pytest.mark.parametrize(
+    ("grouping", "stored"), [("stacked", "stacked"), ("percent_stacked", "percentStacked")]
+)
+def test_a_stacked_area_chart_is_made(grouping: str, stored: str, tmp_path: Path) -> None:
+    """As Insert > Chart's stacked and 100% stacked areas (xlio's captures chart_kind_changes,
+    ``area_stacked``, and chart_insert_percent: the value axis in percent)."""
+    part, view = _made(tmp_path, "area", grouping=grouping)
+    assert f'<c:grouping val="{stored}"/>' in part
+    assert view.grouping == grouping
+    assert ('formatCode="0%"' in part) == (grouping == "percent_stacked")
 
 
 @pytest.mark.parametrize("kind", ["area", "radar", "stock"])
@@ -194,52 +210,37 @@ def test_a_chart_sheet_of_each_new_kind(kind: str, tmp_path: Path) -> None:
     assert "<c:legend>" not in _part(out)
 
 
-# What Excel writes that xlcraft does not yet, by the capture's cases (CAPTURING.md, "Known
-# deviations"; each needs a setter xlio has not): the category axis as Insert > Chart makes it of
-# its categories (a date axis of dates in their format, no number format without text labels, a
-# text axis for a stock chart of text labels; the templates' axis is that of their own range), a
-# doughnut's color for each point past the template's three, and a stock chart's lines 3 points
-# wide (``38100``) where the template, as xlio's capture chart_kinds recorded it, has 2.25
-_AXIS = (
-    r"[-+]<c:(catAx|dateAx)>",
-    r'[-+]<c:numFmt formatCode="[^"]*" sourceLinked="1"/>',
-    r'[-+]<c:lblAlgn val="ctr"/>',
-    r'[-+]<c:noMultiLvlLbl val="0"/></c:catAx>',
-    r'[-+]<c:baseTimeUnit val="days"/></c:dateAx>',
-    r'[-+]<c:majorTickMark val="(none|out)"/>',
-)
-_POINTS = (
-    r"\+<c:dPt>",
-    r'\+<c:idx val="\d+"/>',
-    r'\+<c:bubble3D val="0"/>',
-    r"\+<c:spPr>",
-    r"\+<a:solidFill>",
-    r'\+<a:schemeClr val="\w+"/></a:solidFill>',
-    r'\+<a:ln w="19050">',
-    r'\+<a:schemeClr val="lt1"/></a:solidFill></a:ln>',
-    r"\+<a:effectLst/></c:spPr></c:dPt>",
-    r'[-+]<a:pPr( rtl="0")?>',
-)
+# What Excel writes that xlcraft does not (CAPTURING.md, "Known deviations"): a stock chart's
+# lines 3 points wide (``38100``) where the template, as xlio's capture chart_kinds recorded it, has
+# 2.25; and on the Mac a doughnut's hole, 50 by its route (its menu has no doughnut: the Pie item's
+# chart given the type), where an operation is Windows' (Insert's 75) on both platforms
 _LINES = (r'[-+]<a:ln w="(28575|38100)" cap="rnd">',)
-_NO_LABELS = ("numbers_only", "one_row", "one_column", "numbers_first")
-
-
-# Excel for Mac's menu has no doughnut: the Pie item's chart given the type has a hole of 50, where
-# an operation is Windows' (Insert's 75) on both platforms
 _HOLE = (r'[-+]<c:holeSize val="(75|50)"/></c:doughnutChart>',)
+# a doughnut's legend over categories without text labels: its paragraph says ``rtl="0"``
+_RTL = (r'[-+]<a:pPr( rtl="0")?>',)
+_NO_TEXT = ("numbers_only", "one_row", "one_column", "numbers_first")
 
 
 def _known(case: str, platform: str) -> tuple[str, ...]:
-    """The patterns of the lines in which Excel's part may differ from ours, for the case."""
+    """The patterns of the lines in which Excel's part may differ from ours, for the case.
+
+    Besides these, Excel for Mac's doughnut of several series has no title element: the Pie
+    item's chart given the doughnut type through AppleScript loses it where its series have names
+    (its pie of two series keeps one: xlio's capture chart_insert_axis), which the capture
+    test allows apart.
+    """
     kind, _, shape = case.partition("_")
-    out: tuple[str, ...] = _HOLE if kind == "doughnut" and platform == "mac" else ()
-    if kind in ("area", "radar") and (shape in _NO_LABELS or shape == "dates_first"):
-        out += _AXIS
-    if kind == "doughnut" and shape in ("one_row", "one_column"):
-        out += _POINTS
-    if kind == "stock":
-        out += _LINES + (_AXIS if shape == "days" else ())
-    return out
+    return (
+        (_HOLE if kind == "doughnut" and platform == "mac" else ())
+        + (_RTL if kind == "doughnut" and shape in _NO_TEXT else ())
+        + (_LINES if kind == "stock" else ())
+    )
+
+
+def _title_lines(xml: str) -> set[str]:
+    """The lines of the chart's title element, as :func:`_lines` splits them."""
+    found = re.search(r"<c:title>.*?</c:title>", xml)
+    return set() if found is None else {f"-{line}" for line in _lines(found[0]) if line}
 
 
 def _excel_parts(folder: str, suite: str) -> dict[str, str]:
@@ -274,8 +275,8 @@ def test_the_new_kinds_are_inserted_as_excel_inserts_them(
 ) -> None:
     """Capture chart_kinds_insert: each case's chart part, whole, against Excel's.
 
-    A doughnut of several series is refused (each further ring is colored by point, which xlio
-    does not write yet); every other case matches Excel's part but for its known differences.
+    Every case matches Excel's part but for its known differences, a doughnut of several rings
+    included.
     """
     import difflib
 
@@ -286,10 +287,6 @@ def test_the_new_kinds_are_inserted_as_excel_inserts_them(
     for case, (cells, kind) in cases().items():
         out = tmp_path / f"{case}.xlsx"
         with xlcraft.open(BASE, platform=platform) as book:  # type: ignore[arg-type]
-            if kind == "doughnut" and excel[case].count("<c:ser>") > 1:
-                with pytest.raises(xlcraft.UnsupportedError, match="further series"):
-                    book["Data"].add_chart("K2", kind, cells)
-                continue
             book["Data"].add_chart("K2", kind, cells)
             book.save(out)
         diff = [
@@ -298,6 +295,10 @@ def test_the_new_kinds_are_inserted_as_excel_inserts_them(
             if d[:1] in "+-" and d[:3] not in ("+++", "---")
         ]  # fmt: skip
         known = _known(case, platform)
+        if platform == "mac" and kind == "doughnut" and excel[case].count("<c:ser>") > 1:
+            untitled = _title_lines(_part(out))  # the Mac's route (_known), where it drops it
+            if untitled <= set(diff):
+                diff = [d for d in diff if d not in untitled]
         assert all(any(re.fullmatch(k, d) for k in known) for d in diff), (case, diff)
         assert bool(diff) == bool(known), (case, "a known difference is gone")
 

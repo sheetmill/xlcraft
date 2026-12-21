@@ -42,6 +42,9 @@ KINDS = {
 NEW_KINDS = ("area", "doughnut", "radar", "stock")  # their changes recorded by xlio alone
 # what xlio's captures chart_kind_changes and chart_kind_labels record of them, by argument
 NEW_AXES = {"value_axis": ("major_gridlines",)}
+# the category axis Insert > Chart builds of the categories (xlio's chart_insert_axis)
+INSERTED_AXES = dict.fromkeys(("column", "bar", "line", "area", "radar"), "chart/plotArea/catAx")
+INSERTED_AXES["stock"] = "chart/plotArea/dateAx"
 HOLE = 75  # a doughnut's hole as Excel for Windows' Insert > Chart makes it (xlio's chart_kinds)
 GROUPINGS = {"clustered": "clustered", "stacked": "stacked", "percent_stacked": "percentStacked",
              "standard": "standard"}  # fmt: skip
@@ -585,6 +588,17 @@ def given(kind: str, series: Sequence[ChartSeries], sheet: str, data: bytes) -> 
             absolute(s.values, sheet, data), text=None if name else s.name, color=s.color,
         ))  # fmt: skip
     return out
+
+
+def dated_or_text(data: bytes, reference: str | None) -> bool:
+    """Whether categories are dates or texts, some of them filled: a stock chart's axis."""
+    if reference is None:
+        return False
+    cells = _chart_caches.Cells(data)
+    at, _, ref = reference.rpartition("!")
+    grid = cells.area(at.strip("'").replace("''", "'"), ref)
+    found = [] if grid is None else [_kind_of(c.value, c.format) for row in grid for c in row]
+    return any(f != "blank" for f in found) and all(f != "number" for f in found)
 
 
 def _numbers(cells: _chart_caches.Cells, reference: str) -> bool:
