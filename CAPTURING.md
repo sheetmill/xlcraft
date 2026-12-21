@@ -135,6 +135,7 @@ under `tests/captures/`.
 | `windows/chart_data_rule.tsv`, `chart_data_rule_mac.tsv` | `chart_data_rule record windows RESULTS`, `record mac BUILD` |
 | `windows/chart_data_rule_more.tsv`, `chart_data_rule_more_mac.tsv` | `chart_data_rule record-more windows RESULTS`, `record-more mac BUILD` |
 | `windows/chart_kinds_insert.tsv`, `chart_kinds_insert_mac.tsv` | `chart_kinds_insert record windows RESULTS`, `record mac BUILD` |
+| `windows/chart_kinds_open.tsv`, `chart_kinds_open_mac.tsv` | `chart_kinds_open record windows RESULTS`, `record mac BUILD` |
 | `windows/chart_label_blanks.tsv`, `chart_label_blanks_mac.tsv`; the same names with `_more` and `_corners` | `chart_label_blanks record windows RESULTS`, `record mac BUILD`; `record-more`, `record-corners` |
 | `windows/chart_sheets.tsv`, `chart_sheets_mac.tsv` | `chart_sheets record windows RESULTS`, `record mac BUILD` |
 | `windows/pivot_chart_shapes.tsv`, `pivot_chart_shapes_mac.tsv` | `pivot_chart_shapes record windows RESULTS`, `record mac BUILD` |
@@ -834,15 +835,22 @@ blocks of a stock chart's prices below it, built with xlcraft): Insert > Chart's
 chart over the thirteen ranges of `chart_data_rule`, and its high-low-close stock chart over four ranges of
 three prices (by date with a header row, by a day's name, without a header row, along the rows), each the
 first of its gallery, by the ribbon's key tips on Windows (`windows/chart_kinds_insert.tsv`, all 43 saved)
-and the Insert menu on the Mac. Each chart part is recorded whole. The series follow the column chart's rule
+and the Insert menu on the Mac (`chart_kinds_insert_mac.tsv`, all 43 saved; its menu has no doughnut, so the
+Pie item's chart is given the type, which leaves a hole of 50). Each chart part is recorded whole, and the
+two platforms' parts are alike but for the doughnut's hole and the short date's format. The series follow the column chart's rule
 on every range, a doughnut keeping every series as a ring, each ring colored by point (`accent1` to `accent6`,
 then each with the next variation), its legend at the bottom with one series too, its hole 75. A radar
 chart's legend is at the top where it has two series or more; an area chart's and a stock chart's at the
-bottom. A stock chart's lines are 3 points wide here (`38100`; 2.25 in xlio's `chart_kinds`, the same Excel
-build: not explained). Every category axis is Excel's of its categories: a date axis (`dateAx`, the cells'
+bottom. A stock chart's lines are 3 points wide here on both platforms (`38100`; 2.25 in xlio's `chart_kinds`, by
+the same builds: not explained). Every category axis is Excel's of its categories: a date axis (`dateAx`, the cells'
 own format) for dates, a text axis for a stock chart of text labels, and no number format where the range has
 no text labels; so is a column, bar or line chart's over dates (xlio's capture `chart_insert_axis`), and a
 column chart's over numbers alone (`chart_insert_more`).
+
+`capture/chart_kinds_open.py` (on `chart_kinds_open_base.xlsx`, `chart_kinds_insert`'s base with ten charts
+xlcraft makes of the four kinds, a pie without a legend and a chart sheet among them): Excel for Windows opens
+it with repairs refused and saves a copy (`windows/chart_kinds_open.tsv`), Excel for Mac opens and saves it
+(`chart_kinds_open_mac.tsv`); every chart part's series, names and caches come back as written, on both.
 
 `capture/chart_label_blanks.py` (on `chart_label_blanks_base.xlsx`, `chart_label_blanks_more_base.xlsx` and
 `chart_label_blanks_corners_base.xlsx`, built with xlcraft): the same rule where labels or names are blank,
@@ -1257,15 +1265,15 @@ What xlcraft writes differently from Excel, each with its evidence:
   date axis in the cells' own format for dates, no number format where the range has no text labels, and
   for a stock chart of text labels a text axis. xlcraft writes the axis of xlio's template (a text axis in
   `General`; a stock chart's a date axis in `yyyy-mm-dd`) on every kind with a category axis, as 0.4.0 did
-  for column, bar and line charts (capture `windows/chart_kinds_insert.tsv`; xlio's capture `chart_insert_axis` for column, bar
+  for column, bar and line charts (capture `chart_kinds_insert`, both platforms; xlio's capture `chart_insert_axis` for column, bar
   and line charts). xlio has no setter for Insert's form yet.
 
 - **A pie's or doughnut's points past the third take no color of their own.** Excel writes each point's
   color (`dPt`) when it inserts one; xlcraft writes the template's three, the others left to the
-  chart's varied colors (capture `windows/chart_kinds_insert.tsv`, the doughnuts of
+  chart's varied colors (capture `chart_kinds_insert`, both platforms, the doughnuts of
   five and six points; a pie of two series in xlio's capture `chart_insert_axis`). A pie or doughnut of several
   series is refused (`chart.feature`) until each further series can be written colored by point.
 
-- **A stock chart's lines are xlio's template's, 2.25 points wide.** In `windows/chart_kinds_insert.tsv`
-  Excel wrote 3 points; in xlio's `chart_kinds`, by the same build, 2.25. The lines are hidden (no fill):
+- **A stock chart's lines are xlio's template's, 2.25 points wide.** In `chart_kinds_insert` Excel wrote 3
+  points on both platforms; in xlio's `chart_kinds`, by the same builds, 2.25. The lines are hidden (no fill):
   nothing shows the width.

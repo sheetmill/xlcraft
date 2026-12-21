@@ -224,10 +224,15 @@ _LINES = (r'[-+]<a:ln w="(28575|38100)" cap="rnd">',)
 _NO_LABELS = ("numbers_only", "one_row", "one_column", "numbers_first")
 
 
-def _known(case: str) -> tuple[str, ...]:
+# Excel for Mac's menu has no doughnut: the Pie item's chart given the type has a hole of 50, where
+# an operation is Windows' (Insert's 75) on both platforms
+_HOLE = (r'[-+]<c:holeSize val="(75|50)"/></c:doughnutChart>',)
+
+
+def _known(case: str, platform: str) -> tuple[str, ...]:
     """The patterns of the lines in which Excel's part may differ from ours, for the case."""
     kind, _, shape = case.partition("_")
-    out: tuple[str, ...] = ()
+    out: tuple[str, ...] = _HOLE if kind == "doughnut" and platform == "mac" else ()
     if kind in ("area", "radar") and (shape in _NO_LABELS or shape == "dates_first"):
         out += _AXIS
     if kind == "doughnut" and shape in ("one_row", "one_column"):
@@ -262,7 +267,7 @@ def _lines(xml: str) -> list[str]:
 
 
 @pytest.mark.parametrize(("platform", "folder", "suite"), [
-    ("windows", "windows", "chart_kinds_insert"),
+    ("windows", "windows", "chart_kinds_insert"), ("mac", "", "chart_kinds_insert_mac"),
 ])  # fmt: skip
 def test_the_new_kinds_are_inserted_as_excel_inserts_them(
     platform: str, folder: str, suite: str, tmp_path: Path
@@ -292,6 +297,24 @@ def test_the_new_kinds_are_inserted_as_excel_inserts_them(
                                             n=0)
             if d[:1] in "+-" and d[:3] not in ("+++", "---")
         ]  # fmt: skip
-        known = _known(case)
+        known = _known(case, platform)
         assert all(any(re.fullmatch(k, d) for k in known) for d in diff), (case, diff)
         assert bool(diff) == bool(known), (case, "a known difference is gone")
+
+
+@pytest.mark.parametrize("folder", ["windows", ""])
+def test_the_new_kinds_open_in_excel_as_written(folder: str) -> None:
+    """Capture chart_kinds_open: Excel opens the workbook without a repair (Windows refuses one)
+    and saves its ten charts' series, names and caches as xlcraft wrote them."""
+    from capture.chart_read import rows
+
+    from tests.test_captures import _chart_rows
+
+    name = "chart_kinds_open.tsv" if folder else "chart_kinds_open_mac.tsv"
+    tsv = Path(__file__).parent / "captures" / folder / name
+    saved = [line.split("\t", 1)[1] for line in tsv.read_text("utf-8").splitlines()[1:]
+             if line.startswith("saved\t")]  # fmt: skip
+    assert saved != ["not saved"]
+    ours = set(_chart_rows(rows(Path(__file__).parent / "captures" / "chart_kinds_open_base.xlsx")))
+    assert ours == set(_chart_rows(saved))
+    assert len({r.split("\t")[0] for r in ours}) == 10
