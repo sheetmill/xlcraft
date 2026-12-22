@@ -7,7 +7,61 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- `Sheet.add_chart` and `Workbook.add_chart_sheet` make area, doughnut, radar and stock charts
+  (`kind="area"`, `"doughnut"`, `"radar"`, `"stock"`), each as Excel for Windows' Insert > Chart makes the first
+  of its gallery (capture `chart_kinds_insert`, both platforms): a standard area chart (`grouping="stacked"`
+  or `"percent_stacked"` for the stacked ones, xlio's capture `chart_insert_percent`), a doughnut with a hole of 75 percent (`hole_size=`, 10 to 90) and as many rings as
+  series, a radar chart and a high-low-close stock chart of three series: by dates, by texts, of values
+  alone or over plain numbers, as Excel makes them; a range Excel refuses for one, plain numbers under a
+  header row, which both read as a fourth series, is refused (`chart.data`; xlio's capture
+  `chart_insert_bare`). `Sheet.change_chart` changes their titles, legends, value axis gridlines and
+  data labels, and `Workbook.charts` reads them as modeled (`ChartView.kind`). A radar chart's legend is
+  at the top, as Insert > Chart puts it; `DataLabels(value=True)` without a `position` shows an area, radar or
+  stock chart's labels at Excel's own place.
+- A radar chart's category and value axes can be deleted, by `Sheet.add_chart` and `Sheet.change_chart`
+  (`ChartAxis(deleted=True)`), and a date axis takes a number format of its own by `Sheet.change_chart`
+  (`ChartAxis(number_format=...)`), as Excel deletes and formats them (capture `chart_axis_more`, both
+  platforms: column, line, area and stock charts; a bar chart's date axis, the column chart's element turned,
+  alike). Both were refused. `Sheet.add_chart` refuses a category
+  axis's number format with a message that names `change_chart`: Excel gives it after the insert, which
+  builds the axis from the categories.
+- The codes of refusals and notices that earlier releases gave without an entry naming them, each now in
+  its method's documentation: `cells.off_grid`, `copy.table_repeated`, `filter.conditional_color`,
+  `filter.dynamic`, `filter.error_column`, `filter.icon`, `filter.no_filter`, `filter.table`,
+  `filter.theme_color`, `merge.discards_values`, `merge.overlap`, `merge.unmerge_new`, `outline.levels`,
+  `pivot.calculated`, `pivot.change`, `pivot.destination`, `pivot.drill_disabled`, `pivot.filter`,
+  `pivot.formats`, `pivot.function`, `pivot.grouped`, `pivot.left_to_excel`, `pivot.number_format`,
+  `pivot.page_fields`, `pivot.shape`, `pivot.slicer`, `pivot.unverified`, `protection.password`,
+  `replace.array`, `replace.formula`, `slicer.data_model`, `slicer.drawing_group`, `slicer.table`,
+  `sort.color_key` and `sort.table`.
+
+### Changed
+- `Workbook.close` lets go of the edited package's bytes and the formula engine read from them; a closed
+  workbook object held both until it was itself let go.
+- 0.3.1's entry said the readings that edits share are "let go when the workbook is closed". What
+  `Workbook.close` does is clear every reading of the thread that calls it; the readings of a thread on
+  which no workbook is closed stay for the thread's life. `close`'s documentation says so.
+
 ### Fixed
+- `Sheet.add_chart` and `Workbook.add_chart_sheet` wrote dates under a text axis: a column, bar, line or area
+  chart of dates now has the date axis Excel's Insert > Chart gives it, in the cells' format and by days, months
+  or years as the dates fall, and a chart of a range without labels no number format on its category axis, as
+  Excel writes them (xlio's captures `chart_insert_axis` and alike; `chart_kinds_insert`, both platforms).
+  0.4.0 wrote the template's text axis in `General` on every column, bar and line chart it made.
+- A pie of several series: 0.4.0 wrote each series after the first with the colors of the first series'
+  points shifted, and a pie's points past the third without colors of their own. Each series is now colored
+  point by point, as Excel colors it (xlio's capture `chart_insert_axis`, a pie of two series, and
+  capture `chart_kinds_insert`'s doughnuts, both recorded whole).
+- `Workbook.delete_sheet` kept the deleted sheet's own names as the workbook's, reading `#REF!`. Excel
+  deletes them, but for those a formula left in the workbook still reads (captures `chart_sheets`,
+  `delete_other`, here and `structure_names` in xlrecalc, both platforms), and so does xlcraft now.
+- A scatter chart's hidden series lines were 2.25 points wide in every workbook; Excel's width follows the
+  workbook's theme version (`defaultThemeVersion`): 3 points in a workbook of version 202300, 1.5 in one of
+  166925 (xlio's capture `chart_theme_version`, both platforms). Now so for a
+  scatter chart and a stock chart. The lines are hidden: nothing shows the width.
+- `Sheet.add_chart(kind="pie", legend=None)` wrote a legend: Insert > Chart's pie has one, and it was kept.
+  `legend=None` now leaves it out on every kind.
 - `Workbook.save` failed in 0.4.0 after `Sheet.add_chart` or `Workbook.add_chart_sheet` where a cell the new
   chart reads was changed afterwards: `ValueError: xl/charts/chart1.xml: two changes meet in one element`.
   Every later save of that workbook object failed too, after `delete_chart` as well, and the edits not

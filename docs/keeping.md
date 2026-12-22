@@ -61,7 +61,10 @@ Excel's save drops the shared strings and cell formats no cell uses any more, an
 rest. xlcraft keeps them, so the file holds a few records Excel would not, and reads the same.
 The calculation chain is not rebuilt, a formula xlcraft cannot compute is left for Excel to
 recompute, and the folder a file is saved to is never written. A picture Excel would store
-resampled keeps its bytes ({doc}`pictures`). Each deviation is listed,
+resampled keeps its bytes ({doc}`pictures`). A new chart caches a series' name under a blank outer
+name, and labels that are all empty texts, otherwise than Excel does, and an axis's number format is
+written as given, where Excel stores its own spelling of it.
+Each deviation is listed,
 with its evidence, under "Known deviations" in
 [`CAPTURING.md`](https://github.com/sheetmill/xlcraft/blob/main/CAPTURING.md).
 

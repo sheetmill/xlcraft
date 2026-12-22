@@ -134,6 +134,9 @@ under `tests/captures/`.
 | `chart_change_mac.tsv`, `chart_change_excel_mac.xlsx`, `windows/chart_change.tsv` | `chart_change record BUILD`, `record-windows RESULTS` |
 | `windows/chart_data_rule.tsv`, `chart_data_rule_mac.tsv` | `chart_data_rule record windows RESULTS`, `record mac BUILD` |
 | `windows/chart_data_rule_more.tsv`, `chart_data_rule_more_mac.tsv` | `chart_data_rule record-more windows RESULTS`, `record-more mac BUILD` |
+| `windows/chart_kinds_insert.tsv`, `chart_kinds_insert_mac.tsv` | `chart_kinds_insert record windows RESULTS`, `record mac BUILD` |
+| `windows/chart_kinds_open.tsv`, `chart_kinds_open_mac.tsv` | `chart_kinds_open record windows RESULTS`, `record mac BUILD` |
+| `windows/chart_axis_more.tsv`, `chart_axis_more_mac.tsv` | `chart_axis_more record windows RESULTS`, `record mac BUILD` |
 | `windows/chart_label_blanks.tsv`, `chart_label_blanks_mac.tsv`; the same names with `_more` and `_corners` | `chart_label_blanks record windows RESULTS`, `record mac BUILD`; `record-more`, `record-corners` |
 | `windows/chart_sheets.tsv`, `chart_sheets_mac.tsv` | `chart_sheets record windows RESULTS`, `record mac BUILD` |
 | `windows/pivot_chart_shapes.tsv`, `pivot_chart_shapes_mac.tsv` | `pivot_chart_shapes record windows RESULTS`, `record mac BUILD` |
@@ -251,6 +254,7 @@ under `tests/captures/`.
 | `xlio/files/chart_copy_edges.tar.xz` (`cases.tsv`: each case's workbook), `xlio/chart_copy_edges.tsv`, `xlio/windows/chart_copy_edges.*` | `pivot_import chart-edges XLIO` (an archive of xlio's main: the workbooks built there by its own `base`, random ids numbered and file times fixed, Excel's style and colors parts empty elements; the recordings and job byte for byte) |
 | `xlio/pivot_chart_moved.tsv`, `xlio/windows/pivot_chart_moved.*` | `pivot_import chart-moved XLIO` (byte for byte; xlio's capture, on the workbooks of `pivot_chart_unlink`) |
 | `xlio/chart_additions.tsv`, `xlio/windows/chart_additions.*` | `pivot_import chart-additions XLIO` (byte for byte; xlio's capture, its stored charts those of `chart_change_excel_mac.xlsx`) |
+| `xlio/chart_insert_bare.tsv`, `xlio/windows/chart_insert_bare.*` | `pivot_import chart-insert-bare XLIO` (byte for byte; xlio's capture) |
 | `xlio/chart_series_color.tsv`, `xlio/windows/chart_series_color.*` | `pivot_import chart-series-color XLIO` (byte for byte; xlio's capture) |
 | `xlio/drawing_move.tsv`, `xlio/windows/drawing_move.*` | `pivot_import drawing-move XLIO` (byte for byte; xlio's capture, on `drawing_cut_base.xlsx` with a sheet `Other`) |
 | `xlrecalc/files/sort_order.xlsx`, `xlrecalc/*sort_order*` | `sort_order_import build XLRECALC` (an archive of xlrecalc's main: the workbook built by xlrecalc's own `capture/sort_probe.py` `build`, its file times fixed and names scrubbed; the recordings and job copied byte for byte) |
@@ -828,6 +832,42 @@ The same ranges given as a bar, a line and a pie chart (`windows/chart_data_rule
 `chart_data_rule_more_mac.tsv`) take the column chart's series every time, a pie's every series
 written; a pie chart has its legend at the bottom with one series too, its legend listing the points.
 
+`capture/chart_kinds_insert.py` (on `chart_kinds_insert_base.xlsx`, `chart_data_rule`'s base with four
+blocks of a stock chart's prices below it, built with xlcraft): Insert > Chart's area chart, doughnut and radar
+chart over the thirteen ranges of `chart_data_rule`, and its high-low-close stock chart over four ranges of
+three prices (by date with a header row, by a day's name, without a header row, along the rows), each the
+first of its gallery, by the ribbon's key tips on Windows (`windows/chart_kinds_insert.tsv`, all 43 saved)
+and the Insert menu on the Mac (`chart_kinds_insert_mac.tsv`, all 43 saved; its menu has no doughnut, so the
+Pie item's chart is given the type, which leaves a hole of 50). Each chart part is recorded whole, and the
+two platforms' parts are alike but for the doughnut's hole and the short date's format. The series follow the column chart's rule
+on every range, a doughnut keeping every series as a ring, each ring colored by point (`accent1` to `accent6`,
+then each with the next variation), its legend at the bottom with one series too, its hole 75. A radar
+chart's legend is at the top where it has two series or more; an area chart's and a stock chart's at the
+bottom. A stock chart's lines are 3 points wide here on both platforms (`38100`; 2.25 in xlio's `chart_kinds`, by
+the same builds): Excel takes a stock or scatter chart's hidden series lines' width from the workbook's
+theme version (`defaultThemeVersion`), 202300 in this base, 124226 in xlio's (xlio's capture
+`chart_theme_version`, both platforms). Every category axis is Excel's of its categories: a date axis (`dateAx`, the cells'
+own format) for dates, a text axis for a stock chart of text labels, and no number format where the range has
+no text labels; so is a column, bar or line chart's over dates (xlio's capture `chart_insert_axis`), and a
+column chart's over numbers alone (`chart_insert_more`). Excel for Mac's doughnut of several named series has no title: the Pie item's chart loses it when
+given the type (its pie of two series has one, in xlio's capture `chart_insert_axis`).
+
+`capture/chart_kinds_open.py` (on `chart_kinds_open_base.xlsx`, `chart_kinds_insert`'s base with ten charts
+xlcraft makes of the four kinds, a pie without a legend and a chart sheet among them): Excel for Windows opens
+it with repairs refused and saves a copy (`windows/chart_kinds_open.tsv`), Excel for Mac opens and saves it
+(`chart_kinds_open_mac.tsv`); every chart part's series, names and caches come back as written, on both.
+
+`capture/chart_axis_more.py` (on `chart_kinds_insert_base.xlsx`): a radar chart inserted as `chart_kinds_insert`
+inserts it, then its category axis, value axis or both deleted; and a column, line, area and stock chart
+over dates, then their date axis given the number format `d-mmm` (`windows/chart_axis_more.tsv`,
+`chart_axis_more_mac.tsv`, seven cases each, all saved; each chart part whole). On Windows the value axis
+goes by Add Chart Element > Axes > Primary Vertical; that menu offers nothing else for a radar chart, so
+the category axis is selected as Category Labels in Format > Chart Elements and deleted by the Delete key.
+The format is `TickLabels.NumberFormat` (the job format's `chart_axis`), which the Format Axis pane's
+Number section sets; on the Mac both through AppleScript. Both platforms write the same parts: a deleted
+category axis without its line and text properties, a deleted value axis without its text properties,
+and the format stored as Excel spells it, `d\-mmm`, not linked to its source.
+
 `capture/chart_label_blanks.py` (on `chart_label_blanks_base.xlsx`, `chart_label_blanks_more_base.xlsx` and
 `chart_label_blanks_corners_base.xlsx`, built with xlcraft): the same rule where labels or names are blank,
 empty texts, numbers, dates, logicals or errors, in two columns or rows, or beside a blank corner, 118 ranges
@@ -1012,6 +1052,7 @@ Each is copied from the sibling package by the import step its row in "Regenerat
 | `xlio/files/pivot_chart_unlink/`, `xlio/pivot_chart_unlink.tsv`, `xlio/windows/pivot_chart_unlink.tsv` (with its job) | `capture/pivot_import.py` (xlio's `capture/pivot_chart_unlink.py`) | xlio's capture of a pivot chart whose table's whole range is cleared or whose rows are deleted, both platforms: the chart stays as a plain chart. Where the file Excel opened held the chart's caches (the cases of `cached`, `saved`, `nested`, `formats`), its names, labels and values are fixed at the last ones, as literals; where it held none (the cases of `basic` and `nest`, whose workbooks here are Excel's saves of them, with caches), it has one of two forms, literals or its references as stored, by the sheet the workbook opened on. `tests/test_chart_references.py` makes the first as Excel does, and checks that a chart without caches keeps its references |
 | `xlio/pivot_chart_moved.tsv`, `xlio/windows/pivot_chart_moved.tsv` (with its job) | `capture/pivot_import.py` (xlio's `capture/pivot_chart_moved.py`) | xlio's capture of a pivot table with two pivot charts renamed and moved, on its sheet and to another, both platforms: each chart names the table and reads its cells where they are now, its caches as they were. `tests/test_pivot_chart_moved.py` makes those cases |
 | `xlio/chart_additions.tsv`, `xlio/windows/chart_additions.tsv` (with its job) | `capture/pivot_import.py` (xlio's `capture/chart_additions.py`) | xlio's capture of trendlines, error bars and gradient fills given to a chart's series, both platforms, on charts just inserted and on stored ones without a style part. `tests/test_chart_extras.py` makes every one `ChartSeries` and `Sheet.change_chart_series` can say, and names the rest |
+| `xlio/chart_insert_bare.tsv`, `xlio/windows/chart_insert_bare.tsv` (with its job) | `capture/pivot_import.py` (xlio's `capture/chart_insert_axis.py`, `bare_write`, `bare_mac`) | xlio's capture of Insert > Chart's stock charts without categories (values alone, with and without a header row), over a column of plain numbers under a blank top-left cell, and over one under a header row, which Excel refuses on both platforms (Windows' message; the Mac saves no chart); and pies and doughnuts of values alone. `tests/test_chart_kinds.py` makes each stock case on the same cells and compares its series' references and categories with Excel's |
 | `xlio/chart_series_color.tsv`, `xlio/windows/chart_series_color.tsv` (with its job) | `capture/pivot_import.py` (xlio's `capture/chart_series_color.py`) | xlio's capture of what each of Excel's commands colors of a line or scatter series, both platforms: the automatic color covers its line and its markers' fill and border. `tests/test_chart_series_color.py` reads each chart as saved, and gives it a color and the automatic one |
 | `xlio/files/chart_copy_edges/`, `xlio/chart_copy_edges.tsv`, `xlio/windows/chart_copy_edges.tsv` (with its job) | `capture/pivot_import.py` (xlio's `capture/chart_copy_edges.py`) | xlio's capture of which charts go with a block copied or cut, both platforms: one the block reaches to within one cell of each edge of, and none fixed to the sheet; its place, name and id, and the parts copied. `tests/test_block_drawings.py` makes every case |
 | `xlio/drawing_move.tsv`, `xlio/windows/drawing_move.tsv` (with its job) | `capture/pivot_import.py` (xlio's `capture/drawing_move.py`) | xlio's capture of pictures, shapes, a text box, a group and a chart under blocks copied on their sheet, copied to another and cut to another, both platforms: the same rule. `tests/test_block_drawings.py` makes every case |
@@ -1154,8 +1195,6 @@ What xlcraft writes differently from Excel, each with its evidence:
   (`g_cell_nofill`, `g_font_auto`); Excel's object model gives them a format of their own (a
   `none` pattern; an `auto` foreground: `o_nofill`, `o_autofont`), which keeps the same rows.
 
-- **A deleted sheet's own names stay, as the workbook's.** Excel deletes a name local to the deleted sheet
-  (`Counts` in capture `chart_sheets`, `delete_other`, both platforms); xlcraft keeps it, reading `#REF!`.
 - **Two caches of a chart just inserted.** Under two rows of names whose outer one is blank over the second
   series (`Q1`, blank, above `Jan`, `Feb`), Excel caches that series' name with the outer name to its left
   (`Q1`, `Feb`), and in one case (`data_rows_corner_both`) a blank outer name with the last series'; xlcraft
@@ -1236,3 +1275,7 @@ What xlcraft writes differently from Excel, each with its evidence:
 
 - **A WMF on Windows is sized by its own inches.** Excel for Windows sizes it through the
   screen's reported resolution, which differs between machines (capture `windows/wmf_sweep.tsv`).
+
+- **A number format given to an axis is written as given.** Excel stores a format in its own spelling,
+  `d-mmm` as `d\-mmm` (capture `chart_axis_more`, both platforms); xlcraft writes the text the call gives,
+  as it writes a cell's format. A format given in Excel's spelling gives Excel's part.

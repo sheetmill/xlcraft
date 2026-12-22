@@ -175,8 +175,8 @@ where they differ from Excel. The methods are {meth}`xlcraft.Sheet.add_chart`,
 {meth}`xlcraft.Sheet.delete_chart`. `Workbook.charts` reads every chart a sheet shows, a chart sheet's
 included.
 
-A chart is *modeled* where xlcraft reads and changes every element it holds: column, bar, line, pie
-and scatter charts with the base features (titles, legend, axes and gridlines, number formats, data
+A chart is *modeled* where xlcraft reads and changes every element it holds: column, bar, line, pie,
+scatter, area, doughnut, radar and stock charts with the base features (titles, legend, axes and gridlines, number formats, data
 labels, markers, smoothing, gap and overlap, varied colors, per-point formatting, trendlines, error
 bars, gradient fills, and the formatting Excel stores beside them). Every other chart is kept as
 stored but for its references and caches, which edits move and write as Excel does; an edit that

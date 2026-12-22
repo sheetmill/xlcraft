@@ -519,6 +519,7 @@ class _ChartOptions:
     smooth: bool | None = None
     lines: bool | None = None
     data_labels: DataLabels | None = None
+    hole_size: int | None = None
 
 
 class Sheet:
@@ -2490,15 +2491,15 @@ class Sheet:
         centers it.
 
         Raises:
-            RefusedError: A cell other than the top-left one holds a value, and ``discard`` is
-                not set (Excel asks before it discards them); with ``discard``, they are
-                emptied.
+            RefusedError: ``merge.discards_values``: a cell other than the top-left one holds a
+                value, and ``discard`` is not set (Excel asks before it discards them); with
+                ``discard``, they are emptied.
                 ``range.legacy_array``: the range meets an array formula over several cells,
                 whole or in part, and ``range.pivot_table``: a pivot table's cells (capture
                 ``overwrites``).
-            UnsupportedError: The range overlaps a merged range (Excel merges the two), or it
-                covers a spilling formula off its first cell while that cell holds content
-                (``range.spill``: not captured). A merge over a spill is made as in Excel
+            UnsupportedError: ``merge.overlap``: the range overlaps a merged range (Excel merges
+                the two); ``range.spill``: it covers a spilling formula off its first cell while
+                that cell holds content (not captured). A merge over a spill is made as in Excel
                 (capture ``overwrites``, Windows, and xlio's ``spill_merge``, both platforms): the
                 formula stays at its cell, or moves to the merge's first cell where the merge
                 covers it elsewhere, showing ``#SPILL!``, and so do the formulas that read it.
@@ -2590,7 +2591,8 @@ class Sheet:
         The cells keep the formats the merge gave them, and no value comes back.
 
         Raises:
-            UnsupportedError: A merge made since the workbook was opened (not yet undone).
+            UnsupportedError: ``merge.unmerge_new``: a merge made since the workbook was opened
+                (not yet undone).
         """
         self._guard("sheet", range)
         r1, c1, r2, c2 = area(range)
@@ -4043,7 +4045,9 @@ class Sheet:
                 (:meth:`add_autofilter`); ``filter.error_column``: :class:`filters.Top` on a
                 column holding an error (Excel for Windows refuses it); ``filter.icon``: a
                 filter by icon; ``filter.conditional_color``: a color filter over a conditional
-                format xlcraft does not evaluate (a color scale).
+                format xlcraft does not evaluate (a color scale); ``filter.dynamic``: a dynamic
+                filter of a period xlcraft does not work out; ``filter.theme_color``: a color
+                filter by a theme color the workbook's theme lacks.
             RefusedError: ``protection.use_autofilter``: a protected sheet that does not allow
                 filtering.
         """
@@ -7776,6 +7780,7 @@ class Sheet:
         smooth: bool | None = None,
         lines: bool | None = None,
         data_labels: DataLabels | None = None,
+        hole_size: int | None = None,
     ) -> str:
         """Insert a chart of the range ``data``, as Insert > Chart inserts one, at ``cell``.
 
@@ -7795,7 +7800,9 @@ class Sheet:
 
         Args:
             cell: The cell of its top-left corner.
-            kind: ``"column"``, ``"bar"``, ``"line"``, ``"pie"`` or ``"scatter"``.
+            kind: ``"column"``, ``"bar"``, ``"line"``, ``"pie"``, ``"scatter"``, ``"area"``,
+                ``"doughnut"``, ``"radar"`` or ``"stock"`` (high, low and close; xlio's capture
+                ``chart_kinds``, Windows' Insert > Chart for each, the first of its gallery).
             data: The range, on this sheet or another (``"Data!A1:C8"``); or ``series``.
             series: The series by their references (:class:`ChartSeries`), in place of
                 ``data``. A line
@@ -7806,21 +7813,24 @@ class Sheet:
                 chart, whose gap width, overlap and tick marks differ.
             series_in: ``"rows"`` or ``"columns"``, over the rule's choice.
             grouping: ``"clustered"``, ``"stacked"``, ``"percent_stacked"`` (column and bar;
-                line: ``"standard"``, ``"stacked"``, ``"percent_stacked"``); ``None``: the
+                line and area: ``"standard"``, ``"stacked"``, ``"percent_stacked"``); ``None``: the
                 gallery's first (clustered, standard).
             title: ``"auto"`` (Insert > Chart's automatic title), a reference to a cell, written
                 with ``=`` and its sheet (``"=Data!B1"``), any other text as it is, or ``None``
                 for none. ``=`` only where a value could be either: ranges go without.
             legend: ``"auto"`` (Insert > Chart's: at the bottom with two series or more, or for
-                a pie chart, else none), ``"right"``, ``"left"``, ``"top"``, ``"bottom"``,
-                ``"top_right"``, or ``None`` for none.
+                a pie chart or a doughnut, else none; a radar chart's at the top), ``"right"``,
+                ``"left"``, ``"top"``, ``"bottom"``, ``"top_right"``, or ``None`` for none.
             width: In points; ``None``: Insert > Chart's 360 (5 inches).
             height: In points; ``None``: Insert > Chart's 216 (3 inches).
             name: The chart's name; ``None``: the next ``Chart N``, as Excel names it.
             category_axis: A column, bar or line chart's category axis: of :class:`ChartAxis`,
                 ``title`` (a text), ``deleted``, ``major_gridlines``, ``minor_gridlines``, ``kind``
                 and ``reversed`` as Add Chart Element and the Format Axis pane set them (xlio's
-                capture ``chart_features``); a field ``None`` is Insert > Chart's.
+                capture ``chart_features``); a field ``None`` is Insert > Chart's. A radar
+                chart's ``deleted`` alone (capture ``chart_axis_more``); its number format is
+                given by :meth:`change_chart` once the chart is added, as Excel gives it after
+                Insert > Chart.
             value_axis: Its value axis, likewise: ``title``, ``deleted``, the gridlines, ``min``,
                 ``max``, ``major_unit``, ``minor_unit``, ``number_format``, ``reversed`` and
                 ``log_base``.
@@ -7841,7 +7851,11 @@ class Sheet:
             smooth: A scatter chart's smoothed lines; ``None``: the gallery's (none).
             lines: A scatter chart's lines between points; ``None``: the gallery's (none).
             data_labels: Its data labels (:class:`DataLabels`): the values shown at a position,
-                as Add Chart Element > Data Labels shows them; ``None``: none.
+                as Add Chart Element > Data Labels shows them (an area, radar or stock chart's
+                at Excel's own place, ``position=None``); ``None``: none.
+            hole_size: A doughnut's hole, in percent of its size; ``None``: Insert > Chart's 75
+                (Excel for Windows'; a pie made a doughnut has 50 on both platforms, and Excel
+                for Mac's menu makes its doughnut so); 10 to 90.
 
         Returns:
             The chart's name.
@@ -7898,6 +7912,7 @@ class Sheet:
             "smooth": smooth,
             "lines": lines,
             "data_labels": data_labels,
+            "hole_size": hole_size,
         }).name  # fmt: skip
 
     def _insert_chart(
@@ -7929,17 +7944,27 @@ class Sheet:
         smooth = given.smooth
         lines = given.lines
         data_labels = given.data_labels
+        hole_size = given.hole_size
         from xlcraft import _chart_add
 
         if kind not in _chart_add.KINDS:
             raise ValueError(f"kind is one of {', '.join(_chart_add.KINDS)}: {kind!r}")
         if grouping is not None:
-            if kind in ("pie", "scatter"):
+            if kind in ("pie", "scatter", "doughnut", "radar", "stock"):
                 raise ValueError(f"a {kind} chart has no grouping: {grouping!r}")
-            allowed = ("standard", "stacked", "percent_stacked") if kind == "line" else (
+            allowed = ("standard", "stacked", "percent_stacked") if kind in ("line", "area") else (
                 "clustered", "stacked", "percent_stacked")  # fmt: skip
             if grouping not in allowed:
                 raise ValueError(f"grouping is one of {', '.join(allowed)}: {grouping!r}")
+        if hole_size is not None:
+            if kind != "doughnut":
+                raise ValueError(f"a {kind} chart has no hole")
+            if isinstance(hole_size, bool) or not isinstance(hole_size, int) or not (
+                10 <= hole_size <= 90
+            ):  # fmt: skip
+                raise ValueError(
+                    f"a doughnut's hole is a whole percent from 10 to 90: {hole_size!r}"
+                )
         legends = {"auto": "auto", **_chart_change.LEGENDS}
         if legend not in legends:
             raise ValueError(
@@ -7960,6 +7985,11 @@ class Sheet:
         labels = _chart_add.labels_of(kind, data_labels)
         if (gap_width is not None or overlap is not None) and kind not in ("column", "bar"):
             raise ValueError(f"a {kind} chart has no gap width or overlap")
+        if markers is not None and kind == "radar":
+            raise UnsupportedError(
+                "chart.feature", "a radar chart's markers: how Excel writes them is not recorded "
+                "yet: nothing was changed", sheet=self._name,
+            )  # fmt: skip
         if markers is not None and kind not in ("line", "scatter"):
             raise ValueError(f"a {kind} chart has no markers")
         if (smooth is not None or lines is not None) and kind != "scatter":
@@ -7988,6 +8018,14 @@ class Sheet:
         )  # fmt: skip
         if not planned:
             raise RefusedError("chart.data", f"a range of blank cells: {data!r}", sheet=source)
+        if kind == "stock" and len(planned) != 3:
+            # Excel refuses the range too (xlio's capture chart_insert_bare, both platforms)
+            raise RefusedError(
+                "chart.data", f"a stock chart takes three series, the high, low and close prices "
+                f"in that order, and this range gives {len(planned)}: a first column of numbers "
+                "under a header row is read as a series, as Excel reads it; label the rows with "
+                "dates or texts, or give series=", sheet=source,
+            )  # fmt: skip
         _chart_add.check_vary_colors(vary_colors, kind, len(planned), self._name)
         if title is not None:  # a reference refused: here, before anything changes
             _chart_add.title_cell(title, self._name, snapshot)
@@ -8002,7 +8040,11 @@ class Sheet:
         scatter = kind == "scatter"
         lines_given = [k for k, s in enumerate(series or ()) if s.kind == "line"]
         for k, (one, (named, categories, values)) in enumerate(zip(planned, caches, strict=True)):
-            where = f"{group}/ser" if k == 0 else edited.add_series(group)
+            where = (
+                f"{group}/ser" if k == 0
+                else f"{group}/ser[{k}]" if kind == "stock"  # the template's three
+                else edited.add_series(group)
+            )  # fmt: skip
             if one.text is not None:
                 edited.set_data(f"{where}/tx", "v", text=one.text)
             elif one.name is None:
@@ -8025,10 +8067,15 @@ class Sheet:
             self._set_chart_title(edited, title, snapshot)
         position = legends[legend]
         if position == "auto":  # a pie's legend lists its points (capture chart_data_rule_more)
-            position = "b" if len(planned) > 1 or kind == "pie" else None
-        if position is not None:
+            position = (  # a radar chart's at the top (capture chart_kinds_insert)
+                ("t" if kind == "radar" else "b")
+                if len(planned) > 1 or kind in ("pie", "doughnut") else None
+            )  # fmt: skip
+        if position != ("b" if b"<c:legend>" in template else None):  # the template's own
             edited.set_legend(position)  # type: ignore[arg-type]
-        plain = grouping is None or grouping == ("standard" if kind == "line" else "clustered")
+        plain = grouping is None or grouping == (
+            "standard" if kind in ("line", "area") else "clustered"
+        )
         stacked = not plain and kind in ("column", "bar")
         if not plain or gap_width is not None or overlap is not None or vary_colors:
             edited.set_group(
@@ -8043,6 +8090,13 @@ class Sheet:
                 _chart_add.set_axis(edited, where, axis)
         if labels is not None:
             edited.set_data_labels(group, **labels)
+        if hole_size is not None and hole_size != _chart_add.HOLE:
+            edited.set_group(group, hole_size=hole_size)
+        inserted = _chart_add.INSERTED_AXES.get(kind)
+        if inserted is not None and (category_axis is None or category_axis.kind is None):
+            # Insert's own, of the first series' categories; a kind given is the Format Axis
+            # pane's over it, which xlio would write before Insert's form
+            edited.set_inserted_axis(inserted)
         if markers is not None or smooth is not None or lines is not None:
             places = [f"{group}/ser"] + [f"{group}/ser[{k}]" for k in range(1, len(planned))]
             for place in places:
@@ -8177,7 +8231,10 @@ class Sheet:
             grouping: ``"stacked"`` or ``"percent_stacked"`` for a clustered column or bar chart,
                 which gives it an overlap of 100 and keeps its gap width.
             category_axis: ``kind``, ``reversed``, ``deleted``, the gridlines, and a ``title``
-                where it has none (a text).
+                where it has none (a text); a date axis's ``number_format`` too, written as given
+                (Excel stores ``d-mmm`` with its hyphen escaped by a backslash: given so, the part
+                is Excel's; capture ``chart_axis_more``, both platforms). A radar chart's category
+                and value axes take ``deleted`` (``True``).
             value_axis: ``min``, ``max``, ``major_unit``, ``minor_unit``, ``number_format``,
                 ``log_base``, ``reversed`` (``True``), ``deleted``, the gridlines, and a ``title``
                 likewise.

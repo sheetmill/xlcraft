@@ -1,0 +1,537 @@
+{
+ "schema": 1,
+ "job_id": "xlcraft-20261221-180734-chart-axis-more",
+ "package": "xlcraft",
+ "purpose": "xlcraft charts: a radar chart's axes deleted, a date axis's number format",
+ "requires": {
+  "edition": "Microsoft 365"
+ },
+ "workbooks": [
+  {
+   "file": "chart_kinds_insert_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A1:C8",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "I1",
+      {
+       "wait": 2
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "down"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ],
+     "id": "radar_delete_category_0"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "J",
+      {
+       "wait": 1
+      },
+      "A",
+      {
+       "wait": 1
+      },
+      "E",
+      {
+       "wait": 2
+      },
+      {
+       "chord": [
+        "alt",
+        "down"
+       ]
+      },
+      {
+       "wait": 2
+      },
+      {
+       "key": "up"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      },
+      {
+       "key": "delete"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "radar_delete_category_1"
+    },
+    {
+     "op": "save_as",
+     "name": "radar_delete_category.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_kinds_insert_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A1:C8",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "I1",
+      {
+       "wait": 2
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "down"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ],
+     "id": "radar_delete_value_0"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "JC",
+      {
+       "wait": 1
+      },
+      "A",
+      {
+       "wait": 1
+      },
+      "X",
+      {
+       "wait": 1
+      },
+      "V",
+      {
+       "wait": 1
+      }
+     ],
+     "id": "radar_delete_value_1"
+    },
+    {
+     "op": "save_as",
+     "name": "radar_delete_value.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_kinds_insert_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A1:C8",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "I1",
+      {
+       "wait": 2
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "down"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ],
+     "id": "radar_delete_both_0"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      {
+       "wait": 1
+      },
+      "J",
+      {
+       "wait": 1
+      },
+      "A",
+      {
+       "wait": 1
+      },
+      "E",
+      {
+       "wait": 2
+      },
+      {
+       "chord": [
+        "alt",
+        "down"
+       ]
+      },
+      {
+       "wait": 2
+      },
+      {
+       "key": "up"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      },
+      {
+       "key": "delete"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "alt"
+      },
+      "JC",
+      {
+       "wait": 1
+      },
+      "A",
+      {
+       "wait": 1
+      },
+      "X",
+      {
+       "wait": 1
+      },
+      "V",
+      {
+       "wait": 1
+      }
+     ],
+     "id": "radar_delete_both_1"
+    },
+    {
+     "op": "save_as",
+     "name": "radar_delete_both.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_kinds_insert_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A36:C40",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "C1",
+      {
+       "wait": 2
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ],
+     "id": "column_date_format_0"
+    },
+    {
+     "op": "chart_axis",
+     "sheet": "Data",
+     "chart": "Chart 1",
+     "axis": "category",
+     "number_format": "d-mmm",
+     "id": "column_date_format_1"
+    },
+    {
+     "op": "save_as",
+     "name": "column_date_format.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_kinds_insert_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A36:C40",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "N1",
+      {
+       "wait": 2
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ],
+     "id": "line_date_format_0"
+    },
+    {
+     "op": "chart_axis",
+     "sheet": "Data",
+     "chart": "Chart 1",
+     "axis": "category",
+     "number_format": "d-mmm",
+     "id": "line_date_format_1"
+    },
+    {
+     "op": "save_as",
+     "name": "line_date_format.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_kinds_insert_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A36:C40",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "N1",
+      {
+       "wait": 2
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "down"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ],
+     "id": "area_date_format_0"
+    },
+    {
+     "op": "chart_axis",
+     "sheet": "Data",
+     "chart": "Chart 1",
+     "axis": "category",
+     "number_format": "d-mmm",
+     "id": "area_date_format_1"
+    },
+    {
+     "op": "save_as",
+     "name": "area_date_format.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_kinds_insert_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A77:D81",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "I1",
+      {
+       "wait": 2
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "down"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 2
+      }
+     ],
+     "id": "stock_date_format_0"
+    },
+    {
+     "op": "chart_axis",
+     "sheet": "Data",
+     "chart": "Chart 1",
+     "axis": "category",
+     "number_format": "d-mmm",
+     "id": "stock_date_format_1"
+    },
+    {
+     "op": "save_as",
+     "name": "stock_date_format.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  }
+ ]
+}

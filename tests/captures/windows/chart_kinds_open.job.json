@@ -1,0 +1,29 @@
+{
+ "schema": 1,
+ "job_id": "xlcraft-20261220-222259-chart-kinds-open",
+ "package": "xlcraft",
+ "purpose": "xlcraft charts: area, doughnut, radar and stock charts opened and saved",
+ "requires": {
+  "edition": "Microsoft 365"
+ },
+ "workbooks": [
+  {
+   "file": "chart_kinds_open_base.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "saved.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  }
+ ]
+}
