@@ -37,6 +37,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `sort.color_key` and `sort.table`.
 
 ### Changed
+- **Requires xlio 0.12 and xlrecalc 0.20** (`xlio==0.12.*`, `xlrecalc>=0.20,<1`): xlio's area, doughnut,
+  radar and stock chart templates, the category axis Insert > Chart builds, its rings colored by point, its
+  hole and hidden lines' width, and its reading of a chart's axes and labels; xlrecalc's deletion of a
+  deleted sheet's own names that no formula reads. xlformat 0.16 or later, as before (`xlformat>=0.16,<1`).
 - `Workbook.close` lets go of the edited package's bytes and the formula engine read from them; a closed
   workbook object held both until it was itself let go.
 - 0.3.1's entry said the readings that edits share are "let go when the workbook is closed". What
