@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-22
+
 ### Added
 - `Sheet.add_chart` and `Workbook.add_chart_sheet` make area, doughnut, radar and stock charts
   (`kind="area"`, `"doughnut"`, `"radar"`, `"stock"`), each as Excel for Windows' Insert > Chart makes the
@@ -624,7 +626,8 @@ First release.
   inches; a validation rule's place in the file) are listed with their evidence in
   `CAPTURING.md`.
 
-[Unreleased]: https://github.com/sheetmill/xlcraft/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/sheetmill/xlcraft/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/sheetmill/xlcraft/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/sheetmill/xlcraft/compare/v0.3.1...v0.4.0
 [0.3.1]: https://github.com/sheetmill/xlcraft/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/sheetmill/xlcraft/compare/v0.2.0...v0.3.0
