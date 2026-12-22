@@ -136,6 +136,7 @@ under `tests/captures/`.
 | `windows/chart_data_rule_more.tsv`, `chart_data_rule_more_mac.tsv` | `chart_data_rule record-more windows RESULTS`, `record-more mac BUILD` |
 | `windows/chart_kinds_insert.tsv`, `chart_kinds_insert_mac.tsv` | `chart_kinds_insert record windows RESULTS`, `record mac BUILD` |
 | `windows/chart_kinds_open.tsv`, `chart_kinds_open_mac.tsv` | `chart_kinds_open record windows RESULTS`, `record mac BUILD` |
+| `windows/chart_axis_more.tsv`, `chart_axis_more_mac.tsv` | `chart_axis_more record windows RESULTS`, `record mac BUILD` |
 | `windows/chart_label_blanks.tsv`, `chart_label_blanks_mac.tsv`; the same names with `_more` and `_corners` | `chart_label_blanks record windows RESULTS`, `record mac BUILD`; `record-more`, `record-corners` |
 | `windows/chart_sheets.tsv`, `chart_sheets_mac.tsv` | `chart_sheets record windows RESULTS`, `record mac BUILD` |
 | `windows/pivot_chart_shapes.tsv`, `pivot_chart_shapes_mac.tsv` | `pivot_chart_shapes record windows RESULTS`, `record mac BUILD` |
@@ -856,6 +857,17 @@ xlcraft makes of the four kinds, a pie without a legend and a chart sheet among 
 it with repairs refused and saves a copy (`windows/chart_kinds_open.tsv`), Excel for Mac opens and saves it
 (`chart_kinds_open_mac.tsv`); every chart part's series, names and caches come back as written, on both.
 
+`capture/chart_axis_more.py` (on `chart_kinds_insert_base.xlsx`): a radar chart inserted as `chart_kinds_insert`
+inserts it, then its category axis, value axis or both deleted; and a column, line, area and stock chart
+over dates, then their date axis given the number format `d-mmm` (`windows/chart_axis_more.tsv`,
+`chart_axis_more_mac.tsv`, seven cases each, all saved; each chart part whole). On Windows the value axis
+goes by Add Chart Element > Axes > Primary Vertical; that menu offers nothing else for a radar chart, so
+the category axis is selected as Category Labels in Format > Chart Elements and deleted by the Delete key.
+The format is `TickLabels.NumberFormat` (the job format's `chart_axis`), which the Format Axis pane's
+Number section sets; on the Mac both through AppleScript. Both platforms write the same parts: a deleted
+category axis without its line and text properties, a deleted value axis without its text properties,
+and the format stored as Excel spells it, `d\-mmm`, not linked to its source.
+
 `capture/chart_label_blanks.py` (on `chart_label_blanks_base.xlsx`, `chart_label_blanks_more_base.xlsx` and
 `chart_label_blanks_corners_base.xlsx`, built with xlcraft): the same rule where labels or names are blank,
 empty texts, numbers, dates, logicals or errors, in two columns or rows, or beside a blank corner, 118 ranges
@@ -1263,3 +1275,7 @@ What xlcraft writes differently from Excel, each with its evidence:
 
 - **A WMF on Windows is sized by its own inches.** Excel for Windows sizes it through the
   screen's reported resolution, which differs between machines (capture `windows/wmf_sweep.tsv`).
+
+- **A number format given to an axis is written as given.** Excel stores a format in its own spelling,
+  `d-mmm` as `d\-mmm` (capture `chart_axis_more`, both platforms); xlcraft writes the text the call gives,
+  as it writes a cell's format. A format given in Excel's spelling gives Excel's part.

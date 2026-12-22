@@ -7827,7 +7827,10 @@ class Sheet:
             category_axis: A column, bar or line chart's category axis: of :class:`ChartAxis`,
                 ``title`` (a text), ``deleted``, ``major_gridlines``, ``minor_gridlines``, ``kind``
                 and ``reversed`` as Add Chart Element and the Format Axis pane set them (xlio's
-                capture ``chart_features``); a field ``None`` is Insert > Chart's.
+                capture ``chart_features``); a field ``None`` is Insert > Chart's. A radar
+                chart's ``deleted`` alone (capture ``chart_axis_more``); its number format is
+                given by :meth:`change_chart` once the chart is added, as Excel gives it after
+                Insert > Chart.
             value_axis: Its value axis, likewise: ``title``, ``deleted``, the gridlines, ``min``,
                 ``max``, ``major_unit``, ``minor_unit``, ``number_format``, ``reversed`` and
                 ``log_base``.
@@ -8228,7 +8231,10 @@ class Sheet:
             grouping: ``"stacked"`` or ``"percent_stacked"`` for a clustered column or bar chart,
                 which gives it an overlap of 100 and keeps its gap width.
             category_axis: ``kind``, ``reversed``, ``deleted``, the gridlines, and a ``title``
-                where it has none (a text).
+                where it has none (a text); a date axis's ``number_format`` too, written as given
+                (Excel stores ``d-mmm`` with its hyphen escaped by a backslash: given so, the part
+                is Excel's; capture ``chart_axis_more``, both platforms). A radar chart's category
+                and value axes take ``deleted`` (``True``).
             value_axis: ``min``, ``max``, ``major_unit``, ``minor_unit``, ``number_format``,
                 ``log_base``, ``reversed`` (``True``), ``deleted``, the gridlines, and a ``title``
                 likewise.

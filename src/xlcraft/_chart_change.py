@@ -148,7 +148,8 @@ def axis_settings(
             if value != getattr(now, f.name):
                 wanted[f.name] = "auto" if value is None and f.name in _AUTOMATIC else value
         shown = {k: v for k, v in wanted.items() if k != "deleted" or v}
-        _chart_add.check_axis(argument, shown)  # xlio says which axis can be shown again
+        # xlio says which axis can be shown again
+        _chart_add.check_axis(argument, shown, date=at.type == "dateAx")
         if "title" in wanted and now.title is not None:
             raise feature(f"the {argument}'s title changed or removed", sheet)
         if "kind" in wanted and now.kind == "date":
@@ -271,15 +272,27 @@ def _new_kind(
 
     Recorded (xlio's captures ``chart_kind_changes`` and ``chart_kind_labels``, both
     platforms): the title, the legend, the value axis's major gridlines, and data labels shown
-    at Excel's own place (but on a doughnut) or removed. ``given`` comes back with data labels
-    as whether they are shown, or without them where the chart has what is asked.
+    at Excel's own place (but on a doughnut) or removed; a radar chart's axes deleted (capture
+    ``chart_axis_more``). ``given`` comes back with data labels as whether they are shown, or
+    without them where the chart has what is asked.
     """
     out = dict(given)
-    unrecorded = [k for k in given if k not in ("title", "legend", "value_axis", "data_labels")]
-    axis = given.get("value_axis")
-    if axis is not None:
-        set_fields = [f.name for f in fields(axis) if getattr(axis, f.name) is not UNCHANGED]
-        unrecorded += [f"value_axis.{n}" for n in set_fields if n != "major_gridlines"]
+    axes = ("category_axis", "value_axis")
+    unrecorded = [k for k in given if k not in ("title", "legend", *axes, "data_labels")]
+    for argument in axes:
+        axis = given.get(argument)
+        if axis is None:
+            continue
+        allowed = _chart_add.new_axes(kind, argument)
+        now = getattr(view, argument)
+        for f in fields(axis):
+            value = getattr(axis, f.name)
+            # an axis shown again is not recorded; one shown already stays so
+            stays = f.name == "deleted" and not value and not (now is not None and now.deleted)
+            recorded = f.name in allowed and (f.name != "deleted" or bool(value) or stays)
+            if value is UNCHANGED or recorded:
+                continue
+            unrecorded.append(f"{argument}.{f.name}={value!r}")
     if "data_labels" in given:
         labels = given["data_labels"]
         shown: bool | None = False

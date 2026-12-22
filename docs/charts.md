@@ -216,26 +216,29 @@ changes, with an {class}`xlcraft.UnsupportedError` whose `code` says why:
 
 `chart.feature` covers, when adding a chart:
 
-- an axis title read from a cell; a category axis's bounds, units and number format; a logarithmic scale
+- an axis title read from a cell; a category axis's bounds and units, and its number format (a date
+  axis's is given by `change_chart` once the chart is added, as Excel gives it after the insert); a logarithmic scale
   but on a value axis; a scatter chart's axis reversed; a secondary axis's gridlines;
 - `vary_colors` but for one series of columns or bars;
 - data labels of anything but the values, and a position not recorded for the chart's kind;
 - a color for a pie chart's series, a gradient for a line or its markers, and `color="other"`;
 - a series that reads several rows and columns;
 - for an area, doughnut, radar or stock chart, anything but its title, legend, value axis gridlines and data
-  labels at Excel's own place (none on a doughnut), and a stacked or percent stacked area chart; a radar
-  chart's markers.
+  labels at Excel's own place (none on a doughnut), a stacked or percent stacked area chart, and a radar
+  chart's axes deleted; a radar chart's markers.
 
 and when changing one, also:
 
-- an axis title changed or removed, a value axis set back in order, a date axis made another kind;
+- an axis title changed or removed, a value axis set back in order, a date axis made another kind, a
+  text axis's number format (a date axis takes one), a radar chart's axis shown again;
 - a title made automatic again, a stacked chart made clustered, a gap width or overlap reset to the default;
 - `smooth=False`, a scatter chart's markers shown, `vary_colors=False` where colors vary;
 - a series added to a line, pie or scatter chart, a chart's only series removed, and a combination's range,
   categories or labels changed;
 - data labels added to a stored pie chart that has none;
 - an area, doughnut, radar or stock chart's settings but its title, legend, value axis gridlines and data
-  labels, and a stock chart's series removed.
+  labels, a radar chart's axes deleted and an area or stock chart's date axis's number format, and a stock
+  chart's series removed.
 
 It covers a chart sheet moved, copied, hidden or shown, too. One can be renamed, deleted and made the active
 sheet like any other sheet.

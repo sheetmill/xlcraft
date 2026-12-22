@@ -42,6 +42,20 @@ KINDS = {
 NEW_KINDS = ("area", "doughnut", "radar", "stock")  # their changes recorded by xlio alone
 # what xlio's captures chart_kind_changes and chart_kind_labels record of them, by argument
 NEW_AXES = {"value_axis": ("major_gridlines",)}
+# and a radar chart's axes deleted, either or both, and an area or stock chart's date axis given
+# a number format (capture chart_axis_more, both platforms)
+NEW_AXES_BY_KIND = {
+    "radar": {"category_axis": ("deleted",), "value_axis": ("deleted",)},
+    "area": {"category_axis": ("number_format",)},
+    "stock": {"category_axis": ("number_format",)},
+}
+
+
+def new_axes(kind: str, argument: str) -> tuple[str, ...]:
+    """The settings of an area, doughnut, radar or stock chart's axis that a capture records."""
+    return NEW_AXES.get(argument, ()) + NEW_AXES_BY_KIND.get(kind, {}).get(argument, ())
+
+
 # the category axis Insert > Chart builds of the categories (xlio's chart_insert_axis)
 INSERTED_AXES = dict.fromkeys(("column", "bar", "line", "area", "radar"), "chart/plotArea/catAx")
 INSERTED_AXES["stock"] = "chart/plotArea/dateAx"
@@ -243,10 +257,12 @@ _AXIS_WRITTEN = ("deleted", "major_gridlines", "minor_gridlines", "kind", "min",
 _AXIS_SCALE = ("min", "max", "major_unit", "minor_unit", "number_format")  # a value axis's
 
 
-def check_axis(argument: str, settings: Mapping[str, Any]) -> None:
+def check_axis(argument: str, settings: Mapping[str, Any], *, date: bool = False) -> None:
     """Refuse a setting ``set_axis`` has no recorded form for, of those to be written.
 
     ``argument``: the axis by its argument's name; a value ``None``: Excel's automatic one again.
+    ``date``: the axis is a date axis, which takes a number format of its own (capture
+    ``chart_axis_more``, both platforms).
 
     Raises:
         ValueError: A kind for an axis that is no category axis, or an unknown one.
@@ -272,7 +288,8 @@ def check_axis(argument: str, settings: Mapping[str, Any]) -> None:
             fine = argument == "value_axis"
         else:
             fine = name in _AXIS_WRITTEN and value is not None
-            fine = fine and not (category and name in _AXIS_SCALE)
+            dated = date and name == "number_format"
+            fine = fine and not (category and name in _AXIS_SCALE and not dated)
         if not fine:
             unrecorded.append(f"{name}={value!r}")
     if unrecorded:
@@ -321,9 +338,17 @@ def axes_of(
             k: v for k, v in settings.items()
             if v is not None and v is not UNCHANGED and not (k in ("reversed", "deleted") and not v)
         }  # fmt: skip
+        if argument == "category_axis" and "number_format" in settings:
+            # Insert > Chart builds its axis of the categories as the chart is written, over a
+            # format given here: Excel's order is the insert, then the format
+            raise UnsupportedError(
+                "chart.feature", "a category axis's number format on a chart being added: give it "
+                "with Sheet.change_chart once the chart is added (a date axis's): nothing was "
+                "changed",
+            )  # fmt: skip
         if kind in NEW_KINDS:
             unrecorded = [f"{k}={v!r}" for k, v in settings.items()
-                          if k not in NEW_AXES.get(argument, ())]  # fmt: skip
+                          if k not in new_axes(kind, argument)]  # fmt: skip
             if unrecorded:
                 raise UnsupportedError(
                     "chart.feature", f"a {kind} chart's {argument}'s {', '.join(unrecorded)}: how "

@@ -19,6 +19,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   data labels, and `Workbook.charts` reads them as modeled (`ChartView.kind`). A radar chart's legend is
   at the top, as Insert > Chart puts it; `DataLabels(value=True)` without a `position` shows an area, radar or
   stock chart's labels at Excel's own place.
+- A radar chart's category and value axes can be deleted, by `Sheet.add_chart` and `Sheet.change_chart`
+  (`ChartAxis(deleted=True)`), and a date axis takes a number format of its own by `Sheet.change_chart`
+  (`ChartAxis(number_format=...)`), on column, bar, line, area and stock charts, as Excel deletes and formats
+  them (capture `chart_axis_more`, both platforms). Both were refused. `Sheet.add_chart` refuses a category
+  axis's number format with a message that names `change_chart`: Excel gives it after the insert, which
+  builds the axis from the categories.
 - The codes of refusals and notices that earlier releases gave without an entry naming them, each now in
   its method's documentation: `cells.off_grid`, `copy.table_repeated`, `filter.conditional_color`,
   `filter.dynamic`, `filter.error_column`, `filter.icon`, `filter.no_filter`, `filter.table`,
