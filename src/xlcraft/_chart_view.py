@@ -35,8 +35,9 @@ _C = "{http://schemas.openxmlformats.org/drawingml/2006/chart}"
 _A = "{http://schemas.openxmlformats.org/drawingml/2006/main}"
 _LEGEND = {"r": "right", "l": "left", "t": "top", "b": "bottom", "tr": "top_right"}
 _GROUPING = {"percentStacked": "percent_stacked"}
-_FIVE = frozenset({"column", "bar", "line", "pie", "scatter"})
-_MODELED = _FIVE | {"area", "doughnut", "radar", "stock"}  # the other four, as xlio reads them
+_MODELED = frozenset(
+    {"column", "bar", "line", "pie", "scatter", "area", "doughnut", "radar", "stock"}
+)
 _ROOM = 1 << 24  # the points left out of caches that a workbook's views may hold, in all
 # Elements outside the base features, by the name ``reasons`` gives them (``feature:<name>``)
 _FEATURES = {
@@ -66,7 +67,7 @@ _KNOWN = frozenset({
     "majorTimeUnit", "minorTimeUnit",
     # groups and series
     "dLbls", "dLbl", "dPt", "marker", "smooth", "scatterStyle", "firstSliceAng", "holeSize",
-    # of kinds outside the five, which ``kind`` reports
+    # of kinds outside the model, which ``kind`` reports
     "shape", "gapDepth", "wireframe", "bubble3D", "bubbleScale", "showNegBubbles", "radarStyle",
     "ofPieType", "splitType", "splitPos", "custSplit", "secondPieSize",
 })  # fmt: skip
@@ -189,7 +190,8 @@ class ChartView:
         x_axis: A scatter's x axis, or ``None``.
         y_axis: A scatter's y axis, or ``None``.
         modeled: xlcraft reads and changes every element it holds (module doc).
-        reasons: Why it is not modeled, each once: ``"kind"`` (a kind outside the five),
+        reasons: Why it is not modeled, each once: ``"kind"`` (a kind outside the model: a
+            bubble chart, a 3-D chart, a pie of pie),
             ``"chartex"`` (one of Excel 2016's newer kinds), ``"pivot_chart"``,
             ``"combination"`` (a pie beside other groups, or two groups of one kind on the
             same axes), ``"feature:<name>"`` (an element outside the base features:
@@ -217,9 +219,10 @@ class ChartView:
 
 
 def kind_of(group: xlio.ChartGroup) -> str:
-    """A chart group's kind: one of the five, else Excel's element name in snake case.
+    """A chart group's kind: ``column`` or ``bar`` for a bar chart, else its element's name.
 
-    ``ofPieChart`` is ``of_pie``, ``bar3DChart`` ``bar_3d``.
+    The element's name without ``Chart``, in snake case: ``areaChart`` is ``area``,
+    ``ofPieChart`` ``of_pie``, ``bar3DChart`` ``bar_3d``.
     """
     if group.type == "barChart":
         return "bar" if group.bar_dir == "bar" else "column"
@@ -476,7 +479,7 @@ def reasons_of(chart: xlio.Chart) -> tuple[str, ...]:
                 features.add("effects")
             elif inner == "showBubbleSize" and e.get("val", "1") in ("1", "true"):
                 features.add("bubble_size_labels")
-    for g in chart.groups:  # parsed by xlio, no longer among the unparsed
+    for g in chart.groups:  # the lines and bars xlio parses, which ``unparsed`` does not list
         if g.drop_lines is not None:
             features.add("drop_lines")
         if g.hi_low_lines is not None and kinds != ["stock"]:  # a stock chart's own

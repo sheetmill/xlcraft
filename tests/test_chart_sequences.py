@@ -78,8 +78,7 @@ def _one(**given: object) -> list[ChartSeries]:
 # fmt: off
 # every way to add a chart
 ADDED: dict[str, Change] = {
-    **{f"add {kind}": _adds(kind) for kind in ("column", "bar", "line")},
-    "add pie": _adds("pie", "A1:B6"),  # a pie of several series is refused
+    **{f"add {kind}": _adds(kind) for kind in ("column", "bar", "line", "pie")},
     "add scatter": _adds("scatter", "B1:C6"),
     "add along rows": _adds("column", series_in="rows"),
     "add series": _adds("column", None, series=_one()),

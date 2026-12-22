@@ -228,8 +228,8 @@ def settings(
     kind, sheet = str(view.kind), view.sheet
     group = chart.groups[0]
     mixed = len(chart.groups) > 1
-    if kind in _chart_add.NEW_KINDS:
-        given = _new_kind(chart, group, kind, view, given)
+    if kind in _chart_add.RECORDED_KINDS:
+        given = _recorded_kind(chart, group, kind, view, given)
         if "data_labels" in given:
             shown = given.pop("data_labels")
             out.append(lambda c: c.set_data_labels(group.where, show_val=shown))
@@ -265,7 +265,7 @@ def settings(
     return out
 
 
-def _new_kind(
+def _recorded_kind(
     chart: xlio.Chart, group: xlio.ChartGroup, kind: str, view: ChartView, given: dict[str, Any]
 ) -> dict[str, Any]:
     """Refuse a change of an area, doughnut, radar or stock chart that xlio has no record of.
@@ -283,7 +283,7 @@ def _new_kind(
         axis = given.get(argument)
         if axis is None:
             continue
-        allowed = _chart_add.new_axes(kind, argument)
+        allowed = _chart_add.recorded_axes(kind, argument)
         now = getattr(view, argument)
         for f in fields(axis):
             value = getattr(axis, f.name)

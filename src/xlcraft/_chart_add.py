@@ -39,21 +39,24 @@ KINDS = {
     "radar": ("radarChart", "col"),
     "stock": ("stockChart", "col"),
 }
-NEW_KINDS = ("area", "doughnut", "radar", "stock")  # their changes recorded by xlio alone
-# what xlio's captures chart_kind_changes and chart_kind_labels record of them, by argument
-NEW_AXES = {"value_axis": ("major_gridlines",)}
-# and a radar chart's axes deleted, either or both, and an area or stock chart's date axis given
-# a number format (capture chart_axis_more, both platforms)
-NEW_AXES_BY_KIND = {
+# The kinds whose settings are those a capture records alone: for the rest of each, no recording
+# shows Excel's form
+RECORDED_KINDS = ("area", "doughnut", "radar", "stock")
+# their axes' settings recorded by xlio's captures chart_kind_changes and chart_kind_labels, by
+# argument
+RECORDED_AXES = {"value_axis": ("major_gridlines",)}
+# and by capture chart_axis_more, both platforms: a radar chart's axes deleted, either or both,
+# and an area or stock chart's date axis given a number format
+RECORDED_AXES_BY_KIND = {
     "radar": {"category_axis": ("deleted",), "value_axis": ("deleted",)},
     "area": {"category_axis": ("number_format",)},
     "stock": {"category_axis": ("number_format",)},
 }
 
 
-def new_axes(kind: str, argument: str) -> tuple[str, ...]:
+def recorded_axes(kind: str, argument: str) -> tuple[str, ...]:
     """The settings of an area, doughnut, radar or stock chart's axis that a capture records."""
-    return NEW_AXES.get(argument, ()) + NEW_AXES_BY_KIND.get(kind, {}).get(argument, ())
+    return RECORDED_AXES.get(argument, ()) + RECORDED_AXES_BY_KIND.get(kind, {}).get(argument, ())
 
 
 # the category axis Insert > Chart builds of the categories (xlio's chart_insert_axis)
@@ -346,9 +349,9 @@ def axes_of(
                 "with Sheet.change_chart once the chart is added (a date axis's): nothing was "
                 "changed",
             )  # fmt: skip
-        if kind in NEW_KINDS:
+        if kind in RECORDED_KINDS:
             unrecorded = [f"{k}={v!r}" for k, v in settings.items()
-                          if k not in new_axes(kind, argument)]  # fmt: skip
+                          if k not in recorded_axes(kind, argument)]  # fmt: skip
             if unrecorded:
                 raise UnsupportedError(
                     "chart.feature", f"a {kind} chart's {argument}'s {', '.join(unrecorded)}: how "
@@ -451,7 +454,7 @@ def labels_of(kind: str, labels: DataLabels | None) -> dict[str, Any] | None:
         if labels.position is not None:
             raise ValueError("a position for labels not shown")
         return None if labels.value is None else {"show_val": False}
-    if labels.position is None and kind in NEW_KINDS:
+    if labels.position is None and kind in RECORDED_KINDS:
         return {"show_val": True}  # at Excel's own place
     return {"show_val": True, "position": POSITIONS[str(labels.position)]}
 

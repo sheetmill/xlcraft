@@ -5,17 +5,21 @@
     uv run python -m capture.chart_axis_more record PLATFORM RESULTS
 
 On ``chart_kinds_insert``'s base (``capture.chart_kinds_insert``). Each case inserts a chart as
-that capture does, the first of its gallery, then changes one axis (``CASES``): a radar chart's
-category axis, value axis or both deleted: the value axis by Chart Design > Add Chart Element >
-Axes > Primary Vertical (key tips Alt, JC, A, X, V), the category axis, which that menu does not
-offer for a radar chart, selected as Category Labels in Format > Chart Elements and deleted by the
-Delete key; on the Mac ``has axis`` set false through AppleScript, as xlio's capture
-``chart_features`` deletes an axis; and the date axis
-of a column, line, area and stock chart over dates given the number format ``d-mmm``
-(``TickLabels.NumberFormat``, which the Format Axis pane's Number section sets: the job format's
-``chart_axis`` on Windows, AppleScript's ``number format of tick labels`` on the Mac, as xlio's
-``axis_val_format``). Every chart part is recorded whole, as ``chart_kinds_insert`` records it.
-Nothing here drives Excel unless told to.
+that capture does, the first of its gallery, then changes one axis (``CASES``).
+
+A radar chart's category axis, value axis or both are deleted. On Windows the value axis goes by
+Chart Design > Add Chart Element > Axes > Primary Vertical (key tips Alt, JC, A, X, V). That menu
+offers nothing else for a radar chart, so the category axis is selected as Category Labels in
+Format > Chart Elements and deleted by the Delete key. On the Mac ``has axis`` is set false through
+AppleScript, as xlio's capture ``chart_features`` deletes an axis.
+
+A column, line, area and stock chart over dates has its date axis given the number format
+``d-mmm``, through ``TickLabels.NumberFormat``, which the Format Axis pane's Number section sets:
+the job format's ``chart_axis`` on Windows, AppleScript's ``number format of tick labels`` on the
+Mac, as xlio's ``axis_val_format``.
+
+Every chart part is recorded whole, as ``chart_kinds_insert`` records it. Nothing here drives
+Excel unless told to.
 """
 
 from __future__ import annotations

@@ -22,13 +22,12 @@ def _one(book: xlcraft.Workbook) -> xlcraft.ChartView:
 def test_each_kind_is_made_and_read_back(kind: str, tmp_path: Path) -> None:
     out = tmp_path / "out.xlsx"
     with xlcraft.open(BASE) as book:
-        ref = "A1:B8" if kind == "pie" else "A1:C8"  # a pie of several series is refused
-        assert book["Data"].add_chart("K2", kind, ref) == "Chart 1"
+        assert book["Data"].add_chart("K2", kind, "A1:C8") == "Chart 1"
         book.save(out)
     with xlcraft.open(out) as book:
         view = _one(book)
         assert (view.kind, view.name, view.anchor) == (kind, "Chart 1", "K2:R16")
-        assert [s.position for s in view.series] == ([1] if kind == "pie" else [1, 2])
+        assert [s.position for s in view.series] == [1, 2]
         assert view.modeled, view.reasons
 
 
@@ -224,6 +223,7 @@ def test_a_feature_is_written_as_excel_writes_it(case: str, folder: str, tmp_pat
     out = tmp_path / "out.xlsx"
     platform = "windows" if folder else "mac"
     with xlcraft.open(BASE, platform=platform) as book:
+        # a pie over xlio's range, A1:B4: one series of three points, whose colors are compared
         book["Data"].add_chart("K2", kind, "A1:B4" if kind == "pie" else "A1:C8", **given)
         book.save(out)
     with zipfile.ZipFile(out) as z:

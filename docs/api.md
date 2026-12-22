@@ -176,11 +176,12 @@ where they differ from Excel. The methods are {meth}`xlcraft.Sheet.add_chart`,
 included.
 
 A chart is *modeled* where xlcraft reads and changes every element it holds: column, bar, line, pie,
-scatter, area, doughnut, radar and stock charts with the base features (titles, legend, axes and gridlines, number formats, data
-labels, markers, smoothing, gap and overlap, varied colors, per-point formatting, trendlines, error
-bars, gradient fills, and the formatting Excel stores beside them). Every other chart is kept as
-stored but for its references and caches, which edits move and write as Excel does; an edit that
-reaches one is reported as `chart.not_modeled`, and `reasons` says what keeps it out.
+scatter, area, doughnut, radar and stock charts with the base features (titles, legend, axes and
+gridlines, number formats, data labels, markers, smoothing, gap and overlap, varied colors,
+per-point formatting, trendlines, error bars, gradient fills, and the formatting Excel stores beside
+them). Every other chart is kept as stored but for its references and caches, which edits move and
+write as Excel does; an edit that reaches one is reported as `chart.not_modeled`, and `reasons` says
+what keeps it out.
 
 ```{eval-rst}
 .. autoclass:: xlcraft.ChartView

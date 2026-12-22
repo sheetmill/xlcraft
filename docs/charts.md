@@ -24,16 +24,17 @@ sheet.set_values("A1", [
 
 ## Adding a chart
 
-Give the cell of the chart's top-left corner, its kind and its range. The kinds are `"column"`,
-`"bar"`, `"line"`, `"pie"`, `"scatter"`, `"area"`, `"doughnut"`, `"radar"` and `"stock"`, each the first
-chart of its gallery in Excel for Windows' Insert > Chart. A stock chart is the high-low-close one: its range
-holds three series, the high, low and close prices in that order, and anything else is refused (`chart.data`).
-A radar chart's legend is at the top. A doughnut has Insert > Chart's hole of 75 percent (`hole_size=` takes
-10 to 90); Excel for Mac's menu has no doughnut, and a pie made a doughnut has a hole of 50 on both
-platforms. A pie or doughnut of several series colors each one point by point, as Excel does; a doughnut
-shows them as rings. The category axis is the one Insert > Chart builds of the first series' categories: a
-date axis in the cells' format for dates, a text axis for text and other numbers, no number format where the
-range has no labels.
+Give the cell of the chart's top-left corner, its kind and its range. The kinds are `"column"`, `"bar"`,
+`"line"`, `"pie"`, `"scatter"`, `"area"`, `"doughnut"`, `"radar"` and `"stock"`, each the first chart of
+its gallery in Excel for Windows' Insert > Chart. A stock chart is the high-low-close one: its range
+holds three series, the high, low and close prices in that order, and a range that gives another number
+of series is refused (`chart.data`), as plain numbers under a header row are: Excel and xlcraft alike
+read them as a fourth series. A radar chart's legend is at the top. A doughnut has Insert > Chart's hole
+of 75 percent (`hole_size=` takes 10 to 90); Excel for Mac's menu has no doughnut, and a pie made a
+doughnut has a hole of 50 on both platforms. A pie or doughnut of several series colors each one point by
+point, as Excel does; a doughnut shows them as rings. The category axis is the one Insert > Chart builds
+of the first series' categories: a date axis in the cells' format for dates, a text axis for text and
+other numbers, no number format where the range has no labels.
 
 ```python
 name = sheet.add_chart("F1", "column", "A1:D5")
@@ -105,8 +106,8 @@ assert line.trendlines == (Trendline(),)
 ```
 
 `modeled` says whether xlcraft reads and changes everything the chart holds, and `reasons` what keeps
-it out: another kind (an area or radar chart), a PivotChart, or a feature such as 3-D. Such a chart is
-still listed, kept, and follows your edits of the cells.
+it out: another kind (a bubble or a 3-D chart), a PivotChart, or a feature such as a data table. Such a
+chart is still listed, kept, and follows your edits of the cells.
 
 A series' `color` is its own color, wherever Excel's automatic color would be: the fill of a column or a
 bar; the line of a line or scatter series, its markers, or both where it shows both. It is `"RRGGBB"`, a
@@ -217,8 +218,8 @@ changes, with an {class}`xlcraft.UnsupportedError` whose `code` says why:
 `chart.feature` covers, when adding a chart:
 
 - an axis title read from a cell; a category axis's bounds and units, and its number format (a date
-  axis's is given by `change_chart` once the chart is added, as Excel gives it after the insert); a logarithmic scale
-  but on a value axis; a scatter chart's axis reversed; a secondary axis's gridlines;
+  axis's is given by `change_chart` once the chart is added, as Excel gives it after the insert); a
+  logarithmic scale but on a value axis; a scatter chart's axis reversed; a secondary axis's gridlines;
 - `vary_colors` but for one series of columns or bars;
 - data labels of anything but the values, and a position not recorded for the chart's kind;
 - a color for a pie chart's series, a gradient for a line or its markers, and `color="other"`;

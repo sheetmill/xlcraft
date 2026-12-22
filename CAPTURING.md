@@ -832,30 +832,32 @@ The same ranges given as a bar, a line and a pie chart (`windows/chart_data_rule
 `chart_data_rule_more_mac.tsv`) take the column chart's series every time, a pie's every series
 written; a pie chart has its legend at the bottom with one series too, its legend listing the points.
 
-`capture/chart_kinds_insert.py` (on `chart_kinds_insert_base.xlsx`, `chart_data_rule`'s base with four
-blocks of a stock chart's prices below it, built with xlcraft): Insert > Chart's area chart, doughnut and radar
-chart over the thirteen ranges of `chart_data_rule`, and its high-low-close stock chart over four ranges of
-three prices (by date with a header row, by a day's name, without a header row, along the rows), each the
-first of its gallery, by the ribbon's key tips on Windows (`windows/chart_kinds_insert.tsv`, all 43 saved)
-and the Insert menu on the Mac (`chart_kinds_insert_mac.tsv`, all 43 saved; its menu has no doughnut, so the
-Pie item's chart is given the type, which leaves a hole of 50). Each chart part is recorded whole, and the
-two platforms' parts are alike but for the doughnut's hole and the short date's format. The series follow the column chart's rule
-on every range, a doughnut keeping every series as a ring, each ring colored by point (`accent1` to `accent6`,
-then each with the next variation), its legend at the bottom with one series too, its hole 75. A radar
-chart's legend is at the top where it has two series or more; an area chart's and a stock chart's at the
-bottom. A stock chart's lines are 3 points wide here on both platforms (`38100`; 2.25 in xlio's `chart_kinds`, by
-the same builds): Excel takes a stock or scatter chart's hidden series lines' width from the workbook's
-theme version (`defaultThemeVersion`), 202300 in this base, 124226 in xlio's (xlio's capture
-`chart_theme_version`, both platforms). Every category axis is Excel's of its categories: a date axis (`dateAx`, the cells'
-own format) for dates, a text axis for a stock chart of text labels, and no number format where the range has
-no text labels; so is a column, bar or line chart's over dates (xlio's capture `chart_insert_axis`), and a
-column chart's over numbers alone (`chart_insert_more`). Excel for Mac's doughnut of several named series has no title: the Pie item's chart loses it when
-given the type (its pie of two series has one, in xlio's capture `chart_insert_axis`).
+`capture/chart_kinds_insert.py` (on `chart_kinds_insert_base.xlsx`, `chart_data_rule`'s base with four blocks
+of a stock chart's prices below it, built with xlcraft): Insert > Chart's area chart, doughnut and radar chart
+over the thirteen ranges of `chart_data_rule`, and its high-low-close stock chart over four ranges of three
+prices (by date with a header row, by a day's name, without a header row, along the rows), each the first of
+its gallery, by the ribbon's key tips on Windows (`windows/chart_kinds_insert.tsv`, all 43 saved) and the
+Insert menu on the Mac (`chart_kinds_insert_mac.tsv`, all 43 saved; its menu has no doughnut, so the Pie
+item's chart is given the type, which leaves a hole of 50). Each chart part is recorded whole, and the two
+platforms' parts are alike but for the doughnut's hole and the short date's format. The series follow the
+column chart's rule on every range, a doughnut keeping every series as a ring, each ring colored by point
+(`accent1` to `accent6`, then each with the next variation), its legend at the bottom with one series too, its
+hole 75. A radar chart's legend is at the top where it has two series or more; an area chart's and a stock
+chart's at the bottom. A stock chart's lines are 3 points wide here on both platforms (`38100`; 2.25 in xlio's
+`chart_kinds`, by the same builds): Excel takes a stock or scatter chart's hidden series lines' width from the
+workbook's theme version (`defaultThemeVersion`), 202300 in this base, 124226 in xlio's (xlio's capture
+`chart_theme_version`, both platforms). Every category axis is Excel's of its categories: a date axis
+(`dateAx`, the cells' own format) for dates, a text axis for a stock chart of text labels, and no number
+format where the range has no text labels; so is a column, bar or line chart's over dates (xlio's capture
+`chart_insert_axis`), and a column chart's over numbers alone (`chart_insert_more`). Excel for Mac's doughnut
+of several named series has no title: the Pie item's chart loses it when given the type (its pie of two series
+has one, in xlio's capture `chart_insert_axis`).
 
 `capture/chart_kinds_open.py` (on `chart_kinds_open_base.xlsx`, `chart_kinds_insert`'s base with ten charts
-xlcraft makes of the four kinds, a pie without a legend and a chart sheet among them): Excel for Windows opens
-it with repairs refused and saves a copy (`windows/chart_kinds_open.tsv`), Excel for Mac opens and saves it
-(`chart_kinds_open_mac.tsv`); every chart part's series, names and caches come back as written, on both.
+xlcraft makes: two of each of the four kinds, a pie without a legend, and a radar chart on a chart sheet):
+Excel for Windows opens it with repairs refused and saves a copy (`windows/chart_kinds_open.tsv`), Excel for
+Mac opens and saves it (`chart_kinds_open_mac.tsv`); every chart part's series, names and caches come back
+as written, on both.
 
 `capture/chart_axis_more.py` (on `chart_kinds_insert_base.xlsx`): a radar chart inserted as `chart_kinds_insert`
 inserts it, then its category axis, value axis or both deleted; and a column, line, area and stock chart
@@ -890,10 +892,11 @@ platforms). Which cells Excel reads:
 - *Caches:* a name read from several cells has a point a cell; labels, x values too, end at the last that shows a
   text.
 
-The second and third suites, and the first, also give a chart on a sheet `Held` (the `_held` bases, its series
-down columns, and in `_held_rows` along rows) another range: by Select Data on Windows the series keep the
-chart's direction, whatever the range's shape. The Mac's object model (`set source data`) does too, but for a
-range with a blank top-left cell, which takes the range's: xlcraft follows Select Data on both platforms.
+Each of the three suites also gives a chart on a sheet `Held` another range: in its `_held` base a chart whose
+series run down columns, and in the second and third suites' `_held_rows` bases one whose series run along
+rows. By Select Data on Windows the series keep the chart's direction, whatever the range's shape. The Mac's
+object model (`set source data`) does too, but for a range with a blank top-left cell, which takes the
+range's: xlcraft follows Select Data on both platforms.
 
 `capture/chart_sheets.py` (on `chart_sheets_base.xlsx` and `chart_sheets_only_base.xlsx`, built with xlcraft):
 a chart sheet renamed and deleted as a person does it (Home > Format > Rename Sheet, Home > Delete > Delete

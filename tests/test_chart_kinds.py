@@ -274,19 +274,18 @@ def test_a_chart_sheet_of_each_new_kind(kind: str, tmp_path: Path) -> None:
     assert "<c:legend>" not in _part(out)
 
 
-# What Excel writes that xlcraft does not, by its route: on the Mac a doughnut's hole, 50 (its menu
-# has no doughnut: the Pie item's chart given the type), where an operation is Windows' (Insert's
-# 75) on both platforms
+# Excel for Mac's menu has no doughnut: the capture gives the Pie item's chart the doughnut type,
+# which leaves a hole of 50. xlcraft makes Insert's 75, Excel for Windows', on both platforms
 _HOLE = (r'[-+]<c:holeSize val="(75|50)"/></c:doughnutChart>',)
 
 
 def _known(case: str, platform: str) -> tuple[str, ...]:
     """The patterns of the lines in which Excel's part may differ from ours, for the case.
 
-    Besides these, Excel for Mac's doughnut of several series has no title element: the Pie
-    item's chart given the doughnut type through AppleScript loses it where its series have names
-    (its pie of two series keeps one: xlio's capture chart_insert_axis), which the capture
-    test allows apart.
+    Excel for Mac's doughnut of several named series also lacks the title element: the Pie item's
+    chart given the doughnut type through AppleScript loses it
+    (its pie of two series keeps one: xlio's capture chart_insert_axis). The capture test
+    leaves the title's lines out of the comparison where Excel's part has none.
     """
     return _HOLE if case.startswith("doughnut") and platform == "mac" else ()
 
