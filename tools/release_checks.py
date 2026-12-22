@@ -2,24 +2,27 @@
 
     python3 tools/release_checks.py [--ref REF] [--work DIR] [--linux 3.11 3.14]
         [--linux-image TEMPLATE] [--consumer PATH[@REF] ...] [--scan COMMAND ...]
-        [--workers N] [--timeout SECONDS] [--linux-timeout SECONDS]
+        [--wheels DIR] [--workers N] [--timeout SECONDS] [--linux-timeout SECONDS]
 
 The tree of ``--ref`` (``HEAD`` by default) is exported with ``git archive`` into ``--work`` (a
 new directory; by default a temporary one, kept for its logs). The wheel and the sdist are built
 there first, in an environment holding nothing but ``uv`` on its ``PATH``, as CI's build job
-builds them, and checked by ``twine check --strict``. Then every other check starts at once, each
-in its own copy, writing its own log under ``<work>/logs``:
+builds them, and checked by ``twine check --strict``. Then every other check starts at once (the
+Linux ones in turn), each in its own copy, writing its own log under ``<work>/logs``:
 
 - ``suite``: the full suite with ``--tier slow``, in the locked environment;
 - ``lint``: ruff (check and format) and mypy;
 - ``docs``: Sphinx with ``-n -W``;
 - ``sdist``: the sdist installed alone with the test tools, its own tests run from the unpacked
   sdist, outside ``uv run``, as CI's build job runs them;
-- ``wheel``: the wheel installed alone, imported, and used for one edit and its save;
+- ``wheel``: the wheel installed alone, imported, and used for one edit and its save. With
+  ``--wheels DIR``, both installs also take wheels from ``DIR`` (``--find-links``): stand-ins
+  for siblings not yet on PyPI, built from their ``main``s;
 - ``fixtures``: ``tests/test_fixtures.py``, the scan of every committed workbook and archive;
 - ``linux-<version>``: the slow tier in a ``linux/arm64`` container for each ``--linux``
   version (Docker; the tree is streamed in, so nothing needs mounting), the interpreter and the
-  three siblings' versions printed from inside its environment;
+  three siblings' versions printed from inside its environment. The versions run one after
+  another, beside the other checks: two containers at once ran the Linux machine out of memory;
 - ``consumer-<name>[-<ref>]``: each ``--consumer``, a package that depends on xlcraft, cloned at
   its ``REF`` (its ``main`` by default) with xlcraft taken from the candidate wheel, then locked,
   synced from that lock, and its suite run (one without a ``tests`` folder imported instead);
@@ -142,6 +145,7 @@ def checks(args: argparse.Namespace, work: Path, src: Path, dist: Path) -> list[
     wheel = next(dist.glob("*.whl"))
     sdist = next(dist.glob("*.tar.gz"))
     parallel = f"-n {args.workers} --dist loadscope"
+    links = f"--find-links {shlex.quote(str(args.wheels))} " if args.wheels else ""
     out: list[Check] = []
 
     def copy(name: str) -> Path:
@@ -170,7 +174,7 @@ def checks(args: argparse.Namespace, work: Path, src: Path, dist: Path) -> list[
     sd = work / "sdist"
     out.append(Check(
         "sdist",
-        f"uv venv -q {sd}/env && uv pip install -q -p {sd}/env {sdist} "
+        f"uv venv -q {sd}/env && uv pip install -q {links}-p {sd}/env {sdist} "
         "pytest pytest-xdist openpyxl pandas polars && "
         f"mkdir {sd}/src && tar xzf {sdist} -C {sd}/src && cd {sd}/src/*/ && "
         f"{sd}/env/bin/python -c {shlex.quote(SIBLINGS)} && "
@@ -180,7 +184,7 @@ def checks(args: argparse.Namespace, work: Path, src: Path, dist: Path) -> list[
     wh = work / "wheel"
     out.append(Check(
         "wheel",
-        f"uv venv -q {wh} && uv pip install -q -p {wh} {wheel} && "
+        f"uv venv -q {wh} && uv pip install -q {links}-p {wh} {wheel} && "
         f"{wh}/bin/python -I -c {shlex.quote(WHEEL_USE)}",
         work,
         bare_env(),
@@ -327,6 +331,9 @@ def main(argv: list[str] | None = None) -> int:
                         help="a command to run from this checkout, as a check")  # fmt: skip
     parser.add_argument("--workers", type=int, default=4, help="pytest-xdist workers per suite")
     parser.add_argument("--timeout", type=float, default=2400, help="seconds per check")
+    parser.add_argument("--wheels", type=Path, metavar="DIR",
+                        help="stand-in wheels of unreleased siblings, for the wheel and sdist "
+                        "installs")  # fmt: skip
     parser.add_argument("--linux-timeout", type=float, default=1200,
                         help="seconds per Linux check (default 1200)")  # fmt: skip
     parser.add_argument("--retarget", nargs=3, type=Path, help=argparse.SUPPRESS)
@@ -362,13 +369,24 @@ def main(argv: list[str] | None = None) -> int:
                  f"{datetime.datetime.now().isoformat(timespec='seconds')}")  # fmt: skip
         locked = (linux_lock(LINUX_LOCK, owner) if any(c.name.startswith("linux-") for c in todo)
                   else contextlib.nullcontext())  # fmt: skip
-        with locked, concurrent.futures.ThreadPoolExecutor(max_workers=len(todo)) as pool:
-            futures = [pool.submit(run, c, logs, args.linux_timeout if c.name.startswith("linux-")
-                                   else args.timeout) for c in todo]  # fmt: skip
+        linux = [c for c in todo if c.name.startswith("linux-")]
+        others = [c for c in todo if c not in linux]
+
+        def in_turn() -> list[Result]:  # one container at a time
+            done = []
+            for c in linux:
+                done.append(run(c, logs, args.linux_timeout))
+                print(_line(done[-1]), flush=True)
+            return done
+
+        with locked, concurrent.futures.ThreadPoolExecutor(max_workers=len(others) + 1) as pool:
+            futures = [pool.submit(run, c, logs, args.timeout) for c in others]
+            turn = pool.submit(in_turn)
             for future in concurrent.futures.as_completed(futures):
                 r = future.result()
                 results.append(r)
                 print(_line(r), flush=True)
+            results += turn.result()
     wall = time.monotonic() - start
     total = sum(r.seconds for r in results)
     last = f"wall clock {wall:.0f} s; the checks' own times sum to {total:.0f} s; logs in {logs}"
