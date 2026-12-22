@@ -29,6 +29,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `replace.array`, `replace.formula`, `slicer.data_model`, `slicer.drawing_group`, `slicer.table`,
   `sort.color_key` and `sort.table`.
 
+### Changed
+- `Workbook.close` lets go of the edited package's bytes and the formula engine read from them; a closed
+  workbook object held both until it was itself let go.
+- 0.3.1's entry said the readings that edits share are "let go when the workbook is closed". What
+  `Workbook.close` does is clear every reading of the thread that calls it; the readings of a thread on
+  which no workbook is closed stay for the thread's life. `close`'s documentation says so.
+
 ### Fixed
 - `Sheet.add_chart` and `Workbook.add_chart_sheet` wrote dates under a text axis: a column, bar, line or area
   chart of dates now has the date axis Excel's Insert > Chart gives it, in the cells' format and by days, months

@@ -2839,7 +2839,8 @@ class Workbook:
         """Release the source file and temporary files. Never saves.
 
         The bytes of the file as opened, which the first edit of a workbook with charts or pivot
-        tables keeps in memory to tell what later edits and saves reach, go too.
+        tables keeps in memory to tell what later edits and saves reach, go too, and so do the
+        edited package's bytes and the formula engine read from them.
 
         The readings of workbooks that edits share, kept by each thread (up to four), go with it:
         all of the calling thread's. Those of a thread where no workbook is closed stay for the
@@ -2850,6 +2851,12 @@ class Workbook:
             if self._closing is not None:
                 self._closing.close()
             self._opened = None  # read by edits and saves, refused from here on
+            # what was read from the package: each read again would need it, which is gone
+            self._base = None
+            self._snapshot = None
+            self._units = None
+            self._tables = None
+            self._sources_read = {}
             _reading.clear()
 
     def __enter__(self) -> Self:
