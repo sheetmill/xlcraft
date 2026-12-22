@@ -21,8 +21,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   stock chart's labels at Excel's own place.
 - A radar chart's category and value axes can be deleted, by `Sheet.add_chart` and `Sheet.change_chart`
   (`ChartAxis(deleted=True)`), and a date axis takes a number format of its own by `Sheet.change_chart`
-  (`ChartAxis(number_format=...)`), on column, bar, line, area and stock charts, as Excel deletes and formats
-  them (capture `chart_axis_more`, both platforms). Both were refused. `Sheet.add_chart` refuses a category
+  (`ChartAxis(number_format=...)`), as Excel deletes and formats them (capture `chart_axis_more`, both
+  platforms: column, line, area and stock charts; a bar chart's date axis, the column chart's element turned,
+  alike). Both were refused. `Sheet.add_chart` refuses a category
   axis's number format with a message that names `change_chart`: Excel gives it after the insert, which
   builds the axis from the categories.
 - The codes of refusals and notices that earlier releases gave without an entry naming them, each now in

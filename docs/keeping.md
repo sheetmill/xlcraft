@@ -62,7 +62,8 @@ rest. xlcraft keeps them, so the file holds a few records Excel would not, and r
 The calculation chain is not rebuilt, a formula xlcraft cannot compute is left for Excel to
 recompute, and the folder a file is saved to is never written. A picture Excel would store
 resampled keeps its bytes ({doc}`pictures`). A new chart caches a series' name under a blank outer
-name, and labels that are all empty texts, otherwise than Excel does.
+name, and labels that are all empty texts, otherwise than Excel does, and an axis's number format is
+written as given, where Excel stores its own spelling of it.
 Each deviation is listed,
 with its evidence, under "Known deviations" in
 [`CAPTURING.md`](https://github.com/sheetmill/xlcraft/blob/main/CAPTURING.md).

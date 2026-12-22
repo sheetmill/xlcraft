@@ -22,7 +22,8 @@ Linux ones in turn), each in its own copy, writing its own log under ``<work>/lo
 - ``linux-<version>``: the slow tier in a ``linux/arm64`` container for each ``--linux``
   version (Docker; the tree is streamed in, so nothing needs mounting), the interpreter and the
   three siblings' versions printed from inside its environment. The versions run one after
-  another, beside the other checks: two containers at once ran the Linux machine out of memory;
+  another, beside the other checks: two containers at once can run a small Linux machine out of
+  memory;
 - ``consumer-<name>[-<ref>]``: each ``--consumer``, a package that depends on xlcraft, cloned at
   its ``REF`` (its ``main`` by default) with xlcraft taken from the candidate wheel, then locked,
   synced from that lock, and its suite run (one without a ``tests`` folder imported instead);
