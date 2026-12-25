@@ -28,7 +28,9 @@ from typing import Any, Literal
 import xlio
 import xlrecalc
 
+from xlcraft._layout import _platform_name
 from xlcraft._refs import address, area
+from xlcraft._viewer import EN_US, Viewer
 
 DEFAULT_MESSAGE = "This value doesn't match the data validation restrictions defined for this cell."
 """Excel's error alert text where a rule gives none (capture ``enter_validation``)."""
@@ -107,7 +109,7 @@ def judge(
     sheet: str,
     resolver: Callable[[xlrecalc.Reference], Any],
     date1904: bool,
-    platform: Any,
+    viewer: Viewer,
     now: Any,
     typed: Any = None,
     cells: Callable[[str], Sequence[Sequence[Any]] | None] = lambda _: None,
@@ -119,7 +121,7 @@ def judge(
     if rule.type in (None, "none") or not rule.show_error_message:
         return Verdict("pass", rule)
     if rule.type == "list":
-        return _judge_list(rule, typed, cells)
+        return _judge_list(rule, typed, cells, viewer)
     found = condition(rule)
     if found is None:
         return Verdict("pass", rule)
@@ -128,7 +130,7 @@ def judge(
 
     def applies(formula: str) -> bool:
         parsed = xlrecalc.ConditionalFormula.parse(
-            formula, sqref=sqref, sheet=sheet, platform=platform
+            formula, sqref=sqref, sheet=sheet, **viewer.options
         )
         return parsed.applies(at, resolver=resolver, date1904=date1904, now=now)
 
@@ -151,13 +153,27 @@ RANGE = re.compile(r"(?:(?:'[^']+'|[^'!]+)!)?\$?[A-Z]{1,3}\$?\d+(?::\$?[A-Z]{1,3
 
 
 def list_items(
-    rule: xlio.DataValidation, cells: Callable[[str], Sequence[Sequence[Any]] | None]
+    rule: xlio.DataValidation,
+    cells: Callable[[str], Sequence[Sequence[Any]] | None],
+    viewer: Viewer = EN_US,
 ) -> list[Any] | None:
-    """A list rule's items, blanks left out; ``None`` for a source not read here (a formula)."""
+    """A list rule's items, blanks left out; ``None`` for a source not read here (a formula).
+
+    An inline list's are read by the viewer's region: under Germany's settings an item ``1.5`` is
+    the first of May, and takes ``1.5`` typed. Excel for Mac reads them in the file's own form,
+    en-US's, too, and takes ``1,5`` as well, which Excel for Windows refuses (capture
+    ``region_edits``).
+    """
     source = rule.formula1 or ""
     if source.startswith('"') and source.endswith('"'):
         items = [x.strip() for x in source[1:-1].replace('""', '"').split(",")]
-        return [xlio.convert_text(x, entry="typed").value for x in items if x]
+        read = [xlio.convert_text(x, entry="typed").value for x in items if x]
+        if viewer.usual:
+            return read
+        by_region = [
+            xlio.convert_text(x, entry="typed", **viewer.options).value for x in items if x
+        ]
+        return by_region if _platform_name(viewer.platform) == "windows" else read + by_region
     found = cells(source)  # a range, or a defined name for one, as the caller reads it
     if found is None:
         return None
@@ -175,7 +191,10 @@ def _matches(typed: Any, item: Any, *, inline: bool) -> bool:
 
 
 def _judge_list(
-    rule: xlio.DataValidation, typed: Any, cells: Callable[[str], Sequence[Sequence[Any]] | None]
+    rule: xlio.DataValidation,
+    typed: Any,
+    cells: Callable[[str], Sequence[Sequence[Any]] | None],
+    viewer: Viewer,
 ) -> Verdict:
     """A typed value judged by a list as given, with no completion to an item.
 
@@ -188,7 +207,7 @@ def _judge_list(
     cell takes anything with Ignore blank, where the same range given directly does not
     (capture ``enter_validation_more``, both platforms).
     """
-    items = list_items(rule, cells)
+    items = list_items(rule, cells, viewer)
     if items is None:
         return Verdict("unchecked", rule, "a list whose source is a formula")
     source = rule.formula1 or ""

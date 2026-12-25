@@ -1,0 +1,59 @@
+# Working under another region's settings
+
+Excel reads what a person types, and shows numbers, dates and money, by the regional settings of the
+computer it runs on. xlcraft does too when it is told which: `regional_settings=` on `xlcraft.open` and
+`xlcraft.new` takes an `xlformat.RegionalSettings`. Without it, everything is as in the United States.
+The computer's own settings are never read unless you ask for them, so a script gives the same file on
+every machine.
+
+```python
+import xlcraft
+from xlformat import RegionalSettings
+
+with xlcraft.new(regional_settings=RegionalSettings("de-DE")) as workbook:
+    sheet = workbook["Sheet1"]
+    sheet.enter("A1", "1.234,50 €")
+    sheet.enter("A2", "24.12.2026")
+    sheet.cells("A1:A2")[0][0].text     # '1.234,50 €'
+    workbook.save("rechnung.xlsx")
+```
+
+`RegionalSettings("de-DE")` is Germany as each platform's Excel has it; a field given beside it differs
+(`RegionalSettings("de-DE", currency="CHF")`), and `RegionalSettings.from_system()` reads this
+computer's settings.
+
+## What follows the region, and what doesn't
+
+| By the region, as a person at that computer | The same in every region |
+|---|---|
+| `enter`, `enter_values`, `write_text`: a text typed or pasted | `set`, `set_values`: a value as given |
+| `find_all`, `replace_all`: what is looked for, and what replaces it | `set_formula`, and a rule's or a name's formula: in English, with `.` and `,` |
+| a filter's texts (`filters.Compare("greater_than", "2,5")`) | a filter's numbers (`filters.Compare("greater_than", 2.5)`) |
+| the texts read (`CellView.text`, `read_text`), fitted widths, charts' cached labels | `CellView.value`, `CellView.formula` |
+| results that are texts (`=A1&""`, `TEXT`, `FIXED`), once recalculated | number formats given to `format`, in English letters (`"yyyy-mm-dd"`) |
+| a pivot table's groups of dates (`Mai`, `Okt`), when it is made or refreshed | what the file stores: formulas, numbers and format codes |
+
+## What to look out for
+
+Each of these is what Excel does, without a warning.
+
+- **`enter("1.5")` is the first of May.** A period separates the parts of a date in Germany, and one and a
+  half is `1,5` (capture `region_edits`, both platforms). A program that has a number should give it to
+  `set`, which takes `1.5` as 1.5 in every region.
+- **A typed `=SUM(1,2)` becomes `=SUM(1.2)`,** which is 1.2 and not 3: the comma is the decimal separator,
+  and `;` separates arguments (xlio's capture `region_keys_de`, both platforms). `set_formula` takes the
+  English form whatever the region: `set_formula("A1", "=SUM(1,2)")` is 3.
+- **An amount keeps its currency for everyone.** `5 €` typed under Germany's settings stores a format that
+  names the euro and puts it after the number, and a reader in the United States sees `5 €`; `$5` stored in
+  the United States stays dollars when it is read in Germany (xlio's captures `currency_ids_de` and
+  `currency_ids_en`, both platforms). Only the separators are the reader's. And an amount typed over a cell
+  that already has a currency format takes that cell's: `5 €` typed into a cell of dollars shows `$5`
+  (capture `region_edits`).
+- **A filter for an exact value belongs to the region it was made in.** "Equals 1.5" is saved as the text the
+  cells show, `1,5` in Germany. Reapplied where 1.5 is shown as `1.5`, it finds nothing and hides every row.
+  "Greater than" and the other comparisons are saved as numbers and work in every region (capture
+  `region_edits`).
+- **Texts computed earlier stay as they are.** The result of `=A2&A1`, stored in one region, is kept in another
+  until something it reads changes, or the workbook is recalculated in full (capture `region_open`, both platforms).
+- **A pivot table's months change their names at a refresh:** `May`, made in the United States, is `Mai`
+  after a refresh under Germany's settings. An item hidden before stays hidden (capture `region_edits`).

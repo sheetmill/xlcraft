@@ -181,7 +181,7 @@ class Measure:
 
     def typed(
         self, value: object, text: str, code: str, font: xlformat.Font | None,
-        normal: xlformat.Font, column: float,
+        normal: xlformat.Font, column: float, regional_settings: xlformat.RegionalSettings,
     ) -> float | None:  # fmt: skip
         """The width a number typed in a column ``column`` points wide gives it, or ``None``.
 
@@ -192,7 +192,7 @@ class Measure:
         try:
             return xlformat.typed_width(
                 value, code, font, column_points=column, normal_font=normal,
-                platform=self.platform,
+                platform=self.platform, regional_settings=regional_settings,
             )  # fmt: skip
         except (LookupError, ValueError):
             found = self.autofit(text, font, normal)
@@ -201,11 +201,16 @@ class Measure:
 
     def details(
         self, headers: Sequence[str], values: Sequence[Sequence[tuple[object, str]]],
-        normal: xlformat.Font, default: float,
+        normal: xlformat.Font, default: float, regional_settings: xlformat.RegionalSettings,
     ) -> xlformat.ShowDetailsWidths:  # fmt: skip
         """What Show Details makes of its table's columns for headers and values, in points."""
         return xlformat.show_details_widths(
-            headers, normal, default_points=default, values=values, platform=self.platform
+            headers,
+            normal,
+            default_points=default,
+            values=values,
+            platform=self.platform,
+            regional_settings=regional_settings,
         )
 
     def row(

@@ -231,20 +231,32 @@ class Layout:
         return outer + spaced - plain
 
     def details_widths(
-        self, headers: Sequence[str], values: Sequence[Sequence[tuple[object, str]]], default: float
+        self,
+        headers: Sequence[str],
+        values: Sequence[Sequence[tuple[object, str]]],
+        default: float,
+        regional_settings: xlformat.RegionalSettings,
     ) -> xlformat.ShowDetailsWidths:
         """What Show Details makes of its table's columns, in points (``Measure.details``)."""
-        return self.measure.details(headers, values, self.normal, default)
+        return self.measure.details(headers, values, self.normal, default, regional_settings)
 
     def typed_width(
-        self, value: object, text: str, code: str, fmt: xlio.CellFormat, column: int
+        self,
+        value: object,
+        text: str,
+        code: str,
+        fmt: xlio.CellFormat,
+        column: int,
+        regional_settings: xlformat.RegionalSettings,
     ) -> float | None:
         """The points a number typed in ``column`` widens it to; ``None``: it stays.
 
         ``text``: what AutoFit measures of it.
         """
         points = self.column_points(column)
-        return self.measure.typed(value, text, code, font_spec(fmt.font), self.normal, points)
+        return self.measure.typed(
+            value, text, code, font_spec(fmt.font), self.normal, points, regional_settings
+        )
 
     def sized_by_hand(self, column: int) -> bool:
         """A width set by hand (``customWidth`` without ``bestFit``), which typing never widens."""

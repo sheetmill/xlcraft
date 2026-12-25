@@ -7,6 +7,37 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **`regional_settings=` on `xlcraft.open` and `xlcraft.new`**, an `xlformat.RegionalSettings`
+  (`RegionalSettings("de-DE")` for Germany): the workbook is edited as Excel edits it on a computer with those
+  settings. What `Sheet.enter`, `enter_values` and `write_text` take is read by them, as are the texts given to
+  a filter, to `find_all` and to `replace_all`; the texts read, recomputed results, validation, fitted columns,
+  the groups of a pivot table's dates and charts' caches follow them (captures `region_edits` and `region_open`,
+  both platforms). Formulas, numbers and number formats given to the API, and all the file stores, stay in their
+  en-US form. A currency's format is written with the region's own code, `5 €` as euros, and the other currency
+  codes a file holds keep their cells' look. Without the argument nothing changes. The documentation's new page,
+  "Working under another region's settings", says what to look out for.
+
+### Changed
+- **Requires the xlio, xlrecalc and xlformat that read a region's settings.**
+- A binary workbook (`.xlsb`) is refused with a message that says what works: save it as `.xlsx` in Excel
+  first. Before, the message named xlio, the package that reads the file. It is an `xlio.PackageError`, as before.
+
+### Fixed
+- **`Sheet.show_rows` could silently damage a sheet with form controls, and Excel's repair of such a file
+  empties the sheet.** Showing rows just below the sheet's last row took the `<xdr:row>` tags out of the
+  controls' places in the sheet, one for each such row, up to two for each control, with no error or notice.
+  0.2.0, 0.3.1, 0.4.0 and 0.5.0 do so (0.3.0 was not run); 0.1.0 does not. Excel for Windows and Excel for
+  Mac find a problem in such a file, even with a single tag gone, and offer to repair it: the repaired sheet
+  has none of its cells and none of its controls (xlio's captures `control_rows` and `control_rows_repair`,
+  on both platforms). To recognize such a file: in the sheet's part, the `<controls>` hold fewer `<xdr:row>`
+  than `<xdr:col>`. Its cells are still in it, and so is each lost row's number, as loose text after
+  `</xdr:colOff>`: the tag put back around it gives the place again, so don't save over the file with what
+  the repair leaves.
+- `Sheet.show_details` raised `ValueError` for a pivot table over a column of times without a date, leaving an
+  empty sheet behind. The times are now shown as Excel shows them, in `h:mm:ss AM/PM`, or in `h:mm:ss` in a
+  region of 24 hours.
+
 ## [0.5.0] - 2026-12-22
 
 ### Added
@@ -85,9 +116,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   values once the rows of names and the columns of labels are set aside (beside a blank top-left cell, the
   rows of names count only up to as many as the columns of labels), else along the rows; 0.4.0 compared
   the whole range's rows and columns. A range with as many rows of names as columns of labels runs as in
-  0.4.0; any other can run the other way: one line of names, or of labels, with as many rows as columns or
-  one row more, and with more lines of names or labels, ranges further from square. Pass `series_in=` to
-  keep 0.4.0's direction.
+  0.4.0. With one row of names and no labels, or one column of labels and no names, a range can now run the
+  other way if it has as many rows as columns, or one row more; with more rows of names or columns of
+  labels, ranges further from square can too. Pass `series_in=` to keep 0.4.0's direction.
 - `Sheet.set_chart_data` keeps the chart's direction, series down columns or along rows, as Select Data does,
   where it took the range's. `series_in=` still overrides it.
 - `Workbook.rename_sheet`, `delete_sheet` and `set_active_sheet` take a chart sheet; they raised `KeyError`, as

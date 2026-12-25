@@ -1,0 +1,3049 @@
+{
+ "schema": 1,
+ "job_id": "xlcraft-20261225-095029-region-edits",
+ "package": "xlcraft",
+ "purpose": "xlcraft: a person's edits under Germany's regional settings",
+ "requires": {
+  "edition": "Microsoft 365"
+ },
+ "region": "de-DE",
+ "limits": {
+  "job_seconds": 2700,
+  "step_seconds": 120
+ },
+ "workbooks": [
+  {
+   "file": "region_edits_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "save_as",
+     "name": "typed.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "type_keys",
+     "id": "typed__1",
+     "range": "Typed!A2",
+     "text": [
+      "5 €",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "typed__2",
+     "range": "Typed!A3",
+     "text": [
+      "1,50 €",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "typed__3",
+     "range": "Typed!A4",
+     "text": [
+      "$5",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "typed__4",
+     "range": "Typed!A5",
+     "text": [
+      "1,5",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "typed__5",
+     "range": "Typed!A6",
+     "text": [
+      "1.5",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "typed__6",
+     "range": "Typed!A7",
+     "text": [
+      "1.2.2026",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "typed__7",
+     "range": "Typed!A8",
+     "text": [
+      "1.234",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "typed__8",
+     "range": "Typed!A9",
+     "text": [
+      "13:45",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "typed__9",
+     "range": "Typed!B2",
+     "text": [
+      "5 €",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "typed__10",
+     "range": "Typed!B3",
+     "text": [
+      "1,50 €",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "typed__11",
+     "range": "Typed!B4",
+     "text": [
+      "$5",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "typed__12",
+     "range": "Typed!B5",
+     "text": [
+      "1,5",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "typed__13",
+     "range": "Typed!B6",
+     "text": [
+      "1.5",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "typed__14",
+     "range": "Typed!B7",
+     "text": [
+      "1.2.2026",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "typed__15",
+     "range": "Typed!B8",
+     "text": [
+      "1.234",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "typed__16",
+     "range": "Typed!B9",
+     "text": [
+      "13:45",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "typed__17",
+     "range": "Typed!C2",
+     "text": [
+      "5 €",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "typed__18",
+     "range": "Typed!C3",
+     "text": [
+      "1,50 €",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "typed__19",
+     "range": "Typed!C4",
+     "text": [
+      "$5",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "typed__20",
+     "range": "Typed!C5",
+     "text": [
+      "1,5",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "typed__21",
+     "range": "Typed!C6",
+     "text": [
+      "1.5",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "typed__22",
+     "range": "Typed!C7",
+     "text": [
+      "1.2.2026",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "typed__23",
+     "range": "Typed!C8",
+     "text": [
+      "1.234",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "typed__24",
+     "range": "Typed!C9",
+     "text": [
+      "13:45",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "typed__25",
+     "range": "Typed!D2",
+     "text": [
+      "5 €",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "typed__26",
+     "range": "Typed!D3",
+     "text": [
+      "1,50 €",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "typed__27",
+     "range": "Typed!D4",
+     "text": [
+      "$5",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "typed__28",
+     "range": "Typed!D5",
+     "text": [
+      "1,5",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "typed__29",
+     "range": "Typed!D6",
+     "text": [
+      "1.5",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "typed__30",
+     "range": "Typed!D7",
+     "text": [
+      "1.2.2026",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "typed__31",
+     "range": "Typed!D8",
+     "text": [
+      "1.234",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "typed__32",
+     "range": "Typed!D9",
+     "text": [
+      "13:45",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "typed__33",
+     "range": "Typed!E2",
+     "text": [
+      "5 €",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "typed__34",
+     "range": "Typed!E3",
+     "text": [
+      "1,50 €",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "typed__35",
+     "range": "Typed!E4",
+     "text": [
+      "$5",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "typed__36",
+     "range": "Typed!E5",
+     "text": [
+      "1,5",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "typed__37",
+     "range": "Typed!E6",
+     "text": [
+      "1.5",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "typed__38",
+     "range": "Typed!E7",
+     "text": [
+      "1.2.2026",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "typed__39",
+     "range": "Typed!E8",
+     "text": [
+      "1.234",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "typed__40",
+     "range": "Typed!E9",
+     "text": [
+      "13:45",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "typed__41",
+     "range": "Typed!F2",
+     "text": [
+      "5 €",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "typed__42",
+     "range": "Typed!F3",
+     "text": [
+      "1,50 €",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "typed__43",
+     "range": "Typed!F4",
+     "text": [
+      "$5",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "typed__44",
+     "range": "Typed!F5",
+     "text": [
+      "1,5",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "typed__45",
+     "range": "Typed!F6",
+     "text": [
+      "1.5",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "typed__46",
+     "range": "Typed!F7",
+     "text": [
+      "1.2.2026",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "typed__47",
+     "range": "Typed!F8",
+     "text": [
+      "1.234",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "typed__48",
+     "range": "Typed!F9",
+     "text": [
+      "13:45",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "typed__49",
+     "range": "Typed!G2",
+     "text": [
+      "5 €",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "typed__50",
+     "range": "Typed!G3",
+     "text": [
+      "1,50 €",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "typed__51",
+     "range": "Typed!G4",
+     "text": [
+      "$5",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "typed__52",
+     "range": "Typed!G5",
+     "text": [
+      "1,5",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "typed__53",
+     "range": "Typed!G6",
+     "text": [
+      "1.5",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "typed__54",
+     "range": "Typed!G7",
+     "text": [
+      "1.2.2026",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "typed__55",
+     "range": "Typed!G8",
+     "text": [
+      "1.234",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "typed__56",
+     "range": "Typed!G9",
+     "text": [
+      "13:45",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "typed__57",
+     "range": "Typed!H2",
+     "text": [
+      "5 €",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "typed__58",
+     "range": "Typed!H3",
+     "text": [
+      "1,50 €",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "typed__59",
+     "range": "Typed!H4",
+     "text": [
+      "$5",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "typed__60",
+     "range": "Typed!H5",
+     "text": [
+      "1,5",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "typed__61",
+     "range": "Typed!H6",
+     "text": [
+      "1.5",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "typed__62",
+     "range": "Typed!H7",
+     "text": [
+      "1.2.2026",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "typed__63",
+     "range": "Typed!H8",
+     "text": [
+      "1.234",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "typed__64",
+     "range": "Typed!H9",
+     "text": [
+      "13:45",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "typed__65",
+     "range": "Typed!I2",
+     "text": [
+      "5 €",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "typed__66",
+     "range": "Typed!I3",
+     "text": [
+      "1,50 €",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "typed__67",
+     "range": "Typed!I4",
+     "text": [
+      "$5",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "typed__68",
+     "range": "Typed!I5",
+     "text": [
+      "1,5",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "typed__69",
+     "range": "Typed!I6",
+     "text": [
+      "1.5",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "typed__70",
+     "range": "Typed!I7",
+     "text": [
+      "1.2.2026",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "typed__71",
+     "range": "Typed!I8",
+     "text": [
+      "1.234",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "typed__72",
+     "range": "Typed!I9",
+     "text": [
+      "13:45",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "press_keys",
+     "id": "typed__save",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "s"
+       ]
+      },
+      {
+       "wait": 3
+      }
+     ]
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "region_edits_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "save_as",
+     "name": "checked.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "type_keys",
+     "id": "checked__1",
+     "range": "Checked!A1",
+     "text": [
+      "1,5",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "checked__2",
+     "range": "Checked!A2",
+     "text": [
+      "1.5",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "checked__3",
+     "range": "Checked!A3",
+     "text": [
+      "2,5",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "checked__4",
+     "range": "Checked!A4",
+     "text": [
+      "2.5",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "checked__5",
+     "range": "Checked!A5",
+     "text": [
+      "Ja",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "checked__6",
+     "range": "Checked!B1",
+     "text": [
+      "1,5",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "checked__7",
+     "range": "Checked!B2",
+     "text": [
+      "0,5",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "checked__8",
+     "range": "Checked!B3",
+     "text": [
+      "1.5",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "press_keys",
+     "id": "checked__save",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "s"
+       ]
+      },
+      {
+       "wait": 3
+      }
+     ]
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "region_edits_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "save_as",
+     "name": "fit.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "type_keys",
+     "id": "fit__1",
+     "range": "Fit!A2",
+     "text": [
+      "31.12.2026 13:45",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "fit__2",
+     "range": "Fit!B2",
+     "text": [
+      "1234567,89 €",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "fit__3",
+     "range": "Fit!C2",
+     "text": [
+      "31. Dezember 2026",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "fit__4",
+     "range": "Fit!D2",
+     "text": [
+      "12345678901,5",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "fit__5",
+     "range": "Fit!E2",
+     "text": [
+      "31.12.2026",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "autofit",
+     "id": "fit__6",
+     "columns": "Fit!G:N"
+    },
+    {
+     "op": "press_keys",
+     "id": "fit__save",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "s"
+       ]
+      },
+      {
+       "wait": 3
+      }
+     ]
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "region_edits_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "save_as",
+     "name": "box_gt.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "press_keys",
+     "id": "box_gt__1",
+     "sheet": "List",
+     "select": "A1",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "shift",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "right"
+      },
+      {
+       "key": "right"
+      },
+      {
+       "chord": [
+        "alt",
+        "down"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "f",
+      {
+       "wait": 1
+      },
+      "g",
+      {
+       "wait": 1
+      },
+      "2,5",
+      {
+       "picture": "box"
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 0.5
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "box_gt__save",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "s"
+       ]
+      },
+      {
+       "wait": 3
+      }
+     ]
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "region_edits_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "save_as",
+     "name": "box_gt_point.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "press_keys",
+     "id": "box_gt_point__1",
+     "sheet": "List",
+     "select": "A1",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "shift",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "right"
+      },
+      {
+       "key": "right"
+      },
+      {
+       "chord": [
+        "alt",
+        "down"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "f",
+      {
+       "wait": 1
+      },
+      "g",
+      {
+       "wait": 1
+      },
+      "2.5",
+      {
+       "picture": "box"
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 0.5
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "box_gt_point__save",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "s"
+       ]
+      },
+      {
+       "wait": 3
+      }
+     ]
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "region_edits_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "save_as",
+     "name": "box_eq.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "press_keys",
+     "id": "box_eq__1",
+     "sheet": "List",
+     "select": "A1",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "shift",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "right"
+      },
+      {
+       "key": "right"
+      },
+      {
+       "chord": [
+        "alt",
+        "down"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "f",
+      {
+       "wait": 1
+      },
+      "e",
+      {
+       "wait": 1
+      },
+      "1,5",
+      {
+       "picture": "box"
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 0.5
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "box_eq__save",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "s"
+       ]
+      },
+      {
+       "wait": 3
+      }
+     ]
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "region_edits_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "save_as",
+     "name": "box_eq_shown.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "press_keys",
+     "id": "box_eq_shown__1",
+     "sheet": "List",
+     "select": "A1",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "shift",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "right"
+      },
+      {
+       "key": "right"
+      },
+      {
+       "key": "right"
+      },
+      {
+       "chord": [
+        "alt",
+        "down"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "f",
+      {
+       "wait": 1
+      },
+      "e",
+      {
+       "wait": 1
+      },
+      "1.234,50",
+      {
+       "picture": "box"
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 0.5
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "box_eq_shown__save",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "s"
+       ]
+      },
+      {
+       "wait": 3
+      }
+     ]
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "region_edits_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "save_as",
+     "name": "box_eq_plain.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "press_keys",
+     "id": "box_eq_plain__1",
+     "sheet": "List",
+     "select": "A1",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "shift",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "right"
+      },
+      {
+       "key": "right"
+      },
+      {
+       "key": "right"
+      },
+      {
+       "chord": [
+        "alt",
+        "down"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "f",
+      {
+       "wait": 1
+      },
+      "e",
+      {
+       "wait": 1
+      },
+      "1234,5",
+      {
+       "picture": "box"
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 0.5
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "box_eq_plain__save",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "s"
+       ]
+      },
+      {
+       "wait": 3
+      }
+     ]
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "region_edits_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "save_as",
+     "name": "box_date_after.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "press_keys",
+     "id": "box_date_after__1",
+     "sheet": "List",
+     "select": "A1",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "shift",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "right"
+      },
+      {
+       "chord": [
+        "alt",
+        "down"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "f",
+      {
+       "wait": 1
+      },
+      "a",
+      {
+       "wait": 1
+      },
+      "1.2.2026",
+      {
+       "picture": "box"
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 0.5
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "box_date_after__save",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "s"
+       ]
+      },
+      {
+       "wait": 3
+      }
+     ]
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "region_edits_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "save_as",
+     "name": "box_date_eq.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "press_keys",
+     "id": "box_date_eq__1",
+     "sheet": "List",
+     "select": "A1",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "shift",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "key": "right"
+      },
+      {
+       "chord": [
+        "alt",
+        "down"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "f",
+      {
+       "wait": 1
+      },
+      "e",
+      {
+       "wait": 1
+      },
+      "1.2.2026",
+      {
+       "picture": "box"
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 0.5
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "box_date_eq__save",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "s"
+       ]
+      },
+      {
+       "wait": 3
+      }
+     ]
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "region_edits_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "save_as",
+     "name": "box_text.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "press_keys",
+     "id": "box_text__1",
+     "sheet": "List",
+     "select": "A1",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "shift",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "chord": [
+        "alt",
+        "down"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      "f",
+      {
+       "wait": 1
+      },
+      "i",
+      {
+       "wait": 1
+      },
+      "Ä",
+      {
+       "picture": "box"
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 0.5
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "box_text__save",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "s"
+       ]
+      },
+      {
+       "wait": 3
+      }
+     ]
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "region_edits_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "save_as",
+     "name": "om_gt.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "autofilter",
+     "id": "om_gt__1",
+     "range": "List!A1:E7",
+     "field": 3,
+     "operator": "and",
+     "criteria1": ">2.5"
+    },
+    {
+     "op": "press_keys",
+     "id": "om_gt__save",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "s"
+       ]
+      },
+      {
+       "wait": 3
+      }
+     ]
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "region_edits_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "save_as",
+     "name": "om_eq.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "autofilter",
+     "id": "om_eq__1",
+     "range": "List!A1:E7",
+     "field": 3,
+     "operator": "and",
+     "criteria1": "=1.5"
+    },
+    {
+     "op": "press_keys",
+     "id": "om_eq__save",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "s"
+       ]
+      },
+      {
+       "wait": 3
+      }
+     ]
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "region_edits_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "save_as",
+     "name": "om_eq_comma.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "autofilter",
+     "id": "om_eq_comma__1",
+     "range": "List!A1:E7",
+     "field": 3,
+     "operator": "and",
+     "criteria1": "=1,5"
+    },
+    {
+     "op": "press_keys",
+     "id": "om_eq_comma__save",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "s"
+       ]
+      },
+      {
+       "wait": 3
+      }
+     ]
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "region_edits_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "save_as",
+     "name": "om_date.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "autofilter",
+     "id": "om_date__1",
+     "range": "List!A1:E7",
+     "field": 2,
+     "operator": "and",
+     "criteria1": ">2/1/2026"
+    },
+    {
+     "op": "press_keys",
+     "id": "om_date__save",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "s"
+       ]
+      },
+      {
+       "wait": 3
+      }
+     ]
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "region_edits_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "save_as",
+     "name": "om_values.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "autofilter",
+     "id": "om_values__1",
+     "range": "List!A1:E7",
+     "field": 3,
+     "operator": "values",
+     "values": [
+      "1,5",
+      "3"
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "om_values__save",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "s"
+       ]
+      },
+      {
+       "wait": 3
+      }
+     ]
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "region_edits_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "save_as",
+     "name": "om_values_shown.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "autofilter",
+     "id": "om_values_shown__1",
+     "range": "List!A1:E7",
+     "field": 4,
+     "operator": "values",
+     "values": [
+      "1.234,50"
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "om_values_shown__save",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "s"
+       ]
+      },
+      {
+       "wait": 3
+      }
+     ]
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "region_edits_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "save_as",
+     "name": "held.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "press_keys",
+     "id": "held__1",
+     "sheet": "gt_point",
+     "select": "A1",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.3
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "held__2",
+     "sheet": "gt_comma",
+     "select": "A1",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.3
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "held__3",
+     "sheet": "eq_point",
+     "select": "A1",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.3
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "held__4",
+     "sheet": "eq_comma",
+     "select": "A1",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.3
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "held__5",
+     "sheet": "ne_point",
+     "select": "A1",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.3
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "held__6",
+     "sheet": "ne_comma",
+     "select": "A1",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.3
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "held__7",
+     "sheet": "list_point",
+     "select": "A1",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.3
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "held__8",
+     "sheet": "list_comma",
+     "select": "A1",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.3
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "held__9",
+     "sheet": "list_shown",
+     "select": "A1",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.3
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "held__10",
+     "sheet": "list_shown_us",
+     "select": "A1",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.3
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "held__11",
+     "sheet": "list_date",
+     "select": "A1",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.3
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "held__12",
+     "sheet": "list_date_us",
+     "select": "A1",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.3
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "held__13",
+     "sheet": "gt_date",
+     "select": "A1",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.3
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "held__14",
+     "sheet": "gt_date_text",
+     "select": "A1",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "l"
+       ]
+      },
+      {
+       "wait": 0.3
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "held__save",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "s"
+       ]
+      },
+      {
+       "wait": 3
+      }
+     ]
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "region_edits_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "save_as",
+     "name": "sort_name.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "sort",
+     "id": "sort_name__1",
+     "range": "List!A1:E7",
+     "header": "yes",
+     "keys": [
+      {
+       "key": "A1"
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "sort_name__save",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "s"
+       ]
+      },
+      {
+       "wait": 3
+      }
+     ]
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "region_edits_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "save_as",
+     "name": "sort_date.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "sort",
+     "id": "sort_date__1",
+     "range": "List!A1:E7",
+     "header": "yes",
+     "keys": [
+      {
+       "key": "B1"
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "sort_date__save",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "s"
+       ]
+      },
+      {
+       "wait": 3
+      }
+     ]
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "region_edits_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "save_as",
+     "name": "sort_text.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "sort",
+     "id": "sort_text__1",
+     "range": "List!A1:E7",
+     "header": "yes",
+     "keys": [
+      {
+       "key": "E1"
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "sort_text__save",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "s"
+       ]
+      },
+      {
+       "wait": 3
+      }
+     ]
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "region_edits_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "save_as",
+     "name": "replace_comma.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "replace",
+     "id": "replace_comma__1",
+     "range": "Bar!A1:A6",
+     "what": ",",
+     "replacement": ".",
+     "look_at": "part"
+    },
+    {
+     "op": "press_keys",
+     "id": "replace_comma__save",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "s"
+       ]
+      },
+      {
+       "wait": 3
+      }
+     ]
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "region_edits_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "save_as",
+     "name": "replace_date.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "replace",
+     "id": "replace_date__1",
+     "range": "Bar!A1:A6",
+     "what": "1.2.",
+     "replacement": "3.4.",
+     "look_at": "part"
+    },
+    {
+     "op": "press_keys",
+     "id": "replace_date__save",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "s"
+       ]
+      },
+      {
+       "wait": 3
+      }
+     ]
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "region_edits_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "save_as",
+     "name": "replace_zero.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "replace",
+     "id": "replace_zero__1",
+     "range": "Bar!A1:A6",
+     "what": "2026",
+     "replacement": "2025",
+     "look_at": "part"
+    },
+    {
+     "op": "press_keys",
+     "id": "replace_zero__save",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "s"
+       ]
+      },
+      {
+       "wait": 3
+      }
+     ]
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "region_edits_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "save_as",
+     "name": "replace_point.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "replace",
+     "id": "replace_point__1",
+     "range": "Bar!A1:A6",
+     "what": "1.5",
+     "replacement": "2.5",
+     "look_at": "part"
+    },
+    {
+     "op": "press_keys",
+     "id": "replace_point__save",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "s"
+       ]
+      },
+      {
+       "wait": 3
+      }
+     ]
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "region_edits_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "save_as",
+     "name": "replace_in_formula.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "replace",
+     "id": "replace_in_formula__1",
+     "range": "Bar!A1:A6",
+     "what": "1,5",
+     "replacement": "2,5",
+     "look_at": "part"
+    },
+    {
+     "op": "press_keys",
+     "id": "replace_in_formula__save",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "s"
+       ]
+      },
+      {
+       "wait": 3
+      }
+     ]
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "region_edits_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "save_as",
+     "name": "replace_list.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "replace",
+     "id": "replace_list__1",
+     "range": "Bar!A1:A6",
+     "what": ";",
+     "replacement": "+",
+     "look_at": "part"
+    },
+    {
+     "op": "press_keys",
+     "id": "replace_list__save",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "s"
+       ]
+      },
+      {
+       "wait": 3
+      }
+     ]
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "region_edits_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "save_as",
+     "name": "chart.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "write",
+     "id": "chart__1",
+     "range": "Data!C3",
+     "values": [
+      [
+       7.5
+      ]
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "chart__save",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "s"
+       ]
+      },
+      {
+       "wait": 3
+      }
+     ]
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "region_edits_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "save_as",
+     "name": "group_months.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "press_keys",
+     "id": "group_months__1",
+     "sheet": "Pivot",
+     "select": "A4",
+     "keys": [
+      {
+       "chord": [
+        "alt",
+        "shift",
+        "right"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "drill_down",
+     "id": "group_months__2",
+     "range": "Pivot!B4"
+    },
+    {
+     "op": "press_keys",
+     "id": "group_months__save",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "s"
+       ]
+      },
+      {
+       "wait": 3
+      }
+     ]
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "region_edits_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "save_as",
+     "name": "group_years.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "press_keys",
+     "id": "group_years__1",
+     "sheet": "Pivot",
+     "select": "A4",
+     "keys": [
+      {
+       "chord": [
+        "alt",
+        "shift",
+        "right"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "alt",
+        "b"
+       ]
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "down"
+      },
+      {
+       "key": "space"
+      },
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "group_years__2",
+     "pivot": "PT"
+    },
+    {
+     "op": "press_keys",
+     "id": "group_years__save",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "s"
+       ]
+      },
+      {
+       "wait": 3
+      }
+     ]
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "region_edits_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "save_as",
+     "name": "group_days.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "press_keys",
+     "id": "group_days__1",
+     "sheet": "Pivot",
+     "select": "A4",
+     "keys": [
+      {
+       "chord": [
+        "alt",
+        "shift",
+        "right"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "chord": [
+        "alt",
+        "b"
+       ]
+      },
+      {
+       "key": "space"
+      },
+      {
+       "key": "up"
+      },
+      {
+       "key": "space"
+      },
+      {
+       "key": "tab"
+      },
+      "7",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "group_days__save",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "s"
+       ]
+      },
+      {
+       "wait": 3
+      }
+     ]
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "region_edits_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "save_as",
+     "name": "refresh.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "refresh__1",
+     "pivot": "PT"
+    },
+    {
+     "op": "press_keys",
+     "id": "refresh__save",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "s"
+       ]
+      },
+      {
+       "wait": 3
+      }
+     ]
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "region_edits_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "save_as",
+     "name": "refresh_months.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "refresh_months__1",
+     "pivot": "Old"
+    },
+    {
+     "op": "press_keys",
+     "id": "refresh_months__save",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "s"
+       ]
+      },
+      {
+       "wait": 3
+      }
+     ]
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "region_edits_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "save_as",
+     "name": "drill_months.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "drill_down",
+     "id": "drill_months__1",
+     "range": "Months!B5"
+    },
+    {
+     "op": "press_keys",
+     "id": "drill_months__save",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "s"
+       ]
+      },
+      {
+       "wait": 3
+      }
+     ]
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  }
+ ]
+}

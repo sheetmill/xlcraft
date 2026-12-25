@@ -110,7 +110,7 @@ class _File:
                 self._engine = xlrecalc.load(
                     io.BytesIO(self._data), limits=self._workbook._limits,
                     quirks=self._workbook._quirks, recalc_on_load="excel",
-                    platform=self._workbook.platform, **still(),
+                    **self._workbook._viewer.options, **still(),
                 )  # fmt: skip
         sheet = box[0].replace("'", "''")
         return tuple(tuple(row) for row in self._engine.values(f"'{sheet}'!{box[1]}"))
@@ -166,7 +166,10 @@ def _differ(
     """
     out = []
     with xlio.edit.open(
-        io.BytesIO(data), limits=workbook._read_limits, platform=workbook.platform
+        io.BytesIO(data),
+        limits=workbook._read_limits,
+        platform=workbook.platform,
+        builtin_formats=workbook._viewer.currency_codes,
     ) as package:
         with package.workbook() as book:
             formulas = {

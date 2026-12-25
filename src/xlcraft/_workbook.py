@@ -18,6 +18,7 @@ from types import TracebackType
 from typing import Any, BinaryIO, Literal, Self, TypeVar
 from xml.sax.saxutils import unescape
 
+import xlformat
 import xlio
 import xlio.edit
 import xlrecalc
@@ -64,6 +65,7 @@ from xlcraft._structure import (
     shape_block,
 )
 from xlcraft._styles import SheetState, file_spelling
+from xlcraft._viewer import Viewer
 
 __all__ = ["Recalculate", "SaveReport", "Workbook", "new", "open"]
 
@@ -217,6 +219,7 @@ class Workbook:
         source: str | os.PathLike[str] | BinaryIO | None = None,
         *,
         platform: PlatformName = None,
+        regional_settings: xlformat.RegionalSettings | None = None,
         limits: xlrecalc.ReadLimits | None = None,
         quirks: xlrecalc.Quirks | None = None,
         on_notice: OnNotice = None,
@@ -242,7 +245,8 @@ class Workbook:
         self._now = now
         self._package = package
         self._source = source
-        self._platform = platform
+        self._viewer = Viewer.of(platform, regional_settings)
+        self._platform = self._viewer.platform
         self._limits = limits
         self._quirks = quirks
         self._on_notice = on_notice
@@ -670,7 +674,10 @@ class Workbook:
         self._spread = {}
         self._package = self._closing.enter_context(
             xlio.edit.open(
-                io.BytesIO(data), limits=_io_limits(self._limits), platform=self._platform
+                io.BytesIO(data),
+                limits=_io_limits(self._limits),
+                platform=self._platform,
+                builtin_formats=self._viewer.currency_codes,
             )
         )
         self._units = None
@@ -1921,7 +1928,7 @@ class Workbook:
         :meth:`Sheet.add_pivot_table`'s words.
         """
         return _pivot_view.views(
-            self._engine_snapshot()[1], date1904=self.date1904, platform=self.platform
+            self._engine_snapshot()[1], date1904=self.date1904, viewer=self._viewer
         )
 
     @property
@@ -1936,7 +1943,7 @@ class Workbook:
         of Excel 2016's newer kinds with a chart for older Excel in its stead, the newer kind's is
         listed.
         """
-        return _chart_view.views(self._engine_snapshot()[1], self.platform)
+        return _chart_view.views(self._engine_snapshot()[1], self._viewer)
 
     def refresh_pivots(self) -> dict[tuple[str, str], str]:
         """Refresh every pivot table, as Data > Refresh All refreshes them.
@@ -2457,7 +2464,7 @@ class Workbook:
             limits=self._limits,
             quirks=self._quirks,
             recalc_on_load="full" if recalculate == "full" else "excel",
-            platform=self._platform,
+            **self._viewer.options,
             **{"now": self._now, **still},
         )
         changed = [
@@ -2600,9 +2607,9 @@ class Workbook:
 
     def _pivot_chart_caches(self, charts: list[xlio.Chart], data: bytes) -> None:
         """Write pivot charts' caches as their tables are now, where an edit changed the tables."""
-        current = _chart_caches.Cells(data, None, self._platform)
+        current = _chart_caches.Cells(data, None, self._viewer)
         then = (
-            _chart_caches.Cells(self._opened, None, self._platform)
+            _chart_caches.Cells(self._opened, None, self._viewer)
             if self._opened is not None else None
         )  # fmt: skip
         if then is not None and self._opened is not None:
@@ -2639,7 +2646,7 @@ class Workbook:
             return self._pkg
 
         written = _chart_caches.rewrite(
-            settled, data, engine, self._opened, kept, self._platform, updates
+            settled, data, engine, self._opened, kept, self._viewer, updates
         )
         self._note_not_modeled(data, written)
 
@@ -2955,10 +2962,17 @@ def _naive_now(now: dt.datetime | None) -> None:
         raise ValueError("the clock holds no time zone: give now= as a naive datetime")
 
 
+_BINARY = (
+    "a binary workbook (.xlsb), which xlcraft does not edit: save it as an Excel Workbook (.xlsx) "
+    "in Excel first, then open that file"
+)
+
+
 def open(  # noqa: A001 - the module's verb, as xlio.open
     source: str | os.PathLike[str] | BinaryIO,
     *,
     platform: PlatformName = None,
+    regional_settings: xlformat.RegionalSettings | None = None,
     limits: xlrecalc.ReadLimits | None = None,
     quirks: xlrecalc.Quirks | None = None,
     on_notice: OnNotice = None,
@@ -2973,6 +2987,12 @@ def open(  # noqa: A001 - the module's verb, as xlio.open
     Args:
         source: The file, as a path or a binary file object.
         platform: Which Excel the edits follow: ``"windows"`` (the default) or ``"mac"``.
+        regional_settings: The settings of the region Excel runs in, an
+            ``xlformat.RegionalSettings`` (``RegionalSettings("de-DE")`` for Germany); ``None`` (the
+            default) is the platform's en-US. What :meth:`Sheet.enter` and :meth:`Sheet.write_text`
+            type is read by them, and shown and recomputed texts, fitted widths and the labels of
+            pivot tables follow them. A formula given to :meth:`Sheet.set_formula`, a number format
+            given to :meth:`Sheet.format` and what the file stores stay in their en-US form.
         limits: What reading and recomputing the file may cost; ``ReadLimits.UNTRUSTED`` for
             files from people you do not trust.
         quirks: Which of Excel's quirks recalculation, the values read and pivot tables reproduce
@@ -3012,18 +3032,32 @@ def open(  # noqa: A001 - the module's verb, as xlio.open
             holds none: a naive ``datetime``.
 
     Raises:
-        xlio.PackageError: The file is refused (not a workbook, encrypted, past the limits).
-        ValueError: ``now`` with a time zone; nothing is opened.
+        xlio.PackageError: The file is refused (not a workbook, encrypted, past the limits, or a
+            binary workbook, ``.xlsb``: save it as ``.xlsx`` in Excel first).
+        TypeError: ``regional_settings`` is no ``xlformat.RegionalSettings``; nothing is opened.
+        ValueError: ``now`` with a time zone, or ``platform`` neither Excel's; nothing is opened.
     """
     _naive_now(now)
+    viewer = Viewer.of(platform, regional_settings)
     closing = contextlib.ExitStack()
-    package = closing.enter_context(
-        xlio.edit.open(source, limits=_io_limits(limits), platform=platform)
-    )
+    try:
+        package = closing.enter_context(
+            xlio.edit.open(
+                source,
+                limits=_io_limits(limits),
+                platform=platform,
+                builtin_formats=viewer.currency_codes,
+            )
+        )
+    except xlio.PackageError as exc:
+        if "(.xlsb)" in str(exc):
+            raise xlio.PackageError(_BINARY) from None
+        raise
     return Workbook(
         package,
         source,
         platform=platform,
+        regional_settings=viewer.regional_settings,
         limits=limits,
         quirks=quirks,
         on_notice=on_notice,
@@ -3039,6 +3073,7 @@ def open(  # noqa: A001 - the module's verb, as xlio.open
 def new(
     *,
     platform: PlatformName = None,
+    regional_settings: xlformat.RegionalSettings | None = None,
     quirks: xlrecalc.Quirks | None = None,
     on_notice: OnNotice = None,
     refit_rows: bool = True,
@@ -3062,18 +3097,21 @@ def new(
     name = str(getattr(platform, "name", platform or "windows")).lower()
     if name not in ("windows", "mac"):
         raise ValueError(f"platform must be 'windows' or 'mac': {platform!r}")
+    viewer = Viewer.of(platform, regional_settings)
     closing = contextlib.ExitStack()
     package = closing.enter_context(
         xlio.edit.open(
             io.BytesIO(blank_workbook(name, author, now.astimezone(dt.UTC) if now else None)),
             limits=None,
             platform=name,
+            builtin_formats=viewer.currency_codes,
         )
     )
     return Workbook(
         package,
         None,
         platform=platform,
+        regional_settings=viewer.regional_settings,
         quirks=quirks,
         on_notice=on_notice,
         closing=closing,

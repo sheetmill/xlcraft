@@ -28,8 +28,8 @@ Give the cell of the chart's top-left corner, its kind and its range. The kinds 
 `"line"`, `"pie"`, `"scatter"`, `"area"`, `"doughnut"`, `"radar"` and `"stock"`, each the first chart of
 its gallery in Excel for Windows' Insert > Chart. A stock chart is the high-low-close one: its range
 holds three series, the high, low and close prices in that order, and a range that gives another number
-of series is refused (`chart.data`), as plain numbers under a header row are: Excel and xlcraft alike
-read them as a fourth series. A radar chart's legend is at the top. A doughnut has Insert > Chart's hole
+of series is refused (`chart.data`). So is a range whose first column holds plain numbers under a header:
+Excel and xlcraft alike read that column as a fourth series, not as labels. A radar chart's legend is at the top. A doughnut has Insert > Chart's hole
 of 75 percent (`hole_size=` takes 10 to 90); Excel for Mac's menu has no doughnut, and a pie made a
 doughnut has a hole of 50 on both platforms. A pie or doughnut of several series colors each one point by
 point, as Excel does; a doughnut shows them as rings. The category axis is the one Insert > Chart builds

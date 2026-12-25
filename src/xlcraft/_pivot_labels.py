@@ -16,6 +16,8 @@ from typing import Any, Literal
 import xlformat
 import xlio
 
+from xlcraft._viewer import Viewer
+
 Role = Literal[
     "item", "caption", "row_header", "column_header", "grand_total", "page_label", "page_choice"
 ]
@@ -100,19 +102,23 @@ def label_at(table: xlio.PivotTable, row: int, column: int) -> Label | None:
     return None
 
 
-def shown(value: Any) -> str:
+def shown(value: Any, viewer: Viewer) -> str:
     """The text a value given to a cell shows, as Excel names a label by it."""
     if isinstance(value, bool):
         return "TRUE" if value else "FALSE"
     if isinstance(value, (int, float)):
-        return xlformat.format_value(value, "General")
+        return xlformat.format_value(value, "General", **viewer.options)
     return str(value)
 
 
-def item_text(table: xlio.PivotTable, field: int, item: int) -> str:
+def item_text(table: xlio.PivotTable, field: int, item: int, viewer: Viewer) -> str:
     """The text an item of a field shows: its caption, or its value's."""
     found = table.fields[field].items[item]
-    return found.caption if found.caption is not None else shown(item_value(table, field, item))
+    return (
+        found.caption
+        if found.caption is not None
+        else shown(item_value(table, field, item), viewer)
+    )
 
 
 def item_value(table: xlio.PivotTable, field: int, item: int) -> Any:

@@ -9,11 +9,10 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-import xlformat
 import xlio
 
-from xlcraft._refs import PlatformName
 from xlcraft._styles import ThemeColor
+from xlcraft._viewer import Viewer
 
 __all__ = [
     "IndexedColor",
@@ -140,9 +139,7 @@ def _side(side: xlio.BorderSide | None) -> ResolvedSide:
     return ResolvedSide(snake(side.style), _color(side.color))
 
 
-def resolved(
-    fmt: xlio.CellFormat, normal: xlio.Font | None, platform: PlatformName
-) -> ResolvedFormat:
+def resolved(fmt: xlio.CellFormat, normal: xlio.Font | None, viewer: Viewer) -> ResolvedFormat:
     """``fmt`` as it reads; ``normal`` is the workbook's Normal font, for a format with none."""
     font = fmt.font or normal or xlio.Font()
     fill = fmt.fill
@@ -165,10 +162,7 @@ def resolved(
     if 90 < rotation <= 180:  # the file's 91 to 180 are -1 to -90
         rotation = 90 - rotation
     protection = fmt.protection or xlio.Protection()
-    code = fmt.number_format or xlformat.builtin_format(
-        fmt.number_format_id,
-        platform=platform,
-    )
+    code = fmt.number_format or viewer.builtin_format(fmt.number_format_id)
     return ResolvedFormat(
         number_format=code,
         number_format_id=fmt.number_format_id,

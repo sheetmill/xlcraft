@@ -323,7 +323,7 @@ def _fields_written(edit: _Edit, formulas: Mapping[str, str], value: str | None 
     ]
     fields = [f.name for f in edit.named.cache.fields if f.formula is None]
     try:
-        _pivots.check_formulas(fields, formulas, platform=edit.workbook.platform)
+        _pivots.check_formulas(fields, formulas, viewer=edit.workbook._viewer)
     except RefusedError as exc:
         if len(formulas) >= len(_formulas(edit)):
             raise

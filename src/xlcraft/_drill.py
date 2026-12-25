@@ -23,6 +23,7 @@ from xlrecalc import pivot
 from xlcraft._pivot_state import no_records
 from xlcraft._pivots import _PERIODS
 from xlcraft._refs import area
+from xlcraft._viewer import EN_US, Viewer
 
 __all__ = ["DATE_FORMAT", "Details", "details"]
 
@@ -55,14 +56,14 @@ def _engine(value: Any) -> Any:
 
 
 def _group_of(
-    cache: xlio.PivotCache, k: int, values: Sequence[Any], platform: object
+    cache: xlio.PivotCache, k: int, values: Sequence[Any], viewer: Viewer
 ) -> dict[Any, int]:
     """Each base value's group in grouped field ``k``, by its identity.
 
     An index into the group's items, as the table's items index them.
 
     By hand, the base item's group (``discretePr``); by ranges, through ``xlrecalc.pivot``'s own
-    grouping over the values, the cache's bounds given, its group texts matched to the cache's.
+    grouping over the values, the cache's bounds given, its groups matched to the cache's in order.
     """
     field = cache.fields[k]
     group = field.group
@@ -81,10 +82,14 @@ def _group_of(
         {base.name: [_engine(v) for v in distinct], probe: [_engine(v) for v in distinct]},
         rows=[field.name, probe],
         values=[(probe, "count")],
-        platform=platform,  # type: ignore[arg-type]
+        **viewer.options,
         fields={field.name: pivot.Field(subtotals=False, grouping=grouping)},
     )
-    texts = {str(t): n for n, t in enumerate(group.items)}
+    # the cache's texts are of the region it was last refreshed in, the ones made here the viewer's:
+    # the groups stand in the same order in both
+    own = result.groups[field.name].items if field.name in result.groups else ()
+    named = own if len(own) == len(group.items) else group.items
+    texts = {str(t): n for n, t in enumerate(named)}
     groups = result.items[field.name]
     values_out = result.items[probe]
     out = {}
@@ -142,8 +147,15 @@ def _gathered(records: Sequence[Any], wanted: Sequence[bool]) -> list[Any]:
     return out
 
 
+def time_alone(value: Any) -> Any:
+    """A record's value, a time of day alone (on the day the cache counts from) as a ``time``."""
+    if isinstance(value, dt.datetime) and value.date() == dt.date(1899, 12, 30):
+        return value.time()
+    return value
+
+
 def details(
-    table: xlio.PivotTable, row: int, column: int, platform: object = None, *,
+    table: xlio.PivotTable, row: int, column: int, viewer: Viewer = EN_US, *,
     kept: Callable[[Mapping[str, Sequence[Any]], set[str]], Sequence[bool]] | None = None,
 ) -> Details:  # fmt: skip
     """The records behind the cell at (``row``, ``column``) of ``table``.
@@ -179,7 +191,7 @@ def details(
             base = k if group.base is None else group.base
             if k not in groups:
                 values = [r[position[base]] for r in records]
-                groups[k] = _group_of(cache, k, values, platform)
+                groups[k] = _group_of(cache, k, values, viewer)
             return groups[k].get(pivot.identity(_engine(record[position[base]])))
         return pivot.identity(_engine(record[position[k]]))
 

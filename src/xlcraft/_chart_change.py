@@ -30,8 +30,9 @@ from xlcraft._chart_view import (
 )
 from xlcraft._errors import RefusedError, UnsupportedError
 from xlcraft._pivot_spec import UNCHANGED, Unchanged
-from xlcraft._refs import PlatformName, area
+from xlcraft._refs import area
 from xlcraft._styles import Color
+from xlcraft._viewer import Viewer
 
 LEGENDS = {"right": "r", "left": "l", "top": "t", "bottom": "b", "top_right": "tr", None: None}
 
@@ -45,7 +46,7 @@ def feature(message: str, sheet: str) -> UnsupportedError:
 
 
 def find(
-    data: bytes, sheet: str, name: str | ChartView, platform: PlatformName, *, changed: bool = True
+    data: bytes, sheet: str, name: str | ChartView, viewer: Viewer, *, changed: bool = True
 ) -> tuple[xlio.Chart, ChartView]:
     """The sheet's chart ``name`` names (case aside), or a view of :attr:`Workbook.charts`.
 
@@ -56,7 +57,7 @@ def find(
         UnsupportedError: ``chart.name_ambiguous``: two charts of the sheet have the name;
             ``chart.not_modeled``: a chart outside the model.
     """
-    held = [v for v in views(data, platform) if v.sheet == sheet]
+    held = [v for v in views(data, viewer) if v.sheet == sheet]
     if isinstance(name, ChartView):
         if name.sheet != sheet:
             raise ValueError(f"a chart of the sheet {name.sheet!r}, not of {sheet!r}")
@@ -524,7 +525,7 @@ def data(
     source: str,
     ref: str,
     series_in: str | None,
-    platform: PlatformName,
+    viewer: Viewer,
 ) -> list[Callable[[xlio.edit.Chart], None]]:
     """The calls that give the chart the series of the range ``ref`` on ``source``."""
     kind = str(view.kind)
@@ -556,7 +557,7 @@ def data(
         raise feature(
             f"a range of {len(planned)} series for a chart of {len(view.series)}", view.sheet
         )
-    caches = _chart_add.caches(snapshot, kind, planned, platform)
+    caches = _chart_add.caches(snapshot, kind, planned, viewer)
     out = []
     for k, (new, cached) in enumerate(zip(planned, caches, strict=True), start=1):
         if k > len(view.series):  # after the chart's own, as Excel adds them (``data_wider``)
@@ -609,7 +610,7 @@ def add(
     view: ChartView,
     snapshot: bytes,
     given: _chart_add.ChartSeries,
-    platform: PlatformName,
+    viewer: Viewer,
 ) -> list[Callable[[xlio.edit.Chart], None]]:
     """The calls that add the series ``given`` to the chart, after its own."""
     kind, sheet = str(view.kind), view.sheet
@@ -621,12 +622,12 @@ def add(
         new = dataclasses.replace(new, categories=held.categories)
     elif not same_reference(new.categories, held.categories):
         raise feature("a series added with other categories than the chart's", sheet)
-    (cached,) = _chart_add.caches(snapshot, kind, [new], platform)
+    (cached,) = _chart_add.caches(snapshot, kind, [new], viewer)
     stacked = chart.groups[0].grouping in ("stacked", "percentStacked")
     asked = _chart_extras.checked(kind, _chart_extras.given(given), stacked=stacked)
 
     def extras(where: str) -> list[Callable[[xlio.edit.Chart], object]]:
-        return _chart_extras.calls(where, asked, None, sheet, snapshot, platform)
+        return _chart_extras.calls(where, asked, None, sheet, snapshot, viewer)
 
     return [_added(chart.groups[0], new, cached, sheet, extras)]
 
@@ -658,7 +659,7 @@ def series(
     snapshot: bytes,
     position: int,
     given: dict[str, Any],
-    platform: PlatformName,
+    viewer: Viewer,
 ) -> list[Callable[[xlio.edit.Chart], None]]:
     """The calls that change the series at ``position`` as ``given`` says."""
     group, one = series_at(chart, position)
@@ -691,7 +692,7 @@ def series(
         if "values" in given:
             values = _chart_add.absolute(given["values"], sheet, snapshot)
         new = _chart_add.Planned(name, across, values, text=text)
-        (cached,) = _chart_add.caches(snapshot, kind, [new], platform)
+        (cached,) = _chart_add.caches(snapshot, kind, [new], viewer)
         out += _rewired(chart, one, new, cached, scatter, sheet)
         if not scatter and across != now.categories:
             if len(chart.groups) > 1:
@@ -700,11 +701,11 @@ def series(
                 if other is not one:
                     held = _read(other, scatter, sheet)
                     made = _chart_add.Planned(held.name, across, held.values, text=held.text)
-                    (theirs,) = _chart_add.caches(snapshot, kind, [made], platform)
+                    (theirs,) = _chart_add.caches(snapshot, kind, [made], viewer)
                     out += _rewired(chart, other, made, theirs, scatter, sheet)
     if "markers" in given:
         out += markers(kind, one, given["markers"], sheet)
     if "color" in given:
         out.append(colored(kind, one.where, given["color"], sheet))
-    out += _chart_extras.calls(one.where, extras, one, sheet, snapshot, platform)
+    out += _chart_extras.calls(one.where, extras, one, sheet, snapshot, viewer)
     return out

@@ -22,7 +22,9 @@ import xlrecalc
 from xlcraft import filters
 from xlcraft._errors import UnsupportedError
 from xlcraft._read import IndexedColor, ReadColor
+from xlcraft._refs import PlatformName
 from xlcraft._styles import ThemeColor
+from xlcraft._viewer import Viewer
 
 __all__ = ["NOTHING", "WHITE", "Context", "Entry", "keeps", "record", "rgb_of"]
 
@@ -83,7 +85,7 @@ class Entry:
 class Context:
     """What evaluating a criterion reads besides the cells."""
 
-    platform: str
+    viewer: Viewer
     date1904: bool
     now: dt.datetime
     dxf_color: Callable[[int, bool], str | None] = field(default=lambda i, cell: None)
@@ -97,7 +99,9 @@ def _unescape(text: str) -> str:
 
 def _countif(criterion: str, ctx: Context) -> Callable[[Any], bool]:
     """COUNTIF's test of ``criterion`` (``xlrecalc.criterion``): a cell's value to a match."""
-    return xlrecalc.criterion(criterion, platform=ctx.platform, date1904=ctx.date1904, now=ctx.now)
+    return xlrecalc.criterion(
+        criterion, platform=ctx.viewer.platform, date1904=ctx.date1904, now=ctx.now
+    )
 
 
 def _custom_test(op: str, val: str, ctx: Context) -> Callable[[Entry], bool]:
@@ -292,6 +296,30 @@ def keeps(column: xlio.FilterColumn, entries: Sequence[Entry], ctx: Context) -> 
     return [bool(test(e)) for e in entries]
 
 
+def _typed(text: str, ctx: Context) -> str:
+    """A comparison's text as the filter's box reads it in the viewer's region.
+
+    A number or a date is saved in the file's own form (capture ``region_edits``: ``2,5`` typed
+    under Germany's settings is ``2.5``, a date its serial). In en-US the text is :func:`_stored`'s.
+    """
+    if ctx.viewer.usual or not text or _WILD.search(text):
+        return text
+    quoted = '"' + text.replace('"', '""') + '"'
+    found = xlrecalc.evaluate(
+        f"=VALUE({quoted})", **ctx.viewer.options, date1904=ctx.date1904, now=ctx.now
+    )
+    if not _number(found):
+        return text
+    return str(int(found)) if float(found).is_integer() else repr(float(found))
+
+
+def _shown_general(value: str | float | bool, viewer: Viewer) -> str:
+    """A value as a cell shows it, which a list of values and "equals" are saved as."""
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return _general(value)
+    return xlformat.format_value(value, "General", **viewer.options)
+
+
 def _general(value: str | float | bool) -> str:
     if isinstance(value, bool):
         return "TRUE" if value else "FALSE"
@@ -300,7 +328,7 @@ def _general(value: str | float | bool) -> str:
     return value
 
 
-def _conditions(c: filters.Compare) -> list[tuple[str, str]]:
+def _conditions(c: filters.Compare, ctx: Context) -> list[tuple[str, str]]:
     """The comparisons as the dialog writes them: an operator of the file and its value."""
     out = []
     for op, value in ((c.op, c.value), (c.op2, c.value2)):
@@ -308,7 +336,10 @@ def _conditions(c: filters.Compare) -> list[tuple[str, str]]:
             continue
         if value is None:
             raise ValueError(f"{op!r} needs a value")
-        text = _general(value)
+        if op != "equal" and op in _OPS:
+            text = _typed(value, ctx) if isinstance(value, str) else _general(value)
+        else:
+            text = _shown_general(value, ctx.viewer)
         if op in _OPS:
             out.append((_OPS[op], text))
         elif op == "begins_with":
@@ -333,25 +364,25 @@ def _stored(op: str, value: str, ctx: Context) -> str:
     """
     if op == "notEqual" and value == "":
         return " "
-    if _WILD.search(value) or not re.search(r"[/:-]", value):
+    if not ctx.viewer.usual or _WILD.search(value) or not re.search(r"[/:-]", value):
         return value
     quoted = '"' + value.replace('"', '""') + '"'
     serial = xlrecalc.evaluate(
         f"=DATEVALUE({quoted})+TIMEVALUE({quoted})",
-        platform=ctx.platform,
+        **ctx.viewer.options,
         date1904=ctx.date1904,
         now=ctx.now,
     )
     if not _number(serial):
         serial = xlrecalc.evaluate(
-            f"=DATEVALUE({quoted})", platform=ctx.platform, date1904=ctx.date1904, now=ctx.now
+            f"=DATEVALUE({quoted})", **ctx.viewer.options, date1904=ctx.date1904, now=ctx.now
         )
     if not _number(serial):
         return value
     return str(int(serial)) if float(serial).is_integer() else repr(float(serial))
 
 
-def _sorted_values(values: Sequence[str], platform: str) -> tuple[str, ...]:
+def _sorted_values(values: Sequence[str], platform: PlatformName) -> tuple[str, ...]:
     """A values list in Excel's order: as texts, without case (capture ``autofilter_match``)."""
     return tuple(
         sorted(dict.fromkeys(values), key=lambda v: (xlrecalc.sort_key(v, platform=platform), v))
@@ -383,17 +414,19 @@ def record(
                 key=lambda g: (-g.year, g.month or 0, g.day or 0),
             )
         )
-        values = _sorted_values([_general(v) for v in criterion.values], ctx.platform)
+        values = _sorted_values(
+            [_shown_general(v, ctx.viewer) for v in criterion.values], ctx.viewer.platform
+        )
         return fc(column_id, values=values, blank=criterion.blanks, date_groups=groups), None
     if isinstance(criterion, filters.Compare):
         if criterion.join not in ("and", "or"):
             raise ValueError(f"join must be 'and' or 'or': {criterion.join!r}")
-        conditions = _conditions(criterion)
+        conditions = _conditions(criterion, ctx)
         both = criterion.join == "and" and len(conditions) == 2
         plain = [_unescape(v) for op, v in conditions if op == "equal" and not _WILD.search(v)]
         if len(plain) == len(conditions) and not both:
             blank = "" in plain
-            values = _sorted_values([v for v in plain if v != ""], ctx.platform)
+            values = _sorted_values([v for v in plain if v != ""], ctx.viewer.platform)
             return fc(column_id, values=values, blank=blank), None
         custom = tuple(
             xlio.CustomFilter(op, _stored(op, v, ctx))  # type: ignore[arg-type]

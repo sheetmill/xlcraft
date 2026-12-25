@@ -200,7 +200,7 @@ class PivotState:
             made = _pivots.plan(
                 name, table, values, codes, date1904=workbook.date1904,
                 author=workbook._author, now=now, custom_formats=self._custom,
-                platform=workbook.platform,
+                viewer=workbook._viewer,
                 slicers=[c for c in slicers if connects(c, name, table)],
                 timelines=[c for c in timelines if connects(c, name, table)],
                 records=records, quirks=workbook._quirks, items_held=self._items_held(table),

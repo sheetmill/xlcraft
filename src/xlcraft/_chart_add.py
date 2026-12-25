@@ -25,8 +25,9 @@ from xlcraft._chart_extras import ErrorBars, Gradient, Trendline
 from xlcraft._chart_view import ChartAxis
 from xlcraft._errors import UnsupportedError
 from xlcraft._pivot_spec import UNCHANGED, Unchanged
-from xlcraft._refs import PlatformName, address, area, cell_position
+from xlcraft._refs import address, area, cell_position
 from xlcraft._styles import Color
+from xlcraft._viewer import Viewer
 
 KINDS = {
     "column": ("barChart", "col"),
@@ -226,10 +227,10 @@ def box_of(layout: Any, row: int, column: int, width: float, height: float) -> x
 
 
 def caches(
-    data: bytes, kind: str, planned: list[Planned], platform: PlatformName
+    data: bytes, kind: str, planned: list[Planned], viewer: Viewer
 ) -> list[tuple[Any, Any, Any]]:  # fmt: skip
     """Each series' name, categories and values caches, as the cache writer computes them."""
-    cells = _chart_caches.Cells(data, None, platform)
+    cells = _chart_caches.Cells(data, None, viewer)
     out = []
     for p in planned:
         name = None

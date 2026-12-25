@@ -34,6 +34,12 @@ Source = "https://github.com/sheetmill/xlcraft"
 Changelog = "https://github.com/sheetmill/xlcraft/blob/main/CHANGELOG.md"
 Issues = "https://github.com/sheetmill/xlcraft/issues"
 
+# built on the siblings' unreleased German regional settings
+[tool.uv.sources]
+xlformat = { path = "../xlformat" }
+xlio = { path = "../xlio" }
+xlrecalc = { path = "../xlrecalc" }
+
 [dependency-groups]
 dev = [
   "pytest>=8",
