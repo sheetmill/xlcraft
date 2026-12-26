@@ -91,16 +91,20 @@ class Viewer:
         if not self.usual:
             for n, usual in xlformat.BUILTIN_FORMATS.items():
                 own = self.builtin_format(n)
-                if n not in CURRENCY_IDS and own != usual and not self.follows_short_date(n):
+                if n in CURRENCY_IDS or own == usual:
+                    continue
+                if not self.follows_short_date(n) or (n == 14 and "/" in own):
                     out.setdefault(_bare(own), n)
         return out
 
     def builtin_id(self, code: str) -> int | None:
-        """The built-in format, currency and short date aside, a code is the region's own form of.
+        """The built-in format, currency aside, a code is the region's own form of.
 
         Excel takes such a code of a file for that format when it opens it: under Germany's
-        settings ``mmm yy`` is 17, while ``dd.mm.yyyy`` stays a format of the file's own (capture
-        ``region_edits``, both platforms).
+        settings ``mmm yy`` is 17 (capture ``region_edits``, both platforms), and under Spain's
+        ``dd/mm/yyyy``, the short date there, is 14 (``region_edits_es``, Windows). ``dd.mm.yyyy``
+        stays a format of the file's own in Germany: a file's code names the region's separator
+        ``/``, and the periods are themselves.
         """
         return self._shown_builtins.get(_bare(code))
 

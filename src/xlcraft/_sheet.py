@@ -5294,8 +5294,9 @@ class Sheet:
                 continue
             text = viewer.builtin_format(shown)
             if not viewer.usual:
-                # the region's separator as a code holds it (capture region_edits: dd/mm/yy)
-                text = text.replace(".", "/")
+                # the region's separator as a code holds it (capture region_edits: dd/mm/yy), and
+                # without the language of its AM and PM (region_open_mx: h:mm:ss AM/PM)
+                text = re.sub(r"^\[\$-\w+\]", "", text).replace(".", "/")
             dxf = xlio.DifferentialFormat(
                 number_format_id=shown + 5, number_format=text.replace(" ", r"\ ")
             )

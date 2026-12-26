@@ -16,7 +16,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   both platforms). Formulas, numbers and number formats given to the API, and all the file stores, stay in their
   en-US form. A currency's format is written with the region's own code, `5 €` as euros, and the other currency
   codes a file holds keep their cells' look. Without the argument nothing changes. The documentation's new page,
-  "Working under another region's settings", says what to look out for.
+  "Working under another region's settings", says what to look out for. Germany, Spain and Mexico are captured
+  edit by edit (`region_edits_es`, `region_edits_mx`, `region_open_es`, `region_open_mx` and `region_more` too).
 - `Workbook.regional_settings`: the settings an open workbook follows, every field filled in, as
   `Workbook.platform` tells whose Excel it follows.
 

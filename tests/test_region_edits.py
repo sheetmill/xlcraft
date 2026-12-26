@@ -1,4 +1,7 @@
-"""Edits under Germany's regional settings against Excel's (capture ``region_edits``).
+"""Edits under Germany's, Spain's and Mexico's regional settings against Excel's.
+
+Captures ``region_edits``, ``region_edits_es`` and ``region_edits_mx``, and ``region_more``
+of what is left, in Spain.
 
 Each case's edits are made on the capture's base, saved, and read as the capture reads Excel's copy.
 """
@@ -13,7 +16,7 @@ from typing import Any
 
 import pytest
 import xlio
-from capture.region_edits import BASE, CASES, HELD, LIST, held
+from capture.region_edits import MORE, SUITES, Suite, held
 from xlformat import RegionalSettings
 
 import xlcraft
@@ -21,40 +24,74 @@ from xlcraft import _chart_caches, _filter, filters
 from xlcraft._viewer import Viewer
 
 CAPTURES = Path(__file__).parent / "captures"
-PATHS = {"windows": CAPTURES / "windows/region_edits.tsv", "mac": CAPTURES / "region_edits_mac.tsv"}
-GERMANY = RegionalSettings("de-DE")
-LISTED = f"A1:E{len(LIST) + 1}"
+PLATFORMS = ("windows", "mac")
 Row = list[str]
 
 
-def recorded(platform: str) -> dict[str, list[Row]]:
+def recorded(suite: Suite, platform: str) -> dict[str, list[Row]]:
+    path = CAPTURES / f"{suite.name}_mac.tsv"
+    if platform == "windows":
+        path = CAPTURES / "windows" / f"{suite.name}.tsv"
     out: dict[str, list[Row]] = {}
-    for line in PATHS[platform].read_text(encoding="utf-8").split("\n"):
+    for line in path.read_text(encoding="utf-8").split("\n"):
         row = line.split("\t")
-        if not line.startswith("#") and row[0] in CASES:
+        if not line.startswith("#") and row[0] in suite.cases:
             out.setdefault(row[0], []).append(row[1:])
     return out
 
 
-RECORDED = {platform: recorded(platform) for platform in PATHS}
+RECORDED = {(name, p): recorded(suite, p) for name, suite in SUITES.items() for p in PLATFORMS}
 STOPPED = (
     "replace_comma"  # a formula the replacement breaks: Excel stops there, xlcraft refuses all
 )
-MADE = [
-    c for c in CASES if c != STOPPED and CASES[c][0][0] not in ("filter", "filter_box", "reapply")
-]
+# what Excel does otherwise, by suite, case and platform (CAPTURING.md, "Known deviations")
+DIFFERS = {
+    ("region_edits_es", "checked", "mac"): "a list's item 1.5, which Spain reads as a text",
+    ("region_edits_es", "fit", "mac"): "the narrow space in p. m. is a pixel wider",
+    ("region_edits_mx", STOPPED, "windows"): "A1.A2 is a field of a data type",
+    ("region_edits_mx", STOPPED, "mac"): "A1.A2 is a field of a data type",
+    ("region_edits_es", "box_gt_point", "windows"): "a text saved in the form of a number",
+    ("region_edits_es", "om_gt", "mac"): "a text saved in the form of a number",
+}
+
+
+def cases(found: list[tuple[str, str, str]]) -> list[Any]:
+    """The tests' parameters, a case Excel does otherwise expected to fail."""
+    return [
+        pytest.param(
+            *x, marks=pytest.mark.xfail(reason=DIFFERS[x], strict=True) if x in DIFFERS else ()
+        )
+        for x in found
+    ]
+
+
+MADE = cases(
+    [
+        (name, case, platform)
+        for name, suite in SUITES.items()
+        for case, acts in suite.cases.items()
+        for platform in PLATFORMS
+        if (case != STOPPED or name == "region_edits_mx")
+        and acts[0][0] not in ("filter", "filter_box", "reapply")
+    ]
+)
 UNTOUCHED = {  # the pivot table a case leaves alone, which Excel fits again as it saves
     "Months!": ("group_months", "group_years", "group_days", "refresh"),
     "Pivot!": ("refresh_months",),
 }
 
 
-def open_base(platform: str) -> xlcraft.Workbook:
+def viewer_of(suite: Suite, platform: str) -> Viewer:
+    return Viewer.of(platform, RegionalSettings(suite.region))
+
+
+def open_base(suite: Suite, platform: str) -> xlcraft.Workbook:
     now = dt.datetime(2026, 12, 25, 9)
-    return xlcraft.open(BASE, platform=platform, regional_settings=GERMANY, now=now)
+    settings = RegionalSettings(suite.region)
+    return xlcraft.open(suite.base, platform=platform, regional_settings=settings, now=now)
 
 
-def make(book: xlcraft.Workbook, act: tuple[Any, ...]) -> None:
+def make(suite: Suite, book: xlcraft.Workbook, act: tuple[Any, ...]) -> None:
     kind = act[0]
     sheet, _, cells = str(act[1]).partition("!")
     if kind == "type":
@@ -63,7 +100,7 @@ def make(book: xlcraft.Workbook, act: tuple[Any, ...]) -> None:
     elif kind == "autofit":
         book[sheet].autofit_columns(act[2])
     elif kind == "sort":
-        book["List"].sort_range(LISTED, [act[1]], header=True)
+        book["List"].sort_range(suite.area, [act[1]], header=True)
     elif kind == "replace":
         book[sheet].replace_all(act[2], act[3], range=cells)
     elif kind == "write":
@@ -100,25 +137,33 @@ def comparable(rows: list[Row], case: str, viewer: Viewer) -> set[tuple[str, ...
     return out
 
 
-@pytest.mark.parametrize("platform", PATHS)
-@pytest.mark.parametrize("case", MADE)
-def test_an_edit_leaves_what_excel_leaves(case: str, platform: str, tmp_path: Path) -> None:
-    viewer = Viewer.of(platform, GERMANY)
-    path = tmp_path / "made.xlsx"
-    with open_base(platform) as book:
-        for act in CASES[case]:
-            make(book, act)
+def made(suite: Suite, case: str, platform: str, path: Path) -> list[Row]:
+    """The rows of ``case`` as xlcraft makes it."""
+    with open_base(suite, platform) as book:
+        for act in suite.cases[case]:
+            make(suite, book, act)
         book.save(path)
-    ours = comparable([line.split("\t")[1:] for line in held(case, path)], case, viewer)
-    excel = comparable(RECORDED[platform][case], case, viewer)
+    return [line.split("\t")[1:] for line in held(case, path, suite)]
+
+
+@pytest.mark.parametrize(("name", "case", "platform"), MADE)
+def test_an_edit_leaves_what_excel_leaves(
+    name: str, case: str, platform: str, tmp_path: Path
+) -> None:
+    suite = SUITES[name]
+    viewer = viewer_of(suite, platform)
+    ours = comparable(made(suite, case, platform, tmp_path / "made.xlsx"), case, viewer)
+    excel = comparable(RECORDED[name, platform][case], case, viewer)
     assert sorted(ours - excel) == sorted(excel - ours) == []
 
 
-@pytest.mark.parametrize("platform", PATHS)
-def test_a_replacement_that_breaks_a_formula_changes_nothing(platform: str) -> None:
-    with open_base(platform) as book:
+@pytest.mark.parametrize("platform", PLATFORMS)
+@pytest.mark.parametrize("name", ["region_edits", "region_edits_es"])
+def test_a_replacement_that_breaks_a_formula_changes_nothing(name: str, platform: str) -> None:
+    suite = SUITES[name]
+    with open_base(suite, platform) as book:
         with pytest.raises(xlcraft.RefusedError) as caught:
-            make(book, CASES[STOPPED][0])
+            make(suite, book, suite.cases[STOPPED][0])
         assert caught.value.code == "replace.formula"
         assert "=A1*1.5+SUM(A1;A2)" in str(caught.value)  # as the formula bar would show it
         assert book["Bar"].value("A1") == 1.5
@@ -127,92 +172,189 @@ def test_a_replacement_that_breaks_a_formula_changes_nothing(platform: str) -> N
 # caches whose code the job's own calls to Excel, made in English, left misread (``#.##000`` for
 # ``#,##0.00``): ``region_open``, where a person's keys enter the cells again, has them right
 MISREAD = {
-    ("windows", "xl/charts/chart2.xml", "val"),
-    ("windows", "xl/charts/chart4.xml", "val"),
-    ("windows", "xl/charts/chart4.xml", "cat"),
+    ("region_edits", "windows", "xl/charts/chart2.xml", "val"),
+    ("region_edits", "windows", "xl/charts/chart4.xml", "val"),
+    ("region_edits", "windows", "xl/charts/chart4.xml", "cat"),
+    ("region_edits_es", "windows", "xl/charts/chart2.xml", "cat"),  # mmm\\ \\y\\y: a year is ``a``
+    ("region_edits_es", "windows", "xl/charts/chart2.xml", "val"),
+    ("region_edits_es", "windows", "xl/charts/chart4.xml", "val"),
+    ("region_edits_mx", "windows", "xl/charts/chart2.xml", "cat"),
 }
 
 
-@pytest.mark.parametrize("platform", PATHS)
-def test_chart_caches_hold_what_excel_writes(platform: str, tmp_path: Path) -> None:
+@pytest.mark.parametrize("platform", PLATFORMS)
+@pytest.mark.parametrize("name", SUITES)
+def test_chart_caches_hold_what_excel_writes(name: str, platform: str, tmp_path: Path) -> None:
     """Every reference of the charts: the format of its cache, and its points."""
     path = tmp_path / "made.xlsx"
-    with open_base(platform) as book:
-        make(book, CASES["chart"][0])
-        book.save(path)
-    cells = _chart_caches.Cells(path.read_bytes(), None, Viewer.of(platform, GERMANY))
+    suite = SUITES[name]
+    made(suite, "chart", platform, path)
+    cells = _chart_caches.Cells(path.read_bytes(), None, viewer_of(suite, platform))
     sources: dict[tuple[str, ...], dict[str, Row]] = {}
-    for row in RECORDED[platform]["chart"]:
+    for row in RECORDED[name, platform]["chart"]:
         if row[1].startswith("xl/charts/") and row[3] == "ser0" and row[4] in ("cat", "val"):
             sources.setdefault((row[1], row[4]), {})[row[5]] = row[6:]
     assert len(sources) == 12
     for source, found in sources.items():
         reference = found["numRef"][1]
         data = xlio.ChartData("", "numRef")
-        made = _chart_caches.compute(data, reference, cells, visible_only=True)
-        assert isinstance(made, xlio.NumCache), source
-        if (platform, *source) not in MISREAD:
-            assert f"formatCode={made.format_code}" == found["numCache"][0], source
-        points = " ".join(f"{p.idx}={p.text}" for p in made.points)
+        cache = _chart_caches.compute(data, reference, cells, visible_only=True)
+        assert isinstance(cache, xlio.NumCache), source
+        if (name, platform, *source) not in MISREAD:
+            assert f"formatCode={cache.format_code}" == found["numCache"][0], source
+        points = " ".join(f"{p.idx}={p.text}" for p in cache.points)
         assert points == found["pts"][0], source
 
 
-@pytest.mark.parametrize("platform", PATHS)
-@pytest.mark.parametrize("name", HELD)
-def test_a_filter_the_file_holds_hides_what_excel_hides(name: str, platform: str) -> None:
-    (hidden,) = [r[3] for r in RECORDED[platform]["held"] if r[:3] == ["filter", name, "hidden"]]
-    column = HELD[name][0]
-    with xlio.open(io.BytesIO(BASE.read_bytes())) as read:
+def hidden(suite: Suite, name: str, platform: str) -> str:
+    """The rows a filter the base holds hides, as xlcraft reapplies it."""
+    column = suite.held[name][0]
+    with xlio.open(io.BytesIO(suite.base.read_bytes())) as read:
         record = read[name].autofilter
     assert record is not None
-    with open_base(platform) as book:
+    with open_base(suite, platform) as book:
         sheet = book[name]
         ctx, _ = sheet._filter_context()
-        entries = sheet._filter_entries(2, len(LIST) + 1, column, False)
+        entries = sheet._filter_entries(2, len(suite.listed) + 1, column, False)
         kept = _filter.keeps(record.columns[0], entries, ctx)
-    ours = ",".join(str(r) for r, keep in enumerate(kept, 2) if not keep) or "-"
-    assert ours == hidden
+    return ",".join(str(r) for r, keep in enumerate(kept, 2) if not keep) or "-"
 
 
-Given = tuple[str, filters.Criterion]
-# what a person gives the Custom AutoFilter box, or a script the object model, as xlcraft takes it
-BOX: dict[str, Given] = {
-    "box_gt": ("C", filters.Compare("greater_than", "2,5")),
-    "box_gt_point": ("C", filters.Compare("greater_than", "2.5")),
-    "box_eq": ("C", filters.Compare("equal", "1,5")),
-    "box_eq_shown": ("D", filters.Compare("equal", "1.234,50")),
-    "box_eq_plain": ("D", filters.Compare("equal", "1234,5")),
-    "box_date_eq": ("B", filters.Compare("equal", "1.2.2026")),
-    "box_text": ("A", filters.Compare("begins_with", "Ä")),
-}
-OBJECT_MODEL: dict[str, Given] = {
-    "om_gt": ("C", filters.Compare("greater_than", 2.5)),
-    "om_eq_comma": ("C", filters.Compare("equal", 1.5)),
-    "om_date": ("B", filters.Compare("greater_than", "1.2.2026")),
-    "om_values": ("C", filters.Values([1.5, 3])),
-    "om_values_shown": ("D", filters.Values(["1.234,50"])),
-}
+@pytest.mark.parametrize("platform", PLATFORMS)
+@pytest.mark.parametrize(("name", "case"), [(n, c) for n, s in SUITES.items() for c in s.held])
+def test_a_filter_the_file_holds_hides_what_excel_hides(
+    name: str, case: str, platform: str
+) -> None:
+    rows = RECORDED[name, platform]["held"]
+    (excel,) = [r[3] for r in rows if r[:3] == ["filter", case, "hidden"]]
+    assert hidden(SUITES[name], case, platform) == excel
 
 
-@pytest.mark.parametrize("case", [*BOX, *OBJECT_MODEL])
-def test_a_filter_is_saved_as_excel_saves_it(case: str, tmp_path: Path) -> None:
-    """In Windows; the Mac's object model reads its texts by the region, as the box does."""
-    column, criterion = {**BOX, **OBJECT_MODEL}[case]
-    path = tmp_path / "filtered.xlsx"
-    with open_base("windows") as book:
-        book["List"].add_autofilter(LISTED)
+# the Custom AutoFilter box's comparisons by the keys that choose them
+KEYS = {"G": "greater_than", "E": "equal", "N": "not_equal", "I": "begins_with"}
+
+
+def given(suite: Suite, case: str) -> tuple[str, filters.Criterion]:
+    """What a person gives the box, or a script the object model, as xlcraft takes it.
+
+    The object model reads its texts in en-US, "equals" and lists apart, which are texts shown.
+    """
+    act = suite.cases[case][0]
+    column = "ABCDE"[act[1] - 1]
+    if act[0] == "filter_box":
+        return column, filters.Compare(KEYS[act[2][0]], act[2][1])
+    if case == "om_date":
+        day = "1.2.2026" if suite.region == "de-DE" else "1/2/2026"
+        return column, filters.Compare("greater_than", day)
+    shown = suite.cases["om_values_shown"][0][3]
+    return column, {
+        "om_gt": filters.Compare("greater_than", 2.5),
+        "om_eq_comma": filters.Compare("equal", 1.5),
+        "om_values": filters.Values([1.5, 3]),
+        "om_values_shown": filters.Values(shown),
+    }[case]
+
+
+def filtered(suite: Suite, case: str, platform: str, path: Path) -> list[Row]:
+    column, criterion = given(suite, case)
+    with open_base(suite, platform) as book:
+        book["List"].add_autofilter(suite.area)
         book["List"].filter_column(column, criterion)
         book.save(path)
-    ours = [r.split("\t")[1:] for r in held(case, path)]
-    excel = [r for r in RECORDED["windows"][case] if r[0] == "filter"]
-    assert ours == excel
+    return [r.split("\t")[1:] for r in held(case, path, suite)]
 
 
-def test_the_mac_s_object_model_reads_a_filter_by_the_region(tmp_path: Path) -> None:
+GIVEN = cases(
+    [
+        (name, case, "windows")
+        for name, suite in SUITES.items()
+        for case, acts in suite.cases.items()
+        if acts[0][0] in ("filter", "filter_box") and case not in ("om_eq", "box_date_after")
+    ]
+)
+
+
+@pytest.mark.parametrize(("name", "case", "platform"), GIVEN)
+def test_a_filter_is_saved_as_excel_saves_it(
+    name: str, case: str, platform: str, tmp_path: Path
+) -> None:
+    """In Windows; the Mac's object model reads its texts by the region, as the box does."""
+    ours = filtered(SUITES[name], case, platform, tmp_path / "filtered.xlsx")
+    assert ours == [r for r in RECORDED[name, platform][case] if r[0] == "filter"]
+
+
+@pytest.mark.parametrize(
+    ("name", "case", "platform"), cases([(name, "om_gt", "mac") for name in SUITES])
+)
+def test_the_mac_s_object_model_reads_a_filter_by_the_region(
+    name: str, case: str, platform: str, tmp_path: Path
+) -> None:
+    suite = SUITES[name]
     path = tmp_path / "filtered.xlsx"
-    with open_base("mac") as book:
-        book["List"].add_autofilter(LISTED)
+    with open_base(suite, platform) as book:
+        book["List"].add_autofilter(suite.area)
         book["List"].filter_column("C", filters.Compare("greater_than", "2.5"))
         book.save(path)
-    ours = [r.split("\t")[1:] for r in held("om_gt", path)]
-    assert ours == [r for r in RECORDED["mac"]["om_gt"] if r[0] == "filter"]
+    ours = [r.split("\t")[1:] for r in held(case, path, suite)]
+    assert ours == [r for r in RECORDED[name, platform][case] if r[0] == "filter"]
+
+
+# what the packages xlcraft computes with do otherwise (CAPTURING.md, "Known deviations")
+WAITS = {
+    "label_gtcomma": "a label filter's number is read in en-US",
+    "label_eqpoint": "a label filter compares a number's en-US text",
+    "label_eqcomma": "a label filter compares a number's en-US text",
+    "table_formula": "a cell a calculated column makes takes the format of the one before it",
+}
+OWN_CACHE = ("label_gtcomma",)  # the other tables share one, which holds names with ñ
+LEFT = [
+    pytest.param(c, p, marks=pytest.mark.xfail(reason=WAITS[c], strict=True) if c in WAITS else ())
+    for c in MORE.cases
+    for p in PLATFORMS
+    if c != "slicer_months" and (p == "windows" or not c.startswith("label") or c in OWN_CACHE)
+]
+
+
+def _cells(rows: list[Row], viewer: Viewer, sheet: str) -> set[tuple[str, ...]]:
+    return {r for r in comparable(rows, "", viewer) if r[1].startswith(f"{sheet}!")}
+
+
+@pytest.mark.parametrize(("case", "platform"), LEFT)
+def test_label_filters_and_tables_follow_the_region(
+    case: str, platform: str, tmp_path: Path
+) -> None:
+    """Capture ``region_more``: the pivot table refreshed, or the table typed into."""
+    viewer = viewer_of(MORE, platform)
+    sheet = str(MORE.cases[case][0][1]).partition("!")[0]
+    path = tmp_path / "made.xlsx"
+    with open_base(MORE, platform) as book:
+        book.delete_slicer(book.slicers[0].name)  # its table, of the same cache, is refused
+        for act in MORE.cases[case]:
+            make(MORE, book, act)
+        book.save(path)
+    ours = _cells([x.split("\t")[1:] for x in held(case, path, MORE)], viewer, sheet)
+    excel = _cells(recorded(MORE, platform)[case], viewer, sheet)
+    assert excel
+    assert sorted(ours - excel) == sorted(excel - ours) == []
+
+
+@pytest.mark.parametrize("platform", PLATFORMS)
+def test_a_slicer_s_months_named_anew_are_refused(platform: str) -> None:
+    """Excel keeps January and May chosen as ``ene`` and ``may``: none may be lost silently."""
+    excel = _cells(recorded(MORE, platform)["slicer_months"], viewer_of(MORE, platform), "Sliced")
+    assert {r[2] for r in excel} >= {"'ene'", "'may'"}
+    with open_base(MORE, platform) as book:
+        before = [c.text for r in book["Sliced"].cells("A3:B6") for c in r]
+        with pytest.raises(xlcraft.UnsupportedError) as caught:
+            book["Sliced"].refresh_pivot("Sliced")
+        assert caught.value.code == "pivot.slicer"
+        assert [c.text for r in book["Sliced"].cells("A3:B6") for c in r] == before
+
+
+def test_names_a_label_filter_cannot_order_on_the_mac_are_refused() -> None:
+    """The place of ``ñ`` in Excel for Mac's label comparisons is not known to xlrecalc."""
+    with open_base(MORE, "mac") as book:
+        book.delete_slicer(book.slicers[0].name)
+        with pytest.raises(xlcraft.UnsupportedError) as caught:
+            book["GtName"].refresh_pivot("GtName")
+        assert caught.value.code == "pivot.filter"

@@ -1232,12 +1232,20 @@ def _chosen(
             found = _alone(table.cache, k, source, date1904, viewer)
             now = shared if found is None else found.groups[c.source_name].items
         held = {pivot.identity(_engine(v)) for v in now}
+        if _yearly(table.cache.fields[k].group):  # between the bounds, the same groups whatever
+            held |= {pivot.identity(_engine(v)) for v in shared[1:-1]}  # the region calls them
         held |= {pivot.identity(i.name) for i in table.calculated_items if i.field == k}
         left: set[int | None] = {i.index for i in c.items
                 if i.selected and pivot.identity(_engine(shared[i.index])) in held}  # fmt: skip
         every = all(i.selected for i in c.items) or not left
         out[c.source_name] = set() if every else {*range(len(shared))} - left
     return out
+
+
+def _yearly(group: xlio.FieldGroup | None) -> bool:
+    """Whether a field's groups are periods of every year (months, quarters, single days)."""
+    by = group.range if group is not None else None
+    return by is not None and by.group_by in ("months", "quarters", "days") and by.interval == 1
 
 
 # forms relative to a base field whose loss is not captured (the x14 extension's)
