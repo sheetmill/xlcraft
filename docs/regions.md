@@ -55,6 +55,13 @@ Each of these is what Excel does, without a warning.
   cells show, `1,5` in Germany. Reapplied where 1.5 is shown as `1.5`, it finds nothing and hides every row.
   "Greater than" and the other comparisons are saved as numbers and work in every region (capture
   `region_edits`).
+- **A pivot table's label filter may compare texts where you mean numbers.** Under Germany's settings
+  `PivotFilter("label_greater_than", "1,5")` compares with one and a half only as Excel for Windows' dialog
+  does: on a field whose items are numbers alone. Where one item is a text or a date, and in Excel for Mac on
+  any field, `1,5` is a text, compared with the texts shown: -3 and `abc` come after it in Excel for Windows,
+  and 15 lies between `0,5` and `2,5` (capture `region_labels`, both platforms). `PivotFilter("label_greater_than", 1.5)`
+  compares numbers in every region. "Contains" and its kin match the text shown: a text as given, a number as
+  the region shows it.
 - **Texts computed earlier stay as they are.** The result of `=A2&A1`, stored in one region, is kept in another
   until something it reads changes, or the workbook is recalculated in full (capture `region_open`, both platforms).
 - **A pivot table's months change their names at a refresh:** `May`, made in the United States, is `Mai`

@@ -14,7 +14,7 @@ import itertools
 import re
 from collections.abc import Collection, Iterable, Mapping, Sequence
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, Literal
 
 import xlformat
 import xlio
@@ -24,6 +24,7 @@ from xlrecalc import pivot
 
 from xlcraft import _reading
 from xlcraft._errors import RefusedError, UnsupportedError
+from xlcraft._layout import _platform_name
 from xlcraft._pivot_spec import (
     CalculatedItem,
     Item,
@@ -1658,6 +1659,88 @@ def _criterion(value: Any) -> str:
     return f"{day} {value.hour}:{value.minute:02d}:{value.second:02d}"
 
 
+class _Typed(str):
+    """A label filter's text as given, with the number in en-US's form the file tests for it."""
+
+    __slots__ = ("tested",)
+    tested: str
+
+    @classmethod
+    def of(cls, text: str, number: float) -> _Typed:
+        made = cls(text)
+        made.tested = f"{number:.15g}"
+        return made
+
+
+# the comparisons a label filter's dialog writes, by kind
+_COMPARED: dict[str, tuple[Literal["notEqual", "greaterThan", "greaterThanOrEqual", "lessThan",
+                                   "lessThanOrEqual"], ...]] = {
+    "label_does_not_equal": ("notEqual",),
+    "label_greater_than": ("greaterThan",),
+    "label_greater_than_or_equal_to": ("greaterThanOrEqual",),
+    "label_less_than": ("lessThan",),
+    "label_less_than_or_equal_to": ("lessThanOrEqual",),
+    "label_between": ("greaterThanOrEqual", "lessThanOrEqual"),
+    "label_not_between": ("lessThan", "greaterThan"),
+}  # fmt: skip
+
+
+def read_filters(
+    given: Sequence[PivotFilter], values: Sequence[Any] | None, *, date1904: bool,
+    now: dt.datetime | None, viewer: Viewer,
+) -> list[PivotFilter]:  # fmt: skip
+    """The filters of a field as a person gives them to Excel's dialog in the viewer's region.
+
+    A file's criterion is read as in en-US whatever the region (xlrecalc's capture
+    ``german_labels``). Excel for Windows reads a text typed for a comparison by the region where
+    the field's items, ``values``, are numbers alone, and writes beside it the number it tests;
+    where one is a text or a date it writes the text alone, which is compared with the texts shown,
+    as Excel for Mac does for every field (capture ``region_labels``). A number or a date given to
+    a kind that matches part of the text shown is looked for as the region shows it.
+    """
+    if viewer.usual:
+        return list(given)
+    held = [v for v in values or () if v is not None]
+    by_region = (
+        _platform_name(viewer.platform) == "windows"
+        and bool(held)
+        and all(_is_number(v) for v in held)
+    )
+
+    def read(f: PivotFilter, value: Any) -> Any:
+        if value is None:
+            return None
+        if f.kind in _COMPARED:
+            if not (by_region and isinstance(value, str)) or _WILD.search(value):
+                return value
+            number = xlrecalc.evaluate(
+                '=VALUE("' + value.replace('"', '""') + '")',
+                **viewer.options, date1904=date1904, now=now,
+            )  # fmt: skip
+            return _Typed.of(value, float(number)) if _is_number(number) else value
+        if not re.search("begin|end|contain", f.kind) or isinstance(value, str):
+            return value
+        if _is_number(value):
+            return xlformat.format_value(value, "General", **viewer.options)
+        if not isinstance(value, dt.date):
+            return value
+        timed = isinstance(value, dt.datetime) and value.time() != dt.time()
+        epoch = dt.datetime(1899, 12, 30)
+        serial = (dt.datetime.combine(value, dt.time()) - epoch).days + (
+            (value - dt.datetime.combine(value, dt.time())) / dt.timedelta(days=1)
+            if isinstance(value, dt.datetime) else 0
+        )  # fmt: skip
+        return xlformat.format_value(
+            serial, viewer.builtin_format(22 if timed else 14), **viewer.options
+        )
+
+    return [
+        dataclasses.replace(f, value1=read(f, f.value1), value2=read(f, f.value2))
+        if f.kind.startswith("label_") else f
+        for f in given
+    ]  # fmt: skip
+
+
 def _label(f: PivotFilter, field: int) -> xlio.PivotFilter:
     """A label filter as xlio writes it.
 
@@ -1672,6 +1755,15 @@ def _label(f: PivotFilter, field: int) -> xlio.PivotFilter:
     if f.kind == "label_equals" and first is not None and not isinstance(f.value1, str):
         rule = xlio.CustomFilter("equal", first)
         auto = xlio.AutoFilter("A1", (xlio.FilterColumn(0, custom=(rule,)),))
+    if isinstance(f.value1, _Typed) or isinstance(f.value2, _Typed):
+        tested = [v.tested if isinstance(v, _Typed) else v for v in (first, second)]
+        rules = tuple(
+            xlio.CustomFilter(op, v)
+            for op, v in zip(_COMPARED[f.kind], [v for v in tested if v is not None], strict=True)
+        )
+        both = f.kind == "label_between"
+        auto = xlio.AutoFilter("A1", (xlio.FilterColumn(0, custom=rules, custom_and=both),))
+        first, second = (v if v is None else str(v) for v in (first, second))
     return xlio.PivotFilter(
         field, _FILTER_FILE[f.kind], value1=first, value2=second, auto_filter=auto
     )

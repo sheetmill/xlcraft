@@ -301,7 +301,7 @@ def test_the_mac_s_object_model_reads_a_filter_by_the_region(
 
 # what the packages xlcraft computes with do otherwise (CAPTURING.md, "Known deviations")
 WAITS = {
-    "label_gtcomma": "a label filter's number is read in en-US",
+    "label_gtcomma": "a label filter compares a number's en-US text",
     "label_eqpoint": "a label filter compares a number's en-US text",
     "label_eqcomma": "a label filter compares a number's en-US text",
     "table_formula": "a cell a calculated column makes takes the format of the one before it",

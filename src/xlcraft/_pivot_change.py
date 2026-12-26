@@ -10,7 +10,7 @@ from __future__ import annotations
 import dataclasses
 import datetime as dt
 import re
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from typing import Any
 
 import xlio
@@ -248,7 +248,7 @@ def _sort(
 
 def _with_filters(
     table: xlio.PivotTable, records: Records, field: str, given: Sequence[PivotFilter],
-    values: Sequence[str],
+    values: Sequence[str], read: Callable[..., list[PivotFilter]],
 ) -> xlio.PivotTable:  # fmt: skip
     """``table`` with the label, value and date filters of one field replaced.
 
@@ -281,7 +281,7 @@ def _with_filters(
         at = names.index(home)
         held = [r[stored.index(at)] for r in records] if at in stored else None
         _pivots.check_filters(home, own, held)
-        mine += [_pivots.xlio_filter(f, at, values) for f in own]
+        mine += [_pivots.xlio_filter(f, at, values) for f in read(own, held)]
     left = [
         f for f in table.filters
         if names[f.field] not in homes
@@ -428,6 +428,7 @@ def changed(
     table: xlio.PivotTable, view: PivotTableView, records: Records, given: Mapping[str, Any],
     styles: Any, default_style: str, shown: Mapping[str, Mapping[int, str]], lost: list[str],
     off: Mapping[str, PivotField], data_position: int | None,
+    read: Callable[..., list[PivotFilter]],
 ) -> xlio.PivotTable:  # fmt: skip
     """``table`` as the settings ``given``, in ``add_pivot_table``'s words, make it.
 
@@ -435,7 +436,8 @@ def changed(
     ``shown``: the text each renamed item shows by its own value, by field and shared item.
     ``lost`` takes, in words, each setting the change takes with it that ``given`` does not name.
     ``off``: the settings of the fields off the table, which the file keeps; ``data_position``:
-    where the file says Σ Values was, whether the table shows it or not.
+    where the file says Σ Values was, whether the table shows it or not. ``read``: a field's
+    filters as its region's dialog takes them (:func:`_pivots.read_filters`), given its values.
 
     Raises:
         ValueError: A setting that names something the table has not, or contradicts another.
@@ -534,10 +536,10 @@ def changed(
             lost.append(f"the filter of {n!r} by {view.values[found.data_field].name!r}")
     for n, f in specs.items():
         if n in replaced and (f.filters or any(names[x.field] == n for x in wanted.filters)):
-            wanted = _with_filters(wanted, records, n, list(f.filters), said)
+            wanted = _with_filters(wanted, records, n, list(f.filters), said, read)
     if "field_filters" in given:
         field, filters = given["field_filters"]
-        wanted = _with_filters(wanted, records, field, filters, said)
+        wanted = _with_filters(wanted, records, field, filters, said, read)
     wanted = _values_placed(wanted, table, given, data_position)
     return _options(wanted, given, form, default_style)
 

@@ -4764,7 +4764,16 @@ class Sheet:
             )
             for field_name, given in homes.items():
                 if given:
-                    filters.setdefault(field_name, []).extend(given)
+                    at = header.index(field_name) if field_name in header else None
+                    items = None if at is None else [
+                        _pivots._value(row[at], codes.get((r, at), ("General", 0))[0],
+                                       self._workbook.date1904)
+                        for r, row in enumerate(table[1:], start=1)
+                    ]  # fmt: skip
+                    filters.setdefault(field_name, []).extend(_pivots.read_filters(
+                        given, items, date1904=self._workbook.date1904, now=self._workbook._now,
+                        viewer=self._workbook._viewer,
+                    ))  # fmt: skip
         value_names = _pivots.value_names(wanted)
         build = functools.partial(
             _pivots.build, codes=codes,
@@ -5585,6 +5594,10 @@ class Sheet:
             named, view, records, given, self._workbook._pkg.styles, default,
             _pivots.own_names(named, custom, self._workbook.date1904, self._workbook._viewer),
             lost, _pivot_view.off_table(named, *kinds), _pivot_view.position_of_values(part),
+            functools.partial(
+                _pivots.read_filters, date1904=self._workbook.date1904, now=self._workbook._now,
+                viewer=self._workbook._viewer,
+            ),
         )  # fmt: skip
         if source is None:
             beside = state.beside([(self._name, named)])

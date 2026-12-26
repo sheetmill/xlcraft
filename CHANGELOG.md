@@ -18,6 +18,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   codes a file holds keep their cells' look. Without the argument nothing changes. The documentation's new page,
   "Working under another region's settings", says what to look out for. Germany, Spain and Mexico are captured
   edit by edit (`region_edits_es`, `region_edits_mx`, `region_open_es`, `region_open_mx` and `region_more` too).
+- A pivot table's label filter reads its text as Excel's dialog does in the region: in Excel for Windows, on a field
+  of numbers alone, `PivotFilter("label_greater_than", "1,5")` compares with one and a half under Germany's settings
+  (capture `region_labels`, both platforms). A number given to a kind that matches a part of the text is looked for
+  as the region shows it. The documentation says when a text is compared as a text.
 - `Workbook.regional_settings`: the settings an open workbook follows, every field filled in, as
   `Workbook.platform` tells whose Excel it follows.
 

@@ -275,7 +275,78 @@ MORE = Suite(
     SPANISH_LIST, [], 0, "", "", ("", ""), (*LABELS, "Sliced"),
     "pivotCache/pivotCacheDef|pivotTables/pivotT|tables/|slicerCaches/",
 )  # fmt: skip
+
+# Texts a person types into the dialog of a pivot table's label filter, in Germany ----------------
+
+# each kind's letter in Windows' menu Label Filters, and its name in the Mac's filter window
+KINDS = {
+    "label_equals": ("E", "Equals"), "label_does_not_equal": ("N", "Does Not Equal"),
+    "label_greater_than": ("G", "Greater Than"),
+    "label_greater_than_or_equal_to": ("O", "Greater Than Or Equal To"),
+    "label_less_than": ("L", "Less Than"),
+    "label_less_than_or_equal_to": ("Q", "Less Than Or Equal To"),
+    "label_between": ("W", "Between"), "label_not_between": ("B", "Not Between"),
+    "label_contains": ("A", "Contains"),
+}  # fmt: skip
+_DAYS = [dt.date(2024, 5, 1), dt.date(2024, 6, 1), dt.date(2024, 11, 20)]
+LABELED: dict[str, list[Any]] = {  # each sheet's pivot table: the items of its row field
+    "Plain": [0.25, 0.5, 1.5, 2.5, 15, 1234.5, -3],  # numbers alone
+    "Worded": [0.25, 0.5, 1.5, 2.5, 15, 1234.5, -3, "abc"],
+    "Digits": [0.25, 0.5, 1.5, 2.5, 15, 1234.5, -3, "abc", "0,5", "7,0"],
+    "Dated": [*_DAYS, 0.75, 3.5, 45700.25],  # dates and numbers
+    "Mixed": [*_DAYS, 0.75, 3.5, 45700.25, "abc", "zebra", "1.6.2024"],
+}
+_ORDERED: list[tuple[str, ...]] = [
+    ("label_equals", "0,5"), ("label_does_not_equal", "0,5"), ("label_greater_than", "1,5"),
+    ("label_greater_than_or_equal_to", "1,5"), ("label_less_than", "1,5"),
+    ("label_less_than_or_equal_to", "1,5"), ("label_between", "0,5", "2,5"),
+    ("label_not_between", "0,5", "2,5"), ("label_contains", "1,5"),
+]  # fmt: skip
+_DATES: list[tuple[str, ...]] = [
+    ("label_equals", "1.6.2024"), ("label_does_not_equal", "1.6.2024"),
+    ("label_greater_than", "01.05.2024"), ("label_greater_than", "1/5/2024"),
+    ("label_less_than", "1.6.2024"), ("label_between", "1.5.2024", "1.7.2024"),
+]  # fmt: skip
+_TYPED_LABELS: dict[str, list[tuple[str, ...]]] = {  # by sheet: a kind and its texts
+    "Plain": [*_ORDERED, *(("label_greater_than", x) for x in (
+        "1.5", "1.000", "1.234,5", "50%", "1,5 €", "1/2", "abc"))],
+    "Worded": [_ORDERED[1], _ORDERED[2], _ORDERED[6]],
+    "Digits": [*_ORDERED, ("label_greater_than", "50%")],
+    "Dated": [*_DATES, *(("label_greater_than", x) for x in (
+        "5/13/2024", "2024-05-01", "1. Mai 2024", "12:00", "3,5"))],
+    "Mixed": [*_DATES, ("label_greater_than", "3,5")],
+}  # fmt: skip
+TYPED_LABELS = {
+    f"{sheet.lower()}_{k}": (sheet, *given)
+    for sheet, asked in _TYPED_LABELS.items()
+    for k, given in enumerate(asked, 1)
+}
+TYPED_IN = Suite(
+    "region_labels", "de-DE", "Germany", BASE.with_name("region_labels_base.xlsx"),
+    {case: [("label", f"{sheet}!A3", kind, list(texts))]
+     for case, (sheet, kind, *texts) in TYPED_LABELS.items()},
+    {}, [], [], 0, "", "", ("", ""), tuple(LABELED),
+)  # fmt: skip
+
+
+def labels_base(suite: Suite) -> None:
+    """The workbook of :data:`TYPED_IN`: a pivot table of each list of :data:`LABELED`."""
+    import xlcraft
+
+    with xlcraft.new(now=dt.datetime(2026, 12, 25, 9)) as book:
+        book.rename_sheet("Sheet1", "Src")
+        for column, (name, items) in zip("ADGJM", LABELED.items(), strict=True):
+            rows = [["Item", "Amount"], *([x, 2**k] for k, x in enumerate(items))]
+            book["Src"].set_values(f"{column}1", rows)
+            source = f"Src!{column}1:{chr(ord(column) + 1)}{len(rows)}"
+            book.create_sheet(name).add_pivot_table(
+                source, "A3", rows=["Item"], values=[("Amount", "sum")], name=name
+            )
+        book.save(suite.base)
+
+
 SUITES = {s.name: s for s in (GERMANY, SPAIN, MEXICO)}
+OTHERS = {s.name: s for s in (MORE, TYPED_IN)}
 
 
 def more_base(suite: Suite) -> None:
@@ -464,6 +535,13 @@ def _steps(suite: Suite, case: str, k: int, act: Act) -> list[dict[str, Any]]:
         sheet, _, cell = act[1].partition("!")
         return [{"op": "press_keys", "id": at, "sheet": sheet, "select": cell, "keys": [
             {"chord": ["alt", "shift", "right"]}, {"wait": 1}, *act[2]]}]  # fmt: skip
+    if kind == "label":
+        sheet, _, cell = act[1].partition("!")
+        wait = {"wait": 1}
+        texts = [act[3][0], *(x for text in act[3][1:] for x in ({"key": "tab"}, text))]
+        return [{"op": "press_keys", "id": at, "sheet": sheet, "select": cell, "keys": [
+            {"chord": ["alt", "down"]}, wait, "L", wait, KINDS[act[2]][0], wait, wait, *texts,
+            {"picture": "box"}, wait, {"key": "enter"}, wait]}]  # fmt: skip
     if kind == "refresh":
         return [{"op": "refresh_pivot", "id": at, "pivot": act[2]}]
     return [{"op": "drill_down", "id": at, "range": act[1]}]
@@ -648,11 +726,46 @@ def mac(suite: Suite, only: str = "") -> None:
             person("key code 53", "delay 0.4", "key code 53", "delay 0.4")
         return read
 
+    def labeled(sheet: str, cell: str, kind: str, texts: list[str]) -> str:
+        """Texts typed into the filter window of a pivot table's Row Labels cell."""
+        tell("activate", f'activate object worksheet "{sheet}" of active workbook',
+             f'select range "{cell}" of active sheet', "delay 0.3")  # fmt: skip
+        pane = 'first window whose subrole is "AXFloatingWindow"'
+        opened = person(
+            "set frontmost to true", "key code 125 using {option down}", "delay 1.5",
+            f"set pane to {pane}", "set mypops to pop up buttons of pane", "set mytops to {}",
+            "repeat with m in mypops", "set end of mytops to item 2 of (position of m as list)",
+            "end repeat", "set chosen to missing value",
+            "repeat with n from 1 to count of mypops", "set higher to 0",
+            "repeat with t in mytops",
+            "if (contents of t) < (item n of mytops) then set higher to higher + 1", "end repeat",
+            "if higher is 1 then set chosen to item n of mypops",  # under Sort by, over By value
+            "end repeat", "click chosen", "delay 0.7",
+            f'click menu item "{kind}" of menu 1 of chosen', "delay 0.7",
+            "return role of UI elements of pane",
+        )  # fmt: skip
+        if not opened.startswith("ok"):
+            return opened
+        for n, text in enumerate(texts, 1):
+            put = person(
+                f"set pane to {pane}",
+                'set boxes to (text fields of pane whose subrole is not "AXSearchField")',
+                f"set focused of (item {n} of boxes) to true", "delay 0.3",
+                *key_lines(text), "delay 0.7",
+            )  # fmt: skip
+            if not put.startswith("ok"):
+                return f"{put} after {opened}"
+        subprocess.run(["screencapture", "-x", str(BUILD / f"{sheet}_{kind}.png")], check=False)
+        return person(f"set pane to {pane}", "click (first button of pane whose subrole is "
+                      '"AXCloseButton")', "delay 0.7")  # fmt: skip
+
     def made(act: Act) -> tuple[str, str]:
         kind = act[0]
         sheet, _, cells = str(act[1]).partition("!")
         where = f'(range "{cells}" of worksheet "{sheet}" of active workbook)'
         listed = f'(range "{suite.area}" of worksheet "List" of active workbook)'
+        if kind == "label":
+            return labeled(sheet, cells, KINDS[act[2]][1], act[3]), box()
         if kind == "type":
             tell("activate", "set display alerts to true",
                  f'activate object worksheet "{sheet}" of active workbook',
@@ -737,11 +850,11 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("action", choices=["base", "job", "record", "mac", "mac-record"])
     parser.add_argument("path", nargs="?", default="", help="or, for mac, the cases to make")
-    parser.add_argument("--suite", choices=[*SUITES, MORE.name], default=SUITE)
+    parser.add_argument("--suite", choices=[*SUITES, *OTHERS], default=SUITE)
     args = parser.parse_args()
-    suite = {**SUITES, MORE.name: MORE}[args.suite]
+    suite = {**SUITES, **OTHERS}[args.suite]
     if args.action == "base":
-        (more_base if suite is MORE else base)(suite)
+        {MORE.name: more_base, TYPED_IN.name: labels_base}.get(suite.name, base)(suite)
         print(suite.base)
     elif args.action == "job":
         print(job(suite, Path(args.path), dt.datetime.now().strftime("%Y%m%d-%H%M%S")))
