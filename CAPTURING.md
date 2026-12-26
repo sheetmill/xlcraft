@@ -1309,7 +1309,7 @@ What xlcraft writes differently from Excel, each with its evidence:
   - A pivot table filtered by a slicer over months or quarters that another region names otherwise is refused
     (`pivot.slicer`); Excel keeps the choice.
 - **A cell a calculated column makes** beside a column of dates takes their format; in Excel it is General
-  (`region_more`, `table_formula`, both platforms).
+  (`region_more`, `table_formula`, both platforms; without a region's settings too).
 - **A label filter's text that reads as a value in en-US** (`50%`, `1/5/2024`, `12:00`), given to a comparison over texts
   or dates in another region, is written as the refresh of Excel writes it, that value; the dialog writes it as typed
   until then (`region_labels`, `digits_10`, `dated_4` and four more, both platforms). `1/2` on the Mac is a half, as to

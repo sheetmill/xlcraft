@@ -3013,7 +3013,8 @@ def open(  # noqa: A001 - the module's verb, as xlio.open
             default) is the platform's en-US. What :meth:`Sheet.enter` and :meth:`Sheet.write_text`
             type is read by them, and shown and recomputed texts, fitted widths and the labels of
             pivot tables follow them. A formula given to :meth:`Sheet.set_formula`, a number format
-            given to :meth:`Sheet.format` and what the file stores stay in their en-US form.
+            given to :meth:`Sheet.format`, and the formulas, numbers and number formats the file
+            stores stay in their en-US form.
         limits: What reading and recomputing the file may cost; ``ReadLimits.UNTRUSTED`` for
             files from people you do not trust.
         quirks: Which of Excel's quirks recalculation, the values read and pivot tables reproduce

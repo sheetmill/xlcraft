@@ -67,3 +67,20 @@ Each of these is what Excel does, without a warning.
 - **A pivot table's months change their names at a refresh:** `May`, made in the United States, is `Mai`
   after a refresh under Germany's settings. An item hidden before stays hidden (capture `region_edits`). Where
   a slicer chose among months whose names change, the refresh is refused (`pivot.slicer`): nothing is changed.
+
+## Where xlcraft still differs from Excel
+
+Found by the captures under Germany's, Spain's and Mexico's settings; the evidence of each is under "Known deviations"
+in [`CAPTURING.md`](https://github.com/sheetmill/xlcraft/blob/main/CAPTURING.md).
+
+- **A comparison typed in another region's form:** `2.5` given to a filter's "greater than" in Spain is a text there, and
+  Excel hides every number until the filter is reapplied. xlcraft filters by what the file then says, two and a half.
+- **An inline list's number on the Mac:** in Spain, Excel for Mac takes `1.5` typed for a list's item `1.5`, stores the
+  number and refuses `1,5`. xlcraft takes both, and stores `1.5` as the text it is there.
+- **A slicer over months or quarters** that another region names otherwise: the refresh is refused (`pivot.slicer`).
+- **A pivot table's label filter** by a text that reads as a value in the United States (`50%`, `1/5/2024`), on a field
+  that holds texts or dates: xlcraft writes the value, as Excel's refresh does, where its dialog writes the text. On
+  the Mac, a comparison with some letters (`ñ`) and signs is refused (`pivot.filter`).
+- **`A1.A2` in a formula** is a field of a data type to Excel (`#FIELD!`), and a name to xlcraft (`#NAME?`). Replacing `,`
+  by `.` makes one of `SUM(A1,A2)`. This is so in every region.
+- **A column fitted to times with `a. m.` and `p. m.` on the Mac** is a pixel narrower than Excel's.
