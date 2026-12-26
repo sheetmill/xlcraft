@@ -65,8 +65,7 @@ Each of these is what Excel does, without a warning.
 - **Texts computed earlier stay as they are.** The result of `=A2&A1`, stored in one region, is kept in another
   until something it reads changes, or the workbook is recalculated in full (capture `region_open`, both platforms).
 - **A pivot table's months change their names at a refresh:** `May`, made in the United States, is `Mai`
-  after a refresh under Germany's settings. An item hidden before stays hidden (capture `region_edits`). Where
-  a slicer chose among months whose names change, the refresh is refused (`pivot.slicer`): nothing is changed.
+  after a refresh under Germany's settings. An item hidden before stays hidden (capture `region_edits`).
 
 ## Where xlcraft still differs from Excel
 

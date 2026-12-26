@@ -142,9 +142,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   values once the rows of names and the columns of labels are set aside (beside a blank top-left cell, the
   rows of names count only up to as many as the columns of labels), else along the rows; 0.4.0 compared
   the whole range's rows and columns. A range with as many rows of names as columns of labels runs as in
-  0.4.0. With one row of names and no labels, or one column of labels and no names, a range can now run the
-  other way if it has as many rows as columns, or one row more; with more rows of names or columns of
-  labels, ranges further from square can too. Pass `series_in=` to keep 0.4.0's direction.
+  0.4.0; any other can run the other way: one line of names, or of labels, with as many rows as columns or
+  one row more, and with more lines of names or labels, ranges further from square. Pass `series_in=` to
+  keep 0.4.0's direction.
 - `Sheet.set_chart_data` keeps the chart's direction, series down columns or along rows, as Select Data does,
   where it took the range's. `series_in=` still overrides it.
 - `Workbook.rename_sheet`, `delete_sheet` and `set_active_sheet` take a chart sheet; they raised `KeyError`, as

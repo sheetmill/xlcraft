@@ -1694,9 +1694,9 @@ def read_filters(
     A file's criterion is read as in en-US whatever the region (xlrecalc's capture
     ``german_labels``). Excel for Windows reads a text typed for a comparison by the region where
     the field's items, ``values``, are numbers alone, and writes beside it the number it tests;
-    where one is a text or a date it writes the text alone, which is compared with the texts shown,
-    as Excel for Mac does for every field (capture ``region_labels``). A number or a date given to
-    a kind that matches part of the text shown is looked for as the region shows it.
+    where one is a text or a date it writes the text alone, which is compared with the texts shown.
+    Excel for Mac writes the text alone for every field (capture ``region_labels``). A number or a
+    date given to a kind that matches part of the text shown is looked for as the region shows it.
     """
     if viewer.usual:
         return list(given)
