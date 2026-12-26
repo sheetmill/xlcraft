@@ -6800,9 +6800,8 @@ class Sheet:
             row, column = (line, first + index) if by_columns else (first + index, line)
             return self.value(address(row, column))
 
-        platform = "mac" if str(self._workbook.platform).lower().endswith("mac") else "windows"
         order = sort_order(
-            count, given, value, case_sensitive=case_sensitive, platform=platform,
+            count, given, value, case_sensitive=case_sensitive, viewer=self._workbook._viewer,
             has=lambda index, key: shows[key][index],
         )  # fmt: skip
         data = self._workbook._rebase()  # the dxfs a color key adds go if the sort is refused

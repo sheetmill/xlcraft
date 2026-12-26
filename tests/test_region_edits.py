@@ -49,11 +49,6 @@ UNTOUCHED = {  # the pivot table a case leaves alone, which Excel fits again as 
 }
 
 
-# what xlio reads otherwise than Excel: an amount or a time typed over a date format of the
-# file's own, which Excel keeps, and an amount over a percentage, which Excel leaves a text
-XLIO = {f"Typed!{cell}" for cell in ("G2", "G3", "G9", "I2", "I3")}
-
-
 def open_base(platform: str) -> xlcraft.Workbook:
     now = dt.datetime(2026, 12, 25, 9)
     return xlcraft.open(BASE, platform=platform, regional_settings=GERMANY, now=now)
@@ -90,8 +85,6 @@ def comparable(rows: list[Row], case: str, viewer: Viewer) -> set[tuple[str, ...
     for row in rows:
         what, where = row[0], row[1]
         if what.startswith("step") or what in ("part", "dxfs", "chart"):
-            continue
-        if where in XLIO:
             continue
         if any(where.startswith(s) and case in cases for s, cases in UNTOUCHED.items()):
             continue

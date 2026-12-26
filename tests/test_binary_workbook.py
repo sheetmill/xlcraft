@@ -2,6 +2,7 @@
 
 import io
 import zipfile
+from typing import Any
 
 import pytest
 import xlio
@@ -37,6 +38,25 @@ def test_a_binary_workbook_is_refused_with_what_works() -> None:
     assert str(caught.value) == (
         "a binary workbook (.xlsb), which xlcraft does not edit: save it as an Excel Workbook "
         "(.xlsx) in Excel first, then open that file"
+    )
+
+
+def test_a_format_xlcraft_does_not_know_is_refused_plainly(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    opened = xlio.open
+
+    def newer(*args: Any, **options: Any) -> xlio.Workbook:
+        book = opened(*args, **options)
+        book.format = "other"  # type: ignore[assignment]
+        return book
+
+    monkeypatch.setattr(xlio, "open", newer)
+    with pytest.raises(xlio.PackageError) as caught:
+        xlcraft.open(binary())
+    assert str(caught.value) == (
+        "a workbook of the format 'other', which xlcraft does not edit: save it as an Excel "
+        "Workbook (.xlsx) in Excel first, then open that file"
     )
 
 

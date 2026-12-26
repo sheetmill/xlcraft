@@ -7,6 +7,7 @@ through xlcraft with the criterion the case's record holds, and saved: its hidde
 
 from __future__ import annotations
 
+import ast
 import datetime as dt
 import io
 import re
@@ -340,3 +341,34 @@ def test_clear_filters_shows_the_list_s_rows(platform: str, tmp_path: Path) -> N
     assert hidden == excel["hidden"]
     assert found is not None
     assert _record(found[0]) == _record(excel["autoFilter"])
+
+
+def _codes(platform: str) -> list[tuple[str, list[Any]]]:
+    path = HERE / "xlrecalc" / ("windows" if platform == "windows" else "") / "filter_codes.tsv"
+    lines = [x for x in path.read_text(encoding="utf-8").splitlines() if not x.startswith("#")]
+    return [(x.split("\t")[0], ast.literal_eval(x.split("\t")[1])) for x in lines]
+
+
+@pytest.mark.parametrize("platform", ["windows", "mac"])
+def test_equals_compares_the_text_shown_and_the_others_what_it_reads_as(
+    platform: str, tmp_path: Path
+) -> None:
+    """xlrecalc's capture ``filter_codes``: ``5 A`` reads as a time, and is not ``5 AM``."""
+    recorded = _codes(platform)
+    assert len(recorded) == 28
+    cells = list(dict.fromkeys(x for _, shown in recorded for x in shown))
+    assert len(cells) == 23
+    ops = {"=": "equal", "<>": "not_equal", ">": "greater_than", "<=": "less_than_or_equal"}
+    with xlcraft.new(platform=platform, now=dt.datetime(2026, 12, 25, 9)) as book:
+        sheet = book["Sheet1"]
+        sheet.set_values("A1", [["Code"], *([x] for x in cells)])
+        sheet.add_autofilter(f"A1:A{len(cells) + 1}")
+        for asked, shown in recorded:
+            found = re.fullmatch(r"([=<>]+)(.*)", asked)
+            assert found is not None
+            sheet.filter_column("A", filters.Compare(ops[found[1]], found[2]))
+            book.save(tmp_path / "kept.xlsx")
+            with xlio.open(tmp_path / "kept.xlsx") as saved:
+                hidden = {n for n, row in saved["Sheet1"].rows.items() if row.hidden}
+            kept = [x for r, x in enumerate(cells, 2) if r not in hidden]
+            assert sorted(map(repr, kept)) == sorted(map(repr, shown)), asked

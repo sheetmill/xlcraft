@@ -22,7 +22,6 @@ import xlrecalc
 from xlcraft import filters
 from xlcraft._errors import UnsupportedError
 from xlcraft._read import IndexedColor, ReadColor
-from xlcraft._refs import PlatformName
 from xlcraft._styles import ThemeColor
 from xlcraft._viewer import Viewer
 
@@ -97,11 +96,30 @@ def _unescape(text: str) -> str:
     return re.sub(r"~([*?~])", r"\1", text)
 
 
-def _countif(criterion: str, ctx: Context) -> Callable[[Any], bool]:
-    """COUNTIF's test of ``criterion`` (``xlrecalc.criterion``): a cell's value to a match."""
-    return xlrecalc.criterion(
-        criterion, platform=ctx.viewer.platform, date1904=ctx.date1904, now=ctx.now
+def _countif(op: str, val: str, ctx: Context) -> Callable[[Any], bool]:
+    """COUNTIF's test (``xlrecalc.criterion``) of a comparison a file holds, over cells' values.
+
+    The file spells a number as in en-US whatever the region (capture ``region_edits``: ``2.5`` is
+    two and a half under Germany's settings, ``1.2.2026`` a text); the cells' texts are read, and
+    ordered, by the viewer's settings.
+    """
+    viewer, usual = ctx.viewer, Viewer.of(ctx.viewer.platform)
+    if not viewer.usual and val:
+        number = _value(val, usual, ctx)
+        if number is not None:
+            val = repr(number).replace(".", str(viewer.regional_settings.decimal_separator))
+        elif _value(val, viewer, ctx) is not None:
+            viewer = usual  # a text, which the region alone would read as a number
+    return xlrecalc.criterion(op + val, **viewer.options, date1904=ctx.date1904, now=ctx.now)
+
+
+def _value(text: str, viewer: Viewer, ctx: Context) -> float | None:
+    """The number ``VALUE`` reads ``text`` as in the viewer's region, or ``None``."""
+    quoted = '"' + text.replace('"', '""') + '"'
+    found = xlrecalc.evaluate(
+        f"=VALUE({quoted})", **viewer.options, date1904=ctx.date1904, now=ctx.now
     )
+    return float(found) if _number(found) else None
 
 
 def _custom_test(op: str, val: str, ctx: Context) -> Callable[[Entry], bool]:
@@ -111,7 +129,7 @@ def _custom_test(op: str, val: str, ctx: Context) -> Callable[[Entry], bool]:
     without case; the other comparisons are COUNTIF's, a text's surrounding spaces trimmed.
     """
     if op in ("equal", "notEqual") and _WILD.search(val):
-        match = _countif("=" + val, ctx)
+        match = _countif("=", val, ctx)
 
         def wild(e: Entry) -> bool:
             hit = isinstance(e.value, str) and e.text != "" and match(e.text)
@@ -125,7 +143,7 @@ def _custom_test(op: str, val: str, ctx: Context) -> Callable[[Entry], bool]:
         return lambda e: e.text.casefold() == target
     if op == "notEqual" and val.strip(" ") == "":
         return lambda e: e.text != ""
-    test = _countif(_COUNTIF_OPS[op] + val, ctx)
+    test = _countif(_COUNTIF_OPS[op], val, ctx)
 
     def compare(e: Entry) -> bool:
         value = e.value
@@ -304,13 +322,10 @@ def _typed(text: str, ctx: Context) -> str:
     """
     if ctx.viewer.usual or not text or _WILD.search(text):
         return text
-    quoted = '"' + text.replace('"', '""') + '"'
-    found = xlrecalc.evaluate(
-        f"=VALUE({quoted})", **ctx.viewer.options, date1904=ctx.date1904, now=ctx.now
-    )
-    if not _number(found):
+    found = _value(text, ctx.viewer, ctx)
+    if found is None:
         return text
-    return str(int(found)) if float(found).is_integer() else repr(float(found))
+    return str(int(found)) if found.is_integer() else repr(found)
 
 
 def _shown_general(value: str | float | bool, viewer: Viewer) -> str:
@@ -382,10 +397,10 @@ def _stored(op: str, value: str, ctx: Context) -> str:
     return str(int(serial)) if float(serial).is_integer() else repr(float(serial))
 
 
-def _sorted_values(values: Sequence[str], platform: PlatformName) -> tuple[str, ...]:
+def _sorted_values(values: Sequence[str], viewer: Viewer) -> tuple[str, ...]:
     """A values list in Excel's order: as texts, without case (capture ``autofilter_match``)."""
     return tuple(
-        sorted(dict.fromkeys(values), key=lambda v: (xlrecalc.sort_key(v, platform=platform), v))
+        sorted(dict.fromkeys(values), key=lambda v: (xlrecalc.sort_key(v, **viewer.options), v))
     )
 
 
@@ -415,7 +430,7 @@ def record(
             )
         )
         values = _sorted_values(
-            [_shown_general(v, ctx.viewer) for v in criterion.values], ctx.viewer.platform
+            [_shown_general(v, ctx.viewer) for v in criterion.values], ctx.viewer
         )
         return fc(column_id, values=values, blank=criterion.blanks, date_groups=groups), None
     if isinstance(criterion, filters.Compare):
@@ -426,7 +441,7 @@ def record(
         plain = [_unescape(v) for op, v in conditions if op == "equal" and not _WILD.search(v)]
         if len(plain) == len(conditions) and not both:
             blank = "" in plain
-            values = _sorted_values([v for v in plain if v != ""], ctx.viewer.platform)
+            values = _sorted_values([v for v in plain if v != ""], ctx.viewer)
             return fc(column_id, values=values, blank=blank), None
         custom = tuple(
             xlio.CustomFilter(op, _stored(op, v, ctx))  # type: ignore[arg-type]

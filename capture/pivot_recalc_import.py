@@ -6,6 +6,7 @@ grand totals, ``Sheet.add_pivot_table`` (``tests/test_pivot_grand_totals.py``):
     git -C ../xlrecalc archive main | tar -x -C XLRECALC
     uv run python -m capture.pivot_recalc_import build XLRECALC   # tests/captures/xlrecalc/
     uv run python -m capture.pivot_recalc_import grand-totals XLRECALC
+    uv run python -m capture.pivot_recalc_import filter-codes XLRECALC
 
 Nothing is driven here. xlrecalc's capture ``pivot_calc`` (``capture/pivot_calc_probe.py``)
 refreshes pivot tables with calculated fields (24 cases, Excel for Windows by a job, Excel for
@@ -50,6 +51,10 @@ workbook xlcraft refreshes is read the way Excel's copies were.
 Options dialog's check boxes by key presses, ``RowGrand`` and ``ColumnGrand``; Windows, and the
 Mac's scripting dictionary): both recordings, the job, and the workbook every case opens
 (``pivot_calc_templates/rc.xlsx``).
+
+``filter-codes`` copies byte for byte xlrecalc's capture ``filter_codes``
+(``capture/filter_codes_probe.py``: an AutoFilter by texts such as ``5 A``, some of which read as
+times), both recordings and the job, for ``tests/test_autofilter.py``.
 """
 
 from __future__ import annotations
@@ -146,6 +151,16 @@ def grand_totals(xlrecalc: Path) -> list[Path]:
     return made
 
 
+def filter_codes(xlrecalc: Path) -> list[Path]:
+    """The recordings and the job of ``filter_codes``, byte for byte."""
+    out = []
+    for name in ("filter_codes.tsv", "windows/filter_codes.tsv", "windows/filter_codes.job.json"):
+        target = TARGET / name
+        target.write_bytes((xlrecalc / "tests" / "captures" / name).read_bytes())
+        out.append(target)
+    return out
+
+
 def _strings(z: zipfile.ZipFile) -> list[str]:
     if "xl/sharedStrings.xml" not in z.namelist():
         return []
@@ -197,10 +212,10 @@ def cells(data: bytes) -> list[str]:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("action", choices=["build", "grand-totals"])
+    parser.add_argument("action", choices=["build", "grand-totals", "filter-codes"])
     parser.add_argument("xlrecalc", help="an archive of xlrecalc's main")
     args = parser.parse_args()
-    run = build if args.action == "build" else grand_totals
+    run = {"build": build, "grand-totals": grand_totals, "filter-codes": filter_codes}[args.action]
     for path in archives.settled(run(Path(args.xlrecalc))):
         print(path)
 

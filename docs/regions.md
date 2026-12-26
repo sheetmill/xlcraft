@@ -20,7 +20,8 @@ with xlcraft.new(regional_settings=RegionalSettings("de-DE")) as workbook:
 
 `RegionalSettings("de-DE")` is Germany as each platform's Excel has it; a field given beside it differs
 (`RegionalSettings("de-DE", currency="CHF")`), and `RegionalSettings.from_system()` reads this
-computer's settings.
+computer's settings. `workbook.regional_settings` tells which settings an open workbook follows, with every
+field filled in: `workbook.regional_settings.list_separator` is `;` here.
 
 ## What follows the region, and what doesn't
 

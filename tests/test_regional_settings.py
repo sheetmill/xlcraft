@@ -64,6 +64,20 @@ def test_settings_may_leave_fields_to_the_platform() -> None:
         assert book["Sheet1"].cells("A1")[0][0].text == "2026-02-01"
 
 
+@pytest.mark.parametrize("platform", PLATFORMS)
+def test_a_workbook_tells_the_settings_it_follows(platform: str, tmp_path: Path) -> None:
+    path = tmp_path / "told.xlsx"
+    given = RegionalSettings("de-DE", currency="CHF")
+    with xlcraft.new(platform=platform, regional_settings=given) as book:
+        assert book.regional_settings == given.resolve(platform)
+        assert book.regional_settings.list_separator == ";"
+        with pytest.raises(AttributeError):
+            book.regional_settings = given  # type: ignore[misc]
+        book.save(path)
+    with xlcraft.open(path, platform=platform) as book:  # the file holds no region
+        assert book.regional_settings == RegionalSettings().resolve(platform)
+
+
 @pytest.mark.parametrize("given", ["de-DE", {"region": "de-DE"}, 1])
 def test_anything_else_is_refused(given: object, tmp_path: Path) -> None:
     with pytest.raises(TypeError, match=r"must be an xlformat\.RegionalSettings"):

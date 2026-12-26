@@ -319,6 +319,15 @@ class Workbook:
         """Which Excel the workbook's edits and reads follow."""
         return self._platform
 
+    @property
+    def regional_settings(self) -> xlformat.RegionalSettings:
+        """The regional settings the workbook's edits and reads follow, every field filled in.
+
+        Those given to :func:`xlcraft.open` or :func:`xlcraft.new`, resolved for
+        :attr:`platform`; the platform's en-US where none were given.
+        """
+        return self._viewer.regional_settings
+
     def _format_info(self) -> dict[int, tuple[int | str, bool]]:
         """Each cell format's number format (a built-in id or a code) and quote prefix."""
         if self._number_formats is None:
@@ -2962,10 +2971,22 @@ def _naive_now(now: dt.datetime | None) -> None:
         raise ValueError("the clock holds no time zone: give now= as a naive datetime")
 
 
-_BINARY = (
-    "a binary workbook (.xlsb), which xlcraft does not edit: save it as an Excel Workbook (.xlsx) "
-    "in Excel first, then open that file"
-)
+def _another_format(
+    source: str | os.PathLike[str] | BinaryIO, limits: xlrecalc.ReadLimits | None
+) -> str | None:
+    """Why a file xlio reads and does not edit is refused; ``None`` for any other file."""
+    try:
+        with xlio.open(source, limits=_io_limits(limits)) as book:
+            form: str = book.format
+    except xlio.PackageError:
+        return None
+    if form == "xlsx":
+        return None
+    kind = "a binary workbook (.xlsb)" if form == "xlsb" else f"a workbook of the format {form!r}"
+    return (
+        f"{kind}, which xlcraft does not edit: save it as an Excel Workbook (.xlsx) in Excel "
+        "first, then open that file"
+    )
 
 
 def open(  # noqa: A001 - the module's verb, as xlio.open
@@ -3050,8 +3071,8 @@ def open(  # noqa: A001 - the module's verb, as xlio.open
             )
         )
     except xlio.PackageError as exc:
-        if "(.xlsb)" in str(exc):
-            raise xlio.PackageError(_BINARY) from None
+        if (refusal := _another_format(source, limits)) is not None:
+            raise xlio.PackageError(refusal) from exc
         raise
     return Workbook(
         package,
