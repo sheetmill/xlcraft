@@ -9,7 +9,8 @@
 ``--suite`` names the suite: ``region_edits`` (Germany, the default), ``region_edits_es`` (Spain) or
 ``region_edits_mx`` (Mexico), these two on one base, ``files/region_edits_es_base.xlsx``; or
 ``region_more``, Spain again: pivot tables with label filters given texts or a slicer over months,
-refreshed, and texts typed into a table.
+refreshed, and texts typed into a table; or ``region_labels``, Germany: texts typed into the dialog
+of a pivot table's label filter. The last two have bases of their own.
 
 Excel is driven only by the job and the ``mac`` action. The job names the region (``de-DE``) in its
 manifest; on the Mac, whoever runs this script starts Excel under it and gives the settings in
@@ -252,7 +253,7 @@ MEXICO = _spanish(
     ("1,234.50", "1234.5"), "1.5", "1,5",
 )  # fmt: skip
 
-# What is left, in Spain: label filters given texts, a slicer over months, a table typed into ------
+# Further cases in Spain: label filters given texts, a slicer over months, a table typed into -----
 
 LABELS = {  # a pivot table's sheet: its row field and the text of the label filter it holds
     "GtPoint": ("Amount", "label_greater_than", "1.5"),

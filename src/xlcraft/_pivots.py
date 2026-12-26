@@ -1249,6 +1249,27 @@ def _yearly(group: xlio.FieldGroup | None) -> bool:
     return by is not None and by.group_by in ("months", "quarters", "days") and by.interval == 1
 
 
+def renamed_choice(
+    table: xlio.PivotTable, slicers: Sequence[xlio.SlicerCache], refresh: xlio.edit.PivotRefresh
+) -> tuple[str, Any, Any] | None:
+    """A period a slicer chose that the refresh names otherwise: its field, its name, the new one.
+
+    So it is where the file was saved in another region's settings (``Mai``, ``May``).
+    """
+    by_name = {f.name: f for f in table.cache.fields}
+    for c in slicers:
+        f, now = by_name.get(c.source_name), refresh.groups.get(c.source_name)
+        if f is None or now is None or not _yearly(f.group) or not is_grouped(f):
+            continue
+        held = listed(f)
+        if len(held) != len(now.items):
+            continue
+        for i in c.items:
+            if i.selected and 0 < i.index < len(held) - 1 and held[i.index] != now.items[i.index]:
+                return c.source_name, held[i.index], now.items[i.index]
+    return None
+
+
 # forms relative to a base field whose loss is not captured (the x14 extension's)
 _LOST_BASE = {"percentOfParent", "percentOfRunningTotal", "rankAscending", "rankDescending"}
 

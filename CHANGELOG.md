@@ -28,13 +28,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 - **Requires the xlio, xlrecalc and xlformat that read a region's settings.** What they read, compute and show
-  otherwise than before reaches an edit without `regional_settings=` too: the first two entries under Fixed.
+  otherwise than before reaches an edit without `regional_settings=` too: the entries under Fixed on typed texts, and on
+  recomputed results and sorts.
 - A cell whose number format names a language shows that language's month and day names: `[$-407]mmmm` is
   `März`, where it was `March`. The texts read, fitted widths and charts' cached labels follow (xlformat).
 - A binary workbook (`.xlsb`) is refused with a message that says what works: save it as `.xlsx` in Excel first.
   Before, the message named xlio, the package that reads the file. It is an `xlio.PackageError`, as before.
 
 ### Fixed
+- **`Sheet.show_rows` could silently damage a sheet with form controls or embedded objects; Excel's repair of a file
+  whose controls are damaged empties the sheet.** Showing rows just below the sheet's last row took the `<xdr:row>`
+  tags out of their places in the sheet, one for each such row, up to two for each control or object, with no error
+  or notice. 0.2.0 to 0.5.0 do so; 0.1.0 does not. With a single tag of a control gone, Excel for Windows and Excel
+  for Mac find a problem and offer to repair the file: the repaired sheet has none of its cells and none of its
+  controls (xlio's captures `control_rows` and `control_rows_repair`, on both platforms). What Excel does with a
+  damaged object is not captured. `xlio.check`, from xlio 0.13.0 on, refuses a file whose controls lost a row; for
+  objects it does not look: there, `<oleObjects>` in the sheet's part holds fewer `<xdr:row>` than `<xdr:col>`, as
+  `<controls>` does. The cells are still in the file, and so is each lost row's number, as loose text, so don't save
+  over it with what the repair leaves: in the sheet's XML part inside the package, the tag put back around the number
+  gives the place again, `</xdr:colOff>1<xdr:rowOff>` becoming `</xdr:colOff><xdr:row>1</xdr:row><xdr:rowOff>`.
+- **A pivot table filtered by a slicer over months could silently lose a chosen month.** 0.2.0 to 0.5.0 rename the
+  months of a file saved in another language's region as they refresh it: of `Jan` and `Mai` chosen, `Mai` became
+  `May` and was dropped, with its rows, from the table and the slicer. Excel keeps the choice (capture `region_more`,
+  both platforms). Such a refresh is refused now (`pivot.slicer`), and nothing is changed. Opened with the settings of
+  the region that saved the file, `regional_settings=RegionalSettings("de-DE")` for `Mai`, it is refreshed and keeps
+  every chosen month.
 - **`Sheet.enter`, `enter_values` and `write_text` kept as text what Excel reads as a date, a time or an
   amount,** and changed formats Excel keeps, in the United States too. `2 PM`, `5 A`, `Mar/2026`, `5/Mar/2026`,
   `1 May`, `1/5/2024 2 PM` and `5 €` were texts, and are now the time, the date and the amount. A time or a
@@ -46,20 +64,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Recomputed results and sorts follow Excel where text is read as a number or put in order (xlrecalc): `="2
   PM"*1` was `#VALUE!` and is 0.5833; `UPPER("straße")` was `STRASSE` and is `STRAßE`; `Sheet.sort_range` put
   `łódź` and a text that begins with a dash after `z`, and puts them where Excel does.
-- **A pivot table filtered by a slicer over months could lose a chosen month without a word.** Refreshed by
-  xlcraft, a file saved in another language's region has its months renamed: of `Jan` and `Mai` chosen, `Mai`
-  became `May` and was dropped, with its rows, from the table and the slicer (seen in 0.5.0; Excel keeps the
-  choice: capture `region_more`, both platforms). Such a refresh is refused now (`pivot.slicer`), and nothing is
-  changed.
-- **`Sheet.show_rows` could silently damage a sheet with form controls, and Excel's repair of such a file
-  empties the sheet.** Showing rows just below the sheet's last row took the `<xdr:row>` tags out of the
-  controls' places in the sheet, one for each such row, up to two for each control, with no error or notice.
-  0.2.0, 0.3.1, 0.4.0 and 0.5.0 do so (0.3.0 was not run); 0.1.0 does not. Excel for Windows and Excel for Mac
-  find a problem in such a file, even with a single tag gone, and offer to repair it: the repaired sheet has
-  none of its cells and none of its controls (xlio's captures `control_rows` and `control_rows_repair`, on both
-  platforms). To recognize such a file: in the sheet's part, the `<controls>` hold fewer `<xdr:row>` than
-  `<xdr:col>`. Its cells are still in it, and so is each lost row's number, as loose text after `</xdr:colOff>`:
-  the tag put back around it gives the place again, so don't save over the file with what the repair leaves.
 - `Sheet.show_details` raised `ValueError` for a pivot table over a column of times without a date, leaving an
   empty sheet behind. The times are now shown as Excel shows them, in `h:mm:ss AM/PM`, or in `h:mm:ss` in a
   region of 24 hours.

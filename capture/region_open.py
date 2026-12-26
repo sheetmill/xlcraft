@@ -1,7 +1,7 @@
 """What xlcraft saves under another region's settings, opened by Excel: ``region_open``.
 
     uv run python -m capture.region_open base                      # files/region_open_<name>.xlsx
-    uv run python -m capture.region_open job REGION OUT_DIR        # the Windows job: de or en
+    uv run python -m capture.region_open job REGION OUT_DIR        # the job: de, en, es or mx
     uv run python -m capture.region_open record REGION RESULTS     # windows/<suite>_<region>.tsv
     uv run python -m capture.region_open mac REGION                # Excel for Mac: drives it
     uv run python -m capture.region_open mac-record REGION BUILD   # <suite>_<region>_mac.tsv
@@ -11,10 +11,11 @@
 (``es``, ``mx``).
 
 Excel is driven only by the job and the ``mac`` action. The files are xlcraft's: ``windows`` and
-``mac``, each platform's, ``region_edits``' base with every kind of edit made under Germany's
-settings (:func:`edited`); and ``mixed``, amounts typed and saved in en-US, then under Germany's
-settings twice, then in en-US again. Excel opens each under Germany's settings (``de``) or en-US's
-(``en``), Windows with repairs refused and saving by Ctrl+S, since a job's own save writes texts
+``mac``, each platform's, the base of ``region_edits`` (Spain's and Mexico's: ``region_edits_es``)
+with every kind of edit made under the region's settings (:func:`edited`); and ``mixed``, amounts
+typed and saved in en-US, then under the region's settings twice, then in en-US again. Excel opens
+each under the region's settings (``de``, ``es``, ``mx``), Germany's under en-US's too (``en``),
+Windows with repairs refused and saving by Ctrl+S, since a job's own save writes texts
 and currency formats in en-US's form; the texts its cells show are read; in ``windows`` and
 ``mac`` it shows the details of the pivot table of times; and it saves a copy, whose charts' caches
 and details are recorded.

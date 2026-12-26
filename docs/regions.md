@@ -76,7 +76,9 @@ in [`CAPTURING.md`](https://github.com/sheetmill/xlcraft/blob/main/CAPTURING.md)
   Excel hides every number until the filter is reapplied. xlcraft filters by what the file then says, two and a half.
 - **An inline list's number on the Mac:** in Spain, Excel for Mac takes `1.5` typed for a list's item `1.5`, stores the
   number and refuses `1,5`. xlcraft takes both, and stores `1.5` as the text it is there.
-- **A slicer over months or quarters** that another region names otherwise: the refresh is refused (`pivot.slicer`).
+- **A slicer that chose among months or quarters** which this region names otherwise, in a file saved in another
+  region: the refresh is refused (`pivot.slicer`), where Excel keeps the choice. Open the file with the settings of the
+  region that saved it, `regional_settings=RegionalSettings("de-DE")` for `Mai`: the refresh keeps every chosen month.
 - **A pivot table's label filter** by a text that reads as a value in the United States (`50%`, `1/5/2024`), on a field
   that holds texts or dates: xlcraft writes the value, as Excel's refresh does, where its dialog writes the text. On
   the Mac, a comparison with some letters (`ñ`) and signs is refused (`pivot.filter`).

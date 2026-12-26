@@ -1,4 +1,4 @@
-"""Rows shown below the cells leave form controls where they are."""
+"""Rows shown below the cells leave form controls and embedded objects where they are."""
 
 import io
 import re
@@ -14,10 +14,12 @@ CAPTURES = Path(__file__).parent / "captures"
 
 
 def anchors(data: bytes) -> dict[str, list[bytes]]:
-    """Each sheet's ``<controls>``, whole."""
+    """Each sheet's ``<oleObjects>`` and ``<controls>``, whole."""
     with zipfile.ZipFile(io.BytesIO(data)) as z:
         found = {
-            n: re.findall(rb"<controls\b.*?</controls>", z.read(n), re.S)
+            n: re.findall(
+                rb"<(?:controls|oleObjects)>.*?</(?:controls|oleObjects)>", z.read(n), re.S
+            )
             for n in z.namelist()
             if n.startswith("xl/worksheets/sheet")
         }
@@ -33,7 +35,7 @@ def test_rows_shown_below_the_cells_leave_the_controls(
 ) -> None:
     source = (CAPTURES / base).read_bytes()
     held = anchors(source)
-    assert held
+    assert {c[:5] for found in held.values() for c in found} == {b"<oleO", b"<cont"}
     with xlio.open(io.BytesIO(source)) as read:
         ends = {s.name: max((c.row for c in s.cells()), default=0) for s in read.sheets}
     out = tmp_path / "shown.xlsx"

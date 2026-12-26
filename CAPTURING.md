@@ -74,6 +74,11 @@ Their scripts note the Excel, its edition (`XLCRAFT_EXCEL_EDITION`, which the pe
 states), update channel, locale and date as a run starts (`capture.excel.note_run`), and write them
 into the header, above the column names. From results without that note they write the header as it is here.
 
+**"Update channel unknown"** in a header means that Microsoft AutoUpdate on that Mac had no setting naming its channel
+(`ChannelName`) to read as the run started. Sixteen recordings of 2026-12-20, 21 and 25 say so, all by the build named above,
+16.115.26110837, which is the one whose channel is given there as Current; two recordings of the same days
+and of version 16.115 name Current too, xlio's `chart_insert_bare` (2026-12-20) and xlrecalc's `filter_codes` (2026-12-25).
+
 ## Helpers
 
 These scripts produce no committed capture; the others import them:
@@ -1301,17 +1306,24 @@ What xlcraft writes differently from Excel, each with its evidence:
   whole (`replace.formula`).
 - **Under Spain's and Mexico's settings** (`region_edits_es`, `region_edits_mx`, `region_more`):
   - A comparison typed as `2.5` in Spain, a text there, hides every number in Excel until the filter is reapplied;
-    xlcraft filters by what the file then says, two and a half.
+    xlcraft filters by what the file then says, two and a half (`box_gt_point` on Windows, `om_gt` on the Mac).
   - Excel for Mac takes `1.5` typed for an inline list's item `1.5` in Spain, stores the number and refuses `1,5`;
-    xlcraft takes both, and stores `1.5` as the text it is there.
-  - A time's `p. m.` holds a narrow space on the Mac: a fitted column is one pixel narrower than Excel's.
-  - `A1.A2` in a formula is a field of a data type in Excel (`#FIELD!`), and a name to xlcraft (`#NAME?`).
+    xlcraft takes both, and stores `1.5` as the text it is there (`checked`).
+  - A time's `p. m.` holds a narrow space on the Mac: a fitted column is one pixel narrower than Excel's
+    (`fit`).
+  - `A1.A2` in a formula is a field of a data type in Excel (`#FIELD!`), and a name to xlcraft (`#NAME?`;
+    `replace_comma` in Mexico, both platforms).
   - A pivot table filtered by a slicer over months or quarters that another region names otherwise is refused
-    (`pivot.slicer`); Excel keeps the choice.
+    (`pivot.slicer`); Excel keeps the choice (`slicer_months`, both platforms). Opened with the settings of the region
+    that saved the file, the table is refreshed and the choice kept.
 - **A cell a calculated column makes** beside a column of dates takes their format; in Excel it is General
   (`region_more`, `table_formula`, both platforms; without a region's settings too).
 - **A label filter's text that reads as a value in en-US** (`50%`, `1/5/2024`, `12:00`), given to a comparison over texts
   or dates in another region, is written as the refresh of Excel writes it, that value; the dialog writes it as typed
-  until then (`region_labels`, `digits_10`, `dated_4` and four more, both platforms). `1/2` on the Mac is a half, as to
-  a refresh, where the dialog takes it for 2 January. "Equals" by a text matches the text shown, where Windows' dialog
+  until then (`region_labels`, `digits_10`, `dated_4`, `dated_7`, `dated_8`, `dated_10` and `mixed_4`, both platforms). `1/2` on the Mac is a half, as to
+  a refresh, where the dialog takes it for 2 January (`plain_15`). "Equals" by a text matches the text shown, where Windows' dialog
   compares a number typed (`plain_1`).
+- **On the Mac, a label filter that puts texts in order is refused** (`pivot.filter`) where the order rests on a sign or a
+  letter whose place in Excel for Mac's comparisons is not known to xlrecalc: two signs met (`1.234,5` typed for "greater
+  than" over numbers in Germany, `region_labels`, `plain_12`), or a name with `ñ` in the field (`nz` for "greater than" in
+  Spain, `region_more`, `label_gtname`). Excel applies both.
