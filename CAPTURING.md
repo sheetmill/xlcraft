@@ -1306,7 +1306,6 @@ What xlcraft writes differently from Excel, each with its evidence:
     xlcraft takes both, and stores `1.5` as the text it is there.
   - A time's `p. m.` holds a narrow space on the Mac: a fitted column is one pixel narrower than Excel's.
   - `A1.A2` in a formula is a field of a data type in Excel (`#FIELD!`), and a name to xlcraft (`#NAME?`).
-  - A pivot table's label filter compares its text with a number's en-US text, not the one shown.
   - A pivot table filtered by a slicer over months or quarters that another region names otherwise is refused
     (`pivot.slicer`); Excel keeps the choice.
 - **A cell a calculated column makes** beside a column of dates takes their format; in Excel it is General

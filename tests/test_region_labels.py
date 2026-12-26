@@ -35,15 +35,6 @@ DIFFERS = {
     ("plain_12", "mac"): "a label comparison between two symbols, refused",
     ("plain_15", "mac"): "1/2 is a half to a refresh, and the second of January to the dialog",
 }  # fmt: skip
-# the filter's text is compared with a number's en-US text: gone with xlrecalc's own capture of
-# the labels in Germany, and these with it
-WAITS = {
-    "windows": ("plain_9", "worded_1", "worded_2", "worded_3", "digits_1", "digits_2", "digits_3",
-                "digits_6", "digits_7", "digits_8", "digits_9", "dated_11", "mixed_7"),
-    "mac": ("plain_1", "plain_2", "plain_3", "plain_4", "plain_5", "plain_6", "plain_7", "plain_9",
-            "plain_14", "worded_1", "worded_2", "worded_3", "digits_1", "digits_2", "digits_3",
-            "digits_4", "digits_5", "digits_6", "digits_7", "digits_9", "dated_11", "mixed_7"),
-}  # fmt: skip
 
 
 def recorded(platform: str) -> dict[str, list[list[str]]]:
@@ -78,8 +69,6 @@ def cases() -> list[object]:
             if platform == "mac" and kind == "label_not_between":
                 continue  # the Mac's filter window has no such comparison
             why = DIFFERS.get((case, platform))
-            if case in WAITS[platform]:
-                why = "xlrecalc shows a number's en-US text"
             marks = pytest.mark.xfail(reason=why, strict=True) if why else ()
             out.append(pytest.param(case, platform, marks=marks))
     return out
