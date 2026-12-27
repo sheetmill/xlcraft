@@ -47,12 +47,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `<controls>` does. The cells are still in the file, and so is each lost row's number, as loose text, so don't save
   over it with what the repair leaves: in the sheet's XML part inside the package, the tag put back around the number
   gives the place again, `</xdr:colOff>1<xdr:rowOff>` becoming `</xdr:colOff><xdr:row>1</xdr:row><xdr:rowOff>`.
-- **A pivot table filtered by a slicer over months could silently lose a chosen month.** 0.2.0 to 0.5.0 rename the
-  months of a file saved in another language's region as they refresh it: of `Jan` and `Mai` chosen, `Mai` became
-  `May` and was dropped, with its rows, from the table and the slicer. Excel keeps the choice (capture `region_more`,
-  both platforms). Such a refresh is refused now (`pivot.slicer`), and nothing is changed. Opened with the settings of
-  the region that saved the file, `regional_settings=RegionalSettings("de-DE")` for `Mai`, it is refreshed and keeps
-  every chosen month.
+- **A pivot table filtered by a slicer over months, days or hours could silently lose the choice.** 0.2.0 to 0.5.0
+  rename the groups of a file saved in another language's region as they refresh it: of `Jan` and `Mai` chosen, `Mai`
+  became `May` and was dropped, with its rows, from the table and the slicer; with no chosen name left (`Mai` alone, the
+  hours `03` and `13`, the day `07. Jan`) the table showed every group. Such a refresh is refused now (`pivot.slicer`),
+  and nothing is changed. Opened with the settings of the region that saved the file,
+  `regional_settings=RegionalSettings("de-DE")` for `Mai`, it is refreshed and keeps the choice. Of months Excel keeps
+  the choice (capture `region_more`, both platforms); what it does with days and hours is not captured.
+- **A refresh of a pivot table grouped by months could hide another month than the one hidden,** where months had been
+  moved by hand: with `Aug` moved to the front and `Feb` hidden, `Mar` was left out and `Feb` shown, with no error, in
+  the United States too. 0.2.0 to 0.5.0 do so. The months keep their order and stay hidden as in the file (xlrecalc's
+  capture `german_kept_groups`, both platforms). A file saved after such a refresh has the wrong month hidden: look at
+  the field's filter.
 - **`Sheet.enter`, `enter_values` and `write_text` kept as text what Excel reads as a date, a time or an
   amount,** and changed formats Excel keeps, in the United States too. `2 PM`, `5 A`, `Mar/2026`, `5/Mar/2026`,
   `1 May`, `1/5/2024 2 PM` and `5 €` were texts, and are now the time, the date and the amount. A time or a

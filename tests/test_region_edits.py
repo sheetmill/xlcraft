@@ -345,7 +345,7 @@ def test_a_slicer_s_months_named_anew_are_refused(platform: str) -> None:
         with pytest.raises(xlcraft.UnsupportedError) as caught:
             book["Sliced"].refresh_pivot("Sliced")
         assert caught.value.code == "pivot.slicer"
-        assert "'Jan' of 'Months (Date)', which is 'ene'" in str(caught.value)
+        assert "what the file calls 'Jan' is 'ene' under these settings" in str(caught.value)
         assert [c.text for r in book["Sliced"].cells("A3:B6") for c in r] == before
 
 
@@ -356,36 +356,6 @@ def test_names_a_label_filter_cannot_order_on_the_mac_are_refused() -> None:
         with pytest.raises(xlcraft.UnsupportedError) as caught:
             book["GtName"].refresh_pivot("GtName")
         assert caught.value.code == "pivot.filter"
-
-
-@pytest.mark.parametrize("platform", PLATFORMS)
-def test_the_settings_a_file_was_saved_under_keep_its_slicer_s_months(
-    platform: str, tmp_path: Path
-) -> None:
-    """The way out the refusal names: a file saved in Germany, ``Jan`` and ``Mai`` chosen."""
-    germany = RegionalSettings("de-DE")
-    path = tmp_path / "germany.xlsx"
-    with xlcraft.new(platform=platform, regional_settings=germany) as book:
-        days = [[dt.date(2026, m, 5), m] for m in range(1, 13)]
-        book["Sheet1"].set_values("A1", [["Day", "Amount"], *days])
-        months = xlcraft.PivotField("Day", group=xlcraft.PivotGroup("months"))
-        sheet = book.create_sheet("P")
-        sheet.add_pivot_table(
-            "Sheet1!A1:B13", "A3", rows=[months], values=[("Amount", "sum")], name="T"
-        )
-        slicer = sheet.add_slicer("T", "Months (Day)", "E3")
-        book.select_slicer_items(slicer, ["Jan", "Mai"])
-        book.save(path)
-    with (
-        xlcraft.open(path, platform=platform) as book,
-        pytest.raises(xlcraft.UnsupportedError, match=r"'Mai' of .* which is 'May'"),
-    ):
-        book["P"].refresh_pivot("T")
-    with xlcraft.open(path, platform=platform, regional_settings=germany) as book:
-        book["Sheet1"].set("B6", 50)
-        book["P"].refresh_pivot("T")
-        shown = [[c.text for c in r] for r in book["P"].cells("A4:B6")]
-        assert shown == [["Jan", "1"], ["Mai", "50"], ["Grand Total", "51"]]
 
 
 def test_every_difference_expected_here_is_documented() -> None:

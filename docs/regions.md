@@ -33,7 +33,7 @@ field filled in: `workbook.regional_settings.list_separator` is `;` here.
 | the texts read (`CellView.text`, `read_text`), fitted widths, charts' cached labels | `CellView.value`, `CellView.formula` |
 | results that are texts (`=A1&""`, `TEXT`, `FIXED`), once recalculated | number formats given to `format`, in English letters (`"yyyy-mm-dd"`) |
 | the order of texts, in a sort and in a filter (`ñ` after `n` in Spanish) | the first day of a filter's "this week", a Sunday |
-| a pivot table's groups of dates (`Mai`, `Okt`), when it is made or refreshed | what the file stores: formulas, numbers and format codes |
+| a pivot table's groups of dates (`Mai`, `07. Jan`, the hour `13`), when it is made or refreshed | what the file stores: formulas, numbers and format codes |
 
 ## What to look out for
 
@@ -76,9 +76,13 @@ in [`CAPTURING.md`](https://github.com/sheetmill/xlcraft/blob/main/CAPTURING.md)
   Excel hides every number until the filter is reapplied. xlcraft filters by what the file then says, two and a half.
 - **An inline list's number on the Mac:** in Spain, Excel for Mac takes `1.5` typed for a list's item `1.5`, stores the
   number and refuses `1,5`. xlcraft takes both, and stores `1.5` as the text it is there.
-- **A slicer that chose among months or quarters** which this region names otherwise, in a file saved in another
-  region: the refresh is refused (`pivot.slicer`), where Excel keeps the choice. Open the file with the settings of the
-  region that saved it, `regional_settings=RegionalSettings("de-DE")` for `Mai`: the refresh keeps every chosen month.
+- **A slicer that chose among months, days or hours** which these settings name otherwise (`Mai`, `07. Jan`, `13`), in a
+  file saved in another region or by the other platform's Excel: the refresh is refused (`pivot.slicer`), and nothing is
+  changed. Of months Excel keeps the choice; what it does with days and hours is not captured. Open the file with the
+  settings of the region that saved it, `regional_settings=RegionalSettings("de-DE")` for `Mai`: the refresh keeps the
+  choice.
+- **A slicer over groups of several days** (`05.01.2026 - 11.01.2026`) is refused too (`pivot.slicer`), but under the
+  United States' settings for Windows.
 - **A pivot table's label filter** by a text that reads as a value in the United States (`50%`, `1/5/2024`), on a field
   that holds texts or dates: xlcraft writes the value, as Excel's refresh does, where its dialog writes the text. On
   the Mac, a comparison with some letters (`ñ`) and signs is refused (`pivot.filter`).

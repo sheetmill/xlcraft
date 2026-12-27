@@ -2323,23 +2323,6 @@ class Workbook:
                 raise UnsupportedError(
                     "pivot.size", f"{exc}: nothing was changed", sheet=plans[0][0].name
                 ) from exc
-            with xlio.open(io.BytesIO(before), limits=self._read_limits) as book:
-                for sheet, p in plans:
-                    table = next(
-                        (t for t in book[sheet.name].pivot_tables if t.name == p.name), None
-                    )
-                    renamed = table and _pivots.renamed_choice(table, book.slicer_caches, p.refresh)
-                    if renamed:
-                        raise UnsupportedError(
-                            "pivot.slicer",
-                            f"pivot table {p.name!r}: a slicer chose {renamed[1]!r} of "
-                            f"{renamed[0]!r}, which is {renamed[2]!r} under this workbook's "
-                            "regional settings, so the file's names are another region's. Opened "
-                            "with the settings of the region that saved it (regional_settings="
-                            "xlformat.RegionalSettings(...)), the table is refreshed and keeps the "
-                            "choice: nothing was changed",
-                            sheet=sheet.name,
-                        ) from exc
             beyond = [(sheet, p) for sheet, p in plans if p.beyond is not None]
             formatted = [(sheet, p) for sheet, p in plans if p.formats]
             # else a rule of xlio's writer xlcraft does not mirror: a legacy AutoFormat, say
