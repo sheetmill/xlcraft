@@ -27,7 +27,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `Workbook.platform` tells whose Excel it follows.
 
 ### Changed
-- **Requires the xlio, xlrecalc and xlformat that read a region's settings.** What they read, compute and show
+- **Requires xlio 0.13, xlformat 0.19 and xlrecalc 0.21** (`xlio==0.13.*`, `xlformat>=0.19,<1`,
+  `xlrecalc>=0.21,<1`), which read a region's settings. What they read, compute and show
   otherwise than before reaches an edit without `regional_settings=` too: the entries under Fixed on typed texts, and on
   recomputed results and sorts.
 - A cell whose number format names a language shows that language's month and day names: `[$-407]mmmm` is
@@ -36,17 +37,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Before, the message named xlio, the package that reads the file. It is an `xlio.PackageError`, as before.
 
 ### Fixed
-- **`Sheet.show_rows` could silently damage a sheet with form controls or embedded objects; Excel's repair of a file
-  whose controls are damaged empties the sheet.** Showing rows just below the sheet's last row took the `<xdr:row>`
-  tags out of their places in the sheet, one for each such row, up to two for each control or object, with no error
-  or notice. 0.2.0 to 0.5.0 do so; 0.1.0 does not. With a single tag of a control gone, Excel for Windows and Excel
-  for Mac find a problem and offer to repair the file: the repaired sheet has none of its cells and none of its
-  controls (xlio's captures `control_rows` and `control_rows_repair`, on both platforms). What Excel does with a
-  damaged object is not captured. `xlio.check`, from xlio 0.13.0 on, refuses a file whose controls lost a row; for
-  objects it does not look: there, `<oleObjects>` in the sheet's part holds fewer `<xdr:row>` than `<xdr:col>`, as
-  `<controls>` does. The cells are still in the file, and so is each lost row's number, as loose text, so don't save
-  over it with what the repair leaves: in the sheet's XML part inside the package, the tag put back around the number
-  gives the place again, `</xdr:colOff>1<xdr:rowOff>` becoming `</xdr:colOff><xdr:row>1</xdr:row><xdr:rowOff>`.
+- **`Sheet.show_rows` could silently damage a sheet with form controls or embedded objects:** showing rows just below
+  the sheet's last row, 0.2.0 to 0.5.0 took `<xdr:row>` tags out of the controls' and objects' places, and Excel's
+  repair of a file whose controls are damaged empties the sheet (xlio's captures `control_rows` and
+  `control_rows_repair`, both platforms; for objects not captured). A damaged file is recognized by its sheet's XML
+  part, where `<controls>` or `<oleObjects>` holds fewer `<xdr:row>` than `<xdr:col>`; `xlio.check`, from xlio 0.13.0
+  on, refuses it for controls, not for objects. Don't save over it with what the repair leaves: the cells and the lost
+  rows' numbers are still in it. To mend it, put the tag back around each number,
+  `</xdr:colOff>1<xdr:rowOff>` becoming `</xdr:colOff><xdr:row>1</xdr:row><xdr:rowOff>`.
 - **A pivot table filtered by a slicer over months, days or hours could silently lose the choice.** 0.2.0 to 0.5.0
   rename the groups of a file saved in another language's region as they refresh it: of `Jan` and `Mai` chosen, `Mai`
   became `May` and was dropped, with its rows, from the table and the slicer; with no chosen name left (`Mai` alone, the
@@ -54,13 +52,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   and nothing is changed. Opened with the settings of the region that saved the file,
   `regional_settings=RegionalSettings("de-DE")` for `Mai`, it is refreshed and keeps the choice. Of months Excel keeps
   the choice (capture `region_more`, both platforms); what it does with days and hours is not captured.
-- **A slicer could silently lose blank dates, and the records beyond a grouping's stated bounds,** when a file of the
-  other platform's Excel was refreshed, in the United States too. They are in the groups before the first date and after
-  the last, named by the short date: `<3/1/25` on the Mac and `<3/1/2025` in Windows. With one month switched off in the
-  slicer, both groups are chosen, and both went from the table and its grand total. A file is affected if a slicer
-  filters its groups of dates and the source has a blank date, whatever the bounds, or has dates beyond a `start=` or
-  `end=` given. 0.2.0 to 0.5.0 do so. The refresh is refused now (`pivot.slicer`); opened with the `platform=` that
-  saved the file, it keeps them. Where these groups hold no record, nothing is refused.
+- **A slicer could silently lose blank dates, and the records beyond a grouping's stated bounds,** when a file saved in
+  another region, or by the other platform's Excel in the United States too, was refreshed. They are in the groups
+  before the first date and after the last, named by the short date: `<01.03.2025` in Germany, `<3/1/2025` in the United
+  States in Windows and `<3/1/25` on the Mac. With one month switched off in the slicer, both groups are chosen, and both
+  went from the table and its grand total. A file is affected if a slicer filters its groups of dates and the source has
+  a blank date, whatever the bounds, or has dates beyond a `start=` or `end=` given. 0.2.0 to 0.5.0 do so. The refresh
+  is refused now (`pivot.slicer`); opened with the `regional_settings=` and the `platform=` that saved the file, it
+  keeps them. Where these groups hold no record, nothing is refused.
 - **A refresh of a pivot table grouped by months could hide another month than the one hidden,** where months had been
   moved by hand: with `Aug` moved to the front and `Feb` hidden, `Mar` was left out and `Feb` shown, with no error, in
   the United States too. 0.2.0 to 0.5.0 do so. The months keep their order and stay hidden as in the file (xlrecalc's

@@ -568,7 +568,7 @@ def test_a_cache_without_its_data_is_told_by_its_bounds(kind: str, tmp_path: Pat
     assert "Grand Total" in refresh(path, home, cells)
     one_off(path, values, group, home, "middle")
     without_records(path)
-    with pytest.raises(xlcraft.UnsupportedError, match="If the file was saved in another region"):
+    with pytest.raises(xlcraft.UnsupportedError, match="Opened with the settings of the region"):
         refresh(path, ("windows", "de-DE"), cells)
 
 
@@ -581,7 +581,7 @@ def test_a_cache_without_data_or_bounds_is_refused_only_for_a_loss(tmp_path: Pat
     assert shown["Grand Total"] == every - amount
     one_off(path, [None, *DATES], PivotGroup("months"), home, "middle")
     without_records(path, bounds=False)
-    with pytest.raises(xlcraft.UnsupportedError, match="If the file was saved in another region"):
+    with pytest.raises(xlcraft.UnsupportedError, match="Opened with the settings of the region"):
         refresh(path, ("mac", "en-US"), {})
 
 

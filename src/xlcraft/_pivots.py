@@ -1356,10 +1356,10 @@ def _check_names(
         "pivot.slicer",
         f"pivot table {table.name!r}: a slicer chose among the groups of {f.name!r}, and the "
         f"records of what the file calls {held[i]!r} are in {found.items[j]!r} under these "
-        "settings: the refresh would lose the choice. If the file was saved in another region or "
-        "by the other platform's Excel, open it with their settings (regional_settings="
-        "xlformat.RegionalSettings(...), platform=...), and the refresh keeps the choice: nothing "
-        "was changed",
+        "settings: the refresh would lose the choice, and nothing was changed. Opened with the "
+        "settings of the region and the platform that saved it (regional_settings="
+        "xlformat.RegionalSettings(...), platform=...), a file of another region or of the other "
+        "platform's Excel is refreshed and keeps the choice",
     )
 
 
