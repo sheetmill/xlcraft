@@ -11,6 +11,7 @@ import pytest
 
 import xlcraft
 from xlcraft import _chart_caches, _chart_refs
+from xlcraft._viewer import Viewer
 
 CAPTURES = Path(__file__).parent / "captures"
 # Excel's save of a workbook with charts on S, Other and a chart sheet, every cache Excel's own
@@ -153,8 +154,8 @@ def test_every_cache_excel_wrote_is_computed_from_its_cells(suite: str, platform
     held = [c for charts in _chart_refs.shown(data).values() for c in charts]
     sources = [(c, s) for c in held for s in _chart_caches._sources(c)]
     references = [s.reference for _, s in sources if s.reference is not None]
-    at_once = _chart_caches.Cells(data, None, platform, references)
-    one_by_one = _chart_caches.Cells(data, None, platform)
+    at_once = _chart_caches.Cells(data, None, Viewer.of(platform), references)
+    one_by_one = _chart_caches.Cells(data, None, Viewer.of(platform))
     for chart, source in sources:
         assert source.reference is not None
         for cells in (at_once, one_by_one):

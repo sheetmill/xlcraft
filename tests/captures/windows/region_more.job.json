@@ -1,0 +1,455 @@
+{
+ "schema": 1,
+ "job_id": "xlcraft-20261225-185616-region-more",
+ "package": "xlcraft",
+ "purpose": "xlcraft: a person's edits under Spain's regional settings",
+ "requires": {
+  "edition": "Microsoft 365"
+ },
+ "region": "es-ES",
+ "limits": {
+  "job_seconds": 2700,
+  "step_seconds": 120
+ },
+ "workbooks": [
+  {
+   "file": "region_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "save_as",
+     "name": "label_gtpoint.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "label_gtpoint__1",
+     "pivot": "GtPoint"
+    },
+    {
+     "op": "press_keys",
+     "id": "label_gtpoint__save",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "s"
+       ]
+      },
+      {
+       "wait": 3
+      }
+     ]
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "region_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "save_as",
+     "name": "label_gtcomma.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "label_gtcomma__1",
+     "pivot": "GtComma"
+    },
+    {
+     "op": "press_keys",
+     "id": "label_gtcomma__save",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "s"
+       ]
+      },
+      {
+       "wait": 3
+      }
+     ]
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "region_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "save_as",
+     "name": "label_eqpoint.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "label_eqpoint__1",
+     "pivot": "EqPoint"
+    },
+    {
+     "op": "press_keys",
+     "id": "label_eqpoint__save",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "s"
+       ]
+      },
+      {
+       "wait": 3
+      }
+     ]
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "region_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "save_as",
+     "name": "label_eqcomma.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "label_eqcomma__1",
+     "pivot": "EqComma"
+    },
+    {
+     "op": "press_keys",
+     "id": "label_eqcomma__save",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "s"
+       ]
+      },
+      {
+       "wait": 3
+      }
+     ]
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "region_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "save_as",
+     "name": "label_gtname.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "label_gtname__1",
+     "pivot": "GtName"
+    },
+    {
+     "op": "press_keys",
+     "id": "label_gtname__save",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "s"
+       ]
+      },
+      {
+       "wait": 3
+      }
+     ]
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "region_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "save_as",
+     "name": "label_nename.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "label_nename__1",
+     "pivot": "NeName"
+    },
+    {
+     "op": "press_keys",
+     "id": "label_nename__save",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "s"
+       ]
+      },
+      {
+       "wait": 3
+      }
+     ]
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "region_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "save_as",
+     "name": "slicer_months.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "refresh_pivot",
+     "id": "slicer_months__1",
+     "pivot": "Sliced"
+    },
+    {
+     "op": "press_keys",
+     "id": "slicer_months__save",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "s"
+       ]
+      },
+      {
+       "wait": 3
+      }
+     ]
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "region_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "save_as",
+     "name": "table.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "type_keys",
+     "id": "table__1",
+     "range": "Table!B3",
+     "text": [
+      "4,5",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "table__2",
+     "range": "Table!C3",
+     "text": [
+      "1/2/2026",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "table__3",
+     "range": "Table!A5",
+     "text": [
+      "nuevo",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "table__4",
+     "range": "Table!B5",
+     "text": [
+      "2,5",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "press_keys",
+     "id": "table__save",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "s"
+       ]
+      },
+      {
+       "wait": 3
+      }
+     ]
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "region_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "save_as",
+     "name": "table_header.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "type_keys",
+     "id": "table_header__1",
+     "range": "Table!B1",
+     "text": [
+      "1,5",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "table_header__2",
+     "range": "Table!C1",
+     "text": [
+      "1/2/2026",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "press_keys",
+     "id": "table_header__save",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "s"
+       ]
+      },
+      {
+       "wait": 3
+      }
+     ]
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "region_more_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "save_as",
+     "name": "table_formula.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "type_keys",
+     "id": "table_formula__1",
+     "range": "Table!D2",
+     "text": [
+      "=B2*1,5",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "press_keys",
+     "id": "table_formula__save",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "s"
+       ]
+      },
+      {
+       "wait": 3
+      }
+     ]
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  }
+ ]
+}

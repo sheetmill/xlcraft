@@ -1,0 +1,1025 @@
+case	what	where	found
+# capture/region_edits.py job xlcraft-20261225-095029-region-edits (manifest_sha256 3f4cd138b5aebd71e20fe5900d796bce8a918068d1aa6e7bc7d7db766f87034d); Excel 16.0.20527.20196, region de-DE
+typed	step 1	["type", "Typed!A2", "5 €"]	ok		
+typed	step 2	["type", "Typed!A3", "1,50 €"]	ok		
+typed	step 3	["type", "Typed!A4", "$5"]	ok		
+typed	step 4	["type", "Typed!A5", "1,5"]	ok		
+typed	step 5	["type", "Typed!A6", "1.5"]	ok		
+typed	step 6	["type", "Typed!A7", "1.2.2026"]	ok		
+typed	step 7	["type", "Typed!A8", "1.234"]	ok		
+typed	step 8	["type", "Typed!A9", "13:45"]	ok		
+typed	step 9	["type", "Typed!B2", "5 €"]	ok		
+typed	step 10	["type", "Typed!B3", "1,50 €"]	ok		
+typed	step 11	["type", "Typed!B4", "$5"]	ok		
+typed	step 12	["type", "Typed!B5", "1,5"]	ok		
+typed	step 13	["type", "Typed!B6", "1.5"]	ok		
+typed	step 14	["type", "Typed!B7", "1.2.2026"]	ok		
+typed	step 15	["type", "Typed!B8", "1.234"]	ok		
+typed	step 16	["type", "Typed!B9", "13:45"]	ok		
+typed	step 17	["type", "Typed!C2", "5 €"]	ok		
+typed	step 18	["type", "Typed!C3", "1,50 €"]	ok		
+typed	step 19	["type", "Typed!C4", "$5"]	ok		
+typed	step 20	["type", "Typed!C5", "1,5"]	ok		
+typed	step 21	["type", "Typed!C6", "1.5"]	ok		
+typed	step 22	["type", "Typed!C7", "1.2.2026"]	ok		
+typed	step 23	["type", "Typed!C8", "1.234"]	ok		
+typed	step 24	["type", "Typed!C9", "13:45"]	ok		
+typed	step 25	["type", "Typed!D2", "5 €"]	ok		
+typed	step 26	["type", "Typed!D3", "1,50 €"]	ok		
+typed	step 27	["type", "Typed!D4", "$5"]	ok		
+typed	step 28	["type", "Typed!D5", "1,5"]	ok		
+typed	step 29	["type", "Typed!D6", "1.5"]	ok		
+typed	step 30	["type", "Typed!D7", "1.2.2026"]	ok		
+typed	step 31	["type", "Typed!D8", "1.234"]	ok		
+typed	step 32	["type", "Typed!D9", "13:45"]	ok		
+typed	step 33	["type", "Typed!E2", "5 €"]	ok		
+typed	step 34	["type", "Typed!E3", "1,50 €"]	ok		
+typed	step 35	["type", "Typed!E4", "$5"]	ok		
+typed	step 36	["type", "Typed!E5", "1,5"]	ok		
+typed	step 37	["type", "Typed!E6", "1.5"]	ok		
+typed	step 38	["type", "Typed!E7", "1.2.2026"]	ok		
+typed	step 39	["type", "Typed!E8", "1.234"]	ok		
+typed	step 40	["type", "Typed!E9", "13:45"]	ok		
+typed	step 41	["type", "Typed!F2", "5 €"]	ok		
+typed	step 42	["type", "Typed!F3", "1,50 €"]	ok		
+typed	step 43	["type", "Typed!F4", "$5"]	ok		
+typed	step 44	["type", "Typed!F5", "1,5"]	ok		
+typed	step 45	["type", "Typed!F6", "1.5"]	ok		
+typed	step 46	["type", "Typed!F7", "1.2.2026"]	ok		
+typed	step 47	["type", "Typed!F8", "1.234"]	ok		
+typed	step 48	["type", "Typed!F9", "13:45"]	ok		
+typed	step 49	["type", "Typed!G2", "5 €"]	ok		
+typed	step 50	["type", "Typed!G3", "1,50 €"]	ok		
+typed	step 51	["type", "Typed!G4", "$5"]	ok		
+typed	step 52	["type", "Typed!G5", "1,5"]	ok		
+typed	step 53	["type", "Typed!G6", "1.5"]	ok		
+typed	step 54	["type", "Typed!G7", "1.2.2026"]	ok		
+typed	step 55	["type", "Typed!G8", "1.234"]	ok		
+typed	step 56	["type", "Typed!G9", "13:45"]	ok		
+typed	step 57	["type", "Typed!H2", "5 €"]	ok		
+typed	step 58	["type", "Typed!H3", "1,50 €"]	ok		
+typed	step 59	["type", "Typed!H4", "$5"]	ok		
+typed	step 60	["type", "Typed!H5", "1,5"]	ok		
+typed	step 61	["type", "Typed!H6", "1.5"]	ok		
+typed	step 62	["type", "Typed!H7", "1.2.2026"]	ok		
+typed	step 63	["type", "Typed!H8", "1.234"]	ok		
+typed	step 64	["type", "Typed!H9", "13:45"]	ok		
+typed	step 65	["type", "Typed!I2", "5 €"]	ok		
+typed	step 66	["type", "Typed!I3", "1,50 €"]	ok		
+typed	step 67	["type", "Typed!I4", "$5"]	ok		
+typed	step 68	["type", "Typed!I5", "1,5"]	ok		
+typed	step 69	["type", "Typed!I6", "1.5"]	ok		
+typed	step 70	["type", "Typed!I7", "1.2.2026"]	ok		
+typed	step 71	["type", "Typed!I8", "1.234"]	ok		
+typed	step 72	["type", "Typed!I9", "13:45"]	ok		
+typed	cell	Typed!A1	'x'		0	
+typed	cell	Typed!B1	'x'		0	
+typed	cell	Typed!C1	'x'		0	
+typed	cell	Typed!D1	'x'		0	
+typed	cell	Typed!E1	'x'		0	
+typed	cell	Typed!F1	'x'		0	
+typed	cell	Typed!G1	'x'		0	
+typed	cell	Typed!H1	'x'		0	
+typed	cell	Typed!I1	'x'		0	
+typed	cell	Typed!A2	5.0		6	#,##0\ "€";[Red]\-#,##0\ "€"
+typed	cell	Typed!B2	5.0		164	"$"#,##0_);[Red]\("$"#,##0\)
+typed	cell	Typed!C2	5.0		165	_("$"* #,##0.00_);_("$"* \(#,##0.00\);_("$"* "-"??_);_(@_)
+typed	cell	Typed!D2	5.0		166	[$$-409]#,##0.00
+typed	cell	Typed!E2	5.0		167	#,##0.00\ "€"
+typed	cell	Typed!F2	5.0		6	#,##0\ "€";[Red]\-#,##0\ "€"
+typed	cell	Typed!G2	5.0		168	yyyy\-mm\-dd
+typed	cell	Typed!H2	5.0		4	
+typed	cell	Typed!I2	'5 €%'		9	
+typed	cell	Typed!A3	1.5		8	#,##0.00\ "€";[Red]\-#,##0.00\ "€"
+typed	cell	Typed!B3	1.5		164	"$"#,##0_);[Red]\("$"#,##0\)
+typed	cell	Typed!C3	1.5		165	_("$"* #,##0.00_);_("$"* \(#,##0.00\);_("$"* "-"??_);_(@_)
+typed	cell	Typed!D3	1.5		166	[$$-409]#,##0.00
+typed	cell	Typed!E3	1.5		167	#,##0.00\ "€"
+typed	cell	Typed!F3	1.5		8	#,##0.00\ "€";[Red]\-#,##0.00\ "€"
+typed	cell	Typed!G3	1.5		168	yyyy\-mm\-dd
+typed	cell	Typed!H3	1.5		4	
+typed	cell	Typed!I3	'1,50 €%'		9	
+typed	cell	Typed!A4	'$5'		0	
+typed	cell	Typed!B4	'$5'		164	"$"#,##0_);[Red]\("$"#,##0\)
+typed	cell	Typed!C4	'$5'		165	_("$"* #,##0.00_);_("$"* \(#,##0.00\);_("$"* "-"??_);_(@_)
+typed	cell	Typed!D4	'$5'		166	[$$-409]#,##0.00
+typed	cell	Typed!E4	'$5'		167	#,##0.00\ "€"
+typed	cell	Typed!F4	'$5'		14	
+typed	cell	Typed!G4	'$5'		168	yyyy\-mm\-dd
+typed	cell	Typed!H4	'$5'		4	
+typed	cell	Typed!I4	'$5'		9	
+typed	cell	Typed!A5	1.5		0	
+typed	cell	Typed!B5	1.5		164	"$"#,##0_);[Red]\("$"#,##0\)
+typed	cell	Typed!C5	1.5		165	_("$"* #,##0.00_);_("$"* \(#,##0.00\);_("$"* "-"??_);_(@_)
+typed	cell	Typed!D5	1.5		166	[$$-409]#,##0.00
+typed	cell	Typed!E5	1.5		167	#,##0.00\ "€"
+typed	cell	Typed!F5	1.5		14	
+typed	cell	Typed!G5	1.5		168	yyyy\-mm\-dd
+typed	cell	Typed!H5	1.5		4	
+typed	cell	Typed!I5	0.015		9	
+typed	cell	Typed!A6	46143.0		16	
+typed	cell	Typed!B6	46143.0		164	"$"#,##0_);[Red]\("$"#,##0\)
+typed	cell	Typed!C6	46143.0		165	_("$"* #,##0.00_);_("$"* \(#,##0.00\);_("$"* "-"??_);_(@_)
+typed	cell	Typed!D6	46143.0		166	[$$-409]#,##0.00
+typed	cell	Typed!E6	46143.0		167	#,##0.00\ "€"
+typed	cell	Typed!F6	46143.0		14	
+typed	cell	Typed!G6	46143.0		168	yyyy\-mm\-dd
+typed	cell	Typed!H6	46143.0		4	
+typed	cell	Typed!I6	'1.5%'		9	
+typed	cell	Typed!A7	46054.0		14	
+typed	cell	Typed!B7	46054.0		164	"$"#,##0_);[Red]\("$"#,##0\)
+typed	cell	Typed!C7	46054.0		165	_("$"* #,##0.00_);_("$"* \(#,##0.00\);_("$"* "-"??_);_(@_)
+typed	cell	Typed!D7	46054.0		166	[$$-409]#,##0.00
+typed	cell	Typed!E7	46054.0		167	#,##0.00\ "€"
+typed	cell	Typed!F7	46054.0		14	
+typed	cell	Typed!G7	46054.0		168	yyyy\-mm\-dd
+typed	cell	Typed!H7	46054.0		4	
+typed	cell	Typed!I7	'1.2.2026%'		9	
+typed	cell	Typed!A8	1234.0		3	
+typed	cell	Typed!B8	1234.0		164	"$"#,##0_);[Red]\("$"#,##0\)
+typed	cell	Typed!C8	1234.0		165	_("$"* #,##0.00_);_("$"* \(#,##0.00\);_("$"* "-"??_);_(@_)
+typed	cell	Typed!D8	1234.0		166	[$$-409]#,##0.00
+typed	cell	Typed!E8	1234.0		167	#,##0.00\ "€"
+typed	cell	Typed!F8	1234.0		14	
+typed	cell	Typed!G8	1234.0		168	yyyy\-mm\-dd
+typed	cell	Typed!H8	1234.0		4	
+typed	cell	Typed!I8	12.34		9	
+typed	cell	Typed!A9	0.5729166666666666		20	
+typed	cell	Typed!B9	0.5729166666666666		164	"$"#,##0_);[Red]\("$"#,##0\)
+typed	cell	Typed!C9	0.5729166666666666		165	_("$"* #,##0.00_);_("$"* \(#,##0.00\);_("$"* "-"??_);_(@_)
+typed	cell	Typed!D9	0.5729166666666666		166	[$$-409]#,##0.00
+typed	cell	Typed!E9	0.5729166666666666		167	#,##0.00\ "€"
+typed	cell	Typed!F9	0.5729166666666666		20	
+typed	cell	Typed!G9	0.5729166666666666		168	yyyy\-mm\-dd
+typed	cell	Typed!H9	0.5729166666666666		4	
+typed	cell	Typed!I9	'13:45%'		9	
+checked	step 1	["type", "Checked!A1", "1,5"]	ok		box Microsoft Excel:
+checked	step 2	["type", "Checked!A2", "1.5"]	ok		
+checked	step 3	["type", "Checked!A3", "2,5"]	ok		box Microsoft Excel:
+checked	step 4	["type", "Checked!A4", "2.5"]	ok		
+checked	step 5	["type", "Checked!A5", "Ja"]	ok		
+checked	step 6	["type", "Checked!B1", "1,5"]	ok		
+checked	step 7	["type", "Checked!B2", "0,5"]	ok		box Microsoft Excel:
+checked	step 8	["type", "Checked!B3", "1.5"]	ok		
+checked	cell	Checked!B1	1.5		0	
+checked	cell	Checked!A2	46143.0		16	
+checked	cell	Checked!B3	46143.0		16	
+checked	cell	Checked!A4	46144.0		16	
+checked	cell	Checked!A5	'Ja'		0	
+fit	step 1	["type", "Fit!A2", "31.12.2026 13:45"]	ok		
+fit	step 2	["type", "Fit!B2", "1234567,89 €"]	ok		
+fit	step 3	["type", "Fit!C2", "31. Dezember 2026"]	ok		
+fit	step 4	["type", "Fit!D2", "12345678901,5"]	ok		
+fit	step 5	["type", "Fit!E2", "31.12.2026"]	ok		
+fit	step 6	["autofit", "Fit", "G:N"]	ok		
+fit	cell	Fit!A1	'typed'		0	
+fit	cell	Fit!A2	46387.572916666664		22	
+fit	cell	Fit!B2	1234567.89		8	#,##0.00\ "€";[Red]\-#,##0.00\ "€"
+fit	cell	Fit!C2	46387.0		15	
+fit	cell	Fit!D2	12345678901.5		0	
+fit	cell	Fit!E2	46387.0		14	
+fit	cell	Fit!G2	46387.0		14	
+fit	cell	Fit!H2	46387.5729166667		22	
+fit	cell	Fit!I2	46387.0		169	dddd\,\ d\.\ mmmm\ yyyy
+fit	cell	Fit!J2	1234.5		0	
+fit	cell	Fit!K2	1234567.891		4	
+fit	cell	Fit!L2	-1234.5		164	"$"#,##0_);[Red]\("$"#,##0\)
+fit	cell	Fit!M2	'Müller-Österreich'		0	
+fit	cell	Fit!N2	46387.0		170	[$-F800]dddd\,\ mmmm\ dd\,\ yyyy
+fit	column	Fit!1:1	15.28515625	1	1
+fit	column	Fit!2:2	13.28515625	1	1
+fit	column	Fit!3:3	9.7109375	1	1
+fit	column	Fit!4:4	12	1	1
+fit	column	Fit!5:5	10.140625	1	1
+fit	column	Fit!7:7	10.140625	1	1
+fit	column	Fit!8:8	15.28515625	1	1
+fit	column	Fit!9:9	29.28515625	1	1
+fit	column	Fit!10:10	7	1	1
+fit	column	Fit!11:11	11.7109375	1	1
+fit	column	Fit!12:12	8	1	1
+fit	column	Fit!13:13	17	1	1
+fit	column	Fit!14:14	29.28515625	1	1
+box_gt	step 1	["filter_box", 3, ["G", "2,5"]]	ok		
+box_gt	filter	List	autoFilter	<autoFilter ref="A1:E7"><filterColumn colId="2"><customFilters><customFilter operator="greaterThan" val="2.5"/></customFilters></filterColumn></autoFilter>
+box_gt	filter	List	hidden	2,3
+box_gt_point	step 1	["filter_box", 3, ["G", "2.5"]]	ok		
+box_gt_point	filter	List	autoFilter	<autoFilter ref="A1:E7"><filterColumn colId="2"><customFilters><customFilter operator="greaterThan" val="46144"/></customFilters></filterColumn></autoFilter>
+box_gt_point	filter	List	hidden	2,3,4,5,6,7
+box_eq	step 1	["filter_box", 3, ["E", "1,5"]]	ok		
+box_eq	filter	List	autoFilter	<autoFilter ref="A1:E7"><filterColumn colId="2"><filters><filter val="1,5"/></filters></filterColumn></autoFilter>
+box_eq	filter	List	hidden	3,4,5,6,7
+box_eq_shown	step 1	["filter_box", 4, ["E", "1.234,50"]]	ok		
+box_eq_shown	filter	List	autoFilter	<autoFilter ref="A1:E7"><filterColumn colId="3"><filters><filter val="1.234,50"/></filters></filterColumn></autoFilter>
+box_eq_shown	filter	List	hidden	3,4,5,6,7
+box_eq_plain	step 1	["filter_box", 4, ["E", "1234,5"]]	ok		
+box_eq_plain	filter	List	autoFilter	<autoFilter ref="A1:E7"><filterColumn colId="3"><filters><filter val="1234,5"/></filters></filterColumn></autoFilter>
+box_eq_plain	filter	List	hidden	2,3,4,5,6,7
+box_date_after	step 1	["filter_box", 2, ["A", "1.2.2026"]]	error	a dialog was left open at the end of the step ('Custom Autofilter'); Escape was pressed in it	
+box_date_after	filter	List	autoFilter	-
+box_date_after	filter	List	hidden	-
+box_date_eq	step 1	["filter_box", 2, ["E", "1.2.2026"]]	ok		
+box_date_eq	filter	List	autoFilter	<autoFilter ref="A1:E7"><filterColumn colId="1"><filters><filter val="1.2.2026"/></filters></filterColumn></autoFilter>
+box_date_eq	filter	List	hidden	2,3,4,5,6,7
+box_text	step 1	["filter_box", 1, ["I", "Ä"]]	ok		
+box_text	filter	List	autoFilter	<autoFilter ref="A1:E7"><filterColumn colId="0"><customFilters><customFilter val="Ä*"/></customFilters></filterColumn></autoFilter>
+box_text	filter	List	hidden	2,4,5,6,7
+om_gt	step 1	["filter", 3, ">2.5", null]	ok		
+om_gt	filter	List	autoFilter	<autoFilter ref="A1:E7"><filterColumn colId="2"><customFilters><customFilter operator="greaterThan" val="2.5"/></customFilters></filterColumn></autoFilter>
+om_gt	filter	List	hidden	2,3
+om_eq	step 1	["filter", 3, "=1.5", null]	ok		
+om_eq	filter	List	autoFilter	<autoFilter ref="A1:E7"><filterColumn colId="2"><filters><filter val="1.5"/></filters></filterColumn></autoFilter>
+om_eq	filter	List	hidden	2,3,4,5,6,7
+om_eq_comma	step 1	["filter", 3, "=1,5", null]	ok		
+om_eq_comma	filter	List	autoFilter	<autoFilter ref="A1:E7"><filterColumn colId="2"><filters><filter val="1,5"/></filters></filterColumn></autoFilter>
+om_eq_comma	filter	List	hidden	3,4,5,6,7
+om_date	step 1	["filter", 2, ">2/1/2026", null]	ok		
+om_date	filter	List	autoFilter	<autoFilter ref="A1:E7"><filterColumn colId="1"><customFilters><customFilter operator="greaterThan" val="46054"/></customFilters></filterColumn></autoFilter>
+om_date	filter	List	hidden	2,3,6
+om_values	step 1	["filter", 3, null, ["1,5", "3"]]	ok		
+om_values	filter	List	autoFilter	<autoFilter ref="A1:E7"><filterColumn colId="2"><filters><filter val="1,5"/><filter val="3"/></filters></filterColumn></autoFilter>
+om_values	filter	List	hidden	3,4,5,7
+om_values_shown	step 1	["filter", 4, null, ["1.234,50"]]	ok		
+om_values_shown	filter	List	autoFilter	<autoFilter ref="A1:E7"><filterColumn colId="3"><filters><filter val="1.234,50"/></filters></filterColumn></autoFilter>
+om_values_shown	filter	List	hidden	3,4,5,6,7
+held	step 1	["reapply", "gt_point"]	ok		
+held	step 2	["reapply", "gt_comma"]	ok		
+held	step 3	["reapply", "eq_point"]	ok		
+held	step 4	["reapply", "eq_comma"]	ok		
+held	step 5	["reapply", "ne_point"]	ok		
+held	step 6	["reapply", "ne_comma"]	ok		
+held	step 7	["reapply", "list_point"]	ok		
+held	step 8	["reapply", "list_comma"]	ok		
+held	step 9	["reapply", "list_shown"]	ok		
+held	step 10	["reapply", "list_shown_us"]	ok		
+held	step 11	["reapply", "list_date"]	ok		
+held	step 12	["reapply", "list_date_us"]	ok		
+held	step 13	["reapply", "gt_date"]	ok		
+held	step 14	["reapply", "gt_date_text"]	ok		
+held	filter	eq_comma	autoFilter	<autoFilter ref="A1:E7"><filterColumn colId="2"><filters><filter val="1,5"/></filters></filterColumn></autoFilter>
+held	filter	eq_comma	hidden	3,4,5,6,7
+held	filter	eq_point	autoFilter	<autoFilter ref="A1:E7"><filterColumn colId="2"><filters><filter val="1.5"/></filters></filterColumn></autoFilter>
+held	filter	eq_point	hidden	2,3,4,5,6,7
+held	filter	gt_comma	autoFilter	<autoFilter ref="A1:E7"><filterColumn colId="2"><customFilters><customFilter operator="greaterThan" val="2,5"/></customFilters></filterColumn></autoFilter>
+held	filter	gt_comma	hidden	2,3,4,5,6,7
+held	filter	gt_date	autoFilter	<autoFilter ref="A1:E7"><filterColumn colId="1"><customFilters><customFilter operator="greaterThan" val="46054"/></customFilters></filterColumn></autoFilter>
+held	filter	gt_date	hidden	2,3,6
+held	filter	gt_date_text	autoFilter	<autoFilter ref="A1:E7"><filterColumn colId="1"><customFilters><customFilter operator="greaterThan" val="1.2.2026"/></customFilters></filterColumn></autoFilter>
+held	filter	gt_date_text	hidden	2,3,4,5,6,7
+held	filter	gt_point	autoFilter	<autoFilter ref="A1:E7"><filterColumn colId="2"><customFilters><customFilter operator="greaterThan" val="2.5"/></customFilters></filterColumn></autoFilter>
+held	filter	gt_point	hidden	2,3
+held	filter	list_comma	autoFilter	<autoFilter ref="A1:E7"><filterColumn colId="2"><filters><filter val="1,5"/></filters></filterColumn></autoFilter>
+held	filter	list_comma	hidden	3,4,5,6,7
+held	filter	list_date	autoFilter	<autoFilter ref="A1:E7"><filterColumn colId="1"><filters><filter val="01.02.2026"/><filter val="01.02.26"/></filters></filterColumn></autoFilter>
+held	filter	list_date	hidden	3,4,5,6,7
+held	filter	list_date_us	autoFilter	<autoFilter ref="A1:E7"><filterColumn colId="1"><filters><filter val="2/1/2026"/><filter val="2/1/26"/></filters></filterColumn></autoFilter>
+held	filter	list_date_us	hidden	2,3,4,5,6,7
+held	filter	list_point	autoFilter	<autoFilter ref="A1:E7"><filterColumn colId="2"><filters><filter val="1.5"/></filters></filterColumn></autoFilter>
+held	filter	list_point	hidden	2,3,4,5,6,7
+held	filter	list_shown	autoFilter	<autoFilter ref="A1:E7"><filterColumn colId="3"><filters><filter val="1.234,50"/></filters></filterColumn></autoFilter>
+held	filter	list_shown	hidden	3,4,5,6,7
+held	filter	list_shown_us	autoFilter	<autoFilter ref="A1:E7"><filterColumn colId="3"><filters><filter val="1,234.50"/></filters></filterColumn></autoFilter>
+held	filter	list_shown_us	hidden	2,3,4,5,6,7
+held	filter	ne_comma	autoFilter	<autoFilter ref="A1:E7"><filterColumn colId="2"><customFilters><customFilter operator="notEqual" val="1,5"/></customFilters></filterColumn></autoFilter>
+held	filter	ne_comma	hidden	-
+held	filter	ne_point	autoFilter	<autoFilter ref="A1:E7"><filterColumn colId="2"><customFilters><customFilter operator="notEqual" val="1.5"/></customFilters></filterColumn></autoFilter>
+held	filter	ne_point	hidden	2
+sort_name	step 1	["sort", "A"]	ok		
+sort_name	cell	List!A1	'Name'		0	
+sort_name	cell	List!B1	'Date'		0	
+sort_name	cell	List!C1	'Amount'		0	
+sort_name	cell	List!D1	'Shown'		0	
+sort_name	cell	List!E1	'Text'		0	
+sort_name	cell	List!A2	'Adam'		0	
+sort_name	cell	List!B2	46085.0		14	
+sort_name	cell	List!C2	46143.0		0	
+sort_name	cell	List!D2	1000.0		4	
+sort_name	cell	List!E2	'März'		0	
+sort_name	cell	List!A3	'Ärger'		0	
+sort_name	cell	List!B3	46024.0		14	
+sort_name	cell	List!C3	2.5		0	
+sort_name	cell	List!D3	1.5		4	
+sort_name	cell	List!E3	'1.5'		0	
+sort_name	cell	List!A4	'Müller'		0	
+sort_name	cell	List!B4	46155.0		14	
+sort_name	cell	List!C4	1234.5		0	
+sort_name	cell	List!D4	2.25		4	
+sort_name	cell	List!E4	'Mai'		0	
+sort_name	cell	List!A5	'Österreich'		0	
+sort_name	cell	List!B5	46143.0		14	
+sort_name	cell	List!C5	15.0		0	
+sort_name	cell	List!D5	15.0		4	
+sort_name	cell	List!E5	'3'		0	
+sort_name	cell	List!A6	'Zebra'		0	
+sort_name	cell	List!B6	46022.0		14	
+sort_name	cell	List!C6	3.0		0	
+sort_name	cell	List!D6	99.0		4	
+sort_name	cell	List!E6	'1.2.2026'		0	
+sort_name	cell	List!A7	'Zöller'		0	
+sort_name	cell	List!B7	46054.0		14	
+sort_name	cell	List!C7	1.5		0	
+sort_name	cell	List!D7	1234.5		4	
+sort_name	cell	List!E7	'1,5'		0	
+sort_date	step 1	["sort", "B"]	ok		
+sort_date	cell	List!A1	'Name'		0	
+sort_date	cell	List!B1	'Date'		0	
+sort_date	cell	List!C1	'Amount'		0	
+sort_date	cell	List!D1	'Shown'		0	
+sort_date	cell	List!E1	'Text'		0	
+sort_date	cell	List!A2	'Zebra'		0	
+sort_date	cell	List!B2	46022.0		14	
+sort_date	cell	List!C2	3.0		0	
+sort_date	cell	List!D2	99.0		4	
+sort_date	cell	List!E2	'1.2.2026'		0	
+sort_date	cell	List!A3	'Ärger'		0	
+sort_date	cell	List!B3	46024.0		14	
+sort_date	cell	List!C3	2.5		0	
+sort_date	cell	List!D3	1.5		4	
+sort_date	cell	List!E3	'1.5'		0	
+sort_date	cell	List!A4	'Zöller'		0	
+sort_date	cell	List!B4	46054.0		14	
+sort_date	cell	List!C4	1.5		0	
+sort_date	cell	List!D4	1234.5		4	
+sort_date	cell	List!E4	'1,5'		0	
+sort_date	cell	List!A5	'Adam'		0	
+sort_date	cell	List!B5	46085.0		14	
+sort_date	cell	List!C5	46143.0		0	
+sort_date	cell	List!D5	1000.0		4	
+sort_date	cell	List!E5	'März'		0	
+sort_date	cell	List!A6	'Österreich'		0	
+sort_date	cell	List!B6	46143.0		14	
+sort_date	cell	List!C6	15.0		0	
+sort_date	cell	List!D6	15.0		4	
+sort_date	cell	List!E6	'3'		0	
+sort_date	cell	List!A7	'Müller'		0	
+sort_date	cell	List!B7	46155.0		14	
+sort_date	cell	List!C7	1234.5		0	
+sort_date	cell	List!D7	2.25		4	
+sort_date	cell	List!E7	'Mai'		0	
+sort_text	step 1	["sort", "E"]	ok		
+sort_text	cell	List!A1	'Name'		0	
+sort_text	cell	List!B1	'Date'		0	
+sort_text	cell	List!C1	'Amount'		0	
+sort_text	cell	List!D1	'Shown'		0	
+sort_text	cell	List!E1	'Text'		0	
+sort_text	cell	List!A2	'Zöller'		0	
+sort_text	cell	List!B2	46054.0		14	
+sort_text	cell	List!C2	1.5		0	
+sort_text	cell	List!D2	1234.5		4	
+sort_text	cell	List!E2	'1,5'		0	
+sort_text	cell	List!A3	'Zebra'		0	
+sort_text	cell	List!B3	46022.0		14	
+sort_text	cell	List!C3	3.0		0	
+sort_text	cell	List!D3	99.0		4	
+sort_text	cell	List!E3	'1.2.2026'		0	
+sort_text	cell	List!A4	'Ärger'		0	
+sort_text	cell	List!B4	46024.0		14	
+sort_text	cell	List!C4	2.5		0	
+sort_text	cell	List!D4	1.5		4	
+sort_text	cell	List!E4	'1.5'		0	
+sort_text	cell	List!A5	'Österreich'		0	
+sort_text	cell	List!B5	46143.0		14	
+sort_text	cell	List!C5	15.0		0	
+sort_text	cell	List!D5	15.0		4	
+sort_text	cell	List!E5	'3'		0	
+sort_text	cell	List!A6	'Müller'		0	
+sort_text	cell	List!B6	46155.0		14	
+sort_text	cell	List!C6	1234.5		0	
+sort_text	cell	List!D6	2.25		4	
+sort_text	cell	List!E6	'Mai'		0	
+sort_text	cell	List!A7	'Adam'		0	
+sort_text	cell	List!B7	46085.0		14	
+sort_text	cell	List!C7	46143.0		0	
+sort_text	cell	List!D7	1000.0		4	
+sort_text	cell	List!E7	'März'		0	
+replace_comma	step 1	["replace", "Bar!A1:A6", ",", "."]	ok		
+replace_comma	cell	Bar!A1	46143.0		16	
+replace_comma	cell	Bar!A2	'1234.5'		4	
+replace_comma	cell	Bar!A3	46054.0		14	
+replace_comma	cell	Bar!A4	115357.5	A1*1.5+SUM(A1,A2)	0	
+replace_comma	cell	Bar!A5	'a,b;c'		0	
+replace_comma	cell	Bar!A6	46054.5		22	
+replace_date	step 1	["replace", "Bar!A1:A6", "1.2.", "3.4."]	ok		
+replace_date	cell	Bar!A1	1.5		0	
+replace_date	cell	Bar!A2	1234.5		4	
+replace_date	cell	Bar!A3	46054.0		14	
+replace_date	cell	Bar!A4	1238.25	A1*1.5+SUM(A1,A2)	0	
+replace_date	cell	Bar!A5	'a,b;c'		0	
+replace_date	cell	Bar!A6	46054.5		22	
+replace_zero	step 1	["replace", "Bar!A1:A6", "2026", "2025"]	ok		
+replace_zero	cell	Bar!A1	1.5		0	
+replace_zero	cell	Bar!A2	1234.5		4	
+replace_zero	cell	Bar!A3	45689.0		14	
+replace_zero	cell	Bar!A4	1238.25	A1*1.5+SUM(A1,A2)	0	
+replace_zero	cell	Bar!A5	'a,b;c'		0	
+replace_zero	cell	Bar!A6	45689.5		22	
+replace_point	step 1	["replace", "Bar!A1:A6", "1.5", "2.5"]	ok		
+replace_point	cell	Bar!A1	1.5		0	
+replace_point	cell	Bar!A2	1234.5		4	
+replace_point	cell	Bar!A3	46054.0		14	
+replace_point	cell	Bar!A4	1238.25	A1*1.5+SUM(A1,A2)	0	
+replace_point	cell	Bar!A5	'a,b;c'		0	
+replace_point	cell	Bar!A6	46054.5		22	
+replace_in_formula	step 1	["replace", "Bar!A1:A6", "1,5", "2,5"]	ok		
+replace_in_formula	cell	Bar!A1	2.5		0	
+replace_in_formula	cell	Bar!A2	1234.5		4	
+replace_in_formula	cell	Bar!A3	46054.0		14	
+replace_in_formula	cell	Bar!A4	1243.25	A1*2.5+SUM(A1,A2)	0	
+replace_in_formula	cell	Bar!A5	'a,b;c'		0	
+replace_in_formula	cell	Bar!A6	46054.5		22	
+replace_list	step 1	["replace", "Bar!A1:A6", ";", "+"]	ok		
+replace_list	cell	Bar!A1	1.5		0	
+replace_list	cell	Bar!A2	1234.5		4	
+replace_list	cell	Bar!A3	46054.0		14	
+replace_list	cell	Bar!A4	1238.25	A1*1.5+SUM(A1+A2)	0	
+replace_list	cell	Bar!A5	'a,b+c'		0	
+replace_list	cell	Bar!A6	46054.5		22	
+chart	step 1	["write", "Data!C3", 7.5]	ok		
+chart	cell	Data!A1	'Date'		0	
+chart	cell	Data!B1	'Month'		0	
+chart	cell	Data!C1	'Amount'		0	
+chart	cell	Data!D1	'Euro'		0	
+chart	cell	Data!E1	'Time'		0	
+chart	cell	Data!F1	'Own'		0	
+chart	cell	Data!G1	'Name'		0	
+chart	cell	Data!A2	46027.0		14	
+chart	cell	Data!B2	46027.0		17	
+chart	cell	Data!C2	2.5		4	
+chart	cell	Data!D2	2000.0		165	_("$"* #,##0.00_);_("$"* \(#,##0.00\);_("$"* "-"??_);_(@_)
+chart	cell	Data!E2	46027.25		22	
+chart	cell	Data!F2	46027.0		172	dd\.mm\.yyyy
+chart	cell	Data!G2	'Adam'		0	
+chart	cell	Data!A3	46058.0		14	
+chart	cell	Data!B3	46058.0		17	
+chart	cell	Data!C3	7.5		4	
+chart	cell	Data!D3	3000.0		165	_("$"* #,##0.00_);_("$"* \(#,##0.00\);_("$"* "-"??_);_(@_)
+chart	cell	Data!E3	46058.25		22	
+chart	cell	Data!F3	46058.0		172	dd\.mm\.yyyy
+chart	cell	Data!G3	'Müller'		0	
+chart	cell	Data!A4	46086.0		14	
+chart	cell	Data!B4	46086.0		17	
+chart	cell	Data!C4	4.5		4	
+chart	cell	Data!D4	4000.0		165	_("$"* #,##0.00_);_("$"* \(#,##0.00\);_("$"* "-"??_);_(@_)
+chart	cell	Data!E4	46086.25		22	
+chart	cell	Data!F4	46086.0		172	dd\.mm\.yyyy
+chart	cell	Data!G4	'Adam'		0	
+chart	cell	Data!A5	46117.0		14	
+chart	cell	Data!B5	46117.0		17	
+chart	cell	Data!C5	5.5		4	
+chart	cell	Data!D5	5000.0		165	_("$"* #,##0.00_);_("$"* \(#,##0.00\);_("$"* "-"??_);_(@_)
+chart	cell	Data!E5	46117.25		22	
+chart	cell	Data!F5	46117.0		172	dd\.mm\.yyyy
+chart	cell	Data!G5	'Müller'		0	
+chart	cell	Data!A6	46147.0		14	
+chart	cell	Data!B6	46147.0		17	
+chart	cell	Data!C6	6.5		4	
+chart	cell	Data!D6	6000.0		165	_("$"* #,##0.00_);_("$"* \(#,##0.00\);_("$"* "-"??_);_(@_)
+chart	cell	Data!E6	46147.25		22	
+chart	cell	Data!F6	46147.0		172	dd\.mm\.yyyy
+chart	cell	Data!G6	'Adam'		0	
+chart	cell	Data!A7	46178.0		14	
+chart	cell	Data!B7	46178.0		17	
+chart	cell	Data!C7	7.5		4	
+chart	cell	Data!D7	7000.0		165	_("$"* #,##0.00_);_("$"* \(#,##0.00\);_("$"* "-"??_);_(@_)
+chart	cell	Data!E7	46178.25		22	
+chart	cell	Data!F7	46178.0		172	dd\.mm\.yyyy
+chart	cell	Data!G7	'Müller'		0	
+chart	cell	Data!A8	46208.0		14	
+chart	cell	Data!B8	46208.0		17	
+chart	cell	Data!C8	8.5		4	
+chart	cell	Data!D8	8000.0		165	_("$"* #,##0.00_);_("$"* \(#,##0.00\);_("$"* "-"??_);_(@_)
+chart	cell	Data!E8	46208.25		22	
+chart	cell	Data!F8	46208.0		172	dd\.mm\.yyyy
+chart	cell	Data!G8	'Adam'		0	
+chart	cell	Data!A9	46239.0		14	
+chart	cell	Data!B9	46239.0		17	
+chart	cell	Data!C9	9.5		4	
+chart	cell	Data!D9	9000.0		165	_("$"* #,##0.00_);_("$"* \(#,##0.00\);_("$"* "-"??_);_(@_)
+chart	cell	Data!E9	46239.25		22	
+chart	cell	Data!F9	46239.0		172	dd\.mm\.yyyy
+chart	cell	Data!G9	'Müller'		0	
+chart	cell	Data!A10	46270.0		14	
+chart	cell	Data!B10	46270.0		17	
+chart	cell	Data!C10	10.5		4	
+chart	cell	Data!D10	10000.0		165	_("$"* #,##0.00_);_("$"* \(#,##0.00\);_("$"* "-"??_);_(@_)
+chart	cell	Data!E10	46270.25		22	
+chart	cell	Data!F10	46270.0		172	dd\.mm\.yyyy
+chart	cell	Data!G10	'Adam'		0	
+chart	cell	Data!A11	46300.0		14	
+chart	cell	Data!B11	46300.0		17	
+chart	cell	Data!C11	11.5		4	
+chart	cell	Data!D11	11000.0		165	_("$"* #,##0.00_);_("$"* \(#,##0.00\);_("$"* "-"??_);_(@_)
+chart	cell	Data!E11	46300.25		22	
+chart	cell	Data!F11	46300.0		172	dd\.mm\.yyyy
+chart	cell	Data!G11	'Müller'		0	
+chart	cell	Data!A12	46331.0		14	
+chart	cell	Data!B12	46331.0		17	
+chart	cell	Data!C12	12.5		4	
+chart	cell	Data!D12	12000.0		165	_("$"* #,##0.00_);_("$"* \(#,##0.00\);_("$"* "-"??_);_(@_)
+chart	cell	Data!E12	46331.25		22	
+chart	cell	Data!F12	46331.0		172	dd\.mm\.yyyy
+chart	cell	Data!G12	'Adam'		0	
+chart	cell	Data!A13	46361.0		14	
+chart	cell	Data!B13	46361.0		17	
+chart	cell	Data!C13	13.5		4	
+chart	cell	Data!D13	13000.0		165	_("$"* #,##0.00_);_("$"* \(#,##0.00\);_("$"* "-"??_);_(@_)
+chart	cell	Data!E13	46361.25		22	
+chart	cell	Data!F13	46361.0		172	dd\.mm\.yyyy
+chart	cell	Data!G13	'Müller'		0	
+chart	chart	xl/charts/chart1.xml	worksheets/sheet21.xml:Chart 1	plotVisOnly	1
+chart	chart	xl/charts/chart1.xml	worksheets/sheet21.xml:Chart 1	dispBlanksAs	gap
+chart	chart	xl/charts/chart1.xml	worksheets/sheet21.xml:Chart 1	ser0	tx	strRef	f	Data!$C$1
+chart	chart	xl/charts/chart1.xml	worksheets/sheet21.xml:Chart 1	ser0	tx	strCache	formatCode=None	ptCount=1
+chart	chart	xl/charts/chart1.xml	worksheets/sheet21.xml:Chart 1	ser0	tx	pts	0=Amount
+chart	chart	xl/charts/chart1.xml	worksheets/sheet21.xml:Chart 1	ser0	cat	numRef	f	Data!$A$2:$A$6
+chart	chart	xl/charts/chart1.xml	worksheets/sheet21.xml:Chart 1	ser0	cat	numCache	formatCode=m/d/yyyy	ptCount=5
+chart	chart	xl/charts/chart1.xml	worksheets/sheet21.xml:Chart 1	ser0	cat	pts	0=46027 1=46058 2=46086 3=46117 4=46147
+chart	chart	xl/charts/chart1.xml	worksheets/sheet21.xml:Chart 1	ser0	val	numRef	f	Data!$C$2:$C$6
+chart	chart	xl/charts/chart1.xml	worksheets/sheet21.xml:Chart 1	ser0	val	numCache	formatCode=#,##0.00	ptCount=5
+chart	chart	xl/charts/chart1.xml	worksheets/sheet21.xml:Chart 1	ser0	val	pts	0=2.5 1=7.5 2=4.5 3=5.5 4=6.5
+chart	chart	xl/charts/chart1.xml	worksheets/sheet21.xml:Chart 1	ser0	ext	{C3380CC4-5D6E-409C-BE32-E72D297353CC}	<ns0:ext xmlns:ns0="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:ns1="http://schemas.microsoft.com/office/drawing/2014/chart" uri="{C3380CC4-5D6E-409C-BE32-E72D297353CC}"><ns1:uniqueId val="{00000000-4FDA-4D5A-B46C-95B474D07B17}" /></ns0:ext>
+chart	chart	xl/charts/chart2.xml	worksheets/sheet21.xml:Chart 2	plotVisOnly	1
+chart	chart	xl/charts/chart2.xml	worksheets/sheet21.xml:Chart 2	dispBlanksAs	gap
+chart	chart	xl/charts/chart2.xml	worksheets/sheet21.xml:Chart 2	ser0	tx	strRef	f	Data!$D$1
+chart	chart	xl/charts/chart2.xml	worksheets/sheet21.xml:Chart 2	ser0	tx	strCache	formatCode=None	ptCount=1
+chart	chart	xl/charts/chart2.xml	worksheets/sheet21.xml:Chart 2	ser0	tx	pts	0=Euro
+chart	chart	xl/charts/chart2.xml	worksheets/sheet21.xml:Chart 2	ser0	cat	numRef	f	Data!$B$2:$B$6
+chart	chart	xl/charts/chart2.xml	worksheets/sheet21.xml:Chart 2	ser0	cat	numCache	formatCode=mmm\-yy	ptCount=5
+chart	chart	xl/charts/chart2.xml	worksheets/sheet21.xml:Chart 2	ser0	cat	pts	0=46027 1=46058 2=46086 3=46117 4=46147
+chart	chart	xl/charts/chart2.xml	worksheets/sheet21.xml:Chart 2	ser0	val	numRef	f	Data!$D$2:$D$6
+chart	chart	xl/charts/chart2.xml	worksheets/sheet21.xml:Chart 2	ser0	val	numCache	formatCode=_("$"* #.##000_);_("$"* \(#.##000\);_("$"* "-"??_);_(@_)	ptCount=5
+chart	chart	xl/charts/chart2.xml	worksheets/sheet21.xml:Chart 2	ser0	val	pts	0=2000 1=3000 2=4000 3=5000 4=6000
+chart	chart	xl/charts/chart2.xml	worksheets/sheet21.xml:Chart 2	ser0	ext	{C3380CC4-5D6E-409C-BE32-E72D297353CC}	<ns0:ext xmlns:ns0="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:ns1="http://schemas.microsoft.com/office/drawing/2014/chart" uri="{C3380CC4-5D6E-409C-BE32-E72D297353CC}"><ns1:uniqueId val="{00000000-DAE9-4807-9EC8-2585D08177B5}" /></ns0:ext>
+chart	chart	xl/charts/chart3.xml	worksheets/sheet21.xml:Chart 3	plotVisOnly	1
+chart	chart	xl/charts/chart3.xml	worksheets/sheet21.xml:Chart 3	dispBlanksAs	gap
+chart	chart	xl/charts/chart3.xml	worksheets/sheet21.xml:Chart 3	ser0	tx	strRef	f	Data!$C$1
+chart	chart	xl/charts/chart3.xml	worksheets/sheet21.xml:Chart 3	ser0	tx	strCache	formatCode=None	ptCount=1
+chart	chart	xl/charts/chart3.xml	worksheets/sheet21.xml:Chart 3	ser0	tx	pts	0=Amount
+chart	chart	xl/charts/chart3.xml	worksheets/sheet21.xml:Chart 3	ser0	cat	numRef	f	Data!$E$2:$E$6
+chart	chart	xl/charts/chart3.xml	worksheets/sheet21.xml:Chart 3	ser0	cat	numCache	formatCode=m/d/yyyy\ h:mm	ptCount=5
+chart	chart	xl/charts/chart3.xml	worksheets/sheet21.xml:Chart 3	ser0	cat	pts	0=46027.25 1=46058.25 2=46086.25 3=46117.25 4=46147.25
+chart	chart	xl/charts/chart3.xml	worksheets/sheet21.xml:Chart 3	ser0	val	numRef	f	Data!$C$2:$C$6
+chart	chart	xl/charts/chart3.xml	worksheets/sheet21.xml:Chart 3	ser0	val	numCache	formatCode=#,##0.00	ptCount=5
+chart	chart	xl/charts/chart3.xml	worksheets/sheet21.xml:Chart 3	ser0	val	pts	0=2.5 1=7.5 2=4.5 3=5.5 4=6.5
+chart	chart	xl/charts/chart3.xml	worksheets/sheet21.xml:Chart 3	ser0	ext	{C3380CC4-5D6E-409C-BE32-E72D297353CC}	<ns0:ext xmlns:ns0="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:ns1="http://schemas.microsoft.com/office/drawing/2014/chart" uri="{C3380CC4-5D6E-409C-BE32-E72D297353CC}"><ns1:uniqueId val="{00000000-55F9-4995-B92E-D71304C0E319}" /></ns0:ext>
+chart	chart	xl/charts/chart4.xml	worksheets/sheet21.xml:Chart 4	plotVisOnly	1
+chart	chart	xl/charts/chart4.xml	worksheets/sheet21.xml:Chart 4	dispBlanksAs	gap
+chart	chart	xl/charts/chart4.xml	worksheets/sheet21.xml:Chart 4	ser0	tx	strRef	f	Data!$D$1
+chart	chart	xl/charts/chart4.xml	worksheets/sheet21.xml:Chart 4	ser0	tx	strCache	formatCode=None	ptCount=1
+chart	chart	xl/charts/chart4.xml	worksheets/sheet21.xml:Chart 4	ser0	tx	pts	0=Euro
+chart	chart	xl/charts/chart4.xml	worksheets/sheet21.xml:Chart 4	ser0	cat	numRef	f	Data!$F$2:$F$6
+chart	chart	xl/charts/chart4.xml	worksheets/sheet21.xml:Chart 4	ser0	cat	numCache	formatCode=\d\d\.mm\.\y\y\y\y	ptCount=5
+chart	chart	xl/charts/chart4.xml	worksheets/sheet21.xml:Chart 4	ser0	cat	pts	0=46027 1=46058 2=46086 3=46117 4=46147
+chart	chart	xl/charts/chart4.xml	worksheets/sheet21.xml:Chart 4	ser0	val	numRef	f	Data!$D$2:$D$6
+chart	chart	xl/charts/chart4.xml	worksheets/sheet21.xml:Chart 4	ser0	val	numCache	formatCode=_("$"* #.##000_);_("$"* \(#.##000\);_("$"* "-"??_);_(@_)	ptCount=5
+chart	chart	xl/charts/chart4.xml	worksheets/sheet21.xml:Chart 4	ser0	val	pts	0=2000 1=3000 2=4000 3=5000 4=6000
+chart	chart	xl/charts/chart4.xml	worksheets/sheet21.xml:Chart 4	ser0	ext	{C3380CC4-5D6E-409C-BE32-E72D297353CC}	<ns0:ext xmlns:ns0="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:ns1="http://schemas.microsoft.com/office/drawing/2014/chart" uri="{C3380CC4-5D6E-409C-BE32-E72D297353CC}"><ns1:uniqueId val="{00000000-BC79-4E51-8B90-3F704F25133E}" /></ns0:ext>
+chart	chart	xl/charts/chart5.xml	worksheets/sheet21.xml:Chart 5	plotVisOnly	1
+chart	chart	xl/charts/chart5.xml	worksheets/sheet21.xml:Chart 5	dispBlanksAs	gap
+chart	chart	xl/charts/chart5.xml	worksheets/sheet21.xml:Chart 5	ser0	tx	strRef	f	Data!$C$1
+chart	chart	xl/charts/chart5.xml	worksheets/sheet21.xml:Chart 5	ser0	tx	strCache	formatCode=None	ptCount=1
+chart	chart	xl/charts/chart5.xml	worksheets/sheet21.xml:Chart 5	ser0	tx	pts	0=Amount
+chart	chart	xl/charts/chart5.xml	worksheets/sheet21.xml:Chart 5	ser0	cat	numRef	f	Data!$C$2:$C$6
+chart	chart	xl/charts/chart5.xml	worksheets/sheet21.xml:Chart 5	ser0	cat	numCache	formatCode=#,##0.00	ptCount=5
+chart	chart	xl/charts/chart5.xml	worksheets/sheet21.xml:Chart 5	ser0	cat	pts	0=2.5 1=7.5 2=4.5 3=5.5 4=6.5
+chart	chart	xl/charts/chart5.xml	worksheets/sheet21.xml:Chart 5	ser0	val	numRef	f	Data!$C$2:$C$6
+chart	chart	xl/charts/chart5.xml	worksheets/sheet21.xml:Chart 5	ser0	val	numCache	formatCode=#,##0.00	ptCount=5
+chart	chart	xl/charts/chart5.xml	worksheets/sheet21.xml:Chart 5	ser0	val	pts	0=2.5 1=7.5 2=4.5 3=5.5 4=6.5
+chart	chart	xl/charts/chart5.xml	worksheets/sheet21.xml:Chart 5	ser0	ext	{C3380CC4-5D6E-409C-BE32-E72D297353CC}	<ns0:ext xmlns:ns0="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:ns1="http://schemas.microsoft.com/office/drawing/2014/chart" uri="{C3380CC4-5D6E-409C-BE32-E72D297353CC}"><ns1:uniqueId val="{00000000-EFBB-4882-A2A6-CD4AA29D46CF}" /></ns0:ext>
+chart	chart	xl/charts/chart6.xml	worksheets/sheet21.xml:Chart 6	plotVisOnly	1
+chart	chart	xl/charts/chart6.xml	worksheets/sheet21.xml:Chart 6	dispBlanksAs	gap
+chart	chart	xl/charts/chart6.xml	worksheets/sheet21.xml:Chart 6	ser0	tx	strRef	f	Data!$C$1
+chart	chart	xl/charts/chart6.xml	worksheets/sheet21.xml:Chart 6	ser0	tx	strCache	formatCode=None	ptCount=1
+chart	chart	xl/charts/chart6.xml	worksheets/sheet21.xml:Chart 6	ser0	tx	pts	0=Amount
+chart	chart	xl/charts/chart6.xml	worksheets/sheet21.xml:Chart 6	ser0	cat	numRef	f	Data!$D$2:$D$6
+chart	chart	xl/charts/chart6.xml	worksheets/sheet21.xml:Chart 6	ser0	cat	numCache	formatCode=_("$"* #,##0.00_);_("$"* \(#,##0.00\);_("$"* "-"??_);_(@_)	ptCount=5
+chart	chart	xl/charts/chart6.xml	worksheets/sheet21.xml:Chart 6	ser0	cat	pts	0=2000 1=3000 2=4000 3=5000 4=6000
+chart	chart	xl/charts/chart6.xml	worksheets/sheet21.xml:Chart 6	ser0	val	numRef	f	Data!$C$2:$C$6
+chart	chart	xl/charts/chart6.xml	worksheets/sheet21.xml:Chart 6	ser0	val	numCache	formatCode=#,##0.00	ptCount=5
+chart	chart	xl/charts/chart6.xml	worksheets/sheet21.xml:Chart 6	ser0	val	pts	0=2.5 1=7.5 2=4.5 3=5.5 4=6.5
+chart	chart	xl/charts/chart6.xml	worksheets/sheet21.xml:Chart 6	ser0	ext	{C3380CC4-5D6E-409C-BE32-E72D297353CC}	<ns0:ext xmlns:ns0="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:ns1="http://schemas.microsoft.com/office/drawing/2014/chart" uri="{C3380CC4-5D6E-409C-BE32-E72D297353CC}"><ns1:uniqueId val="{00000000-0326-49CD-B520-840F6FD117D5}" /></ns0:ext>
+chart	chart	part	[Content_Types].xml
+chart	chart	part	_rels/.rels
+chart	chart	part	docProps/app.xml
+chart	chart	part	docProps/core.xml
+chart	chart	part	xl/_rels/workbook.xml.rels
+chart	chart	part	xl/calcChain.xml
+chart	chart	part	xl/charts/chart1.xml
+chart	chart	part	xl/charts/chart2.xml
+chart	chart	part	xl/charts/chart3.xml
+chart	chart	part	xl/charts/chart4.xml
+chart	chart	part	xl/charts/chart5.xml
+chart	chart	part	xl/charts/chart6.xml
+chart	chart	part	xl/drawings/_rels/drawing1.xml.rels
+chart	chart	part	xl/drawings/drawing1.xml
+chart	chart	part	xl/pivotCache/_rels/pivotCacheDefinition1.xml.rels
+chart	chart	part	xl/pivotCache/_rels/pivotCacheDefinition2.xml.rels
+chart	chart	part	xl/pivotCache/pivotCacheDefinition1.xml
+chart	chart	part	xl/pivotCache/pivotCacheDefinition2.xml
+chart	chart	part	xl/pivotCache/pivotCacheRecords1.xml
+chart	chart	part	xl/pivotCache/pivotCacheRecords2.xml
+chart	chart	part	xl/pivotTables/_rels/pivotTable1.xml.rels
+chart	chart	part	xl/pivotTables/_rels/pivotTable2.xml.rels
+chart	chart	part	xl/pivotTables/pivotTable1.xml
+chart	chart	part	xl/pivotTables/pivotTable2.xml
+chart	chart	part	xl/sharedStrings.xml
+chart	chart	part	xl/styles.xml
+chart	chart	part	xl/theme/theme1.xml
+chart	chart	part	xl/workbook.xml
+chart	chart	part	xl/worksheets/_rels/sheet21.xml.rels
+chart	chart	part	xl/worksheets/_rels/sheet22.xml.rels
+chart	chart	part	xl/worksheets/_rels/sheet23.xml.rels
+chart	chart	part	xl/worksheets/sheet1.xml
+chart	chart	part	xl/worksheets/sheet10.xml
+chart	chart	part	xl/worksheets/sheet11.xml
+chart	chart	part	xl/worksheets/sheet12.xml
+chart	chart	part	xl/worksheets/sheet13.xml
+chart	chart	part	xl/worksheets/sheet14.xml
+chart	chart	part	xl/worksheets/sheet15.xml
+chart	chart	part	xl/worksheets/sheet16.xml
+chart	chart	part	xl/worksheets/sheet17.xml
+chart	chart	part	xl/worksheets/sheet18.xml
+chart	chart	part	xl/worksheets/sheet19.xml
+chart	chart	part	xl/worksheets/sheet2.xml
+chart	chart	part	xl/worksheets/sheet20.xml
+chart	chart	part	xl/worksheets/sheet21.xml
+chart	chart	part	xl/worksheets/sheet22.xml
+chart	chart	part	xl/worksheets/sheet23.xml
+chart	chart	part	xl/worksheets/sheet3.xml
+chart	chart	part	xl/worksheets/sheet4.xml
+chart	chart	part	xl/worksheets/sheet5.xml
+chart	chart	part	xl/worksheets/sheet6.xml
+chart	chart	part	xl/worksheets/sheet7.xml
+chart	chart	part	xl/worksheets/sheet8.xml
+chart	chart	part	xl/worksheets/sheet9.xml
+group_months	step 1	["group", "Pivot!A4", [{"key": "enter"}], [4]]	ok		
+group_months	step 2	["drill", "Pivot!B4"]	ok		
+group_months	detail	Sheet1!A1	'Date'		0	
+group_months	detail	Sheet1!B1	'Month'		0	
+group_months	detail	Sheet1!C1	'Amount'		0	
+group_months	detail	Sheet1!D1	'Euro'		0	
+group_months	detail	Sheet1!E1	'Time'		0	
+group_months	detail	Sheet1!F1	'Own'		0	
+group_months	detail	Sheet1!G1	'Name'		0	
+group_months	detail	Sheet1!A2	46027.0		14	
+group_months	detail	Sheet1!B2	46027.0		14	
+group_months	detail	Sheet1!C2	2.5		0	
+group_months	detail	Sheet1!D2	2000.0		0	
+group_months	detail	Sheet1!E2	46027.25		22	
+group_months	detail	Sheet1!F2	46027.0		14	
+group_months	detail	Sheet1!G2	'Adam'		0	
+group_months	column	Sheet1!1:2	10.140625	1	1
+group_months	column	Sheet1!3:3	10.42578125	1	1
+group_months	column	Sheet1!4:4	9.28515625	1	1
+group_months	column	Sheet1!5:5	15.28515625	1	1
+group_months	column	Sheet1!6:6	10.140625	1	1
+group_months	column	Sheet1!7:7	9.28515625	1	1
+group_months	cell	Pivot!A3	'Row Labels'		0	
+group_months	cell	Pivot!B3	'Sum of Amount'		0	
+group_months	cell	Pivot!A4	'Jan'		0	
+group_months	cell	Pivot!B4	2.5		4	
+group_months	cell	Pivot!A5	'Feb'		0	
+group_months	cell	Pivot!B5	3.5		4	
+group_months	cell	Pivot!A6	'Mrz'		0	
+group_months	cell	Pivot!B6	4.5		4	
+group_months	cell	Pivot!A7	'Apr'		0	
+group_months	cell	Pivot!B7	5.5		4	
+group_months	cell	Pivot!A8	'Mai'		0	
+group_months	cell	Pivot!B8	6.5		4	
+group_months	cell	Pivot!A9	'Jun'		0	
+group_months	cell	Pivot!B9	7.5		4	
+group_months	cell	Pivot!A10	'Jul'		0	
+group_months	cell	Pivot!B10	8.5		4	
+group_months	cell	Pivot!A11	'Aug'		0	
+group_months	cell	Pivot!B11	9.5		4	
+group_months	cell	Pivot!A12	'Sep'		0	
+group_months	cell	Pivot!B12	10.5		4	
+group_months	cell	Pivot!A13	'Okt'		0	
+group_months	cell	Pivot!B13	11.5		4	
+group_months	cell	Pivot!A14	'Nov'		0	
+group_months	cell	Pivot!B14	12.5		4	
+group_months	cell	Pivot!A15	'Dez'		0	
+group_months	cell	Pivot!B15	13.5		4	
+group_months	cell	Pivot!A16	'Grand Total'		0	
+group_months	cell	Pivot!B16	96.0		4	
+group_months	column	Pivot!1:1	13.140625	1	1
+group_months	column	Pivot!2:2	14.85546875	1	1
+group_months	cell	Months!A3	'Row Labels'		0	
+group_months	cell	Months!B3	'Sum of Amount'		0	
+group_months	cell	Months!A4	'Jan'		0	
+group_months	cell	Months!B4	2.5		4	
+group_months	cell	Months!A5	'Feb'		0	
+group_months	cell	Months!B5	3.5		4	
+group_months	cell	Months!A6	'Mar'		0	
+group_months	cell	Months!B6	4.5		4	
+group_months	cell	Months!A7	'Apr'		0	
+group_months	cell	Months!B7	5.5		4	
+group_months	cell	Months!A8	'Jun'		0	
+group_months	cell	Months!B8	7.5		4	
+group_months	cell	Months!A9	'Jul'		0	
+group_months	cell	Months!B9	8.5		4	
+group_months	cell	Months!A10	'Aug'		0	
+group_months	cell	Months!B10	9.5		4	
+group_months	cell	Months!A11	'Sep'		0	
+group_months	cell	Months!B11	10.5		4	
+group_months	cell	Months!A12	'Oct'		0	
+group_months	cell	Months!B12	11.5		4	
+group_months	cell	Months!A13	'Nov'		0	
+group_months	cell	Months!B13	12.5		4	
+group_months	cell	Months!A14	'Dec'		0	
+group_months	cell	Months!B14	13.5		4	
+group_months	cell	Months!A15	'Grand Total'		0	
+group_months	cell	Months!B15	89.5		4	
+group_months	column	Months!1:1	13.140625	1	1
+group_months	column	Months!2:2	14.85546875	1	1
+group_months	part	xl/pivotCache/pivotCacheDefinition1.xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<pivotCacheDefinition xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" r:id="rId1" refreshedDate="*" createdVersion="8" refreshedVersion="8" minRefreshableVersion="3" recordCount="12" xr:uid="*"><cacheSource type="worksheet"><worksheetSource ref="A1:G13" sheet="Data"/></cacheSource><cacheFields count="8"><cacheField name="Date" numFmtId="14"><sharedItems containsSemiMixedTypes="0" containsNonDate="0" containsDate="1" containsString="0" minDate="2026-01-05T00:00:00" maxDate="2026-12-06T00:00:00" count="12"><d v="2026-01-05T00:00:00"/><d v="2026-02-05T00:00:00"/><d v="2026-03-05T00:00:00"/><d v="2026-04-05T00:00:00"/><d v="2026-05-05T00:00:00"/><d v="2026-06-05T00:00:00"/><d v="2026-07-05T00:00:00"/><d v="2026-08-05T00:00:00"/><d v="2026-09-05T00:00:00"/><d v="2026-10-05T00:00:00"/><d v="2026-11-05T00:00:00"/><d v="2026-12-05T00:00:00"/></sharedItems><fieldGroup par="7"/></cacheField><cacheField name="Month" numFmtId="17"><sharedItems containsSemiMixedTypes="0" containsNonDate="0" containsDate="1" containsString="0" minDate="2026-01-05T00:00:00" maxDate="2026-12-06T00:00:00"/></cacheField><cacheField name="Amount" numFmtId="4"><sharedItems containsSemiMixedTypes="0" containsString="0" containsNumber="1" minValue="2.5" maxValue="13.5"/></cacheField><cacheField name="Euro" numFmtId="165"><sharedItems containsSemiMixedTypes="0" containsString="0" containsNumber="1" containsInteger="1" minValue="2000" maxValue="13000"/></cacheField><cacheField name="Time" numFmtId="22"><sharedItems containsSemiMixedTypes="0" containsNonDate="0" containsDate="1" containsString="0" minDate="2026-01-05T06:00:00" maxDate="2026-12-05T06:00:00"/></cacheField><cacheField name="Own" numFmtId="172"><sharedItems containsSemiMixedTypes="0" containsNonDate="0" containsDate="1" containsString="0" minDate="2026-01-05T00:00:00" maxDate="2026-12-06T00:00:00"/></cacheField><cacheField name="Name" numFmtId="0"><sharedItems/></cacheField><cacheField name="Months (Date)" numFmtId="0" databaseField="0"><fieldGroup base="0"><rangePr groupBy="months" startDate="2026-01-05T00:00:00" endDate="2026-12-06T00:00:00"/><groupItems count="14"><s v="&lt;05.01.2026"/><s v="Jan"/><s v="Feb"/><s v="Mrz"/><s v="Apr"/><s v="Mai"/><s v="Jun"/><s v="Jul"/><s v="Aug"/><s v="Sep"/><s v="Okt"/><s v="Nov"/><s v="Dez"/><s v="&gt;06.12.2026"/></groupItems></fieldGroup></cacheField></cacheFields><extLst><ext uri="{725AE2AE-9491-48be-B2B4-4EB974FC3084}" xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main"><x14:pivotCacheDefinition/></ext><ext uri="{9F748A41-CAEA-4470-BF7A-CE61E8FFA7F9}" xmlns:xxpvi="http://schemas.microsoft.com/office/spreadsheetml/2022/pivotVersionInfo"><xxpvi:cacheVersionInfo><xxpvi:lastRefreshFeature>Autorefresh</xxpvi:lastRefreshFeature></xxpvi:cacheVersionInfo></ext><ext uri="{DA1E1B2C-A1EE-400B-A0BD-712935E3C959}" xmlns:xlpar="http://schemas.microsoft.com/office/spreadsheetml/2024/pivotAutoRefresh"><xlpar:autoRefresh>1</xlpar:autoRefresh></ext><ext uri="{F4336242-56EE-4DD3-A5F7-E900642BF6E9}" xmlns:xlpdsc="http://schemas.microsoft.com/office/spreadsheetml/2026/pivotDataSourceClean"><xlpdsc:dataSourceClean>1</xlpdsc:dataSourceClean></ext></extLst></pivotCacheDefinition>
+group_months	part	xl/pivotCache/pivotCacheDefinition2.xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<pivotCacheDefinition xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" r:id="rId1" refreshedDate="*" createdVersion="8" refreshedVersion="8" minRefreshableVersion="3" recordCount="12" xr:uid="*"><cacheSource type="worksheet"><worksheetSource ref="A1:G13" sheet="Data"/></cacheSource><cacheFields count="8"><cacheField name="Date" numFmtId="14"><sharedItems containsSemiMixedTypes="0" containsNonDate="0" containsDate="1" containsString="0" minDate="2026-01-05T00:00:00" maxDate="2026-12-06T00:00:00" count="12"><d v="2026-01-05T00:00:00"/><d v="2026-02-05T00:00:00"/><d v="2026-03-05T00:00:00"/><d v="2026-04-05T00:00:00"/><d v="2026-05-05T00:00:00"/><d v="2026-06-05T00:00:00"/><d v="2026-07-05T00:00:00"/><d v="2026-08-05T00:00:00"/><d v="2026-09-05T00:00:00"/><d v="2026-10-05T00:00:00"/><d v="2026-11-05T00:00:00"/><d v="2026-12-05T00:00:00"/></sharedItems><fieldGroup par="7"/></cacheField><cacheField name="Month" numFmtId="17"><sharedItems containsSemiMixedTypes="0" containsNonDate="0" containsDate="1" containsString="0" minDate="2026-01-05T00:00:00" maxDate="2026-12-06T00:00:00"/></cacheField><cacheField name="Amount" numFmtId="4"><sharedItems containsSemiMixedTypes="0" containsString="0" containsNumber="1" minValue="2.5" maxValue="13.5"/></cacheField><cacheField name="Euro" numFmtId="165"><sharedItems containsSemiMixedTypes="0" containsString="0" containsNumber="1" containsInteger="1" minValue="2000" maxValue="13000"/></cacheField><cacheField name="Time" numFmtId="22"><sharedItems containsSemiMixedTypes="0" containsNonDate="0" containsDate="1" containsString="0" minDate="2026-01-05T06:00:00" maxDate="2026-12-05T06:00:00"/></cacheField><cacheField name="Own" numFmtId="172"><sharedItems containsSemiMixedTypes="0" containsNonDate="0" containsDate="1" containsString="0" minDate="2026-01-05T00:00:00" maxDate="2026-12-06T00:00:00"/></cacheField><cacheField name="Name" numFmtId="0"><sharedItems/></cacheField><cacheField name="Months (Date)" numFmtId="0" databaseField="0"><fieldGroup base="0"><rangePr groupBy="months" startDate="2026-01-05T00:00:00" endDate="2026-12-06T00:00:00"/><groupItems count="14"><s v="&lt;1/5/2026"/><s v="Jan"/><s v="Feb"/><s v="Mar"/><s v="Apr"/><s v="May"/><s v="Jun"/><s v="Jul"/><s v="Aug"/><s v="Sep"/><s v="Oct"/><s v="Nov"/><s v="Dec"/><s v="&gt;12/6/2026"/></groupItems></fieldGroup></cacheField></cacheFields><extLst><ext uri="{725AE2AE-9491-48be-B2B4-4EB974FC3084}" xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main"><x14:pivotCacheDefinition/></ext><ext uri="{9F748A41-CAEA-4470-BF7A-CE61E8FFA7F9}" xmlns:xxpvi="http://schemas.microsoft.com/office/spreadsheetml/2022/pivotVersionInfo"><xxpvi:cacheVersionInfo><xxpvi:lastRefreshFeature>Autorefresh</xxpvi:lastRefreshFeature></xxpvi:cacheVersionInfo></ext><ext uri="{DA1E1B2C-A1EE-400B-A0BD-712935E3C959}" xmlns:xlpar="http://schemas.microsoft.com/office/spreadsheetml/2024/pivotAutoRefresh"><xlpar:autoRefresh>1</xlpar:autoRefresh></ext><ext uri="{F4336242-56EE-4DD3-A5F7-E900642BF6E9}" xmlns:xlpdsc="http://schemas.microsoft.com/office/spreadsheetml/2026/pivotDataSourceClean"><xlpdsc:dataSourceClean>1</xlpdsc:dataSourceClean></ext></extLst></pivotCacheDefinition>
+group_months	part	xl/pivotTables/pivotTable1.xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<pivotTableDefinition xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xr:uid="*" name="PT" cacheId="58" applyNumberFormats="0" applyBorderFormats="0" applyFontFormats="0" applyPatternFormats="0" applyAlignmentFormats="0" applyWidthHeightFormats="1" dataCaption="Values" updatedVersion="8" minRefreshableVersion="3" useAutoFormatting="1" itemPrintTitles="1" createdVersion="8" indent="0" multipleFieldFilters="0"><location ref="A3:B16" firstHeaderRow="1" firstDataRow="1" firstDataCol="1"/><pivotFields count="8"><pivotField numFmtId="14" showAll="0"><items count="13"><item x="0"/><item x="1"/><item x="2"/><item x="3"/><item x="4"/><item x="5"/><item x="6"/><item x="7"/><item x="8"/><item x="9"/><item x="10"/><item x="11"/><item t="default"/></items></pivotField><pivotField numFmtId="17" showAll="0"/><pivotField dataField="1" numFmtId="4" showAll="0"/><pivotField numFmtId="165" showAll="0"/><pivotField numFmtId="22" showAll="0"/><pivotField numFmtId="172" showAll="0"/><pivotField showAll="0"/><pivotField axis="axisRow" showAll="0"><items count="15"><item x="0"/><item x="1"/><item x="2"/><item x="3"/><item x="4"/><item x="5"/><item x="6"/><item x="7"/><item x="8"/><item x="9"/><item x="10"/><item x="11"/><item x="12"/><item x="13"/><item t="default"/></items></pivotField></pivotFields><rowFields count="1"><field x="7"/></rowFields><rowItems count="13"><i><x v="1"/></i><i><x v="2"/></i><i><x v="3"/></i><i><x v="4"/></i><i><x v="5"/></i><i><x v="6"/></i><i><x v="7"/></i><i><x v="8"/></i><i><x v="9"/></i><i><x v="10"/></i><i><x v="11"/></i><i><x v="12"/></i><i t="grand"><x/></i></rowItems><colItems count="1"><i/></colItems><dataFields count="1"><dataField name="Sum of Amount" fld="2" baseField="0" baseItem="0" numFmtId="4"/></dataFields><pivotTableStyleInfo name="PivotStyleLight16" showRowHeaders="1" showColHeaders="1" showRowStripes="0" showColStripes="0" showLastColumn="1"/><extLst><ext uri="{962EF5D1-5CA2-4c93-8EF4-DBF5C05439D2}" xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main"><x14:pivotTableDefinition hideValuesRow="1" xmlns:xm="http://schemas.microsoft.com/office/excel/2006/main"/></ext><ext uri="{747A6164-185A-40DC-8AA5-F01512510D54}" xmlns:xpdl="http://schemas.microsoft.com/office/spreadsheetml/2016/pivotdefaultlayout"><xpdl:pivotTableDefinition16/></ext></extLst></pivotTableDefinition>
+group_months	part	xl/pivotTables/pivotTable2.xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<pivotTableDefinition xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xr:uid="*" name="Old" cacheId="57" applyNumberFormats="0" applyBorderFormats="0" applyFontFormats="0" applyPatternFormats="0" applyAlignmentFormats="0" applyWidthHeightFormats="1" dataCaption="Values" updatedVersion="8" minRefreshableVersion="3" useAutoFormatting="1" itemPrintTitles="1" createdVersion="8" indent="0" multipleFieldFilters="0"><location ref="A3:B15" firstHeaderRow="1" firstDataRow="1" firstDataCol="1"/><pivotFields count="8"><pivotField numFmtId="14" showAll="0"><items count="13"><item x="0"/><item x="1"/><item x="2"/><item x="3"/><item x="4"/><item x="5"/><item x="6"/><item x="7"/><item x="8"/><item x="9"/><item x="10"/><item x="11"/><item t="default"/></items></pivotField><pivotField numFmtId="17" showAll="0"/><pivotField dataField="1" numFmtId="4" showAll="0"/><pivotField numFmtId="165" showAll="0"/><pivotField numFmtId="22" showAll="0"/><pivotField numFmtId="172" showAll="0"/><pivotField showAll="0"/><pivotField axis="axisRow" showAll="0"><items count="15"><item x="0"/><item x="1"/><item x="2"/><item x="3"/><item x="4"/><item h="1" x="5"/><item x="6"/><item x="7"/><item x="8"/><item x="9"/><item x="10"/><item x="11"/><item x="12"/><item x="13"/><item t="default"/></items></pivotField></pivotFields><rowFields count="1"><field x="7"/></rowFields><rowItems count="12"><i><x v="1"/></i><i><x v="2"/></i><i><x v="3"/></i><i><x v="4"/></i><i><x v="6"/></i><i><x v="7"/></i><i><x v="8"/></i><i><x v="9"/></i><i><x v="10"/></i><i><x v="11"/></i><i><x v="12"/></i><i t="grand"><x/></i></rowItems><colItems count="1"><i/></colItems><dataFields count="1"><dataField name="Sum of Amount" fld="2" baseField="0" baseItem="0" numFmtId="4"/></dataFields><pivotTableStyleInfo name="PivotStyleLight16" showRowHeaders="1" showColHeaders="1" showRowStripes="0" showColStripes="0" showLastColumn="1"/><extLst><ext uri="{962EF5D1-5CA2-4c93-8EF4-DBF5C05439D2}" xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main"><x14:pivotTableDefinition hideValuesRow="1" xmlns:xm="http://schemas.microsoft.com/office/excel/2006/main"/></ext><ext uri="{747A6164-185A-40DC-8AA5-F01512510D54}" xmlns:xpdl="http://schemas.microsoft.com/office/spreadsheetml/2016/pivotdefaultlayout"><xpdl:pivotTableDefinition16/></ext></extLst></pivotTableDefinition>
+group_months	part	xl/tables/table1.xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<table xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr xr3" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xmlns:xr3="http://schemas.microsoft.com/office/spreadsheetml/2016/revision3" id="1" xr:uid="*" name="Table1" displayName="Table1" ref="A1:G2" totalsRowShown="0"><autoFilter ref="A1:G2" xr:uid="*"/><tableColumns count="7"><tableColumn id="1" xr3:uid="*" name="Date" dataDxfId="3"/><tableColumn id="2" xr3:uid="*" name="Month" dataDxfId="2"/><tableColumn id="3" xr3:uid="*" name="Amount"/><tableColumn id="4" xr3:uid="*" name="Euro"/><tableColumn id="5" xr3:uid="*" name="Time" dataDxfId="1"/><tableColumn id="6" xr3:uid="*" name="Own" dataDxfId="0"/><tableColumn id="7" xr3:uid="*" name="Name"/></tableColumns><tableStyleInfo name="TableStyleMedium9" showFirstColumn="0" showLastColumn="0" showRowStripes="1" showColumnStripes="0"/></table>
+group_months	dxfs	<dxfs count="4"><dxf><numFmt numFmtId="19" formatCode="dd/mm/yyyy"/></dxf><dxf><numFmt numFmtId="27" formatCode="dd/mm/yyyy\ hh:mm"/></dxf><dxf><numFmt numFmtId="19" formatCode="dd/mm/yyyy"/></dxf><dxf><numFmt numFmtId="19" formatCode="dd/mm/yyyy"/></dxf></dxfs>
+group_years	step 1	["group", "Pivot!A4", [{"chord": ["alt", "b"]}, {"key": "down"}, {"key": "down"}, {"key": "space"}, {"key": "enter"}], [4, 6]]	ok		
+group_years	step 2	["refresh", "Pivot", "PT"]	ok		
+group_years	cell	Pivot!A3	'Row Labels'		0	
+group_years	cell	Pivot!B3	'Sum of Amount'		0	
+group_years	cell	Pivot!A4	'2026'		0	
+group_years	cell	Pivot!B4	96.0		4	
+group_years	cell	Pivot!A5	'Jan'		0	
+group_years	cell	Pivot!B5	2.5		4	
+group_years	cell	Pivot!A6	'Feb'		0	
+group_years	cell	Pivot!B6	3.5		4	
+group_years	cell	Pivot!A7	'Mrz'		0	
+group_years	cell	Pivot!B7	4.5		4	
+group_years	cell	Pivot!A8	'Apr'		0	
+group_years	cell	Pivot!B8	5.5		4	
+group_years	cell	Pivot!A9	'Mai'		0	
+group_years	cell	Pivot!B9	6.5		4	
+group_years	cell	Pivot!A10	'Jun'		0	
+group_years	cell	Pivot!B10	7.5		4	
+group_years	cell	Pivot!A11	'Jul'		0	
+group_years	cell	Pivot!B11	8.5		4	
+group_years	cell	Pivot!A12	'Aug'		0	
+group_years	cell	Pivot!B12	9.5		4	
+group_years	cell	Pivot!A13	'Sep'		0	
+group_years	cell	Pivot!B13	10.5		4	
+group_years	cell	Pivot!A14	'Okt'		0	
+group_years	cell	Pivot!B14	11.5		4	
+group_years	cell	Pivot!A15	'Nov'		0	
+group_years	cell	Pivot!B15	12.5		4	
+group_years	cell	Pivot!A16	'Dez'		0	
+group_years	cell	Pivot!B16	13.5		4	
+group_years	cell	Pivot!A17	'Grand Total'		0	
+group_years	cell	Pivot!B17	96.0		4	
+group_years	column	Pivot!1:1	13.140625	1	1
+group_years	column	Pivot!2:2	14.85546875	1	1
+group_years	cell	Months!A3	'Row Labels'		0	
+group_years	cell	Months!B3	'Sum of Amount'		0	
+group_years	cell	Months!A4	'Jan'		0	
+group_years	cell	Months!B4	2.5		4	
+group_years	cell	Months!A5	'Feb'		0	
+group_years	cell	Months!B5	3.5		4	
+group_years	cell	Months!A6	'Mar'		0	
+group_years	cell	Months!B6	4.5		4	
+group_years	cell	Months!A7	'Apr'		0	
+group_years	cell	Months!B7	5.5		4	
+group_years	cell	Months!A8	'Jun'		0	
+group_years	cell	Months!B8	7.5		4	
+group_years	cell	Months!A9	'Jul'		0	
+group_years	cell	Months!B9	8.5		4	
+group_years	cell	Months!A10	'Aug'		0	
+group_years	cell	Months!B10	9.5		4	
+group_years	cell	Months!A11	'Sep'		0	
+group_years	cell	Months!B11	10.5		4	
+group_years	cell	Months!A12	'Oct'		0	
+group_years	cell	Months!B12	11.5		4	
+group_years	cell	Months!A13	'Nov'		0	
+group_years	cell	Months!B13	12.5		4	
+group_years	cell	Months!A14	'Dec'		0	
+group_years	cell	Months!B14	13.5		4	
+group_years	cell	Months!A15	'Grand Total'		0	
+group_years	cell	Months!B15	89.5		4	
+group_years	column	Months!1:1	13.140625	1	1
+group_years	column	Months!2:2	14.85546875	1	1
+group_years	part	xl/pivotCache/pivotCacheDefinition1.xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<pivotCacheDefinition xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" r:id="rId1" refreshedDate="*" createdVersion="8" refreshedVersion="8" minRefreshableVersion="3" recordCount="12" xr:uid="*"><cacheSource type="worksheet"><worksheetSource ref="A1:G13" sheet="Data"/></cacheSource><cacheFields count="8"><cacheField name="Date" numFmtId="14"><sharedItems containsSemiMixedTypes="0" containsNonDate="0" containsDate="1" containsString="0" minDate="2026-01-05T00:00:00" maxDate="2026-12-06T00:00:00" count="12"><d v="2026-01-05T00:00:00"/><d v="2026-02-05T00:00:00"/><d v="2026-03-05T00:00:00"/><d v="2026-04-05T00:00:00"/><d v="2026-05-05T00:00:00"/><d v="2026-06-05T00:00:00"/><d v="2026-07-05T00:00:00"/><d v="2026-08-05T00:00:00"/><d v="2026-09-05T00:00:00"/><d v="2026-10-05T00:00:00"/><d v="2026-11-05T00:00:00"/><d v="2026-12-05T00:00:00"/></sharedItems><fieldGroup par="7"/></cacheField><cacheField name="Month" numFmtId="17"><sharedItems containsSemiMixedTypes="0" containsNonDate="0" containsDate="1" containsString="0" minDate="2026-01-05T00:00:00" maxDate="2026-12-06T00:00:00"/></cacheField><cacheField name="Amount" numFmtId="4"><sharedItems containsSemiMixedTypes="0" containsString="0" containsNumber="1" minValue="2.5" maxValue="13.5"/></cacheField><cacheField name="Euro" numFmtId="165"><sharedItems containsSemiMixedTypes="0" containsString="0" containsNumber="1" containsInteger="1" minValue="2000" maxValue="13000"/></cacheField><cacheField name="Time" numFmtId="22"><sharedItems containsSemiMixedTypes="0" containsNonDate="0" containsDate="1" containsString="0" minDate="2026-01-05T06:00:00" maxDate="2026-12-05T06:00:00"/></cacheField><cacheField name="Own" numFmtId="172"><sharedItems containsSemiMixedTypes="0" containsNonDate="0" containsDate="1" containsString="0" minDate="2026-01-05T00:00:00" maxDate="2026-12-06T00:00:00"/></cacheField><cacheField name="Name" numFmtId="0"><sharedItems/></cacheField><cacheField name="Months (Date)" numFmtId="0" databaseField="0"><fieldGroup base="0"><rangePr groupBy="months" startDate="2026-01-05T00:00:00" endDate="2026-12-06T00:00:00"/><groupItems count="14"><s v="&lt;1/5/2026"/><s v="Jan"/><s v="Feb"/><s v="Mar"/><s v="Apr"/><s v="May"/><s v="Jun"/><s v="Jul"/><s v="Aug"/><s v="Sep"/><s v="Oct"/><s v="Nov"/><s v="Dec"/><s v="&gt;12/6/2026"/></groupItems></fieldGroup></cacheField></cacheFields><extLst><ext uri="{725AE2AE-9491-48be-B2B4-4EB974FC3084}" xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main"><x14:pivotCacheDefinition/></ext><ext uri="{9F748A41-CAEA-4470-BF7A-CE61E8FFA7F9}" xmlns:xxpvi="http://schemas.microsoft.com/office/spreadsheetml/2022/pivotVersionInfo"><xxpvi:cacheVersionInfo><xxpvi:lastRefreshFeature>Autorefresh</xxpvi:lastRefreshFeature></xxpvi:cacheVersionInfo></ext><ext uri="{DA1E1B2C-A1EE-400B-A0BD-712935E3C959}" xmlns:xlpar="http://schemas.microsoft.com/office/spreadsheetml/2024/pivotAutoRefresh"><xlpar:autoRefresh>1</xlpar:autoRefresh></ext><ext uri="{F4336242-56EE-4DD3-A5F7-E900642BF6E9}" xmlns:xlpdsc="http://schemas.microsoft.com/office/spreadsheetml/2026/pivotDataSourceClean"><xlpdsc:dataSourceClean>1</xlpdsc:dataSourceClean></ext></extLst></pivotCacheDefinition>
+group_years	part	xl/pivotCache/pivotCacheDefinition2.xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<pivotCacheDefinition xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" r:id="rId1" refreshedBy="user" refreshedDate="*" createdVersion="8" refreshedVersion="8" minRefreshableVersion="3" recordCount="12" xr:uid="*"><cacheSource type="worksheet"><worksheetSource ref="A1:G13" sheet="Data"/></cacheSource><cacheFields count="9"><cacheField name="Date" numFmtId="14"><sharedItems containsSemiMixedTypes="0" containsNonDate="0" containsDate="1" containsString="0" minDate="2026-01-05T00:00:00" maxDate="2026-12-06T00:00:00" count="12"><d v="2026-01-05T00:00:00"/><d v="2026-02-05T00:00:00"/><d v="2026-03-05T00:00:00"/><d v="2026-04-05T00:00:00"/><d v="2026-05-05T00:00:00"/><d v="2026-06-05T00:00:00"/><d v="2026-07-05T00:00:00"/><d v="2026-08-05T00:00:00"/><d v="2026-09-05T00:00:00"/><d v="2026-10-05T00:00:00"/><d v="2026-11-05T00:00:00"/><d v="2026-12-05T00:00:00"/></sharedItems><fieldGroup par="8"/></cacheField><cacheField name="Month" numFmtId="17"><sharedItems containsSemiMixedTypes="0" containsNonDate="0" containsDate="1" containsString="0" minDate="2026-01-05T00:00:00" maxDate="2026-12-06T00:00:00"/></cacheField><cacheField name="Amount" numFmtId="4"><sharedItems containsSemiMixedTypes="0" containsString="0" containsNumber="1" minValue="2.5" maxValue="13.5"/></cacheField><cacheField name="Euro" numFmtId="165"><sharedItems containsSemiMixedTypes="0" containsString="0" containsNumber="1" containsInteger="1" minValue="2000" maxValue="13000"/></cacheField><cacheField name="Time" numFmtId="22"><sharedItems containsSemiMixedTypes="0" containsNonDate="0" containsDate="1" containsString="0" minDate="2026-01-05T06:00:00" maxDate="2026-12-05T06:00:00"/></cacheField><cacheField name="Own" numFmtId="172"><sharedItems containsSemiMixedTypes="0" containsNonDate="0" containsDate="1" containsString="0" minDate="2026-01-05T00:00:00" maxDate="2026-12-06T00:00:00"/></cacheField><cacheField name="Name" numFmtId="0"><sharedItems/></cacheField><cacheField name="Months (Date)" numFmtId="0" databaseField="0"><fieldGroup base="0"><rangePr groupBy="months" startDate="2026-01-05T00:00:00" endDate="2026-12-06T00:00:00"/><groupItems count="14"><s v="&lt;05.01.2026"/><s v="Jan"/><s v="Feb"/><s v="Mrz"/><s v="Apr"/><s v="Mai"/><s v="Jun"/><s v="Jul"/><s v="Aug"/><s v="Sep"/><s v="Okt"/><s v="Nov"/><s v="Dez"/><s v="&gt;06.12.2026"/></groupItems></fieldGroup></cacheField><cacheField name="Years (Date)" numFmtId="0" databaseField="0"><fieldGroup base="0"><rangePr groupBy="years" startDate="2026-01-05T00:00:00" endDate="2026-12-06T00:00:00"/><groupItems count="3"><s v="&lt;05.01.2026"/><s v="2026"/><s v="&gt;06.12.2026"/></groupItems></fieldGroup></cacheField></cacheFields><extLst><ext uri="{725AE2AE-9491-48be-B2B4-4EB974FC3084}" xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main"><x14:pivotCacheDefinition/></ext><ext uri="{9F748A41-CAEA-4470-BF7A-CE61E8FFA7F9}" xmlns:xxpvi="http://schemas.microsoft.com/office/spreadsheetml/2022/pivotVersionInfo"><xxpvi:cacheVersionInfo><xxpvi:lastRefreshFeature>Autorefresh</xxpvi:lastRefreshFeature></xxpvi:cacheVersionInfo></ext><ext uri="{DA1E1B2C-A1EE-400B-A0BD-712935E3C959}" xmlns:xlpar="http://schemas.microsoft.com/office/spreadsheetml/2024/pivotAutoRefresh"><xlpar:autoRefresh>1</xlpar:autoRefresh></ext><ext uri="{F4336242-56EE-4DD3-A5F7-E900642BF6E9}" xmlns:xlpdsc="http://schemas.microsoft.com/office/spreadsheetml/2026/pivotDataSourceClean"><xlpdsc:dataSourceClean>1</xlpdsc:dataSourceClean></ext></extLst></pivotCacheDefinition>
+group_years	part	xl/pivotTables/pivotTable1.xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<pivotTableDefinition xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xr:uid="*" name="PT" cacheId="65" applyNumberFormats="0" applyBorderFormats="0" applyFontFormats="0" applyPatternFormats="0" applyAlignmentFormats="0" applyWidthHeightFormats="1" dataCaption="Values" updatedVersion="8" minRefreshableVersion="3" useAutoFormatting="1" itemPrintTitles="1" createdVersion="8" indent="0" multipleFieldFilters="0"><location ref="A3:B17" firstHeaderRow="1" firstDataRow="1" firstDataCol="1"/><pivotFields count="9"><pivotField numFmtId="14" showAll="0"><items count="13"><item x="0"/><item x="1"/><item x="2"/><item x="3"/><item x="4"/><item x="5"/><item x="6"/><item x="7"/><item x="8"/><item x="9"/><item x="10"/><item x="11"/><item t="default"/></items></pivotField><pivotField numFmtId="17" showAll="0"/><pivotField dataField="1" numFmtId="4" showAll="0"/><pivotField numFmtId="165" showAll="0"/><pivotField numFmtId="22" showAll="0"/><pivotField numFmtId="172" showAll="0"/><pivotField showAll="0"/><pivotField axis="axisRow" showAll="0"><items count="15"><item x="0"/><item x="1"/><item x="2"/><item x="3"/><item x="4"/><item x="5"/><item x="6"/><item x="7"/><item x="8"/><item x="9"/><item x="10"/><item x="11"/><item x="12"/><item x="13"/><item t="default"/></items></pivotField><pivotField axis="axisRow" showAll="0"><items count="4"><item x="0"/><item x="1"/><item x="2"/><item t="default"/></items></pivotField></pivotFields><rowFields count="2"><field x="8"/><field x="7"/></rowFields><rowItems count="14"><i><x v="1"/></i><i r="1"><x v="1"/></i><i r="1"><x v="2"/></i><i r="1"><x v="3"/></i><i r="1"><x v="4"/></i><i r="1"><x v="5"/></i><i r="1"><x v="6"/></i><i r="1"><x v="7"/></i><i r="1"><x v="8"/></i><i r="1"><x v="9"/></i><i r="1"><x v="10"/></i><i r="1"><x v="11"/></i><i r="1"><x v="12"/></i><i t="grand"><x/></i></rowItems><colItems count="1"><i/></colItems><dataFields count="1"><dataField name="Sum of Amount" fld="2" baseField="0" baseItem="0" numFmtId="4"/></dataFields><pivotTableStyleInfo name="PivotStyleLight16" showRowHeaders="1" showColHeaders="1" showRowStripes="0" showColStripes="0" showLastColumn="1"/><extLst><ext uri="{962EF5D1-5CA2-4c93-8EF4-DBF5C05439D2}" xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main"><x14:pivotTableDefinition hideValuesRow="1" xmlns:xm="http://schemas.microsoft.com/office/excel/2006/main"/></ext><ext uri="{747A6164-185A-40DC-8AA5-F01512510D54}" xmlns:xpdl="http://schemas.microsoft.com/office/spreadsheetml/2016/pivotdefaultlayout"><xpdl:pivotTableDefinition16/></ext></extLst></pivotTableDefinition>
+group_years	part	xl/pivotTables/pivotTable2.xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<pivotTableDefinition xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xr:uid="*" name="Old" cacheId="60" applyNumberFormats="0" applyBorderFormats="0" applyFontFormats="0" applyPatternFormats="0" applyAlignmentFormats="0" applyWidthHeightFormats="1" dataCaption="Values" updatedVersion="8" minRefreshableVersion="3" useAutoFormatting="1" itemPrintTitles="1" createdVersion="8" indent="0" multipleFieldFilters="0"><location ref="A3:B15" firstHeaderRow="1" firstDataRow="1" firstDataCol="1"/><pivotFields count="8"><pivotField numFmtId="14" showAll="0"><items count="13"><item x="0"/><item x="1"/><item x="2"/><item x="3"/><item x="4"/><item x="5"/><item x="6"/><item x="7"/><item x="8"/><item x="9"/><item x="10"/><item x="11"/><item t="default"/></items></pivotField><pivotField numFmtId="17" showAll="0"/><pivotField dataField="1" numFmtId="4" showAll="0"/><pivotField numFmtId="165" showAll="0"/><pivotField numFmtId="22" showAll="0"/><pivotField numFmtId="172" showAll="0"/><pivotField showAll="0"/><pivotField axis="axisRow" showAll="0"><items count="15"><item x="0"/><item x="1"/><item x="2"/><item x="3"/><item x="4"/><item h="1" x="5"/><item x="6"/><item x="7"/><item x="8"/><item x="9"/><item x="10"/><item x="11"/><item x="12"/><item x="13"/><item t="default"/></items></pivotField></pivotFields><rowFields count="1"><field x="7"/></rowFields><rowItems count="12"><i><x v="1"/></i><i><x v="2"/></i><i><x v="3"/></i><i><x v="4"/></i><i><x v="6"/></i><i><x v="7"/></i><i><x v="8"/></i><i><x v="9"/></i><i><x v="10"/></i><i><x v="11"/></i><i><x v="12"/></i><i t="grand"><x/></i></rowItems><colItems count="1"><i/></colItems><dataFields count="1"><dataField name="Sum of Amount" fld="2" baseField="0" baseItem="0" numFmtId="4"/></dataFields><pivotTableStyleInfo name="PivotStyleLight16" showRowHeaders="1" showColHeaders="1" showRowStripes="0" showColStripes="0" showLastColumn="1"/><extLst><ext uri="{962EF5D1-5CA2-4c93-8EF4-DBF5C05439D2}" xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main"><x14:pivotTableDefinition hideValuesRow="1" xmlns:xm="http://schemas.microsoft.com/office/excel/2006/main"/></ext><ext uri="{747A6164-185A-40DC-8AA5-F01512510D54}" xmlns:xpdl="http://schemas.microsoft.com/office/spreadsheetml/2016/pivotdefaultlayout"><xpdl:pivotTableDefinition16/></ext></extLst></pivotTableDefinition>
+group_years	dxfs	
+group_days	step 1	["group", "Pivot!A4", [{"chord": ["alt", "b"]}, {"key": "space"}, {"key": "up"}, {"key": "space"}, {"key": "tab"}, "7", {"key": "enter"}], [3]]	ok		
+group_days	cell	Pivot!A3	'Row Labels'		0	
+group_days	cell	Pivot!B3	'Sum of Amount'		0	
+group_days	cell	Pivot!A4	'05.01.2026 - 11.01.2026'		0	
+group_days	cell	Pivot!B4	2.5		4	
+group_days	cell	Pivot!A5	'02.02.2026 - 08.02.2026'		0	
+group_days	cell	Pivot!B5	3.5		4	
+group_days	cell	Pivot!A6	'02.03.2026 - 08.03.2026'		0	
+group_days	cell	Pivot!B6	4.5		4	
+group_days	cell	Pivot!A7	'30.03.2026 - 05.04.2026'		0	
+group_days	cell	Pivot!B7	5.5		4	
+group_days	cell	Pivot!A8	'04.05.2026 - 10.05.2026'		0	
+group_days	cell	Pivot!B8	6.5		4	
+group_days	cell	Pivot!A9	'01.06.2026 - 07.06.2026'		0	
+group_days	cell	Pivot!B9	7.5		4	
+group_days	cell	Pivot!A10	'29.06.2026 - 05.07.2026'		0	
+group_days	cell	Pivot!B10	8.5		4	
+group_days	cell	Pivot!A11	'03.08.2026 - 09.08.2026'		0	
+group_days	cell	Pivot!B11	9.5		4	
+group_days	cell	Pivot!A12	'31.08.2026 - 06.09.2026'		0	
+group_days	cell	Pivot!B12	10.5		4	
+group_days	cell	Pivot!A13	'05.10.2026 - 11.10.2026'		0	
+group_days	cell	Pivot!B13	11.5		4	
+group_days	cell	Pivot!A14	'02.11.2026 - 08.11.2026'		0	
+group_days	cell	Pivot!B14	12.5		4	
+group_days	cell	Pivot!A15	'30.11.2026 - 06.12.2026'		0	
+group_days	cell	Pivot!B15	13.5		4	
+group_days	cell	Pivot!A16	'Grand Total'		0	
+group_days	cell	Pivot!B16	96.0		4	
+group_days	column	Pivot!1:1	21.140625	1	1
+group_days	column	Pivot!2:2	14.85546875	1	1
+group_days	cell	Months!A3	'Row Labels'		0	
+group_days	cell	Months!B3	'Sum of Amount'		0	
+group_days	cell	Months!A4	'Jan'		0	
+group_days	cell	Months!B4	2.5		4	
+group_days	cell	Months!A5	'Feb'		0	
+group_days	cell	Months!B5	3.5		4	
+group_days	cell	Months!A6	'Mar'		0	
+group_days	cell	Months!B6	4.5		4	
+group_days	cell	Months!A7	'Apr'		0	
+group_days	cell	Months!B7	5.5		4	
+group_days	cell	Months!A8	'Jun'		0	
+group_days	cell	Months!B8	7.5		4	
+group_days	cell	Months!A9	'Jul'		0	
+group_days	cell	Months!B9	8.5		4	
+group_days	cell	Months!A10	'Aug'		0	
+group_days	cell	Months!B10	9.5		4	
+group_days	cell	Months!A11	'Sep'		0	
+group_days	cell	Months!B11	10.5		4	
+group_days	cell	Months!A12	'Oct'		0	
+group_days	cell	Months!B12	11.5		4	
+group_days	cell	Months!A13	'Nov'		0	
+group_days	cell	Months!B13	12.5		4	
+group_days	cell	Months!A14	'Dec'		0	
+group_days	cell	Months!B14	13.5		4	
+group_days	cell	Months!A15	'Grand Total'		0	
+group_days	cell	Months!B15	89.5		4	
+group_days	column	Months!1:1	13.140625	1	1
+group_days	column	Months!2:2	14.85546875	1	1
+group_days	part	xl/pivotCache/pivotCacheDefinition1.xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<pivotCacheDefinition xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" r:id="rId1" refreshedDate="*" createdVersion="8" refreshedVersion="8" minRefreshableVersion="3" recordCount="12" xr:uid="*"><cacheSource type="worksheet"><worksheetSource ref="A1:G13" sheet="Data"/></cacheSource><cacheFields count="8"><cacheField name="Date" numFmtId="14"><sharedItems containsSemiMixedTypes="0" containsNonDate="0" containsDate="1" containsString="0" minDate="2026-01-05T00:00:00" maxDate="2026-12-06T00:00:00" count="12"><d v="2026-01-05T00:00:00"/><d v="2026-02-05T00:00:00"/><d v="2026-03-05T00:00:00"/><d v="2026-04-05T00:00:00"/><d v="2026-05-05T00:00:00"/><d v="2026-06-05T00:00:00"/><d v="2026-07-05T00:00:00"/><d v="2026-08-05T00:00:00"/><d v="2026-09-05T00:00:00"/><d v="2026-10-05T00:00:00"/><d v="2026-11-05T00:00:00"/><d v="2026-12-05T00:00:00"/></sharedItems><fieldGroup par="7"/></cacheField><cacheField name="Month" numFmtId="17"><sharedItems containsSemiMixedTypes="0" containsNonDate="0" containsDate="1" containsString="0" minDate="2026-01-05T00:00:00" maxDate="2026-12-06T00:00:00"/></cacheField><cacheField name="Amount" numFmtId="4"><sharedItems containsSemiMixedTypes="0" containsString="0" containsNumber="1" minValue="2.5" maxValue="13.5"/></cacheField><cacheField name="Euro" numFmtId="165"><sharedItems containsSemiMixedTypes="0" containsString="0" containsNumber="1" containsInteger="1" minValue="2000" maxValue="13000"/></cacheField><cacheField name="Time" numFmtId="22"><sharedItems containsSemiMixedTypes="0" containsNonDate="0" containsDate="1" containsString="0" minDate="2026-01-05T06:00:00" maxDate="2026-12-05T06:00:00"/></cacheField><cacheField name="Own" numFmtId="172"><sharedItems containsSemiMixedTypes="0" containsNonDate="0" containsDate="1" containsString="0" minDate="2026-01-05T00:00:00" maxDate="2026-12-06T00:00:00"/></cacheField><cacheField name="Name" numFmtId="0"><sharedItems/></cacheField><cacheField name="Days (Date)" numFmtId="0" databaseField="0"><fieldGroup base="0"><rangePr groupBy="days" startDate="2026-01-05T00:00:00" endDate="2026-12-06T00:00:00" groupInterval="7"/><groupItems count="50"><s v="&lt;05.01.2026"/><s v="05.01.2026 - 11.01.2026"/><s v="12.01.2026 - 18.01.2026"/><s v="19.01.2026 - 25.01.2026"/><s v="26.01.2026 - 01.02.2026"/><s v="02.02.2026 - 08.02.2026"/><s v="09.02.2026 - 15.02.2026"/><s v="16.02.2026 - 22.02.2026"/><s v="23.02.2026 - 01.03.2026"/><s v="02.03.2026 - 08.03.2026"/><s v="09.03.2026 - 15.03.2026"/><s v="16.03.2026 - 22.03.2026"/><s v="23.03.2026 - 29.03.2026"/><s v="30.03.2026 - 05.04.2026"/><s v="06.04.2026 - 12.04.2026"/><s v="13.04.2026 - 19.04.2026"/><s v="20.04.2026 - 26.04.2026"/><s v="27.04.2026 - 03.05.2026"/><s v="04.05.2026 - 10.05.2026"/><s v="11.05.2026 - 17.05.2026"/><s v="18.05.2026 - 24.05.2026"/><s v="25.05.2026 - 31.05.2026"/><s v="01.06.2026 - 07.06.2026"/><s v="08.06.2026 - 14.06.2026"/><s v="15.06.2026 - 21.06.2026"/><s v="22.06.2026 - 28.06.2026"/><s v="29.06.2026 - 05.07.2026"/><s v="06.07.2026 - 12.07.2026"/><s v="13.07.2026 - 19.07.2026"/><s v="20.07.2026 - 26.07.2026"/><s v="27.07.2026 - 02.08.2026"/><s v="03.08.2026 - 09.08.2026"/><s v="10.08.2026 - 16.08.2026"/><s v="17.08.2026 - 23.08.2026"/><s v="24.08.2026 - 30.08.2026"/><s v="31.08.2026 - 06.09.2026"/><s v="07.09.2026 - 13.09.2026"/><s v="14.09.2026 - 20.09.2026"/><s v="21.09.2026 - 27.09.2026"/><s v="28.09.2026 - 04.10.2026"/><s v="05.10.2026 - 11.10.2026"/><s v="12.10.2026 - 18.10.2026"/><s v="19.10.2026 - 25.10.2026"/><s v="26.10.2026 - 01.11.2026"/><s v="02.11.2026 - 08.11.2026"/><s v="09.11.2026 - 15.11.2026"/><s v="16.11.2026 - 22.11.2026"/><s v="23.11.2026 - 29.11.2026"/><s v="30.11.2026 - 06.12.2026"/><s v="&gt;06.12.2026"/></groupItems></fieldGroup></cacheField></cacheFields><extLst><ext uri="{725AE2AE-9491-48be-B2B4-4EB974FC3084}" xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main"><x14:pivotCacheDefinition/></ext><ext uri="{9F748A41-CAEA-4470-BF7A-CE61E8FFA7F9}" xmlns:xxpvi="http://schemas.microsoft.com/office/spreadsheetml/2022/pivotVersionInfo"><xxpvi:cacheVersionInfo><xxpvi:lastRefreshFeature>Autorefresh</xxpvi:lastRefreshFeature></xxpvi:cacheVersionInfo></ext><ext uri="{DA1E1B2C-A1EE-400B-A0BD-712935E3C959}" xmlns:xlpar="http://schemas.microsoft.com/office/spreadsheetml/2024/pivotAutoRefresh"><xlpar:autoRefresh>1</xlpar:autoRefresh></ext><ext uri="{F4336242-56EE-4DD3-A5F7-E900642BF6E9}" xmlns:xlpdsc="http://schemas.microsoft.com/office/spreadsheetml/2026/pivotDataSourceClean"><xlpdsc:dataSourceClean>1</xlpdsc:dataSourceClean></ext></extLst></pivotCacheDefinition>
+group_days	part	xl/pivotCache/pivotCacheDefinition2.xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<pivotCacheDefinition xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" r:id="rId1" refreshedDate="*" createdVersion="8" refreshedVersion="8" minRefreshableVersion="3" recordCount="12" xr:uid="*"><cacheSource type="worksheet"><worksheetSource ref="A1:G13" sheet="Data"/></cacheSource><cacheFields count="8"><cacheField name="Date" numFmtId="14"><sharedItems containsSemiMixedTypes="0" containsNonDate="0" containsDate="1" containsString="0" minDate="2026-01-05T00:00:00" maxDate="2026-12-06T00:00:00" count="12"><d v="2026-01-05T00:00:00"/><d v="2026-02-05T00:00:00"/><d v="2026-03-05T00:00:00"/><d v="2026-04-05T00:00:00"/><d v="2026-05-05T00:00:00"/><d v="2026-06-05T00:00:00"/><d v="2026-07-05T00:00:00"/><d v="2026-08-05T00:00:00"/><d v="2026-09-05T00:00:00"/><d v="2026-10-05T00:00:00"/><d v="2026-11-05T00:00:00"/><d v="2026-12-05T00:00:00"/></sharedItems><fieldGroup par="7"/></cacheField><cacheField name="Month" numFmtId="17"><sharedItems containsSemiMixedTypes="0" containsNonDate="0" containsDate="1" containsString="0" minDate="2026-01-05T00:00:00" maxDate="2026-12-06T00:00:00"/></cacheField><cacheField name="Amount" numFmtId="4"><sharedItems containsSemiMixedTypes="0" containsString="0" containsNumber="1" minValue="2.5" maxValue="13.5"/></cacheField><cacheField name="Euro" numFmtId="165"><sharedItems containsSemiMixedTypes="0" containsString="0" containsNumber="1" containsInteger="1" minValue="2000" maxValue="13000"/></cacheField><cacheField name="Time" numFmtId="22"><sharedItems containsSemiMixedTypes="0" containsNonDate="0" containsDate="1" containsString="0" minDate="2026-01-05T06:00:00" maxDate="2026-12-05T06:00:00"/></cacheField><cacheField name="Own" numFmtId="172"><sharedItems containsSemiMixedTypes="0" containsNonDate="0" containsDate="1" containsString="0" minDate="2026-01-05T00:00:00" maxDate="2026-12-06T00:00:00"/></cacheField><cacheField name="Name" numFmtId="0"><sharedItems/></cacheField><cacheField name="Months (Date)" numFmtId="0" databaseField="0"><fieldGroup base="0"><rangePr groupBy="months" startDate="2026-01-05T00:00:00" endDate="2026-12-06T00:00:00"/><groupItems count="14"><s v="&lt;1/5/2026"/><s v="Jan"/><s v="Feb"/><s v="Mar"/><s v="Apr"/><s v="May"/><s v="Jun"/><s v="Jul"/><s v="Aug"/><s v="Sep"/><s v="Oct"/><s v="Nov"/><s v="Dec"/><s v="&gt;12/6/2026"/></groupItems></fieldGroup></cacheField></cacheFields><extLst><ext uri="{725AE2AE-9491-48be-B2B4-4EB974FC3084}" xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main"><x14:pivotCacheDefinition/></ext><ext uri="{9F748A41-CAEA-4470-BF7A-CE61E8FFA7F9}" xmlns:xxpvi="http://schemas.microsoft.com/office/spreadsheetml/2022/pivotVersionInfo"><xxpvi:cacheVersionInfo><xxpvi:lastRefreshFeature>Autorefresh</xxpvi:lastRefreshFeature></xxpvi:cacheVersionInfo></ext><ext uri="{DA1E1B2C-A1EE-400B-A0BD-712935E3C959}" xmlns:xlpar="http://schemas.microsoft.com/office/spreadsheetml/2024/pivotAutoRefresh"><xlpar:autoRefresh>1</xlpar:autoRefresh></ext><ext uri="{F4336242-56EE-4DD3-A5F7-E900642BF6E9}" xmlns:xlpdsc="http://schemas.microsoft.com/office/spreadsheetml/2026/pivotDataSourceClean"><xlpdsc:dataSourceClean>1</xlpdsc:dataSourceClean></ext></extLst></pivotCacheDefinition>
+group_days	part	xl/pivotTables/pivotTable1.xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<pivotTableDefinition xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xr:uid="*" name="PT" cacheId="68" applyNumberFormats="0" applyBorderFormats="0" applyFontFormats="0" applyPatternFormats="0" applyAlignmentFormats="0" applyWidthHeightFormats="1" dataCaption="Values" updatedVersion="8" minRefreshableVersion="3" useAutoFormatting="1" itemPrintTitles="1" createdVersion="8" indent="0" multipleFieldFilters="0"><location ref="A3:B16" firstHeaderRow="1" firstDataRow="1" firstDataCol="1"/><pivotFields count="8"><pivotField numFmtId="14" showAll="0"><items count="13"><item x="0"/><item x="1"/><item x="2"/><item x="3"/><item x="4"/><item x="5"/><item x="6"/><item x="7"/><item x="8"/><item x="9"/><item x="10"/><item x="11"/><item t="default"/></items></pivotField><pivotField numFmtId="17" showAll="0"/><pivotField dataField="1" numFmtId="4" showAll="0"/><pivotField numFmtId="165" showAll="0"/><pivotField numFmtId="22" showAll="0"/><pivotField numFmtId="172" showAll="0"/><pivotField showAll="0"/><pivotField axis="axisRow" showAll="0"><items count="51"><item x="0"/><item x="1"/><item x="2"/><item x="3"/><item x="4"/><item x="5"/><item x="6"/><item x="7"/><item x="8"/><item x="9"/><item x="10"/><item x="11"/><item x="12"/><item x="13"/><item x="14"/><item x="15"/><item x="16"/><item x="17"/><item x="18"/><item x="19"/><item x="20"/><item x="21"/><item x="22"/><item x="23"/><item x="24"/><item x="25"/><item x="26"/><item x="27"/><item x="28"/><item x="29"/><item x="30"/><item x="31"/><item x="32"/><item x="33"/><item x="34"/><item x="35"/><item x="36"/><item x="37"/><item x="38"/><item x="39"/><item x="40"/><item x="41"/><item x="42"/><item x="43"/><item x="44"/><item x="45"/><item x="46"/><item x="47"/><item x="48"/><item x="49"/><item t="default"/></items></pivotField></pivotFields><rowFields count="1"><field x="7"/></rowFields><rowItems count="13"><i><x v="1"/></i><i><x v="5"/></i><i><x v="9"/></i><i><x v="13"/></i><i><x v="18"/></i><i><x v="22"/></i><i><x v="26"/></i><i><x v="31"/></i><i><x v="35"/></i><i><x v="40"/></i><i><x v="44"/></i><i><x v="48"/></i><i t="grand"><x/></i></rowItems><colItems count="1"><i/></colItems><dataFields count="1"><dataField name="Sum of Amount" fld="2" baseField="0" baseItem="0" numFmtId="4"/></dataFields><pivotTableStyleInfo name="PivotStyleLight16" showRowHeaders="1" showColHeaders="1" showRowStripes="0" showColStripes="0" showLastColumn="1"/><extLst><ext uri="{962EF5D1-5CA2-4c93-8EF4-DBF5C05439D2}" xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main"><x14:pivotTableDefinition hideValuesRow="1" xmlns:xm="http://schemas.microsoft.com/office/excel/2006/main"/></ext><ext uri="{747A6164-185A-40DC-8AA5-F01512510D54}" xmlns:xpdl="http://schemas.microsoft.com/office/spreadsheetml/2016/pivotdefaultlayout"><xpdl:pivotTableDefinition16/></ext></extLst></pivotTableDefinition>
+group_days	part	xl/pivotTables/pivotTable2.xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<pivotTableDefinition xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xr:uid="*" name="Old" cacheId="67" applyNumberFormats="0" applyBorderFormats="0" applyFontFormats="0" applyPatternFormats="0" applyAlignmentFormats="0" applyWidthHeightFormats="1" dataCaption="Values" updatedVersion="8" minRefreshableVersion="3" useAutoFormatting="1" itemPrintTitles="1" createdVersion="8" indent="0" multipleFieldFilters="0"><location ref="A3:B15" firstHeaderRow="1" firstDataRow="1" firstDataCol="1"/><pivotFields count="8"><pivotField numFmtId="14" showAll="0"><items count="13"><item x="0"/><item x="1"/><item x="2"/><item x="3"/><item x="4"/><item x="5"/><item x="6"/><item x="7"/><item x="8"/><item x="9"/><item x="10"/><item x="11"/><item t="default"/></items></pivotField><pivotField numFmtId="17" showAll="0"/><pivotField dataField="1" numFmtId="4" showAll="0"/><pivotField numFmtId="165" showAll="0"/><pivotField numFmtId="22" showAll="0"/><pivotField numFmtId="172" showAll="0"/><pivotField showAll="0"/><pivotField axis="axisRow" showAll="0"><items count="15"><item x="0"/><item x="1"/><item x="2"/><item x="3"/><item x="4"/><item h="1" x="5"/><item x="6"/><item x="7"/><item x="8"/><item x="9"/><item x="10"/><item x="11"/><item x="12"/><item x="13"/><item t="default"/></items></pivotField></pivotFields><rowFields count="1"><field x="7"/></rowFields><rowItems count="12"><i><x v="1"/></i><i><x v="2"/></i><i><x v="3"/></i><i><x v="4"/></i><i><x v="6"/></i><i><x v="7"/></i><i><x v="8"/></i><i><x v="9"/></i><i><x v="10"/></i><i><x v="11"/></i><i><x v="12"/></i><i t="grand"><x/></i></rowItems><colItems count="1"><i/></colItems><dataFields count="1"><dataField name="Sum of Amount" fld="2" baseField="0" baseItem="0" numFmtId="4"/></dataFields><pivotTableStyleInfo name="PivotStyleLight16" showRowHeaders="1" showColHeaders="1" showRowStripes="0" showColStripes="0" showLastColumn="1"/><extLst><ext uri="{962EF5D1-5CA2-4c93-8EF4-DBF5C05439D2}" xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main"><x14:pivotTableDefinition hideValuesRow="1" xmlns:xm="http://schemas.microsoft.com/office/excel/2006/main"/></ext><ext uri="{747A6164-185A-40DC-8AA5-F01512510D54}" xmlns:xpdl="http://schemas.microsoft.com/office/spreadsheetml/2016/pivotdefaultlayout"><xpdl:pivotTableDefinition16/></ext></extLst></pivotTableDefinition>
+group_days	dxfs	
+refresh	step 1	["refresh", "Pivot", "PT"]	ok		
+refresh	cell	Pivot!A3	'Row Labels'		0	
+refresh	cell	Pivot!B3	'Sum of Amount'		0	
+refresh	cell	Pivot!A4	46027.0		14	
+refresh	cell	Pivot!B4	2.5		4	
+refresh	cell	Pivot!A5	46058.0		14	
+refresh	cell	Pivot!B5	3.5		4	
+refresh	cell	Pivot!A6	46086.0		14	
+refresh	cell	Pivot!B6	4.5		4	
+refresh	cell	Pivot!A7	46117.0		14	
+refresh	cell	Pivot!B7	5.5		4	
+refresh	cell	Pivot!A8	46147.0		14	
+refresh	cell	Pivot!B8	6.5		4	
+refresh	cell	Pivot!A9	46178.0		14	
+refresh	cell	Pivot!B9	7.5		4	
+refresh	cell	Pivot!A10	46208.0		14	
+refresh	cell	Pivot!B10	8.5		4	
+refresh	cell	Pivot!A11	46239.0		14	
+refresh	cell	Pivot!B11	9.5		4	
+refresh	cell	Pivot!A12	46270.0		14	
+refresh	cell	Pivot!B12	10.5		4	
+refresh	cell	Pivot!A13	46300.0		14	
+refresh	cell	Pivot!B13	11.5		4	
+refresh	cell	Pivot!A14	46331.0		14	
+refresh	cell	Pivot!B14	12.5		4	
+refresh	cell	Pivot!A15	46361.0		14	
+refresh	cell	Pivot!B15	13.5		4	
+refresh	cell	Pivot!A16	'Grand Total'		14	
+refresh	cell	Pivot!B16	96.0		4	
+refresh	column	Pivot!1:1	13.140625	1	1
+refresh	column	Pivot!2:2	14.85546875	1	1
+refresh	cell	Months!A3	'Row Labels'		0	
+refresh	cell	Months!B3	'Sum of Amount'		0	
+refresh	cell	Months!A4	'Jan'		0	
+refresh	cell	Months!B4	2.5		4	
+refresh	cell	Months!A5	'Feb'		0	
+refresh	cell	Months!B5	3.5		4	
+refresh	cell	Months!A6	'Mar'		0	
+refresh	cell	Months!B6	4.5		4	
+refresh	cell	Months!A7	'Apr'		0	
+refresh	cell	Months!B7	5.5		4	
+refresh	cell	Months!A8	'Jun'		0	
+refresh	cell	Months!B8	7.5		4	
+refresh	cell	Months!A9	'Jul'		0	
+refresh	cell	Months!B9	8.5		4	
+refresh	cell	Months!A10	'Aug'		0	
+refresh	cell	Months!B10	9.5		4	
+refresh	cell	Months!A11	'Sep'		0	
+refresh	cell	Months!B11	10.5		4	
+refresh	cell	Months!A12	'Oct'		0	
+refresh	cell	Months!B12	11.5		4	
+refresh	cell	Months!A13	'Nov'		0	
+refresh	cell	Months!B13	12.5		4	
+refresh	cell	Months!A14	'Dec'		0	
+refresh	cell	Months!B14	13.5		4	
+refresh	cell	Months!A15	'Grand Total'		0	
+refresh	cell	Months!B15	89.5		4	
+refresh	column	Months!1:1	13.140625	1	1
+refresh	column	Months!2:2	14.85546875	1	1
+refresh	part	xl/pivotCache/pivotCacheDefinition1.xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<pivotCacheDefinition xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" r:id="rId1" refreshedDate="*" createdVersion="8" refreshedVersion="8" minRefreshableVersion="3" recordCount="12" xr:uid="*"><cacheSource type="worksheet"><worksheetSource ref="A1:G13" sheet="Data"/></cacheSource><cacheFields count="8"><cacheField name="Date" numFmtId="14"><sharedItems containsSemiMixedTypes="0" containsNonDate="0" containsDate="1" containsString="0" minDate="2026-01-05T00:00:00" maxDate="2026-12-06T00:00:00" count="12"><d v="2026-01-05T00:00:00"/><d v="2026-02-05T00:00:00"/><d v="2026-03-05T00:00:00"/><d v="2026-04-05T00:00:00"/><d v="2026-05-05T00:00:00"/><d v="2026-06-05T00:00:00"/><d v="2026-07-05T00:00:00"/><d v="2026-08-05T00:00:00"/><d v="2026-09-05T00:00:00"/><d v="2026-10-05T00:00:00"/><d v="2026-11-05T00:00:00"/><d v="2026-12-05T00:00:00"/></sharedItems><fieldGroup par="7"/></cacheField><cacheField name="Month" numFmtId="17"><sharedItems containsSemiMixedTypes="0" containsNonDate="0" containsDate="1" containsString="0" minDate="2026-01-05T00:00:00" maxDate="2026-12-06T00:00:00"/></cacheField><cacheField name="Amount" numFmtId="4"><sharedItems containsSemiMixedTypes="0" containsString="0" containsNumber="1" minValue="2.5" maxValue="13.5"/></cacheField><cacheField name="Euro" numFmtId="165"><sharedItems containsSemiMixedTypes="0" containsString="0" containsNumber="1" containsInteger="1" minValue="2000" maxValue="13000"/></cacheField><cacheField name="Time" numFmtId="22"><sharedItems containsSemiMixedTypes="0" containsNonDate="0" containsDate="1" containsString="0" minDate="2026-01-05T06:00:00" maxDate="2026-12-05T06:00:00"/></cacheField><cacheField name="Own" numFmtId="172"><sharedItems containsSemiMixedTypes="0" containsNonDate="0" containsDate="1" containsString="0" minDate="2026-01-05T00:00:00" maxDate="2026-12-06T00:00:00"/></cacheField><cacheField name="Name" numFmtId="0"><sharedItems/></cacheField><cacheField name="Months (Date)" numFmtId="0" databaseField="0"><fieldGroup base="0"><rangePr groupBy="months" startDate="2026-01-05T00:00:00" endDate="2026-12-06T00:00:00"/><groupItems count="14"><s v="&lt;1/5/2026"/><s v="Jan"/><s v="Feb"/><s v="Mar"/><s v="Apr"/><s v="May"/><s v="Jun"/><s v="Jul"/><s v="Aug"/><s v="Sep"/><s v="Oct"/><s v="Nov"/><s v="Dec"/><s v="&gt;12/6/2026"/></groupItems></fieldGroup></cacheField></cacheFields><extLst><ext uri="{725AE2AE-9491-48be-B2B4-4EB974FC3084}" xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main"><x14:pivotCacheDefinition/></ext><ext uri="{9F748A41-CAEA-4470-BF7A-CE61E8FFA7F9}" xmlns:xxpvi="http://schemas.microsoft.com/office/spreadsheetml/2022/pivotVersionInfo"><xxpvi:cacheVersionInfo><xxpvi:lastRefreshFeature>Autorefresh</xxpvi:lastRefreshFeature></xxpvi:cacheVersionInfo></ext><ext uri="{DA1E1B2C-A1EE-400B-A0BD-712935E3C959}" xmlns:xlpar="http://schemas.microsoft.com/office/spreadsheetml/2024/pivotAutoRefresh"><xlpar:autoRefresh>1</xlpar:autoRefresh></ext><ext uri="{F4336242-56EE-4DD3-A5F7-E900642BF6E9}" xmlns:xlpdsc="http://schemas.microsoft.com/office/spreadsheetml/2026/pivotDataSourceClean"><xlpdsc:dataSourceClean>1</xlpdsc:dataSourceClean></ext></extLst></pivotCacheDefinition>
+refresh	part	xl/pivotCache/pivotCacheDefinition2.xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<pivotCacheDefinition xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" r:id="rId1" refreshedBy="user" refreshedDate="*" createdVersion="8" refreshedVersion="8" minRefreshableVersion="3" recordCount="12" xr:uid="*"><cacheSource type="worksheet"><worksheetSource ref="A1:G13" sheet="Data"/></cacheSource><cacheFields count="7"><cacheField name="Date" numFmtId="14"><sharedItems containsSemiMixedTypes="0" containsNonDate="0" containsDate="1" containsString="0" minDate="2026-01-05T00:00:00" maxDate="2026-12-06T00:00:00" count="12"><d v="2026-01-05T00:00:00"/><d v="2026-02-05T00:00:00"/><d v="2026-03-05T00:00:00"/><d v="2026-04-05T00:00:00"/><d v="2026-05-05T00:00:00"/><d v="2026-06-05T00:00:00"/><d v="2026-07-05T00:00:00"/><d v="2026-08-05T00:00:00"/><d v="2026-09-05T00:00:00"/><d v="2026-10-05T00:00:00"/><d v="2026-11-05T00:00:00"/><d v="2026-12-05T00:00:00"/></sharedItems></cacheField><cacheField name="Month" numFmtId="17"><sharedItems containsSemiMixedTypes="0" containsNonDate="0" containsDate="1" containsString="0" minDate="2026-01-05T00:00:00" maxDate="2026-12-06T00:00:00"/></cacheField><cacheField name="Amount" numFmtId="4"><sharedItems containsSemiMixedTypes="0" containsString="0" containsNumber="1" minValue="2.5" maxValue="13.5"/></cacheField><cacheField name="Euro" numFmtId="165"><sharedItems containsSemiMixedTypes="0" containsString="0" containsNumber="1" containsInteger="1" minValue="2000" maxValue="13000"/></cacheField><cacheField name="Time" numFmtId="22"><sharedItems containsSemiMixedTypes="0" containsNonDate="0" containsDate="1" containsString="0" minDate="2026-01-05T06:00:00" maxDate="2026-12-05T06:00:00"/></cacheField><cacheField name="Own" numFmtId="172"><sharedItems containsSemiMixedTypes="0" containsNonDate="0" containsDate="1" containsString="0" minDate="2026-01-05T00:00:00" maxDate="2026-12-06T00:00:00"/></cacheField><cacheField name="Name" numFmtId="0"><sharedItems/></cacheField></cacheFields><extLst><ext uri="{725AE2AE-9491-48be-B2B4-4EB974FC3084}" xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main"><x14:pivotCacheDefinition/></ext><ext uri="{9F748A41-CAEA-4470-BF7A-CE61E8FFA7F9}" xmlns:xxpvi="http://schemas.microsoft.com/office/spreadsheetml/2022/pivotVersionInfo"><xxpvi:cacheVersionInfo><xxpvi:lastRefreshFeature>Autorefresh</xxpvi:lastRefreshFeature></xxpvi:cacheVersionInfo></ext><ext uri="{DA1E1B2C-A1EE-400B-A0BD-712935E3C959}" xmlns:xlpar="http://schemas.microsoft.com/office/spreadsheetml/2024/pivotAutoRefresh"><xlpar:autoRefresh>1</xlpar:autoRefresh></ext><ext uri="{F4336242-56EE-4DD3-A5F7-E900642BF6E9}" xmlns:xlpdsc="http://schemas.microsoft.com/office/spreadsheetml/2026/pivotDataSourceClean"><xlpdsc:dataSourceClean>1</xlpdsc:dataSourceClean></ext></extLst></pivotCacheDefinition>
+refresh	part	xl/pivotTables/pivotTable1.xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<pivotTableDefinition xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xr:uid="*" name="PT" cacheId="74" applyNumberFormats="0" applyBorderFormats="0" applyFontFormats="0" applyPatternFormats="0" applyAlignmentFormats="0" applyWidthHeightFormats="1" dataCaption="Values" updatedVersion="8" minRefreshableVersion="3" useAutoFormatting="1" itemPrintTitles="1" createdVersion="8" indent="0" multipleFieldFilters="0"><location ref="A3:B16" firstHeaderRow="1" firstDataRow="1" firstDataCol="1"/><pivotFields count="7"><pivotField axis="axisRow" numFmtId="14" showAll="0"><items count="13"><item x="0"/><item x="1"/><item x="2"/><item x="3"/><item x="4"/><item x="5"/><item x="6"/><item x="7"/><item x="8"/><item x="9"/><item x="10"/><item x="11"/><item t="default"/></items></pivotField><pivotField numFmtId="17" showAll="0"/><pivotField dataField="1" numFmtId="4" showAll="0"/><pivotField numFmtId="165" showAll="0"/><pivotField numFmtId="22" showAll="0"/><pivotField numFmtId="172" showAll="0"/><pivotField showAll="0"/></pivotFields><rowFields count="1"><field x="0"/></rowFields><rowItems count="13"><i><x/></i><i><x v="1"/></i><i><x v="2"/></i><i><x v="3"/></i><i><x v="4"/></i><i><x v="5"/></i><i><x v="6"/></i><i><x v="7"/></i><i><x v="8"/></i><i><x v="9"/></i><i><x v="10"/></i><i><x v="11"/></i><i t="grand"><x/></i></rowItems><colItems count="1"><i/></colItems><dataFields count="1"><dataField name="Sum of Amount" fld="2" baseField="0" baseItem="0" numFmtId="4"/></dataFields><pivotTableStyleInfo name="PivotStyleLight16" showRowHeaders="1" showColHeaders="1" showRowStripes="0" showColStripes="0" showLastColumn="1"/><extLst><ext uri="{962EF5D1-5CA2-4c93-8EF4-DBF5C05439D2}" xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main"><x14:pivotTableDefinition hideValuesRow="1" xmlns:xm="http://schemas.microsoft.com/office/excel/2006/main"/></ext><ext uri="{747A6164-185A-40DC-8AA5-F01512510D54}" xmlns:xpdl="http://schemas.microsoft.com/office/spreadsheetml/2016/pivotdefaultlayout"><xpdl:pivotTableDefinition16/></ext></extLst></pivotTableDefinition>
+refresh	part	xl/pivotTables/pivotTable2.xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<pivotTableDefinition xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xr:uid="*" name="Old" cacheId="70" applyNumberFormats="0" applyBorderFormats="0" applyFontFormats="0" applyPatternFormats="0" applyAlignmentFormats="0" applyWidthHeightFormats="1" dataCaption="Values" updatedVersion="8" minRefreshableVersion="3" useAutoFormatting="1" itemPrintTitles="1" createdVersion="8" indent="0" multipleFieldFilters="0"><location ref="A3:B15" firstHeaderRow="1" firstDataRow="1" firstDataCol="1"/><pivotFields count="8"><pivotField numFmtId="14" showAll="0"><items count="13"><item x="0"/><item x="1"/><item x="2"/><item x="3"/><item x="4"/><item x="5"/><item x="6"/><item x="7"/><item x="8"/><item x="9"/><item x="10"/><item x="11"/><item t="default"/></items></pivotField><pivotField numFmtId="17" showAll="0"/><pivotField dataField="1" numFmtId="4" showAll="0"/><pivotField numFmtId="165" showAll="0"/><pivotField numFmtId="22" showAll="0"/><pivotField numFmtId="172" showAll="0"/><pivotField showAll="0"/><pivotField axis="axisRow" showAll="0"><items count="15"><item x="0"/><item x="1"/><item x="2"/><item x="3"/><item x="4"/><item h="1" x="5"/><item x="6"/><item x="7"/><item x="8"/><item x="9"/><item x="10"/><item x="11"/><item x="12"/><item x="13"/><item t="default"/></items></pivotField></pivotFields><rowFields count="1"><field x="7"/></rowFields><rowItems count="12"><i><x v="1"/></i><i><x v="2"/></i><i><x v="3"/></i><i><x v="4"/></i><i><x v="6"/></i><i><x v="7"/></i><i><x v="8"/></i><i><x v="9"/></i><i><x v="10"/></i><i><x v="11"/></i><i><x v="12"/></i><i t="grand"><x/></i></rowItems><colItems count="1"><i/></colItems><dataFields count="1"><dataField name="Sum of Amount" fld="2" baseField="0" baseItem="0" numFmtId="4"/></dataFields><pivotTableStyleInfo name="PivotStyleLight16" showRowHeaders="1" showColHeaders="1" showRowStripes="0" showColStripes="0" showLastColumn="1"/><extLst><ext uri="{962EF5D1-5CA2-4c93-8EF4-DBF5C05439D2}" xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main"><x14:pivotTableDefinition hideValuesRow="1" xmlns:xm="http://schemas.microsoft.com/office/excel/2006/main"/></ext><ext uri="{747A6164-185A-40DC-8AA5-F01512510D54}" xmlns:xpdl="http://schemas.microsoft.com/office/spreadsheetml/2016/pivotdefaultlayout"><xpdl:pivotTableDefinition16/></ext></extLst></pivotTableDefinition>
+refresh	dxfs	
+refresh_months	step 1	["refresh", "Months", "Old"]	ok		
+refresh_months	cell	Pivot!A3	'Row Labels'		0	
+refresh_months	cell	Pivot!B3	'Sum of Amount'		0	
+refresh_months	cell	Pivot!A4	46027.0		14	
+refresh_months	cell	Pivot!B4	2.5		4	
+refresh_months	cell	Pivot!A5	46058.0		14	
+refresh_months	cell	Pivot!B5	3.5		4	
+refresh_months	cell	Pivot!A6	46086.0		14	
+refresh_months	cell	Pivot!B6	4.5		4	
+refresh_months	cell	Pivot!A7	46117.0		14	
+refresh_months	cell	Pivot!B7	5.5		4	
+refresh_months	cell	Pivot!A8	46147.0		14	
+refresh_months	cell	Pivot!B8	6.5		4	
+refresh_months	cell	Pivot!A9	46178.0		14	
+refresh_months	cell	Pivot!B9	7.5		4	
+refresh_months	cell	Pivot!A10	46208.0		14	
+refresh_months	cell	Pivot!B10	8.5		4	
+refresh_months	cell	Pivot!A11	46239.0		14	
+refresh_months	cell	Pivot!B11	9.5		4	
+refresh_months	cell	Pivot!A12	46270.0		14	
+refresh_months	cell	Pivot!B12	10.5		4	
+refresh_months	cell	Pivot!A13	46300.0		14	
+refresh_months	cell	Pivot!B13	11.5		4	
+refresh_months	cell	Pivot!A14	46331.0		14	
+refresh_months	cell	Pivot!B14	12.5		4	
+refresh_months	cell	Pivot!A15	46361.0		14	
+refresh_months	cell	Pivot!B15	13.5		4	
+refresh_months	cell	Pivot!A16	'Grand Total'		14	
+refresh_months	cell	Pivot!B16	96.0		4	
+refresh_months	column	Pivot!1:1	13.140625	1	1
+refresh_months	column	Pivot!2:2	14.85546875	1	1
+refresh_months	cell	Months!A3	'Row Labels'		0	
+refresh_months	cell	Months!B3	'Sum of Amount'		0	
+refresh_months	cell	Months!A4	'Jan'		0	
+refresh_months	cell	Months!B4	2.5		4	
+refresh_months	cell	Months!A5	'Feb'		0	
+refresh_months	cell	Months!B5	3.5		4	
+refresh_months	cell	Months!A6	'Mrz'		0	
+refresh_months	cell	Months!B6	4.5		4	
+refresh_months	cell	Months!A7	'Apr'		0	
+refresh_months	cell	Months!B7	5.5		4	
+refresh_months	cell	Months!A8	'Jun'		0	
+refresh_months	cell	Months!B8	7.5		4	
+refresh_months	cell	Months!A9	'Jul'		0	
+refresh_months	cell	Months!B9	8.5		4	
+refresh_months	cell	Months!A10	'Aug'		0	
+refresh_months	cell	Months!B10	9.5		4	
+refresh_months	cell	Months!A11	'Sep'		0	
+refresh_months	cell	Months!B11	10.5		4	
+refresh_months	cell	Months!A12	'Okt'		0	
+refresh_months	cell	Months!B12	11.5		4	
+refresh_months	cell	Months!A13	'Nov'		0	
+refresh_months	cell	Months!B13	12.5		4	
+refresh_months	cell	Months!A14	'Dez'		0	
+refresh_months	cell	Months!B14	13.5		4	
+refresh_months	cell	Months!A15	'Grand Total'		0	
+refresh_months	cell	Months!B15	89.5		4	
+refresh_months	column	Months!1:1	13.140625	1	1
+refresh_months	column	Months!2:2	14.85546875	1	1
+refresh_months	part	xl/pivotCache/pivotCacheDefinition1.xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<pivotCacheDefinition xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" r:id="rId1" refreshedDate="*" createdVersion="8" refreshedVersion="8" minRefreshableVersion="3" recordCount="12" xr:uid="*"><cacheSource type="worksheet"><worksheetSource ref="A1:G13" sheet="Data"/></cacheSource><cacheFields count="7"><cacheField name="Date" numFmtId="14"><sharedItems containsSemiMixedTypes="0" containsNonDate="0" containsDate="1" containsString="0" minDate="2026-01-05T00:00:00" maxDate="2026-12-06T00:00:00" count="12"><d v="2026-01-05T00:00:00"/><d v="2026-02-05T00:00:00"/><d v="2026-03-05T00:00:00"/><d v="2026-04-05T00:00:00"/><d v="2026-05-05T00:00:00"/><d v="2026-06-05T00:00:00"/><d v="2026-07-05T00:00:00"/><d v="2026-08-05T00:00:00"/><d v="2026-09-05T00:00:00"/><d v="2026-10-05T00:00:00"/><d v="2026-11-05T00:00:00"/><d v="2026-12-05T00:00:00"/></sharedItems></cacheField><cacheField name="Month" numFmtId="17"><sharedItems containsSemiMixedTypes="0" containsNonDate="0" containsDate="1" containsString="0" minDate="2026-01-05T00:00:00" maxDate="2026-12-06T00:00:00"/></cacheField><cacheField name="Amount" numFmtId="4"><sharedItems containsSemiMixedTypes="0" containsString="0" containsNumber="1" minValue="2.5" maxValue="13.5"/></cacheField><cacheField name="Euro" numFmtId="165"><sharedItems containsSemiMixedTypes="0" containsString="0" containsNumber="1" containsInteger="1" minValue="2000" maxValue="13000"/></cacheField><cacheField name="Time" numFmtId="22"><sharedItems containsSemiMixedTypes="0" containsNonDate="0" containsDate="1" containsString="0" minDate="2026-01-05T06:00:00" maxDate="2026-12-05T06:00:00"/></cacheField><cacheField name="Own" numFmtId="172"><sharedItems containsSemiMixedTypes="0" containsNonDate="0" containsDate="1" containsString="0" minDate="2026-01-05T00:00:00" maxDate="2026-12-06T00:00:00"/></cacheField><cacheField name="Name" numFmtId="0"><sharedItems/></cacheField></cacheFields><extLst><ext uri="{725AE2AE-9491-48be-B2B4-4EB974FC3084}" xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main"><x14:pivotCacheDefinition/></ext><ext uri="{9F748A41-CAEA-4470-BF7A-CE61E8FFA7F9}" xmlns:xxpvi="http://schemas.microsoft.com/office/spreadsheetml/2022/pivotVersionInfo"><xxpvi:cacheVersionInfo><xxpvi:lastRefreshFeature>Autorefresh</xxpvi:lastRefreshFeature></xxpvi:cacheVersionInfo></ext><ext uri="{DA1E1B2C-A1EE-400B-A0BD-712935E3C959}" xmlns:xlpar="http://schemas.microsoft.com/office/spreadsheetml/2024/pivotAutoRefresh"><xlpar:autoRefresh>1</xlpar:autoRefresh></ext><ext uri="{F4336242-56EE-4DD3-A5F7-E900642BF6E9}" xmlns:xlpdsc="http://schemas.microsoft.com/office/spreadsheetml/2026/pivotDataSourceClean"><xlpdsc:dataSourceClean>1</xlpdsc:dataSourceClean></ext></extLst></pivotCacheDefinition>
+refresh_months	part	xl/pivotCache/pivotCacheDefinition2.xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<pivotCacheDefinition xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" r:id="rId1" refreshedBy="user" refreshedDate="*" createdVersion="8" refreshedVersion="8" minRefreshableVersion="3" recordCount="12" xr:uid="*"><cacheSource type="worksheet"><worksheetSource ref="A1:G13" sheet="Data"/></cacheSource><cacheFields count="8"><cacheField name="Date" numFmtId="14"><sharedItems containsSemiMixedTypes="0" containsNonDate="0" containsDate="1" containsString="0" minDate="2026-01-05T00:00:00" maxDate="2026-12-06T00:00:00" count="12"><d v="2026-01-05T00:00:00"/><d v="2026-02-05T00:00:00"/><d v="2026-03-05T00:00:00"/><d v="2026-04-05T00:00:00"/><d v="2026-05-05T00:00:00"/><d v="2026-06-05T00:00:00"/><d v="2026-07-05T00:00:00"/><d v="2026-08-05T00:00:00"/><d v="2026-09-05T00:00:00"/><d v="2026-10-05T00:00:00"/><d v="2026-11-05T00:00:00"/><d v="2026-12-05T00:00:00"/></sharedItems><fieldGroup par="7"/></cacheField><cacheField name="Month" numFmtId="17"><sharedItems containsSemiMixedTypes="0" containsNonDate="0" containsDate="1" containsString="0" minDate="2026-01-05T00:00:00" maxDate="2026-12-06T00:00:00"/></cacheField><cacheField name="Amount" numFmtId="4"><sharedItems containsSemiMixedTypes="0" containsString="0" containsNumber="1" minValue="2.5" maxValue="13.5"/></cacheField><cacheField name="Euro" numFmtId="165"><sharedItems containsSemiMixedTypes="0" containsString="0" containsNumber="1" containsInteger="1" minValue="2000" maxValue="13000"/></cacheField><cacheField name="Time" numFmtId="22"><sharedItems containsSemiMixedTypes="0" containsNonDate="0" containsDate="1" containsString="0" minDate="2026-01-05T06:00:00" maxDate="2026-12-05T06:00:00"/></cacheField><cacheField name="Own" numFmtId="172"><sharedItems containsSemiMixedTypes="0" containsNonDate="0" containsDate="1" containsString="0" minDate="2026-01-05T00:00:00" maxDate="2026-12-06T00:00:00"/></cacheField><cacheField name="Name" numFmtId="0"><sharedItems/></cacheField><cacheField name="Months (Date)" numFmtId="0" databaseField="0"><fieldGroup base="0"><rangePr groupBy="months" startDate="2026-01-05T00:00:00" endDate="2026-12-06T00:00:00"/><groupItems count="14"><s v="&lt;05.01.2026"/><s v="Jan"/><s v="Feb"/><s v="Mrz"/><s v="Apr"/><s v="Mai"/><s v="Jun"/><s v="Jul"/><s v="Aug"/><s v="Sep"/><s v="Okt"/><s v="Nov"/><s v="Dez"/><s v="&gt;06.12.2026"/></groupItems></fieldGroup></cacheField></cacheFields><extLst><ext uri="{725AE2AE-9491-48be-B2B4-4EB974FC3084}" xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main"><x14:pivotCacheDefinition/></ext><ext uri="{9F748A41-CAEA-4470-BF7A-CE61E8FFA7F9}" xmlns:xxpvi="http://schemas.microsoft.com/office/spreadsheetml/2022/pivotVersionInfo"><xxpvi:cacheVersionInfo><xxpvi:lastRefreshFeature>Autorefresh</xxpvi:lastRefreshFeature></xxpvi:cacheVersionInfo></ext><ext uri="{DA1E1B2C-A1EE-400B-A0BD-712935E3C959}" xmlns:xlpar="http://schemas.microsoft.com/office/spreadsheetml/2024/pivotAutoRefresh"><xlpar:autoRefresh>1</xlpar:autoRefresh></ext><ext uri="{F4336242-56EE-4DD3-A5F7-E900642BF6E9}" xmlns:xlpdsc="http://schemas.microsoft.com/office/spreadsheetml/2026/pivotDataSourceClean"><xlpdsc:dataSourceClean>1</xlpdsc:dataSourceClean></ext></extLst></pivotCacheDefinition>
+refresh_months	part	xl/pivotTables/pivotTable1.xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<pivotTableDefinition xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xr:uid="*" name="PT" cacheId="75" applyNumberFormats="0" applyBorderFormats="0" applyFontFormats="0" applyPatternFormats="0" applyAlignmentFormats="0" applyWidthHeightFormats="1" dataCaption="Values" updatedVersion="8" minRefreshableVersion="3" useAutoFormatting="1" itemPrintTitles="1" createdVersion="8" indent="0" multipleFieldFilters="0"><location ref="A3:B16" firstHeaderRow="1" firstDataRow="1" firstDataCol="1"/><pivotFields count="7"><pivotField axis="axisRow" numFmtId="14" showAll="0"><items count="13"><item x="0"/><item x="1"/><item x="2"/><item x="3"/><item x="4"/><item x="5"/><item x="6"/><item x="7"/><item x="8"/><item x="9"/><item x="10"/><item x="11"/><item t="default"/></items></pivotField><pivotField numFmtId="17" showAll="0"/><pivotField dataField="1" numFmtId="4" showAll="0"/><pivotField numFmtId="165" showAll="0"/><pivotField numFmtId="22" showAll="0"/><pivotField numFmtId="172" showAll="0"/><pivotField showAll="0"/></pivotFields><rowFields count="1"><field x="0"/></rowFields><rowItems count="13"><i><x/></i><i><x v="1"/></i><i><x v="2"/></i><i><x v="3"/></i><i><x v="4"/></i><i><x v="5"/></i><i><x v="6"/></i><i><x v="7"/></i><i><x v="8"/></i><i><x v="9"/></i><i><x v="10"/></i><i><x v="11"/></i><i t="grand"><x/></i></rowItems><colItems count="1"><i/></colItems><dataFields count="1"><dataField name="Sum of Amount" fld="2" baseField="0" baseItem="0" numFmtId="4"/></dataFields><pivotTableStyleInfo name="PivotStyleLight16" showRowHeaders="1" showColHeaders="1" showRowStripes="0" showColStripes="0" showLastColumn="1"/><extLst><ext uri="{962EF5D1-5CA2-4c93-8EF4-DBF5C05439D2}" xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main"><x14:pivotTableDefinition hideValuesRow="1" xmlns:xm="http://schemas.microsoft.com/office/excel/2006/main"/></ext><ext uri="{747A6164-185A-40DC-8AA5-F01512510D54}" xmlns:xpdl="http://schemas.microsoft.com/office/spreadsheetml/2016/pivotdefaultlayout"><xpdl:pivotTableDefinition16/></ext></extLst></pivotTableDefinition>
+refresh_months	part	xl/pivotTables/pivotTable2.xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<pivotTableDefinition xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xr:uid="*" name="Old" cacheId="80" applyNumberFormats="0" applyBorderFormats="0" applyFontFormats="0" applyPatternFormats="0" applyAlignmentFormats="0" applyWidthHeightFormats="1" dataCaption="Values" updatedVersion="8" minRefreshableVersion="3" useAutoFormatting="1" itemPrintTitles="1" createdVersion="8" indent="0" multipleFieldFilters="0"><location ref="A3:B15" firstHeaderRow="1" firstDataRow="1" firstDataCol="1"/><pivotFields count="8"><pivotField numFmtId="14" showAll="0"><items count="13"><item x="0"/><item x="1"/><item x="2"/><item x="3"/><item x="4"/><item x="5"/><item x="6"/><item x="7"/><item x="8"/><item x="9"/><item x="10"/><item x="11"/><item t="default"/></items></pivotField><pivotField numFmtId="17" showAll="0"/><pivotField dataField="1" numFmtId="4" showAll="0"/><pivotField numFmtId="165" showAll="0"/><pivotField numFmtId="22" showAll="0"/><pivotField numFmtId="172" showAll="0"/><pivotField showAll="0"/><pivotField axis="axisRow" showAll="0"><items count="15"><item x="0"/><item x="1"/><item x="2"/><item x="3"/><item x="4"/><item h="1" x="5"/><item x="6"/><item x="7"/><item x="8"/><item x="9"/><item x="10"/><item x="11"/><item x="12"/><item x="13"/><item t="default"/></items></pivotField></pivotFields><rowFields count="1"><field x="7"/></rowFields><rowItems count="12"><i><x v="1"/></i><i><x v="2"/></i><i><x v="3"/></i><i><x v="4"/></i><i><x v="6"/></i><i><x v="7"/></i><i><x v="8"/></i><i><x v="9"/></i><i><x v="10"/></i><i><x v="11"/></i><i><x v="12"/></i><i t="grand"><x/></i></rowItems><colItems count="1"><i/></colItems><dataFields count="1"><dataField name="Sum of Amount" fld="2" baseField="0" baseItem="0" numFmtId="4"/></dataFields><pivotTableStyleInfo name="PivotStyleLight16" showRowHeaders="1" showColHeaders="1" showRowStripes="0" showColStripes="0" showLastColumn="1"/><extLst><ext uri="{962EF5D1-5CA2-4c93-8EF4-DBF5C05439D2}" xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main"><x14:pivotTableDefinition hideValuesRow="1" xmlns:xm="http://schemas.microsoft.com/office/excel/2006/main"/></ext><ext uri="{747A6164-185A-40DC-8AA5-F01512510D54}" xmlns:xpdl="http://schemas.microsoft.com/office/spreadsheetml/2016/pivotdefaultlayout"><xpdl:pivotTableDefinition16/></ext></extLst></pivotTableDefinition>
+refresh_months	dxfs	
+drill_months	step 1	["drill", "Months!B5"]	ok		
+drill_months	detail	Sheet1!A1	'Date'		0	
+drill_months	detail	Sheet1!B1	'Month'		0	
+drill_months	detail	Sheet1!C1	'Amount'		0	
+drill_months	detail	Sheet1!D1	'Euro'		0	
+drill_months	detail	Sheet1!E1	'Time'		0	
+drill_months	detail	Sheet1!F1	'Own'		0	
+drill_months	detail	Sheet1!G1	'Name'		0	
+drill_months	detail	Sheet1!A2	46058.0		14	
+drill_months	detail	Sheet1!B2	46058.0		14	
+drill_months	detail	Sheet1!C2	3.5		0	
+drill_months	detail	Sheet1!D2	3000.0		0	
+drill_months	detail	Sheet1!E2	46058.25		22	
+drill_months	detail	Sheet1!F2	46058.0		14	
+drill_months	detail	Sheet1!G2	'Müller'		0	
+drill_months	column	Sheet1!1:2	10.140625	1	1
+drill_months	column	Sheet1!3:3	10.42578125	1	1
+drill_months	column	Sheet1!4:4	9.28515625	1	1
+drill_months	column	Sheet1!5:5	15.28515625	1	1
+drill_months	column	Sheet1!6:6	10.140625	1	1
+drill_months	column	Sheet1!7:7	9.28515625	1	1
+drill_months	part	xl/pivotCache/pivotCacheDefinition1.xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<pivotCacheDefinition xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" r:id="rId1" refreshedDate="*" createdVersion="8" refreshedVersion="8" minRefreshableVersion="3" recordCount="12" xr:uid="*"><cacheSource type="worksheet"><worksheetSource ref="A1:G13" sheet="Data"/></cacheSource><cacheFields count="7"><cacheField name="Date" numFmtId="14"><sharedItems containsSemiMixedTypes="0" containsNonDate="0" containsDate="1" containsString="0" minDate="2026-01-05T00:00:00" maxDate="2026-12-06T00:00:00" count="12"><d v="2026-01-05T00:00:00"/><d v="2026-02-05T00:00:00"/><d v="2026-03-05T00:00:00"/><d v="2026-04-05T00:00:00"/><d v="2026-05-05T00:00:00"/><d v="2026-06-05T00:00:00"/><d v="2026-07-05T00:00:00"/><d v="2026-08-05T00:00:00"/><d v="2026-09-05T00:00:00"/><d v="2026-10-05T00:00:00"/><d v="2026-11-05T00:00:00"/><d v="2026-12-05T00:00:00"/></sharedItems></cacheField><cacheField name="Month" numFmtId="17"><sharedItems containsSemiMixedTypes="0" containsNonDate="0" containsDate="1" containsString="0" minDate="2026-01-05T00:00:00" maxDate="2026-12-06T00:00:00"/></cacheField><cacheField name="Amount" numFmtId="4"><sharedItems containsSemiMixedTypes="0" containsString="0" containsNumber="1" minValue="2.5" maxValue="13.5"/></cacheField><cacheField name="Euro" numFmtId="165"><sharedItems containsSemiMixedTypes="0" containsString="0" containsNumber="1" containsInteger="1" minValue="2000" maxValue="13000"/></cacheField><cacheField name="Time" numFmtId="22"><sharedItems containsSemiMixedTypes="0" containsNonDate="0" containsDate="1" containsString="0" minDate="2026-01-05T06:00:00" maxDate="2026-12-05T06:00:00"/></cacheField><cacheField name="Own" numFmtId="172"><sharedItems containsSemiMixedTypes="0" containsNonDate="0" containsDate="1" containsString="0" minDate="2026-01-05T00:00:00" maxDate="2026-12-06T00:00:00"/></cacheField><cacheField name="Name" numFmtId="0"><sharedItems/></cacheField></cacheFields><extLst><ext uri="{725AE2AE-9491-48be-B2B4-4EB974FC3084}" xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main"><x14:pivotCacheDefinition/></ext><ext uri="{9F748A41-CAEA-4470-BF7A-CE61E8FFA7F9}" xmlns:xxpvi="http://schemas.microsoft.com/office/spreadsheetml/2022/pivotVersionInfo"><xxpvi:cacheVersionInfo><xxpvi:lastRefreshFeature>Autorefresh</xxpvi:lastRefreshFeature></xxpvi:cacheVersionInfo></ext><ext uri="{DA1E1B2C-A1EE-400B-A0BD-712935E3C959}" xmlns:xlpar="http://schemas.microsoft.com/office/spreadsheetml/2024/pivotAutoRefresh"><xlpar:autoRefresh>1</xlpar:autoRefresh></ext><ext uri="{F4336242-56EE-4DD3-A5F7-E900642BF6E9}" xmlns:xlpdsc="http://schemas.microsoft.com/office/spreadsheetml/2026/pivotDataSourceClean"><xlpdsc:dataSourceClean>1</xlpdsc:dataSourceClean></ext></extLst></pivotCacheDefinition>
+drill_months	part	xl/pivotCache/pivotCacheDefinition2.xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<pivotCacheDefinition xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" r:id="rId1" refreshedDate="*" createdVersion="8" refreshedVersion="8" minRefreshableVersion="3" recordCount="12" xr:uid="*"><cacheSource type="worksheet"><worksheetSource ref="A1:G13" sheet="Data"/></cacheSource><cacheFields count="8"><cacheField name="Date" numFmtId="14"><sharedItems containsSemiMixedTypes="0" containsNonDate="0" containsDate="1" containsString="0" minDate="2026-01-05T00:00:00" maxDate="2026-12-06T00:00:00" count="12"><d v="2026-01-05T00:00:00"/><d v="2026-02-05T00:00:00"/><d v="2026-03-05T00:00:00"/><d v="2026-04-05T00:00:00"/><d v="2026-05-05T00:00:00"/><d v="2026-06-05T00:00:00"/><d v="2026-07-05T00:00:00"/><d v="2026-08-05T00:00:00"/><d v="2026-09-05T00:00:00"/><d v="2026-10-05T00:00:00"/><d v="2026-11-05T00:00:00"/><d v="2026-12-05T00:00:00"/></sharedItems><fieldGroup par="7"/></cacheField><cacheField name="Month" numFmtId="17"><sharedItems containsSemiMixedTypes="0" containsNonDate="0" containsDate="1" containsString="0" minDate="2026-01-05T00:00:00" maxDate="2026-12-06T00:00:00"/></cacheField><cacheField name="Amount" numFmtId="4"><sharedItems containsSemiMixedTypes="0" containsString="0" containsNumber="1" minValue="2.5" maxValue="13.5"/></cacheField><cacheField name="Euro" numFmtId="165"><sharedItems containsSemiMixedTypes="0" containsString="0" containsNumber="1" containsInteger="1" minValue="2000" maxValue="13000"/></cacheField><cacheField name="Time" numFmtId="22"><sharedItems containsSemiMixedTypes="0" containsNonDate="0" containsDate="1" containsString="0" minDate="2026-01-05T06:00:00" maxDate="2026-12-05T06:00:00"/></cacheField><cacheField name="Own" numFmtId="172"><sharedItems containsSemiMixedTypes="0" containsNonDate="0" containsDate="1" containsString="0" minDate="2026-01-05T00:00:00" maxDate="2026-12-06T00:00:00"/></cacheField><cacheField name="Name" numFmtId="0"><sharedItems/></cacheField><cacheField name="Months (Date)" numFmtId="0" databaseField="0"><fieldGroup base="0"><rangePr groupBy="months" startDate="2026-01-05T00:00:00" endDate="2026-12-06T00:00:00"/><groupItems count="14"><s v="&lt;1/5/2026"/><s v="Jan"/><s v="Feb"/><s v="Mar"/><s v="Apr"/><s v="May"/><s v="Jun"/><s v="Jul"/><s v="Aug"/><s v="Sep"/><s v="Oct"/><s v="Nov"/><s v="Dec"/><s v="&gt;12/6/2026"/></groupItems></fieldGroup></cacheField></cacheFields><extLst><ext uri="{725AE2AE-9491-48be-B2B4-4EB974FC3084}" xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main"><x14:pivotCacheDefinition/></ext><ext uri="{9F748A41-CAEA-4470-BF7A-CE61E8FFA7F9}" xmlns:xxpvi="http://schemas.microsoft.com/office/spreadsheetml/2022/pivotVersionInfo"><xxpvi:cacheVersionInfo><xxpvi:lastRefreshFeature>Autorefresh</xxpvi:lastRefreshFeature></xxpvi:cacheVersionInfo></ext><ext uri="{DA1E1B2C-A1EE-400B-A0BD-712935E3C959}" xmlns:xlpar="http://schemas.microsoft.com/office/spreadsheetml/2024/pivotAutoRefresh"><xlpar:autoRefresh>1</xlpar:autoRefresh></ext><ext uri="{F4336242-56EE-4DD3-A5F7-E900642BF6E9}" xmlns:xlpdsc="http://schemas.microsoft.com/office/spreadsheetml/2026/pivotDataSourceClean"><xlpdsc:dataSourceClean>1</xlpdsc:dataSourceClean></ext></extLst></pivotCacheDefinition>
+drill_months	part	xl/pivotTables/pivotTable1.xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<pivotTableDefinition xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xr:uid="*" name="PT" cacheId="81" applyNumberFormats="0" applyBorderFormats="0" applyFontFormats="0" applyPatternFormats="0" applyAlignmentFormats="0" applyWidthHeightFormats="1" dataCaption="Values" updatedVersion="8" minRefreshableVersion="3" useAutoFormatting="1" itemPrintTitles="1" createdVersion="8" indent="0" multipleFieldFilters="0"><location ref="A3:B16" firstHeaderRow="1" firstDataRow="1" firstDataCol="1"/><pivotFields count="7"><pivotField axis="axisRow" numFmtId="14" showAll="0"><items count="13"><item x="0"/><item x="1"/><item x="2"/><item x="3"/><item x="4"/><item x="5"/><item x="6"/><item x="7"/><item x="8"/><item x="9"/><item x="10"/><item x="11"/><item t="default"/></items></pivotField><pivotField numFmtId="17" showAll="0"/><pivotField dataField="1" numFmtId="4" showAll="0"/><pivotField numFmtId="165" showAll="0"/><pivotField numFmtId="22" showAll="0"/><pivotField numFmtId="172" showAll="0"/><pivotField showAll="0"/></pivotFields><rowFields count="1"><field x="0"/></rowFields><rowItems count="13"><i><x/></i><i><x v="1"/></i><i><x v="2"/></i><i><x v="3"/></i><i><x v="4"/></i><i><x v="5"/></i><i><x v="6"/></i><i><x v="7"/></i><i><x v="8"/></i><i><x v="9"/></i><i><x v="10"/></i><i><x v="11"/></i><i t="grand"><x/></i></rowItems><colItems count="1"><i/></colItems><dataFields count="1"><dataField name="Sum of Amount" fld="2" baseField="0" baseItem="0" numFmtId="4"/></dataFields><pivotTableStyleInfo name="PivotStyleLight16" showRowHeaders="1" showColHeaders="1" showRowStripes="0" showColStripes="0" showLastColumn="1"/><extLst><ext uri="{962EF5D1-5CA2-4c93-8EF4-DBF5C05439D2}" xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main"><x14:pivotTableDefinition hideValuesRow="1" xmlns:xm="http://schemas.microsoft.com/office/excel/2006/main"/></ext><ext uri="{747A6164-185A-40DC-8AA5-F01512510D54}" xmlns:xpdl="http://schemas.microsoft.com/office/spreadsheetml/2016/pivotdefaultlayout"><xpdl:pivotTableDefinition16/></ext></extLst></pivotTableDefinition>
+drill_months	part	xl/pivotTables/pivotTable2.xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<pivotTableDefinition xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xr:uid="*" name="Old" cacheId="82" applyNumberFormats="0" applyBorderFormats="0" applyFontFormats="0" applyPatternFormats="0" applyAlignmentFormats="0" applyWidthHeightFormats="1" dataCaption="Values" updatedVersion="8" minRefreshableVersion="3" useAutoFormatting="1" itemPrintTitles="1" createdVersion="8" indent="0" multipleFieldFilters="0"><location ref="A3:B15" firstHeaderRow="1" firstDataRow="1" firstDataCol="1"/><pivotFields count="8"><pivotField numFmtId="14" showAll="0"><items count="13"><item x="0"/><item x="1"/><item x="2"/><item x="3"/><item x="4"/><item x="5"/><item x="6"/><item x="7"/><item x="8"/><item x="9"/><item x="10"/><item x="11"/><item t="default"/></items></pivotField><pivotField numFmtId="17" showAll="0"/><pivotField dataField="1" numFmtId="4" showAll="0"/><pivotField numFmtId="165" showAll="0"/><pivotField numFmtId="22" showAll="0"/><pivotField numFmtId="172" showAll="0"/><pivotField showAll="0"/><pivotField axis="axisRow" showAll="0"><items count="15"><item x="0"/><item x="1"/><item x="2"/><item x="3"/><item x="4"/><item h="1" x="5"/><item x="6"/><item x="7"/><item x="8"/><item x="9"/><item x="10"/><item x="11"/><item x="12"/><item x="13"/><item t="default"/></items></pivotField></pivotFields><rowFields count="1"><field x="7"/></rowFields><rowItems count="12"><i><x v="1"/></i><i><x v="2"/></i><i><x v="3"/></i><i><x v="4"/></i><i><x v="6"/></i><i><x v="7"/></i><i><x v="8"/></i><i><x v="9"/></i><i><x v="10"/></i><i><x v="11"/></i><i><x v="12"/></i><i t="grand"><x/></i></rowItems><colItems count="1"><i/></colItems><dataFields count="1"><dataField name="Sum of Amount" fld="2" baseField="0" baseItem="0" numFmtId="4"/></dataFields><pivotTableStyleInfo name="PivotStyleLight16" showRowHeaders="1" showColHeaders="1" showRowStripes="0" showColStripes="0" showLastColumn="1"/><extLst><ext uri="{962EF5D1-5CA2-4c93-8EF4-DBF5C05439D2}" xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main"><x14:pivotTableDefinition hideValuesRow="1" xmlns:xm="http://schemas.microsoft.com/office/excel/2006/main"/></ext><ext uri="{747A6164-185A-40DC-8AA5-F01512510D54}" xmlns:xpdl="http://schemas.microsoft.com/office/spreadsheetml/2016/pivotdefaultlayout"><xpdl:pivotTableDefinition16/></ext></extLst></pivotTableDefinition>
+drill_months	part	xl/tables/table1.xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<table xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr xr3" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xmlns:xr3="http://schemas.microsoft.com/office/spreadsheetml/2016/revision3" id="1" xr:uid="*" name="Table1" displayName="Table1" ref="A1:G2" totalsRowShown="0"><autoFilter ref="A1:G2" xr:uid="*"/><tableColumns count="7"><tableColumn id="1" xr3:uid="*" name="Date" dataDxfId="3"/><tableColumn id="2" xr3:uid="*" name="Month" dataDxfId="2"/><tableColumn id="3" xr3:uid="*" name="Amount"/><tableColumn id="4" xr3:uid="*" name="Euro"/><tableColumn id="5" xr3:uid="*" name="Time" dataDxfId="1"/><tableColumn id="6" xr3:uid="*" name="Own" dataDxfId="0"/><tableColumn id="7" xr3:uid="*" name="Name"/></tableColumns><tableStyleInfo name="TableStyleMedium9" showFirstColumn="0" showLastColumn="0" showRowStripes="1" showColumnStripes="0"/></table>
+drill_months	dxfs	<dxfs count="4"><dxf><numFmt numFmtId="19" formatCode="dd/mm/yyyy"/></dxf><dxf><numFmt numFmtId="27" formatCode="dd/mm/yyyy\ hh:mm"/></dxf><dxf><numFmt numFmtId="19" formatCode="dd/mm/yyyy"/></dxf><dxf><numFmt numFmtId="19" formatCode="dd/mm/yyyy"/></dxf></dxfs>

@@ -1,0 +1,341 @@
+{
+ "schema": 1,
+ "job_id": "xlcraft-20261225-102047-region-open-en",
+ "package": "xlcraft",
+ "purpose": "xlcraft: files edited under Germany's regional settings opened, read and saved",
+ "requires": {
+  "edition": "Microsoft 365"
+ },
+ "workbooks": [
+  {
+   "file": "region_open_windows.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "id": "windows__open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "windows.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "read",
+     "id": "windows__0",
+     "range": "Typed!A2:I9",
+     "props": [
+      "text"
+     ]
+    },
+    {
+     "op": "read",
+     "id": "windows__1",
+     "range": "Fit!A2:N2",
+     "props": [
+      "text"
+     ]
+    },
+    {
+     "op": "read",
+     "id": "windows__2",
+     "range": "List!A2:E7",
+     "props": [
+      "text"
+     ]
+    },
+    {
+     "op": "read",
+     "id": "windows__3",
+     "range": "Pivot!A3:B20",
+     "props": [
+      "text"
+     ]
+    },
+    {
+     "op": "read",
+     "id": "windows__4",
+     "range": "Months!A3:B16",
+     "props": [
+      "text"
+     ]
+    },
+    {
+     "op": "read",
+     "id": "windows__5",
+     "range": "New!A3:B20",
+     "props": [
+      "text"
+     ]
+    },
+    {
+     "op": "read",
+     "id": "windows__6",
+     "range": "Clock!A1:B7",
+     "props": [
+      "text"
+     ]
+    },
+    {
+     "op": "read",
+     "id": "windows__7",
+     "range": "Clock!E1:F6",
+     "props": [
+      "text"
+     ]
+    },
+    {
+     "op": "read",
+     "id": "windows__8",
+     "range": "Bar!A1:A6",
+     "props": [
+      "text"
+     ]
+    },
+    {
+     "op": "drill_down",
+     "id": "windows__drill",
+     "range": "Clock!F5"
+    },
+    {
+     "op": "type_keys",
+     "id": "windows__a5",
+     "range": "Data!A5",
+     "text": [
+      "4/5/2026",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "windows__d3",
+     "range": "Data!D3",
+     "text": [
+      "3000",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "windows__f3",
+     "range": "Data!F3",
+     "text": [
+      "2/5/2026",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "windows__save",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "s"
+       ]
+      },
+      {
+       "wait": 3
+      }
+     ]
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "region_open_mac.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "id": "mac__open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "mac.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "read",
+     "id": "mac__0",
+     "range": "Typed!A2:I9",
+     "props": [
+      "text"
+     ]
+    },
+    {
+     "op": "read",
+     "id": "mac__1",
+     "range": "Fit!A2:N2",
+     "props": [
+      "text"
+     ]
+    },
+    {
+     "op": "read",
+     "id": "mac__2",
+     "range": "List!A2:E7",
+     "props": [
+      "text"
+     ]
+    },
+    {
+     "op": "read",
+     "id": "mac__3",
+     "range": "Pivot!A3:B20",
+     "props": [
+      "text"
+     ]
+    },
+    {
+     "op": "read",
+     "id": "mac__4",
+     "range": "Months!A3:B16",
+     "props": [
+      "text"
+     ]
+    },
+    {
+     "op": "read",
+     "id": "mac__5",
+     "range": "New!A3:B20",
+     "props": [
+      "text"
+     ]
+    },
+    {
+     "op": "read",
+     "id": "mac__6",
+     "range": "Clock!A1:B7",
+     "props": [
+      "text"
+     ]
+    },
+    {
+     "op": "read",
+     "id": "mac__7",
+     "range": "Clock!E1:F6",
+     "props": [
+      "text"
+     ]
+    },
+    {
+     "op": "read",
+     "id": "mac__8",
+     "range": "Bar!A1:A6",
+     "props": [
+      "text"
+     ]
+    },
+    {
+     "op": "drill_down",
+     "id": "mac__drill",
+     "range": "Clock!F5"
+    },
+    {
+     "op": "type_keys",
+     "id": "mac__a5",
+     "range": "Data!A5",
+     "text": [
+      "4/5/2026",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "mac__d3",
+     "range": "Data!D3",
+     "text": [
+      "3000",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "mac__f3",
+     "range": "Data!F3",
+     "text": [
+      "2/5/2026",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "mac__save",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "s"
+       ]
+      },
+      {
+       "wait": 3
+      }
+     ]
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "region_open_mixed.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "id": "mixed__open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "mixed.win.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "read",
+     "id": "mixed__0",
+     "range": "Sheet1!A1:D4",
+     "props": [
+      "text"
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "mixed__save",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "s"
+       ]
+      },
+      {
+       "wait": 3
+      }
+     ]
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  }
+ ]
+}

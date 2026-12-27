@@ -27,6 +27,7 @@ from xlcraft._pivot_spec import (
     PivotSort,
     PivotValue,
 )
+from xlcraft._viewer import Viewer
 
 __all__ = ["PivotTableView", "off_table", "position_of_values", "view_of", "views"]
 
@@ -300,7 +301,7 @@ def _pages(table: xlio.PivotTable, k: int) -> Any:
 
 def view_of(
     sheet: str, table: xlio.PivotTable, part: bytes, custom: Mapping[int, str], date1904: bool,
-    platform: object,
+    viewer: Viewer,
 ) -> PivotTableView:  # fmt: skip
     """A table read; ``part``: its part, ``custom``: the workbook's number formats by id."""
     names = [f.name for f in table.cache.fields]
@@ -333,7 +334,7 @@ def view_of(
         return PivotSort(values[f.sort_by.data_field], f.sort_type == "descending", at or None)
 
     def code(number_format: int | None) -> str | None:
-        return _pivots._code(number_format, custom, platform)
+        return _pivots._code(number_format, custom, viewer)
 
     def plain(k: int, items: Sequence[xlio.PivotItem]) -> str | None:
         """A field's number format, or the one it shows its items in where it has none.
@@ -416,7 +417,7 @@ def view_of(
 
 def off_table(
     table: xlio.PivotTable, part: bytes, custom: Mapping[int, str], date1904: bool,
-    platform: object,
+    viewer: Viewer,
 ) -> dict[str, PivotField]:  # fmt: skip
     """The settings the file keeps of the fields off the table, by name."""
     on = {*table.row_fields, *table.column_fields, *(p.field for p in table.page_fields)}
@@ -424,15 +425,15 @@ def off_table(
     if not left:
         return {}
     alone = dataclasses.replace(table, row_fields=tuple(left), column_fields=(), page_fields=())
-    return {f.name: f for f in view_of("", alone, part, custom, date1904, platform).rows}
+    return {f.name: f for f in view_of("", alone, part, custom, date1904, viewer).rows}
 
 
-def views(data: bytes, *, date1904: bool, platform: object) -> tuple[PivotTableView, ...]:
+def views(data: bytes, *, date1904: bool, viewer: Viewer) -> tuple[PivotTableView, ...]:
     """The workbook's pivot tables, sheet by sheet."""
     with zipfile.ZipFile(io.BytesIO(data)) as z, _reading.shared(data) as book:
         custom = dict(book.styles.number_formats)
         return tuple(
-            view_of(sheet.name, table, z.read(table.part.lstrip("/")), custom, date1904, platform)
+            view_of(sheet.name, table, z.read(table.part.lstrip("/")), custom, date1904, viewer)
             for sheet in book
             for table in sheet.pivot_tables
         )

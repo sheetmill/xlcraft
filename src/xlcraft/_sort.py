@@ -11,6 +11,7 @@ import xlrecalc
 
 from xlcraft._refs import CellValue, column_number
 from xlcraft._styles import ThemeColor
+from xlcraft._viewer import Viewer
 
 __all__ = ["SortKey", "order"]
 
@@ -114,7 +115,7 @@ def order(
     value: Callable[[int, SortKey], CellValue],
     *,
     case_sensitive: bool,
-    platform: object,
+    viewer: Viewer,
     has: Callable[[int, SortKey], bool] | None = None,
 ) -> list[int]:
     """The lines (from 0) in the order Data > Sort leaves them, ``value(line, key)`` each value.
@@ -148,7 +149,7 @@ def order(
                 v = xlrecalc.ErrorValue.NA  # every error ties
             return xlrecalc.sort_key(
                 v,
-                platform=platform,  # type: ignore[arg-type]
+                **viewer.options,
                 case_sensitive=case_sensitive,
                 custom_list=custom,
             )

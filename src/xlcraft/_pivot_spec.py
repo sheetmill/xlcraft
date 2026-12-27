@@ -102,6 +102,16 @@ class PivotFilter:
             ``"label_does_not_equal"`` by a number or a date compares values too; by a text, Excel's
             files hold one form alone, which compares by value a text that reads as one (``"50%"``
             as 0.5) and by the text shown any other.
+
+            A text is read by the workbook's regional settings where Excel's dialog reads it so
+            (capture ``region_labels``): in Excel for Windows, on a field whose items are numbers
+            alone, by the kinds that compare (``"label_greater_than"``, ``"label_between"``,
+            ``"label_does_not_equal"``, ...). Under Germany's settings ``"1,5"`` is one and a half
+            there. On a field that holds a text or a date too, and in Excel for Mac on any field,
+            ``"1,5"`` is compared as a text with the texts shown, without a warning: give a number
+            or a date, which are the same in every region. The kinds that match a part of the text
+            take a text as given, and look for a number or a date as the region shows it: 1.5 as
+            ``1,5``.
         by: For a value or Top 10 filter, the value field whose totals it compares, by the name
             the table shows (``"Sum of Amount"``).
         whole_day: The dialog's "Whole Days": a record's time of day ignored. Off, as the dialog

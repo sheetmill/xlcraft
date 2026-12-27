@@ -112,6 +112,7 @@ from xlcraft._styles import (
     Side,
     ThemeColor,
 )
+from xlcraft._viewer import Viewer
 
 if TYPE_CHECKING:
     from xlcraft._workbook import Workbook
@@ -154,11 +155,12 @@ def _find_pattern(what: str, match_case: bool) -> re.Pattern[str]:
     return re.compile("".join(parts), re.S | (0 if match_case else re.I))
 
 
-def _bar_text(value: object, code: str, date1904: bool) -> str:
-    """A constant as the formula bar shows it (en-US).
+def _bar_text(value: object, code: str, date1904: bool, viewer: Viewer) -> str:
+    """A constant as the formula bar shows it, in the viewer's region.
 
-    A number without its format, a date as ``m/d/yyyy`` (capture ``replace_more``), ``TRUE``,
-    an error's code, text itself.
+    A number without its format, a date as ``m/d/yyyy`` (capture ``replace_more``), its year in
+    four digits on the Mac too, ``TRUE``, an error's code, text itself. Under Germany's settings
+    1.5 is ``1,5`` and a date ``01.02.2026`` (capture ``region_edits``).
     """
     if value is None:
         return ""
@@ -168,16 +170,20 @@ def _bar_text(value: object, code: str, date1904: bool) -> str:
         return value.text
     if isinstance(value, float):
         if xlformat.NumberFormat.parse(code).is_date and value >= 1:
-            text = xlformat.format_value(value, "m/d/yyyy", date1904=date1904)
+            text = xlformat.format_value(
+                value, viewer.bar_date, date1904=date1904, **viewer.options
+            )
             if value != int(value):
-                text += " " + xlformat.format_value(value, "h:mm:ss AM/PM", date1904=date1904)
+                text += " " + xlformat.format_value(
+                    value, str(viewer.regional_settings.time), date1904=date1904, **viewer.options
+                )
             return text
-        text = f"{value:.15g}"
+        text = f"{value:.15g}".replace(".", str(viewer.regional_settings.decimal_separator))
         return text.replace("e+", "E+").replace("e-", "E-")
     return str(value)
 
 
-def _text(value: object, code: str, date1904: bool, platform: object) -> str:
+def _text(value: object, code: str, date1904: bool, viewer: Viewer) -> str:
     """``value`` as Excel copies it under number format ``code``."""
     if value is None:
         return ""
@@ -187,7 +193,7 @@ def _text(value: object, code: str, date1904: bool, platform: object) -> str:
         value,
         code,
         date1904=date1904,
-        platform=platform,  # type: ignore[arg-type]
+        **viewer.options,
     ).full_text
 
 
@@ -279,7 +285,7 @@ def _autofit_text(view: CellView, workbook: Workbook, code: str | None = None) -
         _measured(value),
         code or view.format.number_format,
         date1904=workbook.date1904,
-        platform=workbook.platform,
+        **workbook._viewer.options,
     ).autofit_text
 
 
@@ -878,6 +884,11 @@ class Sheet:
         edited. ``""`` empties the cell. Typed
         ``=``, ``+`` or ``-`` alone is text.
 
+        The text is read by the workbook's regional settings (:func:`xlcraft.open`'s
+        ``regional_settings=``), as Excel reads what a person types: under Germany's, ``1,5`` is
+        one and a half, ``1.5`` the first of May, ``5 €`` an amount of euros, and ``;`` separates
+        a formula's arguments (``=SUM(1;2)``), so a typed ``=SUM(1,2)`` is ``=SUM(1.2)``.
+
         As typing does (capture ``layout_accept``, both platforms), a column not sized by hand
         widens for a typed number, date or formula result that does not fit
         (``refit_columns``), and a row without a height set by hand refits for a typed line
@@ -1101,7 +1112,7 @@ class Sheet:
             return
         code = self._workbook._number_format_of(typed_style)
         if isinstance(code, int):
-            code = xlformat.builtin_format(code, platform=_platform_name(self._workbook.platform))
+            code = self._workbook._viewer.builtin_format(code)
         self._xlio().set_calculated_column(
             name, column.get("name") or "", xlio.CalculatedColumn(formula, code)
         )
@@ -1148,7 +1159,7 @@ class Sheet:
         workbook = self._workbook
         style = self._cell_info().get((row, column), (0, False))[0]
         code = workbook._number_format_of(style)
-        stored = xlio.convert_text(text, entry=entry, platform=workbook.platform, cell_format=code)
+        stored = xlio.convert_text(text, entry=entry, cell_format=code, **workbook._viewer.options)
         changes: dict[str, object] = {}
         if stored.number_format is not None and stored.number_format != code:
             changes["number_format"] = stored.number_format
@@ -1164,7 +1175,9 @@ class Sheet:
                 if entry == "typed":
                     raise
                 # Excel pastes a formula it does not take as its text (capture enter_accept)
-                as_text = xlio.convert_text(text, entry=entry, cell_format=49)
+                as_text = xlio.convert_text(
+                    text, entry=entry, cell_format=49, **workbook._viewer.options
+                )
                 return as_text.value, None, changes
         if (
             entry == "typed"
@@ -1521,22 +1534,20 @@ class Sheet:
         values = engine.values(self._ref(range))
         formats, normal = self._formats(data, range)
         date1904 = self._workbook.date1904
-        platform = self._workbook.platform
+        viewer = self._workbook._viewer
         out = []
         for r, row in enumerate(values):
             line = []
             for c, value in enumerate(row):
                 at = (r1 + r, c1 + c)
                 fmt = formats.get(at) or formats[None]
-                code = fmt.number_format or xlformat.builtin_format(
-                    fmt.number_format_id, platform=platform
-                )
+                code = fmt.number_format or viewer.builtin_format(fmt.number_format_id)
                 line.append(
                     CellView(
                         _value(value),
                         engine.formula(self._ref(address(*at))),
-                        _text(value, code, date1904, platform),
-                        resolved(fmt, normal, platform),
+                        _text(value, code, date1904, viewer),
+                        resolved(fmt, normal, viewer),
                         fmt,
                     )
                 )
@@ -1551,9 +1562,7 @@ class Sheet:
         _, data = self._workbook._engine_snapshot()
         row, column = cell_position(ref)
         formats, normal = self._formats(data, ref)
-        return resolved(
-            formats.get((row, column)) or formats[None], normal, self._workbook.platform
-        )
+        return resolved(formats.get((row, column)) or formats[None], normal, self._workbook._viewer)
 
     # Formats ---------------------------------------------------------------------------------
 
@@ -2435,11 +2444,10 @@ class Sheet:
         fmt, value = view._raw, _measured(view.value)
         if value is None or isinstance(value, str):
             return None
-        code = fmt.number_format or xlformat.builtin_format(
-            fmt.number_format_id, platform=self._workbook.platform
-        )
+        code = fmt.number_format or self._workbook._viewer.builtin_format(fmt.number_format_id)
         text = _autofit_text(view, self._workbook, code)
-        return layout.typed_width(value, text, code, fmt, column)
+        settings = self._workbook._viewer.regional_settings
+        return layout.typed_width(value, text, code, fmt, column, settings)
 
     def hide_columns(self, columns: Line | tuple[Line, Line]) -> None:
         """Hide columns (``"C"``, ``"C:E"``, ``(3, 5)``); each keeps its width.
@@ -2656,24 +2664,25 @@ class Sheet:
         first = min(r for r, _ in places), min(c for _, c in places)
         last = max(r for r, _ in places), max(c for _, c in places)
         formats, _ = self._formats(data, address(*first) + ":" + address(*last))
-        platform = self._workbook.platform
+        viewer = self._workbook._viewer
         date1904 = self._workbook.date1904
         out = []
         for row, column in places:
             ref = self._ref(address(row, column))
             fmt = formats.get((row, column)) or formats[None]
-            code = fmt.number_format or xlformat.builtin_format(
-                fmt.number_format_id, platform=platform
-            )
+            code = fmt.number_format or viewer.builtin_format(fmt.number_format_id)
             value = engine.value(ref)
             if look_in == "notes":
                 text = notes[row, column]
             elif look_in == "values" and not (
                 isinstance(value, float) and xlformat.NumberFormat.parse(code).is_date
             ):
-                text = _text(value, code, date1904, platform)
+                text = _text(value, code, date1904, viewer)
             else:  # a date's displayed text is not searched (capture find_look_in)
-                text = engine.formula(ref) or _bar_text(value, code, date1904)
+                formula = engine.formula(ref)
+                if formula and not viewer.usual:
+                    formula = self._bar_formula(engine, ref) or formula
+                text = formula or _bar_text(value, code, date1904, viewer)
             if text == "":
                 continue
             found = pattern.fullmatch(text) if match_entire_cell else pattern.search(text)
@@ -2682,6 +2691,19 @@ class Sheet:
             in_array = any(a <= row <= c and b <= column <= d for a, b, c, d in arrays)
             out.append((row, column, text, found, fmt.quote_prefix, in_array))
         return out
+
+    def _bar_formula(self, engine: xlrecalc.Workbook, ref: str) -> str | None:
+        """A formula as the formula bar shows it in the viewer's region: ``=A1*1,5+SUM(A1;A2)``.
+
+        By ``FORMULATEXT``, computed in a free cell of the engine's workbook, emptied after.
+        """
+        free = self._ref(address(MAX_ROW, MAX_COLUMN))
+        if engine.formula(free) is not None or engine.value(free) is not None:
+            return None
+        engine.set_formula(free, f"=FORMULATEXT({ref})", fill_table_column=False)
+        text = engine.value(free)
+        engine.set(free, None)
+        return text if isinstance(text, str) else None
 
     def find_all(
         self,
@@ -2724,6 +2746,9 @@ class Sheet:
     ) -> int:
         """Replace ``what`` with ``replacement`` in the cells, as Replace All; returns how many.
 
+        Both are texts as a person types them in the workbook's region: under Germany's settings
+        1.5 is found as ``1,5``, in a formula too (``=A1*1,5+SUM(A1;A2)``), and what a cell then
+        holds is read so again (capture ``region_edits``, both platforms).
         Cells are searched as :meth:`find_all` searches them. Each match is replaced (``*``
         taking as few characters as it can: ``a*b`` in ``aXbYb`` makes ``ZYb``), and the cell
         is entered again as typed (:meth:`enter`): ``x12`` without ``x`` is the number 12,
@@ -2768,8 +2793,15 @@ class Sheet:
             if new == text:
                 continue
             if new.startswith("=") and not prefixed:
+                viewer = self._workbook._viewer
                 try:
-                    xlrecalc.Formula.parse(new, platform=self._workbook.platform)
+                    typed = new  # in English, as the engine reads it
+                    if not viewer.usual:
+                        read = xlio.convert_text(new, entry="typed", **viewer.options).formula
+                        if read is None:
+                            raise xlrecalc.FormulaError("not one in this region's separators")
+                        typed = "=" + read
+                    xlrecalc.Formula.parse(typed, **viewer.options)
                 except xlrecalc.FormulaError as exc:
                     raise RefusedError(
                         "replace.formula",
@@ -3218,7 +3250,7 @@ class Sheet:
                     continue
                 verdict = _validate.judge(
                     rule, row, column, sheet=self._name, resolver=resolver,
-                    date1904=self._workbook.date1904, platform=self._workbook.platform,
+                    date1904=self._workbook.date1904, viewer=self._workbook._viewer,
                     now=self._workbook._clock(), typed=engine.value(self._ref(at)), cells=cells,
                 )  # fmt: skip
                 if verdict.outcome == "fail" and rule.error_style == "stop":
@@ -3362,8 +3394,14 @@ class Sheet:
 
         if value is None or value == "":
             raise refused("an item or a field's name is never empty")
-        text = _pivot_labels.shown(value)
+        viewer = self._workbook._viewer
+        text = _pivot_labels.shown(value, viewer)
         names = [f.name for f in table.cache.fields]
+
+        def named(item: int) -> str:
+            assert label.field is not None
+            return _pivot_labels.item_text(table, label.field, item, viewer)
+
         if label.role == "column_header":
             self.change_pivot_table(table.name, column_header_caption=text)
         elif label.role == "row_header":
@@ -3399,7 +3437,7 @@ class Sheet:
                 items = [k for k, i in enumerate(field.items) if i.type == "data"]
                 match = [
                     k for k in items
-                    if _pivot_labels.item_text(table, label.field, k).casefold() == text.casefold()
+                    if named(k).casefold() == text.casefold()
                 ]  # fmt: skip
                 if not match:
                     raise refused(f"{text!r} is not an item of the field {name!r}")
@@ -3410,11 +3448,11 @@ class Sheet:
             assert label.item is not None
             name, field = names[label.field], table.fields[label.field]
             items = [k for k, i in enumerate(field.items) if i.type == "data"]
-            if text == _pivot_labels.item_text(table, label.field, label.item):
+            if text == named(label.item):
                 return True
             other = [
                 k for k in items if k != label.item
-                and _pivot_labels.item_text(table, label.field, k).casefold() == text.casefold()
+                and named(k).casefold() == text.casefold()
             ]  # fmt: skip
             if other:  # the item named takes this one's place, the others moving down
                 order = [k for k in items if k != other[0]]
@@ -3423,11 +3461,11 @@ class Sheet:
                     table.name, name,
                     item_order=[_pivot_labels.item_value(table, label.field, k) for k in order],
                 )  # fmt: skip
-                moved = _pivot_labels.item_text(table, label.field, other[0])
+                moved = named(other[0])
                 self._workbook._notice(Notice(
                     "pivot.item_moved", "changed",
                     f"pivot table {table.name!r}: {text!r} written over the item "
-                    f"{_pivot_labels.item_text(table, label.field, label.item)!r} of {name!r} "
+                    f"{named(label.item)!r} of {name!r} "
                     f"moved the item {moved!r} there, as Excel does: change_pivot_field's "
                     "item_order puts it back",
                     sheet=self._name, cells=(at,), count=1,
@@ -4179,9 +4217,8 @@ class Sheet:
             different = cell and fore is not None and back is not None and fore.rgb != back.rgb
             return None if different and rgb == _filter.WHITE else rgb
 
-        platform = self._workbook.platform
         ctx = _filter.Context(
-            str(getattr(platform, "name", platform) or "windows").lower(),
+            self._workbook._viewer,
             self._workbook.date1904,
             self._workbook._clock(),
             dxf_color,
@@ -4230,7 +4267,7 @@ class Sheet:
         values = [row[0] for row in engine.values(self._ref(ref))]
         formats, normal = self._formats(data, ref)
         date1904 = self._workbook.date1904
-        platform = self._workbook.platform
+        viewer = self._workbook._viewer
         with _reading.shared(data) as book:
             sheet = book.sheet(self._name)
             covered = set()
@@ -4249,10 +4286,8 @@ class Sheet:
                 out.append(_filter.Entry(None, ""))
                 continue
             fmt = formats.get((row, column)) or formats[None]
-            code = fmt.number_format or xlformat.builtin_format(
-                fmt.number_format_id, platform=platform
-            )
-            text = _text(value, code, date1904, platform).strip(" ")
+            code = fmt.number_format or viewer.builtin_format(fmt.number_format_id)
+            text = _text(value, code, date1904, viewer).strip(" ")
             number = isinstance(value, float) and not isinstance(value, bool)
             date = number and xlformat.NumberFormat.parse(code).is_date
             fill = font = None
@@ -4315,7 +4350,7 @@ class Sheet:
                 formula = xlrecalc.ConditionalFormula.from_rule(
                     rule.type or "", rule.formulas, sqref=cf.sqref, text=rule.text,
                     operator=rule.operator, time_period=rule.time_period, sheet=self._name,
-                    platform=self._workbook.platform,
+                    **self._workbook._viewer.options,
                 )  # fmt: skip
                 cells = [address(r, column) for r in rows]
                 applies = formula.applies_many(
@@ -4379,14 +4414,12 @@ class Sheet:
         values = engine.values(self._ref(ref))
         formats, _ = self._formats(data, ref)
         r1, c1, _, _ = area(ref)
-        platform = self._workbook.platform
+        viewer = self._workbook._viewer
         codes = {}
         for r in builtins_range(len(values)):
             for c in builtins_range(len(values[0]) if values else 0):
                 fmt = formats.get((r1 + r, c1 + c)) or formats[None]
-                code = fmt.number_format or xlformat.builtin_format(
-                    fmt.number_format_id, platform=platform
-                )
+                code = fmt.number_format or viewer.builtin_format(fmt.number_format_id)
                 codes[r, c] = (code, fmt.number_format_id)
         found = [list(row) for row in values]
         # a field is named by the text its header shows, a number's, a date's or an error's too
@@ -4395,7 +4428,7 @@ class Sheet:
             if header is not None and not isinstance(header, str):
                 found[0][c] = xlformat.format_cell(
                     _measured(header), codes[0, c][0], date1904=self._workbook.date1904,
-                    platform=platform,
+                    **viewer.options,
                 ).text  # fmt: skip
         return found, codes
 
@@ -4722,7 +4755,7 @@ class Sheet:
             if item.field not in {f.name for f in (*specs["rows"], *specs["columns"])}:
                 raise ValueError(f"a calculated item of {item.field!r}, no row or column field")
         if calculated_fields:
-            _pivots.check_formulas(header, calculated_fields, platform=self._workbook.platform)
+            _pivots.check_formulas(header, calculated_fields, viewer=self._workbook._viewer)
         filters: dict[str, list[PivotFilter]] = {}
         for spec in placed:
             of = groups.get(spec.name)
@@ -4731,7 +4764,16 @@ class Sheet:
             )
             for field_name, given in homes.items():
                 if given:
-                    filters.setdefault(field_name, []).extend(given)
+                    at = header.index(field_name) if field_name in header else None
+                    items = None if at is None else [
+                        _pivots._value(row[at], codes.get((r, at), ("General", 0))[0],
+                                       self._workbook.date1904)
+                        for r, row in enumerate(table[1:], start=1)
+                    ]  # fmt: skip
+                    filters.setdefault(field_name, []).extend(_pivots.read_filters(
+                        given, items, date1904=self._workbook.date1904, now=self._workbook._now,
+                        viewer=self._workbook._viewer,
+                    ))  # fmt: skip
         value_names = _pivots.value_names(wanted)
         build = functools.partial(
             _pivots.build, codes=codes,
@@ -4740,7 +4782,7 @@ class Sheet:
             values=wanted,
             fields={
                 f.name: _pivots.field_spec(
-                    f, form, subtotals_at, wanted, self._workbook.platform
+                    f, form, subtotals_at, wanted, self._workbook._viewer
                 )
                 for f in placed
             },
@@ -4751,7 +4793,7 @@ class Sheet:
             calculated_fields=calculated_fields, calculated_items=calculated_items, groups=groups,
             filters=filters, value_names=value_names,
             date1904=self._workbook.date1904, author=self._workbook._author,
-            now=self._workbook._now, platform=_platform_name(self._workbook.platform),
+            now=self._workbook._now, viewer=self._workbook._viewer,
             quirks=self._workbook._quirks, sort_using_custom_lists=sort_using_custom_lists,
         )  # fmt: skip
         refresh = build(table)
@@ -4819,7 +4861,7 @@ class Sheet:
             cache = shared.cache
             over = _pivots.joined(
                 build([header, *records]), shared, self._workbook.date1904,
-                _platform_name(self._workbook.platform),
+                self._workbook._viewer,
             )  # fmt: skip
             formulas = {f.name: f.formula for f in cache.fields if f.formula is not None}
             # a copy xlio joins no table to (one that lists items gone, say): its own then
@@ -5230,40 +5272,46 @@ class Sheet:
             )
         sheet = self._workbook.create_sheet(before=self._name)
         width = len(found.names)
-        sheet.set_values("A1", [found.names, *found.rows] if found.rows else [found.names])
-        last = max(len(found.rows), 1) + 1
+        rows = [[_drill.time_alone(v) for v in row] for row in found.rows]
+        sheet.set_values("A1", [found.names, *rows])
+        last = max(len(rows), 1) + 1
         # a date's own cell alone takes its format: a blank takes none, a text stays General; the
         # column's data format, as both platforms write it (captures pivot_drill and
         # pivot_drill_dates): the form, date or date with time, of three or more of its last five
         # cells, or of all of them where fewer; numFmtId 19 with the code of the built-in date (14),
-        # or 27 with a date and time's (22)
+        # 27 with a date and time's (22), 24 or 26 with a time's (19 or 21; capture region_open):
+        # five above the cells'
+        viewer = self._workbook._viewer
         dxfs = {}
         for c, code in enumerate(found.formats, start=1):
-            if code != _drill.DATE_FORMAT or not found.rows:
+            if code != _drill.DATE_FORMAT or not rows:
                 continue
             forms = [
-                None if not isinstance(row[c - 1], dt.datetime)
+                viewer.time_format if isinstance(row[c - 1], dt.time)
+                else None if not isinstance(row[c - 1], dt.datetime)
                 else _drill.DATE_TIME_FORMAT if _has_time(row[c - 1]) else code
-                for row in found.rows
+                for row in rows
             ]  # fmt: skip
             for form, of in itertools.groupby(enumerate(forms, start=2), key=lambda x: x[1]):
                 run = [r for r, _ in of]
                 if form is not None:
                     sheet.format(f"{address(run[0], c)}:{address(run[-1], c)}", number_format=form)
             last_five = forms[-5:]
-            shown = next((f for f in (code, _drill.DATE_TIME_FORMAT)
+            shown = next((f for f in (code, _drill.DATE_TIME_FORMAT, viewer.time_format)
                           if last_five.count(f) >= min(3, len(last_five))), None)  # fmt: skip
             if shown is None:
                 continue
-            number = 19 if shown == code else 27
-            text = xlformat.builtin_format(shown, platform=self._workbook.platform)
-            assert text is not None
+            text = viewer.builtin_format(shown)
+            if not viewer.usual:
+                # the region's separator as a code holds it (capture region_edits: dd/mm/yy), and
+                # without the language of its AM and PM (region_open_mx: h:mm:ss AM/PM)
+                text = re.sub(r"^\[\$-\w+\]", "", text).replace(".", "/")
             dxf = xlio.DifferentialFormat(
-                number_format_id=number, number_format=text.replace(" ", r"\ ")
+                number_format_id=shown + 5, number_format=text.replace(" ", r"\ ")
             )
             dxfs[c] = self._workbook._pkg.styles.add_differential(dxf)
         ref = f"A1:{address(last, width)}"
-        sheet._add_table(ref, data_dxfs=dxfs, insert_row=not found.rows)
+        sheet._add_table(ref, data_dxfs=dxfs, insert_row=not rows)
         sheet._xlio().set_selection([(1, 1, last, width)])  # the table selected, as Excel leaves it
         sheet._fit_details(width, last)
         return sheet.name
@@ -5288,7 +5336,7 @@ class Sheet:
                 sheet=self._name, cells=(cell,),
             )  # fmt: skip
         if not table.filters:
-            return _drill.details(table, row, column, self._workbook.platform)
+            return _drill.details(table, row, column, self._workbook._viewer)
         key = (self._name.casefold(), table.name.casefold())
         mine = [t for t in timelines if key in {(s.casefold(), n.casefold()) for s, n in t.tables}]
 
@@ -5296,7 +5344,7 @@ class Sheet:
             try:
                 return _pivots.kept_records(
                     table, source, named, timelines=mine,
-                    date1904=self._workbook.date1904, platform=self._workbook.platform,
+                    date1904=self._workbook.date1904, viewer=self._workbook._viewer,
                     custom=custom, quirks=self._workbook._quirks,
                 )  # fmt: skip
             except (ValueError, xlrecalc.UnsupportedError) as exc:
@@ -5305,7 +5353,7 @@ class Sheet:
                     sheet=self._name, cells=(cell,),
                 ) from exc  # fmt: skip
 
-        return _drill.details(table, row, column, self._workbook.platform, kept=kept)
+        return _drill.details(table, row, column, self._workbook._viewer, kept=kept)
 
     def _fit_details(self, width: int, last: int) -> None:
         """Fit a Show Details table's columns as Excel does (capture ``pivot_drill``).
@@ -5325,14 +5373,14 @@ class Sheet:
             column = [row[c] for row in views[1:]]
             codes = [
                 v._raw.number_format
-                or xlformat.builtin_format(
-                    v._raw.number_format_id, platform=self._workbook.platform
-                )
+                or self._workbook._viewer.builtin_format(v._raw.number_format_id)
                 for v in column
             ]
             values.append([(_measured(v.value), n) for v, n in zip(column, codes, strict=True)])
         layout.estimates()
-        asked = layout.details_widths([str(v.value or "") for v in views[0]], values, default)
+        settings = self._workbook._viewer.regional_settings
+        headers = [str(v.value or "") for v in views[0]]
+        asked = layout.details_widths(headers, values, default, settings)
         estimates = layout.estimates()
         for c, points in enumerate(asked.widths, start=1):
             if points is None:
@@ -5515,7 +5563,7 @@ class Sheet:
             custom = dict(book.styles.number_formats)
             default = book.styles.table_styles.default_pivot_style or "PivotStyleLight16"
         part = self._read_part(state.data, named.part)
-        kinds = (part, custom, self._workbook.date1904, self._workbook.platform)
+        kinds = (part, custom, self._workbook.date1904, self._workbook._viewer)
         view = _pivot_view.view_of(self._name, named, *kinds)
         given = dict(settings(view))
         held = {
@@ -5544,8 +5592,12 @@ class Sheet:
         lost: list[str] = []
         wanted = _pivot_change.changed(
             named, view, records, given, self._workbook._pkg.styles, default,
-            _pivots.own_names(named, custom, self._workbook.date1904, self._workbook.platform),
+            _pivots.own_names(named, custom, self._workbook.date1904, self._workbook._viewer),
             lost, _pivot_view.off_table(named, *kinds), _pivot_view.position_of_values(part),
+            functools.partial(
+                _pivots.read_filters, date1904=self._workbook.date1904, now=self._workbook._now,
+                viewer=self._workbook._viewer,
+            ),
         )  # fmt: skip
         if source is None:
             beside = state.beside([(self._name, named)])
@@ -6762,9 +6814,8 @@ class Sheet:
             row, column = (line, first + index) if by_columns else (first + index, line)
             return self.value(address(row, column))
 
-        platform = "mac" if str(self._workbook.platform).lower().endswith("mac") else "windows"
         order = sort_order(
-            count, given, value, case_sensitive=case_sensitive, platform=platform,
+            count, given, value, case_sensitive=case_sensitive, viewer=self._workbook._viewer,
             has=lambda index, key: shows[key][index],
         )  # fmt: skip
         data = self._workbook._rebase()  # the dxfs a color key adds go if the sort is refused
@@ -8030,8 +8081,8 @@ class Sheet:
         if title is not None:  # a reference refused: here, before anything changes
             _chart_add.title_cell(title, self._name, snapshot)
         for asked in extras:  # an error bars' range refused, likewise
-            _chart_extras.calls("", asked, None, self._name, snapshot, self._workbook.platform)
-        caches = _chart_add.caches(snapshot, kind, planned, self._workbook.platform)
+            _chart_extras.calls("", asked, None, self._name, snapshot, self._workbook._viewer)
+        caches = _chart_add.caches(snapshot, kind, planned, self._workbook._viewer)
         element, bar_dir = _chart_add.KINDS[kind]
         template = xlio.chart_template(element, bar_dir=bar_dir)  # type: ignore[arg-type]
         added = insert(template)
@@ -8107,7 +8158,7 @@ class Sheet:
 
         def fit(k: int, place: str) -> None:
             for call in _chart_extras.calls(
-                place, extras[k], None, self._name, snapshot, self._workbook.platform
+                place, extras[k], None, self._name, snapshot, self._workbook._viewer
             ):
                 call(edited)
 
@@ -8161,7 +8212,7 @@ class Sheet:
         edited.set_title(reference=cell)
         cached = _chart_caches.compute(
             xlio.ChartData("", "strRef"), cell,
-            _chart_caches.Cells(data, None, self._workbook.platform), visible_only=True, name=True,
+            _chart_caches.Cells(data, None, self._workbook._viewer), visible_only=True, name=True,
         )  # fmt: skip
         if cached is not None:
             edited.set_cache("chart/title/tx", cached)
@@ -8175,7 +8226,7 @@ class Sheet:
         self._guard("edit_objects")
         book = self._workbook
         snapshot = book._engine_snapshot()[1]
-        chart, view = _chart_change.find(snapshot, self._name, name, book.platform)
+        chart, view = _chart_change.find(snapshot, self._name, name, book._viewer)
         calls = plan(chart, view, snapshot)
         if not calls:
             return
@@ -8317,7 +8368,7 @@ class Sheet:
         on, ref = split_sheet(data)
         source = self._workbook[on].name if on is not None else self._name
         self._change_chart(chart, lambda held, view, snapshot: _chart_change.data(
-            held, view, snapshot, source, ref, series_in, self._workbook.platform,
+            held, view, snapshot, source, ref, series_in, self._workbook._viewer,
         ))  # fmt: skip
 
     def add_chart_series(self, chart: str | ChartView, series: ChartSeries, /) -> None:
@@ -8342,7 +8393,7 @@ class Sheet:
                 :meth:`change_chart`. Nothing is changed.
         """
         self._change_chart(chart, lambda held, view, snapshot: _chart_change.add(
-            held, view, snapshot, series, self._workbook.platform,
+            held, view, snapshot, series, self._workbook._viewer,
         ))  # fmt: skip
 
     def change_chart_series(
@@ -8422,7 +8473,7 @@ class Sheet:
 
         def change(**settings: Any) -> None:
             self._change_chart(chart, lambda held, view, snapshot: _chart_change.series(
-                held, view, snapshot, position, settings, self._workbook.platform,
+                held, view, snapshot, position, settings, self._workbook._viewer,
             ))  # fmt: skip
 
         if "color" not in given or len(given) == 1:
@@ -8482,7 +8533,7 @@ class Sheet:
         self._guard("edit_objects")
         book = self._workbook
         snapshot = book._engine_snapshot()[1]
-        held, _ = _chart_change.find(snapshot, self._name, chart, book.platform, changed=False)
+        held, _ = _chart_change.find(snapshot, self._name, chart, book._viewer, changed=False)
         data = book._rebase()
         _chart_change.saved(
             book._pkg, data, book._reopen,

@@ -63,7 +63,8 @@ The calculation chain is not rebuilt, a formula xlcraft cannot compute is left f
 recompute, and the folder a file is saved to is never written. A picture Excel would store
 resampled keeps its bytes ({doc}`pictures`). A new chart caches a series' name under a blank outer
 name, and labels that are all empty texts, otherwise than Excel does, and an axis's number format is
-written as given, where Excel stores its own spelling of it.
+written as given, where Excel stores its own spelling of it. A formula that fills a table's column
+gives the cells it makes beside a column of dates the dates' format, where Excel leaves them General.
 Each deviation is listed,
 with its evidence, under "Known deviations" in
 [`CAPTURING.md`](https://github.com/sheetmill/xlcraft/blob/main/CAPTURING.md).

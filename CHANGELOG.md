@@ -7,6 +7,80 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **`regional_settings=` on `xlcraft.open` and `xlcraft.new`**, an `xlformat.RegionalSettings`
+  (`RegionalSettings("de-DE")` for Germany): the workbook is edited as Excel edits it on a computer with those
+  settings. What `Sheet.enter`, `enter_values` and `write_text` take is read by them, as are the texts given to
+  a filter, to `find_all` and to `replace_all`; the texts read, recomputed results, validation, fitted columns,
+  the groups of a pivot table's dates and charts' caches follow them (captures `region_edits` and `region_open`,
+  both platforms). Formulas, numbers and number formats, those given to the API and those the file stores, stay
+  in their en-US form. A currency's format is written with the region's own code, `5 €` as euros, and the other
+  currency codes a file holds keep their cells' look. Without the argument a workbook is edited as in the United
+  States, as before. The documentation's new page, "Working under another region's settings", says what to look
+  out for and where xlcraft still differs from Excel. Germany, Spain and Mexico are captured (`region_edits_es`,
+  `region_edits_mx`, `region_open_es`, `region_open_mx` and `region_more` too).
+- A pivot table's label filter reads its text as Excel's dialog does in the region: in Excel for Windows, on a
+  field of numbers alone, `PivotFilter("label_greater_than", "1,5")` compares with one and a half under
+  Germany's settings (capture `region_labels`, both platforms). A number given to a kind that matches a part of
+  the text is looked for as the region shows it. The documentation says when a text is compared as a text.
+- `Workbook.regional_settings`: the settings an open workbook follows, every field filled in, as
+  `Workbook.platform` tells whose Excel it follows.
+
+### Changed
+- **Requires the xlio, xlrecalc and xlformat that read a region's settings.** What they read, compute and show
+  otherwise than before reaches an edit without `regional_settings=` too: the entries under Fixed on typed texts, and on
+  recomputed results and sorts.
+- A cell whose number format names a language shows that language's month and day names: `[$-407]mmmm` is
+  `März`, where it was `March`. The texts read, fitted widths and charts' cached labels follow (xlformat).
+- A binary workbook (`.xlsb`) is refused with a message that says what works: save it as `.xlsx` in Excel first.
+  Before, the message named xlio, the package that reads the file. It is an `xlio.PackageError`, as before.
+
+### Fixed
+- **`Sheet.show_rows` could silently damage a sheet with form controls or embedded objects; Excel's repair of a file
+  whose controls are damaged empties the sheet.** Showing rows just below the sheet's last row took the `<xdr:row>`
+  tags out of their places in the sheet, one for each such row, up to two for each control or object, with no error
+  or notice. 0.2.0 to 0.5.0 do so; 0.1.0 does not. With a single tag of a control gone, Excel for Windows and Excel
+  for Mac find a problem and offer to repair the file: the repaired sheet has none of its cells and none of its
+  controls (xlio's captures `control_rows` and `control_rows_repair`, on both platforms). What Excel does with a
+  damaged object is not captured. `xlio.check`, from xlio 0.13.0 on, refuses a file whose controls lost a row; for
+  objects it does not look: there, `<oleObjects>` in the sheet's part holds fewer `<xdr:row>` than `<xdr:col>`, as
+  `<controls>` does. The cells are still in the file, and so is each lost row's number, as loose text, so don't save
+  over it with what the repair leaves: in the sheet's XML part inside the package, the tag put back around the number
+  gives the place again, `</xdr:colOff>1<xdr:rowOff>` becoming `</xdr:colOff><xdr:row>1</xdr:row><xdr:rowOff>`.
+- **A pivot table filtered by a slicer over months, days or hours could silently lose the choice.** 0.2.0 to 0.5.0
+  rename the groups of a file saved in another language's region as they refresh it: of `Jan` and `Mai` chosen, `Mai`
+  became `May` and was dropped, with its rows, from the table and the slicer; with no chosen name left (`Mai` alone, the
+  hours `03` and `13`, the day `07. Jan`) the table showed every group. Such a refresh is refused now (`pivot.slicer`),
+  and nothing is changed. Opened with the settings of the region that saved the file,
+  `regional_settings=RegionalSettings("de-DE")` for `Mai`, it is refreshed and keeps the choice. Of months Excel keeps
+  the choice (capture `region_more`, both platforms); what it does with days and hours is not captured.
+- **A slicer could silently lose blank dates, and the records beyond a grouping's stated bounds,** when a file of the
+  other platform's Excel was refreshed, in the United States too. They are in the groups before the first date and after
+  the last, named by the short date: `<3/1/25` on the Mac and `<3/1/2025` in Windows. With one month switched off in the
+  slicer, both groups are chosen, and both went from the table and its grand total. A file is affected if a slicer
+  filters its groups of dates and the source has a blank date, whatever the bounds, or has dates beyond a `start=` or
+  `end=` given. 0.2.0 to 0.5.0 do so. The refresh is refused now (`pivot.slicer`); opened with the `platform=` that
+  saved the file, it keeps them. Where these groups hold no record, nothing is refused.
+- **A refresh of a pivot table grouped by months could hide another month than the one hidden,** where months had been
+  moved by hand: with `Aug` moved to the front and `Feb` hidden, `Mar` was left out and `Feb` shown, with no error, in
+  the United States too. 0.2.0 to 0.5.0 do so. The months keep their order and stay hidden as in the file (xlrecalc's
+  capture `german_kept_groups`, both platforms). A file saved after such a refresh has the wrong month hidden: look at
+  the field's filter.
+- **`Sheet.enter`, `enter_values` and `write_text` kept as text what Excel reads as a date, a time or an
+  amount,** and changed formats Excel keeps, in the United States too. `2 PM`, `5 A`, `Mar/2026`, `5/Mar/2026`,
+  `1 May`, `1/5/2024 2 PM` and `5 €` were texts, and are now the time, the date and the amount. A time or a
+  percentage entered into a cell with a date's format gave it another; the format now stays where Excel keeps it
+  (`13:45` over `yyyy-mm-dd`). In a cell with a percentage's format `$5` was 0.05 and is 5; `13:45` and
+  `1/5/2024` were a hundredth of their value and are texts, as Excel's own percent entry leaves them (`13:45%`).
+  What a script typed as such a text and read back as a text is a number now; `Sheet.set` stores any text as
+  given (xlio's captures `over_keys_en`, `over_paste_en` and `region_keys_times_en`, both platforms).
+- Recomputed results and sorts follow Excel where text is read as a number or put in order (xlrecalc): `="2
+  PM"*1` was `#VALUE!` and is 0.5833; `UPPER("straße")` was `STRASSE` and is `STRAßE`; `Sheet.sort_range` put
+  `łódź` and a text that begins with a dash after `z`, and puts them where Excel does.
+- `Sheet.show_details` raised `ValueError` for a pivot table over a column of times without a date, leaving an
+  empty sheet behind. The times are now shown as Excel shows them, in `h:mm:ss AM/PM`, or in `h:mm:ss` in a
+  region of 24 hours.
+
 ## [0.5.0] - 2026-12-22
 
 ### Added

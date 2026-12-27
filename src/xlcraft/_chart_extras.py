@@ -16,8 +16,8 @@ import xlio
 from xlcraft import _chart_caches
 from xlcraft._convert import _color
 from xlcraft._errors import UnsupportedError
-from xlcraft._refs import PlatformName
 from xlcraft._styles import Color, ThemeColor
+from xlcraft._viewer import Viewer
 
 TrendlineKind = Literal[
     "linear", "exponential", "logarithmic", "polynomial", "power", "moving_average"
@@ -253,7 +253,7 @@ def calls(
     held: xlio.ChartSeries | None,
     sheet: str,
     snapshot: bytes,
-    platform: PlatformName,
+    viewer: Viewer,
 ) -> list[Callable[[xlio.edit.Chart], object]]:
     """The calls that give the series at ``where`` what :func:`checked` gave.
 
@@ -275,7 +275,7 @@ def calls(
         for side in ("plus", "minus"):
             value = getattr(bars, f"{side}_values")
             if value is not None and bars.direction in ("both", side):
-                amounts[side] = _amount(value, sheet, snapshot, platform)
+                amounts[side] = _amount(value, sheet, snapshot, viewer)
         settings = {
             "err_dir": axis, "err_bar_type": bars.direction, "no_end_cap": not bars.end_cap,
             "val": bars.value, **amounts,
@@ -317,7 +317,7 @@ def _trendline_calls(
     return out
 
 
-def _amount(value: str | float, sheet: str, snapshot: bytes, platform: PlatformName) -> Any:
+def _amount(value: str | float, sheet: str, snapshot: bytes, viewer: Viewer) -> Any:
     """A custom amount as xlio takes it: a number, or a range with its cache."""
     from xlcraft._chart_add import absolute
 
@@ -326,7 +326,7 @@ def _amount(value: str | float, sheet: str, snapshot: bytes, platform: PlatformN
     reference = absolute(value, sheet, snapshot)
     cache = _chart_caches.compute(
         xlio.ChartData("", "numRef"), reference,
-        _chart_caches.Cells(snapshot, None, platform), visible_only=True,
+        _chart_caches.Cells(snapshot, None, viewer), visible_only=True,
     )  # fmt: skip
     return reference, cache if isinstance(cache, xlio.NumCache) else None
 

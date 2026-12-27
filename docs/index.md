@@ -39,6 +39,8 @@ Where to look:
 - {doc}`keeping`: what an edit keeps of the file.
 - {doc}`differs`: where xlcraft differs from Excel on purpose.
 - {doc}`oddities`: results that look wrong and are Excel's own.
+- {doc}`regions`: working under another region's settings, such as Germany's: what is typed, shown
+  and saved.
 
 xlcraft is pure Python, built on [xlio](https://github.com/sheetmill/xlio) (the file's parts),
 [xlrecalc](https://github.com/sheetmill/xlrecalc) (formulas and recalculation) and
@@ -53,6 +55,7 @@ api
 keeping
 differs
 oddities
+regions
 frames
 pictures
 charts

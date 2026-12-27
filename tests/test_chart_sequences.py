@@ -196,7 +196,7 @@ def check(path: Path) -> int:
     """Every cache of the file's charts holds what its reference reads there; how many."""
     data, seen = path.read_bytes(), 0
     with xlio.open(path) as book:
-        current = _chart_caches.Cells(data, None, None)
+        current = _chart_caches.Cells(data, None)
         for sheet in book:
             for chart in sheet.charts:
                 x_values = {s.x_val.where for s in chart.series if s.x_val is not None}

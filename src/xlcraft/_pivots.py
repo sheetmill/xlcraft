@@ -14,7 +14,7 @@ import itertools
 import re
 from collections.abc import Collection, Iterable, Mapping, Sequence
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, Literal
 
 import xlformat
 import xlio
@@ -24,6 +24,7 @@ from xlrecalc import pivot
 
 from xlcraft import _reading
 from xlcraft._errors import RefusedError, UnsupportedError
+from xlcraft._layout import _platform_name
 from xlcraft._pivot_spec import (
     CalculatedItem,
     Item,
@@ -35,6 +36,7 @@ from xlcraft._pivot_spec import (
     several,
 )
 from xlcraft._refs import address, area, split_sheet
+from xlcraft._viewer import EN_US, Viewer
 
 __all__ = ["Refresh", "check", "plan"]
 
@@ -126,7 +128,7 @@ def _value(value: Any, code: str, date1904: bool) -> Any:
     return value
 
 
-def _builtin_id(code: str, fmt_id: int, platform: object) -> int:
+def _builtin_id(code: str, fmt_id: int, viewer: Viewer) -> int:
     """A source cell's number format id as a cache field names it.
 
     A custom format whose code is a built-in one's goes by that built-in id, as Excel writes it
@@ -134,8 +136,12 @@ def _builtin_id(code: str, fmt_id: int, platform: object) -> int:
     """
     if fmt_id < 164:
         return fmt_id
+    if (own := viewer.builtin_id(code)) is not None:
+        return own
     for builtin in range(1, 50):
-        if xlformat.builtin_format(builtin, platform=platform) == code:  # type: ignore[arg-type]
+        if viewer.builtin_format(builtin) == code and (
+            viewer.usual or not viewer.follows_short_date(builtin)
+        ):
             return builtin
     return fmt_id
 
@@ -373,7 +379,7 @@ def _arranged(f: PivotField, items: Sequence[pivot.Item]) -> list[pivot.Item]:
     return [out[k] for k in (*first, *(k for k in range(len(out)) if k not in first))]
 
 
-def check_formulas(fields: Sequence[str], formulas: Mapping[str, str], *, platform: object) -> None:
+def check_formulas(fields: Sequence[str], formulas: Mapping[str, str], *, viewer: Viewer) -> None:
     """Refuse calculated fields whose formula names no field, or itself, or cannot be read.
 
     Each is computed over one record of ones: a name of no field gives ``#NAME?``.
@@ -390,7 +396,7 @@ def check_formulas(fields: Sequence[str], formulas: Mapping[str, str], *, platfo
         try:
             made = pivot.compute(
                 {f: [1.0] for f in fields}, rows=[], values=[(name, "sum")],
-                calculated_fields=formulas, platform=platform,  # type: ignore[arg-type]
+                calculated_fields=formulas, **viewer.options,
             )  # fmt: skip
         except xlrecalc.UnsupportedError as exc:  # a FormulaError too
             kind = RefusedError if "naming itself" in str(exc) else UnsupportedError
@@ -415,7 +421,7 @@ def field_names(header: Sequence[Any]) -> list[str]:
 
 def _build_items(
     source: Mapping[str, Sequence[Any]], placed: Sequence[str], settings: Mapping[str, Any],
-    groups: Mapping[str, Group], date1904: bool, platform: object, custom_lists: bool,
+    groups: Mapping[str, Group], date1904: bool, viewer: Viewer, custom_lists: bool,
 ) -> tuple[dict[str, list[pivot.Item]], dict[str, Sequence[Any]]]:  # fmt: skip
     """The items and shared items of each field placed or grouped, in a build's order."""
     by_hand = {n for n, g in groups.items() if g.by == "discrete"}
@@ -429,7 +435,7 @@ def _build_items(
         fields = {} if field is None else {n: dataclasses.replace(field, sort_by=None)}
         found = pivot.compute(
             source, rows=[n], columns=[], values=[count], fields=fields, order="build",
-            date1904=date1904, platform=platform,  # type: ignore[arg-type]
+            date1904=date1904, **viewer.options,
             sort_using_custom_lists=custom_lists,
         )  # fmt: skip
         items[n] = list(found.items[n])
@@ -458,7 +464,7 @@ def build(
     date1904: bool,
     author: str,
     now: dt.datetime | None,
-    platform: object,
+    viewer: Viewer,
     quirks: xlrecalc.Quirks | None = None,
     sort_using_custom_lists: bool = True,
 ) -> xlio.edit.PivotRefresh:
@@ -481,7 +487,7 @@ def build(
         for c, n in enumerate(names):
             code, fmt_id = codes.get((r, c), ("General", 0))
             source[n].append(_value(row[c], code, date1904))
-            ids[n].add(_builtin_id(code, fmt_id, platform))
+            ids[n].add(_builtin_id(code, fmt_id, viewer))
             texts[n] = None if code == "General" else code
     by_hand = {n: g for n, g in groups.items() if g.by == "discrete"}
     settings = dict(fields or {})
@@ -490,7 +496,7 @@ def build(
             settings[n] = dataclasses.replace(settings[n], grouping=_range_grouping(g))
     given: dict[str, Any] = {
         "rows": list(rows), "columns": list(columns), "values": [value_spec(v) for v in values],
-        "date1904": date1904, "platform": platform, "fields": settings, "quirks": quirks,
+        "date1904": date1904, **viewer.options, "fields": settings, "quirks": quirks,
         "grand_totals_for_rows": grand_totals_for_rows,
         "grand_totals_for_columns": grand_totals_for_columns, **(place or {}),
         "sort_using_custom_lists": sort_using_custom_lists,
@@ -508,7 +514,7 @@ def build(
     try:
         if by_hand or groups:
             items, shared = _build_items(source, (*rows, *columns, *pages), settings, groups,
-                                         date1904, platform, sort_using_custom_lists)  # fmt: skip
+                                         date1904, viewer, sort_using_custom_lists)  # fmt: skip
             for n, g in by_hand.items():
                 grouping, items[n] = _by_hand(n, g, shared[g.base], items[g.base])
                 settings[n] = dataclasses.replace(settings[n], grouping=grouping)
@@ -585,7 +591,7 @@ def build(
         item_texts={
             n: _texts(
                 settings[n].number_format or (texts[n] if len(ids.get(n, ())) == 1 else None),
-                result.items[n], date1904, platform,
+                result.items[n], date1904, viewer,
             )
             for n in (*rows, *columns) if n in result.items
         },
@@ -694,7 +700,7 @@ def _subtotals(given: bool | str | Sequence[str]) -> Any:
 
 
 def field_spec(
-    f: PivotField, form: str, subtotals_at: str, wanted: Sequence[PivotValue], platform: object
+    f: PivotField, form: str, subtotals_at: str, wanted: Sequence[PivotValue], viewer: Viewer
 ) -> pivot.Field:
     """A placed field's settings as ``compute`` takes them."""
     sort: Any = "manual"
@@ -710,7 +716,7 @@ def field_spec(
         subtotals=_subtotals(f.subtotals), subtotal_top=(f.subtotals_at or subtotals_at) == "top",
         form=f.form or form, sort=sort, sort_by=sort_by,  # type: ignore[arg-type]
         show_items_with_no_data=f.show_items_with_no_data,
-        number_format=_code(f.number_format, {}, platform),
+        number_format=_code(f.number_format, {}, viewer),
     )  # fmt: skip
 
 
@@ -785,7 +791,7 @@ def plan(
     author: str,
     now: dt.datetime | None,
     custom_formats: Mapping[int, str] | None = None,
-    platform: object = None,
+    viewer: Viewer = EN_US,
     slicers: Sequence[xlio.SlicerCache] = (),
     timelines: Sequence[xlio.TimelineCache] = (),
     records: Sequence[tuple[Any, ...]] | None = None,
@@ -843,13 +849,13 @@ def plan(
         for c, n in enumerate(stored):
             code, fmt_id = codes.get((r, c), ("General", 0))
             source[n].append(_value(row[c], code, date1904))
-            ids[n].add(_builtin_id(code, fmt_id, platform))
+            ids[n].add(_builtin_id(code, fmt_id, viewer))
     if records is None and table.cache.missing_items_limit == 0:
         table = _without_gone(table, source, items_held)
     unchosen = {} if records is not None else _unchosen(table, source)
     pages = [p.field for p in table.page_fields]
     axis = [i for i in (*table.row_fields, *table.column_fields, *pages) if i >= 0]
-    chosen = _chosen(table, slicers, source, date1904, platform)
+    chosen = _chosen(table, slicers, source, date1904, viewer)
     bases = _bases(table, axis, {*chosen, *(t.source_name for t in timelines)})
     items = _items(table, names, (*axis, *bases), chosen)
     sorted_now = {names[i] for i in axis} - set(unlisted)  # in the table without items yet
@@ -888,7 +894,7 @@ def plan(
             sorts,
             place,
             date1904,
-            platform,
+            viewer,
             filters,
             now,
             custom_formats or {},
@@ -899,7 +905,7 @@ def plan(
     except xlrecalc.UnsupportedError as exc:  # a value xlrecalc does not compute (pivot_options)
         code = calculated or ("pivot.filter" if filters else "pivot.function")
         raise _refuse(code, sheet, table.name, str(exc)) from exc
-    result = _with_groups(table, names, source, result, date1904, platform)
+    result = _with_groups(table, names, source, result, date1904, viewer)
     for f in table.cache.fields:
         ranged = f.group is not None and f.group.range is not None and f.database_field
         if (
@@ -946,10 +952,10 @@ def plan(
         refreshed=now,
         item_texts={
             names[i]: _texts(
-                _code(table.fields[i].number_format, custom_formats or {}, platform),
+                _code(table.fields[i].number_format, custom_formats or {}, viewer),
                 result.items.get(names[i], ()),
                 date1904,
-                platform,
+                viewer,
             )
             for i in (*table.row_fields, *table.column_fields)
             if i >= 0 and names[i] in result.items  # not a group's that leaves
@@ -973,7 +979,7 @@ def plan(
 
 def _alone(
     cache: xlio.PivotCache, k: int, source: Mapping[str, Sequence[Any]], date1904: bool,
-    platform: object,
+    viewer: Viewer,
 ) -> pivot.PivotResult | None:  # fmt: skip
     """A field of groups on a table's rows alone; ``None`` where its values take no grouping."""
     name, grouping = cache.fields[k].name, _grouping(cache, k)
@@ -984,14 +990,14 @@ def _alone(
         values=[pivot.DataField(grouping.base, "count")],
         fields={name: pivot.Field(grouping=grouping)},
         shared_items={grouping.base: [_engine(v) for v in base.items]},
-        date1904=date1904, platform=platform,  # type: ignore[arg-type]
+        date1904=date1904, **viewer.options,
     )  # fmt: skip
     return found if name in found.groups else None
 
 
 def _with_groups(
     table: xlio.PivotTable, names: Sequence[str], source: Mapping[str, Sequence[Any]],
-    result: pivot.PivotResult, date1904: bool, platform: object,
+    result: pivot.PivotResult, date1904: bool, viewer: Viewer,
 ) -> pivot.PivotResult:  # fmt: skip
     """``result`` with the groups of the fields the table does not show, which the cache holds.
 
@@ -1004,7 +1010,7 @@ def _with_groups(
         grouping = _grouping(cache, k)
         if grouping is None or f.name in groups or grouping.base in result.ungrouped:
             continue
-        alone = _alone(cache, k, source, date1904, platform)
+        alone = _alone(cache, k, source, date1904, viewer)
         if alone is None:
             continue  # its values take no grouping now, and the refresh says so
         groups[f.name] = alone.groups[f.name]
@@ -1014,7 +1020,7 @@ def _with_groups(
 
 
 def joined(
-    refresh: xlio.edit.PivotRefresh, table: xlio.PivotTable, date1904: bool, platform: object
+    refresh: xlio.edit.PivotRefresh, table: xlio.PivotTable, date1904: bool, viewer: Viewer
 ) -> xlio.edit.PivotRefresh:
     """A new table's computation as one on the cache of ``table``.
 
@@ -1032,7 +1038,7 @@ def joined(
             {f.name: [_engine(v) for v in refresh.source[f.name]]}, rows=[f.name],
             values=[pivot.DataField(f.name, "count")],
             fields={f.name: pivot.Field(grouping=grouping)}, shared_items={f.name: values},
-            date1904=date1904, platform=platform,  # type: ignore[arg-type]
+            date1904=date1904, **viewer.options,
         )  # fmt: skip
         items[f.name] = [
             xlio.PivotItem("data", i.shared, _cache(i.value), missing=i.missing)
@@ -1157,7 +1163,7 @@ def _applied(
 
 def kept_records(
     table: xlio.PivotTable, source: Mapping[str, Sequence[Any]], named: Collection[str], *,
-    timelines: Sequence[xlio.TimelineCache], date1904: bool, platform: object,
+    timelines: Sequence[xlio.TimelineCache], date1904: bool, viewer: Viewer,
     custom: Mapping[int, str], quirks: xlrecalc.Quirks | None = None,
 ) -> list[bool]:  # fmt: skip
     """Whether the filters Show Details applies keep each of the table's cache's records.
@@ -1201,7 +1207,7 @@ def kept_records(
     bases = _bases(table, axis, {*hidden, *(t.source_name for t in timelines)})
     result = _compute(
         table, source, names, _items(table, names, (*axis, *bases), {}), axis, bases,
-        _sorts(table, names), {}, date1904, platform, filters, now, custom, quirks, (),
+        _sorts(table, names), {}, date1904, viewer, filters, now, custom, quirks, (),
         {t.source_name for t in timelines},
     )  # fmt: skip
     flags = [own for n, own in result.kept_records.items() if n not in named]
@@ -1210,7 +1216,7 @@ def kept_records(
 
 def _chosen(
     table: xlio.PivotTable, slicers: Sequence[xlio.SlicerCache],
-    source: Mapping[str, Sequence[Any]], date1904: bool, platform: object,
+    source: Mapping[str, Sequence[Any]], date1904: bool, viewer: Viewer,
 ) -> dict[str, set[int | None]]:  # fmt: skip
     """Each field a slicer filters: its shared items the slicer leaves out, by index.
 
@@ -1224,8 +1230,14 @@ def _chosen(
         shared = listed(table.cache.fields[k])
         now: Sequence[Any] = source.get(c.source_name, ())
         if is_grouped(table.cache.fields[k]):  # its groups over the source now
-            found = _alone(table.cache, k, source, date1904, platform)
+            found = _alone(table.cache, k, source, date1904, viewer)
             now = shared if found is None else found.groups[c.source_name].items
+            if found is not None and not all(i.selected for i in c.items):
+                asked = {i.index for i in c.items if i.selected}
+                group = table.cache.fields[k].group
+                base = k if group is None or group.base is None else group.base
+                values = source[table.cache.fields[base].name]
+                _check_names(table, k, asked, values, found.groups[c.source_name], date1904, viewer)
         held = {pivot.identity(_engine(v)) for v in now}
         held |= {pivot.identity(i.name) for i in table.calculated_items if i.field == k}
         left: set[int | None] = {i.index for i in c.items
@@ -1233,6 +1245,122 @@ def _chosen(
         every = all(i.selected for i in c.items) or not left
         out[c.source_name] = set() if every else {*range(len(shared))} - left
     return out
+
+
+def _own_settings(cache: xlio.PivotCache, k: int, date1904: bool, viewer: Viewer) -> bool:
+    """Whether the file names a field's groups of dates as the viewer's settings do.
+
+    They are named anew from what the file holds, whatever its source holds now: by the bounds of
+    its last refresh, or over its records' values, blanks included. A cache saved without its data
+    is told by the bounds alone.
+    """
+    f, grouping = cache.fields[k], _grouping(cache, k)
+    assert grouping is not None
+    assert f.group is not None
+    assert f.group.range is not None
+    r, held = f.group.range, [pivot.identity(_engine(v)) for v in listed(f)]
+
+    def names(values: Sequence[Any], by: pivot.Grouping) -> list[Any]:
+        try:
+            found = pivot.compute(
+                {by.base: values}, rows=[f.name], values=[pivot.DataField(by.base, "count")],
+                fields={f.name: pivot.Field(grouping=by)}, date1904=date1904,
+                shared_items={by.base: list(dict.fromkeys(values))}, **viewer.options,
+            ).groups.get(f.name)  # fmt: skip
+        except xlrecalc.UnsupportedError:  # no dates among them, or a text
+            return []
+        return [] if found is None else list(found.items)
+
+    if r.start is not None and r.end is not None:
+        start, end = _engine(r.start), _engine(r.end)
+        now = names([start], dataclasses.replace(grouping, start=start, end=end))
+        # a column grouped by itself names its blanks in the first group (pivot_group_kinds)
+        for first in (*now[:1], *(f"{x} or (blank)" for x in now[:1]), "(blank)"):
+            if held == [pivot.identity(v) for v in (first, *now[1:])]:
+                return True
+    base = k if f.group.base is None else f.group.base
+    column = sum(x.database_field for x in cache.fields[:base])
+    values = [_engine(row[column]) for row in cache.records()]
+    return bool(values) and held == [pivot.identity(v) for v in names(values, grouping)]
+
+
+def _places(
+    cache: xlio.PivotCache, k: int, values: Sequence[Any], found: pivot.GroupResult,
+    date1904: bool, viewer: Viewer,
+) -> list[tuple[int, int]]:  # fmt: skip
+    """The groups of dates holding ``values``: the place of each in the file, and in ``found``.
+
+    Months, quarters, single days and the parts of a time have one place whatever the bounds.
+    Years and several days are counted from the first, so by the file's bounds; a date beyond
+    automatic ones was in none of the file's groups, and is left out.
+    """
+    grouping, group = _grouping(cache, k), cache.fields[k].group
+    assert grouping is not None
+    assert group is not None
+    assert group.range is not None
+    r = group.range
+    now = was = dataclasses.replace(grouping, start=found.start, end=found.end)
+    values = list(dict.fromkeys(values))
+    if (r.group_by == "years" or r.interval > 1) and r.start is not None and r.end is not None:
+        start, end = _engine(r.start), _engine(r.end)
+        was = dataclasses.replace(grouping, start=start, end=end)
+        values = [
+            v for v in values
+            if v is None or ((v >= start or not r.auto_start) and (v <= end or not r.auto_end))
+        ]  # fmt: skip
+    if all(v is None for v in values):
+        return [(0, 0)] if values else []  # the first group holds the blanks
+    both = pivot.compute(
+        {grouping.base: values}, rows=["was", "now"],
+        values=[pivot.DataField(grouping.base, "count")],
+        fields={"was": pivot.Field(grouping=was), "now": pivot.Field(grouping=now)},
+        shared_items={grouping.base: values},  # else a blank reads as new, which ungroups
+        date1904=date1904, **viewer.options,
+    )  # fmt: skip
+    a, b = both.items["was"], both.items["now"]
+    lines = [x.members for x in both.row_lines if x.kind == "item" and len(x.members) == 2]
+    return [(a[i].shared, b[j].shared) for i, j in lines]
+
+
+def _check_names(
+    table: xlio.PivotTable, k: int, chosen: Collection[int], values: Sequence[Any],
+    found: pivot.GroupResult, date1904: bool, viewer: Viewer,
+) -> None:  # fmt: skip
+    """Refuse a refresh that would lose a slicer's choice among groups of dates to their names.
+
+    The names of dates' groups are the region's and the platform's, and a choice goes by them.
+    Where the file's are those the settings give (:func:`_own_settings`), nothing is asked. Else
+    each group holding one of ``values``, the source's now, must be shown or left out as the
+    slicer has it in the file: a chosen group no value falls in refuses nothing. Numbers' groups
+    are named alike under all settings.
+
+    Raises:
+        UnsupportedError: ``pivot.slicer``.
+    """
+    f = table.cache.fields[k]
+    if f.group is None or f.group.range is None or f.group.range.group_by == "range":
+        return
+    if _own_settings(table.cache, k, date1904, viewer):
+        return
+    held = listed(f)
+    names = {pivot.identity(_engine(held[i])) for i in chosen}
+    now = [pivot.identity(v) for v in found.items]
+    every = names.isdisjoint(now)  # no chosen name left: the slicer shows all
+    places = _places(table.cache, k, values, found, date1904, viewer)
+    lost = [(i, j) for i, j in places if (every or now[j] in names) != (i in chosen)]
+    if not lost:
+        return
+    renamed = [(i, j) for i, j in places if i in chosen and now[j] not in names]
+    i, j = min(renamed or lost)
+    raise UnsupportedError(
+        "pivot.slicer",
+        f"pivot table {table.name!r}: a slicer chose among the groups of {f.name!r}, and the "
+        f"records of what the file calls {held[i]!r} are in {found.items[j]!r} under these "
+        "settings: the refresh would lose the choice. If the file was saved in another region or "
+        "by the other platform's Excel, open it with their settings (regional_settings="
+        "xlformat.RegionalSettings(...), platform=...), and the refresh keeps the choice: nothing "
+        "was changed",
+    )
 
 
 # forms relative to a base field whose loss is not captured (the x14 extension's)
@@ -1335,7 +1463,7 @@ def _compute(
     table: xlio.PivotTable, source: Mapping[str, Sequence[Any]], names: Sequence[str],
     items: Mapping[str, Sequence[pivot.Item]], axis: Sequence[int], bases: Sequence[int],
     sorts: Mapping[str, tuple[int, dict[str, int]]], place: Mapping[str, Any], date1904: bool,
-    platform: object, filters: Mapping[str, list[pivot.Filter]], now: dt.datetime | None,
+    viewer: Viewer, filters: Mapping[str, list[pivot.Filter]], now: dt.datetime | None,
     custom: Mapping[int, str], quirks: xlrecalc.Quirks | None, chosen: Collection[str],
     timed: Collection[str],
 ) -> pivot.PivotResult:  # fmt: skip
@@ -1351,7 +1479,7 @@ def _compute(
             table.fields[i],
             sorts.get(names[i]),
             _grouping(cache, i),
-            _code(table.fields[i].number_format, custom, platform),
+            _code(table.fields[i].number_format, custom, viewer),
         )
         for i in (*axis, *driven)
     }
@@ -1371,7 +1499,7 @@ def _compute(
             names[i]: [_engine(v) for v in _shared(cache.fields[i])] for i in (*axis, *bases)
         },
         date1904=date1904,
-        platform=platform,  # type: ignore[arg-type]
+        **viewer.options,
         fields=fields,
         now=now,
         pages={names[p.field]: p.item for p in table.page_fields}
@@ -1470,15 +1598,11 @@ def _groups(
     return out
 
 
-def _code(
-    number_format: int | str | None, custom: Mapping[int, str], platform: object
-) -> str | None:
+def _code(number_format: int | str | None, custom: Mapping[int, str], viewer: Viewer) -> str | None:
     """A field's number format code, by its id; ``None``: it has none."""
     if number_format is None or isinstance(number_format, str):
         return number_format
-    return custom.get(number_format) or xlformat.builtin_format(
-        number_format, platform=platform  # type: ignore[arg-type]
-    )  # fmt: skip
+    return custom.get(number_format) or viewer.builtin_format(number_format)
 
 
 def _field(
@@ -1649,6 +1773,88 @@ def _criterion(value: Any) -> str:
     return f"{day} {value.hour}:{value.minute:02d}:{value.second:02d}"
 
 
+class _Typed(str):
+    """A label filter's text as given, with the number in en-US's form the file tests for it."""
+
+    __slots__ = ("tested",)
+    tested: str
+
+    @classmethod
+    def of(cls, text: str, number: float) -> _Typed:
+        made = cls(text)
+        made.tested = f"{number:.15g}"
+        return made
+
+
+# the comparisons a label filter's dialog writes, by kind
+_COMPARED: dict[str, tuple[Literal["notEqual", "greaterThan", "greaterThanOrEqual", "lessThan",
+                                   "lessThanOrEqual"], ...]] = {
+    "label_does_not_equal": ("notEqual",),
+    "label_greater_than": ("greaterThan",),
+    "label_greater_than_or_equal_to": ("greaterThanOrEqual",),
+    "label_less_than": ("lessThan",),
+    "label_less_than_or_equal_to": ("lessThanOrEqual",),
+    "label_between": ("greaterThanOrEqual", "lessThanOrEqual"),
+    "label_not_between": ("lessThan", "greaterThan"),
+}  # fmt: skip
+
+
+def read_filters(
+    given: Sequence[PivotFilter], values: Sequence[Any] | None, *, date1904: bool,
+    now: dt.datetime | None, viewer: Viewer,
+) -> list[PivotFilter]:  # fmt: skip
+    """The filters of a field as a person gives them to Excel's dialog in the viewer's region.
+
+    A file's criterion is read as in en-US whatever the region (xlrecalc's capture
+    ``german_labels``). Excel for Windows reads a text typed for a comparison by the region where
+    the field's items, ``values``, are numbers alone, and writes beside it the number it tests;
+    where one is a text or a date it writes the text alone, which is compared with the texts shown.
+    Excel for Mac writes the text alone for every field (capture ``region_labels``). A number or a
+    date given to a kind that matches part of the text shown is looked for as the region shows it.
+    """
+    if viewer.usual:
+        return list(given)
+    held = [v for v in values or () if v is not None]
+    by_region = (
+        _platform_name(viewer.platform) == "windows"
+        and bool(held)
+        and all(_is_number(v) for v in held)
+    )
+
+    def read(f: PivotFilter, value: Any) -> Any:
+        if value is None:
+            return None
+        if f.kind in _COMPARED:
+            if not (by_region and isinstance(value, str)) or _WILD.search(value):
+                return value
+            number = xlrecalc.evaluate(
+                '=VALUE("' + value.replace('"', '""') + '")',
+                **viewer.options, date1904=date1904, now=now,
+            )  # fmt: skip
+            return _Typed.of(value, float(number)) if _is_number(number) else value
+        if not re.search("begin|end|contain", f.kind) or isinstance(value, str):
+            return value
+        if _is_number(value):
+            return xlformat.format_value(value, "General", **viewer.options)
+        if not isinstance(value, dt.date):
+            return value
+        timed = isinstance(value, dt.datetime) and value.time() != dt.time()
+        epoch = dt.datetime(1899, 12, 30)
+        serial = (dt.datetime.combine(value, dt.time()) - epoch).days + (
+            (value - dt.datetime.combine(value, dt.time())) / dt.timedelta(days=1)
+            if isinstance(value, dt.datetime) else 0
+        )  # fmt: skip
+        return xlformat.format_value(
+            serial, viewer.builtin_format(22 if timed else 14), **viewer.options
+        )
+
+    return [
+        dataclasses.replace(f, value1=read(f, f.value1), value2=read(f, f.value2))
+        if f.kind.startswith("label_") else f
+        for f in given
+    ]  # fmt: skip
+
+
 def _label(f: PivotFilter, field: int) -> xlio.PivotFilter:
     """A label filter as xlio writes it.
 
@@ -1663,6 +1869,15 @@ def _label(f: PivotFilter, field: int) -> xlio.PivotFilter:
     if f.kind == "label_equals" and first is not None and not isinstance(f.value1, str):
         rule = xlio.CustomFilter("equal", first)
         auto = xlio.AutoFilter("A1", (xlio.FilterColumn(0, custom=(rule,)),))
+    if isinstance(f.value1, _Typed) or isinstance(f.value2, _Typed):
+        tested = [v.tested if isinstance(v, _Typed) else v for v in (first, second)]
+        rules = tuple(
+            xlio.CustomFilter(op, v)
+            for op, v in zip(_COMPARED[f.kind], [v for v in tested if v is not None], strict=True)
+        )
+        both = f.kind == "label_between"
+        auto = xlio.AutoFilter("A1", (xlio.FilterColumn(0, custom=rules, custom_and=both),))
+        first, second = (v if v is None else str(v) for v in (first, second))
     return xlio.PivotFilter(
         field, _FILTER_FILE[f.kind], value1=first, value2=second, auto_filter=auto
     )
@@ -1803,14 +2018,15 @@ def _sorts(table: xlio.PivotTable, names: Sequence[str]) -> dict[str, tuple[int,
 
 
 def _texts(
-    number_format: str | None, items: Sequence[Any], date1904: bool, platform: object
+    number_format: str | None, items: Sequence[Any], date1904: bool, viewer: Viewer
 ) -> list[str]:
     """A field's items as the pivot shows them, through xlformat.
 
     In its number format's code. In a field without one, a date in the short date's (``m/d/yyyy``,
     on the Mac ``m/d/yy``), with a time in that and the time (built-in format 22), and a time of day
-    alone in ``h:mm:ss AM/PM`` (19): xlio's ``PivotRefresh.item_texts`` and its captures
-    ``pivot_tabular_formats``, ``pivot_label_formats`` and ``pivot_old_headers``.
+    alone in ``h:mm:ss AM/PM`` (19; 21 in a region of 24 hours): xlio's
+    ``PivotRefresh.item_texts`` and its captures ``pivot_tabular_formats``, ``pivot_label_formats``
+    and ``pivot_old_headers``.
     """
     out = []
     for it in items:
@@ -1821,28 +2037,26 @@ def _texts(
         code = number_format or "General"
         if not number_format and isinstance(value, dt.datetime):
             alone = value.date() == dt.date(1899, 12, 30)
-            fmt_id = 19 if alone else 14 if value.time() == dt.time() else 22
-            code = xlformat.builtin_format(
-                fmt_id, platform=platform  # type: ignore[arg-type]
-            ) or "General"  # fmt: skip
+            fmt_id = viewer.time_format if alone else 14 if value.time() == dt.time() else 22
+            code = viewer.builtin_format(fmt_id)
         if isinstance(value, dt.datetime):  # its serial, as the cache counts days before 1900
             base = dt.datetime(1904, 1, 1) if date1904 else dt.datetime(1899, 12, 30)
             value = (value - base) / dt.timedelta(days=1)
         out.append(xlformat.format_value(
-            value, code, date1904=date1904, platform=platform  # type: ignore[arg-type]
+            value, code, date1904=date1904, **viewer.options
         ))  # fmt: skip
     return out
 
 
 def own_names(
-    table: xlio.PivotTable, custom: Mapping[int, str], date1904: bool, platform: object
+    table: xlio.PivotTable, custom: Mapping[int, str], date1904: bool, viewer: Viewer
 ) -> dict[str, dict[int, str]]:
     """The text each renamed item would show by its own value, by field and shared item."""
     out: dict[str, dict[int, str]] = {}
     for f in table.fields:
         named = [i for i in f.items if i.type == "data" and i.caption is not None]
         values = [dataclasses.replace(i, value=_engine(i.value)) for i in named]
-        texts = _texts(_code(f.number_format, custom, platform), values, date1904, platform)
+        texts = _texts(_code(f.number_format, custom, viewer), values, date1904, viewer)
         if named:
             out[f.name] = {i.index or 0: t for i, t in zip(named, texts, strict=True)}
     return out

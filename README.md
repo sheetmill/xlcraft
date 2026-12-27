@@ -76,6 +76,12 @@ and row heights, a new workbook's defaults, a picture's size, a dialog's default
 workbook follows one of them, chosen with `platform=` on `xlcraft.open` and `xlcraft.new`:
 `"windows"` (the default) or `"mac"`. Each such difference rests on captures from both.
 
+**Region.** Excel reads what is typed, and shows numbers, dates and money, by the computer's regional
+settings. xlcraft follows the United States' unless `regional_settings=` gives others:
+`xlcraft.open(path, regional_settings=xlformat.RegionalSettings("de-DE"))` edits as a person in Germany
+does. [Working under another region's settings](https://xlcraft.readthedocs.io/en/latest/regions.html)
+says what follows them, and what to look out for.
+
 **Route.** Excel can make the same edit more than one way, and the ways can differ: a value typed
 into a cell is read as a person's entry (`=` starts a formula, `1/2` may become a date), while a
 script's assignment stores it as given. Each method follows one way and its documentation

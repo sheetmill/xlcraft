@@ -6,6 +6,8 @@ grand totals, ``Sheet.add_pivot_table`` (``tests/test_pivot_grand_totals.py``):
     git -C ../xlrecalc archive main | tar -x -C XLRECALC
     uv run python -m capture.pivot_recalc_import build XLRECALC   # tests/captures/xlrecalc/
     uv run python -m capture.pivot_recalc_import grand-totals XLRECALC
+    uv run python -m capture.pivot_recalc_import filter-codes XLRECALC
+    uv run python -m capture.pivot_recalc_import hours XLRECALC
 
 Nothing is driven here. xlrecalc's capture ``pivot_calc`` (``capture/pivot_calc_probe.py``)
 refreshes pivot tables with calculated fields (24 cases, Excel for Windows by a job, Excel for
@@ -50,14 +52,27 @@ workbook xlcraft refreshes is read the way Excel's copies were.
 Options dialog's check boxes by key presses, ``RowGrand`` and ``ColumnGrand``; Windows, and the
 Mac's scripting dictionary): both recordings, the job, and the workbook every case opens
 (``pivot_calc_templates/rc.xlsx``).
+
+``filter-codes`` copies byte for byte xlrecalc's capture ``filter_codes``
+(``capture/filter_codes_probe.py``: an AutoFilter by texts such as ``5 A``, some of which read as
+times), both recordings and the job, for ``tests/test_autofilter.py``.
+
+``hours`` copies byte for byte xlrecalc's captures ``german_pivot_numbers``, ``spanish_hours``,
+``mexican_hours`` and ``german_kept_groups`` (``capture/pivot_numbers_probe.py``: pivot tables
+grouped by dates, refreshed under a region's settings; both platforms). The workbooks have their
+times fixed and the document's names removed, as ``build``'s: the table grouped by hours, and the
+three tables of ``german_kept_groups``, a group hidden and one moved to the front, which
+xlrecalc's own ``_kept_file`` makes. For ``tests/test_region_groups.py``.
 """
 
 from __future__ import annotations
 
 import argparse
 import io
+import os
 import shutil
 import subprocess
+import sys
 import tempfile
 import xml.etree.ElementTree as ET
 import zipfile
@@ -146,6 +161,45 @@ def grand_totals(xlrecalc: Path) -> list[Path]:
     return made
 
 
+def filter_codes(xlrecalc: Path) -> list[Path]:
+    """The recordings and the job of ``filter_codes``, byte for byte."""
+    out = []
+    for name in ("filter_codes.tsv", "windows/filter_codes.tsv", "windows/filter_codes.job.json"):
+        target = TARGET / name
+        target.write_bytes((xlrecalc / "tests" / "captures" / name).read_bytes())
+        out.append(target)
+    return out
+
+
+_KEPT = """
+import sys
+from pathlib import Path
+from capture import pivot_numbers_probe as probe
+for case in probe.KEPT:
+    probe._kept_file(case, Path(sys.argv[1]) / f"{case}.xlsx")
+"""
+HOURS = ("german_pivot_numbers", "spanish_hours", "mexican_hours", "german_kept_groups")
+
+
+def hours(xlrecalc: Path) -> list[Path]:
+    """The captures of groups under a region's settings, and the workbooks they refresh."""
+    captures = xlrecalc / "tests" / "captures"
+    target = TARGET / "files" / "pivot_hours"
+    target.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory() as scratch:
+        shutil.copyfile(captures / "pivot_number_books/by_hours.xlsx", f"{scratch}/by_hours.xlsx")
+        subprocess.run([sys.executable, "-c", _KEPT, scratch], cwd=xlrecalc, check=True,
+                       env={**os.environ, "PYTHONPATH": str(xlrecalc.resolve())})  # fmt: skip
+        made = []
+        for built in sorted(Path(scratch).glob("*.xlsx")):
+            (target / built.name).write_bytes(_unnamed(_steady(built.read_bytes())))
+            made.append(target / built.name)
+    for suite in HOURS:
+        for name in (f"{suite}_mac.tsv", f"windows/{suite}.tsv", f"windows/{suite}.job.json"):
+            made.append(Path(shutil.copyfile(captures / name, TARGET / name)))
+    return made
+
+
 def _strings(z: zipfile.ZipFile) -> list[str]:
     if "xl/sharedStrings.xml" not in z.namelist():
         return []
@@ -197,10 +251,11 @@ def cells(data: bytes) -> list[str]:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("action", choices=["build", "grand-totals"])
+    parser.add_argument("action", choices=["build", "grand-totals", "filter-codes", "hours"])
     parser.add_argument("xlrecalc", help="an archive of xlrecalc's main")
     args = parser.parse_args()
-    run = build if args.action == "build" else grand_totals
+    run = {"build": build, "grand-totals": grand_totals, "filter-codes": filter_codes,
+           "hours": hours}[args.action]  # fmt: skip
     for path in archives.settled(run(Path(args.xlrecalc))):
         print(path)
 

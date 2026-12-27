@@ -25,8 +25,9 @@ from xlcraft import _chart_extras, _reading
 from xlcraft._chart_extras import ErrorBars, Gradient, Trendline
 from xlcraft._layout import Layout, drawn_box, picture_box
 from xlcraft._pivot_spec import UNCHANGED, Unchanged
-from xlcraft._refs import PlatformName, address
+from xlcraft._refs import address
 from xlcraft._styles import Color
+from xlcraft._viewer import Viewer
 
 __all__ = ["ChartAxis", "ChartSeriesView", "ChartView", "reasons_of", "views"]
 
@@ -518,7 +519,7 @@ def _parsed(chart: xlio.Chart) -> Iterator[object]:
 
 
 def _anchor(
-    chart: xlio.Chart, layouts: dict[str, Layout], data: bytes, sheet: str, platform: PlatformName
+    chart: xlio.Chart, layouts: dict[str, Layout], data: bytes, sheet: str, viewer: Viewer
 ) -> str | None:
     frame = chart.frame
     if frame is None:
@@ -526,7 +527,7 @@ def _anchor(
     anchor = frame.anchor
     if anchor.from_ is None or anchor.to is None:
         if sheet not in layouts:
-            layouts[sheet] = Layout(data, sheet, platform)
+            layouts[sheet] = Layout(data, sheet, viewer.platform)
         box = drawn_box(layouts[sheet], anchor)
         if box is None:
             return None
@@ -546,7 +547,7 @@ def view_of(
     book: xlio.Workbook,
     layouts: dict[str, Layout],
     data: bytes,
-    platform: PlatformName,
+    viewer: Viewer,
     room: _Room,
 ) -> ChartView:
     """The view of one chart ``sheet`` shows, ``position`` its place in z-order."""
@@ -562,7 +563,7 @@ def view_of(
     return ChartView(
         sheet=sheet.name,
         name=None if on_chart_sheet or chart.frame is None else chart.frame.name,
-        anchor=None if on_chart_sheet else _anchor(chart, layouts, data, sheet.name, platform),
+        anchor=None if on_chart_sheet else _anchor(chart, layouts, data, sheet.name, viewer),
         position=position,
         kind=None if chart.chartex or first is None else kind_of(first),
         grouping=grouping,
@@ -581,7 +582,7 @@ def view_of(
     )  # fmt: skip
 
 
-def views(data: bytes, platform: PlatformName) -> tuple[ChartView, ...]:
+def views(data: bytes, viewer: Viewer) -> tuple[ChartView, ...]:
     """The workbook's charts, sheet by sheet, each sheet's in z-order."""
     out: list[ChartView] = []
     layouts: dict[str, Layout] = {}
@@ -599,5 +600,5 @@ def views(data: bytes, platform: PlatformName) -> tuple[ChartView, ...]:
                 if chart.branch == "Fallback" and key in chosen:
                     continue
                 position = frames.setdefault(key, len(frames) + 1)
-                out.append(view_of(chart, sheet, position, book, layouts, data, platform, room))
+                out.append(view_of(chart, sheet, position, book, layouts, data, viewer, room))
     return tuple(out)

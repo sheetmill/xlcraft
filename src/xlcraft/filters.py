@@ -102,6 +102,10 @@ class Compare:
     ``?`` are wildcards for ``"equal"`` and ``"not_equal"``, ``~`` before either makes it itself.
     ``"begins_with"``, ``"ends_with"``, ``"contains"`` and ``"not_contains"`` are those
     comparisons with the wildcards added, as the dialog writes them.
+
+    A text is read by the workbook's regional settings, as the box reads it: under Germany's
+    ``"2,5"`` is two and a half and ``"2.5"`` the second of May. A number is the same in every
+    region. ``"equal"`` keeps the rows whose cells show the value, and is saved as that text.
     """
 
     op: Operator
