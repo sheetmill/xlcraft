@@ -82,11 +82,12 @@ in [`CAPTURING.md`](https://github.com/sheetmill/xlcraft/blob/main/CAPTURING.md)
   in the United States they are alike. Of months Excel keeps the choice; what it does with days and hours is not captured.
   Open the file with the settings of the region that saved it, `regional_settings=RegionalSettings("de-DE")` for `Mai`,
   and with its `platform=`: the refresh keeps the choice.
-- **The groups before and after the bounds stated for a grouping** have the short date in their names, `<3/1/2025` in
+- **The groups before and after the bounds of a grouping by dates** have the short date in their names, `<3/1/2025` in
   Windows and `<3/1/25` on the Mac. Where a slicer chose one that holds records, a file from another region or from the
-  other platform's Excel is refused in the same way, in the United States too. Without a record in them they refuse nothing.
-- **A slicer over groups of several days** (`05.01.2026 - 11.01.2026`) is refused too (`pivot.slicer`), but under the
-  United States' settings for Windows.
+  other platform's Excel is refused in the same way, in the United States too. A blank date is a record of the group
+  before, whether the bounds are stated or automatic. Without a record in them they refuse nothing.
+- **A slicer over groups of several days** (`05.01.2026 - 11.01.2026`) is refused too (`pivot.slicer`), except
+  under the United States' settings for Windows.
 - **A pivot table's label filter** by a text that reads as a value in the United States (`50%`, `1/5/2024`), on a field
   that holds texts or dates: xlcraft writes the value, as Excel's refresh does, where its dialog writes the text. On
   the Mac, a comparison with some letters (`ñ`) and signs is refused (`pivot.filter`).

@@ -59,9 +59,10 @@ times), both recordings and the job, for ``tests/test_autofilter.py``.
 
 ``hours`` copies byte for byte xlrecalc's captures ``german_pivot_numbers``, ``spanish_hours``,
 ``mexican_hours`` and ``german_kept_groups`` (``capture/pivot_numbers_probe.py``: pivot tables
-grouped by dates, refreshed under a region's settings; both platforms), and the table grouped by
-hours, and has xlrecalc's own ``_kept_file`` make the three tables of the last, a group hidden and
-one moved to the front, for ``tests/test_region_groups.py``.
+grouped by dates, refreshed under a region's settings; both platforms). The workbooks have their
+times fixed and the document's names removed, as ``build``'s: the table grouped by hours, and the
+three tables of ``german_kept_groups``, a group hidden and one moved to the front, which
+xlrecalc's own ``_kept_file`` makes. For ``tests/test_region_groups.py``.
 """
 
 from __future__ import annotations

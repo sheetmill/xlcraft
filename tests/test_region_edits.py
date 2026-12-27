@@ -345,7 +345,7 @@ def test_a_slicer_s_months_named_anew_are_refused(platform: str) -> None:
         with pytest.raises(xlcraft.UnsupportedError) as caught:
             book["Sliced"].refresh_pivot("Sliced")
         assert caught.value.code == "pivot.slicer"
-        assert "what the file calls 'Jan' is 'ene' under these settings" in str(caught.value)
+        assert "what the file calls 'Jan' are in 'ene' under these settings" in str(caught.value)
         assert [c.text for r in book["Sliced"].cells("A3:B6") for c in r] == before
 
 

@@ -1234,7 +1234,10 @@ def _chosen(
             now = shared if found is None else found.groups[c.source_name].items
             if found is not None and not all(i.selected for i in c.items):
                 asked = {i.index for i in c.items if i.selected}
-                _check_names(table, k, asked, found, date1904, viewer)
+                group = table.cache.fields[k].group
+                base = k if group is None or group.base is None else group.base
+                values = source[table.cache.fields[base].name]
+                _check_names(table, k, asked, values, found.groups[c.source_name], date1904, viewer)
         held = {pivot.identity(_engine(v)) for v in now}
         held |= {pivot.identity(i.name) for i in table.calculated_items if i.field == k}
         left: set[int | None] = {i.index for i in c.items
@@ -1244,65 +1247,120 @@ def _chosen(
     return out
 
 
-def _names_now(
-    cache: xlio.PivotCache, k: int, date1904: bool, viewer: Viewer
-) -> Sequence[Any] | None:
-    """The names of a field's groups as the viewer's settings write them, by the file's bounds.
+def _own_settings(cache: xlio.PivotCache, k: int, date1904: bool, viewer: Viewer) -> bool:
+    """Whether the file names a field's groups of dates as the viewer's settings do.
 
-    In the file's order, so that each stands where the file's own name for the group does; ``None``
-    where the groups have no names of their own, or not one for each of the file's.
+    They are named anew from what the file holds, whatever its source holds now: by the bounds of
+    its last refresh, or over its records' values, blanks included. A cache saved without its data
+    is told by the bounds alone.
     """
     f, grouping = cache.fields[k], _grouping(cache, k)
-    r = f.group.range if f.group is not None else None
-    if grouping is None or r is None or r.start is None or r.end is None:
-        return None
-    start = _engine(r.start)
-    found = pivot.compute(
-        {grouping.base: [start]}, rows=[f.name],
+    assert grouping is not None
+    assert f.group is not None
+    assert f.group.range is not None
+    r, held = f.group.range, [pivot.identity(_engine(v)) for v in listed(f)]
+
+    def names(values: Sequence[Any], by: pivot.Grouping) -> list[Any]:
+        try:
+            found = pivot.compute(
+                {by.base: values}, rows=[f.name], values=[pivot.DataField(by.base, "count")],
+                fields={f.name: pivot.Field(grouping=by)}, date1904=date1904,
+                shared_items={by.base: list(dict.fromkeys(values))}, **viewer.options,
+            ).groups.get(f.name)  # fmt: skip
+        except xlrecalc.UnsupportedError:  # no dates among them, or a text
+            return []
+        return [] if found is None else list(found.items)
+
+    if r.start is not None and r.end is not None:
+        start, end = _engine(r.start), _engine(r.end)
+        now = names([start], dataclasses.replace(grouping, start=start, end=end))
+        # a column grouped by itself names its blanks in the first group (pivot_group_kinds)
+        for first in (*now[:1], *(f"{x} or (blank)" for x in now[:1]), "(blank)"):
+            if held == [pivot.identity(v) for v in (first, *now[1:])]:
+                return True
+    base = k if f.group.base is None else f.group.base
+    column = sum(x.database_field for x in cache.fields[:base])
+    values = [_engine(row[column]) for row in cache.records()]
+    return bool(values) and held == [pivot.identity(v) for v in names(values, grouping)]
+
+
+def _places(
+    cache: xlio.PivotCache, k: int, values: Sequence[Any], found: pivot.GroupResult,
+    date1904: bool, viewer: Viewer,
+) -> list[tuple[int, int]]:  # fmt: skip
+    """The groups of dates holding ``values``: the place of each in the file, and in ``found``.
+
+    Months, quarters, single days and the parts of a time have one place whatever the bounds.
+    Years and several days are counted from the first, so by the file's bounds; a date beyond
+    automatic ones was in none of the file's groups, and is left out.
+    """
+    grouping, group = _grouping(cache, k), cache.fields[k].group
+    assert grouping is not None
+    assert group is not None
+    assert group.range is not None
+    r = group.range
+    now = was = dataclasses.replace(grouping, start=found.start, end=found.end)
+    values = list(dict.fromkeys(values))
+    if (r.group_by == "years" or r.interval > 1) and r.start is not None and r.end is not None:
+        start, end = _engine(r.start), _engine(r.end)
+        was = dataclasses.replace(grouping, start=start, end=end)
+        values = [
+            v for v in values
+            if v is None or ((v >= start or not r.auto_start) and (v <= end or not r.auto_end))
+        ]  # fmt: skip
+    if all(v is None for v in values):
+        return [(0, 0)] if values else []  # the first group holds the blanks
+    both = pivot.compute(
+        {grouping.base: values}, rows=["was", "now"],
         values=[pivot.DataField(grouping.base, "count")],
-        fields={f.name: pivot.Field(grouping=dataclasses.replace(
-            grouping, start=start, end=_engine(r.end)))},
+        fields={"was": pivot.Field(grouping=was), "now": pivot.Field(grouping=now)},
+        shared_items={grouping.base: values},  # else a blank reads as new, which ungroups
         date1904=date1904, **viewer.options,
-    ).groups.get(f.name)  # fmt: skip
-    return found.items if found is not None and len(found.items) == len(listed(f)) else None
+    )  # fmt: skip
+    a, b = both.items["was"], both.items["now"]
+    lines = [x.members for x in both.row_lines if x.kind == "item" and len(x.members) == 2]
+    return [(a[i].shared, b[j].shared) for i, j in lines]
 
 
 def _check_names(
-    table: xlio.PivotTable, k: int, chosen: Collection[int], found: pivot.PivotResult,
-    date1904: bool, viewer: Viewer,
+    table: xlio.PivotTable, k: int, chosen: Collection[int], values: Sequence[Any],
+    found: pivot.GroupResult, date1904: bool, viewer: Viewer,
 ) -> None:  # fmt: skip
-    """Refuse a refresh that would name a slicer's chosen groups otherwise, and so lose them.
+    """Refuse a refresh that would lose a slicer's choice among groups of dates to their names.
 
-    The names of dates' groups are the region's and the platform's. Months and quarters are told
-    apart by their places in a refresh, so that only the chosen ones matter; the others by their
-    names (xlrecalc's capture ``german_kept_groups``). The groups at the ends, before the first and
-    after the last, hold the short date in their names: one matters only where it was chosen and
-    holds a record now (``found``, the field alone over the source).
+    The names of dates' groups are the region's and the platform's, and a choice goes by them.
+    Where the file's are those the settings give (:func:`_own_settings`), nothing is asked. Else
+    each group holding one of ``values``, the source's now, must be shown or left out as the
+    slicer has it in the file: a chosen group no value falls in refuses nothing. Numbers' groups
+    are named alike under all settings.
 
     Raises:
         UnsupportedError: ``pivot.slicer``.
     """
     f = table.cache.fields[k]
-    now = _names_now(table.cache, k, date1904, viewer)
-    if now is None or f.group is None or f.group.range is None:
+    if f.group is None or f.group.range is None or f.group.range.group_by == "range":
+        return
+    if _own_settings(table.cache, k, date1904, viewer):
         return
     held = listed(f)
-    kept = f.group.range.group_by in ("months", "quarters")
-    items = found.items[f.name]
-    full = {items[x.members[-1]].shared for x in found.row_lines if x.kind == "item"}
-    ends = {0, len(held) - 1}
-    inner = () if kept else range(1, len(held) - 1)
-    for i in (*sorted(i for i in chosen if i not in ends or i in full), *inner):
-        if pivot.identity(_engine(held[i])) != pivot.identity(_engine(now[i])):
-            raise UnsupportedError(
-                "pivot.slicer",
-                f"pivot table {table.name!r}: a slicer chose among the groups of {f.name!r}, and "
-                f"what the file calls {held[i]!r} is {now[i]!r} under these settings: it was saved "
-                "in another region or by the other platform's Excel. Opened with the settings of "
-                "the region and the platform that saved it (regional_settings="
-                "xlformat.RegionalSettings(...), platform=...), the table is refreshed and keeps "
-                "the choice: nothing was changed",
-            )
+    names = {pivot.identity(_engine(held[i])) for i in chosen}
+    now = [pivot.identity(v) for v in found.items]
+    every = names.isdisjoint(now)  # no chosen name left: the slicer shows all
+    places = _places(table.cache, k, values, found, date1904, viewer)
+    lost = [(i, j) for i, j in places if (every or now[j] in names) != (i in chosen)]
+    if not lost:
+        return
+    renamed = [(i, j) for i, j in places if i in chosen and now[j] not in names]
+    i, j = min(renamed or lost)
+    raise UnsupportedError(
+        "pivot.slicer",
+        f"pivot table {table.name!r}: a slicer chose among the groups of {f.name!r}, and the "
+        f"records of what the file calls {held[i]!r} are in {found.items[j]!r} under these "
+        "settings: the refresh would lose the choice. If the file was saved in another region or "
+        "by the other platform's Excel, open it with their settings (regional_settings="
+        "xlformat.RegionalSettings(...), platform=...), and the refresh keeps the choice: nothing "
+        "was changed",
+    )
 
 
 # forms relative to a base field whose loss is not captured (the x14 extension's)

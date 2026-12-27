@@ -54,12 +54,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   and nothing is changed. Opened with the settings of the region that saved the file,
   `regional_settings=RegionalSettings("de-DE")` for `Mai`, it is refreshed and keeps the choice. Of months Excel keeps
   the choice (capture `region_more`, both platforms); what it does with days and hours is not captured.
-- **A slicer could silently lose the groups before and after a grouping's stated bounds, with their records,** when a
-  file of the other platform's Excel was refreshed, in the United States too: they are named by the short date,
-  `<3/1/25` on the Mac and `<3/1/2025` in Windows. With `start=` and `end=` given, records beyond them, both groups
-  chosen and one month switched off, both went from the table and its grand total. 0.2.0 to 0.5.0 do so. The refresh is
-  refused now (`pivot.slicer`); opened with the `platform=` that saved the file, it keeps them. Where these groups hold
-  no record, as with automatic bounds, nothing is refused.
+- **A slicer could silently lose blank dates, and the records beyond a grouping's stated bounds,** when a file of the
+  other platform's Excel was refreshed, in the United States too. They are in the groups before the first date and after
+  the last, named by the short date: `<3/1/25` on the Mac and `<3/1/2025` in Windows. With one month switched off in the
+  slicer, both groups are chosen, and both went from the table and its grand total. A file is affected if a slicer
+  filters its groups of dates and the source has a blank date, whatever the bounds, or has dates beyond a `start=` or
+  `end=` given. 0.2.0 to 0.5.0 do so. The refresh is refused now (`pivot.slicer`); opened with the `platform=` that
+  saved the file, it keeps them. Where these groups hold no record, nothing is refused.
 - **A refresh of a pivot table grouped by months could hide another month than the one hidden,** where months had been
   moved by hand: with `Aug` moved to the front and `Feb` hidden, `Mar` was left out and `Feb` shown, with no error, in
   the United States too. 0.2.0 to 0.5.0 do so. The months keep their order and stay hidden as in the file (xlrecalc's
