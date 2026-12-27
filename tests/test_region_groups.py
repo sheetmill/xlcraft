@@ -202,3 +202,133 @@ def test_groups_named_alike_everywhere_keep_a_slicer_s_choice(
         for by, item in (("minutes", ":14"), ("years", "2022")):
             book[by].refresh_pivot(by)
             assert [c.text for r in book[by].cells("A4:A5") for c in r] == [item, "Grand Total"]
+
+
+ACROSS = [(a, b) for a in PLATFORMS for b in PLATFORMS]
+
+
+@pytest.mark.parametrize(("saved_on", "opened_on"), ACROSS)
+@pytest.mark.parametrize(
+    ("by", "off", "total"),
+    [
+        ("months", "Feb", 248),
+        ("quarters", "Qtr2", 222),
+        ("hours", "5 AM", 248),
+        ("days", "7-Feb", 248),
+    ],
+)
+def test_ends_without_a_record_refuse_nothing(
+    by: Any, off: str, total: int, saved_on: str, opened_on: str, tmp_path: Path
+) -> None:
+    """One item switched off leaves the ends chosen, ``<1/6/25`` on the Mac, ``<1/6/2025`` else."""
+    path = tmp_path / "off.xlsx"
+    days = [dt.datetime(y, m, 5 + m, m + 3, 30) for y in (2025, 2026) for m in range(1, 13)]
+    with xlcraft.new(platform=saved_on) as book:
+        rows = [["When", "Amount"], *([day, day.month] for day in days)]
+        book["Sheet1"].set_values("A1", rows)
+        row = PivotField("When", group=PivotGroup(by))
+        sheet = book.create_sheet("P")
+        sheet.add_pivot_table("Sheet1!A1:B25", "A3", rows=[row], values=[SUM], name="T")
+        slicer = sheet.add_slicer("T", f"{by.capitalize()} (When)", "E3")
+        items = list(book.slicers[0].items)
+        assert [str(x)[0] for x in items if str(x)[0] in "<>"] == ["<", ">"]
+        book.select_slicer_items(slicer, [x for x in items if x != off])
+        book.save(path)
+    with xlcraft.open(path, platform=opened_on) as book:
+        book["Sheet1"].set("B4", 99)
+        book["P"].refresh_pivot("T")
+        shown = {r[0].text: r[1].text for r in book["P"].cells("A4:B40") if r[0].text}
+    assert off not in shown
+    assert shown["Grand Total"] == str(total)
+
+
+def bounded(
+    path: Path, by: Any, platform: str, region: str, days: list[dt.datetime], ends: bool
+) -> tuple[str, int]:
+    """A table of groups from March to September, a slicer on it without one group.
+
+    ``ends``: the groups before and after are chosen; else left out. Gives the one left out, and its
+    amount.
+    """
+    with xlcraft.new(platform=platform, regional_settings=RegionalSettings(region)) as book:
+        rows = [["When", "Amount"], *([day, 2**k] for k, day in enumerate(days))]
+        book["Sheet1"].set_values("A1", rows)
+        group = PivotGroup(by, start=dt.datetime(2025, 3, 1), end=dt.datetime(2025, 10, 1))
+        sheet = book.create_sheet("P")
+        sheet.add_pivot_table(
+            f"Sheet1!A1:B{len(days) + 1}", "A3", rows=[PivotField("When", group=group)],
+            values=[SUM], name="T",
+        )  # fmt: skip
+        slicer = sheet.add_slicer("T", f"{by.capitalize()} (When)", "E3")
+        items = [str(x) for x in book.slicers[0].items]
+        off = next(x for x in items if x[0] not in "<>")
+        amount = next(int(r[1].text) for r in sheet.cells("A4:B20") if r[0].text == off)
+        gone = {off} if ends else {off, *(x for x in items if x[0] in "<>")}
+        book.select_slicer_items(slicer, [x for x in items if x not in gone])
+        book.save(path)
+    return off, amount
+
+
+YEAR = [dt.datetime(2025, m, 5, m, 30) for m in range(1, 13)]
+INSIDE = YEAR[2:9]
+
+
+def refreshed(
+    path: Path, platform: str, region: str, dates: dict[str, dt.datetime]
+) -> dict[str, str]:
+    """The groups shown and their totals after ``dates`` are set and the table refreshed."""
+    with xlcraft.open(path, platform=platform, regional_settings=RegionalSettings(region)) as book:
+        for cell, day in dates.items():
+            book["Sheet1"].set(cell, day)
+        book["P"].refresh_pivot("T")
+        return {r[0].text: r[1].text for r in book["P"].cells("A4:B40") if r[0].text}
+
+
+@pytest.mark.parametrize(("saved_on", "opened_on"), ACROSS)
+@pytest.mark.parametrize("ends", [True, False])
+@pytest.mark.parametrize("by", ["months", "hours", "days"])
+def test_ends_with_records_are_kept_left_out_or_refused(
+    by: str, ends: bool, saved_on: str, opened_on: str, tmp_path: Path
+) -> None:
+    """Records beyond the bounds stated: chosen, they are never dropped without a word."""
+    path = tmp_path / "ends.xlsx"
+    off, amount = bounded(path, by, saved_on, "en-US", YEAR, ends)
+    if ends and saved_on != opened_on:
+        with pytest.raises(
+            xlcraft.UnsupportedError, match=r"what the file calls '<3/1/(20)?25'"
+        ) as caught:
+            refreshed(path, opened_on, "en-US", {})
+        assert caught.value.code == "pivot.slicer"
+        return
+    shown = refreshed(path, opened_on, "en-US", {})
+    assert off not in shown
+    inside = sum(2**k for k in range(2, 9)) - amount
+    beyond = sum(2**k for k in (0, 1, 9, 10, 11)) if ends else 0
+    assert shown["Grand Total"] == str(inside + beyond)
+    assert sum(x[0] in "<>" for x in shown) == (2 if ends else 0)
+
+
+def test_ends_chosen_under_another_region(tmp_path: Path) -> None:
+    """Quarters are named alike in Germany: the ends alone decide."""
+    path = tmp_path / "ends.xlsx"
+    bounded(path, "quarters", "windows", "de-DE", INSIDE, ends=True)
+    assert "Grand Total" in refreshed(path, "windows", "en-US", {})
+    bounded(path, "quarters", "windows", "de-DE", YEAR, ends=True)
+    with pytest.raises(xlcraft.UnsupportedError, match=r"'<01\.03\.2025' is '<3/1/2025'"):
+        refreshed(path, "windows", "en-US", {})
+    bounded(path, "quarters", "windows", "de-DE", YEAR, ends=False)
+    assert not [x for x in refreshed(path, "windows", "en-US", {}) if x[0] in "<>"]
+
+
+def test_ends_that_gain_or_lose_their_records(tmp_path: Path) -> None:
+    """What counts is a record at the refresh, not one in the file."""
+    path = tmp_path / "ends.xlsx"
+    early = {"A3": dt.datetime(2025, 1, 5)}
+    bounded(path, "months", "mac", "en-US", INSIDE, ends=True)
+    assert refreshed(path, "mac", "en-US", early)["<3/1/25"] == "2"
+    with pytest.raises(xlcraft.UnsupportedError, match="'<3/1/25' is '<3/1/2025'"):
+        refreshed(path, "windows", "en-US", early)
+    bounded(path, "months", "mac", "en-US", [dt.datetime(2025, 1, 5), *INSIDE], ends=True)
+    shown = refreshed(path, "windows", "en-US", {"A2": dt.datetime(2025, 4, 9)})
+    assert not [x for x in shown if x[0] in "<>"]
+    assert shown["Grand Total"] == str(2**8 - 1 - 2)

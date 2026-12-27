@@ -77,10 +77,14 @@ in [`CAPTURING.md`](https://github.com/sheetmill/xlcraft/blob/main/CAPTURING.md)
 - **An inline list's number on the Mac:** in Spain, Excel for Mac takes `1.5` typed for a list's item `1.5`, stores the
   number and refuses `1,5`. xlcraft takes both, and stores `1.5` as the text it is there.
 - **A slicer that chose among months, days or hours** which these settings name otherwise (`Mai`, `07. Jan`, `13`), in a
-  file saved in another region or by the other platform's Excel: the refresh is refused (`pivot.slicer`), and nothing is
-  changed. Of months Excel keeps the choice; what it does with days and hours is not captured. Open the file with the
-  settings of the region that saved it, `regional_settings=RegionalSettings("de-DE")` for `Mai`: the refresh keeps the
-  choice.
+  file saved in another region: the refresh is refused (`pivot.slicer`), and nothing is changed. So it is for a file
+  of the other platform's Excel where the two write a region's names differently (`Mrz` in Windows and `Mär` on the Mac);
+  in the United States they are alike. Of months Excel keeps the choice; what it does with days and hours is not captured.
+  Open the file with the settings of the region that saved it, `regional_settings=RegionalSettings("de-DE")` for `Mai`,
+  and with its `platform=`: the refresh keeps the choice.
+- **The groups before and after the bounds stated for a grouping** have the short date in their names, `<3/1/2025` in
+  Windows and `<3/1/25` on the Mac. Where a slicer chose one that holds records, a file from another region or from the
+  other platform's Excel is refused in the same way, in the United States too. Without a record in them they refuse nothing.
 - **A slicer over groups of several days** (`05.01.2026 - 11.01.2026`) is refused too (`pivot.slicer`), but under the
   United States' settings for Windows.
 - **A pivot table's label filter** by a text that reads as a value in the United States (`50%`, `1/5/2024`), on a field

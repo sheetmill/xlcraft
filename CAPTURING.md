@@ -1315,10 +1315,12 @@ What xlcraft writes differently from Excel, each with its evidence:
     (`fit`).
   - `A1.A2` in a formula is a field of a data type in Excel (`#FIELD!`), and a name to xlcraft (`#NAME?`;
     `replace_comma` in Mexico, both platforms).
-  - A pivot table filtered by a slicer over groups of dates whose names another region, or the other platform, writes
-    otherwise (months, days, hours) is refused (`pivot.slicer`). Of months Excel keeps the choice (`slicer_months`,
-    both platforms); what it does with days and hours is not captured. Opened with the settings of the region and the
-    platform that saved the file, the table is refreshed and the choice kept.
+  - A pivot table filtered by a slicer over groups of dates is refused (`pivot.slicer`) where the settings name them
+    otherwise than the file: months, days and hours of another region, or of the other platform where the two differ in
+    one region (`Mrz` and `Mär`); and the groups before and after stated bounds, whose names hold the short date, where
+    they were chosen and hold records. Of months Excel keeps the choice (`slicer_months`, both platforms); what it does
+    with days, hours and the groups at the ends is not captured. Opened with the settings of the region and the platform
+    that saved the file, the table is refreshed and the choice kept.
   - A slicer over groups of several days (`05.01.2026 - 11.01.2026`) is refused (`pivot.slicer`) but in en-US for
     Windows, whose dates xlio writes its groups by; not captured.
 - **A cell a calculated column makes** beside a column of dates takes their format; in Excel it is General

@@ -1228,13 +1228,13 @@ def _chosen(
     for c in slicers:
         k = names.index(c.source_name)
         shared = listed(table.cache.fields[k])
-        if is_grouped(table.cache.fields[k]) and not all(i.selected for i in c.items):
-            asked = {i.index for i in c.items if i.selected}
-            _check_names(table, k, asked, date1904, viewer)
         now: Sequence[Any] = source.get(c.source_name, ())
         if is_grouped(table.cache.fields[k]):  # its groups over the source now
             found = _alone(table.cache, k, source, date1904, viewer)
             now = shared if found is None else found.groups[c.source_name].items
+            if found is not None and not all(i.selected for i in c.items):
+                asked = {i.index for i in c.items if i.selected}
+                _check_names(table, k, asked, found, date1904, viewer)
         held = {pivot.identity(_engine(v)) for v in now}
         held |= {pivot.identity(i.name) for i in table.calculated_items if i.field == k}
         left: set[int | None] = {i.index for i in c.items
@@ -1268,13 +1268,16 @@ def _names_now(
 
 
 def _check_names(
-    table: xlio.PivotTable, k: int, chosen: Collection[int], date1904: bool, viewer: Viewer
-) -> None:
+    table: xlio.PivotTable, k: int, chosen: Collection[int], found: pivot.PivotResult,
+    date1904: bool, viewer: Viewer,
+) -> None:  # fmt: skip
     """Refuse a refresh that would name a slicer's chosen groups otherwise, and so lose them.
 
-    The names of dates' groups are the region's and the platform's.
-    Months and quarters are told apart by their places in a refresh, so that only the chosen ones
-    matter; the others by their names (xlrecalc's capture ``german_kept_groups``).
+    The names of dates' groups are the region's and the platform's. Months and quarters are told
+    apart by their places in a refresh, so that only the chosen ones matter; the others by their
+    names (xlrecalc's capture ``german_kept_groups``). The groups at the ends, before the first and
+    after the last, hold the short date in their names: one matters only where it was chosen and
+    holds a record now (``found``, the field alone over the source).
 
     Raises:
         UnsupportedError: ``pivot.slicer``.
@@ -1285,14 +1288,17 @@ def _check_names(
         return
     held = listed(f)
     kept = f.group.range.group_by in ("months", "quarters")
-    inner = () if kept else range(1, len(held) - 1)  # the groups at the ends move with the data
-    for i in (*sorted(chosen), *inner):
+    items = found.items[f.name]
+    full = {items[x.members[-1]].shared for x in found.row_lines if x.kind == "item"}
+    ends = {0, len(held) - 1}
+    inner = () if kept else range(1, len(held) - 1)
+    for i in (*sorted(i for i in chosen if i not in ends or i in full), *inner):
         if pivot.identity(_engine(held[i])) != pivot.identity(_engine(now[i])):
             raise UnsupportedError(
                 "pivot.slicer",
                 f"pivot table {table.name!r}: a slicer chose among the groups of {f.name!r}, and "
                 f"what the file calls {held[i]!r} is {now[i]!r} under these settings: it was saved "
-                "in another region, or by the other platform's Excel. Opened with the settings of "
+                "in another region or by the other platform's Excel. Opened with the settings of "
                 "the region and the platform that saved it (regional_settings="
                 "xlformat.RegionalSettings(...), platform=...), the table is refreshed and keeps "
                 "the choice: nothing was changed",
