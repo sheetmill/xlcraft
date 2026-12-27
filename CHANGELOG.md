@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-26
+
 ### Added
 - **`regional_settings=` on `xlcraft.open` and `xlcraft.new`**, an `xlformat.RegionalSettings`
   (`RegionalSettings("de-DE")` for Germany): the workbook is edited as Excel edits it on a computer with those
@@ -699,7 +701,8 @@ First release.
   inches; a validation rule's place in the file) are listed with their evidence in
   `CAPTURING.md`.
 
-[Unreleased]: https://github.com/sheetmill/xlcraft/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/sheetmill/xlcraft/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/sheetmill/xlcraft/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/sheetmill/xlcraft/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/sheetmill/xlcraft/compare/v0.3.1...v0.4.0
 [0.3.1]: https://github.com/sheetmill/xlcraft/compare/v0.3.0...v0.3.1
